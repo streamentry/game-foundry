@@ -1,580 +1,598 @@
 {
- "daily-fill-in": {
-  "name": "Daily Fill-In",
-  "tagline": "The quiet crossword room",
-  "icon": "icon-v1.png",
-  "bg": "#F4EFE4",
-  "bg2": "#EAE2D1",
-  "ink": "#1C2628",
-  "muted": "#55595C",
-  "accent": "#B23F2B",
-  "display": {
-   "path": "games/empty-boat/fonts/Fraunces-Variable.ttf",
-   "weight": 760
+  "daily-fill-in": {
+    "name": "Daily Fill-In",
+    "tagline": "The quiet crossword room",
+    "icon": "icon-v1.png",
+    "bg": "#F4EFE4",
+    "bg2": "#EAE2D1",
+    "ink": "#1C2628",
+    "muted": "#55595C",
+    "accent": "#B23F2B",
+    "display": {
+      "path": "games/empty-boat/fonts/Fraunces-Variable.ttf",
+      "weight": 760
+    },
+    "text": {
+      "path": "games/karma-ripples/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/karma-ripples/fonts/AtkinsonHyperlegible-Regular.ttf"
-  }
- },
- "farkle-table": {
-  "name": "Farkle Table",
-  "tagline": "Honest dice, one more roll",
-  "icon": "icon-v1.png",
-  "bg": "#1F4A3A",
-  "bg2": "#163829",
-  "ink": "#FFF8EA",
-  "muted": "#E9DFC8",
-  "accent": "#D8B26A",
-  "display": {
-   "path": "games/gateless-gate/fonts/Alegreya-Variable.ttf",
-   "weight": 760
+  "farkle-table": {
+    "name": "Farkle Table",
+    "tagline": "Honest dice, one more roll",
+    "icon": "icon-v1.png",
+    "bg": "#1F4A3A",
+    "bg2": "#163829",
+    "ink": "#FFF8EA",
+    "muted": "#E9DFC8",
+    "accent": "#D8B26A",
+    "display": {
+      "path": "games/gateless-gate/fonts/Alegreya-Variable.ttf",
+      "weight": 760
+    },
+    "text": {
+      "path": "games/slowstep/fonts/Figtree-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/slowstep/fonts/Figtree-Variable.ttf",
-   "weight": 500
-  }
- },
- "daily-logic-mystery": {
-  "name": "Daily Logic Mystery",
-  "tagline": "Small cases, careful reasoning",
-  "icon": "icon-v1.png",
-  "bg": "#2A2633",
-  "bg2": "#1E1B25",
-  "ink": "#FBF6EC",
-  "muted": "#E6CF9F",
-  "accent": "#A3352B",
-  "display": {
-   "path": "games/stillness-detective/fonts/IBMPlexSerif-Bold.ttf"
+  "daily-logic-mystery": {
+    "name": "Daily Logic Mystery",
+    "tagline": "Small cases, careful reasoning",
+    "icon": "icon-v1.png",
+    "bg": "#2A2633",
+    "bg2": "#1E1B25",
+    "ink": "#FBF6EC",
+    "muted": "#E6CF9F",
+    "accent": "#A3352B",
+    "display": {
+      "path": "games/stillness-detective/fonts/IBMPlexSerif-Bold.ttf"
+    },
+    "text": {
+      "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
-   "weight": 500
-  }
- },
- "cribbage-table": {
-  "name": "Cribbage Table",
-  "tagline": "Every point counted aloud",
-  "icon": "icon-v1.png",
-  "bg": "#3B2A20",
-  "bg2": "#2A1E17",
-  "ink": "#F3E6D3",
-  "muted": "#E5BE86",
-  "accent": "#E8B04A",
-  "display": {
-   "path": "games/note-and-dissolve/fonts/Lora-Variable.ttf",
-   "weight": 700
+  "cribbage-table": {
+    "name": "Cribbage Table",
+    "tagline": "Every point counted aloud",
+    "icon": "icon-v1.png",
+    "bg": "#3B2A20",
+    "bg2": "#2A1E17",
+    "ink": "#F3E6D3",
+    "muted": "#E5BE86",
+    "accent": "#E8B04A",
+    "display": {
+      "path": "games/note-and-dissolve/fonts/Lora-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/pneuma/fonts/Nunito-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/pneuma/fonts/Nunito-Variable.ttf",
-   "weight": 500
-  }
- },
- "codeword-press": {
-  "name": "Codeword Press",
-  "tagline": "Crack the code, letter by letter",
-  "icon": "icon-v2.png",
-  "bg": "#1E242B",
-  "bg2": "#151A1F",
-  "ink": "#EDE4D3",
-  "muted": "#AEB6BF",
-  "accent": "#D08A4E",
-  "display": {
-   "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
-   "weight": 700
+  "codeword-press": {
+    "name": "Codeword Press",
+    "tagline": "Crack the code, letter by letter",
+    "icon": "icon-v2.png",
+    "bg": "#1E242B",
+    "bg2": "#151A1F",
+    "ink": "#EDE4D3",
+    "muted": "#AEB6BF",
+    "accent": "#D08A4E",
+    "display": {
+      "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/karma-ripples/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/karma-ripples/fonts/AtkinsonHyperlegible-Regular.ttf"
-  }
- },
- "acrostic-notes": {
-  "name": "Acrostic Notes",
-  "tagline": "Reveal the hidden note",
-  "icon": "icon-v2.png",
-  "bg": "#F4ECE6",
-  "bg2": "#EBDDD5",
-  "ink": "#3F2342",
-  "muted": "#6E5A6C",
-  "accent": "#5E7A5A",
-  "display": {
-   "path": "games/difficult-guest/fonts/SourceSerif4-Variable.ttf",
-   "weight": 700
+  "acrostic-notes": {
+    "name": "Acrostic Notes",
+    "tagline": "Reveal the hidden note",
+    "icon": "icon-v2.png",
+    "bg": "#F4ECE6",
+    "bg2": "#EBDDD5",
+    "ink": "#3F2342",
+    "muted": "#6E5A6C",
+    "accent": "#5E7A5A",
+    "display": {
+      "path": "games/difficult-guest/fonts/SourceSerif4-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/slowstep/fonts/Figtree-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/slowstep/fonts/Figtree-Variable.ttf",
-   "weight": 500
-  }
- },
- "hanafuda-garden": {
-  "name": "Hanafuda Garden",
-  "tagline": "Match the months, choose koi-koi",
-  "icon": "icon-v1.png",
-  "bg": "#2B2622",
-  "bg2": "#1F1B18",
-  "ink": "#F2EADB",
-  "muted": "#D2AE5C",
-  "accent": "#D2AE5C",
-  "display": {
-   "path": "games/empty-boat/fonts/Fraunces-Variable.ttf",
-   "weight": 600,
-   "axes": {
-    "Softness": 100
-   }
+  "hanafuda-garden": {
+    "name": "Hanafuda Garden",
+    "tagline": "Match the months, choose koi-koi",
+    "icon": "icon-v1.png",
+    "bg": "#2B2622",
+    "bg2": "#1F1B18",
+    "ink": "#F2EADB",
+    "muted": "#D2AE5C",
+    "accent": "#D2AE5C",
+    "display": {
+      "path": "games/empty-boat/fonts/Fraunces-Variable.ttf",
+      "weight": 600,
+      "axes": {
+        "Softness": 100
+      }
+    },
+    "text": {
+      "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
-   "weight": 500
-  }
- },
- "pinochle-parlor": {
-  "name": "Pinochle Parlor",
-  "tagline": "Fine melds, patient tricks",
-  "icon": "icon-v1.png",
-  "bg": "#18203A",
-  "bg2": "#10162A",
-  "ink": "#F1E9D6",
-  "muted": "#D3AE63",
-  "accent": "#D3AE63",
-  "display": {
-   "path": "games/note-and-dissolve/fonts/Lora-Variable.ttf",
-   "weight": 700
+  "pinochle-parlor": {
+    "name": "Pinochle Parlor",
+    "tagline": "Fine melds, patient tricks",
+    "icon": "icon-v1.png",
+    "bg": "#18203A",
+    "bg2": "#10162A",
+    "ink": "#F1E9D6",
+    "muted": "#D3AE63",
+    "accent": "#D3AE63",
+    "display": {
+      "path": "games/note-and-dissolve/fonts/Lora-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/slowstep/fonts/Figtree-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/slowstep/fonts/Figtree-Variable.ttf",
-   "weight": 500
-  }
- },
- "bridge-isles": {
-  "name": "Bridge Isles",
-  "tagline": "Link the islands",
-  "icon": "icon-v1.png",
-  "apply_to_game": false,
-  "bg": "#E6F1EF",
-  "bg2": "#D2E6E3",
-  "ink": "#163B44",
-  "muted": "#3E5F66",
-  "accent": "#C98B3A",
-  "display": {
-   "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
-   "weight": 700
+  "bridge-isles": {
+    "name": "Bridge Isles",
+    "tagline": "Link the islands",
+    "icon": "icon-v1.png",
+    "apply_to_game": false,
+    "bg": "#E6F1EF",
+    "bg2": "#D2E6E3",
+    "ink": "#163B44",
+    "muted": "#3E5F66",
+    "accent": "#C98B3A",
+    "display": {
+      "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/slowstep/fonts/Figtree-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/slowstep/fonts/Figtree-Variable.ttf",
-   "weight": 500
-  }
- },
- "kakuro-compass": {
-  "name": "Kakuro Compass",
-  "tagline": "Find your way by the numbers",
-  "icon": "icon-v1.png",
-  "apply_to_game": false,
-  "bg": "#1C2B45",
-  "bg2": "#142036",
-  "ink": "#F5EEDD",
-  "muted": "#C9B27A",
-  "accent": "#C9B27A",
-  "display": {
-   "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
-   "weight": 700
+  "kakuro-compass": {
+    "name": "Kakuro Compass",
+    "tagline": "Find your way by the numbers",
+    "icon": "icon-v1.png",
+    "apply_to_game": false,
+    "bg": "#1C2B45",
+    "bg2": "#142036",
+    "ink": "#F5EEDD",
+    "muted": "#C9B27A",
+    "accent": "#C9B27A",
+    "display": {
+      "path": "games/dust-and-gold/fonts/Literata-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/second-arrow/fonts/Manrope-Variable.ttf",
-   "weight": 500
-  }
- },
- "checkers-porch": {
-  "name": "Checkers Porch",
-  "tagline": "Classic checkers, calm and clear",
-  "icon": "",
-  "bg": "#FBF6EC",
-  "bg2": "#F2E6CF",
-  "ink": "#1E1B18",
-  "muted": "#5A4E42",
-  "accent": "#7A2E26",
-  "display": {
-   "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
-   "weight": 700
+  "checkers-porch": {
+    "name": "Checkers Porch",
+    "tagline": "Classic checkers, calm and clear",
+    "icon": "",
+    "bg": "#FBF6EC",
+    "bg2": "#F2E6CF",
+    "ink": "#1E1B18",
+    "muted": "#5A4E42",
+    "accent": "#7A2E26",
+    "display": {
+      "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/checkers-porch/fonts/Nunito-Variable.ttf"
+    }
   },
-  "text": {
-   "path": "games/checkers-porch/fonts/Nunito-Variable.ttf"
-  }
- },
- "ledger-math": {
-  "name": "Ledger: Math Crossword",
-  "tagline": "A crossword made of sums",
-  "icon": "",
-  "bg": "#FFFDF6",
-  "bg2": "#F4F1E4",
-  "ink": "#1F2A44",
-  "muted": "#5A6272",
-  "accent": "#2F6B4F",
-  "display": {
-   "path": "games/ledger-math/fonts/IBMPlexSerif-Bold.ttf"
+  "ledger-math": {
+    "name": "Ledger: Math Crossword",
+    "tagline": "A crossword made of sums",
+    "icon": "",
+    "bg": "#FFFDF6",
+    "bg2": "#F4F1E4",
+    "ink": "#1F2A44",
+    "muted": "#5A6272",
+    "accent": "#2F6B4F",
+    "display": {
+      "path": "games/ledger-math/fonts/IBMPlexSerif-Bold.ttf"
+    },
+    "text": {
+      "path": "games/ledger-math/fonts/Figtree-Variable.ttf"
+    }
   },
-  "text": {
-   "path": "games/ledger-math/fonts/Figtree-Variable.ttf"
-  }
- },
- "yatzy-veranda": {
-  "name": "Yatzy Veranda",
-  "tagline": "Five dice on a quiet veranda",
-  "icon": "",
-  "bg": "#FAF4E8",
-  "bg2": "#F3E1C4",
-  "ink": "#2A2522",
-  "muted": "#6B625B",
-  "accent": "#B4532A",
-  "display": {
-   "path": "games/yatzy-veranda/fonts/Fraunces-Variable.ttf",
-   "weight": 700
+  "yatzy-veranda": {
+    "name": "Yatzy Veranda",
+    "tagline": "Five dice on a quiet veranda",
+    "icon": "",
+    "bg": "#FAF4E8",
+    "bg2": "#F3E1C4",
+    "ink": "#2A2522",
+    "muted": "#6B625B",
+    "accent": "#B4532A",
+    "display": {
+      "path": "games/yatzy-veranda/fonts/Fraunces-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/yatzy-veranda/fonts/Nunito-Variable.ttf"
+    }
   },
-  "text": {
-   "path": "games/yatzy-veranda/fonts/Nunito-Variable.ttf"
-  }
- },
- "tangram-atelier": {
-  "name": "Tangram Atelier",
-  "tagline": "Seven pieces, 36 figures",
-  "icon": "",
-  "bg": "#F3EEE2",
-  "bg2": "#E4DCC8",
-  "ink": "#11132B",
-  "muted": "#3A3E6E",
-  "accent": "#E9B949",
-  "display": {
-   "path": "games/tangram-atelier/fonts/SourceSerif4-Variable.ttf",
-   "weight": 650
+  "tangram-atelier": {
+    "name": "Tangram Atelier",
+    "tagline": "Seven pieces, 36 figures",
+    "icon": "",
+    "bg": "#F3EEE2",
+    "bg2": "#E4DCC8",
+    "ink": "#11132B",
+    "muted": "#3A3E6E",
+    "accent": "#E9B949",
+    "display": {
+      "path": "games/tangram-atelier/fonts/SourceSerif4-Variable.ttf",
+      "weight": 650
+    },
+    "text": {
+      "path": "games/tangram-atelier/fonts/Manrope-Variable.ttf"
+    }
   },
-  "text": {
-   "path": "games/tangram-atelier/fonts/Manrope-Variable.ttf"
-  }
- },
- "mancala-shore": {
-  "name": "Mancala Shore",
-  "tagline": "Mancala by the shore",
-  "icon": "",
-  "bg": "#F6EEDC",
-  "bg2": "#E7D3AE",
-  "ink": "#2B1E14",
-  "muted": "#7D5C3A",
-  "accent": "#1D5C63",
-  "display": {
-   "path": "games/mancala-shore/fonts/Lora-Variable.ttf",
-   "weight": 700
+  "mancala-shore": {
+    "name": "Mancala Shore",
+    "tagline": "Mancala by the shore",
+    "icon": "",
+    "bg": "#F6EEDC",
+    "bg2": "#E7D3AE",
+    "ink": "#2B1E14",
+    "muted": "#7D5C3A",
+    "accent": "#1D5C63",
+    "display": {
+      "path": "games/mancala-shore/fonts/Lora-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/mancala-shore/fonts/Manrope-Variable.ttf"
+    }
   },
-  "text": {
-   "path": "games/mancala-shore/fonts/Manrope-Variable.ttf"
-  }
- },
- "vowel-garden": {
-  "name": "Vowel Garden",
-  "tagline": "Bring the vowels back",
-  "icon": "icon-v1.png",
-  "bg": "#2A6446",
-  "bg2": "#1E4D35",
-  "ink": "#FBF3DF",
-  "muted": "#CBE2CC",
-  "accent": "#E9B449",
-  "display": {
-   "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
-   "weight": 700
+  "vowel-garden": {
+    "name": "Vowel Garden",
+    "tagline": "Bring the vowels back",
+    "icon": "icon-v1.png",
+    "bg": "#2A6446",
+    "bg2": "#1E4D35",
+    "ink": "#FBF3DF",
+    "muted": "#CBE2CC",
+    "accent": "#E9B449",
+    "display": {
+      "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/checkers-porch/fonts/Nunito-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/checkers-porch/fonts/Nunito-Variable.ttf",
-   "weight": 500
-  }
- },
- "word-ladder-lane": {
-  "name": "Word Ladder Lane",
-  "tagline": "One letter at a time",
-  "icon": "",
-  "bg": "#66401F",
-  "bg2": "#4E2E15",
-  "ink": "#FBF3E0",
-  "muted": "#F1E3C4",
-  "accent": "#EDB94F",
-  "display": {
-   "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
-   "weight": 700
+  "word-ladder-lane": {
+    "name": "Word Ladder Lane",
+    "tagline": "One letter at a time",
+    "icon": "",
+    "bg": "#66401F",
+    "bg2": "#4E2E15",
+    "ink": "#FBF3E0",
+    "muted": "#F1E3C4",
+    "accent": "#EDB94F",
+    "display": {
+      "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
-  }
- },
- "word-search-shores": {
-  "name": "Word Search Shores",
-  "tagline": "Three words on every shore",
-  "icon": "icon-v2.png",
-  "bg": "#17525F",
-  "bg2": "#0F3F4C",
-  "ink": "#FBF6EA",
-  "muted": "#B7DCE4",
-  "accent": "#F2C97D",
-  "display": {
-   "path": "games/tangram-atelier/fonts/SourceSerif4-Variable.ttf",
-   "weight": 700
+  "word-search-shores": {
+    "name": "Word Search Shores",
+    "tagline": "Three words on every shore",
+    "icon": "icon-v2.png",
+    "bg": "#17525F",
+    "bg2": "#0F3F4C",
+    "ink": "#FBF6EA",
+    "muted": "#B7DCE4",
+    "accent": "#F2C97D",
+    "display": {
+      "path": "games/tangram-atelier/fonts/SourceSerif4-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
-  }
- },
- "spades-table": {
-  "name": "Spades Table",
-  "tagline": "Bid, partner, take your tricks",
-  "icon": "icon-v1.png",
-  "bg": "#1D393E",
-  "bg2": "#14292D",
-  "ink": "#EAF1EC",
-  "muted": "#A9C3BE",
-  "accent": "#F2C14E",
-  "display": {
-   "path": "games/spades-table/fonts/Alegreya-Variable.ttf",
-   "weight": 700
+  "spades-table": {
+    "name": "Spades Table",
+    "tagline": "Bid, partner, take your tricks",
+    "icon": "icon-v1.png",
+    "bg": "#1D393E",
+    "bg2": "#14292D",
+    "ink": "#EAF1EC",
+    "muted": "#A9C3BE",
+    "accent": "#F2C14E",
+    "display": {
+      "path": "games/spades-table/fonts/Alegreya-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/spades-table/fonts/Manrope-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/spades-table/fonts/Manrope-Variable.ttf",
-   "weight": 500
-  }
- },
- "hearts-table": {
-  "name": "Hearts Table",
-  "tagline": "Pass three, dodge the queen",
-  "icon": "icon-v1.png",
-  "bg": "#3A1D29",
-  "bg2": "#2A1420",
-  "ink": "#F7ECEF",
-  "muted": "#D5B8C1",
-  "accent": "#F0C05A",
-  "display": {
-   "path": "games/hearts-table/fonts/Fraunces-Variable.ttf",
-   "weight": 700
+  "hearts-table": {
+    "name": "Hearts Table",
+    "tagline": "Pass three, dodge the queen",
+    "icon": "icon-v1.png",
+    "bg": "#3A1D29",
+    "bg2": "#2A1420",
+    "ink": "#F7ECEF",
+    "muted": "#D5B8C1",
+    "accent": "#F0C05A",
+    "display": {
+      "path": "games/hearts-table/fonts/Fraunces-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/hearts-table/fonts/Figtree-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/hearts-table/fonts/Figtree-Variable.ttf",
-   "weight": 500
-  }
- },
- "euchre-table": {
-  "name": "Euchre Table",
-  "tagline": "Call trump, go alone",
-  "icon": "icon-v1.png",
-  "bg": "#17223A",
-  "bg2": "#0F1627",
-  "ink": "#EAF1F7",
-  "muted": "#B7C3DB",
-  "accent": "#E8A93C",
-  "display": {
-   "path": "games/euchre-table/fonts/Literata-Variable.ttf",
-   "weight": 700
+  "euchre-table": {
+    "name": "Euchre Table",
+    "tagline": "Call trump, go alone",
+    "icon": "icon-v1.png",
+    "bg": "#17223A",
+    "bg2": "#0F1627",
+    "ink": "#EAF1F7",
+    "muted": "#B7C3DB",
+    "accent": "#E8A93C",
+    "display": {
+      "path": "games/euchre-table/fonts/Literata-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/euchre-table/fonts/Nunito-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/euchre-table/fonts/Nunito-Variable.ttf",
-   "weight": 500
-  }
- },
- "freecell-table": {
-  "name": "FreeCell Table",
-  "tagline": "Clear every column, undo anything",
-  "icon": "icon-v1.png",
-  "bg": "#0E3D4A",
-  "bg2": "#082A33",
-  "ink": "#EAF5F5",
-  "muted": "#A9C7CC",
-  "accent": "#F08A5D",
-  "display": {
-   "path": "games/freecell-table/fonts/Fraunces-Variable.ttf",
-   "weight": 700
+  "freecell-table": {
+    "name": "FreeCell Table",
+    "tagline": "Clear every column, undo anything",
+    "icon": "icon-v1.png",
+    "bg": "#0E3D4A",
+    "bg2": "#082A33",
+    "ink": "#EAF5F5",
+    "muted": "#A9C7CC",
+    "accent": "#F08A5D",
+    "display": {
+      "path": "games/freecell-table/fonts/Fraunces-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/freecell-table/fonts/Nunito-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/freecell-table/fonts/Nunito-Variable.ttf",
-   "weight": 500
-  }
- },
- "pyramid-table": {
-  "name": "Pyramid Table",
-  "tagline": "Solitaire, no ads, no timer",
-  "icon": "icon-v1.png",
-  "bg": "#1D2455",
-  "bg2": "#121738",
-  "ink": "#EEF0FB",
-  "muted": "#B5BCE0",
-  "accent": "#F5A524",
-  "display": {
-   "path": "games/pyramid-table/fonts/Fraunces-Variable.ttf",
-   "weight": 700
+  "pyramid-table": {
+    "name": "Pyramid Table",
+    "tagline": "Solitaire, no ads, no timer",
+    "icon": "icon-v1.png",
+    "bg": "#1D2455",
+    "bg2": "#121738",
+    "ink": "#EEF0FB",
+    "muted": "#B5BCE0",
+    "accent": "#F5A524",
+    "display": {
+      "path": "games/pyramid-table/fonts/Fraunces-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/pyramid-table/fonts/Nunito-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/pyramid-table/fonts/Nunito-Variable.ttf",
-   "weight": 500
-  }
- },
- "tripeaks-table": {
-  "name": "TriPeaks Table",
-  "tagline": "Solitaire, no ads, no timer",
-  "icon": "icon-v1.png",
-  "bg": "#123B2B",
-  "bg2": "#0B2A1E",
-  "ink": "#EEF0FB",
-  "muted": "#B5BCE0",
-  "accent": "#F2B544",
-  "display": {
-   "path": "games/tripeaks-table/fonts/Fraunces-Variable.ttf",
-   "weight": 700
+  "tripeaks-table": {
+    "name": "TriPeaks Table",
+    "tagline": "Solitaire, no ads, no timer",
+    "icon": "icon-v1.png",
+    "bg": "#123B2B",
+    "bg2": "#0B2A1E",
+    "ink": "#EEF0FB",
+    "muted": "#B5BCE0",
+    "accent": "#F2B544",
+    "display": {
+      "path": "games/tripeaks-table/fonts/Fraunces-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/tripeaks-table/fonts/Nunito-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/tripeaks-table/fonts/Nunito-Variable.ttf",
-   "weight": 500
-  }
- },
- "gin-rummy-table": {
-  "name": "Gin Rummy Table",
-  "tagline": "Gin Rummy, no ads, no timer",
-  "icon": "icon-v1.png",
-  "bg": "#4A1426",
-  "bg2": "#2B0A16",
-  "ink": "#F8EAE2",
-  "muted": "#D69AA7",
-  "accent": "#D9A441",
-  "display": {
-   "path": "games/gin-rummy-table/fonts/IBMPlexSerif-Bold.ttf"
+  "gin-rummy-table": {
+    "name": "Gin Rummy Table",
+    "tagline": "Gin Rummy, no ads, no timer",
+    "icon": "icon-v1.png",
+    "bg": "#4A1426",
+    "bg2": "#2B0A16",
+    "ink": "#F8EAE2",
+    "muted": "#D69AA7",
+    "accent": "#D9A441",
+    "display": {
+      "path": "games/gin-rummy-table/fonts/IBMPlexSerif-Bold.ttf"
+    },
+    "text": {
+      "path": "games/gin-rummy-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/gin-rummy-table/fonts/AtkinsonHyperlegible-Regular.ttf"
-  }
- },
- "four-in-a-row-table": {
-  "name": "Four in a Row Table",
-  "tagline": "Four in a Row, no ads",
-  "icon": "icon-v1.png",
-  "bg": "#0E3B43",
-  "bg2": "#072228",
-  "ink": "#F6EBD3",
-  "muted": "#9FC3C4",
-  "accent": "#F26B5B",
-  "display": {
-   "path": "games/four-in-a-row-table/fonts/Arvo-Bold.ttf"
+  "four-in-a-row-table": {
+    "name": "Four in a Row Table",
+    "tagline": "Four in a Row, no ads",
+    "icon": "icon-v1.png",
+    "bg": "#0E3B43",
+    "bg2": "#072228",
+    "ink": "#F6EBD3",
+    "muted": "#9FC3C4",
+    "accent": "#F26B5B",
+    "display": {
+      "path": "games/four-in-a-row-table/fonts/Arvo-Bold.ttf"
+    },
+    "text": {
+      "path": "games/four-in-a-row-table/fonts/Lato-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/four-in-a-row-table/fonts/Lato-Regular.ttf"
-  }
- },
- "mine-sweep-table": {
-  "name": "Mine Sweep Table",
-  "tagline": "Mine Sweep, no ads or guessing",
-  "icon": "icon-v1.png",
-  "bg": "#F1E7D0",
-  "bg2": "#E8DCBF",
-  "ink": "#1E2A38",
-  "muted": "#5B6470",
-  "accent": "#D9532B",
-  "display": {
-   "path": "games/mine-sweep-table/fonts/Literata-Bold.ttf"
+  "mine-sweep-table": {
+    "name": "Mine Sweep Table",
+    "tagline": "Mine Sweep, no ads or guessing",
+    "icon": "icon-v1.png",
+    "bg": "#F1E7D0",
+    "bg2": "#E8DCBF",
+    "ink": "#1E2A38",
+    "muted": "#5B6470",
+    "accent": "#D9532B",
+    "display": {
+      "path": "games/mine-sweep-table/fonts/Literata-Bold.ttf"
+    },
+    "text": {
+      "path": "games/mine-sweep-table/fonts/Figtree-Variable.ttf",
+      "weight": 500
+    }
   },
-  "text": {
-   "path": "games/mine-sweep-table/fonts/Figtree-Variable.ttf",
-   "weight": 500
-  }
- },
- "dominoes-table": {
-  "name": "Dominoes Table",
-  "tagline": "Dominoes, no ads or timer",
-  "icon": "icon-v1.png",
-  "bg": "#1F3A33",
-  "bg2": "#14261F",
-  "ink": "#F6EDD6",
-  "muted": "#A9C2B6",
-  "accent": "#C9892B",
-  "display": {
-   "path": "games/dominoes-table/fonts/SourceSerif4-Variable.ttf",
-   "weight": 700
+  "dominoes-table": {
+    "name": "Dominoes Table",
+    "tagline": "Dominoes, no ads or timer",
+    "icon": "icon-v1.png",
+    "bg": "#1F3A33",
+    "bg2": "#14261F",
+    "ink": "#F6EDD6",
+    "muted": "#A9C2B6",
+    "accent": "#C9892B",
+    "display": {
+      "path": "games/dominoes-table/fonts/SourceSerif4-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/dominoes-table/fonts/Lato-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/dominoes-table/fonts/Lato-Regular.ttf"
-  }
- },
- "ten-pair-table": {
-  "name": "Ten Pair",
-  "tagline": "Number match, no ads or timer",
-  "icon": "icon-v1.png",
-  "bg": "#2B2623",
-  "bg2": "#1B1613",
-  "ink": "#F6EEDF",
-  "muted": "#BDB2A0",
-  "accent": "#F0B13A",
-  "display": {
-   "path": "games/ten-pair-table/fonts/Lora-Variable.ttf",
-   "weight": 700
+  "ten-pair-table": {
+    "name": "Ten Pair",
+    "tagline": "Number match, no ads or timer",
+    "icon": "icon-v1.png",
+    "bg": "#2B2623",
+    "bg2": "#1B1613",
+    "ink": "#F6EEDF",
+    "muted": "#BDB2A0",
+    "accent": "#F0B13A",
+    "display": {
+      "path": "games/ten-pair-table/fonts/Lora-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/ten-pair-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/ten-pair-table/fonts/AtkinsonHyperlegible-Regular.ttf"
-  }
- },
- "crazy-eights-table": {
-  "name": "Crazy Eights Table",
-  "tagline": "Crazy Eights, no ads or timer",
-  "icon": "icon-v1.png",
-  "bg": "#3A2A5C",
-  "bg2": "#231838",
-  "ink": "#FBF6E9",
-  "muted": "#C9BBE0",
-  "accent": "#F2B24A",
-  "display": {
-   "path": "games/crazy-eights-table/fonts/Alegreya-Variable.ttf",
-   "weight": 700
+  "crazy-eights-table": {
+    "name": "Crazy Eights Table",
+    "tagline": "Crazy Eights, no ads or timer",
+    "icon": "icon-v1.png",
+    "bg": "#3A2A5C",
+    "bg2": "#231838",
+    "ink": "#FBF6E9",
+    "muted": "#C9BBE0",
+    "accent": "#F2B24A",
+    "display": {
+      "path": "games/crazy-eights-table/fonts/Alegreya-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
-  }
- },
- "backgammon-table": {
-  "name": "Backgammon Table",
-  "tagline": "Backgammon, no ads or timer",
-  "icon": "icon-v1.png",
-  "bg": "#4A2E1F",
-  "bg2": "#2B1A11",
-  "ink": "#F4E8D2",
-  "muted": "#CDB79B",
-  "accent": "#E3B04B",
-  "display": {
-   "path": "games/backgammon-table/fonts/Alegreya-Variable.ttf",
-   "weight": 700
+  "backgammon-table": {
+    "name": "Backgammon Table",
+    "tagline": "Backgammon, no ads or timer",
+    "icon": "icon-v1.png",
+    "bg": "#4A2E1F",
+    "bg2": "#2B1A11",
+    "ink": "#F4E8D2",
+    "muted": "#CDB79B",
+    "accent": "#E3B04B",
+    "display": {
+      "path": "games/backgammon-table/fonts/Alegreya-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/backgammon-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/backgammon-table/fonts/AtkinsonHyperlegible-Regular.ttf"
-  }
- },
- "canasta-table": {
-  "name": "Canasta Table",
-  "tagline": "Canasta, no ads or timer",
-  "icon": "icon-v1.png",
-  "bg": "#0F4630",
-  "bg2": "#09301F",
-  "ink": "#F8F1DE",
-  "muted": "#B9CDB8",
-  "accent": "#CFA24A",
-  "display": {
-   "path": "games/canasta-table/fonts/SourceSerif4-Variable.ttf",
-   "weight": 700
+  "canasta-table": {
+    "name": "Canasta Table",
+    "tagline": "Canasta, no ads or timer",
+    "icon": "icon-v1.png",
+    "bg": "#0F4630",
+    "bg2": "#09301F",
+    "ink": "#F8F1DE",
+    "muted": "#B9CDB8",
+    "accent": "#CFA24A",
+    "display": {
+      "path": "games/canasta-table/fonts/SourceSerif4-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/canasta-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   },
-  "text": {
-   "path": "games/canasta-table/fonts/AtkinsonHyperlegible-Regular.ttf"
-  }
- },
- "chess-puzzles-table": {
-  "name": "Chess Puzzles Table",
-  "tagline": "Chess puzzles, no ads or timer",
-  "icon": "icon-v1.png",
-  "bg": "#27323D",
-  "bg2": "#18212A",
-  "ink": "#ECE4D2",
-  "muted": "#A9B7C6",
-  "accent": "#E8663C",
-  "display": {
-   "path": "games/chess-puzzles-table/fonts/Literata-Variable.ttf",
-   "weight": 700
+  "chess-puzzles-table": {
+    "name": "Chess Puzzles Table",
+    "tagline": "Chess puzzles, no ads or timer",
+    "icon": "icon-v1.png",
+    "bg": "#27323D",
+    "bg2": "#18212A",
+    "ink": "#ECE4D2",
+    "muted": "#A9B7C6",
+    "accent": "#E8663C",
+    "display": {
+      "path": "games/chess-puzzles-table/fonts/Literata-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/chess-puzzles-table/fonts/Manrope-Variable.ttf",
+      "weight": 400
+    }
   },
-  "text": {
-   "path": "games/chess-puzzles-table/fonts/Manrope-Variable.ttf",
-   "weight": 400
+  "killer-sudoku-table": {
+    "name": "Killer Sudoku Table",
+    "tagline": "Killer Sudoku, no ads or timer",
+    "icon": "icon-v1.png",
+    "bg": "#F1EEE5",
+    "bg2": "#E2DECF",
+    "ink": "#F1EEE5",
+    "muted": "#B9B3D6",
+    "accent": "#4A3FA6",
+    "display": {
+      "path": "games/killer-sudoku-table/fonts/Literata-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/killer-sudoku-table/fonts/Manrope-Variable.ttf",
+      "weight": 400
+    }
   }
- }
 }
