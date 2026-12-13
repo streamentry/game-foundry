@@ -388,5 +388,21 @@
    "path": "games/freecell-table/fonts/Nunito-Variable.ttf",
    "weight": 500
   }
+ },
+ "four-in-a-row-table": {
+  "name": "Four in a Row Table",
+  "tagline": "Four in a Row, no ads",
+  "icon": "icon-v1.png",
+  "bg": "#0E3B43",
+  "bg2": "#072228",
+  "ink": "#F6EBD3",
+  "muted": "#9FC3C4",
+  "accent": "#F26B5B",
+  "display": {
+   "path": "games/four-in-a-row-table/fonts/Arvo-Bold.ttf"
+  },
+  "text": {
+   "path": "games/four-in-a-row-table/fonts/Lato-Regular.ttf"
+  }
  }
 }
