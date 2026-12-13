@@ -389,6 +389,28 @@
    "Play to 100, or a short game"
   ]
  ],
+ "euchre-table": [
+  [
+   "call",
+   "Euchre against the computer"
+  ],
+  [
+   "mid",
+   "See who is winning the trick"
+  ],
+  [
+   "hand",
+   "Callers need three tricks"
+  ],
+  [
+   "help",
+   "Rules and hints, one tap away"
+  ],
+  [
+   "win",
+   "Play to 10, or a short game"
+  ]
+ ],
  "gin-rummy-table": [
   [
    "launch",

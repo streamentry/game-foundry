@@ -275,6 +275,16 @@ def hearts_table(L: Logo) -> None:
     _heart(L, 600, 560, 160, rose)
 
 
+def euchre_table(L: Logo) -> None:
+    """The right bower: a jack on an amber trump disc, with a star for the call."""
+    amber, ivory, ink, navy = hexc("#E8A93C"), hexc("#FBF7EE"), hexc("#1C2230"), hexc("#2D4370")
+    L.circle(512, 520, 360, amber, shadow=True)
+    L.circle(512, 520, 300, navy, outline=ivory, width=10)
+    L.tile((372, 290, 652, 700), fill=ivory, radius=40, highlight=False)
+    L.text(512, 420, "J", 250, fill=ink)
+    L.star(512, 620, 62, amber, shadow=False)
+
+
 def gin_rummy_table(L: Logo) -> None:
     """A fanned hand with a brass run bar."""
     ivory, brass = hexc("#FAF3E4"), hexc("#D9A441")
@@ -286,6 +296,7 @@ def gin_rummy_table(L: Logo) -> None:
 
 DESIGNS = {
     "gin-rummy-table": ("#4A1426", "#2B0A16", gin_rummy_table),
+    "euchre-table": ("#1E2B45", "#141D31", euchre_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),
     "nonogram-canvas": ("#2E3A46", "#1A222B", nonogram_canvas),
     "nurikabe-bay": ("#2A86B0", "#103E5C", nurikabe_bay),
