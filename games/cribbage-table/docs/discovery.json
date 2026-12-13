@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "game_slug": "cribbage-table",
+  "stage": "draft",
+  "player_job": "Play classic six-card cribbage against the computer, offline and without ads, with every count explained.",
+  "distinctness": "",
+  "stop_test": "Retitle test from 2026-12-13: if the app is not in the US top 10 for 'cribbage offline' on the App Store within 30 days of the new name going live, or brings fewer than 300 installs in 60 days, stop investing in the cribbage listing.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "cribbage offline",
+      "secondary_queries": [
+        "cribbage",
+        "cribbage no ads",
+        "cribbage vs computer"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "Appfigures Keyword Inspector (apple:ios, US) and iTunes Search API top 10; docs/research/offline-aso-keyword-scan-2026-12-13.csv",
+        "observed_on": "2026-12-13",
+        "metric": "Appfigures popularity/difficulty for 'cribbage'; top-10 rating counts for 'cribbage offline'",
+        "value": "cribbage popularity 56, difficulty 59",
+        "coverage": "US App Store only; popularity was read for 'cribbage', not for 'cribbage offline'; no install or MAU data",
+        "competitor_audit": "'cribbage offline' top 10 on 2026-12-13: 'Cribbage Offline' with 5 ratings at #2 and 'Cribbage - Offline Card Game' with 486 at #3; 4 of 10 apps have under 1,000 ratings",
+        "gap": "Apps titled with 'offline' rank high even with very few ratings; whether ours can do the same is the thing being tested"
+      },
+      "metadata_file": "games/cribbage-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "cribbage offline",
+      "secondary_queries": [
+        "cribbage",
+        "cribbage no ads",
+        "cribbage vs computer"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "Play US search results page, first page",
+        "observed_on": "2026-12-13",
+        "metric": "rank of com.streamentry.cribbagetable",
+        "value": "not in first page (top 20-30) for 'cribbage offline', 'cribbage', 'cribbage no ads'",
+        "coverage": "single unauthenticated read, 2026-12-13",
+        "competitor_audit": "Play results favour high-install apps; title has less weight than on Apple",
+        "gap": "unknown"
+      },
+      "metadata_file": "games/cribbage-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account, no data collection",
+      "build_evidence": "Godot build with no network, ads or analytics SDKs (games/cribbage-table/project.godot, export_presets.cfg)",
+      "test_evidence": "tools/run_game_tests.sh games/cribbage-table"
+    },
+    {
+      "claim": "Play against a computer opponent",
+      "build_evidence": "games/cribbage-table/scripts",
+      "test_evidence": "games/cribbage-table/tests"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": 300,
+    "review_date": "2027-02-11",
+    "attribution_limitations": "Store consoles report search vs browse only per platform; no in-app analytics; small numbers"
+  }
+}
