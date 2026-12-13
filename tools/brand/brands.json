@@ -508,6 +508,23 @@
    "path": "games/ten-pair-table/fonts/AtkinsonHyperlegible-Regular.ttf"
   }
  },
+ "crazy-eights-table": {
+  "name": "Crazy Eights Table",
+  "tagline": "Crazy Eights, no ads or timer",
+  "icon": "icon-v1.png",
+  "bg": "#3A2A5C",
+  "bg2": "#231838",
+  "ink": "#FBF6E9",
+  "muted": "#C9BBE0",
+  "accent": "#F2B24A",
+  "display": {
+   "path": "games/crazy-eights-table/fonts/Alegreya-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
+  }
+ },
  "backgammon-table": {
   "name": "Backgammon Table",
   "tagline": "Backgammon, no ads or timer",
