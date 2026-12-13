@@ -108,5 +108,8 @@ Tangram Atelier,Android,package com.streamentry.tangramatelier,1.2.0,11,DRAFT (c
 Mancala Shore,iOS,Apple ID 6842456921,1.0.3,10,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Two players on one phone; listing for mancala 2 player (en-US + 49 locales). Built from main 49c423f8, uploaded and submitted 2026-12-13 at the owner's direction despite check_discovery --release failing; 1.0.2 stays live until approval",2026-12-13
 Word Ladder Lane,iOS,Apple ID 6840301964,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.2 (9) uploaded 2026-12-13; submit as next version after 1.0.0 approval,2026-12-13
 Word Ladder Lane,Android,package com.streamentry.wordladderlane,1.0.2,9,DRAFT,n/a,"App created 2026-12-13 (4974646527650211861); owner: content rating (IARC terms), then Send for review",2026-12-13
+Checkers Porch,iOS,Apple ID 6842455421,1.0.2,9,READY_FOR_SALE,AFTER_APPROVAL,"Read via ASC API 2026-12-13: 1.0.2 live. 1.0.3 (10, two players on one phone) prepared in repo, not built or uploaded",2026-12-13
+Yatzy Veranda,iOS,Apple ID 6842456089,1.0.2,9,READY_FOR_SALE,AFTER_APPROVAL,Read via ASC API 2026-12-13: 1.0.2 live,2026-12-13
+Farkle Table,iOS,see App Store Connect,1.0.1,unknown,IN_REVIEW,AFTER_APPROVAL,Read via ASC API 2026-12-13: 1.0.1 in Apple review,2026-12-13
 Cribbage Table,iOS,Apple ID 6841287356,1.0.1,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Build 9 (1.0.2, commit 0f1a010e) uploaded 2026-12-13; after 1.0.1 approval run asc_new_version, asc_listing_text (name 'Cribbage Table: Offline'), asc_submit",2026-12-13
 Cribbage Table,Android,package com.streamentry.cribbagetable,1.0.1,8,production:completed,n/a,"Listing retitled 'Cribbage Table: Offline' 2026-12-13 (en-* locales); check listing review in Publishing overview",2026-12-13

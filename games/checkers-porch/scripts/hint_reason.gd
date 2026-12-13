@@ -6,8 +6,9 @@ const R = preload("res://scripts/rules.gd")
 const WORDS: Array = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 
 
-## Returns exactly one short sentence. Never empty.
-static func reason(board: Array, move: Dictionary, side: int, _jumps_required: bool) -> String:
+## Returns exactly one short sentence. Never empty. `searcher` names whoever chose the move
+## in the last branch ("Rosa" for the neighbour hint, "the search" in two-player mode).
+static func reason(board: Array, move: Dictionary, side: int, _jumps_required: bool, searcher: String = "Rosa") -> String:
 	var caps: Array = move["captures"]
 	if caps.size() >= 2:
 		return "It takes %s." % WORDS[mini(caps.size(), 12)]
@@ -27,7 +28,7 @@ static func reason(board: Array, move: Dictionary, side: int, _jumps_required: b
 		return "Nothing can jump it there."
 	if not after_victims.has(end):
 		return "It lands where it cannot be jumped."
-	return "It is the strongest move Rosa sees."
+	return "It is the strongest move %s sees." % searcher
 
 
 ## Indices of `by`'s opponent pieces that some capture by `by` could jump, on `board`.

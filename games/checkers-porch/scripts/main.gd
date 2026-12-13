@@ -22,6 +22,8 @@ const AI_DELAY := 0.5
 const COMPACT_HEIGHT := 740.0
 const BOARD_MAX := 560.0
 const SIDE_MARGIN := 8.0
+## Header width that is not title: 14 px pads each side, "?" 52, Menu 96, two 8 px gaps, slack 4.
+const HEADER_RESERVED := 14.0 * 2.0 + 52.0 + 96.0 + 8.0 * 2.0 + 4.0
 const WORDS := ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
 
 # ── state (persisted; the game itself lives in `history`'s last entry) ──────
@@ -30,6 +32,8 @@ var to_move: int = R.DARK
 var history: Array = []
 var opponent := 0
 var next_opponent := 0
+var two_player := false
+var next_two_player := false
 var jumps_required := true
 var show_risk := false
 var over := false
@@ -54,6 +58,8 @@ var legal: Array = []
 var ai_wait := false
 var ai_token := 0
 var hint_path: Array = []
+## The last hint's one-sentence reason, shown under "Why?" in the help sheet.
+var last_hint_why := ""
 var taken_marks: Array = []
 var note := ""
 var qa_hold := false
@@ -76,6 +82,8 @@ var spacer_b: Control
 var compact := false
 var coach_label: Label
 var status_label: Label
+var title_label: Label
+var title_room := 0.0
 var undo_btn: Button
 var hint_btn: Button
 
@@ -91,7 +99,7 @@ func _ready() -> void:
 	Display.watch(self)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-	if to_move == R.LIGHT and not over:
+	if to_move == R.LIGHT and not over and not two_player:
 		_schedule_ai()
 
 
@@ -111,6 +119,10 @@ func _load() -> void:
 		return
 	opponent = Save.int_in(s.get("opponent"), 0, 2, 0)
 	next_opponent = Save.int_in(s.get("next_opponent"), 0, 2, 0)
+	if s.get("two") is bool:
+		two_player = s["two"]
+	if s.get("next_two") is bool:
+		next_two_player = s["next_two"]
 	if s.get("jumps") is bool:
 		jumps_required = s["jumps"]
 	if s.get("show_risk") is bool:
@@ -144,7 +156,7 @@ func _refresh_over() -> void:
 	var w := R.winner(board, to_move, jumps_required)
 	if w != 0:
 		over = true
-		result = "win" if w == R.DARK else "loss"
+		result = _outcome(w)
 	elif R.is_draw(history):
 		over = true
 		result = "draw"
@@ -153,7 +165,7 @@ func _refresh_over() -> void:
 func persist() -> void:
 	var trimmed: Array = history.slice(maxi(0, history.size() - Save.SAVE_HISTORY))
 	Save.write({"history": trimmed, "opponent": opponent, "next_opponent": next_opponent,
-		"jumps": jumps_required, "show_risk": show_risk, "last_path": last_path, "coach": coach_step,
+		"two": two_player, "next_two": next_two_player, "jumps": jumps_required, "show_risk": show_risk, "last_path": last_path, "coach": coach_step,
 		"reduced_motion": reduced_motion, "wins": wins, "losses": losses, "draws": draws,
 		"fewest": fewest, "best_kings": best_kings})
 
@@ -239,9 +251,24 @@ func _layout() -> void:
 	# Short screens (canvas height under 740) collapse each plaque to one line and tighten
 	# the spacing, so the keys stay on screen without scrolling.
 	compact = get_viewport_rect().size.y < COMPACT_HEIGHT
+	# Narrow phones shrink the title until it fits on one line beside the "?" and Menu buttons.
+	_fit_title(vw - 2.0 * m - bar - HEADER_RESERVED)
 	page.add_theme_constant_override("separation", 8 if compact else 10)
 	margin_box.add_theme_constant_override("margin_top", 6 if compact else 10)
 	render()
+
+
+## Fits the title on one line in `room`: the largest base size from 30 down to 18 whose
+## displayed size (x1.25 with Larger text) fits. The base is stored where display.gd reads
+## it, so toggling Larger text scales from the fitted size; render() refits after a toggle.
+func _fit_title(room: float) -> void:
+	title_room = room
+	var k: float = Display.LARGE_SCALE if Display.large_text else 1.0
+	var base := 30
+	while base > 18 and f_display.get_string_size(title_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(base * k))).x > room:
+		base -= 1
+	title_label.set_meta(&"_display_px", base)
+	title_label.add_theme_font_size_override("font_size", int(round(base * k)))
 
 
 func _pad(node: Control, px: int = 14) -> MarginContainer:
@@ -258,10 +285,30 @@ func _build_header() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	_pad(head)
-	var title := Look.label(head, "Checkers Porch", f_display, 30, P.IVORY)
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_label = Look.label(head, "Checkers Porch", f_display, 30, P.IVORY, HORIZONTAL_ALIGNMENT_LEFT, false)
+	title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_build_help_button(head)
 	var menu_b := SheetsView.make_button(head, "Menu", open_menu.bind(true), false, Vector2(96, 52), f_ui_bold)
 	menu_b.size_flags_horizontal = Control.SIZE_SHRINK_END
+
+
+## The round "?" button between the title and Menu. Same place on every screen.
+func _build_help_button(parent: Node) -> void:
+	var b := Button.new()
+	b.name = "HelpButton"
+	b.text = "?"
+	b.accessibility_name = "Help"
+	b.custom_minimum_size = Vector2(52, 52)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var states := {"normal": Look.key(P.HAINT_DEEP, 26, P.EDGE, 2),
+		"hover": Look.key(Color("#2F4C5F"), 26, P.EDGE, 2),
+		"pressed": Look.key(Color("#1B2C39"), 26, P.EDGE, 1),
+		"disabled": Look.box(P.HAINT, 26, P.EDGE, 1),
+		"focus": Look.focus_ring(P.LANTERN, 26), "ink": P.IVORY, "ink_disabled": Color("#9FB0BA")}
+	Look.dress(b, states, f_ui_bold, 22)
+	b.pressed.connect(open_help)
+	parent.add_child(b)
 
 
 func _plaque() -> PlaqueView:
@@ -298,15 +345,28 @@ func _build_actions() -> void:
 
 # ── rules state helpers ─────────────────────────────────────────────────────
 func _can_play() -> bool:
-	return not over and not ai_wait and to_move == R.DARK
+	return not over and not ai_wait and (to_move == R.DARK or two_player)
 
 
 func _can_undo() -> bool:
+	if two_player:
+		return not over and history.size() >= 2
 	return _can_play() and history.size() >= 2
 
 
 func _refresh_legal() -> void:
-	legal = R.legal_moves(board, R.DARK, jumps_required) if (not over and to_move == R.DARK) else []
+	legal = R.legal_moves(board, to_move, jumps_required) if (not over and (to_move == R.DARK or two_player)) else []
+
+
+func side_name(side: int) -> String:
+	return "Dark" if side == R.DARK else "Light"
+
+
+## The result key for side `w` winning: "dark"/"light" in two-player mode, else "win"/"loss".
+func _outcome(w: int) -> String:
+	if two_player:
+		return "dark" if w == R.DARK else "light"
+	return "win" if w == R.DARK else "loss"
 
 
 func _clear_selection() -> void:
@@ -363,7 +423,7 @@ func tap_square(i: int) -> void:
 		_step(i)
 		return
 	var v: int = board[i]
-	if v > 0:
+	if v * to_move > 0:
 		if i == selected:
 			_clear_selection()
 			render()
@@ -374,8 +434,13 @@ func tap_square(i: int) -> void:
 		_clear_selection()
 		render()
 		return
-	if v < 0:
-		_refuse("That is %s's piece." % P.name_of(opponent), i)
+	if v * to_move < 0:
+		if two_player:
+			_refuse("It is %s's turn." % side_name(to_move), i)
+		else:
+			_refuse("That is %s's piece." % P.name_of(opponent), i)
+	elif two_player:
+		_refuse("Tap one of %s's pieces." % side_name(to_move), i)
 	else:
 		_refuse("Tap one of your dark pieces.", i)
 
@@ -386,7 +451,7 @@ func _select(i: int) -> void:
 		return
 	selected = i
 	prefix = [i]
-	if coach_step == 0:
+	if coach_step == 0 and to_move == R.DARK:
 		coach_step = 1
 		persist()
 	render()
@@ -418,7 +483,7 @@ func _refuse(text: String, i: int) -> void:
 	if text == P.JUMP_REQUIRED:
 		for j in R.jumper_squares(legal):
 			motion.pulse(board_view.button(j))
-		if coach_step == 2:
+		if coach_step == 2 and to_move == R.DARK:
 			coach_step = 3
 			persist()
 	render()
@@ -434,12 +499,13 @@ func _play(mv: Dictionary, by_player: bool) -> void:
 	board = R.apply(board, mv)
 	to_move = -mover
 	last_path = path
-	if by_player:
+	if by_player or two_player:
 		taken_marks = []
 	else:
 		taken_marks = caps.duplicate()
 	_clear_selection()
-	if by_player:
+	# Stats follow the mover: Dark's moves and captures are yours, Light's are theirs.
+	if mover == R.DARK:
 		moves_made += 1
 		taken_by_you += caps.size()
 		if mv["crowns"]:
@@ -451,13 +517,13 @@ func _play(mv: Dictionary, by_player: bool) -> void:
 	else:
 		taken_by_them += caps.size()
 	history[history.size() - 1]["stats"] = [moves_made, kings_made, taken_by_you, taken_by_them]
-	note = _move_note(by_player, caps.size(), mv["crowns"])
+	note = _move_note(mover, by_player, caps.size(), mv["crowns"])
 	if _check_end():
 		return
 	render()
 	if not (motion.reduced_motion or DisplayServer.get_name() == "headless"):
 		board_view.slide(path, prev, caps)
-	if by_player and mv["crowns"]:
+	if (by_player or two_player) and mv["crowns"]:
 		_crown_moment(path[path.size() - 1])
 	else:
 		motion.pop(board_view.button(path[path.size() - 1]))
@@ -465,7 +531,11 @@ func _play(mv: Dictionary, by_player: bool) -> void:
 	_schedule_ai()
 
 
-func _move_note(by_player: bool, taken: int, crowns: bool) -> String:
+func _move_note(mover: int, by_player: bool, taken: int, crowns: bool) -> String:
+	if two_player:
+		if crowns:
+			return "%s crowned a king." % side_name(mover)
+		return "%s took %s." % [side_name(mover), WORDS[mini(taken, 12)]] if taken > 0 else ""
 	if by_player:
 		if crowns:
 			return "Crowned. Your king is free."
@@ -479,7 +549,7 @@ func _move_note(by_player: bool, taken: int, crowns: bool) -> String:
 func _check_end() -> bool:
 	var w := R.winner(board, to_move, jumps_required)
 	if w != 0:
-		_finish("win" if w == R.DARK else "loss")
+		_finish(_outcome(w))
 		return true
 	if R.is_draw(history):
 		_finish("draw")
@@ -493,6 +563,14 @@ func _finish(res: String) -> void:
 	ai_wait = false
 	ai_token += 1
 	_clear_selection()
+	if two_player:
+		# Two players on one phone: no records, no ledger, no computer opponent.
+		persist()
+		render()
+		if res != "draw":
+			_ceremony()
+		sheets.show_two_result(res, history.size() - 1)
+		return
 	var i := opponent
 	var before: Array = Ledger.earned(wins, best_kings)
 	if res == "win":
@@ -513,7 +591,7 @@ func _finish(res: String) -> void:
 
 
 func _schedule_ai() -> void:
-	if qa_hold or over or to_move != R.LIGHT:
+	if qa_hold or over or two_player or to_move != R.LIGHT:
 		render()
 		return
 	ai_wait = true
@@ -563,7 +641,8 @@ func undo() -> void:
 		render()
 		return
 	history.pop_back()
-	while history.size() > 1 and history[history.size() - 1]["side"] != R.DARK:
+	# Two players: one move goes back, so the turn returns to whoever made it.
+	while not two_player and history.size() > 1 and history[history.size() - 1]["side"] != R.DARK:
 		history.pop_back()
 	var e: Dictionary = history[history.size() - 1]
 	board = e["board"]
@@ -586,15 +665,29 @@ func hint() -> void:
 	if not _can_play():
 		render()
 		return
-	var pick: Dictionary = AI.choose(board, R.DARK, jumps_required, 2, rng)
+	var pick: Dictionary = AI.choose(board, to_move, jumps_required, 2, rng)
 	var mv: Dictionary = pick["move"]
 	if not mv.is_empty():
+		# The arrow on the board is the hint; the reason waits behind "?" > Why?.
 		hint_path = mv["path"]
-		var from: int = mv["path"][0]
-		note = "%s suggests the piece on row %d, column %d." % [P.name_of(2), R.row_of(from) + 1, R.col_of(from) + 1]
-		note += " " + HintReason.reason(board, mv, R.DARK, jumps_required)
+		if two_player:
+			note = "Hint for %s is shown." % side_name(to_move)
+			last_hint_why = HintReason.reason(board, mv, to_move, jumps_required, "the search")
+		else:
+			note = "Hint: %s's move is shown." % P.name_of(2)
+			last_hint_why = HintReason.reason(board, mv, R.DARK, jumps_required)
 	_clear_selection()
 	render()
+
+
+## Opens the "?" help sheet. The control that has focus now is remembered, so closing the
+## sheet puts focus back where it was.
+func open_help() -> void:
+	sheets.show_help(last_hint_why, get_viewport().gui_get_focus_owner())
+
+
+func close_help() -> void:
+	sheets.close_all()
 
 
 func _got_it() -> void:
@@ -618,6 +711,7 @@ func new_game_confirmed() -> void:
 func new_game() -> void:
 	taken_marks = []
 	opponent = next_opponent
+	two_player = next_two_player
 	board = R.start()
 	to_move = R.DARK
 	history = Save.fresh_history(board, to_move)
@@ -629,6 +723,7 @@ func new_game() -> void:
 	taken_by_them = 0
 	last_path = []
 	hint_path = []
+	last_hint_why = ""
 	ai_wait = false
 	ai_token += 1
 	note = ""
@@ -663,6 +758,14 @@ func set_show_risk(on: bool) -> void:
 
 func pick_neighbour(i: int) -> void:
 	next_opponent = i
+	next_two_player = false
+	persist()
+	sheets.open_menu(false)
+
+
+## Two people share this phone from the next game (Dark at the bottom, Light at the top).
+func pick_two_player() -> void:
+	next_two_player = true
 	persist()
 	sheets.open_menu(false)
 
@@ -684,18 +787,28 @@ func replay_tips() -> void:
 # ── render ──────────────────────────────────────────────────────────────────
 func render() -> void:
 	_refresh_legal()
+	if title_room > 0.0:
+		_fit_title(title_room)
 	var opp := P.name_of(opponent)
 	var ringed := R.from_squares(legal)
 	var dests := _dests()
-	var risk: Array = R.at_risk(board, R.DARK) if (show_risk and not over) else []
+	var risk_side := to_move if two_player else R.DARK
+	var risk: Array = R.at_risk(board, risk_side) if (show_risk and not over) else []
+	if two_player:
+		opp = "Light"
 	board_view.show_view({"board": board, "selected": selected, "ringed": ringed, "dests": dests,
-		"last": last_path, "hint": hint_path, "opponent": opp, "risk": risk, "taken": taken_marks})
-	opp_plaque.show_text(opp, P.TEMPERAMENTS[opponent], R.count(board, R.LIGHT), taken_by_them, compact)
-	you_plaque.show_text("You", "Dark", R.count(board, R.DARK), taken_by_you, compact)
+		"last": last_path, "hint": hint_path, "opponent": opp, "risk": risk, "taken": taken_marks,
+		"two": two_player, "mover": to_move})
+	if two_player:
+		opp_plaque.show_text("Light", "Top · Player 2", R.count(board, R.LIGHT), taken_by_them, compact)
+		you_plaque.show_text("Dark", "Bottom · Player 1", R.count(board, R.DARK), taken_by_you, compact)
+	else:
+		opp_plaque.show_text(opp, P.TEMPERAMENTS[opponent], R.count(board, R.LIGHT), taken_by_them, compact)
+		you_plaque.show_text("You", "Dark", R.count(board, R.DARK), taken_by_you, compact)
 	status_label.text = _status()
 	undo_btn.disabled = not _can_undo()
 	hint_btn.disabled = not _can_play()
-	coach_box.visible = coach_step < P.COACH.size()
+	coach_box.visible = coach_step < P.COACH.size() and not two_player
 	coach_label.text = P.COACH[mini(coach_step, P.COACH.size() - 1)]
 
 
@@ -706,12 +819,20 @@ func _status() -> String:
 		return P.THINKING % P.name_of(opponent)
 	if note != "":
 		return note
+	if two_player:
+		if _can_play() and selected < 0 and _jumps_available():
+			return "%s: jump required." % side_name(to_move)
+		return "%s to move." % side_name(to_move)
 	if _can_play() and selected < 0 and _jumps_available():
 		return P.JUMP_STATUS
 	return P.YOUR_MOVE
 
 
 func _result_line() -> String:
+	if two_player:
+		if result == "draw":
+			return "A draw."
+		return "%s won this game." % ("Dark" if result == "dark" else "Light")
 	if result == "win":
 		return "You won this game."
 	if result == "loss":
@@ -723,6 +844,7 @@ func _result_line() -> String:
 func qa_reset(seed_value: int) -> void:
 	rng.seed = seed_value
 	next_opponent = 0
+	next_two_player = false
 	opponent = 0
 	qa_hold = false
 	new_game()
@@ -744,6 +866,19 @@ func qa_play_moves(n: int) -> void:
 		else:
 			var pick: Dictionary = AI.choose(board, R.DARK, jumps_required, 1, rng)
 			_select_move(pick["move"])
+	qa_hold = held
+	render()
+
+
+## Two-player plies through the taps: whoever is to move gets the Walt-level choice.
+func qa_play_two(n: int) -> void:
+	var held := qa_hold
+	qa_hold = true
+	for k in n:
+		if over:
+			break
+		var pick: Dictionary = AI.choose(board, to_move, jumps_required, 1, rng)
+		_select_move(pick["move"])
 	qa_hold = held
 	render()
 
@@ -778,9 +913,30 @@ func _stage(pieces: Dictionary, side: int) -> void:
 	render()
 
 
-## Screenshot and test states. Modes: mid, menu, win, crown, jump, risk.
+## Screenshot and test states. Modes: mid, menu, win, crown, jump, risk, two, two_win, help.
 func qa_mode(mode: String) -> void:
 	match mode:
+		"help":
+			qa_reset(3)
+			qa_play_moves(4)
+			hint()
+			open_help()
+		"two":
+			qa_reset(21)
+			next_two_player = true
+			new_game()
+			coach_step = P.COACH.size()
+			persist()
+			qa_play_two(5)
+		"two_win":
+			qa_reset(23)
+			next_two_player = true
+			new_game()
+			coach_step = P.COACH.size()
+			# Light's man on 18 jumps Dark's last piece on 22 and lands on 25.
+			_stage({18: -1, 22: 1}, R.LIGHT)
+			tap_square(18)
+			tap_square(25)
 		"mid":
 			qa_reset(3)
 			qa_play_moves(6)

@@ -7,23 +7,23 @@
   "source_locale": "en-US",
   "apple": {
     "name": "Checkers Porch",
-    "subtitle": "Classic checkers, no ads",
-    "promotional_text": "A calm game of American checkers with three neighbours to play. Forced jumps are explained, and the board stays readable.",
-    "description": "American checkers on a painted porch: a well-used board, a fair neighbour and no interruptions.\n\nPlay Dark from the bottom of the board and move first. Men step forward one diagonal square; kings step any diagonal. Jumps are required by default, and every capture you can make is shown on the board.\n\n• Three neighbours to play: June (gentle), Walt (steady) and Rosa (sharp)\n• Undo takes back your move and the reply\n• Hint shows the neighbour's best move as a soft arrow\n• Turn Jumps are required off for casual play, where a jump is optional\n• Records per neighbour: wins, losses, draws and your quickest win\n• Reduce motion, Sound, Vibration, Larger text and High contrast switches\n• A short guide that teaches the first moves, then gets out of the way\n\nThe game ends when one side has no piece or no legal move. It is a draw after 80 plies with no capture or man move, or when the same position occurs three times with the same side to move.\n\nPlays offline. No ads, no account and no data collection.",
-    "keywords": "checkers,draughts,classic,strategy,offline,kings,jumps,family,quiet,boardgame",
-    "release_notes": "This update adds store descriptions in more languages. The game itself is unchanged.",
+    "subtitle": "2 Players, Offline, No Ads",
+    "promotional_text": "Play a friend on one phone, or one of three neighbours. Forced jumps are explained, and the board stays readable.",
+    "description": "American checkers on a painted porch for one or two players: a well-used board, a fair neighbour or a friend across the table, and no interruptions.\n\nDark moves first, from the bottom of the board. Men step forward one diagonal square; kings step any diagonal. Jumps are required by default, and every capture you can make is shown on the board.\n\n• Two players on one phone: Dark plays from the bottom, Light from the top, and you take turns tapping\n• Or play one of three neighbours: June (gentle), Walt (steady) and Rosa (sharp)\n• Undo takes back your move and the reply; in a two-player game it takes back one move\n• Hint shows a good move as a soft arrow and says why in one sentence\n• Turn Jumps are required off for casual play, where a jump is optional\n• Records per neighbour: wins, losses, draws and your quickest win\n• Reduce motion, Sound, Vibration, Larger text and High contrast switches\n• A short guide that teaches the first moves, then gets out of the way\n\nThe game ends when one side has no piece or no legal move. It is a draw after 80 plies with no capture or man move, or when the same position occurs three times with the same side to move.\n\nPlays offline. No ads, no account and no data collection.",
+    "keywords": "draughts,two,player,friend,hotseat,pass,phone,classic,strategy,kings,jumps,family,boardgame,computer",
+    "release_notes": "New: two players on one phone. Open Menu, choose Two players · one phone, and take turns with a friend. Undo takes back one move at a time.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/checkers-porch/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "review_items": {
-      "purpose": "Checkers Porch is an original, offline, single-player game of American checkers for adults who already know the game and want a calm, readable board with no ads, purchases or timers. Three computer opponents (June, Walt, Rosa) play from gentle to strong.",
-      "setup": "no account, login, sample file or configuration. Launch the app and a game against June starts at once; a short three-step guide shows how to move. Tap one of your pieces, then a ringed square. Undo, Hint and New game are always on screen; the Menu changes opponent, text size and contrast. Progress is saved on the device only.",
+      "purpose": "Checkers Porch is an original, offline game of American checkers for adults who already know the game and want a calm, readable board with no ads, purchases or timers. Play one of three computer opponents (June, Walt, Rosa, gentle to strong) or two players on one phone.",
+      "setup": "no account, login, sample file or configuration. Launch the app and a game against June starts at once; a short three-step guide shows how to move. Tap one of your pieces, then a ringed square. Undo, Hint and New game are always on screen; the Menu changes opponent (including Two players · one phone), text size and contrast. Progress is saved on the device only.",
       "material": "not applicable. The rules are traditional public-domain games; all art, figures and puzzles are original to this app."
     }
   },
   "google_play": {
-    "title": "Checkers Porch",
-    "short_description": "Classic American checkers with three neighbours and no ads.",
-    "full_description": "American checkers on a painted porch: a well-used board, a fair neighbour and no interruptions.\n\nPlay Dark from the bottom of the board and move first. Men step forward one diagonal square; kings step any diagonal. Jumps are required by default, and every capture you can make is shown on the board.\n\n• Three neighbours to play: June (gentle), Walt (steady) and Rosa (sharp)\n• Undo takes back your move and the reply\n• Hint shows the neighbour's best move as a soft arrow\n• Turn Jumps are required off for casual play, where a jump is optional\n• Records per neighbour: wins, losses, draws and your quickest win\n• Reduce motion, Sound, Vibration, Larger text and High contrast switches\n• A short guide that teaches the first moves, then gets out of the way\n\nThe game ends when one side has no piece or no legal move. It is a draw after 80 plies with no capture or man move, or when the same position occurs three times with the same side to move.\n\nPlays offline. No ads, no account and no data collection.",
+    "title": "Checkers Porch: 2 Player",
+    "short_description": "Classic checkers for 2 players on one phone, or play the computer. No ads.",
+    "full_description": "American checkers on a painted porch for one or two players: a well-used board, a fair neighbour or a friend across the table, and no interruptions.\n\nDark moves first, from the bottom of the board. Men step forward one diagonal square; kings step any diagonal. Jumps are required by default, and every capture you can make is shown on the board.\n\n• Two players on one phone: Dark plays from the bottom, Light from the top, and you take turns tapping\n• Or play one of three neighbours: June (gentle), Walt (steady) and Rosa (sharp)\n• Undo takes back your move and the reply; in a two-player game it takes back one move\n• Hint shows a good move as a soft arrow and says why in one sentence\n• Turn Jumps are required off for casual play, where a jump is optional\n• Records per neighbour: wins, losses, draws and your quickest win\n• Reduce motion, Sound, Vibration, Larger text and High contrast switches\n• A short guide that teaches the first moves, then gets out of the way\n\nThe game ends when one side has no piece or no legal move. It is a draw after 80 plies with no capture or man move, or when the same position occurs three times with the same side to move.\n\nPlays offline. No ads, no account and no data collection.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/checkers-porch/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"
@@ -31,8 +31,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.checkersporch",
     "package_id": "com.streamentry.checkersporch",
-    "version_name": "1.0.2",
-    "version_code": 9,
+    "version_name": "1.0.3",
+    "version_code": 10,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ (all content descriptors None) / Everyone",
@@ -47,6 +47,6 @@
     "apple_listing_note": "2026-12-03 via API: listing text, 6.9-inch screenshots, rights (no third-party content), categories, age rating, free price in 176 territories, review contact and per-game review notes; App Privacy published in the browser. Build 8 uploaded and submitted; state WAITING_FOR_REVIEW, read back 2026-12-03. English only; translations not done.",
     "i18n_note": "2026-12-04: en + 75 machine-translated listings in docs/store/i18n (status 'native review pending'; each says the game's text is in English). Pushed by API to the Apple 1.0.2 version: 50 locales with description, keywords, promotional text, What's New and subtitle. Build 1.0.2 (9) uploaded; submitted 2026-12-04 with the founder's approval (WAITING_FOR_REVIEW, AFTER_APPROVAL). Play listings go up when the Play app is created."
   },
-  "keyword_status": "draft terms; no keyword-demand evidence",
+  "keyword_status": "2026-12-13 ASO daily review: targets 'checkers 2 players' (Apple autocomplete: 7 variants incl. 'checkers 2 players offline'); no keyword volume measured",
   "english_review": "not yet reviewed by the account owner"
 }
