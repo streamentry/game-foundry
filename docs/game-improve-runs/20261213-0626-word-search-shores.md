@@ -47,3 +47,7 @@ Undo after the completing move still leaves the next board unlocked and the badg
   - Saved in the console: privacy policy; no ads; no sign-in; no advertising ID (the AAB requests only `VIBRATE`, plus Godot's `DUMP`); target age 18 and over; no data collected or shared; not a government app; no financial or health features; trader yes (ToS https://cjs.vn/terms/, the owner's recorded answer); category Word. Setup shows 11 of 12 complete.
   - **Open (owner):** the content rating questionnaire, which requires agreeing to IARC's terms. Then: countries, then Send for review. Play may also require a closed test with 12 testers for 14 days on this Personal account.
   - Not sent for review, not approved, not live.
+
+### Play follow-up (2026-12-13, owner request)
+
+The owner asked agents to fill the remaining forms. The IARC content rating was completed (Game; every question answered No; results: ESRB Everyone, PEGI 3, IARC 3+), with IARC's Terms of Use accepted at the owner's request. Countries: all 178. Release 1.0.2 (9) and 99 changes (release, countries, 87 listings) were **sent for review** from Publishing overview. The API cannot complete a first release on a draft app ("Only releases with status draft may be created on draft app"), so the first send goes through the console. Not approved and not live. AGENTS.md now carries the standing authorization for these forms on local-only games.
