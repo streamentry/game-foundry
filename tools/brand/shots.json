@@ -555,6 +555,60 @@
    "Clear the board"
   ]
  ],
+ "crazy-eights-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "First to 100"
+  ]
+ ],
+ "backgammon-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Bear off to win"
+  ]
+ ],
+ "canasta-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Reach 5,000"
+  ]
+ ],
  "chess-puzzles-table": [
   [
    "launch",

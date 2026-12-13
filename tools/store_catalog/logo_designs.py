@@ -397,6 +397,38 @@ def ten_pair_table(L: Logo) -> None:
     L.line([(a[0] + 70, a[1] + 70), (b[0] - 70, b[1] - 70)], fill=saffron, width=22, glow=saffron)
 
 
+def crazy_eights_table(L: Logo) -> None:
+    """An ivory card with a big 8 and an amber suit ring on plum."""
+    ivory, ink, amber, berry = hexc("#FBF6E9"), hexc("#1F1630"), hexc("#F2B24A"), hexc("#7A2E5A")
+    L.tile((250, 250, 640, 800), fill=berry, radius=48)
+    L.tile((384, 224, 774, 774), fill=ivory, radius=48)
+    L.text(579, 470, "8", 360, fill=ink)
+    L.circle(579, 690, 38, amber)
+
+
+def backgammon_table(L: Logo) -> None:
+    """Teal and rust triangles with a bone checker and a ringed ebony checker."""
+    teal, rust, bone, ebony, gold = hexc("#2F7F86"), hexc("#C25A32"), hexc("#F4E8D2"), hexc("#1E1410"), hexc("#E3B04B")
+    for i in range(5):
+        x = 150 + i * 150
+        col = teal if i % 2 == 0 else rust
+        L.polygon([(x, 830), (x + 150, 830), (x + 75, 330)], col)
+    L.circle(375, 760, 70, bone, shadow=True)
+    L.circle(525, 760, 70, ebony, shadow=True, outline=bone, width=12)
+    L.circle(375, 620, 70, bone, shadow=True)
+    L.tile((130, 830, 894, 860), fill=gold, radius=14, shadow=False, highlight=False)
+
+
+def canasta_table(L: Logo) -> None:
+    """Three fanned ivory cards with a brass star (wild) on felt."""
+    ivory, ink, brass, ox = hexc("#F8F1DE"), hexc("#1F2A22"), hexc("#CFA24A"), hexc("#6B1D2A")
+    L.tile((220, 280, 560, 780), fill=ox, radius=44)
+    L.tile((340, 250, 680, 750), fill=ivory, radius=44)
+    L.tile((460, 220, 800, 720), fill=ivory, radius=44)
+    L.text(630, 400, "2", 260, fill=ink)
+    L.circle(630, 600, 46, brass)
+
+
 def chess_puzzles_table(L: Logo) -> None:
     """A slate and cream board with a dark king and an ember check ring."""
     cream, slate, ember, ink = hexc("#ECE4D2"), hexc("#758A9E"), hexc("#E8663C"), hexc("#1B2128")
@@ -413,6 +445,9 @@ def chess_puzzles_table(L: Logo) -> None:
 
 DESIGNS = {
     "chess-puzzles-table": ("#27323D", "#18212A", chess_puzzles_table),
+    "canasta-table": ("#0F4630", "#09301F", canasta_table),
+    "backgammon-table": ("#4A2E1F", "#2B1A11", backgammon_table),
+    "crazy-eights-table": ("#3A2A5C", "#231838", crazy_eights_table),
     "ten-pair-table": ("#2B2623", "#1B1613", ten_pair_table),
     "dominoes-table": ("#1F3A33", "#14261F", dominoes_table),
     "mine-sweep-table": ("#F1E7D0", "#E8DCBF", mine_sweep_table),
