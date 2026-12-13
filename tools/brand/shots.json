@@ -537,6 +537,24 @@
    "Out in one"
   ]
  ],
+ "ten-pair-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Clear the board"
+  ]
+ ],
  "crazy-eights-table": [
   [
    "launch",

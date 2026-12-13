@@ -383,6 +383,20 @@ def dominoes_table(L: Logo) -> None:
     tile(254, 540, 4, 2)
 
 
+def ten_pair_table(L: Logo) -> None:
+    """Sage number tiles: a 3 and a 7 that make ten, linked by a saffron bar."""
+    sage, ink, saffron, dim = hexc("#8DB39A"), hexc("#1B261F"), hexc("#F0B13A"), hexc("#3A322D")
+    cells = grid_boxes(3, 3, 212, 212, 180, 20)
+    for (r, c), b in cells.items():
+        L.tile(b, fill=dim, radius=28, shadow=False, highlight=False)
+    for (r, c), n in (((0, 0), "3"), ((2, 2), "7")):
+        b = cells[(r, c)]
+        L.tile(b, fill=sage, radius=28)
+        L.text(*center(b), n, 120, fill=ink)
+    a, b = center(cells[(0, 0)]), center(cells[(2, 2)])
+    L.line([(a[0] + 70, a[1] + 70), (b[0] - 70, b[1] - 70)], fill=saffron, width=22, glow=saffron)
+
+
 def crazy_eights_table(L: Logo) -> None:
     """An ivory card with a big 8 and an amber suit ring on plum."""
     ivory, ink, amber, berry = hexc("#FBF6E9"), hexc("#1F1630"), hexc("#F2B24A"), hexc("#7A2E5A")
@@ -394,6 +408,7 @@ def crazy_eights_table(L: Logo) -> None:
 
 DESIGNS = {
     "crazy-eights-table": ("#3A2A5C", "#231838", crazy_eights_table),
+    "ten-pair-table": ("#2B2623", "#1B1613", ten_pair_table),
     "dominoes-table": ("#1F3A33", "#14261F", dominoes_table),
     "mine-sweep-table": ("#F1E7D0", "#E8DCBF", mine_sweep_table),
     "four-in-a-row-table": ("#0E3B43", "#072228", four_in_a_row_table),
