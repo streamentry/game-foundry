@@ -590,5 +590,23 @@
    "win",
    "Bear off to win"
   ]
+ ],
+ "canasta-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Reach 5,000"
+  ]
  ]
 }

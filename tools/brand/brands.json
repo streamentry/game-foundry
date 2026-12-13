@@ -541,5 +541,22 @@
   "text": {
    "path": "games/backgammon-table/fonts/AtkinsonHyperlegible-Regular.ttf"
   }
+ },
+ "canasta-table": {
+  "name": "Canasta Table",
+  "tagline": "Canasta, no ads or timer",
+  "icon": "icon-v1.png",
+  "bg": "#0F4630",
+  "bg2": "#09301F",
+  "ink": "#F8F1DE",
+  "muted": "#B9CDB8",
+  "accent": "#CFA24A",
+  "display": {
+   "path": "games/canasta-table/fonts/SourceSerif4-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/canasta-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
  }
 }

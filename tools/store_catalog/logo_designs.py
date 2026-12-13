@@ -419,7 +419,18 @@ def backgammon_table(L: Logo) -> None:
     L.tile((130, 830, 894, 860), fill=gold, radius=14, shadow=False, highlight=False)
 
 
+def canasta_table(L: Logo) -> None:
+    """Three fanned ivory cards with a brass star (wild) on felt."""
+    ivory, ink, brass, ox = hexc("#F8F1DE"), hexc("#1F2A22"), hexc("#CFA24A"), hexc("#6B1D2A")
+    L.tile((220, 280, 560, 780), fill=ox, radius=44)
+    L.tile((340, 250, 680, 750), fill=ivory, radius=44)
+    L.tile((460, 220, 800, 720), fill=ivory, radius=44)
+    L.text(630, 400, "2", 260, fill=ink)
+    L.circle(630, 600, 46, brass)
+
+
 DESIGNS = {
+    "canasta-table": ("#0F4630", "#09301F", canasta_table),
     "backgammon-table": ("#4A2E1F", "#2B1A11", backgammon_table),
     "crazy-eights-table": ("#3A2A5C", "#231838", crazy_eights_table),
     "ten-pair-table": ("#2B2623", "#1B1613", ten_pair_table),
