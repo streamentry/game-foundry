@@ -389,6 +389,58 @@
    "weight": 500
   }
  },
+ "pyramid-table": {
+  "name": "Pyramid Table",
+  "tagline": "Solitaire, no ads, no timer",
+  "icon": "icon-v1.png",
+  "bg": "#1D2455",
+  "bg2": "#121738",
+  "ink": "#EEF0FB",
+  "muted": "#B5BCE0",
+  "accent": "#F5A524",
+  "display": {
+   "path": "games/pyramid-table/fonts/Fraunces-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/pyramid-table/fonts/Nunito-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "tripeaks-table": {
+  "name": "TriPeaks Table",
+  "tagline": "Solitaire, no ads, no timer",
+  "icon": "icon-v1.png",
+  "bg": "#123B2B",
+  "bg2": "#0B2A1E",
+  "ink": "#EEF0FB",
+  "muted": "#B5BCE0",
+  "accent": "#F2B544",
+  "display": {
+   "path": "games/tripeaks-table/fonts/Fraunces-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/tripeaks-table/fonts/Nunito-Variable.ttf",
+   "weight": 500
+  }
+ },
+ "gin-rummy-table": {
+  "name": "Gin Rummy Table",
+  "tagline": "Gin Rummy, no ads, no timer",
+  "icon": "icon-v1.png",
+  "bg": "#4A1426",
+  "bg2": "#2B0A16",
+  "ink": "#F8EAE2",
+  "muted": "#D69AA7",
+  "accent": "#D9A441",
+  "display": {
+   "path": "games/gin-rummy-table/fonts/IBMPlexSerif-Bold.ttf"
+  },
+  "text": {
+   "path": "games/gin-rummy-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
+ },
  "four-in-a-row-table": {
   "name": "Four in a Row Table",
   "tagline": "Four in a Row, no ads",

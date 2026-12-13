@@ -297,6 +297,40 @@ def freecell_table(L: Logo) -> None:
     _heart(L, 560, 720, 130, rose)
 
 
+def pyramid_table(L: Logo) -> None:
+    """A pyramid of cards, the apex lit saffron."""
+    ivory, sf = hexc("#FBF7EE"), hexc("#F5A524")
+    rows = [1, 2, 3, 4]
+    for r, n in enumerate(rows):
+        for k in range(n):
+            cx = 512 + (k - (n - 1) / 2) * 190
+            y = 190 + r * 170
+            L.tile((cx - 80, y, cx + 80, y + 250), fill=ivory, radius=26, outline=sf if r == 0 else None, width=10, highlight=False)
+
+
+def tripeaks_table(L: Logo) -> None:
+    """Three stepped peaks of cards, the front row face up."""
+    ivory, am, back = hexc("#FBF7EE"), hexc("#F2B544"), hexc("#6B2D4E")
+    w, h, gap = 84, 120, 96
+    for px in (230, 512, 794):
+        for r in range(3):
+            y = 380 + r * 105
+            for k in range(r + 1):
+                cx = px + (k - r / 2) * gap
+                front = r == 2
+                L.tile((cx - w / 2, y, cx + w / 2, y + h), fill=ivory if front else back, radius=16,
+                       outline=None if front else am, width=5, highlight=False)
+
+
+def gin_rummy_table(L: Logo) -> None:
+    """A fanned hand with a brass run bar."""
+    ivory, brass = hexc("#FAF3E4"), hexc("#D9A441")
+    for k in range(5):
+        x = 170 + k * 130
+        L.tile((x, 300 + abs(k - 2) * 28, x + 190, 720 + abs(k - 2) * 28), fill=ivory, radius=26, highlight=False)
+    L.tile((200, 800, 824, 850), fill=brass, radius=25, highlight=False)
+
+
 def four_in_a_row_table(L: Logo) -> None:
     """A teal board with four coral discs in a diagonal line and a gold winning stroke."""
     board, hole, coral, cream, gold = hexc("#14505F"), hexc("#072228"), hexc("#F26B5B"), hexc("#F6EBD3"), hexc("#F2C14E")
@@ -319,6 +353,9 @@ def four_in_a_row_table(L: Logo) -> None:
 
 DESIGNS = {
     "four-in-a-row-table": ("#0E3B43", "#072228", four_in_a_row_table),
+    "gin-rummy-table": ("#4A1426", "#2B0A16", gin_rummy_table),
+    "tripeaks-table": ("#123B2B", "#0B2A1E", tripeaks_table),
+    "pyramid-table": ("#1D2455", "#121738", pyramid_table),
     "freecell-table": ("#0E3D4A", "#082A33", freecell_table),
     "euchre-table": ("#1E2B45", "#141D31", euchre_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),
