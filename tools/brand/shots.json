@@ -483,6 +483,24 @@
    "Rules one tap away"
   ]
  ],
+ "four-in-a-row-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Win in four"
+  ]
+ ],
  "mine-sweep-table": [
   [
    "launch",
