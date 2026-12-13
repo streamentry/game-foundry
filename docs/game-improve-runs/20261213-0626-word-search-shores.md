@@ -38,4 +38,12 @@ Undo after the completing move still leaves the next board unlocked and the badg
 
 ## Store (2026-12-13)
 
-See the "Store" section appended after the release steps.
+- **PR:** https://github.com/streamentry/game-foundry/pull/384, merged after all checks passed (merge 6d1a51d9).
+- **iOS:** the live state is 1.0.0 (build 4), `WAITING_FOR_REVIEW`. Build **1.0.2 (9)** was built from 4007e95c (CI green) and **uploaded** with altool (`UPLOAD SUCCEEDED`). Following the runbook, it was **not submitted** while 1.0.0 waits for review. Next step: open 1.0.2 after 1.0.0 is approved, push the localized listing (`i18n_store.py apple`), and submit. Build note: three keychain identities share the name "iPhone Distribution: CLOUDJET…", and Xcode picked one the profile does not include. The archive was signed by pinning the identity to the profile's certificate hash (`77F981…`) for this build only (preset restored, not committed), and the IPA was exported with `signingCertificate` set to that hash. Future iOS builds of any catalog game may hit the same error.
+- **Android:** the app was **created** in Play Console (app ID 4973501860942807580; Game, Free; both create-app declarations ticked under the 2026-12-10 owner authorization).
+  - Build 9 is a **draft** production release (`committed versionCodes=[9] track=[('draft', ['9'])]`).
+  - Listing assets: the en-US listing, the v2 512 px icon, the feature graphic and five 1080×1920 framed screenshots from the real build.
+  - **86 localized listings** were pushed (`i18n_store.py play`: failed=0).
+  - Saved in the console: privacy policy; no ads; no sign-in; no advertising ID (the AAB requests only `VIBRATE`, plus Godot's `DUMP`); target age 18 and over; no data collected or shared; not a government app; no financial or health features; trader yes (ToS https://cjs.vn/terms/, the owner's recorded answer); category Word. Setup shows 11 of 12 complete.
+  - **Open (owner):** the content rating questionnaire, which requires agreeing to IARC's terms. Then: countries, then Send for review. Play may also require a closed test with 12 testers for 14 days on this Personal account.
+  - Not sent for review, not approved, not live.
