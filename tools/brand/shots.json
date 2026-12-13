@@ -554,5 +554,23 @@
    "win",
    "Clear the board"
   ]
+ ],
+ "crazy-eights-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "First to 100"
+  ]
  ]
 }
