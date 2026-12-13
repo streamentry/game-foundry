@@ -8,7 +8,7 @@ bridge-isles,logic,hashi bridges puzzles,US,en-US,hypothesis,backlog
 cage-hearth,number,arithmetic cage puzzles,US,en-US,hypothesis,backlog
 checkers-porch,board,checkers against computer,US,en-US,hypothesis,backlog
 codeword-press,word,codeword crossword puzzles,US,en-US,hypothesis,backlog
-cribbage-table,card,cribbage against computer,US,en-US,hypothesis,backlog
+cribbage-table,card,cribbage offline,US,en-US,researched,active
 cutting-room,experimental,,,,unassigned,separate-experiment
 daily-fill-in,word,fill in crossword puzzles,US,en-US,hypothesis,existing-priority
 daily-logic-mystery,logic,logic grid mysteries,US,en-US,hypothesis,existing-priority
