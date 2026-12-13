@@ -397,7 +397,22 @@ def ten_pair_table(L: Logo) -> None:
     L.line([(a[0] + 70, a[1] + 70), (b[0] - 70, b[1] - 70)], fill=saffron, width=22, glow=saffron)
 
 
+def chess_puzzles_table(L: Logo) -> None:
+    """A slate and cream board with a dark king and an ember check ring."""
+    cream, slate, ember, ink = hexc("#ECE4D2"), hexc("#758A9E"), hexc("#E8663C"), hexc("#1B2128")
+    cells = grid_boxes(3, 3, 212, 212, 200, 0)
+    for (r, c), b in cells.items():
+        L.tile(b, fill=cream if (r + c) % 2 == 0 else slate, radius=0, shadow=False, highlight=False)
+    L.circle(512, 512, 150, None, outline=ember, width=20)
+    L.polygon([(412, 700), (612, 700), (580, 640), (444, 640)], ink)
+    L.polygon([(448, 640), (576, 640), (556, 520), (468, 520)], ink)
+    L.circle(512, 480, 52, ink)
+    L.tile((498, 372, 526, 440), fill=ink, radius=6, shadow=False, highlight=False)
+    L.tile((476, 392, 548, 418), fill=ink, radius=6, shadow=False, highlight=False)
+
+
 DESIGNS = {
+    "chess-puzzles-table": ("#27323D", "#18212A", chess_puzzles_table),
     "ten-pair-table": ("#2B2623", "#1B1613", ten_pair_table),
     "dominoes-table": ("#1F3A33", "#14261F", dominoes_table),
     "mine-sweep-table": ("#F1E7D0", "#E8DCBF", mine_sweep_table),
