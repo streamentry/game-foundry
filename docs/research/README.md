@@ -8,6 +8,8 @@ The current first screen compares 30 U.S. and regional queries across adult-orie
 
 **Proposed global visual playtests:** [Good Eye, Quiet Shot and One Path](global-45plus-top-three-games-2026-11-21.md), in that order. This user-requested exploration tests comprehension, voluntary replay, return and referred players. Its ranking reflects test cost and learning value, not measured ASO opportunity. The search-led method and production gates below remain in force; a different commercial acquisition route needs a documented distribution decision before production.
 
+**Reusable recipe — idea finding from store search:** [the ASO idea-research playbook](aso-idea-research-playbook.md) (term list → `tools/aso_keyword_scan.py` → popularity spot check → competitor read → classify → retarget-first test). Worked example: [top 20 offline games](top-20-offline-aso-games-2026-12-13.md) (2026-12-13).
+
 **Competitor catalogs:** [what nine evergreen publishers ship and where they overlap our games](competitors/README.md) (2026-12-01). Conceptis is the incumbent for most of our logic puzzles, including Kakuro.
 
 ## Long-tail discovery update (2026-12-10)
