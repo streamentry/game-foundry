@@ -36,3 +36,10 @@ Command pattern: `G=/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot; cd 
 
 ## Next suggested idea
 - A first-board playtest with 50–64 adults measuring taps-to-first-move and whether "?" is found; then decide whether the board-1 line needs a second line.
+
+## Store (2026-12-14)
+- **Version:** 1.0.2, build 9 (PR #416, merged). Signed IPA and AAB built with `build_all.sh` from that commit; IPA Info.plist checked: 1.0.2 / 9 / `com.streamentry.wordsquarestudio`.
+- **iOS:** build 9 uploaded to App Store Connect (altool: UPLOAD SUCCEEDED). Processing is not confirmed. Live 1.0.0 build 4 is still WAITING_FOR_REVIEW, so the new build is not submitted. Submit it as the next version after that review (runbook step 4).
+- **Android:** not created. The Play app needs the browser in Play Console. Claude in Chrome was not connected this run, and the weekly new-app limit was reached on 2026-12-13 for other apps. No AAB upload was possible without the app record.
+- **Store copy:** English What's New added (`apple.release_notes`). The 190-board copy in `en-US.json` is unchanged. `check_i18n.py`: 0 problems.
+- **Not verified:** new store screenshots for the help sheet (none taken from the real build for this release), translated What's New, device run of 1.0.2.
