@@ -440,5 +440,22 @@
   "text": {
    "path": "games/gin-rummy-table/fonts/AtkinsonHyperlegible-Regular.ttf"
   }
+ },
+ "dominoes-table": {
+  "name": "Dominoes Table",
+  "tagline": "Dominoes, no ads or timer",
+  "icon": "icon-v1.png",
+  "bg": "#1F3A33",
+  "bg2": "#14261F",
+  "ink": "#F6EDD6",
+  "muted": "#A9C2B6",
+  "accent": "#C9892B",
+  "display": {
+   "path": "games/dominoes-table/fonts/SourceSerif4-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/dominoes-table/fonts/Lato-Regular.ttf"
+  }
  }
 }

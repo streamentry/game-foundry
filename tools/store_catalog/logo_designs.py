@@ -331,7 +331,24 @@ def gin_rummy_table(L: Logo) -> None:
     L.tile((200, 800, 824, 850), fill=brass, radius=25, highlight=False)
 
 
+def dominoes_table(L: Logo) -> None:
+    """Two ivory domino tiles meeting end to end, 6-4 and 4-2, on green felt."""
+    ivory, ink, gold = hexc("#F6EDD6"), hexc("#1B1F1D"), hexc("#C9892B")
+    pips = {2: [(0, 0), (2, 2)], 4: [(0, 0), (2, 0), (0, 2), (2, 2)], 6: [(0, 0), (0, 1), (0, 2), (2, 0), (2, 1), (2, 2)]}
+
+    def tile(x0, y0, a, b):
+        L.tile((x0, y0, x0 + 520, y0 + 260), fill=ivory, radius=40, highlight=False)
+        L.line([(x0 + 260, y0 + 30), (x0 + 260, y0 + 230)], fill=gold, width=8)
+        for half, n in ((0, a), (1, b)):
+            for (c, r) in pips[n]:
+                L.circle(x0 + half * 260 + 55 + c * 75, y0 + 55 + r * 75 if False else y0 + 50 + r * 80, 22, ink)
+
+    tile(250, 250, 6, 4)
+    tile(254, 540, 4, 2)
+
+
 DESIGNS = {
+    "dominoes-table": ("#1F3A33", "#14261F", dominoes_table),
     "gin-rummy-table": ("#4A1426", "#2B0A16", gin_rummy_table),
     "tripeaks-table": ("#123B2B", "#0B2A1E", tripeaks_table),
     "pyramid-table": ("#1D2455", "#121738", pyramid_table),
