@@ -1,0 +1,71 @@
+# Spades Table — design system
+
+Skills loaded for this build: `gamedev:card-game`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:godot-gdscript-headless-testing`.
+
+## Why this game exists
+Search-led bet: "spades offline" on the US App Store (see `docs/discovery.json` and `docs/research/top-20-offline-aso-games-2026-12-13.md`). The top ten for that query include apps with 25–344 ratings. The player job: partnership spades against the computer, at your own pace, with no ads, no account and no surprises at scoring time. This is a hypothesis, not proven demand.
+
+## Fantasy & context
+A late-evening card table under a warm lamp: deep teal felt, ivory cards, a copper key button and a brass spade that lights when spades are broken. You and a steady computer partner sit across from each other; West and East sit at the sides.
+
+## First 30 seconds
+The app opens straight into the first hand's bid, with no splash or menu. The coach line teaches by doing, in three steps:
+1. Bid: "Tap a number: the tricks you expect to win."
+2. First card: "Follow the suit led. Spades beat other suits."
+3. First trick won: "Your bid plus Partner's is your team's goal."
+
+Your first card is about 3 taps in (number, Bid, card). The signature moment comes at the end of each hand: the plaque stamps MADE or SET and the scoring sheet counts the hand line by line.
+
+## Core loop & pacing
+Deal, bid (computer seats bid in 0.5 s steps), 13 tricks (0.55 s per computer card, a 0.9 s pause to read a finished trick), score, next hand. A game is 500 points (about 8–12 hands), or 300 for a short game. There is no timer; nothing moves while it is your turn.
+
+## Retention (ethical)
+A table record in the menu (games, won, best hand, Nils made). No streaks, currency, energy, notifications or ads.
+
+## Visual system
+| Token | Hex | Use |
+| --- | --- | --- |
+| FELT | #1D393E | page and table |
+| FELT_DEEP | #14292D | table inset, grain |
+| ON_FELT | #EAF1EC | text on felt |
+| IVORY | #FBF7EE | cards, plaques, sheets |
+| INK | #1E2629 | text on ivory |
+| US | #1D6A85 | your team |
+| THEM | #A4502A | opponents |
+| COPPER / COPPER_EDGE | #D9894A / #8E4F22 | key button |
+| BRASS | #F2C14E | winning card, broken spades, filled pips |
+| CARD_RED / CARD_BLUE / CARD_GREEN | #B3261E / #1F5AA6 / #2E6B3A | suits (blue and green only with four-colour suits) |
+
+Contrast (WCAG): ON_FELT on FELT 10.7:1; INK on IVORY 14.4:1; US on IVORY 5.7:1; THEM on IVORY 5.2:1; INK on COPPER 5.6:1; CARD_RED on IVORY 6.1:1; CARD_BLUE 6.4:1; CARD_GREEN 6.0:1; BRASS on FELT 7.3:1. `tests/test_contrast.gd` checks the live scene, also with High contrast.
+
+Type: **Alegreya** (titles, scores; lining figures) + **Manrope** (UI). Both OFL, in `fonts/`. No other catalog title uses this pairing.
+
+Marks, never colour alone: the winning card is lifted with a gold edge; unplayable cards are faded *and* lowered; bid rings fill with tricks and bags are drawn as small squares; a Nil bid is a "Nil" pill that is crossed out when broken; the spade badge is hollow (not broken) or filled (broken). Every mark has an accessibility name and a line in the "?" key.
+
+## Motion language
+| Event | Motion | Reduce motion |
+| --- | --- | --- |
+| Deal | hand staggers in | instant |
+| Card played | glides from the seat to the centre in 0.22 s | snaps |
+| Trick won | the four cards slide to the winner in 0.35 s | removed instantly |
+| Illegal card | small shake, reason in the status line | no shake |
+| Hand end | MADE/SET stamp pops; the Us plaque sweeps if made | static stamp |
+| Game won | confetti burst | none |
+
+## Audio direction
+Kit sounds: a soft tap, a card place, a chime when your team makes its bid, a low error tone, and a solve flourish for a won game. Sound and Vibration switches are in the menu.
+
+## Accessibility
+16 px text floor (`test_text_size`), Larger text and High contrast, Reduce motion, 44 pt or larger targets, four-colour suits, safe-area insets, an undo for every bid and card, and a "?" help sheet with rules, a key to every mark and "Why?" for the last hint.
+
+## Copy voice
+Short, plain and adult. The status line holds at most 10 words. No exclamation marks and no praise for routine moves.
+
+## QA modes
+`tools/qa_shot.gd` modes: `launch`, `bid`, `mid`, `hand`, `win`, `help`.
+
+## Not doing
+Blind Nil, online play, jokers or other house variants, multiplayer, leaderboards or ads.
+
+## Open validation
+Age fit with players aged 40+, the AI's feel as a partner, real-device performance, and search demand are all unverified.
