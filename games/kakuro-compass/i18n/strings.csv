@@ -102,3 +102,7 @@ a digit repeats.,a digit repeats.
 column %d,column %d
 row %d,row %d
 these digits cannot reach %d.,these digits cannot reach %d.
+"%s %d in %s can only be %s, so this square cannot be %s.","%s %d in %s can only be %s, so this square cannot be %s."
+"%s %d in %s needs the digit %d, and this is the only square in that run where %d can go.","%s %d in %s needs the digit %d, and this is the only square in that run where %d can go."
+"%s %d in %s has the digit %d at row %d, column %d, so this square cannot be %d.","%s %d in %s has the digit %d at row %d, column %d, so this square cannot be %d."
+one of %s,one of %s

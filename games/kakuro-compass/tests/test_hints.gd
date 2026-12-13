@@ -13,6 +13,8 @@ const HintLog = preload("res://scripts/hint_log.gd")
 const Progress = preload("res://scripts/progress.gd")
 var checks: int = 0
 var failures: int = 0
+## Ratchet: boards solved by forced deductions alone must not drop below this.
+const FORCED_FLOOR: int = 88
 
 
 func expect(ok: bool, message: String) -> void:
@@ -180,10 +182,43 @@ func _check_logical() -> void:
 	expect(untouched == snapshot, "next_step never mutates the entries it receives")
 
 
+## Forced deductions alone (next_step "forced", never a narrow guess) solve whole boards. Each
+## forced digit must equal the reference answer, and a board solved this way takes exactly one
+## forced step per empty square. Returns how many boards were solved this way.
+func _check_forced_deductions() -> int:
+	var solved_count: int = 0
+	for i in range(Factory.COUNT):
+		var level: Dictionary = Factory.make(i)
+		var reference: Array = _reference_entries(level, i)
+		var entries: Array = Rules.empty_entries(level)
+		var blanks: int = _open_count(level)
+		var steps: int = 0
+		var all_forced: bool = true
+		while steps <= blanks and not Rules.complete(level, entries):
+			var step: Dictionary = Hints.next_step(level, entries)
+			if str(step["kind"]) != "forced":
+				all_forced = false
+				break
+			var cell: int = int(step["cell"])
+			expect(int(entries[cell]) == 0, "board %d forced step names an empty square" % i)
+			expect(int(step["digit"]) == int(reference[cell]),
+				"board %d deduced digit matches reference at cell %d" % [i, cell])
+			entries[cell] = int(step["digit"])
+			steps += 1
+		if all_forced and Rules.complete(level, entries):
+			solved_count += 1
+			expect(steps == blanks, "board %d logic solve takes one step per empty square" % i)
+	return solved_count
+
+
 func _run() -> void:
 	_clean()
 	_check_fallback()
 	_check_logical()
+	var forced_solved: int = _check_forced_deductions()
+	print("Boards solved by forced deductions only: %d of %d" % [forced_solved, Factory.COUNT])
+	expect(forced_solved >= FORCED_FLOOR,
+		"forced deductions solve at least %d boards (got %d)" % [FORCED_FLOOR, forced_solved])
 
 	# Scene: mistake, nudge, reveal, undo, repeated hints, solve note.
 	var level0 := Factory.make(0)

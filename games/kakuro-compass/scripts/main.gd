@@ -18,6 +18,9 @@ const Chapters = preload("res://scripts/chapters.gd")
 const UndoStack = preload("res://scripts/undo_stack.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const CompassMark = preload("res://scripts/compass_mark.gd")
+const HelpSheet = preload("res://scripts/help_sheet.gd")
+const Display = preload("res://scripts/display.gd")
+const SolveGlow = preload("res://scripts/solve_glow.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 ## Cell px per board size, chosen so a 414 px portrait screen keeps cells at 44 px or more.
@@ -48,6 +51,11 @@ const ERROR := Color("#9C2F2A")
 const FOCUS := Color("#0B1A3B")
 const SHADOW := Color(0.04, 0.10, 0.23, 0.16)
 const CLEAR := Color(0.0, 0.0, 0.0, 0.0)
+# High contrast (X4) palette: every text pair reaches 7:1 (tests/test_contrast.gd lists them).
+const INK_MUTED_HC := Color("#2B2F3F")   # muted text on SURFACE, PAPER and SURFACE_ALT (8:1 or more)
+const CLUE_INK_HC := Color("#FFE9A8")    # brass sums on the navy clue tile (about 12:1)
+const ERROR_HC := Color("#7A1F1B")
+const SUCCESS_HC := Color("#1F4D35")
 
 var state: Dictionary = {}
 ## The saved journey while a daily board is open (empty otherwise). The journey is
@@ -70,7 +78,6 @@ var heading: Label
 var progress_chip: PanelContainer
 var chip_label: Label
 var title_label: Label
-var rules_label: Label
 var chapter_label: Label
 var badge_label: Label
 var daily_button: Button
@@ -87,6 +94,11 @@ var next_button: Button
 var undo_button: Button
 var hint_button: Button
 var reduce_toggle: CheckButton
+var help_button: Button
+var help_panel: Control              # the HelpSheet (untyped access to open/close/reduced_motion)
+var compass_mark: Control            # the faint compass watermark on the board (settles on a solve)
+## The last hint's sentence on the current board, shown under "Why?" on the help sheet.
+var last_why: String = ""
 
 
 func _ready() -> void:
@@ -254,6 +266,42 @@ func _card_box() -> StyleBoxFlat:
     return card
 
 
+## High contrast (X4) is the shared Display switch (saved in user://display.json), so the
+## game follows it rather than adding a second toggle. Display itself paints text white or
+## black; the game's own palette steps up to the 7:1 pairs below for the ink it sets.
+func _hc() -> bool:
+    Display.load_settings()
+    return Display.high_contrast
+
+
+func _muted() -> Color:
+    return INK_MUTED_HC if _hc() else INK_MUTED
+
+
+func _clue_ink() -> Color:
+    return CLUE_INK_HC if _hc() else CLUE_INK
+
+
+func _error_ink() -> Color:
+    return ERROR_HC if _hc() else ERROR
+
+
+func _success_ink() -> Color:
+    return SUCCESS_HC if _hc() else SUCCESS
+
+
+## Switching the toggle restyles the board and status at once. Display connects its own
+## handler first, so its pass runs before the game's colours are set again.
+func _connect_contrast_toggle() -> void:
+    var toggle := find_child("DisplayHighContrastToggle", true, false)
+    if toggle is BaseButton and not (toggle as BaseButton).toggled.is_connected(_on_contrast_toggled):
+        (toggle as BaseButton).toggled.connect(_on_contrast_toggled)
+
+
+func _on_contrast_toggled(_on: bool) -> void:
+    _refresh()
+
+
 func _build_ui() -> void:
     var background := ColorRect.new()
     background.color = PAPER
@@ -266,7 +314,9 @@ func _build_ui() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
-    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
+    (func() -> void:
+        Feedback.attach_toggles(self)
+        _connect_contrast_toggle()).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
     var margin := MarginContainer.new()
@@ -295,6 +345,8 @@ func _build_ui() -> void:
     chip_label = _label("", 16, INK, true)
     chip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
     progress_chip.add_child(chip_label)
+    help_button = _help_button()
+    header.add_child(help_button)
 
     heading = _label("", 16, INK)
     column.add_child(heading)
@@ -310,7 +362,8 @@ func _build_ui() -> void:
     board_grid.add_theme_constant_override("h_separation", 3)
     board_grid.add_theme_constant_override("v_separation", 3)
     board_frame.add_child(board_grid)
-    board_frame.add_child(CompassMark.new())
+    compass_mark = CompassMark.new()
+    board_frame.add_child(compass_mark)
 
     # Primary input first: the keypad and its edit row sit directly under the board.
     var number_pad := GridContainer.new()
@@ -365,8 +418,6 @@ func _build_ui() -> void:
     column.add_child(chapter_label)
     badge_label = _label("", 16, INK_MUTED, true)
     column.add_child(badge_label)
-    rules_label = _label("Fill 1–9. Each arrow is a sum; never repeat a number within one arrow run.", 16, INK_MUTED)
-    column.add_child(rules_label)
 
     daily_button = _button("Today's board", _toggle_daily)
     daily_button.accessibility_description = tr("Plays the same board as everyone today. Does not change your progress.")
@@ -381,10 +432,47 @@ func _build_ui() -> void:
     reduce_toggle.set_pressed_no_signal(reduced_motion)
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    column.add_child(_label("Turns off board motion and the solved burst. Every change still appears at once.", 16, INK_MUTED))
 
     column.add_child(_button("Copy this challenge", _share))
-    column.add_child(_label("Tap a light square. The Compass lists the digits that still fit each sum that crosses it. A digit under Both sums fits both of them, but it is not the answer given away.", 16, INK_MUTED))
+
+    # Added last so it sits above the scroll; hidden until the "?" button opens it.
+    help_panel = HelpSheet.new()
+    add_child(help_panel)
+    help_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(help_panel)
+
+
+## The "?" button in the header: a round icon button (48 px) that opens the help sheet.
+func _help_button() -> Button:
+    var item := Button.new()
+    item.text = "?"
+    item.accessibility_name = tr("Help")
+    item.custom_minimum_size = Vector2(48, 48)
+    item.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    item.add_theme_font_size_override("font_size", 22)
+    item.add_theme_stylebox_override("normal", _box(CLEAR, INK, 2, 24))
+    item.add_theme_stylebox_override("hover", _box(CLEAR, INK_MUTED, 2, 24))
+    item.add_theme_stylebox_override("pressed", _box(CLEAR, INK, 2, 24))
+    item.add_theme_stylebox_override("focus", _box(CLEAR, FOCUS, 3, 24))
+    for mode in ["font_color", "font_pressed_color", "font_focus_color"]:
+        item.add_theme_color_override(mode, INK)
+    item.add_theme_color_override("font_hover_color", INK_MUTED)
+    item.pressed.connect(open_help)
+    return item
+
+
+## Opens the help sheet with the last hint's sentence. Focus returns to the control that
+## had it (or to the "?" button when nothing had focus).
+func open_help() -> void:
+    if help_panel.visible:
+        return
+    var focus: Control = get_viewport().gui_get_focus_owner()
+    help_panel.reduced_motion = reduced_motion
+    help_panel.open(last_why, focus if focus != null else help_button)
+
+
+func help_sheet() -> Control:
+    return help_panel
 
 
 func _clue_description(index: int) -> Dictionary:
@@ -402,6 +490,7 @@ func _load_level(slide_direction: int = 0) -> void:
     history.clear()
     HintLog.reset_pending()
     solve_note = ""
+    last_why = ""
     for child in board_grid.get_children():
         board_grid.remove_child(child)
         child.queue_free()
@@ -432,23 +521,26 @@ func _cell_style(item: Button, open: bool, active: bool, peer: bool, conflict: b
     var fill: Color = CLUE
     var border: Color = CLUE_EDGE
     var border_width: int = 1
-    var ink: Color = CLUE_INK
+    var ink: Color = _clue_ink()
     var hover_fill: Color = CLUE
     var glow: Color = CLEAR
     var lip: bool = false
+    var hc: bool = _hc()
+    if hc:
+        border_width = 2   # clue tiles and open squares carry heavier outlines at high contrast
     if open:
         ink = INK
         # Peers differ from plain open cells by an outline as well as the tint (X1).
-        border = INK if active else (INK_MUTED if peer else HAIRLINE)
-        border_width = 3 if active else (2 if peer else 1)
+        border = INK if active else (_muted() if peer else HAIRLINE)
+        border_width = (4 if hc else 3) if active else ((3 if hc else 2) if peer else (2 if hc else 1))
         fill = SELECTED if active else (PEER if peer else SURFACE)
         hover_fill = fill if active else SURFACE_HOVER
         lip = not active
         if active:
             glow = ACCENT   # brass ring around the selected square
         if conflict:
-            border = ERROR
-            border_width = 3
+            border = _error_ink()
+            border_width = 4 if hc else 3
     var normal := _tile(fill, border, border_width, glow, lip)
     item.add_theme_stylebox_override("normal", normal)
     item.add_theme_stylebox_override("hover", _tile(hover_fill, border, border_width, glow, lip))
@@ -513,18 +605,35 @@ func _completed_runs(entries: Array) -> Array:
     return done
 
 
+## For the solve sweep: one group per clue tile in reading order, holding the clue tile and
+## the open squares of its runs. A square shared by two runs joins the first group only.
+func _solve_groups() -> Array:
+    var by_clue: Dictionary = {}
+    for run in level["runs"]:
+        var clue: int = int(run["clue"])
+        if not by_clue.has(clue):
+            by_clue[clue] = [clue]
+        for index in run["cells"]:
+            if not by_clue[clue].has(int(index)):
+                by_clue[clue].append(int(index))
+    var seen: Dictionary = {}
+    var clues: Array = by_clue.keys()
+    clues.sort()
+    var groups: Array = []
+    for clue in clues:
+        var group: Array = []
+        for index in by_clue[clue]:
+            if not seen.has(index):
+                seen[index] = true
+                group.append(cells[int(index)])
+        groups.append(group)
+    return groups
+
+
 func _cells_of(indices: Array) -> Array:
     var group: Array = []
     for index in indices:
         group.append(cells[int(index)])
-    return group
-
-
-func _open_cells() -> Array:
-    var group: Array = []
-    for index in range(cells.size()):
-        if Rules.open_cell(level, index):
-            group.append(cells[index])
     return group
 
 
@@ -588,7 +697,7 @@ func _react_to_entry(index: int, runs_before: Array, was_solved: bool) -> void:
         motion.shake(entry_cell)
     var solved_now: bool = Rules.complete(level, state["entries"]) and not was_solved
     if solved_now:
-        motion.sweep(_open_cells(), ACCENT)
+        SolveGlow.play(self, _solve_groups(), ACCENT, compass_mark, motion.reduced_motion)
         motion.celebrate(self, board_frame.get_global_rect().get_center(), [ACCENT, SUCCESS, SURFACE])
         return
     for run_index in _completed_runs(state["entries"]):
@@ -603,6 +712,8 @@ func _hint() -> void:
     var solution: Array = Hints.solution_grid(level, Factory.reference_answer(index))
     var hint: Dictionary = Hints.hint_for_board(level, state["entries"], solution)
     var action: String = HintLog.step(_level_key(), str(state["entries"]), hint)
+    if action != "none":
+        last_why = str(hint.get("text", ""))
     if action == "reveal":
         var cell_index: int = int(hint["cells"][0])
         selected = cell_index
@@ -659,9 +770,9 @@ func _restart() -> void:
     _refresh()
     motion.stagger_in(cells)
     feedback.text = tr("Board cleared. Undo brings your digits back.")
-    feedback.add_theme_color_override("font_color", INK_MUTED)
-    feedback.add_theme_color_override("font_focus_color", INK_MUTED)
-    feedback.add_theme_color_override("font_hover_pressed_color", INK_MUTED)
+    feedback.add_theme_color_override("font_color", _muted())
+    feedback.add_theme_color_override("font_focus_color", _muted())
+    feedback.add_theme_color_override("font_hover_pressed_color", _muted())
 
 
 func _has_digits() -> bool:
@@ -846,14 +957,17 @@ func _refresh() -> void:
         feedback.text += " " + HintLog.solved_note(_level_key())
         if solve_note != "":
             feedback.text += " " + solve_note
-        feedback.add_theme_color_override("font_color", SUCCESS)
-        feedback.add_theme_color_override("font_focus_color", SUCCESS)
-        feedback.add_theme_color_override("font_hover_pressed_color", SUCCESS)
+        feedback.add_theme_color_override("font_color", _success_ink())
+        feedback.add_theme_color_override("font_focus_color", _success_ink())
+        feedback.add_theme_color_override("font_hover_pressed_color", _success_ink())
     else:
         feedback.text = Rules.status(level, state["entries"])
-        feedback.add_theme_color_override("font_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
-        feedback.add_theme_color_override("font_focus_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
-        feedback.add_theme_color_override("font_hover_pressed_color", ERROR if not cell_conflicts.is_empty() else INK_MUTED)
+        var status_ink: Color = _error_ink() if not cell_conflicts.is_empty() else _muted()
+        feedback.add_theme_color_override("font_color", status_ink)
+        feedback.add_theme_color_override("font_focus_color", status_ink)
+        feedback.add_theme_color_override("font_hover_pressed_color", status_ink)
+    for muted in [chapter_label, badge_label, daily_label, inspector_across, inspector_down]:
+        muted.add_theme_color_override("font_color", _muted())
 
 
 ## Badges earned and the next goal, joined on one line under the heading.

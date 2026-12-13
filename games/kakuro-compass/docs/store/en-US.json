@@ -11,7 +11,8 @@
     "description": "Fill each Kakuro run with digits 1–9 so its total matches the clue; do not repeat a digit within a run. Solve 120 original 5×5–7×7 boards to unlock the next. The Compass inspector shows across and down totals and locally feasible digits for the selected cell. Undo, erase, restart, and local progress are included.",
     "keywords": "number cross,sums,logic,arithmetic,grid,puzzle",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/kakuro-compass/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "release_notes": "A \"?\" button now opens the rules and a key to every mark. Hints reason through more boards step by step, a High contrast option is easier to read, and solving a board now ends with a short light sweep."
   },
   "google_play": {
     "title": "Kakuro Compass",
