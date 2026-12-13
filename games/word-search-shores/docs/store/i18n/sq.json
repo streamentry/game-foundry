@@ -1,8 +1,10 @@
 {
- "lang": "sq",
- "status": "machine translation — native review pending",
- "subtitle": "Gjej fjalët e fshehura",
- "keywords": "gjej,shkronja,fshehur,fjalor,drejtshkrim,gjuhë,rrjet,enigmë,angleze",
- "short_description": "Gjej tre fjalë angleze të fshehura në një rrjet 6×6 shkronjash.",
- "description": "Gjej tre fjalë angleze të fshehura në një rrjet 6×6 shkronjash. Çdo fjalë shtrihet në një vijë të drejtë, horizontalisht, vertikalisht ose diagonalisht, dhe shfaqet saktësisht një herë.\n\nPreke shkronjën e parë dhe të fundit të një fjale, në cilindo drejtim. Fjalët e gjetura mbeten të theksuara.\n\n180 tabela origjinale, secila hap tjetrën kur zgjidhet ajo para saj. Zhbërja dhe Rifillimi janë gjithmonë të disponueshme, nuk ka kohëmatës dhe përparimi ruhet në këtë pajisje. Luhet pa internet. Pa reklama, pa llogari dhe pa mbledhje të dhënash."
+  "lang": "sq",
+  "status": "machine translation — native review pending",
+  "subtitle": "Kërkim i qetë fjalësh",
+  "keywords": "kërkim fjalësh,gjej fjalë,fjalë të fshehura,offline,pa reklama,ditore,relaksuese,shkronja",
+  "short_description": "Gjej tre fjalë në një rrjet 6×6 me shkronja të mëdha. Pa kohëmatës, pa reklama.",
+  "description": "Gjej tre fjalë të fshehura në një rrjet 6×6 me shkronja të mëdha. Çdo fjalë shkon në një vijë të drejtë, horizontalisht, vertikalisht ose diagonalisht, në të dy drejtimet, dhe shfaqet saktësisht një herë.\n\nPrek shkronjën e parë të një fjale, pastaj të fundit. Fjala vulosët në një shirit ngjyrë ari rëre dhe kalohet me vizë në listë. Në tabelën e parë, një udhëzues i shkurtër tregon lëvizjen e parë duke e bërë me ty.\n\nBllokuar? Këshilla e parë tregon vijën ku duhet të kërkosh; shtypja e dytë shënon një fjalë, dhe Zhbëj e kthen prapa. Butoni «?» hap rregullat, një çelës për çdo shenjë në tabelë dhe një «Pse?» i qartë për këshillën tënde të fundit. Një tabelë e përfunduar vulosët me «Bregu u pastrua».\n\n180 tabela origjinale në kapituj të emërtuar; çdo kapitull zhbllokon të tjerin kur zgjidhet, plus një tabelë e përbashkët çdo ditë. Tekst më i madh, kontrast i lartë, lëvizje e reduktuar, dhe çelësat e zërit e dridhjes janë nën tabelë.\n\nZhbëj dhe Rifillo janë gjithmonë të disponueshme, nuk ka kohëmatës, dhe përparimi ruhet në këtë pajisje. Luhet offline. Pa reklama, pa llogari, pa mbledhje të dhënash. Enigmat përdorin fjalë angleze.",
+  "promotional_text": "Tre fjalë në çdo breg. 180 tabela origjinale me shkronja të mëdha, një tabelë ditore dhe këshilla që tregojnë rrugën para shpjegimit. Pa kohëmatës, pa reklama.",
+  "release_notes": "Butoni i ri «?» hap rregullat, një çelës për shenjat në tabelë dhe një shpjegim të qartë për këshillën tënde të fundit. Ekrani i tabelës është më i qetë, me më pak fjalë rreth shkronjave. Një udhëzues i shkurtër në tabelën e parë tregon lëvizjen e parë, dhe çdo tabelë e përfunduar vulosët me «Bregu u pastrua». Ikonë e re e aplikacionit."
 }

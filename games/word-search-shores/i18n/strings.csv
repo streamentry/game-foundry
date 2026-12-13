@@ -49,9 +49,6 @@ Evening Tide,Evening Tide
 Dunes at Dusk,Dunes at Dusk
 Moonrise Beach,Moonrise Beach
 Starlit Shore,Starlit Shore
-WORD SEARCH SHORES / FIND WHAT IS HIDDEN,WORD SEARCH SHORES / FIND WHAT IS HIDDEN
-"Three words, one little shore.","Three words, one little shore."
-"Find each word in the list. Words run across, down or on a slant, either way round.","Find each word in the list. Words run across, down or on a slant, either way round."
 Reduce motion,Reduce motion
 Undo,Undo
 Restart,Restart
@@ -60,9 +57,6 @@ Previous,Previous
 Next puzzle,Next puzzle
 Copy challenge,Copy challenge
 First press shows where to look. Press again to mark one word found.,First press shows where to look. Press again to mark one word found.
-"Every target has one intended straight-line location. No timers, hidden penalties or account.","Every target has one intended straight-line location. No timers, hidden penalties or account."
-TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
-SHORE %d OF %d  •  %s,SHORE %d OF %d  •  %s
 "First letter at row %d, column %d. Tap its last letter.","First letter at row %d, column %d. Tap its last letter."
 Found %s. Choose another word.,Found %s. Choose another word.
 No new word runs between those letters. Try another start.,No new word runs between those letters. Try another start.
@@ -80,6 +74,32 @@ column %d,column %d
 "the diagonal through row %d, column %d","the diagonal through row %d, column %d"
 All three original words discovered. Well done.,All three original words discovered. Well done.
 %d of %d words found.,%d of %d words found.
-"Tap the first letter, then the last.","Tap the first letter, then the last."
 "%s, found","%s, found"
 "%s, not found","%s, not found"
+Word Search Shores,Word Search Shores
+Help,Help
+How to play,How to play
+Tap a word's first letter.,Tap a word's first letter.
+"Tap its last letter. Words run across, down or on a slant, either way round.","Tap its last letter. Words run across, down or on a slant, either way round."
+The word is found and sealed in sand.,The word is found and sealed in sand.
+Key,Key
+A word still to find.,A word still to find.
+"A word you found, struck through.","A word you found, struck through."
+The first letter you chose.,The first letter you chose.
+A found word on the board.,A found word on the board.
+Why?,Why?
+No hint used on this board yet.,No hint used on this board yet.
+"Every word has one place on the board. No timer, no account.","Every word has one place on the board. No timer, no account."
+Close,Close
+Shore %d · %s,Shore %d · %s
+Today · %s,Today · %s
+across,across
+down,down
+on a slant,on a slant
+"%s is the shortest word left. It starts with %s at row %d, column %d and runs %s.","%s is the shortest word left. It starts with %s at row %d, column %d and runs %s."
+That letter starts no word still to find on any straight line.,That letter starts no word still to find on any straight line.
+Now tap its last letter.,Now tap its last letter.
+Found! Keep going.,Found! Keep going.
+Shore cleared,Shore cleared
+SHORE,SHORE
+CLEARED,CLEARED

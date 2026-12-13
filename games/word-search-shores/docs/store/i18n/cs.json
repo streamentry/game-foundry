@@ -1,8 +1,10 @@
 {
- "lang": "cs",
- "status": "machine translation — native review pending",
- "subtitle": "Najděte skrytá slova",
- "keywords": "hledání slov,hledat,písmena,skrytá,slovní zásoba,pravopis,jazyk,mřížka,hádanka",
- "short_description": "Najděte tři cílová slova v mřížce 6×6 písmen.",
- "description": "Tyto anglické slovní hádanky skrývají tři cílová slova v mřížce 6×6 písmen. Každé slovo vede v přímce, vodorovně, svisle nebo úhlopříčně, a objeví se přesně jednou.\n\nKlepněte na první a poslední písmeno slova, v libovolném směru. Nalezená slova zůstanou zvýrazněna.\n\n180 původních hracích plánů; každý odemkne další po vyřešení. Zpět a Začít znovu jsou vždy k dispozici, časovač není a váš postup se ukládá v tomto zařízení. Funguje offline. Bez reklam, bez účtu, bez sběru dat."
+  "lang": "cs",
+  "status": "machine translation — native review pending",
+  "subtitle": "Klidné hledání, velká písmena",
+  "keywords": "hledání slov,skrytá slova,offline,bez reklam,denní,relax,písmena,hlavolam",
+  "short_description": "Najdi tři slova v mřížce 6×6 velkých písmen. Bez časovače a reklam.",
+  "description": "Najděte tři slova skrytá v mřížce 6×6 velkých písmen. Každé slovo vede v přímce — vodorovně, svisle nebo šikmo, v obou směrech — a objeví se přesně jednou.\n\nKlepněte na první písmeno slova a potom na poslední. Slovo se obtáhne pískově zlatým pruhem a v seznamu se přeškrtne. Na první desce krátký průvodce ukáže první tah tím, že ho provede spolu s vámi.\n\nZaseklo se? První nápověda ukáže řádek, podél kterého hledat; druhé klepnutí označí jedno slovo a Zpět ho vrátí. Tlačítko „?“ otevře pravidla, klíč ke všem značkám na desce a srozumitelné „Proč?“ k poslední nápovědě. Dokončená deska dostane razítko „Pobřeží vyčištěno“.\n\n180 původních desek v pojmenovaných kapitolách; každá další se odemkne po vyřešení předchozí, a navíc jedna společná deska denně. Větší text, vysoký kontrast, omezený pohyb a přepínače zvuku a vibrací jsou pod deskou.\n\nZpět a Začít znovu jsou vždy k dispozici, časovač není a postup se ukládá do tohoto zařízení. Hraje se offline. Bez reklam, bez účtu a bez sběru dat. Hádanky používají anglická slova.",
+  "promotional_text": "Tři slova na každém pobřeží. 180 původních desek s velkými, jasnými písmeny, denní deska a nápovědy, které nejdřív ukážou. Bez časovače, bez reklam, hraje offline.",
+  "release_notes": "Nové tlačítko „?“ otevře pravidla, klíč ke značkám na desce a srozumitelné vysvětlení vaší poslední nápovědy. Obrazovka desky je klidnější, s menším počtem slov kolem písmen. Krátký průvodce na první desce ukazuje první tah a každá dokončená deska dostane razítko „Pobřeží vyčištěno“. Nová ikona aplikace."
 }

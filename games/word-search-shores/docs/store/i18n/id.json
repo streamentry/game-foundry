@@ -1,8 +1,10 @@
 {
- "lang": "id",
- "status": "machine translation — native review pending",
- "subtitle": "Temukan kata-kata tersembunyi",
- "keywords": "cari kata,huruf tersembunyi,kosakata,ejaan,bahasa,kisi,teka-teki",
- "short_description": "Temukan tiga kata target bahasa Inggris dalam kisi huruf 6×6.",
- "description": "Ini adalah teka-teki kata bahasa Inggris. Temukan tiga kata target yang tersembunyi dalam kisi huruf 6×6. Setiap kata berjalan lurus, secara horizontal, vertikal, atau diagonal, dan hanya muncul sekali.\n\nKetuk huruf pertama dan terakhir sebuah kata, dalam arah mana pun. Kata yang sudah ditemukan tetap disorot.\n\n180 papan orisinal, masing-masing membuka papan berikutnya setelah diselesaikan. Urungkan dan Mulai Ulang selalu tersedia, tidak ada pengatur waktu, dan kemajuan Anda disimpan di perangkat ini. Dapat dimainkan luring. Tanpa iklan, tanpa akun, tanpa pengumpulan data."
+  "lang": "id",
+  "status": "machine translation — native review pending",
+  "subtitle": "Cari kata tenang, huruf besar",
+  "keywords": "cari kata,teka teki kata,kata tersembunyi,offline,tanpa iklan,harian,santai,huruf",
+  "short_description": "Temukan tiga kata dalam kisi 6×6 huruf besar. Tanpa timer, tanpa iklan.",
+  "description": "Temukan tiga kata tersembunyi dalam kisi 6×6 berhuruf besar. Setiap kata berjalan lurus, mendatar, menurun, atau miring, ke arah mana pun, dan muncul tepat sekali.\n\nKetuk huruf pertama sebuah kata, lalu huruf terakhirnya. Kata itu disegel dalam pita berwarna emas pasir dan dicoret di daftar. Di papan pertama, panduan singkat menunjukkan langkah pertama dengan melakukannya bersama Anda.\n\nBuntu? Petunjuk pertama menunjuk garis yang perlu diperiksa; tekan lagi untuk menandai satu kata, dan Urungkan membatalkannya. Tombol \"?\" membuka aturan, kunci setiap tanda di papan, dan \"Mengapa?\" sederhana untuk petunjuk terakhir Anda. Papan yang selesai diberi cap \"Pantai Bersih\".\n\n180 papan orisinal dalam bab-bab bernama, masing-masing membuka papan berikutnya setelah diselesaikan, plus satu papan bersama setiap hari. Teks lebih besar, kontras tinggi, kurangi gerakan, serta sakelar suara dan getar ada di bawah papan.\n\nUrungkan dan Mulai Ulang selalu tersedia, tidak ada timer, dan kemajuan Anda tersimpan di perangkat ini. Dapat dimainkan offline. Tanpa iklan, tanpa akun, tanpa pengumpulan data. Teka-teki menggunakan kata-kata bahasa Inggris.",
+  "promotional_text": "Tiga kata di setiap pantai. 180 papan orisinal berhuruf besar, papan harian, dan petunjuk yang menunjukkan sebelum menjelaskan. Tanpa timer dan iklan, bisa offline.",
+  "release_notes": "Tombol \"?\" baru membuka aturan, kunci setiap tanda di papan, dan penjelasan sederhana untuk petunjuk terakhir Anda. Layar papan kini lebih tenang dengan lebih sedikit kata di sekitar huruf. Panduan singkat di papan pertama menunjukkan langkah pertama, dan setiap papan yang selesai diberi cap \"Pantai Bersih\". Ikon aplikasi baru."
 }

@@ -1,8 +1,10 @@
 {
- "lang": "vi",
- "status": "machine translation — native review pending",
- "subtitle": "Tìm các từ ẩn",
- "keywords": "tìm từ,chữ cái,ẩn,từ vựng,chính tả,tiếng Anh,lưới,câu đố",
- "short_description": "Tìm ba từ tiếng Anh ẩn trong lưới chữ cái 6×6.",
- "description": "Tìm ba từ tiếng Anh ẩn trong lưới chữ cái 6×6. Mỗi từ nằm thành một đường thẳng, theo chiều ngang, dọc hoặc chéo, và chỉ xuất hiện đúng một lần.\n\nChạm vào chữ cái đầu và chữ cái cuối của một từ, theo bất kỳ chiều nào. Các từ đã tìm được vẫn được tô nổi bật.\n\n180 bảng gốc, mỗi bảng mở bảng tiếp theo khi hoàn thành. Luôn có Hoàn tác và Chơi lại, không có đồng hồ đếm giờ, và tiến trình được lưu trên thiết bị này. Chơi được khi ngoại tuyến. Không quảng cáo, không cần tài khoản, không thu thập dữ liệu."
+  "lang": "vi",
+  "status": "machine translation — native review pending",
+  "subtitle": "Tìm từ thư giãn, chữ to",
+  "keywords": "tìm từ,từ ẩn,tìm chữ,ngoại tuyến,không quảng cáo,hằng ngày,tiếng Anh",
+  "short_description": "Tìm ba từ trong lưới 6×6 chữ to. Không đồng hồ đếm giờ, không quảng cáo.",
+  "description": "Tìm ba từ ẩn trong lưới chữ cái lớn 6×6. Mỗi từ nằm trên một đường thẳng — ngang, dọc hoặc chéo, theo chiều xuôi hoặc ngược — và chỉ xuất hiện đúng một lần.\n\nChạm vào chữ cái đầu của một từ, rồi chạm vào chữ cái cuối. Từ đó được khoanh bằng dải vàng cát và gạch ngang trong danh sách. Ở bảng đầu tiên, một hướng dẫn ngắn sẽ thực hiện nước đi đầu tiên cùng bạn.\n\nBí rồi? Gợi ý đầu tiên chỉ đường thẳng nên tìm; nhấn lần hai sẽ đánh dấu một từ, còn Hoàn tác sẽ bỏ đánh dấu. Nút \"?\" mở luật chơi, bảng chú giải mọi dấu trên bảng và giải thích đơn giản \"Vì sao?\" cho gợi ý cuối cùng. Bảng đã hoàn thành được đóng dấu \"Bờ biển đã sạch\".\n\n180 bảng gốc chia theo chương có tên; mỗi bảng giải xong sẽ mở bảng kế tiếp, cùng một bảng chung mỗi ngày. Chữ lớn hơn, độ tương phản cao, giảm chuyển động, và các công tắc âm thanh, rung nằm dưới bảng.\n\nHoàn tác và Chơi lại luôn sẵn sàng, không có đồng hồ đếm giờ, và tiến trình được lưu trên thiết bị này. Chơi ngoại tuyến. Không quảng cáo, không tài khoản, không thu thập dữ liệu. Các câu đố dùng từ tiếng Anh.",
+  "promotional_text": "Ba từ trên mỗi bờ biển. 180 bảng gốc với chữ to, rõ, bảng hằng ngày và gợi ý chỉ đường trước khi giải thích. Không đồng hồ đếm giờ, không quảng cáo, chơi ngoại tuyến.",
+  "release_notes": "Nút \"?\" mới mở luật chơi, bảng chú giải mọi dấu trên bảng và giải thích đơn giản cho gợi ý cuối cùng. Màn hình bảng chơi thanh thản hơn, ít chữ xung quanh các ô chữ hơn. Hướng dẫn ngắn trên bảng đầu tiên minh họa nước đi đầu tiên, và mỗi bảng hoàn thành được đóng dấu \"Bờ biển đã sạch\". Biểu tượng ứng dụng mới."
 }

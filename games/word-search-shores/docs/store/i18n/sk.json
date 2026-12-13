@@ -1,8 +1,10 @@
 {
- "lang": "sk",
- "status": "machine translation — native review pending",
- "subtitle": "Nájdite skryté slová",
- "keywords": "skryté slová,písmená,slovná zásoba,pravopis,angličtina,jazyk,mriežka,hlavolam",
- "short_description": "Nájdite tri cieľové anglické slová v mriežke 6×6 z písmen.",
- "description": "Toto anglické slovné hľadanie ukrýva tri cieľové slová v mriežke 6×6 písmen. Každé slovo beží v priamej línii, vodorovne, zvisle alebo uhlopriečne, a objaví sa presne raz.\n\nKlepnite na prvé a posledné písmeno slova v ľubovoľnom smere. Nájdené slová zostávajú zvýraznené.\n\n180 pôvodných hracích plôch, pričom každú ďalšiu odomknete vyriešením predchádzajúcej. Tlačidlá Späť a Začať znova sú vždy k dispozícii, časovač tu nie je a váš postup sa ukladá v tomto zariadení. Hrá sa offline. Bez reklám, bez účtu a bez zberu údajov."
+  "lang": "sk",
+  "status": "machine translation — native review pending",
+  "subtitle": "Pokojné hľadanie slov",
+  "keywords": "hľadanie slov,skryté slová,offline,bez reklám,denné,relaxačné,písmená,hlavolam",
+  "short_description": "Nájdite tri slová v mriežke 6×6 veľkých písmen. Bez časovača a reklám.",
+  "description": "Nájdite tri slová skryté v mriežke 6×6 veľkých písmen. Každé slovo ide v priamej línii — vodorovne, zvislo alebo šikmo, v ktoromkoľvek smere — a objaví sa presne raz.\n\nŤuknite na prvé písmeno slova a potom na posledné. Slovo sa obalí pieskovo-zlatým pásom a v zozname sa prečiarkne. Na prvej doske krátky sprievodca ukáže prvý ťah tým, že ho spraví spolu s vami.\n\nZaseklí? Prvá nápoveda ukáže líniu, pozdĺž ktorej hľadať; druhé stlačenie označí jedno slovo a Späť ho vráti. Tlačidlo „?“ otvorí pravidlá, kľúč ku všetkým značkám na doske a jednoduché „Prečo?“ k poslednej nápovede. Dokončená doska dostane pečiatku „Pobrežie vyčistené“.\n\n180 pôvodných dosiek v pomenovaných kapitolách; každá ďalšia sa odomkne po vyriešení predchádzajúcej, plus jedna spoločná doska denne. Väčší text, vysoký kontrast, obmedzený pohyb a prepínače zvuku a vibrácií sú pod doskou.\n\nSpäť a Začať znova sú vždy k dispozícii, časovač nie je a váš postup sa ukladá do tohto zariadenia. Hrá sa offline. Bez reklám, bez účtu a bez zberu údajov. Hádanky používajú anglické slová.",
+  "promotional_text": "Tri slová na každom pobreží. 180 pôvodných dosiek s veľkými, jasnými písmenami, denná doska a nápovedy, ktoré najskôr ukážu. Bez časovača, bez reklám, hrá sa offline.",
+  "release_notes": "Nové tlačidlo „?“ otvorí pravidlá, kľúč k značkám na doske a jasné vysvetlenie vašej poslednej nápovede. Obrazovka dosky je pokojnejšia, s menším počtom slov okolo písmen. Krátky sprievodca na prvej doske ukazuje prvý ťah a každá dokončená doska dostane pečiatku „Pobrežie vyčistené“. Nová ikona aplikácie."
 }

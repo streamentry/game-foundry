@@ -7,16 +7,18 @@
   "source_locale": "en-US",
   "apple": {
     "name": "Word Search Shores",
-    "subtitle": "Find the hidden words",
-    "description": "Find three target words hidden in a 6×6 grid of letters. Each word runs in a straight line, horizontally, vertically or diagonally, and appears exactly once.\n\nTap the first and last letters of a word, in either direction. Found words stay highlighted.\n\n180 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
-    "keywords": "wordsearch,find words,letters,hidden,vocabulary,spelling,language,grid,puzzle",
+    "subtitle": "Calm word find, big letters",
+    "description": "Find three words hidden in a 6×6 grid of large letters. Each word runs in a straight line, across, down or on a slant, either way round, and appears exactly once.\n\nTap a word's first letter, then its last. The word is sealed in a sand-gold band and struck through in the list. On the first board a short guide shows the first move by doing it with you.\n\nStuck? The first Hint points to the line to look along; a second press marks one word, and Undo takes it back. The \"?\" button opens the rules, a key to every mark on the board, and a plain \"Why?\" for your last hint. A finished board is stamped \"Shore cleared\".\n\n180 original boards in named chapters, each unlocking the next once solved, plus one shared board each day. Larger text, high contrast, reduce motion, sound and vibration switches sit under the board.\n\nUndo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection. The puzzles use English words.",
+    "keywords": "wordsearch,word find,word seek,hidden words,offline,no ads,daily,relaxing,letters,english",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/word-search-shores/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "promotional_text": "Three words on every shore. 180 original boards with big, clear letters, a daily board and hints that point before they tell. No timer, no ads, plays offline.",
+    "release_notes": "A new \"?\" button opens the rules, a key to every mark on the board, and a plain explanation of your last hint. The board screen is calmer, with fewer words around the letters. A short guide on the first board shows the first move, and every finished board is stamped \"Shore cleared\". New app icon."
   },
   "google_play": {
     "title": "Word Search Shores",
-    "short_description": "Find three target words in a 6×6 grid of letters.",
-    "full_description": "Find three target words hidden in a 6×6 grid of letters. Each word runs in a straight line, horizontally, vertically or diagonally, and appears exactly once.\n\nTap the first and last letters of a word, in either direction. Found words stay highlighted.\n\n180 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "short_description": "Find three words in a 6×6 grid of big letters. No timer, no ads.",
+    "full_description": "Find three words hidden in a 6×6 grid of large letters. Each word runs in a straight line, across, down or on a slant, either way round, and appears exactly once.\n\nTap a word's first letter, then its last. The word is sealed in a sand-gold band and struck through in the list. On the first board a short guide shows the first move by doing it with you.\n\nStuck? The first Hint points to the line to look along; a second press marks one word, and Undo takes it back. The \"?\" button opens the rules, a key to every mark on the board, and a plain \"Why?\" for your last hint. A finished board is stamped \"Shore cleared\".\n\n180 original boards in named chapters, each unlocking the next once solved, plus one shared board each day. Larger text, high contrast, reduce motion, sound and vibration switches sit under the board.\n\nUndo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection. The puzzles use English words.",
     "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/word-search-shores/",
     "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
     "support_email": "hi@mosselora.com"
@@ -24,8 +26,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.wordsearchshores",
     "package_id": "com.streamentry.wordsearchshores",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
@@ -33,7 +35,7 @@
     "automatic_release": "requested",
     "audience_fit_45_plus": "unknown",
     "apple_id": "6840302076",
-    "play_app_id": null
+    "play_app_id": "4973501860942807580"
   },
   "keyword_status": "draft terms; no keyword-demand evidence",
   "english_review": "not yet reviewed by the account owner"

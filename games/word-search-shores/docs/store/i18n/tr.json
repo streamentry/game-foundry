@@ -1,8 +1,10 @@
 {
- "lang": "tr",
- "status": "machine translation — native review pending",
- "subtitle": "Gizli kelimeleri bul",
- "keywords": "gizli,harfler,kelime dağarcığı,yazım,dil,bulmaca,ızgara",
- "short_description": "6×6 harf ızgarasında üç gizli hedef kelimeyi bul.",
- "description": "6×6 harf ızgarasında gizlenmiş üç hedef kelimeyi bul. Her kelime yatay, dikey veya çapraz olarak düz bir çizgide uzanır ve tam olarak bir kez görünür.\n\nBir kelimenin ilk ve son harfine, iki yönden herhangi birinde dokun. Bulunan kelimeler vurgulu kalır.\n\nHer biri bitirildiğinde bir sonrakini açan 180 özgün tahta. Geri Al ve Yeniden Başlat her zaman kullanılabilir, zamanlayıcı yoktur ve ilerlemeniz bu cihazda kaydedilir. Çevrimdışı oynanır. Reklam yok, hesap yok, veri toplama yok."
+  "lang": "tr",
+  "status": "machine translation — native review pending",
+  "subtitle": "Sakin kelime avı, büyük harf",
+  "keywords": "kelime avı,kelime bulmaca,gizli kelimeler,çevrimdışı,reklamsız,günlük,rahatlatıcı,harfler",
+  "short_description": "6×6 büyük harf ızgarasında üç kelime bulun. Zamanlayıcı ve reklam yok.",
+  "description": "6×6 büyük harf ızgarasında gizli üç kelime bulun. Her kelime düz bir çizgide ilerler: yatay, dikey veya çapraz, her iki yönde de, ve tam olarak bir kez görünür.\n\nBir kelimenin ilk harfine, sonra son harfine dokunun. Kelime kum altını renkli bir bantla işaretlenir ve listede üstü çizilir. İlk tahtada kısa bir rehber, ilk hamleyi sizinle birlikte yaparak gösterir.\n\nTakıldınız mı? İlk ipucu bakmanız gereken çizgiyi gösterir; ikinci dokunuş bir kelimeyi işaretler, Geri Al ise onu geri alır. \"?\" düğmesi kuralları, tahtadaki her işaretin anahtarını ve son ipucunuz için sade bir \"Neden?\" açıklamasını açar. Tamamlanan tahtaya \"Kıyı temizlendi\" damgası vurulur.\n\nAdlandırılmış bölümlerde 180 özgün tahta; her biri çözüldüğünde bir sonrakinin kilidini açar, ayrıca her gün paylaşılan bir tahta. Büyük yazı, yüksek kontrast, azaltılmış hareket, ses ve titreşim anahtarları tahtanın altındadır.\n\nGeri Al ve Yeniden Başlat her zaman kullanılabilir, zamanlayıcı yoktur ve ilerlemeniz bu cihazda kaydedilir. Çevrimdışı oynanır. Reklam, hesap ya da veri toplama yoktur. Bulmacalarda İngilizce kelimeler kullanılır.",
+  "promotional_text": "Her kıyıda üç kelime. Büyük, net harflerle 180 özgün tahta, günlük bir tahta ve açıklamadan önce yön gösteren ipuçları. Zamanlayıcı yok, reklam yok, çevrimdışı çalışır.",
+  "release_notes": "Yeni \"?\" düğmesi kuralları, tahtadaki her işaretin anahtarını ve son ipucunuzun sade açıklamasını açar. Tahta ekranı daha sakin: harflerin çevresinde daha az kelime var. İlk tahtadaki kısa rehber ilk hamleyi gösterir ve tamamlanan her tahta \"Kıyı temizlendi\" damgası alır. Yeni uygulama simgesi."
 }

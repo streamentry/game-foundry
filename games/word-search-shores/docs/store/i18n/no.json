@@ -1,8 +1,10 @@
 {
- "lang": "no",
- "status": "machine translation — native review pending",
- "subtitle": "Finn de skjulte ordene",
- "keywords": "ordsøk,finn,bokstaver,skjult,ordforråd,staving,språk,rutenett,gåte",
- "short_description": "Finn tre målord i et rutenett med 6×6 bokstaver.",
- "description": "Disse engelske ordgåtene skjuler tre målord i et rutenett med 6×6 bokstaver. Hvert ord går i en rett linje, vannrett, loddrett eller diagonalt, og forekommer nøyaktig én gang.\n\nTrykk på første og siste bokstav i et ord, i begge retninger. Funnede ord forblir uthevet.\n\n180 originale brett; hvert brett låser opp neste når det er løst. Angre og Start på nytt er alltid tilgjengelig, det finnes ingen tidtaker, og fremgangen din lagres på denne enheten. Fungerer uten nett. Ingen annonser, ingen konto, ingen datainnsamling."
+  "lang": "no",
+  "status": "machine translation — native review pending",
+  "subtitle": "Rolig ordsøk, store bokstaver",
+  "keywords": "ordsøk,finn ord,skjulte ord,offline,ingen reklame,daglig,avslappende,bokstaver,ordspill",
+  "short_description": "Finn tre ord i et 6×6-rutenett med store bokstaver. Ingen reklame, ingen tid.",
+  "description": "Finn tre skjulte ord i et rutenett på 6×6 med store bokstaver. Hvert ord går i en rett linje, vannrett, loddrett eller på skrå, begge veier, og dukker opp nøyaktig én gang.\n\nTrykk på første bokstav i et ord, og deretter på den siste. Ordet forsegles i et sandgyllent bånd og strekes over i listen. På første brett viser en kort veiledning første trekk ved å gjøre det sammen med deg.\n\nKjører du fast? Det første hintet peker på linjen du bør se langs; et nytt trykk markerer ett ord, og Angre tar det tilbake. Knappen «?» åpner reglene, en nøkkel til alle markeringene på brettet og en enkel «Hvorfor?» for ditt siste hint. Et ferdig brett stemples med «Kysten ryddet».\n\n180 originale brett i navngitte kapitler, der hvert låser opp neste når det er løst, pluss ett felles brett hver dag. Større tekst, høy kontrast, redusert bevegelse og brytere for lyd og vibrasjon ligger under brettet.\n\nAngre og Start på nytt er alltid tilgjengelig, det finnes ingen tidtaker, og fremdriften lagres på denne enheten. Spilles offline. Ingen reklame, ingen konto, ingen datainnsamling. Puslespillene bruker engelske ord.",
+  "promotional_text": "Tre ord på hver strand. 180 originale brett med store bokstaver, et daglig brett og hint som peker før de forklarer. Ingen tidtaker, ingen reklame.",
+  "release_notes": "En ny «?»-knapp åpner reglene, en nøkkel til merkene på brettet og en enkel forklaring på ditt siste hint. Brettskjermen er roligere, med færre ord rundt bokstavene. En kort veiledning på første brett viser første trekk, og hvert ferdige brett stemples med «Kysten ryddet». Nytt appikon."
 }

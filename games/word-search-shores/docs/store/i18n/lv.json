@@ -1,8 +1,10 @@
 {
- "lang": "lv",
- "status": "machine translation — native review pending",
- "subtitle": "Atrodi slēptos vārdus",
- "keywords": "slēpts,burti,vārdu krājums,pareizrakstība,valoda,mīkla,režģis",
- "short_description": "Atrodi trīs mērķa vārdus 6×6 burtu režģī.",
- "description": "Atrodi trīs mērķa vārdus, kas paslēpti 6×6 burtu režģī. Katrs vārds stiepjas pa taisnu līniju horizontāli, vertikāli vai diagonāli un parādās tieši vienreiz.\n\nPieskaries vārda pirmajam un pēdējam burtam jebkurā no abiem virzieniem. Atrastie vārdi paliek izcelti.\n\n180 oriģinālas tāfeles; katra atver nākamo, kad ir atrisināta. Atsaukt un Sākt no jauna vienmēr ir pieejami, taimera nav, un progress tiek saglabāts šajā ierīcē. Darbojas bezsaistē. Bez reklāmām, bez konta, bez datu vākšanas."
+  "lang": "lv",
+  "status": "machine translation — native review pending",
+  "subtitle": "Mierīga vārdu meklēšana",
+  "keywords": "vārdu meklēšana,slēpti vārdi,bezsaistē,bez reklāmām,ikdienas,relaksējoši,burti,angļu",
+  "short_description": "Atrodiet trīs vārdus 6×6 režģī ar lieliem burtiem. Bez taimera un reklāmām.",
+  "description": "Atrodiet trīs vārdus, kas paslēpti 6×6 režģī ar lieliem burtiem. Katrs vārds ir taisnā līnijā — horizontāli, vertikāli vai pa diagonāli —, jebkurā virzienā, un parādās tieši vienreiz.\n\nPieskarieties vārda pirmajam burtam, pēc tam pēdējam. Vārds tiek ieslēgts smilšu zeltainā joslā un sarakstā pārsvītrots. Pirmajā dēlī īss ceļvedis parāda pirmo gājienu, kopā ar jums to izdarot.\n\nIestrēgāt? Pirmais mājiens norāda līniju, kurā meklēt; otrs pieskiens atzīmē vienu vārdu, un Atsaukt to atceļ. Poga \"?\" atver noteikumus, katras dēļa atzīmes skaidrojumu un vienkāršu \"Kāpēc?\" par jūsu pēdējo mājienu. Pabeigtam dēlim uzspiests zīmogs \"Krasts notīrīts\".\n\n180 oriģinālu dēļu nodaļās ar nosaukumiem; katrs atver nākamo, kad ir atrisināts, plus viens kopīgs dēlis katru dienu. Lielāks teksts, augsts kontrasts, mazāk kustības, skaņas un vibrācijas slēdži atrodas zem dēļa.\n\nAtsaukt un Sākt no jauna ir vienmēr pieejami, taimera nav, un jūsu progress tiek saglabāts šajā ierīcē. Spēlējams bezsaistē. Bez reklāmām, konta un datu vākšanas. Mīklas izmanto angļu vārdus.",
+  "promotional_text": "Trīs vārdi katrā krastā. 180 oriģinālu dēļu ar lieliem burtiem, ikdienas dēlis un mājieni, kas norāda pirms paskaidro. Bez taimera un reklāmām, bezsaistē.",
+  "release_notes": "Jaunā poga \"?\" atver noteikumus, katras dēļa atzīmes skaidrojumu un skaidru paskaidrojumu par jūsu pēdējo mājienu. Dēļa ekrāns ir mierīgāks, ar mazāk vārdiem ap burtiem. Īss ceļvedis pirmajā dēlī parāda pirmo gājienu, un katrs pabeigts dēlis saņem zīmogu \"Krasts notīrīts\". Jauna lietotnes ikona."
 }

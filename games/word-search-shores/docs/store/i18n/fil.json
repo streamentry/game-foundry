@@ -1,8 +1,10 @@
 {
- "lang": "fil",
- "status": "machine translation — native review pending",
- "subtitle": "Hanapin ang nakatagong salita",
- "keywords": "paghahanap,hanapin,letra,nakatago,bokabularyo,spelling,wika,grid,palaisipan",
- "short_description": "Hanapin ang tatlong target na salita sa 6×6 na grid ng mga letra.",
- "description": "Hanapin ang tatlong target na salitang nakatago sa 6×6 na grid ng mga letra. Ang bawat salita ay tumatakbo sa tuwid na linya, pahalang, patayo, o pahilis, at lumilitaw nang eksaktong isang beses. Ang mga salita ay nasa Ingles.\n\nI-tap ang unang at huling letra ng isang salita, sa alinmang direksyon. Nananatiling may highlight ang mga nahanap na salita.\n\n180 orihinal na board, bawat isa ay nagbubukas ng susunod kapag nalutas na ito. Palaging available ang Undo at Restart, walang timer, at naka-save sa device na ito ang iyong progreso. Gumagana offline. Walang ad, walang account, at walang pangongolekta ng data."
+  "lang": "fil",
+  "status": "machine translation — native review pending",
+  "subtitle": "Payapang paghahanap ng salita",
+  "keywords": "word search,hanapin ang salita,nakatagong salita,offline,walang ads,araw-araw,nakakarelaks",
+  "short_description": "Hanapin ang tatlong salita sa 6×6 na grid. Walang timer at ads.",
+  "description": "Hanapin ang tatlong salitang nakatago sa 6×6 na grid ng malalaking letra. Ang bawat salita ay nasa tuwid na linya, pahalang, patayo o pahilis, sa alinmang direksyon, at lumilitaw nang eksaktong isang beses.\n\nI-tap ang unang letra ng salita, saka ang huli. Nakaselyo ang salita sa gintong banda at may guhit sa listahan. Sa unang board, ipinapakita ng maikling gabay ang unang galaw sa pamamagitan ng paggawa nito kasama mo.\n\nNatigil? Itinuturo ng unang Hint ang linyang dapat tingnan; ang pangalawang pindot ay nagmamarka ng isang salita, at ibinabalik ito ng Undo. Binubuksan ng “?” na button ang mga patakaran, susi sa bawat marka sa board, at simpleng “Bakit?” para sa huling hint mo. Tinatatakan ng “Nalinis ang dalampasigan” ang natapos na board.\n\n180 orihinal na board sa mga pinangalanang kabanata, bawat isa ay nagbubukas ng susunod kapag nalutas, kasama ang isang nakabahaging board bawat araw. Mas malaking teksto, mataas na contrast, bawasan ang galaw, at mga switch ng tunog at vibration ay nasa ilalim ng board.\n\nLaging available ang Undo at Restart, walang timer, at nase-save ang progreso mo sa device na ito. Gumagana offline. Walang ads, walang account, walang pangongolekta ng data. Ginagamit ng mga puzzle ang mga salitang Ingles.",
+  "promotional_text": "Tatlong salita sa bawat dalampasigan. 180 orihinal na board na may malalaking letra, araw-araw na board at mga hint. Walang timer, walang ads, gumagana offline.",
+  "release_notes": "Binubuksan ng bagong “?” na button ang mga patakaran, susi sa bawat marka sa board, at simpleng paliwanag ng huling hint mo. Mas payapa na ang screen ng board, na may mas kaunting salita sa paligid ng mga letra. May maikling gabay sa unang board na nagpapakita ng unang galaw, at bawat natapos na board ay tinatatakan ng “Nalinis ang dalampasigan”. Bagong app icon."
 }
