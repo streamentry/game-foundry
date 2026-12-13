@@ -410,5 +410,23 @@
    "win",
    "Play to 10, or a short game"
   ]
+ ],
+ "freecell-table": [
+  [
+   "launch",
+   "FreeCell, no timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules and hints, one tap away"
+  ],
+  [
+   "win",
+   "Clear the table, deal by deal"
+  ]
  ]
 }
