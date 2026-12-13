@@ -86,5 +86,23 @@ Row %d must start with %s. %s here.,Row %d must start with %s. %s here.
 Row %d is %s.,Row %d is %s.
 Rows and columns spell the same words. Square complete.,Rows and columns spell the same words. Square complete.
 "Choose each word once, from top row to bottom row.","Choose each word once, from top row to bottom row."
-Tap word cards in row order. Any square that reads the same across and down counts.,Tap word cards in row order. Any square that reads the same across and down counts.
 %d of %d rows placed.,%d of %d rows placed.
+Help,Help
+How to play,How to play
+Tap a word card. It fills the next empty row.,Tap a word card. It fills the next empty row.
+"Each column, read down, must spell the same word as its row.","Each column, read down, must spell the same word as its row."
+Any square that reads the same across and down counts. Undo steps back one move.,Any square that reads the same across and down counts. Undo steps back one move.
+What the marks mean,What the marks mean
+Filled row: a word you placed.,Filled row: a word you placed.
+Gold diagonal: the square is complete.,Gold diagonal: the square is complete.
+Gold ring: the next empty row.,Gold ring: the next empty row.
+Shaking card: it does not fit here.,Shaking card: it does not fit here.
+Hint shows where to look. Press it again to fill in one row.,Hint shows where to look. Press it again to fill in one row.
+Why?,Why?
+Explains the last hint in one sentence.,Explains the last hint in one sentence.
+"Opens the rules, a key to the marks, and Why? for the last hint.","Opens the rules, a key to the marks, and Why? for the last hint."
+Returns to the board. Escape also closes this sheet.,Returns to the board. Escape also closes this sheet.
+Close,Close
+Press Hint first. Why? then explains that hint.,Press Hint first. Why? then explains that hint.
+Press Hint for a new explanation.,Press Hint for a new explanation.
+Tap a card to fill the next row.,Tap a card to fill the next row.

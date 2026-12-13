@@ -15,6 +15,7 @@ const Daily=preload("res://scripts/daily.gd")
 const Milestones=preload("res://scripts/milestones.gd")
 const DailyBoard=preload("res://scripts/daily_board.gd")
 const Chapters=preload("res://scripts/chapters.gd")
+const HelpSheet=preload("res://scripts/help_sheet.gd")
 const MODE:String="square"
 const TITLE:String="Word Square Studio" # z4: not ui
 const SETTINGS_PATH:String="user://settings.json"
@@ -70,6 +71,16 @@ var prev_button:Button
 var undo_button:Button
 var hint_button:Button
 var motion_toggle:CheckButton
+## Help sheet ("?" in the header): rules, key of marks, and Why? for the last hint.
+var help_button:Button
+var help_sheet:Control
+var help_close:Button
+var why_button:Button
+var why_label:Label
+## The last hint's reason, the board it was given for, and the row tiles it points at.
+var hint_text:String=""
+var hint_key:String=""
+var hint_area:Array=[]
 
 ## 3x3 keeps 104 px tiles; 4x4 uses 82 px (4 * 82 + 3 * 10 + 2 * 8 = 374 px, the content width at 414 px).
 ## These are the ceilings; narrower phones shrink the tiles (see _tile_px).
@@ -233,10 +244,14 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",13)
-    column.add_child(_label("WORD SQUARE STUDIO / VERTICAL MEETS HORIZONTAL",16,ACCENT))
+    var header:=_row()
+    var kicker:=_label("WORD SQUARE STUDIO / VERTICAL MEETS HORIZONTAL",16,ACCENT)
+    kicker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    header.add_child(kicker)
+    help_button=_help_button()
+    header.add_child(help_button)
+    column.add_child(header)
     column.add_child(_label("Make every letter agree.",28))
-    intro=_label("",16,INK_MUTED)
-    column.add_child(intro)
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)   # one muted meta line: chapter and badge goal
@@ -272,7 +287,7 @@ func _build_ui()->void:
         choice_buttons.append(card)
     status_label=_label("",16)
     column.add_child(status_label)
-    help_label=_label("Tap word cards in row order. Any square that reads the same across and down counts.",16,INK_MUTED)
+    help_label=_label("",16,INK_MUTED)   # one moment line on board 1; the full rules live in the "?" sheet
     column.add_child(help_label)
     var commands:=_row()
     undo_button=_button("Undo",_undo)
@@ -317,6 +332,62 @@ func _build_ui()->void:
     var share_button:=_button("Copy challenge",_share)
     _quiet(share_button)
     column.add_child(share_button)
+    var sheet:=HelpSheet.build(_show_why,_close_help)
+    help_sheet=sheet["root"]
+    intro=sheet["intro"]
+    why_label=sheet["why"]
+    why_button=sheet["why_button"]
+    help_close=sheet["close_button"]
+    add_child(help_sheet)
+
+## The "?" button: same place and size on every play screen, 58 px, named "Help".
+func _help_button()->Button:
+    var item:=Button.new()
+    item.text="?"
+    item.custom_minimum_size=Vector2(58,58)
+    item.add_theme_font_size_override("font_size",24)
+    item.accessibility_name=tr("Help")
+    item.accessibility_description=tr("Opens the rules, a key to the marks, and Why? for the last hint.")
+    item.pressed.connect(_open_help)
+    _outline(item)
+    return item
+
+func _open_help()->void:
+    why_label.text=""
+    help_sheet.visible=true
+    help_close.grab_focus()
+
+## Closes the sheet and gives focus back to the "?" button it came from.
+func _close_help()->void:
+    if help_sheet==null or not help_sheet.visible:return
+    help_sheet.visible=false
+    help_button.grab_focus()
+
+func _unhandled_input(event:InputEvent)->void:
+    if help_sheet!=null and help_sheet.visible and event.is_action_pressed("ui_cancel"):
+        _close_help()
+        get_viewport().set_input_as_handled()
+
+## Why? explains the last hint in one sentence, but only while the board is still the
+## one that hint was given for; any move makes it stale and asks for a new hint.
+func _show_why()->void:
+    if hint_text=="":
+        why_label.text=tr("Press Hint first. Why? then explains that hint.")
+        return
+    if hint_key!=_board_key():
+        why_label.text=tr("Press Hint for a new explanation.")
+        return
+    why_label.text=hint_text
+    for i in hint_area:
+        if int(i)<tiles.size():motion.pulse(tiles[int(i)],0.08)
+
+func _board_key()->String:
+    return _level_key()+"|"+str(state["entries"])
+
+func _remember_hint(hint:Dictionary)->void:
+    hint_text=str(hint.get("why",hint["text"]))
+    hint_area=hint["area"]
+    hint_key=_board_key()
 
 ## Rebuilds the tile grid for the square size of the current level.
 func _build_board(size:int)->void:
@@ -457,8 +528,10 @@ func _hint()->void:
     var index:int=int(state["level"])
     var hint:Dictionary=Hints.next_hint(level,state["entries"],Factory.reference_solution(index))
     var action:String=HintLog.step(_level_key(),str(state["entries"]),hint)
+    _remember_hint(hint)
     if action=="reveal":
         _choose(int(hint["value"]))
+        _remember_hint(hint) # the reason still explains the row just filled
         if not Rules.complete(level,state["entries"]):
             status_label.text=str(hint["reveal_text"])
             status_label.add_theme_color_override("font_color",ACCENT)
@@ -509,6 +582,7 @@ func _refresh()->void:
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
         heading.text=tr("CHALLENGE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+    help_label.text=tr("Tap a card to fill the next row.")
     help_label.visible=not _in_daily() and int(state["level"])==0
     _refresh_badges()
     _refresh_daily()
