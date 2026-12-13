@@ -388,5 +388,23 @@
    "path": "games/freecell-table/fonts/Nunito-Variable.ttf",
    "weight": 500
   }
+ },
+ "pyramid-table": {
+  "name": "Pyramid Table",
+  "tagline": "Solitaire, no ads, no timer",
+  "icon": "icon-v1.png",
+  "bg": "#1D2455",
+  "bg2": "#121738",
+  "ink": "#EEF0FB",
+  "muted": "#B5BCE0",
+  "accent": "#F5A524",
+  "display": {
+   "path": "games/pyramid-table/fonts/Fraunces-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/pyramid-table/fonts/Nunito-Variable.ttf",
+   "weight": 500
+  }
  }
 }

@@ -297,7 +297,19 @@ def freecell_table(L: Logo) -> None:
     _heart(L, 560, 720, 130, rose)
 
 
+def pyramid_table(L: Logo) -> None:
+    """A pyramid of cards, the apex lit saffron."""
+    ivory, sf = hexc("#FBF7EE"), hexc("#F5A524")
+    rows = [1, 2, 3, 4]
+    for r, n in enumerate(rows):
+        for k in range(n):
+            cx = 512 + (k - (n - 1) / 2) * 190
+            y = 190 + r * 170
+            L.tile((cx - 80, y, cx + 80, y + 250), fill=ivory, radius=26, outline=sf if r == 0 else None, width=10, highlight=False)
+
+
 DESIGNS = {
+    "pyramid-table": ("#1D2455", "#121738", pyramid_table),
     "freecell-table": ("#0E3D4A", "#082A33", freecell_table),
     "euchre-table": ("#1E2B45", "#141D31", euchre_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),
