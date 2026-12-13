@@ -285,6 +285,29 @@ def euchre_table(L: Logo) -> None:
     L.star(512, 620, 62, amber, shadow=False)
 
 
+def freecell_table(L: Logo) -> None:
+    """Four free cells across the top, one card parked: the ace of hearts leading the stack."""
+    slot, ivory, rose, ink, coral = hexc("#7FB3BC"), hexc("#FBF7EE"), hexc("#B3263F"), hexc("#1C2230"), hexc("#F08A5D")
+    for k in range(4):
+        L.tile((150 + k * 190, 170, 300 + k * 190, 400), fill=hexc("#14505F"), radius=28, outline=slot, width=6, shadow=False, highlight=False)
+    L.tile((150, 170, 300, 400), fill=ivory, radius=28, highlight=False)
+    L.text(190, 215, "A", 60, fill=rose)
+    L.tile((300, 470, 740, 900), fill=ivory, radius=46, outline=coral, width=12, highlight=False)
+    L.text(360, 540, "K", 110, fill=ink)
+    _heart(L, 560, 720, 130, rose)
+
+
+def pyramid_table(L: Logo) -> None:
+    """A pyramid of cards, the apex lit saffron."""
+    ivory, sf = hexc("#FBF7EE"), hexc("#F5A524")
+    rows = [1, 2, 3, 4]
+    for r, n in enumerate(rows):
+        for k in range(n):
+            cx = 512 + (k - (n - 1) / 2) * 190
+            y = 190 + r * 170
+            L.tile((cx - 80, y, cx + 80, y + 250), fill=ivory, radius=26, outline=sf if r == 0 else None, width=10, highlight=False)
+
+
 def tripeaks_table(L: Logo) -> None:
     """Three stepped peaks of cards, the front row face up."""
     ivory, am, back = hexc("#FBF7EE"), hexc("#F2B544"), hexc("#6B2D4E")
@@ -301,6 +324,8 @@ def tripeaks_table(L: Logo) -> None:
 
 DESIGNS = {
     "tripeaks-table": ("#123B2B", "#0B2A1E", tripeaks_table),
+    "pyramid-table": ("#1D2455", "#121738", pyramid_table),
+    "freecell-table": ("#0E3D4A", "#082A33", freecell_table),
     "euchre-table": ("#1E2B45", "#141D31", euchre_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),
     "nonogram-canvas": ("#2E3A46", "#1A222B", nonogram_canvas),

@@ -1,0 +1,642 @@
+extends Control
+## FreeCell Table: flow, state and persistence. Rules live in rules.gd, the cards and
+## slots in board.gd, sheets in sheets.gd. Identity: sunroom teal, ivory cards, coral.
+## See ../DESIGN.md.
+
+const R = preload("res://scripts/rules.gd")
+const Motion = preload("res://scripts/kit/motion.gd")
+const Feedback = preload("res://scripts/kit/feedback.gd")
+const Display = preload("res://scripts/kit/display.gd")
+const SafeArea = preload("res://scripts/kit/safe_area.gd")
+const Look = preload("res://scripts/kit/skin.gd")
+const CardFace = preload("res://scripts/kit/card_face.gd")
+const Board = preload("res://scripts/board.gd")
+const Sheets = preload("res://scripts/sheets.gd")
+
+const FELT := Color("#0E3D4A")
+const FELT_DEEP := Color("#082A33")
+const SLOT := Color("#14505F")
+const SLOT_EDGE := Color("#7FB3BC")
+const ON_FELT := Color("#EAF5F5")
+const IVORY := Color("#FBF7EE")
+const INK := Color("#1C2230")
+const CORAL := Color("#F08A5D")
+const CORAL_EDGE := Color("#9A4A2B")
+const CARD_RED := Color("#B3261E")
+const CARD_BLUE := Color("#1F5AA6")
+const CARD_GREEN := Color("#2E6B3A")
+
+const SAVE := "user://freecell_v1.json"
+const UNDO_DEPTH := 120
+const COACH := [
+	"Tap a card, then tap where it goes.",
+	"Build down, alternating colours.",
+	"Send aces up first. Clear the table.",
+]
+const SUIT_WORD := ["clubs", "diamonds", "hearts", "spades"]
+
+var deal_no := 1
+var st: Dictionary = {}
+var start_st: Dictionary = {}
+var moves := 0
+var sel: Dictionary = {}  # {from, i, n} or empty
+var hint_move: Dictionary = {}
+var why_text := ""
+var note := ""
+var coach_step := 0
+var undo_stack: Array = []
+var done := false
+var reduced_motion := false
+var four_colour := false
+var auto_home := true
+var instant := false
+var games_played := 0
+var games_won := 0
+var best_moves := 0
+var recorded := false
+var pending: Variant = null
+
+var f_title: Font
+var f_num: Font
+var f_ui: Font
+var f_ui_bold: Font
+var look: Dictionary = {}
+var motion := Motion.new()
+var board: Board
+var sheets: Sheets
+var scroll: ScrollContainer
+var margin: MarginContainer
+var page: VBoxContainer
+var fx_layer: Control
+var sheet_layer: Control
+var faces: Dictionary = {}
+var title_sub: Label
+var status: Label
+var help_btn: Button
+var menu_btn: Button
+var undo_btn: Button
+var hint_btn: Button
+var key_btn: Button
+
+
+func _ready() -> void:
+	motion.owner = self
+	_fonts()
+	_load()
+	motion.reduced_motion = reduced_motion
+	board = Board.new(self)
+	sheets = Sheets.new(self)
+	_build()
+	Display.watch(self)
+	get_viewport().size_changed.connect(_layout)
+	if pending is Dictionary and _restore(pending):
+		pass
+	else:
+		new_deal(deal_no)
+	pending = null
+	_layout()
+
+
+func _fonts() -> void:
+	f_title = Look.font("res://fonts/Fraunces-Variable.ttf", 700, {}, {"lnum": 1})
+	f_num = Look.font("res://fonts/Fraunces-Variable.ttf", 800, {}, {"lnum": 1, "tnum": 1})
+	f_ui = Look.font("res://fonts/Nunito-Variable.ttf", 600)
+	f_ui_bold = Look.font("res://fonts/Nunito-Variable.ttf", 800)
+	look = {
+		"paper": IVORY, "ink": INK, "red": CARD_RED, "blue": CARD_BLUE, "green": CARD_GREEN,
+		"back": Color("#2D4370"), "back_ink": Color("#D3DCEE"), "edge": Color(0, 0, 0, 0.3), "select": CORAL,
+		"font": f_num, "radius": 6, "four_color": four_colour,
+	}
+
+
+# ── persistence ─────────────────────────────────────────────────────────────
+func _is_num(v: Variant) -> bool:
+	return (v is int or v is float) and not is_nan(float(v)) and not is_inf(float(v))
+
+
+func _int_or(v: Variant, lo: int, hi: int, fallback: int) -> int:
+	return clampi(int(v), lo, hi) if _is_num(v) else fallback
+
+
+func _load() -> void:
+	var s := read_data()
+	deal_no = _int_or(s.get("deal_no"), 1, 999999, 1)
+	var c: Variant = s.get("coach", 0 if s.is_empty() else COACH.size())
+	coach_step = clampi(int(c), 0, COACH.size()) if _is_num(c) else COACH.size()
+	reduced_motion = s.get("reduced_motion", false) == true
+	four_colour = s.get("four_colour", false) == true
+	auto_home = s.get("auto_home", true) != false
+	look["four_color"] = four_colour
+	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
+	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
+	best_moves = _int_or(s.get("best_moves"), 0, 100000, 0)
+	recorded = s.get("recorded", false) == true
+	pending = s.get("game")
+
+
+func snapshot() -> Dictionary:
+	var hist: Array = []
+	for h in undo_stack.slice(maxi(0, undo_stack.size() - 40)):
+		hist.append(h)
+	return {"deal": deal_no, "state": st, "moves": moves, "done": done, "undo": hist}
+
+
+func _restore(g: Dictionary) -> bool:
+	if not R.valid(g.get("state")) or not _is_num(g.get("deal")) or not _is_num(g.get("moves")):
+		return false
+	deal_no = _int_or(g["deal"], 1, 999999, 1)
+	start_st = R.deal(deal_no)
+	st = R.normalised(g["state"])
+	moves = _int_or(g["moves"], 0, 1000000, 0)
+	done = g.get("done", false) == true and R.won(st)
+	undo_stack.clear()
+	var hist: Variant = g.get("undo", [])
+	if hist is Array:
+		for h in hist:
+			if h is Dictionary and R.valid(h.get("state")) and _is_num(h.get("moves")):
+				undo_stack.append({"state": R.normalised(h["state"]), "moves": int(h["moves"])})
+	sel = {}
+	hint_move = {}
+	why_text = ""
+	note = ""
+	return true
+
+
+func persist() -> void:
+	save_data({"deal_no": deal_no, "coach": coach_step, "reduced_motion": reduced_motion,
+		"four_colour": four_colour, "auto_home": auto_home, "games_played": games_played,
+		"games_won": games_won, "best_moves": best_moves, "recorded": recorded, "game": snapshot()})
+
+
+func save_data(v: Dictionary) -> bool:
+	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
+	if f == null:
+		push_warning("Save failed: %s" % FileAccess.get_open_error())
+		return false
+	f.store_string(JSON.stringify({"version": 1, "state": v}))
+	f.close()
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE + ".tmp"), ProjectSettings.globalize_path(SAVE)) == OK
+
+
+func read_data() -> Dictionary:
+	if not FileAccess.file_exists(SAVE):
+		return {}
+	var f := FileAccess.open(SAVE, FileAccess.READ)
+	if f == null or f.get_length() > 400000:
+		return {}
+	var v: Variant = JSON.parse_string(f.get_as_text())
+	if v is Dictionary and v.get("version") == 1 and v.get("state") is Dictionary:
+		return v["state"]
+	return {}
+
+
+# ── build ───────────────────────────────────────────────────────────────────
+func _ghost(text: String, a11y: String, w: float) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.accessibility_name = a11y
+	b.custom_minimum_size = Vector2(w, 48)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Look.dress(b, {"normal": Look.box(Color(0, 0, 0, 0), 24, ON_FELT.darkened(0.25), 2),
+		"hover": Look.box(SLOT, 24, ON_FELT, 2), "pressed": Look.box(CORAL, 24, CORAL_EDGE, 2),
+		"disabled": Look.box(Color(0, 0, 0, 0), 24, ON_FELT.darkened(0.6), 2),
+		"focus": Look.focus_ring(CORAL, 24), "ink": ON_FELT, "ink_disabled": ON_FELT.darkened(0.45)}, f_ui_bold, 18)
+	return b
+
+
+func _build() -> void:
+	var bg := ColorRect.new()
+	bg.color = FELT
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	Look.texture_layer(self, Look.grain(FELT_DEEP, 0.08, 128, 23))
+	scroll = ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	margin = MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 8)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	scroll.add_child(margin)
+	page = VBoxContainer.new()
+	page.add_theme_constant_override("separation", 8)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_child(page)
+	SafeArea.attach(scroll)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	page.add_child(row)
+	var titles := VBoxContainer.new()
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.add_theme_constant_override("separation", -2)
+	row.add_child(titles)
+	var title := Look.label(titles, "FreeCell Table", f_title, 28, ON_FELT)
+	title.accessibility_name = "FreeCell Table"
+	title_sub = Look.label(titles, "", f_ui, 16, ON_FELT.darkened(0.1))
+	help_btn = _ghost("?", "Help", 48)
+	help_btn.add_theme_font_override("font", f_title)
+	help_btn.add_theme_font_size_override("font_size", 24)
+	help_btn.pressed.connect(func() -> void:
+		motion.press(help_btn)
+		sheets.open_help())
+	row.add_child(help_btn)
+	menu_btn = _ghost("Menu", "Open menu", 84)
+	menu_btn.pressed.connect(func() -> void:
+		motion.press(menu_btn)
+		sheets.open_menu())
+	row.add_child(menu_btn)
+	board.root = Control.new()
+	board.root.custom_minimum_size = Vector2(0, 420)
+	board.root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board.root.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(board.root)
+	board.build_slots()
+	board.root.resized.connect(board.snap_place)
+	status = Look.label(page, "", f_ui_bold, 18, ON_FELT, HORIZONTAL_ALIGNMENT_CENTER)
+	status.custom_minimum_size.y = 30
+	status.accessibility_name = "Status"
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	page.add_child(actions)
+	undo_btn = _ghost("Undo", "Undo", 84)
+	undo_btn.pressed.connect(func() -> void:
+		motion.press(undo_btn)
+		undo())
+	actions.add_child(undo_btn)
+	hint_btn = _ghost("Hint", "Hint", 84)
+	hint_btn.pressed.connect(func() -> void:
+		motion.press(hint_btn)
+		hint())
+	actions.add_child(hint_btn)
+	key_btn = Button.new()
+	key_btn.custom_minimum_size = Vector2(0, 52)
+	key_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Look.dress(key_btn, {"normal": Look.key(CORAL, 14, CORAL_EDGE, 4), "hover": Look.key(CORAL.lightened(0.08), 14, CORAL_EDGE, 4),
+		"pressed": Look.box(CORAL_EDGE, 14, CORAL_EDGE, 1), "disabled": Look.box(SLOT, 14, SLOT, 1),
+		"focus": Look.focus_ring(ON_FELT, 14), "ink": INK, "ink_disabled": ON_FELT}, f_ui_bold, 20)
+	key_btn.pressed.connect(func() -> void:
+		motion.press(key_btn)
+		_on_key())
+	actions.add_child(key_btn)
+	scroll.resized.connect(_fit_page)
+	fx_layer = _layer()
+	fx_layer.z_index = 90
+	sheet_layer = _layer()
+	sheet_layer.z_index = 100
+
+
+func _layer() -> Control:
+	var c := Control.new()
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	return c
+
+
+func _layout() -> void:
+	_fit_page()
+	render()
+
+
+func _fit_page() -> void:
+	if scroll == null or margin == null:
+		return
+	margin.custom_minimum_size.y = maxf(0.0, scroll.size.y)
+
+
+func _on_key() -> void:
+	if done or R.won(st):
+		new_deal(deal_no + 1)
+	elif stuck():
+		undo()
+
+
+# ── flow ────────────────────────────────────────────────────────────────────
+func new_deal(n: int) -> void:
+	sheets.close_sheets()
+	if not done and moves > 0 and not recorded:
+		games_played += 1
+	deal_no = clampi(n, 1, 999999)
+	start_st = R.deal(deal_no)
+	st = R.copy(start_st)
+	moves = 0
+	undo_stack.clear()
+	sel = {}
+	hint_move = {}
+	why_text = ""
+	note = ""
+	done = false
+	recorded = false
+	_settle_home()
+	persist()
+	render()
+
+
+func restart_deal() -> void:
+	sheets.close_sheets()
+	st = R.copy(start_st)
+	moves = 0
+	undo_stack.clear()
+	sel = {}
+	hint_move = {}
+	note = ""
+	done = false
+	_settle_home()
+	persist()
+	render()
+
+
+func _settle_home() -> void:
+	if not auto_home:
+		return
+	var guard := 0
+	while guard < 60:
+		guard += 1
+		var m := R.auto_move(st)
+		if m.is_empty():
+			break
+		st = R.apply(st, m)
+
+
+func stuck() -> bool:
+	return not R.won(st) and R.legal_moves(st).is_empty()
+
+
+func locate(c: int) -> Dictionary:
+	for k in R.CELLS:
+		if st["cells"][k] == c:
+			return {"where": "cell", "i": k, "idx": 0}
+	for i in R.COLS:
+		var idx: int = (st["cols"][i] as Array).find(c)
+		if idx >= 0:
+			return {"where": "col", "i": i, "idx": idx}
+	return {}
+
+
+func selected_cards() -> Array:
+	if sel.is_empty():
+		return []
+	if sel["from"] == "cell":
+		return [st["cells"][sel["i"]]]
+	var col: Array = st["cols"][sel["i"]]
+	return col.slice(col.size() - int(sel["n"]))
+
+
+func _select(loc: Dictionary) -> bool:
+	if loc["where"] == "cell":
+		sel = {"from": "cell", "i": loc["i"], "n": 1}
+		return true
+	var col: Array = st["cols"][loc["i"]]
+	var n: int = col.size() - int(loc["idx"])
+	if n > R.run_len(col):
+		return false
+	sel = {"from": "col", "i": loc["i"], "n": n}
+	return true
+
+
+func tap_card(c: int) -> void:
+	if done:
+		return
+	var loc := locate(c)
+	if loc.is_empty():
+		return
+	hint_move = {}
+	if sel.is_empty():
+		if _select(loc):
+			if coach_step == 0:
+				coach_step = 1
+			note = ""
+			Feedback.play("tap", self)
+		else:
+			note = "Only an ordered run moves."
+			motion.shake(face(c))
+			Feedback.play("error", self)
+		render()
+		return
+	if c in selected_cards() and c == selected_cards()[0]:
+		sel = {}
+		note = ""
+		render()
+		return
+	if loc["where"] == "col":
+		_try({"from": sel["from"], "i": sel["i"], "to": "col", "j": loc["i"], "n": sel["n"]}, c)
+	else:
+		sel = {}
+		if _select(loc):
+			Feedback.play("tap", self)
+		render()
+
+
+func tap_slot(kind: String, j: int) -> void:
+	if done or sel.is_empty():
+		return
+	hint_move = {}
+	_try({"from": sel["from"], "i": sel["i"], "to": kind, "j": j, "n": sel["n"] if kind != "found" and kind != "cell" else 1}, -1)
+
+
+func _why_not(m: Dictionary) -> String:
+	var cards := selected_cards()
+	if m["to"] == "cell":
+		return "Free cells hold one card." if int(sel["n"]) > 1 else "That free cell is full."
+	if m["to"] == "found":
+		return "Aces first, then up in order." if int(sel["n"]) == 1 else "Send one card at a time."
+	if m["to"] == "col" and not cards.is_empty():
+		var dest: Array = st["cols"][m["j"]]
+		if dest.is_empty() or R.can_stack(cards[0], dest[dest.size() - 1]):
+			return "Not enough free cells for that run."
+	return "One lower, other colour."
+
+
+func _try(m: Dictionary, shake_card: int) -> void:
+	if not R.can_move(st, m):
+		note = _why_not(m)
+		Feedback.play("error", self)
+		if shake_card >= 0:
+			motion.shake(face(shake_card))
+		render()
+		return
+	_push_undo()
+	st = R.apply(st, m)
+	moves += 1
+	sel = {}
+	note = ""
+	if coach_step < COACH.size():
+		coach_step = maxi(coach_step, 2 if m["to"] != "found" else 3)
+	_settle_home()
+	Feedback.play("place", self)
+	if R.won(st):
+		_finish()
+	persist()
+	render()
+
+
+func _finish() -> void:
+	done = true
+	if not recorded:
+		recorded = true
+		games_played += 1
+		games_won += 1
+		if best_moves == 0 or moves < best_moves:
+			best_moves = moves
+	coach_step = COACH.size()
+	persist()
+	render.call_deferred()
+	sheets.show_win.call_deferred()
+
+
+func _push_undo() -> void:
+	undo_stack.append({"state": R.copy(st), "moves": moves})
+	if undo_stack.size() > UNDO_DEPTH:
+		undo_stack.pop_front()
+
+
+func can_undo() -> bool:
+	return not undo_stack.is_empty() and not done
+
+
+func undo() -> void:
+	if not can_undo():
+		return
+	var h: Dictionary = undo_stack.pop_back()
+	st = h["state"]
+	moves = int(h["moves"])
+	sel = {}
+	hint_move = {}
+	note = ""
+	Feedback.play("tap", self)
+	persist()
+	render()
+
+
+# ── hint ────────────────────────────────────────────────────────────────────
+func hint() -> void:
+	if done:
+		return
+	sel = {}
+	var best: Dictionary = {}
+	var best_score := -1000000
+	var last_key := R.key(undo_stack[undo_stack.size() - 1]["state"]) if not undo_stack.is_empty() else ""
+	for m in R.legal_moves(st):
+		var nx := R.apply(st, m)
+		var k := R.key(nx)
+		if k == last_key:
+			continue
+		var sc := R._score(nx)
+		if m["to"] == "found":
+			sc += 40
+		if m["to"] == "cell":
+			sc -= 8
+		if sc > best_score:
+			best_score = sc
+			best = m
+	if best.is_empty():
+		hint_move = {}
+		why_text = "No moves left. Undo, or start the deal again."
+		note = "No moves left."
+		render()
+		return
+	hint_move = best
+	why_text = _why(best)
+	note = ""
+	Feedback.play("tap", self)
+	render()
+
+
+func card_name(c: int) -> String:
+	var rn: String = R.RANK_WORD[R.rank(c)] if R.RANK_WORD.has(R.rank(c)) else str(R.rank(c) + 1)
+	return "%s of %s" % [rn, SUIT_WORD[R.suit(c)]]
+
+
+func _why(m: Dictionary) -> String:
+	var card: int = st["cells"][m["i"]] if m["from"] == "cell" else (st["cols"][m["i"]] as Array)[(st["cols"][m["i"]] as Array).size() - int(m["n"])]
+	match m["to"]:
+		"found":
+			return "The %s can go home: it is next in its suit." % card_name(card)
+		"cell":
+			return "No better move. Park the %s in a free cell." % card_name(card)
+		_:
+			var dest: Array = st["cols"][m["j"]]
+			if dest.is_empty():
+				return "The %s fills the empty column, which frees more room." % card_name(card)
+			return "The %s fits on the %s: one lower, other colour." % [card_name(card), card_name(dest[dest.size() - 1])]
+
+
+# ── render ──────────────────────────────────────────────────────────────────
+func status_text() -> String:
+	if done:
+		return "Deal won."
+	if note != "":
+		return note
+	if stuck():
+		return "No moves left. Try Undo."
+	if coach_step < COACH.size():
+		return COACH[coach_step]
+	if not hint_move.is_empty():
+		return "Try the lit move."
+	return ""
+
+
+func render() -> void:
+	if not is_inside_tree() or board == null or board.root == null or status == null:
+		return
+	title_sub.text = "Deal %d · %d moves" % [deal_no, moves]
+	status.text = status_text()
+	undo_btn.disabled = not can_undo()
+	hint_btn.disabled = done
+	key_btn.visible = done or stuck()
+	key_btn.text = "Next deal" if done else "Undo"
+	key_btn.accessibility_name = key_btn.text
+	board.place_all()
+
+
+func face(c: int) -> CardFace:
+	if faces.has(c):
+		return faces[c]
+	var f := CardFace.new()
+	f.setup(R.RANKS[R.rank(c)], R.SUITS[R.suit(c)], look)
+	f.pressed.connect(tap_card.bind(c))
+	board.root.add_child(f)
+	faces[c] = f
+	return f
+
+
+# ── QA hooks (tools/qa_shot.gd, store capture) ──────────────────────────────
+func qa_mode(mode: String) -> void:
+	instant = true
+	coach_step = COACH.size()
+	match mode:
+		"launch", "mid":
+			new_deal(5 if mode == "launch" else 9)
+			if mode == "mid":
+				_qa_play(14)
+			hint()
+		"stuck":
+			new_deal(11982)
+		"win":
+			new_deal(3)
+			_qa_play(1000)
+		"help":
+			new_deal(9)
+			_qa_play(8)
+			hint()
+			sheets.open_help()
+	instant = false
+	render()
+
+
+## Plays the first n moves of a solver line (tests and store captures use it).
+func _qa_play(n: int) -> void:
+	var path := R.solve(start_st, 40000)
+	for k in mini(n, path.size()):
+		_push_undo()
+		st = R.apply(st, path[k])
+		moves += 1
+		if R.won(st):
+			_finish()
+			break
+	sel = {}
+	hint_move = {}

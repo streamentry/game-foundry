@@ -1,0 +1,46 @@
+{
+ "schema_version": 1,
+ "game_slug": "pyramid-table",
+ "source_commit": "pending",
+ "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+ "status": "draft \u2014 owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Pyramid Table: Offline",
+  "subtitle": "Solitaire, no ads, no timer",
+  "promotional_text": "Pair cards that make 13, one calm deal at a time. Undo anything. No ads, no account.",
+  "description": "Offline Pyramid solitaire for one player, at your own pace.\n\nClear the pyramid by removing exposed pairs of cards that add up to 13 (Ace 1, Jack 11, Queen 12). A King goes alone. Turn cards from the stock, and go through it three times.\n\n\u2022 Numbered deals: finish one, the next is a tap away\n\u2022 Undo as far back as you like\n\u2022 An optional hint lights the next pair; tap ? to see why it works\n\u2022 Clear cards with optional four-colour suits\n\u2022 Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\u2022 The game saves after every move\n\nThere's no timer, no money and no wagers. Some deals cannot be cleared.\n\nPlays offline. No ads, no account and no data collection.",
+  "keywords": "pyramid,solitaire,classic,patience,cards,free,single player,no wifi,brain,puzzle,thirteen,klondike",
+  "release_notes": "First release: classic Pyramid solitaire with numbered deals, undo, hints that explain themselves.",
+  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pyramid-table/",
+  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "review_items": {
+   "purpose": "Pyramid Table: Offline is an original, offline single-player card game with large on-screen controls and no ads, purchases or sign-in.",
+   "setup": "no account, login, sample file or configuration. Launch the app and a deal starts with a short guide.",
+   "material": "not applicable. Traditional public-domain card game. No real money, wagering, prizes or purchases. All art and text are original to this app."
+  }
+ },
+ "google_play": {
+  "title": "Pyramid Table: Offline",
+  "short_description": "Offline Pyramid solitaire. No ads, no timer, no account, unlimited undo.",
+  "full_description": "Offline Pyramid solitaire for one player, at your own pace.\n\nClear the pyramid by removing exposed pairs of cards that add up to 13 (Ace 1, Jack 11, Queen 12). A King goes alone. Turn cards from the stock, and go through it three times.\n\n\u2022 Numbered deals: finish one, the next is a tap away\n\u2022 Undo as far back as you like\n\u2022 An optional hint lights the next pair; tap ? to see why it works\n\u2022 Clear cards with optional four-colour suits\n\u2022 Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\u2022 The game saves after every move\n\nThere's no timer, no money and no wagers. Some deals cannot be cleared.\n\nPlays offline. No ads, no account and no data collection.",
+  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pyramid-table/",
+  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.pyramidtable",
+  "package_id": "com.streamentry.pyramidtable",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+  "privacy_and_data_safety": "No data collected (offline, no SDKs)",
+  "category": "Games \u203a Card (primary), Games \u203a Board (secondary)",
+  "automatic_release": "not requested",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'pyramid solitaire offline' (see docs/research/top-20-offline-aso-games-2026-12-13.md); Apple top-10 scan 2026-12-13; no popularity score (unknown)",
+ "english_review": "not yet reviewed by the account owner"
+}

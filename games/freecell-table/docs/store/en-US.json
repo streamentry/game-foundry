@@ -1,0 +1,46 @@
+{
+ "schema_version": 1,
+ "game_slug": "freecell-table",
+ "source_commit": "pending",
+ "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+ "status": "draft \u2014 owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "FreeCell Table: Offline",
+  "subtitle": "Solitaire, no ads, no timer",
+  "promotional_text": "Clear every column, one calm deal at a time. Undo anything. No ads, no account, no timer.",
+  "description": "Offline FreeCell, the classic solitaire where planning ahead decides the game.\n\nMove all 52 cards up to the four foundations, Ace to King in each suit. Build down on the columns in alternating colours, and park a card in a free cell when you need room. Tap a card, then tap where it goes. A run of cards moves together when you have the room.\n\n\u2022 Numbered deals: finish one, and the next is a tap away\n\u2022 Undo as far back as you like\n\u2022 An optional hint lights the move on the table; tap ? to see why it works\n\u2022 Safe cards go home on their own (you can turn this off)\n\u2022 Clear cards with optional four-colour suits\n\u2022 Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\u2022 The game saves after every move\n\nThere's no timer, no money and no wagers.\n\nPlays offline. No ads, no account and no data collection.",
+  "keywords": "freecell,solitaire,classic,patience,cards,free,single player,no wifi,brain,puzzle,klondike,spider",
+  "release_notes": "First release: classic FreeCell with numbered deals, undo, hints that explain themselves, and safe cards sent home automatically.",
+  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/freecell-table/",
+  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "review_items": {
+   "purpose": "FreeCell Table: Offline is a FreeCell solitaire card game: an original, offline single-player game with large on-screen controls and no ads, purchases or sign-in.",
+   "setup": "no account, login, sample file or configuration. Launch the app and a deal starts with a short guide. Tap a card, then tap the column, free cell or foundation where it should go.",
+   "material": "not applicable. FreeCell is a traditional public-domain card game. There is no real money, wagering, betting, prizes or purchases. All art and text are original to this app."
+  }
+ },
+ "google_play": {
+  "title": "FreeCell Table: Offline",
+  "short_description": "Offline FreeCell solitaire. No ads, no timer, no account, unlimited undo.",
+  "full_description": "Offline FreeCell, the classic solitaire where planning ahead decides the game.\n\nMove all 52 cards up to the four foundations, Ace to King in each suit. Build down on the columns in alternating colours, and park a card in a free cell when you need room. Tap a card, then tap where it goes. A run of cards moves together when you have the room.\n\n\u2022 Numbered deals: finish one, and the next is a tap away\n\u2022 Undo as far back as you like\n\u2022 An optional hint lights the move on the table; tap ? to see why it works\n\u2022 Safe cards go home on their own (you can turn this off)\n\u2022 Clear cards with optional four-colour suits\n\u2022 Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\u2022 The game saves after every move\n\nThere's no timer, no money and no wagers.\n\nPlays offline. No ads, no account and no data collection.",
+  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/freecell-table/",
+  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.freecelltable",
+  "package_id": "com.streamentry.freecelltable",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+  "privacy_and_data_safety": "No data collected (offline, no SDKs)",
+  "category": "Games \u203a Card (primary), Games \u203a Board (secondary)",
+  "automatic_release": "not requested",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'freecell offline' / 'freecell no ads' (see docs/research/top-20-offline-aso-games-2026-12-13.md); evidence: Apple top-10 scan 2026-12-13, Appfigures popularity 51 / competitiveness 64 (US iPhone, 1 reading)",
+ "english_review": "not yet reviewed by the account owner"
+}
