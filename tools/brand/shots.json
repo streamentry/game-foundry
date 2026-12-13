@@ -536,5 +536,23 @@
    "win",
    "Out in one"
   ]
+ ],
+ "backgammon-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Bear off to win"
+  ]
  ]
 }

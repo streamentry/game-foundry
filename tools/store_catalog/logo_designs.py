@@ -383,7 +383,21 @@ def dominoes_table(L: Logo) -> None:
     tile(254, 540, 4, 2)
 
 
+def backgammon_table(L: Logo) -> None:
+    """Teal and rust triangles with a bone checker and a ringed ebony checker."""
+    teal, rust, bone, ebony, gold = hexc("#2F7F86"), hexc("#C25A32"), hexc("#F4E8D2"), hexc("#1E1410"), hexc("#E3B04B")
+    for i in range(5):
+        x = 150 + i * 150
+        col = teal if i % 2 == 0 else rust
+        L.polygon([(x, 830), (x + 150, 830), (x + 75, 330)], col)
+    L.circle(375, 760, 70, bone, shadow=True)
+    L.circle(525, 760, 70, ebony, shadow=True, outline=bone, width=12)
+    L.circle(375, 620, 70, bone, shadow=True)
+    L.tile((130, 830, 894, 860), fill=gold, radius=14, shadow=False, highlight=False)
+
+
 DESIGNS = {
+    "backgammon-table": ("#4A2E1F", "#2B1A11", backgammon_table),
     "dominoes-table": ("#1F3A33", "#14261F", dominoes_table),
     "mine-sweep-table": ("#F1E7D0", "#E8DCBF", mine_sweep_table),
     "four-in-a-row-table": ("#0E3B43", "#072228", four_in_a_row_table),

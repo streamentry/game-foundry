@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "game_slug": "backgammon-table",
+  "stage": "draft",
+  "player_job": "Play Backgammon Table offline against the computer with unlimited undo and hints that explain themselves, with no ads, account or timer.",
+  "distinctness": "Backgammon Table is a single-player backgammon game with its own rules engine, board, palette and layout, distinct from the other games in this catalog.",
+  "stop_test": "If the app is not in the US App Store top 10 for 'backgammon offline' within 30 days of going live, or brings fewer than 300 installs in 60 days, stop investing.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "backgammon offline",
+      "secondary_queries": [
+        "backgammon",
+        "backgammon no ads"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "iTunes Search API top 10; docs/research/offline-aso-keyword-scan-2026-12-13.csv",
+        "observed_on": "2026-12-13",
+        "metric": "top-10 rating counts for the query",
+        "value": "see scan CSV",
+        "coverage": "US App Store only; no popularity, install or MAU data",
+        "competitor_audit": "see scan CSV row",
+        "gap": "whether a calm ad-free offline app can rank is the thing being tested"
+      },
+      "metadata_file": "games/backgammon-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "backgammon offline",
+      "secondary_queries": [
+        "backgammon",
+        "backgammon no ads"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "not yet read",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": "unknown"
+      },
+      "metadata_file": "games/backgammon-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account, no data collection",
+      "build_evidence": "Godot build with no network, ads or analytics SDKs (games/backgammon-table/project.godot, export_presets.cfg)",
+      "test_evidence": "tools/run_game_tests.sh games/backgammon-table"
+    },
+    {
+      "claim": "Computer opponent at three levels with unlimited undo",
+      "build_evidence": "games/backgammon-table/scripts/rules.gd",
+      "test_evidence": "games/backgammon-table/tests/test_rules.gd"
+    },
+    {
+      "claim": "Undo, hints and a reason for each hint",
+      "build_evidence": "games/backgammon-table/scripts/main.gd, sheets.gd",
+      "test_evidence": "games/backgammon-table/tests/test_scene.gd, test_help_sheet.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": 300,
+    "review_date": "2027-02-28",
+    "attribution_limitations": "Store consoles report search vs browse only per platform; no in-app analytics; small numbers"
+  }
+}
