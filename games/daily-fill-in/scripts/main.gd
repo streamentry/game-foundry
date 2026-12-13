@@ -341,10 +341,27 @@ func _layout() -> void:
 		(b as Button).add_theme_font_size_override("font_size", int(cell_px * 0.56))
 	for n in numbers:
 		(n as Label).add_theme_font_size_override("font_size", 16)
-	bank.columns = 3 if placed.size() == 6 and w >= 360 else 2
 	var chip_pt := int(clampf(w / 17.5, 19.0, 24.0))
 	for c in chips:
 		(c as Button).add_theme_font_size_override("font_size", chip_pt)
+	_fit_bank()
+
+
+## Use the preferred column count unless the widest word chip (at the current text
+## size) would push the bank past the screen edge; then drop a column.
+func _fit_bank() -> void:
+	var w := get_viewport_rect().size.x
+	var cols := 3 if placed.size() == 6 and w >= 360 else 2
+	var widest := 0.0
+	for c in chips:
+		widest = maxf(widest, (c as Control).get_combined_minimum_size().x)
+	var inset: Dictionary = SafeArea.insets(get_viewport())
+	var avail: float = w - 36.0 - float(inset["left"]) - float(inset["right"])  # 18 px page margins each side
+	var gap := float(bank.get_theme_constant("h_separation"))
+	while cols > 1 and cols * widest + (cols - 1) * gap > avail:
+		cols -= 1
+	if bank.columns != cols:
+		bank.columns = cols
 
 
 # ── puzzle flow ─────────────────────────────────────────────────────────────
@@ -620,6 +637,7 @@ func _build_chips() -> void:
 		b.pressed.connect(func() -> void: _chip_pressed(i))
 		bank.add_child(b)
 		chips.append(b)
+		b.minimum_size_changed.connect(_fit_bank, CONNECT_DEFERRED)
 		var strike := ColorRect.new()
 		strike.color = GRAPHITE
 		strike.mouse_filter = Control.MOUSE_FILTER_IGNORE
