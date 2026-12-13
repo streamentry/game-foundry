@@ -7,9 +7,12 @@ const P = preload("res://scripts/palette.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const Ledger = preload("res://scripts/ledger.gd")
+const HelpSheet = preload("res://scripts/help_sheet.gd")
 
 var g: Control
 var sheet_layer: Control
+## The control that had focus when the help sheet opened; closing any sheet gives it back.
+var _return_focus: Control = null
 
 
 func _init(owner: Control) -> void:
@@ -41,11 +44,17 @@ static func make_button(parent: Node, text: String, cb: Callable, primary: bool,
 	return b
 
 
+## Removes every sheet. Gives focus back to the control that opened the help sheet, if any,
+## whichever way the sheet closed (Close, a tap outside, or a new sheet).
 func close_all() -> void:
 	for c in sheet_layer.get_children():
 		sheet_layer.remove_child(c)
 		c.queue_free()
 	sheet_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var back := _return_focus
+	_return_focus = null
+	if back != null and is_instance_valid(back) and back.is_visible_in_tree():
+		back.grab_focus()
 
 
 func _on_dim_input(e: InputEvent) -> void:
@@ -142,9 +151,14 @@ func open_menu(animate: bool = true) -> void:
 	row.add_theme_constant_override("separation", 8)
 	inner.add_child(row)
 	for i in 3:
-		var b := make_button(row, P.NEIGHBOURS[i], g.pick_neighbour.bind(i), g.next_opponent == i, Vector2(0, 52), g.f_ui_bold)
+		var b := make_button(row, P.NEIGHBOURS[i], g.pick_neighbour.bind(i), g.next_opponent == i and not g.next_two_player, Vector2(0, 52), g.f_ui_bold)
 		b.accessibility_name = "%s, %s" % [P.NEIGHBOURS[i], P.TEMPERAMENTS[i]]
-	Look.label(inner, "Changes start with your next game. This game is against %s." % P.name_of(g.opponent), g.f_ui, 16, P.MIST)
+	var two := make_button(inner, "Two players · one phone", g.pick_two_player, g.next_two_player, Vector2(0, 52), g.f_ui_bold)
+	two.accessibility_name = "Two players on one phone"
+	if g.two_player:
+		Look.label(inner, "Changes start with your next game. This game is two players.", g.f_ui, 16, P.MIST)
+	else:
+		Look.label(inner, "Changes start with your next game. This game is against %s." % P.name_of(g.opponent), g.f_ui, 16, P.MIST)
 	_caps(inner, "Records")
 	for i in 3:
 		Look.label(inner, "%s: %d wins, %d losses, %d draws. %s" % [P.NEIGHBOURS[i], g.wins[i], g.losses[i], g.draws[i],
@@ -170,6 +184,26 @@ func confirm_new_game() -> void:
 	make_button(v, "Keep playing", close_all, false, Vector2(0, 52), g.f_ui_bold)
 
 
+## The "?" help sheet: how to play, the key for the board's marks and the last hint's "Why?".
+## return_focus is the control that had focus before the sheet opened.
+func show_help(why_text: String, return_focus: Control) -> void:
+	var v := _sheet(false, true)
+	_return_focus = return_focus if is_instance_valid(return_focus) else null
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(0, minf(g.get_viewport_rect().size.y * 0.72, 560.0))
+	v.add_child(sc)
+	var inner := VBoxContainer.new()
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner.add_theme_constant_override("separation", 12)
+	sc.add_child(inner)
+	HelpSheet.fill(inner, g, why_text)
+	var close := make_button(v, "Close", g.close_help, true, Vector2(0, 52), g.f_ui_bold)
+	close.name = "HelpClose"
+	close.accessibility_name = "Close"
+	close.grab_focus()
+
+
 func show_result(res: String, moves: int, kings: int, opp: String, fresh: Array = [], next_i: int = -1) -> void:
 	var v := _sheet(false, true)
 	var head := "You won."
@@ -193,6 +227,20 @@ func show_result(res: String, moves: int, kings: int, opp: String, fresh: Array 
 	else:
 		make_button(v, "Play again", g.new_game_confirmed, true, Vector2(0, 52), g.f_ui_bold)
 	make_button(v, "Choose a neighbour", open_menu.bind(false), false, Vector2(0, 52), g.f_ui_bold)
+
+
+## Result card for a two-player game: res is "dark", "light" or "draw"; plies counts moves made.
+func show_two_result(res: String, plies: int) -> void:
+	var v := _sheet(false, true)
+	var head := "A draw."
+	var line := "Neither side could break through. You can play on or start again."
+	if res == "dark" or res == "light":
+		head = "%s wins." % ("Dark" if res == "dark" else "Light")
+		line = "%s in %s." % [head.trim_suffix("."), _plural(plies, "move")]
+	Look.label(v, head, g.f_display, 30, P.IVORY)
+	Look.label(v, line, g.f_ui, 18, P.MIST)
+	make_button(v, "Play again", g.new_game_confirmed, true, Vector2(0, 52), g.f_ui_bold)
+	make_button(v, "Choose an opponent", open_menu.bind(false), false, Vector2(0, 52), g.f_ui_bold)
 
 
 static func _plural(n: int, word: String) -> String:

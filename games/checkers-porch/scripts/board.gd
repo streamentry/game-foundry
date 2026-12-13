@@ -78,6 +78,7 @@ func show_view(view: Dictionary) -> void:
 	var opp: String = view["opponent"]
 	var risk: Array = view.get("risk", [])
 	var taken: Array = view.get("taken", [])
+	var two: bool = view.get("two", false)
 	for i in 32:
 		var v: int = vals[i]
 		var is_sel := i == sel
@@ -88,7 +89,7 @@ func show_view(view: Dictionary) -> void:
 		p.set_state(v, is_sel, ring, target)
 		p.set_risk(threatened)
 		var b: Button = buttons[i]
-		b.accessibility_name = _describe(i, v, is_sel, ring, target, opp, threatened, taken.has(i))
+		b.accessibility_name = _describe(i, v, is_sel, ring, target, opp, threatened, taken.has(i), two)
 	var last_pts := PackedVector2Array()
 	for i in view["last"]:
 		last_pts.append(_centre(i))
@@ -102,12 +103,17 @@ func show_view(view: Dictionary) -> void:
 	marks.set_marks(last_pts, hint_pts, taken_pts)
 
 
-func _describe(i: int, v: int, sel: bool, ring: bool, target: bool, opp: String, risk: bool = false, taken: bool = false) -> String:
+func _describe(i: int, v: int, sel: bool, ring: bool, target: bool, opp: String, risk: bool = false, taken: bool = false, two: bool = false) -> String:
 	var where := "Row %d, column %d" % [R.row_of(i) + 1, R.col_of(i) + 1]
 	if v == 0:
 		return where + ", empty" + (", you can move here" if target else "") + (", your piece was taken here" if taken else "")
-	var owner := "your" if v > 0 else opp + "'s"
-	var what := "%s %s" % [owner, "king" if absi(v) == 2 else "man"]
+	var kind := "king" if absi(v) == 2 else "man"
+	var what: String
+	if two:
+		# Two players: both sides are named by colour, never as "your" or a neighbour.
+		what = "%s piece, %s" % ["Dark" if v > 0 else "Light", kind]
+	else:
+		what = "%s %s" % ["your" if v > 0 else opp + "'s", kind]
 	if ring:
 		what += ", can move"
 	if risk:

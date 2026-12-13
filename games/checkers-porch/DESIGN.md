@@ -18,6 +18,9 @@ An evening game on a painted porch: haint-blue ceiling, a well-used board on a s
 - Win: the opponent has no pieces or no legal move. Draw: 80 plies in a row with no capture and no man move, or the same position with the same side to move occurs a third time.
 - `rules.gd` API (minimum): `start() -> Array`, `legal_moves(board, side, jumps_required) -> Array` (each move = `{"path": [from, to, to2…], "captures": [idx…], "crowns": bool}`), `apply(board, move) -> Array` (new array, never mutate), `winner(board, side_to_move, jumps_required) -> int` (1 dark, -1 light, 0 none), `is_draw(history) -> bool`.
 
+## Two players on one phone
+The Menu's "Two players · one phone" button sets the mode for the next game. Dark (bottom, Player 1, moves first) and Light (top, Player 2) take turns on the same board, and whoever is to move taps; the computer never moves. Plaques read "Dark · Bottom · Player 1" and "Light · Top · Player 2", the status line says whose move it is, and the hint names the side it is for. The result card says "Dark wins." or "Light wins." with the plies played. The mode keeps no records, ledger entries or neighbour streaks, so the neighbour records stay as they were; choosing a neighbour turns it off for the next game.
+
 ## Opponents (`ai.gd`)
 Alpha-beta negamax with iterative deepening. Evaluation: man 100, king 160, +3 per row advanced for men, +6 for back-row guard men, +4 for centre squares, small mobility term. Three neighbours: **June** (gentle: depth 2, then picks randomly among moves within 40 points of the best), **Walt** (steady: depth 5), **Rosa** (sharp: depth 8). Hard budget: stop deepening at 25,000 nodes or 250 ms; return the best move from the last completed depth. Seeded RNG for June so tests are deterministic.
 
@@ -25,7 +28,9 @@ Alpha-beta negamax with iterative deepening. Evaluation: man 100, king 160, +3 p
 Opens on the board, Dark to move, coach: (1) "Tap one of your dark pieces — the ones that can move are ringed." (2) "Tap a dotted square to move there." (3) "If you can jump, you must. The board shows which pieces can." Advances on those real actions. First game vs June.
 
 ## Core loop & pacing
-Tap piece → legal pieces ringed, destinations dotted → tap destination (multi-jumps continue on the next tap; a single legal move auto-continues). Opponent replies after a short pause (0.5 s; 0 in headless). **Undo** takes back your move and the reply. **Hint** shows Rosa's best move as a soft arrow and says why in one plain sentence (`scripts/hint_reason.gd`: it takes pieces, crowns a king, moves out of danger, cannot be jumped there, or is simply the strongest move Rosa sees). Tapping a non-capturing piece while a jump is required shows: "A jump is available — you must take it." and pulses the pieces that can jump.
+Tap piece → legal pieces ringed, destinations dotted → tap destination (multi-jumps continue on the next tap; a single legal move auto-continues). Opponent replies after a short pause (0.5 s; 0 in headless). **Undo** takes back your move and the reply. **Hint** shows Rosa's best move as a soft arrow on the board; the status line only says the move is shown. The reason is one plain sentence (`scripts/hint_reason.gd`: it takes pieces, crowns a king, moves out of danger, cannot be jumped there, or is simply the strongest move Rosa sees), kept under "Why?" in the help sheet so the board never carries a paragraph. Tapping a non-capturing piece while a jump is required shows: "A jump is available — you must take it." and pulses the pieces that can jump.
+
+**Help sheet.** A round "?" button (52 px, accessibility name "Help") sits in the header of every play screen. It opens a calm sheet (`scripts/help_sheet.gd`, opened through `scripts/sheets.gd`): "How to play" in three drawn steps, a key for every mark the board can show (drawn with the board's own piece and mark views), and "Why?" for the last hint. Close, or a tap outside, closes it and returns focus to the control that had it; Reduce motion removes the fade. The play screen carries no rule text beyond the coach.
 
 ## Visual system
 | Token | Hex | Use | Contrast |
