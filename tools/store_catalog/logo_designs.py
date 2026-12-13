@@ -383,7 +383,17 @@ def dominoes_table(L: Logo) -> None:
     tile(254, 540, 4, 2)
 
 
+def crazy_eights_table(L: Logo) -> None:
+    """An ivory card with a big 8 and an amber suit ring on plum."""
+    ivory, ink, amber, berry = hexc("#FBF6E9"), hexc("#1F1630"), hexc("#F2B24A"), hexc("#7A2E5A")
+    L.tile((250, 250, 640, 800), fill=berry, radius=48)
+    L.tile((384, 224, 774, 774), fill=ivory, radius=48)
+    L.text(579, 470, "8", 360, fill=ink)
+    L.circle(579, 690, 38, amber)
+
+
 DESIGNS = {
+    "crazy-eights-table": ("#3A2A5C", "#231838", crazy_eights_table),
     "dominoes-table": ("#1F3A33", "#14261F", dominoes_table),
     "mine-sweep-table": ("#F1E7D0", "#E8DCBF", mine_sweep_table),
     "four-in-a-row-table": ("#0E3B43", "#072228", four_in_a_row_table),
