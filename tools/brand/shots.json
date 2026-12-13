@@ -464,5 +464,23 @@
    "win",
    "Clear the table"
   ]
+ ],
+ "gin-rummy-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "knock",
+   "Knock or go gin"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ]
  ]
 }

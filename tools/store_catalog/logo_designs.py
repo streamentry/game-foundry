@@ -322,7 +322,17 @@ def tripeaks_table(L: Logo) -> None:
                        outline=None if front else am, width=5, highlight=False)
 
 
+def gin_rummy_table(L: Logo) -> None:
+    """A fanned hand with a brass run bar."""
+    ivory, brass = hexc("#FAF3E4"), hexc("#D9A441")
+    for k in range(5):
+        x = 170 + k * 130
+        L.tile((x, 300 + abs(k - 2) * 28, x + 190, 720 + abs(k - 2) * 28), fill=ivory, radius=26, highlight=False)
+    L.tile((200, 800, 824, 850), fill=brass, radius=25, highlight=False)
+
+
 DESIGNS = {
+    "gin-rummy-table": ("#4A1426", "#2B0A16", gin_rummy_table),
     "tripeaks-table": ("#123B2B", "#0B2A1E", tripeaks_table),
     "pyramid-table": ("#1D2455", "#121738", pyramid_table),
     "freecell-table": ("#0E3D4A", "#082A33", freecell_table),

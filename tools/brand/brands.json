@@ -424,5 +424,21 @@
    "path": "games/tripeaks-table/fonts/Nunito-Variable.ttf",
    "weight": 500
   }
+ },
+ "gin-rummy-table": {
+  "name": "Gin Rummy Table",
+  "tagline": "Gin Rummy, no ads, no timer",
+  "icon": "icon-v1.png",
+  "bg": "#4A1426",
+  "bg2": "#2B0A16",
+  "ink": "#F8EAE2",
+  "muted": "#D69AA7",
+  "accent": "#D9A441",
+  "display": {
+   "path": "games/gin-rummy-table/fonts/IBMPlexSerif-Bold.ttf"
+  },
+  "text": {
+   "path": "games/gin-rummy-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
  }
 }
