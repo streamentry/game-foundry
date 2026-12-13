@@ -352,5 +352,23 @@
    "path": "games/hearts-table/fonts/Figtree-Variable.ttf",
    "weight": 500
   }
+ },
+ "euchre-table": {
+  "name": "Euchre Table",
+  "tagline": "Call trump, go alone",
+  "icon": "icon-v1.png",
+  "bg": "#17223A",
+  "bg2": "#0F1627",
+  "ink": "#EAF1F7",
+  "muted": "#B7C3DB",
+  "accent": "#E8A93C",
+  "display": {
+   "path": "games/euchre-table/fonts/Literata-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/euchre-table/fonts/Nunito-Variable.ttf",
+   "weight": 500
+  }
  }
 }
