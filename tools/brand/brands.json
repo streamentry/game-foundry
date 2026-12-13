@@ -491,6 +491,23 @@
    "path": "games/dominoes-table/fonts/Lato-Regular.ttf"
   }
  },
+ "ten-pair-table": {
+  "name": "Ten Pair",
+  "tagline": "Number match, no ads or timer",
+  "icon": "icon-v1.png",
+  "bg": "#2B2623",
+  "bg2": "#1B1613",
+  "ink": "#F6EEDF",
+  "muted": "#BDB2A0",
+  "accent": "#F0B13A",
+  "display": {
+   "path": "games/ten-pair-table/fonts/Lora-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/ten-pair-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
+ },
  "backgammon-table": {
   "name": "Backgammon Table",
   "tagline": "Backgammon, no ads or timer",
