@@ -275,7 +275,19 @@ def hearts_table(L: Logo) -> None:
     _heart(L, 600, 560, 160, rose)
 
 
+def pyramid_table(L: Logo) -> None:
+    """A pyramid of cards, the apex lit saffron."""
+    ivory, sf = hexc("#FBF7EE"), hexc("#F5A524")
+    rows = [1, 2, 3, 4]
+    for r, n in enumerate(rows):
+        for k in range(n):
+            cx = 512 + (k - (n - 1) / 2) * 190
+            y = 190 + r * 170
+            L.tile((cx - 80, y, cx + 80, y + 250), fill=ivory, radius=26, outline=sf if r == 0 else None, width=10, highlight=False)
+
+
 DESIGNS = {
+    "pyramid-table": ("#1D2455", "#121738", pyramid_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),
     "nonogram-canvas": ("#2E3A46", "#1A222B", nonogram_canvas),
     "nurikabe-bay": ("#2A86B0", "#103E5C", nurikabe_bay),
