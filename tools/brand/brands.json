@@ -388,5 +388,22 @@
    "path": "games/freecell-table/fonts/Nunito-Variable.ttf",
    "weight": 500
   }
+ },
+ "mine-sweep-table": {
+  "name": "Mine Sweep Table",
+  "tagline": "Mine Sweep, no ads or guessing",
+  "icon": "icon-v1.png",
+  "bg": "#F1E7D0",
+  "bg2": "#E8DCBF",
+  "ink": "#1E2A38",
+  "muted": "#5B6470",
+  "accent": "#D9532B",
+  "display": {
+   "path": "games/mine-sweep-table/fonts/Literata-Bold.ttf"
+  },
+  "text": {
+   "path": "games/mine-sweep-table/fonts/Figtree-Variable.ttf",
+   "weight": 500
+  }
  }
 }

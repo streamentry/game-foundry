@@ -297,7 +297,24 @@ def freecell_table(L: Logo) -> None:
     _heart(L, 560, 720, 130, rose)
 
 
+def mine_sweep_table(L: Logo) -> None:
+    """Paper grid with a persimmon flag, a number and a lit safe square."""
+    paper, dug, ink, pers, green = hexc("#F1E7D0"), hexc("#D3C49C"), hexc("#1E2A38"), hexc("#D9532B"), hexc("#2E6B3F")
+    cells = grid_boxes(3, 3, 212, 212, 180, 20)
+    for (r, c), b in cells.items():
+        L.tile(b, fill=dug if (r + c) % 2 else paper, radius=26, highlight=False)
+    L.text(*center(cells[(0, 0)]), "1", 120, fill=hexc("#2D5FA8"))
+    L.text(*center(cells[(1, 2)]), "2", 120, fill=green)
+    fx, fy = center(cells[(1, 1)])
+    L.polygon([(fx - 28, fy - 62), (fx + 52, fy - 34), (fx - 28, fy - 6)], pers)
+    L.line([(fx - 28, fy - 62), (fx - 28, fy + 62)], fill=ink, width=14)
+    L.line([(fx - 62, fy + 64), (fx + 8, fy + 64)], fill=ink, width=14)
+    b = cells[(2, 0)]
+    L.tile(b, fill=paper, radius=26, outline=pers, width=10, highlight=False)
+
+
 DESIGNS = {
+    "mine-sweep-table": ("#F1E7D0", "#E8DCBF", mine_sweep_table),
     "freecell-table": ("#0E3D4A", "#082A33", freecell_table),
     "euchre-table": ("#1E2B45", "#141D31", euchre_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),

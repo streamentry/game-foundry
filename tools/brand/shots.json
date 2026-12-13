@@ -428,5 +428,23 @@
    "win",
    "Clear the table, deal by deal"
   ]
+ ],
+ "mine-sweep-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Sweep the board"
+  ]
  ]
 }
