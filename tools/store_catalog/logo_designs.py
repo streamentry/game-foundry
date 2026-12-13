@@ -331,6 +331,42 @@ def gin_rummy_table(L: Logo) -> None:
     L.tile((200, 800, 824, 850), fill=brass, radius=25, highlight=False)
 
 
+def four_in_a_row_table(L: Logo) -> None:
+    """A teal board with four coral discs in a diagonal line and a gold winning stroke."""
+    board, hole, coral, cream, gold = hexc("#14505F"), hexc("#072228"), hexc("#F26B5B"), hexc("#F6EBD3"), hexc("#F2C14E")
+    L.tile((130, 170, 894, 854), fill=board, radius=64, highlight=True)
+    cells = grid_boxes(4, 4, 200, 240, 140, 24)
+    win = {(3, 0), (2, 1), (1, 2), (0, 3)}
+    ring = {(3, 1), (2, 2), (3, 2), (2, 0)}
+    for (r, c), b in cells.items():
+        cx, cy = center(b)
+        if (r, c) in win:
+            L.circle(cx, cy, 58, coral, shadow=True)
+        elif (r, c) in ring:
+            L.circle(cx, cy, 58, cream, shadow=True)
+            L.circle(cx, cy, 34, cream, outline=hole, width=10)
+        else:
+            L.circle(cx, cy, 58, hole)
+    a, b = center(cells[(3, 0)]), center(cells[(0, 3)])
+    L.line([a, b], fill=gold, width=16, glow=gold)
+
+
+def mine_sweep_table(L: Logo) -> None:
+    """Paper grid with a persimmon flag, a number and a lit safe square."""
+    paper, dug, ink, pers, green = hexc("#F1E7D0"), hexc("#D3C49C"), hexc("#1E2A38"), hexc("#D9532B"), hexc("#2E6B3F")
+    cells = grid_boxes(3, 3, 212, 212, 180, 20)
+    for (r, c), b in cells.items():
+        L.tile(b, fill=dug if (r + c) % 2 else paper, radius=26, highlight=False)
+    L.text(*center(cells[(0, 0)]), "1", 120, fill=hexc("#2D5FA8"))
+    L.text(*center(cells[(1, 2)]), "2", 120, fill=green)
+    fx, fy = center(cells[(1, 1)])
+    L.polygon([(fx - 28, fy - 62), (fx + 52, fy - 34), (fx - 28, fy - 6)], pers)
+    L.line([(fx - 28, fy - 62), (fx - 28, fy + 62)], fill=ink, width=14)
+    L.line([(fx - 62, fy + 64), (fx + 8, fy + 64)], fill=ink, width=14)
+    b = cells[(2, 0)]
+    L.tile(b, fill=paper, radius=26, outline=pers, width=10, highlight=False)
+
+
 def dominoes_table(L: Logo) -> None:
     """Two ivory domino tiles meeting end to end, 6-4 and 4-2, on green felt."""
     ivory, ink, gold = hexc("#F6EDD6"), hexc("#1B1F1D"), hexc("#C9892B")
@@ -349,6 +385,8 @@ def dominoes_table(L: Logo) -> None:
 
 DESIGNS = {
     "dominoes-table": ("#1F3A33", "#14261F", dominoes_table),
+    "mine-sweep-table": ("#F1E7D0", "#E8DCBF", mine_sweep_table),
+    "four-in-a-row-table": ("#0E3B43", "#072228", four_in_a_row_table),
     "gin-rummy-table": ("#4A1426", "#2B0A16", gin_rummy_table),
     "tripeaks-table": ("#123B2B", "#0B2A1E", tripeaks_table),
     "pyramid-table": ("#1D2455", "#121738", pyramid_table),
