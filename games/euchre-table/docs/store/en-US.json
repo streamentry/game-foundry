@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "game_slug": "euchre-table",
+  "source_commit": "pending",
+  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Euchre Table: Offline",
+    "subtitle": "Card game vs computer, no ads",
+    "promotional_text": "Call trump, go alone, and watch every ring fill as the tricks come in. No ads, no account, no timer.",
+    "description": "Offline euchre for one player: you and a computer partner against two computer opponents, at your own pace.\n\nOrder up the turned card or pass, then name a suit if it comes round again. Follow the suit led; trump beats the rest, and the jack of trump is the right bower. The rings under each name fill as tricks come in, and a trump badge shows the suit at a glance.\n\n• Both rounds of trump calling, with stick-the-dealer so every hand is played\n• Go alone for four points\n• Every hand ends with a short scoring sheet: points, euchres and marches\n• An optional hint shows the move on the table; tap ? to see why it is a good play\n• Undo your last call or card\n• Play to 10, or a short game to 5\n• Clear cards with optional four-colour suits\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• The game saves after every card\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account and no data collection.",
+    "keywords": "euchre,trick,trump,bower,partner,classic,free,solo,single player,no wifi,vs cpu,spades,hearts",
+    "release_notes": "First release: classic partnership euchre against the computer, with trump calling in two rounds, going alone and a scoring sheet after every hand.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/euchre-table/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "review_items": {
+      "purpose": "Euchre Table: Offline is a euchre card game: an original, offline single-player game where you and a computer partner play against two computer opponents. It has large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide. Tap Order up or Pass to call trump, then tap a card twice (or tap it and Play) to play it. The game saves after every card on the device only.",
+      "material": "not applicable. Euchre is a traditional public-domain card game. There is no real money, wagering, betting, prizes or purchases. All art and text are original to this app."
+    }
+  },
+  "google_play": {
+    "title": "Euchre Table: Offline",
+    "short_description": "Offline euchre with a computer partner. No ads, no account, go alone.",
+    "full_description": "Offline euchre for one player: you and a computer partner against two computer opponents, at your own pace.\n\nOrder up the turned card or pass, then name a suit if it comes round again. Follow the suit led; trump beats the rest, and the jack of trump is the right bower. The rings under each name fill as tricks come in, and a trump badge shows the suit at a glance.\n\n• Both rounds of trump calling, with stick-the-dealer so every hand is played\n• Go alone for four points\n• Every hand ends with a short scoring sheet: points, euchres and marches\n• An optional hint shows the move on the table; tap ? to see why it is a good play\n• Undo your last call or card\n• Play to 10, or a short game to 5\n• Clear cards with optional four-colour suits\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• The game saves after every card\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account and no data collection.",
+    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/euchre-table/",
+    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.euchretable",
+    "package_id": "com.streamentry.euchretable",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs)",
+    "category": "Games › Card (primary), Games › Board (secondary)",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "unknown"
+  },
+  "keyword_status": "targets 'euchre offline' (see docs/research/top-20-offline-aso-games-2026-12-13.md); evidence: Apple top-10 scan 2026-12-13",
+  "english_review": "not yet reviewed by the account owner"
+}
