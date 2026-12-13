@@ -1,0 +1,46 @@
+{
+ "schema_version": 1,
+ "game_slug": "canasta-table",
+ "source_commit": "pending",
+ "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+ "status": "draft \u2014 owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Canasta Table: Offline",
+  "subtitle": "Canasta, no ads or timer",
+  "promotional_text": "Classic two-player Canasta against the computer, offline, with hints that explain themselves.",
+  "description": "Play classic two-player Canasta against the computer, offline, with no ads, no timer and no account.\n\nMeld sets, use wild cards, build a canasta and race to 5,000, or play one hand. Drawn cards, hints that show the move and say why, house rules explained in a calm help sheet, and unlimited undo. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
+  "keywords": "canasta,card game,rummy,melds,wild cards,classic,offline,vs computer,two player,cards",
+  "release_notes": "First release: two-player Canasta against the computer, with hints that explain themselves.",
+  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/canasta-table/",
+  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "review_items": {
+   "purpose": "Canasta Table: Offline is an original, offline single-player card game with large on-screen controls and no ads, purchases or sign-in.",
+   "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
+   "material": "not applicable. Traditional public-domain game. No real money, wagering, prizes or purchases. All art and text are original to this app."
+  }
+ },
+ "google_play": {
+  "title": "Canasta Table: Offline",
+  "short_description": "Offline Canasta vs the computer. No ads, no timer, no account.",
+  "full_description": "Play classic two-player Canasta against the computer, offline, with no ads, no timer and no account.\n\nMeld sets, use wild cards, build a canasta and race to 5,000, or play one hand. Drawn cards, hints that show the move and say why, house rules explained in a calm help sheet, and unlimited undo. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
+  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/canasta-table/",
+  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.canastatable",
+  "package_id": "com.streamentry.canastatable",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+  "privacy_and_data_safety": "No data collected (offline, no SDKs)",
+  "category": "Games \u203a Card (primary), Games \u203a Board (secondary)",
+  "automatic_release": "not requested",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'canasta offline' (see docs/research/top-20-offline-aso-games-2026-12-13.md); Apple top-10 scan 2026-12-13; no popularity score (unknown)",
+ "english_review": "not yet reviewed by the account owner"
+}
