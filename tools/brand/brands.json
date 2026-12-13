@@ -558,5 +558,23 @@
   "text": {
    "path": "games/canasta-table/fonts/AtkinsonHyperlegible-Regular.ttf"
   }
+ },
+ "chess-puzzles-table": {
+  "name": "Chess Puzzles Table",
+  "tagline": "Chess puzzles, no ads or timer",
+  "icon": "icon-v1.png",
+  "bg": "#27323D",
+  "bg2": "#18212A",
+  "ink": "#ECE4D2",
+  "muted": "#A9B7C6",
+  "accent": "#E8663C",
+  "display": {
+   "path": "games/chess-puzzles-table/fonts/Literata-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/chess-puzzles-table/fonts/Manrope-Variable.ttf",
+   "weight": 400
+  }
  }
 }

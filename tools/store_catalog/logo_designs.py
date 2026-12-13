@@ -429,7 +429,22 @@ def canasta_table(L: Logo) -> None:
     L.circle(630, 600, 46, brass)
 
 
+def chess_puzzles_table(L: Logo) -> None:
+    """A slate and cream board with a dark king and an ember check ring."""
+    cream, slate, ember, ink = hexc("#ECE4D2"), hexc("#758A9E"), hexc("#E8663C"), hexc("#1B2128")
+    cells = grid_boxes(3, 3, 212, 212, 200, 0)
+    for (r, c), b in cells.items():
+        L.tile(b, fill=cream if (r + c) % 2 == 0 else slate, radius=0, shadow=False, highlight=False)
+    L.circle(512, 512, 150, None, outline=ember, width=20)
+    L.polygon([(412, 700), (612, 700), (580, 640), (444, 640)], ink)
+    L.polygon([(448, 640), (576, 640), (556, 520), (468, 520)], ink)
+    L.circle(512, 480, 52, ink)
+    L.tile((498, 372, 526, 440), fill=ink, radius=6, shadow=False, highlight=False)
+    L.tile((476, 392, 548, 418), fill=ink, radius=6, shadow=False, highlight=False)
+
+
 DESIGNS = {
+    "chess-puzzles-table": ("#27323D", "#18212A", chess_puzzles_table),
     "canasta-table": ("#0F4630", "#09301F", canasta_table),
     "backgammon-table": ("#4A2E1F", "#2B1A11", backgammon_table),
     "crazy-eights-table": ("#3A2A5C", "#231838", crazy_eights_table),
