@@ -331,7 +331,28 @@ def gin_rummy_table(L: Logo) -> None:
     L.tile((200, 800, 824, 850), fill=brass, radius=25, highlight=False)
 
 
+def four_in_a_row_table(L: Logo) -> None:
+    """A teal board with four coral discs in a diagonal line and a gold winning stroke."""
+    board, hole, coral, cream, gold = hexc("#14505F"), hexc("#072228"), hexc("#F26B5B"), hexc("#F6EBD3"), hexc("#F2C14E")
+    L.tile((130, 170, 894, 854), fill=board, radius=64, highlight=True)
+    cells = grid_boxes(4, 4, 200, 240, 140, 24)
+    win = {(3, 0), (2, 1), (1, 2), (0, 3)}
+    ring = {(3, 1), (2, 2), (3, 2), (2, 0)}
+    for (r, c), b in cells.items():
+        cx, cy = center(b)
+        if (r, c) in win:
+            L.circle(cx, cy, 58, coral, shadow=True)
+        elif (r, c) in ring:
+            L.circle(cx, cy, 58, cream, shadow=True)
+            L.circle(cx, cy, 34, cream, outline=hole, width=10)
+        else:
+            L.circle(cx, cy, 58, hole)
+    a, b = center(cells[(3, 0)]), center(cells[(0, 3)])
+    L.line([a, b], fill=gold, width=16, glow=gold)
+
+
 DESIGNS = {
+    "four-in-a-row-table": ("#0E3B43", "#072228", four_in_a_row_table),
     "gin-rummy-table": ("#4A1426", "#2B0A16", gin_rummy_table),
     "tripeaks-table": ("#123B2B", "#0B2A1E", tripeaks_table),
     "pyramid-table": ("#1D2455", "#121738", pyramid_table),
