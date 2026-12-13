@@ -127,6 +127,14 @@ printed-puzzle, not as default UI.
   body 16 / 19, inspector title 17 / 19, title 29 / 33, keypad 22 / 26, buttons 17 / 19. The 7×7
   board measures ≤ 382 px wide at larger text (`tests/test_settings.gd`).
 
+## 6a-2. Run 20261213-1805 changes
+
+- **"?" Help sheet** (`scripts/help_sheet.gd`): round 48 px button, accessibility name "Help", right end of the header. Three drawn steps, a key (clue tile, "!" conflict mark, selected square with the Compass, finished run) and "Why?" (the last Hint's sentence, or "No hint used on this board yet."). Close returns focus. The rules paragraph, the reduce-motion explanation and the Compass explanation left the play screen; `tests/test_text_budget.gd` counts 104 visible words (ratchet 110; about 165 before). The founder's stricter budget is not yet met.
+- **Hints** now add run-combination reasoning (`scripts/hints.gd`): digits in no surviving digit set are eliminated, digits in every set must appear, singles propagate. Forced-only deductions finish 88 of the 120 boards (was 23); every forced digit matches the reference answer (`tests/test_hints.gd`). 32 boards still need the "fewest choices" nudge.
+- **High contrast** reuses the shared Display switch (saved in `user://display.json`); the game palette gains >=7:1 tokens and thicker borders when on (`tests/test_contrast.gd`).
+- **Solve sweep** (`scripts/solve_glow.gd`): clue groups brighten in turn, at most 600 ms, none under reduced motion.
+- **Fit** (`tests/test_fit.gd`): boards 1 and 120 at 375x667 and 414x896, buttons >=44 px, text >=16 px.
+
 ## 6b. Level plan and chapters
 
 Six chapters of ten boards (`scripts/chapters.gd`). The heading shows "Chapter n · name • board k
