@@ -429,6 +429,60 @@
    "Clear the table, deal by deal"
   ]
  ],
+ "pyramid-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Clear the table"
+  ]
+ ],
+ "tripeaks-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Clear the table"
+  ]
+ ],
+ "gin-rummy-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "knock",
+   "Knock or go gin"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ]
+ ],
  "mine-sweep-table": [
   [
    "launch",
