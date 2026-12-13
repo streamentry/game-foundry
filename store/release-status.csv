@@ -66,7 +66,7 @@ Thermometer Studio,Android,package com.streamentry.thermometerstudio,1.1.0,9,DRA
 Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.2 (9) uploaded 2026-12-12; submit as next version after 1.0.0 approval,2026-12-12
 Vowel Garden,Android,package com.streamentry.vowelgarden,1.0.2,9,DRAFT,n/a,"App created 2026-12-12 (4975200507975461144); owner: content rating (IARC terms), then Send for review",2026-12-12
 Word Search Shores,iOS,Apple ID 6840302076,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,1.0.2 (9) uploaded 2026-12-13; submit as next version after 1.0.0 approval,2026-12-13
-Word Search Shores,Android,package com.streamentry.wordsearchshores,1.0.2,9,DRAFT,n/a,"App created 2026-12-13 (4973501860942807580); setup 11/12; owner: content rating (IARC terms), countries, then Send for review",2026-12-13
+Word Search Shores,Android,package com.streamentry.wordsearchshores,1.0.2,9,IN_REVIEW,n/a,"Sent for review 2026-12-13 (production, 178 countries, 87 listings); wait for Google review",2026-12-13
 Word Square Studio,iOS,Apple ID 6840301933,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Word Square Studio,Android,package com.streamentry.wordsquarestudio,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-11-29
 UNFOLLOW: Let Them Go,iOS,Apple ID 6840959152,1.0.2,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review of 1.0.2; 1.0.1 (7) stays live,2026-12-12
