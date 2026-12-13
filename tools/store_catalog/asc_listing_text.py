@@ -1,6 +1,6 @@
 """Push only a game's English App Store listing text through the API — no declarations.
 
-Sets the en-US subtitle and privacy URL, the Games subcategories from the master's
+Sets the en-US name, subtitle and privacy URL, the Games subcategories from the master's
 `release_decisions.category`, the editable version's string and copyright, and the
 en-US description, keywords, promotional text, support and marketing URLs.
 It deliberately leaves age rating, content rights, App Privacy, price, availability,
@@ -54,7 +54,7 @@ def set_info(app_id: str, meta: dict) -> None:
     loc = [l for l in asc.get(f"/v1/appInfos/{info}/appInfoLocalizations")["data"]
            if l["attributes"]["locale"] == "en-US"][0]["id"]
     asc.patch("appInfoLocalizations", f"/v1/appInfoLocalizations/{loc}", loc,
-              {"subtitle": meta["apple"]["subtitle"], "privacyPolicyUrl": meta["apple"]["privacy_policy_url"]})
+              {"name": meta["apple"]["name"], "subtitle": meta["apple"]["subtitle"], "privacyPolicyUrl": meta["apple"]["privacy_policy_url"]})
 
 
 def set_version(app_id: str, meta: dict) -> None:
