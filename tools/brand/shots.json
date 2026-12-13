@@ -518,5 +518,23 @@
    "win",
    "Sweep the board"
   ]
+ ],
+ "dominoes-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Out in one"
+  ]
  ]
 }
