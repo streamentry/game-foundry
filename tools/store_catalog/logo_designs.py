@@ -275,7 +275,22 @@ def hearts_table(L: Logo) -> None:
     _heart(L, 600, 560, 160, rose)
 
 
+def tripeaks_table(L: Logo) -> None:
+    """Three stepped peaks of cards, the front row face up."""
+    ivory, am, back = hexc("#FBF7EE"), hexc("#F2B544"), hexc("#6B2D4E")
+    w, h, gap = 84, 120, 96
+    for px in (230, 512, 794):
+        for r in range(3):
+            y = 380 + r * 105
+            for k in range(r + 1):
+                cx = px + (k - r / 2) * gap
+                front = r == 2
+                L.tile((cx - w / 2, y, cx + w / 2, y + h), fill=ivory if front else back, radius=16,
+                       outline=None if front else am, width=5, highlight=False)
+
+
 DESIGNS = {
+    "tripeaks-table": ("#123B2B", "#0B2A1E", tripeaks_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),
     "nonogram-canvas": ("#2E3A46", "#1A222B", nonogram_canvas),
     "nurikabe-bay": ("#2A86B0", "#103E5C", nurikabe_bay),

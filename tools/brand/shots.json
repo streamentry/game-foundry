@@ -388,5 +388,23 @@
    "win",
    "Play to 100, or a short game"
   ]
+ ],
+ "tripeaks-table": [
+  [
+   "launch",
+   "No timer, no ads"
+  ],
+  [
+   "mid",
+   "Hints show the move"
+  ],
+  [
+   "help",
+   "Rules one tap away"
+  ],
+  [
+   "win",
+   "Clear the table"
+  ]
  ]
 }

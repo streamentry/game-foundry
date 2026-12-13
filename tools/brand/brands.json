@@ -352,5 +352,23 @@
    "path": "games/hearts-table/fonts/Figtree-Variable.ttf",
    "weight": 500
   }
+ },
+ "tripeaks-table": {
+  "name": "TriPeaks Table",
+  "tagline": "Solitaire, no ads, no timer",
+  "icon": "icon-v1.png",
+  "bg": "#123B2B",
+  "bg2": "#0B2A1E",
+  "ink": "#EEF0FB",
+  "muted": "#B5BCE0",
+  "accent": "#F2B544",
+  "display": {
+   "path": "games/tripeaks-table/fonts/Fraunces-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/tripeaks-table/fonts/Nunito-Variable.ttf",
+   "weight": 500
+  }
  }
 }
