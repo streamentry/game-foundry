@@ -260,7 +260,23 @@ def spades_table(L: Logo) -> None:
     _spade(L, 600, 560, 150, ink)
 
 
+def _heart(L: Logo, cx: float, cy: float, r: float, fill) -> None:
+    """A heart drawn from shapes: two lobes and a point."""
+    L.circle(cx - r * 0.5, cy - r * 0.2, r * 0.56, fill)
+    L.circle(cx + r * 0.5, cy - r * 0.2, r * 0.56, fill)
+    L.polygon([(cx - r * 1.04, cy - r * 0.02), (cx + r * 1.04, cy - r * 0.02), (cx, cy + r * 1.15)], fill)
+
+
+def hearts_table(L: Logo) -> None:
+    back, gold, ivory, rose, ink = hexc("#6B2D3E"), hexc("#F0C05A"), hexc("#FBF7EE"), hexc("#B3263F"), hexc("#2A1F24")
+    L.tile((190, 170, 650, 790), fill=back, radius=46, outline=gold, width=10, highlight=False)
+    L.tile((360, 240, 830, 870), fill=ivory, radius=46, highlight=False)
+    L.text(450, 340, "A", 120, fill=rose)
+    _heart(L, 600, 560, 160, rose)
+
+
 DESIGNS = {
+    "hearts-table": ("#5A2638", "#2A1420", hearts_table),
     "nonogram-canvas": ("#2E3A46", "#1A222B", nonogram_canvas),
     "nurikabe-bay": ("#2A86B0", "#103E5C", nurikabe_bay),
     "odd-bloom": ("#8E3358", "#4E1530", odd_bloom),

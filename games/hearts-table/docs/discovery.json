@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "game_slug": "hearts-table",
+  "stage": "draft",
+  "player_job": "Play classic Hearts against three computer players, offline and without ads, with every point taken shown on the table.",
+  "distinctness": "Hearts is a four-player, every-player-for-themselves avoidance game with passing and shooting the moon, unlike Spades' partnership bidding: its own rules engine, passing AI, pass-direction table, wine-and-apricot palette and Fraunces + Figtree type pairing.",
+  "stop_test": "If the app is not in the US App Store top 10 for 'hearts offline' within 30 days of going live, or brings fewer than 300 installs in 60 days, stop investing in Hearts.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "hearts offline",
+      "secondary_queries": [
+        "hearts card game",
+        "hearts no ads",
+        "hearts vs computer"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "iTunes Search API top 10; docs/research/offline-aso-keyword-scan-2026-12-13.csv",
+        "observed_on": "2026-12-13",
+        "metric": "top-10 rating counts for 'hearts card game'",
+        "value": "#1 'Hearts - Card Game Classic' 244,981 ratings; #8 'Hearts: No Ads' 228; 'Hearts Card Classic' 2,484 (not updated in about 3 years)",
+        "coverage": "US App Store only; 'hearts offline' itself not yet scanned (the 'hearts' query was throttled); no popularity, install or MAU data",
+        "competitor_audit": "Top 10 for 'hearts card game' mixes very large incumbents with several apps under 2,500 ratings",
+        "gap": "A small no-ads app ranks #8; whether a new app can rank for 'hearts offline' is the thing being tested"
+      },
+      "metadata_file": "games/hearts-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "hearts offline",
+      "secondary_queries": [
+        "hearts card game",
+        "hearts no ads",
+        "hearts vs computer"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "not yet read",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": "unknown"
+      },
+      "metadata_file": "games/hearts-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account, no data collection",
+      "build_evidence": "Godot build with no network, ads or analytics SDKs (games/hearts-table/project.godot, export_presets.cfg)",
+      "test_evidence": "tools/run_game_tests.sh games/hearts-table"
+    },
+    {
+      "claim": "Play against three computer players, with passing and shooting the moon",
+      "build_evidence": "games/hearts-table/scripts/rules.gd, ai.gd",
+      "test_evidence": "games/hearts-table/tests/test_rules.gd, test_ai.gd"
+    },
+    {
+      "claim": "Undo, hints and a scoring sheet after every hand",
+      "build_evidence": "games/hearts-table/scripts/main.gd, sheets.gd",
+      "test_evidence": "games/hearts-table/tests/test_scene.gd, test_help_sheet.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": 300,
+    "review_date": "2027-02-28",
+    "attribution_limitations": "Store consoles report search vs browse only per platform; no in-app analytics; small numbers"
+  }
+}

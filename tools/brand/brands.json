@@ -334,5 +334,23 @@
    "path": "games/spades-table/fonts/Manrope-Variable.ttf",
    "weight": 500
   }
+ },
+ "hearts-table": {
+  "name": "Hearts Table",
+  "tagline": "Pass three, dodge the queen",
+  "icon": "icon-v1.png",
+  "bg": "#3A1D29",
+  "bg2": "#2A1420",
+  "ink": "#F7ECEF",
+  "muted": "#D5B8C1",
+  "accent": "#F0C05A",
+  "display": {
+   "path": "games/hearts-table/fonts/Fraunces-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/hearts-table/fonts/Figtree-Variable.ttf",
+   "weight": 500
+  }
  }
 }
