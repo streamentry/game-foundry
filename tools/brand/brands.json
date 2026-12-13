@@ -316,5 +316,23 @@
   "text": {
    "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
   }
+ },
+ "spades-table": {
+  "name": "Spades Table",
+  "tagline": "Bid, partner, take your tricks",
+  "icon": "icon-v1.png",
+  "bg": "#1D393E",
+  "bg2": "#14292D",
+  "ink": "#EAF1EC",
+  "muted": "#A9C3BE",
+  "accent": "#F2C14E",
+  "display": {
+   "path": "games/spades-table/fonts/Alegreya-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/spades-table/fonts/Manrope-Variable.ttf",
+   "weight": 500
+  }
  }
 }

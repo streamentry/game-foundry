@@ -344,5 +344,27 @@
    "daily",
    "A fresh board every day"
   ]
+ ],
+ "spades-table": [
+  [
+   "launch",
+   "Spades with a computer partner"
+  ],
+  [
+   "mid",
+   "See who is winning the trick"
+  ],
+  [
+   "hand",
+   "Every hand scored line by line"
+  ],
+  [
+   "help",
+   "Rules and hints, one tap away"
+  ],
+  [
+   "win",
+   "Play to 500, or a short game"
+  ]
  ]
 }

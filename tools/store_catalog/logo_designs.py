@@ -243,6 +243,23 @@ def word_square_studio(L: Logo) -> None:
         L.text(*center(b), rows[r][c], 112, fill=hexc("#3A1C5C"))
 
 
+
+def _spade(L: Logo, cx: float, cy: float, r: float, fill) -> None:
+    """A spade drawn from shapes: two lobes, a point and a flared stem."""
+    L.circle(cx - r * 0.52, cy + r * 0.18, r * 0.56, fill)
+    L.circle(cx + r * 0.52, cy + r * 0.18, r * 0.56, fill)
+    L.polygon([(cx, cy - r * 1.18), (cx - r * 1.05, cy + r * 0.05), (cx + r * 1.05, cy + r * 0.05)], fill)
+    L.polygon([(cx, cy + r * 0.1), (cx - r * 0.42, cy + r * 1.2), (cx + r * 0.42, cy + r * 1.2)], fill)
+
+
+def spades_table(L: Logo) -> None:
+    back, brass, ivory, ink = hexc("#2E5560"), hexc("#F2C14E"), hexc("#FBF7EE"), hexc("#1E2629")
+    L.tile((190, 170, 650, 790), fill=back, radius=46, outline=brass, width=10, highlight=False)
+    L.tile((360, 240, 830, 870), fill=ivory, radius=46, highlight=False)
+    L.text(450, 340, "A", 120, fill=ink)
+    _spade(L, 600, 560, 150, ink)
+
+
 DESIGNS = {
     "nonogram-canvas": ("#2E3A46", "#1A222B", nonogram_canvas),
     "nurikabe-bay": ("#2A86B0", "#103E5C", nurikabe_bay),
@@ -257,6 +274,7 @@ DESIGNS = {
     "skyline-steps": ("#2E3360", "#11132C", skyline_steps),
     "sliding-tiles": ("#7A5236", "#3E2716", sliding_tiles),
     "star-atlas": ("#1A2560", "#070B2A", star_atlas),
+    "spades-table": ("#2B5A61", "#10262A", spades_table),
     "takuzu-lab": ("#3C5668", "#1A2A36", takuzu_lab),
     "thermometer-studio": ("#A33445", "#5A1220", thermometer_studio),
     "vowel-garden": ("#3D8A5C", "#1A4A2E", vowel_garden),

@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "game_slug": "spades-table",
+  "stage": "draft",
+  "player_job": "Play partnership spades against the computer, offline and without ads, with bids, bags and every hand's score made plain.",
+  "distinctness": "Spades is a four-seat partnership bidding game, unlike the catalog's two-player Cribbage and Pinochle: its own rules engine, AI, table layout, teal-and-copper palette and Alegreya + Manrope type pairing.",
+  "stop_test": "If the app is not in the US App Store top 10 for 'spades offline' within 30 days of going live, or brings fewer than 300 installs in 60 days, stop investing in Spades and do not build Hearts or Euchre on the same bet.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "spades offline",
+      "secondary_queries": [
+        "spades",
+        "spades no ads",
+        "spades vs computer"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "iTunes Search API top 10; docs/research/offline-aso-keyword-scan-2026-12-13.csv",
+        "observed_on": "2026-12-13",
+        "metric": "top-10 rating counts for 'spades offline'",
+        "value": "#1 'Spades - Offline' 1,344 ratings, #2 34, #4 344, #9 25",
+        "coverage": "US App Store only; no popularity score, install or MAU data for this query",
+        "competitor_audit": "4 of the top 10 for 'spades offline' have under 1,500 ratings; several are not updated recently",
+        "gap": "Low-rating apps titled 'offline' rank high; whether a new app can is the thing being tested"
+      },
+      "metadata_file": "games/spades-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "spades offline",
+      "secondary_queries": [
+        "spades",
+        "spades no ads",
+        "spades vs computer"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "not yet read",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": "unknown"
+      },
+      "metadata_file": "games/spades-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account, no data collection",
+      "build_evidence": "Godot build with no network, ads or analytics SDKs (games/spades-table/project.godot, export_presets.cfg)",
+      "test_evidence": "tools/run_game_tests.sh games/spades-table"
+    },
+    {
+      "claim": "Play with a computer partner against two computer opponents",
+      "build_evidence": "games/spades-table/scripts/ai.gd",
+      "test_evidence": "games/spades-table/tests/test_ai.gd"
+    },
+    {
+      "claim": "Undo, hints and a scoring sheet after every hand",
+      "build_evidence": "games/spades-table/scripts/main.gd, sheets.gd",
+      "test_evidence": "games/spades-table/tests/test_scene.gd, test_help_sheet.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": 300,
+    "review_date": "2027-02-28",
+    "attribution_limitations": "Store consoles report search vs browse only per platform; no in-app analytics; small numbers"
+  }
+}
