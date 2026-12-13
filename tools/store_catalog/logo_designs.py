@@ -275,7 +275,17 @@ def hearts_table(L: Logo) -> None:
     _heart(L, 600, 560, 160, rose)
 
 
+def gin_rummy_table(L: Logo) -> None:
+    """A fanned hand with a brass run bar."""
+    ivory, brass = hexc("#FAF3E4"), hexc("#D9A441")
+    for k in range(5):
+        x = 170 + k * 130
+        L.tile((x, 300 + abs(k - 2) * 28, x + 190, 720 + abs(k - 2) * 28), fill=ivory, radius=26, highlight=False)
+    L.tile((200, 800, 824, 850), fill=brass, radius=25, highlight=False)
+
+
 DESIGNS = {
+    "gin-rummy-table": ("#4A1426", "#2B0A16", gin_rummy_table),
     "hearts-table": ("#5A2638", "#2A1420", hearts_table),
     "nonogram-canvas": ("#2E3A46", "#1A222B", nonogram_canvas),
     "nurikabe-bay": ("#2A86B0", "#103E5C", nurikabe_bay),
