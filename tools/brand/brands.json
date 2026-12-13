@@ -524,5 +524,22 @@
   "text": {
    "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
   }
+ },
+ "backgammon-table": {
+  "name": "Backgammon Table",
+  "tagline": "Backgammon, no ads or timer",
+  "icon": "icon-v1.png",
+  "bg": "#4A2E1F",
+  "bg2": "#2B1A11",
+  "ink": "#F4E8D2",
+  "muted": "#CDB79B",
+  "accent": "#E3B04B",
+  "display": {
+   "path": "games/backgammon-table/fonts/Alegreya-Variable.ttf",
+   "weight": 700
+  },
+  "text": {
+   "path": "games/backgammon-table/fonts/AtkinsonHyperlegible-Regular.ttf"
+  }
  }
 }
