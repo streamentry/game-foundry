@@ -14,6 +14,8 @@ const RANK_WORD := {0: "ace", 10: "jack", 11: "queen", 12: "king"}
 const SUIT_WORD := ["clubs", "diamonds", "hearts", "spades"]
 const EIGHT := 7
 const TARGET := 100
+## A hand that has reshuffled the pile this many times is going round in circles: it ends as a blocked table.
+const MAX_RESHUFFLES := 6
 const MIN_PLAYERS := 2
 const MAX_PLAYERS := 4
 
@@ -155,6 +157,14 @@ static func _next(n: Dictionary) -> void:
 	n["phase"] = "play"
 
 
+## Passes the turn on, or ends the hand as blocked when it has gone round too long.
+static func _advance(n: Dictionary) -> Dictionary:
+	_next(n)
+	if int(n["reshuffles"]) >= MAX_RESHUFFLES:
+		return _finish(n, -1, "blocked")
+	return n
+
+
 ## Draws the top card of the stock. An empty stock is refilled first by shuffling the
 ## discard pile (all but its top card), the same way for the same hand number.
 static func draw(st: Dictionary, who: int) -> Dictionary:
@@ -197,8 +207,7 @@ static func play(st: Dictionary, who: int, c: int) -> Dictionary:
 		n["phase"] = "suit"
 		return n
 	n["suit"] = suit(c)
-	_next(n)
-	return n
+	return _advance(n)
 
 
 static func choose_suit(st: Dictionary, who: int, s: int) -> Dictionary:
@@ -206,8 +215,7 @@ static func choose_suit(st: Dictionary, who: int, s: int) -> Dictionary:
 		return st
 	var n := copy(st)
 	n["suit"] = s
-	_next(n)
-	return n
+	return _advance(n)
 
 
 static func pass_turn(st: Dictionary, who: int) -> Dictionary:
@@ -217,8 +225,7 @@ static func pass_turn(st: Dictionary, who: int) -> Dictionary:
 	n["passes"] = int(n["passes"]) + 1
 	if int(n["passes"]) >= int(n["players"]):
 		return _finish(n, -1, "blocked")
-	_next(n)
-	return n
+	return _advance(n)
 
 
 ## Ends the hand. `who` < 0 means a blocked table: the lowest hand wins (fewest cards
