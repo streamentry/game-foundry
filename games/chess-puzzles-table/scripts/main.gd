@@ -14,6 +14,8 @@ const Look = preload("res://scripts/kit/skin.gd")
 const BoardView = preload("res://scripts/board_view.gd")
 const Strip = preload("res://scripts/strip.gd")
 const Sheets = preload("res://scripts/sheets.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
 
 const SLATE := Color("#27323D")
 const SLATE_DEEP := Color("#1A222B")
@@ -39,6 +41,7 @@ var solved: Dictionary = {}
 var sel := -1
 var note := ""
 var why_text := ""
+var milestone_line := ""
 var coach_step := 0
 var busy := false
 var reduced_motion := false
@@ -316,6 +319,7 @@ func open_puzzle(i: int) -> void:
 	sel = -1
 	note = ""
 	why_text = ""
+	milestone_line = ""
 	busy = false
 	persist()
 	render()
@@ -419,7 +423,12 @@ func _do_reply() -> void:
 
 
 func _solved() -> void:
-	solved[sess.puzzle["id"]] = true
+	var id: String = sess.puzzle["id"]
+	var newly := not solved.has(id)
+	solved[id] = true
+	milestone_line = Milestones.record(id, P.count()) if newly else ""
+	if index == Daily.index_for(Daily.today(), P.count()):
+		Daily.record_solve(Daily.today())
 	Feedback.play("solve", self)
 	if not reduced_motion and is_inside_tree() and not instant:
 		motion.celebrate(fx_layer, board.get_global_rect().get_center(), [EMBER, GOLD, CREAM])
@@ -440,6 +449,7 @@ func undo() -> void:
 	sess.undo()
 	sel = -1
 	note = ""
+	milestone_line = ""
 	Feedback.play("tap", self)
 	persist()
 	render()
@@ -459,7 +469,9 @@ func hint() -> void:
 # ── render ──────────────────────────────────────────────────────────────────
 func status_text() -> String:
 	match sess.phase:
-		"solved", "wrong":
+		"solved":
+			return _solved_text()
+		"wrong":
 			return sess.note
 	if busy:
 		return "%s replies." % P.side_name(sess.turn())
@@ -474,6 +486,16 @@ func status_text() -> String:
 	if sess.step == 0:
 		return "%s to move." % P.side_name(sess.turn())
 	return "Now take the piece." if sess.puzzle["kind"] == "fork" else "Now deliver checkmate."
+
+
+## The solved line: the result, the one-sentence idea (why), then a milestone if one was just reached.
+func _solved_text() -> String:
+	var line: String = sess.note
+	if sess.puzzle["kind"] in ["mate1", "mate2", "fork"]:
+		line += " " + P.why(sess.puzzle)
+	if milestone_line != "":
+		line += " " + milestone_line
+	return line
 
 
 func render() -> void:

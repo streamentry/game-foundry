@@ -115,7 +115,7 @@ func _run() -> void:
 	# undo after a wrong try
 	scene.tap_square(R.from_of(key))
 	scene.tap_square(R.to_of(key))
-	expect(scene.sess.phase == "solved" and scene.is_solved(0) and scene.status.text == "Checkmate.", "the mating move solves it")
+	expect(scene.sess.phase == "solved" and scene.is_solved(0) and scene.status.text.begins_with("Checkmate. ") and scene.status.text.contains(P.why(scene.sess.puzzle)), "the mating move solves it and says why: %s" % scene.status.text)
 	expect(scene.key_btn.visible and scene.key_btn.accessibility_name == "Next puzzle" and scene.board.mate_sq >= 0, "the mated king is marked and Next is offered")
 	expect(scene.strip.done == 1 and scene.solved_count() == 1, "the move diamond is ticked and the count is 1")
 	scene.undo()
