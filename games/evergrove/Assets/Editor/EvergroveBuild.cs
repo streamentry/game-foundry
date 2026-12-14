@@ -135,10 +135,13 @@ namespace Evergrove.UnityClient.Editor
                 ? StageResearchLocales(localesDir, localeStagingDir)
                 : null;
             BuildReport report;
+            // Opt-in factory telemetry: a no-op unless the environment supplies an endpoint and key.
+            string[] telemetryDefines = EvergroveTelemetryBuild.Stage();
             try
             {
                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
+                    extraScriptingDefines = telemetryDefines,
                     scenes = new[] { "Assets/Scenes/Evergrove.unity" },
                     locationPathName = output,
                     target = target,
@@ -150,6 +153,7 @@ namespace Evergrove.UnityClient.Editor
             }
             finally
             {
+                EvergroveTelemetryBuild.Restore();
                 if (stagedLocales != null) RestoreResearchLocales(localesDir, localeStagingDir, stagedLocales);
             }
             if (report == null || report.summary.result != BuildResult.Succeeded)

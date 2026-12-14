@@ -2116,6 +2116,7 @@ internal static class Program
             assertions += FirstTapHelpTests.Run(); // vision 20261206-0100
             assertions += MemoryShelfTruthTests.Run(); // vision 20261206-0100
             assertions += NoSeatDataTests.Run(); // vision 20261206-0100
+            assertions += TelemetryOptInTests.Run(); // factory telemetry, opt-in, compiled out by default
             assertions += ShelfSilhouetteTests.Run(); // vision 20261206-0100
             assertions += ShelfSpokenTests.Run(); // vision 20261206-0100
             assertions += FreshReplayTests.Run(); // vision 20261209-2031

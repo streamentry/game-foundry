@@ -149,7 +149,10 @@ internal static class NoSignupWallTests
             string line = raw.Trim();
             if (line.StartsWith("#if", StringComparison.Ordinal))
             {
-                bool dev = (line.Contains("DEVELOPMENT_BUILD") || line.Contains("UNITY_EDITOR")) &&
+                // EVERGROVE_TELEMETRY is never defined by default (TelemetryOptInTests audits ProjectSettings and
+                // that MosseloraTelemetry.cs sits wholly inside it), so that region is not in a default player.
+                bool dev = (line.Contains("DEVELOPMENT_BUILD") || line.Contains("UNITY_EDITOR") ||
+                            line.Contains("EVERGROVE_TELEMETRY")) &&
                            !line.Contains("!") && !line.Contains("UNITY_IOS") && !line.Contains("UNITY_ANDROID");
                 stack.Add(new[] { dev ? 1 : 0, 0 });
                 continue;

@@ -108,6 +108,10 @@ namespace Evergrove.UnityClient
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                     if (localPlaytest != null) localPlaytest.Solve(Time.unscaledTime);
 #endif
+#if EVERGROVE_TELEMETRY
+                    MosseloraTelemetry.Track("puzzle_complete",
+                        new System.Collections.Generic.Dictionary<string, object> { { "level", world.Round } });
+#endif
                     PlayChime();
                     Haptics.Finished();
                     StartCoroutine(ScrollToDecision());
