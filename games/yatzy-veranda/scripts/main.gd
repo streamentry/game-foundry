@@ -64,6 +64,10 @@ var f_num: Font
 var f_ui: Font
 var f_ui_bold: Font
 var subtitle: Label
+var title_label: Label
+var help_button: Button
+var menu_button: Button
+var title_room := 0.0
 var plate_box: Array = []
 var plate_name: Array = []
 var plate_total: Array = []
@@ -198,13 +202,20 @@ func _build_header() -> void:
 	titles.add_theme_constant_override("separation", 0)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(titles)
-	var title := Look.label(titles, "Yatzy Veranda", f_display, 30, P.TERRACOTTA)
-	title.accessibility_name = "Yatzy Veranda"
+	title_label = Look.label(titles, "Yatzy Veranda", f_display, 30, P.TERRACOTTA, HORIZONTAL_ALIGNMENT_LEFT, false)
+	title_label.accessibility_name = "Yatzy Veranda"
+	title_label.clip_text = true
 	subtitle = Look.label(titles, "", f_ui, 16, P.INK)
-	var menu := Sheets.make_button("Menu", _open_menu, "plain", false, 18)
-	menu.custom_minimum_size = Vector2(96, 52)
-	menu.size_flags_horizontal = Control.SIZE_SHRINK_END
-	head.add_child(menu)
+	help_button = Sheets.make_button("?", open_help, "plain", false, 24)
+	help_button.name = "HelpButton"
+	help_button.accessibility_name = "Help"
+	help_button.custom_minimum_size = Vector2(52, 52)
+	help_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	head.add_child(help_button)
+	menu_button = Sheets.make_button("Menu", _open_menu, "plain", false, 18)
+	menu_button.custom_minimum_size = Vector2(96, 52)
+	menu_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	head.add_child(menu_button)
 
 
 func _build_plates() -> void:
@@ -326,7 +337,7 @@ func start_game(m: int, s: int) -> void:
 	undo = {}
 	win_shown = false
 	confirm_new = false
-	note = "New game. Tap Roll to begin."
+	note = "New game."
 	persist()
 	render()
 
@@ -618,6 +629,39 @@ func _got_it() -> void:
 	render()
 
 
+## Opens the "?" help sheet; closing it puts focus back on the "?" button.
+func open_help() -> void:
+	sheets.open_help(help_button)
+
+
+## Fits the title on one line in `room`: the largest base size from 30 down to 18 whose
+## displayed size (Larger text scales it) fits beside the "?" and Menu buttons.
+func fit_title(room: float) -> void:
+	title_room = room
+	var k: float = Display.LARGE_SCALE if Display.large_text else 1.0
+	var base := 30
+	while base > 18 and f_display.get_string_size(title_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(base * k))).x > room:
+		base -= 1
+	title_label.set_meta(&"_display_px", base)
+	title_label.add_theme_font_size_override("font_size", int(round(base * k)))
+
+
+## One sentence for "Why?": the underlined box and what it scores now.
+func why_text() -> String:
+	if dice.size() != 5 or is_over() or maren_on or turn != view_player():
+		return ""
+	var best_box := ""
+	var top := 0
+	for b in R.legal_boxes(style, dice, cards[turn]):
+		var gain: int = R.gain(style, String(b), dice, cards[turn])
+		if gain > top:
+			top = gain
+			best_box = String(b)
+	if best_box.is_empty():
+		return "Every open box scores zero with these dice, so none is underlined."
+	return "%s is underlined: it scores %d now, the most of any open box." % [R.box_name(best_box), top]
+
+
 func _open_menu(animate: bool = true) -> void:
 	sheets.open_menu(animate)
 
@@ -673,6 +717,9 @@ func render() -> void:
 	if page == null or tray == null:
 		return
 	subtitle.text = "%s · %s" % [P.MODE_NAMES[mode], P.STYLE_NAMES[style]]
+	var vw := get_viewport_rect().size.x
+	fit_title(vw - 32.0 - scroll.get_v_scroll_bar().get_combined_minimum_size().x
+		- help_button.get_combined_minimum_size().x - menu_button.get_combined_minimum_size().x - 16.0 - 4.0)
 	_render_plates()
 	var shown: Array = dice if not dice.is_empty() else last_dice
 	tray.render(shown, held, is_live(), dice.is_empty())
@@ -734,17 +781,19 @@ func _render_keys() -> void:
 	undo_key.disabled = undo.is_empty()
 
 
+## The one status line under the keys: where the turn stands, never a rule. Rules live
+## behind the "?" button.
 func hint() -> String:
 	if is_over():
-		return "The game is over. See the result."
+		return "Game over."
 	if maren_on:
-		return "Maren is taking a turn. Watch the card."
+		return "Maren is playing."
 	if dice.is_empty():
-		return "%s, roll five dice to start the turn." % names[turn] if mode == P.MODE_PASS \
-			else "Roll five dice to start your turn."
+		return "%s: ready to roll." % names[turn] if mode == P.MODE_PASS else "Ready to roll."
 	if rolls >= 3 or held == 31:
-		return "Tap a box on the card to score these dice."
-	return "Tap dice to keep them. Tap a box to score."
+		return "Choose a box."
+	var left := 3 - rolls
+	return "%d roll%s left." % [left, "" if left == 1 else "s"]
 
 
 # ── QA hooks (tools/qa_shot.gd, store capture, tests); see qa.gd ───────────

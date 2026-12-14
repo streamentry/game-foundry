@@ -1,10 +1,10 @@
 {
  "lang": "hr",
  "status": "machine translation — native review pending",
- "subtitle": "Pet kockica, jedna karta",
- "keywords": "kockice,pet kockica,tablica bodova,obitelj,društvena igra,zagonetka",
- "short_description": "Bacajte pet kockica, ispunite svoju kartu i igrajte mirnim, jasnim tempom.",
- "description": "Pet kockica, jedna tablica bodova i miran popodnevni sat na verandi.\n\nBacajte kockice do tri puta. Zadržite one koje želite, ostale ponovno bacite, pa odaberite polje na svojoj karti. Svako polje prikazuje bodove koje bi donijelo prije nego što se odlučite, pa je svaki izbor jasan.\n\n• Klasična karta s 13 polja ili nordijska s 15\n• Igrajte sami, predajte telefon drugom igraču ili igrajte protiv Maren, susjede koja igra mirnim, jasnim tempom\n• Bonus gornjeg dijela prikazuje se tijekom igre\n• Poništite posljednji izbor do sljedećeg bacanja\n• Izađite usred poteza i vratite se na iste kockice\n• Veći tekst, Visok kontrast, Smanji pokrete i prekidači Zvuka i Vibracije\n\nPravila su navedena u odjeljku Kako se igra unutar igre. Nema novca, tajmera, valute ni kupnji.\n\nIgra se izvan mreže. Bez oglasa, računa i prikupljanja podataka.\n\nTekst u igri je na engleskom.",
- "promotional_text": "Bacajte pet kockica do tri puta, odaberite polje i ispunite kartu. Mirna igra na verandi s jasnim bodovima i susjedom koja igra pošteno.",
- "release_notes": "Ovo ažuriranje dodaje opise u trgovini na više jezika. Sama igra nije promijenjena."
+ "subtitle": "2 igrača, bez oglasa, kockice",
+ "keywords": "kockice,dva igrača,prijatelj,telefon,nordijski,tablica bodova,obitelj,klasično,sam,veliki tekst",
+ "short_description": "Yatzy offline za 1–2 igrača: pet kockica, jasna tablica bodova, bez oglasa.",
+ "description": "Offline Yatzy na mirnoj tablici bodova: igraj sam, proslijedi jedan telefon između dva igrača ili igraj protiv Maren, susjede koja svoje poteze odigrava čitljivim tempom.\n\nBaci pet kockica do tri puta. Zadrži one koje želiš, baci ostale, zatim odaberi polje na tablici. Svako polje prikazuje bodove koje bi donijelo prije nego što odlučiš, pa je svaki izbor jasan. Dodirni gumb ? u bilo kojem trenutku za pravila u tri koraka i legendu svake oznake na tablici.\n\n• Dva igrača na jednom telefonu: imena koja sam postaviš i potezi koji pokazuju čiji je red\n• Klasična tablica s 13 polja ili nordijska s 15\n• Sam, protiv Maren ili na izmjenu\n• Bonus gornjeg dijela prikazan tijekom igre\n• Poništi zadnji izbor do sljedećeg bacanja\n• Izađi usred poteza i vrati se na iste kockice\n• Veći tekst, Visoki kontrast, Smanji animacije te prekidači za Zvuk i Vibraciju\n\nNema novca, tajmera, valute ni kupnji.\n\nRadi offline. Bez oglasa, računa i prikupljanja podataka.\n\nTekst u igri je na engleskom.",
+ "promotional_text": "Offline Yatzy za jednog ili dva igrača: baci pet kockica, popuni tablicu, proslijedi telefon prijatelju ili igraj protiv Maren. Bez oglasa.",
+ "release_notes": "Novo: gumb Pomoć ? s pravilima u tri kratka koraka, legenda za svaki znak na tablici i razlog zašto je podcrtano polje predloženo. Dva igrača na jednom telefonu lakše se pronalaze u opisu; pravila igre nisu promijenjena."
 }
