@@ -63,6 +63,15 @@ Short, plain, adult. The status line holds at most 10 words and one line ("Your 
 ## Accessibility
 16 px text floor, Larger text, High contrast, Reduce motion, 44 pt targets on all buttons, shape plus colour for every mark, safe-area insets, undo inside your turn, and a "?" sheet with the rules in three illustrated steps, a key to every mark and "Why?" for the last hint (it says why the move is good).
 
+## Event list (checklist E2)
+Events the build reacts to, each with one feedback and no tracking: `roll` (dice tumble, soft tap), `pick` (pop), `move` (glide, place sound), `hit` (gold-ringed glide, chime), `enter` (glide from the bar), `bear_off` (glide to the tray), `refuse` (shake, low tone, one-line reason), `undo` (snap back), `hint` (gold star, tap), `cpu_turn_done` (small ringed dots on where the computer moved from and diamonds where it landed, cleared on your first tap; not saved), `turn_pass` (status line "Turn done." or no legal move), `game_won`/`game_lost` (sheet, celebration only on a win). Nothing is sent anywhere.
+
+## Pip count (on demand)
+The menu sheet shows "Pips to go: you N, computer M" and the game-end sheet shows pips left. A pip is one point of distance a checker still has to travel; a checker on the bar counts 25. It is never on the play screen, so the text budget is unchanged.
+
+## Computer level ladder (checklist G6)
+Easy plays a random legal step per die (learn the rules without pressure). Medium scores whole-turn plays (hits, made points, blots, bar, primes). Hard re-ranks Medium's best four by the player's best reply over all 21 rolls. Rule set is identical at every level; only the opponent changes. Not validated against strong players.
+
 ## Known limits
 - The computer plays from the visible position with a hand-made score; it is simple and beatable, not a strong player. Hard looks one reply ahead for its best few candidates; it has not been tested against strong players.
 - A move is one die at a time; there is no tap-once combined move.

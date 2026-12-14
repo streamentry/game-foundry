@@ -102,6 +102,13 @@ static func pips(row: Array) -> int:
 	return t
 
 
+## Pips still to go for each side: [yours, computer's]. Bar checkers already count 25 each;
+## borne-off checkers count nothing. Reads the state only.
+static func pip_summary(st: Dictionary) -> Array:
+	var b: Array = st["b"]
+	return [pips(b[0]), pips(b[1])]
+
+
 static func all_home(row: Array) -> bool:
 	if int(row[25]) > 0:
 		return false
