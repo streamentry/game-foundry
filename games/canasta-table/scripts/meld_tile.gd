@@ -2,7 +2,9 @@ extends Button
 ## One group on the table, drawn: the rank, how many cards it holds, a drawn star when it
 ## contains wild cards, and a crown once it is a canasta (seven or more). A filled brass
 ## crown is a natural canasta; an outlined crown is a mixed one. Yours is a Button (tap
-## it to add the lifted cards); the computer's is mouse-transparent.
+## it to add the lifted cards); the computer's is mouse-transparent. A computer group the
+## computer just laid or grew carries a filled brass dot at its top-right corner (a shape,
+## not colour alone) and ", new" in its accessible name.
 
 const CanastaCard = preload("res://scripts/canasta_card.gd")
 
@@ -14,6 +16,12 @@ var lit := false:
 		lit = v
 		queue_redraw()
 var look: Dictionary = {}
+var fresh := false:
+	set(v):
+		fresh = v
+		_refresh_name()
+		queue_redraw()
+var base_name := ""
 
 
 func setup(r: int, n: int, w: int, l: Dictionary, interactive: bool) -> void:
@@ -36,9 +44,14 @@ func setup(r: int, n: int, w: int, l: Dictionary, interactive: bool) -> void:
 		nm += ", natural canasta" if w == 0 else ", mixed canasta"
 	if interactive:
 		nm += ". Tap to add the lifted cards"
-	accessibility_name = nm
+	base_name = nm
+	_refresh_name()
 	tooltip_text = nm
 	queue_redraw()
+
+
+func _refresh_name() -> void:
+	accessibility_name = base_name + (", new" if fresh else "")
 
 
 func _draw() -> void:
@@ -71,6 +84,8 @@ func _draw() -> void:
 		CanastaCard.draw_star(self, Vector2(w * 0.78, h - 12.0), minf(w * 0.15, 8.0), gold, ink)
 	if canasta:
 		_crown(Vector2(w * 0.74, h * 0.2), minf(w * 0.17, 10.0), wilds == 0, gold, gold_edge)
+	if fresh:
+		draw_new_dot(self, Vector2(w - 4.5, 4.5), minf(minf(w, h) * 0.07, 3.6), gold, ink)
 
 
 static func CanastaCard_rank(r: int) -> String:
@@ -91,3 +106,10 @@ static func draw_crown(ci: CanvasItem, c: Vector2, s: float, filled: bool, fill:
 	var loop := pts.duplicate()
 	loop.append(pts[0])
 	ci.draw_polyline(loop, edge, 1.8, true)
+
+
+## The "computer just laid or grew this group" dot: filled brass with a dark ring, so it
+## reads on ivory and on felt. Drawn at the top-right corner of a tile.
+static func draw_new_dot(ci: CanvasItem, c: Vector2, r: float, fill: Color, ring: Color) -> void:
+	ci.draw_circle(c, r, fill)
+	ci.draw_arc(c, r, 0.0, TAU, 16, ring, 1.0, true)

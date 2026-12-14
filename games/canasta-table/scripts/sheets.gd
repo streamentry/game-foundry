@@ -143,6 +143,7 @@ func open_help() -> void:
 	_key(v, _chip_icon(), "Opening: points you have laid, then points you need")
 	_key(v, _mini_back(), "Computer's hand: the number is how many cards it holds")
 	_key(v, _mini(R.deal(2)["hands"][0][3], true), "Lit outline: where the hint points")
+	_key(v, _new_tile(), "Brass dot: the computer laid or grew this group")
 	_heading(v, "House rules")
 	for line in ["A canasta is seven or more of a rank: natural scores 500, mixed 300.",
 			"Your first melds need 50 points. The minimum is 90 from 1500 and 120 from 3000.",
@@ -270,6 +271,12 @@ func _tile(rank_i: int, count: int, wilds: int) -> Control:
 	return t
 
 
+func _new_tile() -> Control:
+	var t := _tile(8, 3, 0)
+	t.fresh = true
+	return t
+
+
 func _star_icon() -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(44, 44)
@@ -323,6 +330,9 @@ func open_menu() -> void:
 	_heading(v, "Canasta Table", 28)
 	if host.games_played > 0:
 		Look.label(v, "Games won %d of %d" % [host.games_won, host.games_played], host.f_ui_bold, 18, INK)
+	if int(host.stats["hands"]) > 0:
+		var s: Dictionary = host.stats
+		Look.label(v, "Hands played %d · Canastas %d · Best hand %d" % [s["hands"], s["canastas"], s["best_hand"]], host.f_ui_bold, 18, INK).name = "LedgerLabel"
 	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
