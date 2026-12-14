@@ -303,6 +303,9 @@ func _place_piles(w: float, y: float, st: Dictionary) -> void:
 	if top >= 0:
 		var f: Card = host.face(top)
 		f.note_name = "Discard pile, top card %s, %d cards. Tap to take" % [R.name_of(top), pile.size()]
+		if top == host.ai_threw:
+			f.note_name += ", just thrown"
+		f.queue_redraw()  # the card face takes its accessible name from note_name when it draws
 		_card(top, Vector2(x_disc, y), 40, false, host.hint_pile == "pile")
 	var shown := {}
 	for c in st["hands"][0]:
@@ -325,6 +328,7 @@ func _place_tiles(melds: Array, x0: float, y0: float, w: float, tw: float, th: f
 		var cards: Array = m["cards"]
 		t.setup(int(m["rank"]), cards.size(), R.wild_count(cards), host.look, mine)
 		t.lit = mine and host.hint_rank == int(m["rank"])
+		t.fresh = not mine and (host.ai_changed as Array).has(int(m["rank"]))
 		var rowi: int = i / per
 		var coli: int = i % per
 		var count_in_row: int = mini(per, melds.size() - rowi * per)

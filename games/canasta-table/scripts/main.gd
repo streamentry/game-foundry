@@ -55,8 +55,12 @@ var one_hand := false
 var instant := false
 var games_played := 0
 var games_won := 0
+var stats: Dictionary = {"hands": 0, "canastas": 0, "best_hand": 0}  # the table ledger, saved on this device only
+var ledger_done := false  # this hand is already in the ledger (not saved)
 var opp_anchor := Vector2.ZERO
 var pending: Variant = null
+var ai_changed: Array = []  # ranks of computer groups it laid or grew on its last turn (not saved)
+var ai_threw := -1  # the card the computer discarded on its last turn (not saved)
 
 var f_title: Font
 var f_num: Font
@@ -141,7 +145,20 @@ func _load() -> void:
 	look["four_color"] = four_colour
 	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
+	stats = _load_stats(s.get("stats"))
 	pending = s.get("game")
+
+
+## Old saves have no "stats" key; anything malformed reads as zero. Floats are clamped
+## before the int cast so a huge or negative number never wraps.
+func _load_stats(v: Variant) -> Dictionary:
+	var out := {"hands": 0, "canastas": 0, "best_hand": 0}
+	if not (v is Dictionary):
+		return out
+	for k in out:
+		var x: Variant = v.get(k)
+		out[k] = int(clampf(float(x), 0.0, 9999999.0)) if _is_num(x) else 0
+	return out
 
 
 func snapshot() -> Dictionary:
@@ -164,15 +181,17 @@ func _restore(g: Dictionary) -> bool:
 	if st["phase"] == "play" and undo_stack.is_empty() and int(st["laid"]) > 0 and not R.opening_ok(st):
 		return false  # a half-opened turn with no undo left could never be finished
 	_clear_marks()
+	_clear_ai_marks()
 	note = ""
 	why_text = ""
+	ledger_done = st["phase"] == "over"  # a saved finished hand was tallied before it was saved
 	return true
 
 
 func persist() -> void:
 	save_data({"hand_no": hand_no, "scores": scores, "coach": coach_step, "reduced_motion": reduced_motion,
 		"four_colour": four_colour, "one_hand": one_hand, "games_played": games_played, "games_won": games_won,
-		"game": snapshot()})
+		"stats": stats, "game": snapshot()})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -343,6 +362,13 @@ func _clear_marks() -> void:
 	hint_rank = -1
 
 
+## The computer's "what it did" marks last until you draw, so they are cleared by the draw
+## and by a new hand, a restore or a computer turn, never by your melds or discards.
+func _clear_ai_marks() -> void:
+	ai_changed = []
+	ai_threw = -1
+
+
 # ── flow ────────────────────────────────────────────────────────────────────
 func start_hand(n: int) -> void:
 	sheets.close_sheets()
@@ -350,9 +376,11 @@ func start_hand(n: int) -> void:
 	st = R.deal(hand_no, scores)
 	undo_stack.clear()
 	_clear_marks()
+	_clear_ai_marks()
 	why_text = ""
 	note = ""
 	busy = false
+	ledger_done = false
 	persist()
 	render()
 	if st["turn"] == 1 and is_inside_tree():
@@ -434,6 +462,7 @@ func tap_stock() -> void:
 			board.spawn[c] = board.stock_card.position
 	var red_note := " Red 3 set aside." if (st["reds"][0] as Array).size() > reds_before else ""
 	_clear_marks()
+	_clear_ai_marks()
 	note = red_note.strip_edges()
 	coach_step = maxi(coach_step, 1)
 	Feedback.play("place", self)
@@ -457,6 +486,7 @@ func tap_discard() -> void:
 		_push_undo()
 		st = res["state"]
 		_clear_marks()
+		_clear_ai_marks()
 		note = "You took the pile."
 		coach_step = maxi(coach_step, 1)
 		Feedback.play("place", self)
@@ -580,10 +610,25 @@ func _end_hand() -> void:
 		games_played += 1
 		if gr == 0:
 			games_won += 1
+	_tally_hand()
 	busy = false
 	persist()
 	render()
 	sheets.show_hand_end.call_deferred()
+
+
+## Adds this finished hand to the ledger once. Runs before persist() so the save carries it.
+func _tally_hand() -> void:
+	if ledger_done or st.is_empty() or st["phase"] != "over":
+		return
+	ledger_done = true
+	var pts: Array = st["result"].get("points", [0, 0])
+	var mine := int(clampf(float(pts[0]) if pts.size() > 0 and _is_num(pts[0]) else 0.0, 0.0, 9999999.0))
+	stats = {
+		"hands": mini(int(stats["hands"]) + 1, 9999999),
+		"canastas": mini(int(stats["canastas"]) + R.canasta_count(st, 0), 9999999),
+		"best_hand": maxi(int(stats["best_hand"]), mine),
+	}
 
 
 # ── the computer ────────────────────────────────────────────────────────────
@@ -597,6 +642,7 @@ func _ai_turn() -> void:
 
 
 func _ai_play() -> void:
+	_clear_ai_marks()
 	if not is_inside_tree() or st["turn"] != 1 or st["phase"] != "draw":
 		busy = false
 		render()
@@ -611,11 +657,13 @@ func _ai_play() -> void:
 		st = R.draw_stock(st, 1)
 	var plan := AI.plan_melds(st, 1)
 	var laid := false
+	var counts_before := _rank_counts(st["melds"][1])
 	if not plan.is_empty():
 		var res := AI.apply_plan(st, 1, plan)
 		if res["ok"]:
 			st = res["state"]
 			laid = true
+	ai_changed = _grown_ranks(counts_before, st["melds"][1])
 	if st["phase"] == "over":
 		note = ""
 		_end_hand()
@@ -629,6 +677,7 @@ func _ai_play() -> void:
 		render()
 		return
 	st = R.discard(st, 1, card)
+	ai_threw = card
 	board.spawn[card] = opp_anchor
 	note = said
 	busy = false
@@ -638,6 +687,23 @@ func _ai_play() -> void:
 		return
 	persist()
 	render()
+
+
+func _rank_counts(side: Array) -> Dictionary:
+	var out := {}
+	for m in side:
+		out[int(m["rank"])] = (m["cards"] as Array).size()
+	return out
+
+
+## Ranks whose group is new or now holds more cards than before.
+func _grown_ranks(before: Dictionary, side: Array) -> Array:
+	var out: Array = []
+	for m in side:
+		var r := int(m["rank"])
+		if (m["cards"] as Array).size() > int(before.get(r, 0)):
+			out.append(r)
+	return out
 
 
 # ── hint ────────────────────────────────────────────────────────────────────
@@ -824,6 +890,7 @@ func _qa_table(phase: String = "play") -> void:
 		"mins": [50, 50], "result": {}, "number": hand_no}
 	undo_stack.clear()
 	_clear_marks()
+	ledger_done = false
 	scores = [1240, 980]
 
 
