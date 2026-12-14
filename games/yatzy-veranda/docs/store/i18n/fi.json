@@ -1,10 +1,10 @@
 {
  "lang": "fi",
  "status": "machine translation — native review pending",
- "subtitle": "Viisi noppaa, yksi kortti",
- "keywords": "noppa,viisi noppaa,pistekortti,perhe,offline,lautapeli,klassinen,palapeli,strategia",
- "short_description": "Heitä viittä noppaa, täytä korttisi ja pelaa rauhallisessa, selkeässä tahdissa.",
- "description": "Viisi noppaa, yksi pistekortti ja rauhallinen iltapäivä kuistilla.\n\nHeitä noppia enintään kolme kertaa. Pidä ne, jotka haluat, heitä loput uudelleen ja valitse sitten ruutu kortiltasi. Jokainen ruutu näyttää pisteet, jotka se antaisi, ennen kuin päätät, joten jokainen valinta on selvä.\n\n• Klassinen kortti 13 ruudulla tai pohjoismainen kortti 15 ruudulla\n• Pelaa yksin, anna puhelin toiselle pelaajalle tai pelaa naapuria Maren vastaan, joka tekee vuoronsa rauhallisella tahdilla\n• Ylä-osan bonus näkyy pelin edetessä\n• Peru viimeisin valinta seuraavaan heittoon asti\n• Poistu kesken vuoron ja palaa samoihin noppiin\n• Suurempi teksti, Korkea kontrasti, Vähennä liikettä sekä Ääni- ja Värinäkytkimet\n\nSäännöt on esitetty pelin osiossa Näin pelataan. Pelissä ei ole rahaa, ajastinta, valuuttaa tai ostoksia.\n\nPelataan offline-tilassa. Ei mainoksia, tiliä eikä tietojen keräämistä.\n\nPelin teksti on englanniksi.",
- "promotional_text": "Heitä viittä noppaa enintään kolme kertaa, valitse ruutu ja täytä korttisi. Rauhallinen kuistipeli selkein pistein ja reilusti pelaavan naapurin kanssa.",
- "release_notes": "Tämä päivitys lisää kauppakuvauksia useammilla kielillä. Peli itsessään ei ole muuttunut."
+ "subtitle": "2 pelaajaa, ei mainoksia",
+ "keywords": "noppa,viisi noppaa,pistekortti,perhe,offline,lautapeli,klassinen,yksin,suuri teksti,ystävä,puhelin",
+ "short_description": "Offline Yatzy 1–2 pelaajalle: viisi noppaa, selkeä pistekortti, ei mainoksia.",
+ "description": "Offline Yatzy rauhallisella pistekortilla: pelaa yksin, anna yksi puhelin kahden pelaajan kesken tai pelaa Marenia vastaan, naapuria, joka tekee siirtonsa luettavalla vauhdilla.\n\nHeitä viittä noppaa enintään kolme kertaa. Pidä ne, jotka haluat, heitä loput uudelleen ja valitse sitten ruutu kortiltasi. Jokainen ruutu näyttää, montako pistettä se antaisi ennen kuin päätät, joten jokainen valinta on selvä. Napauta ?-painiketta milloin tahansa nähdäksesi säännöt kolmessa vaiheessa ja selityksen kortin jokaiselle merkille.\n\n• Kaksi pelaajaa yhdellä puhelimella: itse asettamasi nimet ja vuorot, jotka kertovat kenen vuoro on\n• Klassinen kortti 13 ruudulla tai pohjoismainen kortti 15 ruudulla\n• Yksin, Marenia vastaan tai puhelinta vuorotellen\n• Yläosan bonus näkyy pelin edetessä\n• Kumoa viimeisin valinta seuraavaan heittoon asti\n• Poistu kesken vuoron ja palaa samoihin noppiin\n• Suurempi teksti, Korkea kontrasti, Vähennä liikettä sekä Ääni- ja Värinä-kytkimet\n\nEi rahaa, ajastinta, valuuttaa eikä ostoksia.\n\nPelataan offline-tilassa. Ei mainoksia, tiliä eikä tietojen keräämistä.\n\nPelin teksti on englanniksi.",
+ "promotional_text": "Offline Yatzy yhdelle tai kahdelle pelaajalle: heitä viittä noppaa, täytä kortti, anna puhelin ystävälle tai pelaa Marenia vastaan. Ei mainoksia.",
+ "release_notes": "Uutta: ?-ohjepainike, jossa säännöt on esitetty kolmessa lyhyessä vaiheessa, selitys jokaiselle kortin merkille ja perustelu alleviivatun ruudun ehdottamiselle. Pelin säännöt ovat ennallaan."
 }

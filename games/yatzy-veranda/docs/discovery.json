@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "game_slug": "yatzy-veranda",
+  "stage": "draft",
+  "player_job": "Play Yatzy offline on a readable score card: alone, against a fair computer neighbour, or passing one phone between two players, without ads, timers or an account.",
+  "distinctness": "Our only five-dice score-card game besides Farkle Table (push-your-luck, different rules). Original veranda art, rules from the public-domain Yatzy family; no competitor names, art or trade dress used.",
+  "stop_test": "If 28 days after 1.0.3 is live on iOS, App Store Search impressions for Yatzy Veranda stay under 100 (owner-read App Store Connect analytics; the API key cannot read analytics), or the app is not in the top 50 for 'yatzy offline' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "yatzy offline",
+      "secondary_queries": [
+        "yatzy 2 players",
+        "yatzy dice game",
+        "yatzy"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "iTunes Search API https://itunes.apple.com/search?term=yatzy%20offline&entity=software&country=us&limit=200 ; Apple search hints (US 143441) for 'yatzy' returned none",
+        "observed_on": "2026-12-14",
+        "metric": "top 10 for 'yatzy offline' has ratings 44, 3192, 12792, 8558, 5, 163, 742, 132, 61689, 20; 3 of 10 titles contain both words; no autocomplete hint or volume figure for yatzy terms (the only hint seen was 'yahtzee offline' for 'yatzy offline', a trademark we do not use)",
+        "value": null,
+        "coverage": "US App Store, English; one observation",
+        "competitor_audit": "docs/research/aso-daily/20261214.md: 237 recent 1-3 star reviews across the 'yatzy offline' top 10, 84 mention ads and 12 paywalls or purchases.",
+        "gap": "Ad-free offline Yatzy with two players on one phone and a score card that shows what every box would score; the weakest top-10 entries have 5-163 ratings."
+      },
+      "metadata_file": "games/yatzy-veranda/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "yatzy offline",
+      "secondary_queries": [
+        "yatzy 2 players",
+        "yatzy dice game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "not read on 2026-12-14",
+        "observed_on": "2026-12-14",
+        "metric": "unknown",
+        "value": null,
+        "coverage": "US Google Play web search, one observation",
+        "competitor_audit": "",
+        "gap": "Play app not created (weekly new-app limit)."
+      },
+      "metadata_file": "games/yatzy-veranda/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Two players on one phone (pass and play)",
+      "build_evidence": "games/yatzy-veranda/scripts/main.gd MODE_PASS; Menu > Opponent > Pass and play; editable names",
+      "test_evidence": "games/yatzy-veranda/tests/test_scene.gd (pass and play)"
+    },
+    {
+      "claim": "? Help button with rules in three steps, key to every mark, and Why? for the underlined box",
+      "build_evidence": "games/yatzy-veranda/scripts/help_sheet.gd, sheets.gd open_help(), main.gd help_button",
+      "test_evidence": "games/yatzy-veranda/tests/test_help_sheet.gd"
+    },
+    {
+      "claim": "Plays offline. No ads, no account and no data collection.",
+      "build_evidence": "No network, ads or analytics code; Apple App Privacy: Data Not Collected (2026-12-03)",
+      "test_evidence": "not separately tested"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/yatzy-veranda/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": "API key lacks Analytics/Sales roles; App Store Search impressions and installs must be read by the owner in App Store Connect. Branded vs non-branded search is not separable."
+  }
+}

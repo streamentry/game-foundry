@@ -62,6 +62,18 @@ static func mode(g: Control, mode_name: String) -> void:
 			g.start_game(P.MODE_SOLO, R.NORDIC)
 			play_moves(g, 4)
 			g.roll()
+		"help":
+			reset(g, 5)
+			play_moves(g, 2)
+			g.roll()
+			g.open_help()
+		"two":
+			reset(g, 11)
+			g.start_game(P.MODE_PASS, R.CLASSIC)
+			g.coach = 3
+			g.roll()
+			g.toggle_hold(0)
+			g.render()
 		"menu":
 			reset(g, 9)
 			play_moves(g, 2)
