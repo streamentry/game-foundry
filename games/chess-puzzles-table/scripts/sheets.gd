@@ -6,6 +6,7 @@ const P = preload("res://scripts/puzzles.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const KeyIcon = preload("res://scripts/key_icon.gd")
+const Daily = preload("res://scripts/daily.gd")
 
 const SHEET := Color("#F4EDDC")
 const INK := Color("#1B232C")
@@ -16,6 +17,7 @@ const EMBER_EDGE := Color("#8F3A1C")
 const SLATE := Color("#27323D")
 const SECOND := Color("#E6DDC8")
 const SHADOW := Color(0, 0, 0, 0.4)
+const GOLD := Color("#F2C14E")
 const NO_HINT := "No hint used yet."
 
 var host = null
@@ -218,15 +220,26 @@ func open_list() -> void:
 	var v := _sheet(0.86, 700.0)
 	v.name = "ListSheet"
 	_heading(v, "Puzzles", 28)
+	_today(v)
 	for g in P.GROUPS.size():
 		var idxs := P.group_indices(g)
 		var done := 0
 		for i in idxs:
 			if host.is_solved(i):
 				done += 1
-		var head := Look.label(v, P.GROUPS[g]["name"], host.f_ui_bold, 18, INK)
+		var complete: bool = done == idxs.size()
+		var head_row := HBoxContainer.new()
+		head_row.add_theme_constant_override("separation", 8)
+		v.add_child(head_row)
+		var head_text: String = P.GROUPS[g]["name"]
+		if complete:
+			head_text += " · %d of %d solved" % [done, idxs.size()]
+		var head := Look.label(head_row, head_text, host.f_ui_bold, 18, INK)
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		head.accessibility_name = "%s, %d of %d solved" % [P.GROUPS[g]["name"], done, idxs.size()]
+		head.accessibility_name = "%s, %d of %d solved%s" % [P.GROUPS[g]["name"], done, idxs.size(), ", complete" if complete else ""]
+		if complete:
+			head_row.add_child(_medal())
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 8)
 		flow.add_theme_constant_override("v_separation", 8)
@@ -236,6 +249,40 @@ func open_list() -> void:
 		_text(v, "%d of %d solved" % [done, idxs.size()], 16, SOFT_INK)
 	var close := _button(v, "Close", _close_and_return, true)
 	close.accessibility_name = "Close"
+
+
+## The row above the groups: today's board by date, a tick when solved, and the day's status line.
+func _today(v: VBoxContainer) -> void:
+	var date := Daily.today()
+	var index: int = Daily.index_for(date, P.count())
+	var goal := P.goal(P.get_puzzle(index))
+	var done: bool = Daily.is_solved(date)
+	var b := _button(v, "Today · %s" % goal, func() -> void: host.open_puzzle(index), true)
+	b.custom_minimum_size = Vector2(0, 56)
+	b.accessibility_name = "Today's puzzle, %s, %s" % [goal, "solved" if done else "not solved"]
+	if done:
+		var t: Control = KeyIcon.new().setup("tick")
+		t.scale = Vector2(0.8, 0.8)
+		b.add_child(t)
+		var place := func() -> void:
+			t.position = Vector2(b.size.x - 12.0 - 38.4, (b.size.y - 38.4) * 0.5)
+		b.resized.connect(place)
+		place.call()
+	_text(v, Daily.status_text(date), 16, SOFT_INK)
+
+
+## A small gold medal: gold disc, ink ring and ink tick, so the state never rests on colour alone.
+func _medal() -> Control:
+	var m := Control.new()
+	m.custom_minimum_size = Vector2(30, 30)
+	m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.draw.connect(func() -> void:
+		var c := Vector2(15, 15)
+		m.draw_circle(c, 14.0, GOLD)
+		m.draw_arc(c, 13.0, 0.0, TAU, 32, INK, 2.0, true)
+		m.draw_polyline(PackedVector2Array([Vector2(9, 15.5), Vector2(13.5, 20), Vector2(21, 10.5)]), INK, 3.0, true))
+	return m
 
 
 func _chip(i: int) -> Button:

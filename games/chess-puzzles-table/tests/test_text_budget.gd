@@ -4,6 +4,8 @@ extends SceneTree
 ## button labels. No other instruction text. Checked on the first launch (with the
 ## coach), mid-puzzle with a hint, after a wrong move, and after a solve.
 const STATUS_MAX := 10
+## After a solve the line may hold the result, the one-sentence idea and a milestone (see main.gd).
+const SOLVED_MAX := 24
 const ALLOWED := ["Chess Puzzles Table"]
 var checks := 0
 var failures := 0
@@ -52,7 +54,8 @@ func _audit(scene: Node, label: String) -> void:
 			continue
 		extra.append(l.text)
 	expect(extra.is_empty(), "%s: no instruction text beyond the status line: %s" % [label, extra])
-	expect(status_words <= STATUS_MAX, "%s: status line within %d words (%d: %s)" % [label, STATUS_MAX, status_words, scene.status.text])
+	var limit := SOLVED_MAX if scene.sess.phase == "solved" else STATUS_MAX
+	expect(status_words <= limit, "%s: status line within %d words (%d: %s)" % [label, limit, status_words, scene.status.text])
 	print("%s: status %d words" % [label, status_words])
 
 

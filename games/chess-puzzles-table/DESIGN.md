@@ -56,6 +56,23 @@ Kit sounds (tap, place, error, solve). Sound and Vibration switches in Menu.
 ## Accessibility
 16 px text floor, Larger text, High contrast, Reduce motion, 44 px+ targets, safe-area insets, no timers, undo always, "?" sheet with three drawn steps, a key to every mark and "Why?".
 
+## Level plan (introduce → test → combine)
+| Puzzles | Group | Role |
+| --- | --- | --- |
+| 1–10 | Mate in one: queen and rook | Introduce: one mating move, long-range pieces; |
+| 11–20 | Mate in one: bishop, knight, pawn | Test: the same goal with short-range pieces, promotion and Black to move. |
+| 21–30 | Mate in two: start with check | Combine: a forcing first move, then the finish. |
+| 31–40 | Mate in two: a quiet first move | Aha: the key move is not a check. |
+| 41–50 | Forks: the knight | New idea: win material, not mate. |
+| 51–60 | Forks: bishop, rook, queen, pawn | Combine: forks by every piece. |
+Order inside a group is not proven by solver effort (not measured). Solving a puzzle never gates the next; any puzzle can be opened from "Puzzles".
+
+## Daily puzzle and milestones (2026-12-15)
+"Puzzles" starts with "Today · <goal>": one of the 60 puzzles picked by calendar date (`scripts/daily.gd`), the same on every device. A solved day is recorded locally; a streak forgives one missed day and is only shown as a quiet line in that sheet, never as a threat. Milestones at 10, 25, 50 and all 60 distinct puzzles appear once on the solved status line (`scripts/milestones.gd`). A group of ten with all solved shows a drawn medal beside a "10 of 10 solved" line. After a solve the status line adds the one-sentence idea ("Why"), so the pattern is learned, not only the answer.
+
+## Local-only events (E2)
+Nothing is sent anywhere. The device records, in `user://`: puzzle started (current index), move made, hint asked, puzzle solved, daily solved, milestone reached. These exist only to resume play and to draw ticks and medals.
+
 ## Known limits
 - Promotion always makes a queen; no puzzle needs another piece (tested).
 - The computer's reply is fixed per puzzle (the strongest defence found by the search), not a live engine.
