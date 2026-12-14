@@ -129,6 +129,7 @@ func open_help() -> void:
 	_key(v, _icon("lifted"), "Picked-up checker: gold ring")
 	_key(v, _icon("target"), "Gold diamond: where it can land")
 	_key(v, _icon("star"), "Gold star: the hint")
+	_key(v, _icon("trail"), "Ring and diamond: where the computer moved")
 	_key(v, _icon("bar"), "Bar: hit checkers wait here to re-enter")
 	_key(v, _icon("tray"), "Tray: borne-off checkers")
 	_heading(v, "Why?")
@@ -238,6 +239,7 @@ func open_menu() -> void:
 	_heading(v, "Backgammon Table", 28)
 	if host.games_played > 0:
 		Look.label(v, "Games won %d of %d" % [host.games_won, host.games_played], host.f_ui_bold, 18, INK)
+		_pip_line(v)
 	_heading(v, "Computer level", 20)
 	var seg := HBoxContainer.new()
 	seg.add_theme_constant_override("separation", 8)
@@ -245,6 +247,8 @@ func open_menu() -> void:
 	var group := ButtonGroup.new()
 	for i in AI.LEVELS.size():
 		seg.add_child(_level_button(str(AI.LEVELS[i]), i, group))
+	if host.games_played == 0:
+		_pip_line(v)
 	v.add_child(_switch("AutoMoveToggle", "Move for me when only one move", host.auto_move, func(on: bool) -> void:
 		host.auto_move = on
 		host.persist()))
@@ -262,6 +266,13 @@ func open_menu() -> void:
 	_text(v, "One game wins. No doubling cube. With the gammon option on, a gammon or backgammon scores 2.", 16, SOFT_INK)
 	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
+
+
+func _pip_line(v: VBoxContainer) -> void:
+	var p: Array = R.pip_summary(host.st)
+	var text := "Pips to go: you %d, computer %d" % [p[0], p[1]]
+	var l := Look.label(v, text, host.f_ui, 18, INK)
+	l.accessibility_name = text
 
 
 func _level_button(text: String, i: int, group: ButtonGroup) -> Button:
@@ -314,6 +325,9 @@ func show_game_end() -> void:
 	var off: Array = res["off"]
 	var line := Look.label(v, "Borne off: you %d, computer %d" % [off[0], off[1]], host.f_ui_bold, 20, INK, HORIZONTAL_ALIGNMENT_CENTER)
 	line.accessibility_name = line.text
+	var p: Array = R.pip_summary(host.st)
+	var pips_left := Look.label(v, "Pips left: you %d, computer %d" % [p[0], p[1]], host.f_ui, 18, SOFT_INK, HORIZONTAL_ALIGNMENT_CENTER)
+	pips_left.accessibility_name = pips_left.text
 	var tally := Look.label(v, "Score: you %d, computer %d" % [host.scores[0], host.scores[1]], host.f_ui, 18, SOFT_INK, HORIZONTAL_ALIGNMENT_CENTER)
 	tally.accessibility_name = tally.text
 	var art := CenterContainer.new()

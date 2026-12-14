@@ -70,6 +70,8 @@ var token := 0
 var ai_plan: Array = []
 var ai_hits := 0
 var last_rolls := -1
+var last_cpu_steps: Array = []   # the computer's last turn in board pips; not saved
+const TRAIL_BAR := -1            # trail origin for a checker the computer entered from its bar
 
 var f_title: Font
 var f_num: Font
@@ -368,6 +370,7 @@ func start_game(n: int) -> void:
 	st = R.new_game(game_no)
 	undo_stack.clear()
 	_clear_marks()
+	last_cpu_steps = []
 	why_text = ""
 	note = ""
 	busy = false
@@ -501,6 +504,7 @@ func _steps_from(pip: int) -> Array:
 func tap_die(i: int) -> void:
 	if not my_turn() or i >= (st["left"] as Array).size():
 		return
+	last_cpu_steps = []
 	var v: int = st["left"][i]
 	hint_from = -1
 	hint_dest = -1
@@ -526,6 +530,7 @@ func tap_point(pip: int) -> void:
 		return
 	if st["turn"] != 0:
 		return
+	last_cpu_steps = []
 	hint_from = -1
 	hint_dest = -1
 	if sel_from >= 0 and dest.has(pip):
@@ -615,6 +620,7 @@ func _ai_turn() -> void:
 	busy = true
 	ai_plan = []
 	ai_hits = 0
+	last_cpu_steps = []
 	token += 1
 	var t := token
 	render()
@@ -660,6 +666,7 @@ func _ai_step() -> void:
 		s = steps[0]
 	var start := _ai_start(s)
 	st = R.apply_step(st, s)
+	last_cpu_steps.append(_cpu_trail_step(s))
 	if s["hit"]:
 		ai_hits += 1
 	Feedback.play("chime" if s["hit"] else "place", self)
@@ -683,6 +690,19 @@ func _ai_start(s: Dictionary) -> Vector2:
 	return board.from_point(25 - f)
 
 
+## One computer step in board pips for the trail: from is 1..24 or TRAIL_BAR for its bar,
+## to is 1..24 or 0 when borne off. Computer point p is your point 25 - p.
+func _cpu_trail_step(s: Dictionary) -> Dictionary:
+	var f: int = int(s["from"])
+	var t: int = int(s["to"])
+	return {"from": TRAIL_BAR if f == R.BAR else 25 - f, "to": 0 if t == 0 else 25 - t}
+
+
+## The computer's last turn is marked only once it hands the table back to you.
+func cpu_trail_shown() -> bool:
+	return not last_cpu_steps.is_empty() and not busy and st["turn"] == 0 and st["phase"] == "move"
+
+
 # ── hint ────────────────────────────────────────────────────────────────────
 func hint() -> void:
 	if not my_turn() or legal_cache.is_empty():
@@ -690,6 +710,7 @@ func hint() -> void:
 	var h := AI.hint(st)
 	if h.is_empty():
 		return
+	last_cpu_steps = []
 	sel_from = -1
 	die_sel = 0
 	hint_from = int(h["from"])

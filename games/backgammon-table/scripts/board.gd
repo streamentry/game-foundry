@@ -41,6 +41,8 @@ class Cell extends Button:
 	var hint_to := false       # the hint's landing spot
 	var movable := false       # can move with the chosen die
 	var hide_top := 0          # newest checkers hidden while a flying copy lands
+	var cpu_from := false      # the computer's last turn started here (ringed dot)
+	var cpu_to := false        # ... and landed here (gold diamond)
 	var look: Dictionary = {}
 
 	func setup(k: String, interactive: bool, l: Dictionary) -> void:
@@ -130,6 +132,15 @@ class Cell extends Button:
 				P.star(self, at, minf(r * 0.7, 14.0), look)
 			else:
 				P.diamond(self, at, minf(r * 0.55, 11.0), look)
+		_draw_cpu_trail()
+
+	## Small marks on the wedge's outer corners, clear of the checkers' centres.
+	func _draw_cpu_trail() -> void:
+		var bx := 7.0 if from_left else size.x - 7.0
+		if cpu_from:
+			P.ring_dot(self, Vector2(bx, 7.0), 4.5, look)
+		if cpu_to:
+			P.diamond(self, Vector2(bx, size.y - 7.0), 5.0, look)
 
 	func _draw_bar() -> void:
 		draw_rect(Rect2(Vector2(4, 0), Vector2(size.x - 8, size.y)), look["bar"])
@@ -147,6 +158,8 @@ class Cell extends Button:
 			P.badge(self, slot(BAR_SHOW - 1), count, look, 18)
 		if hinted and shown > 0:
 			P.star(self, slot(shown - 1), r * 0.62, look)
+		if cpu_from:
+			P.ring_dot(self, Vector2(size.x / 2.0, 9.0), 4.5, look)
 
 	func _draw_tray() -> void:
 		var w := size.x - 12.0
@@ -252,6 +265,12 @@ func update_marks() -> void:
 		return
 	var b0: Array = host.st["b"][0]
 	var b1: Array = host.st["b"][1]
+	var trail: Array = host.last_cpu_steps if host.cpu_trail_shown() else []
+	var came_from := {}
+	var went_to := {}
+	for e in trail:
+		came_from[e["from"]] = true
+		went_to[e["to"]] = true
 	for p in range(1, 25):
 		var c: Cell = cells[p]
 		var n0: int = b0[p]
@@ -263,6 +282,8 @@ func update_marks() -> void:
 		c.hinted = host.hint_from == p
 		c.hint_to = host.hint_dest == p
 		c.movable = host.movable.has(p) and host.sel_from < 0
+		c.cpu_from = came_from.has(p)
+		c.cpu_to = went_to.has(p)
 		c.accessibility_name = _name_point(c)
 		c.tooltip_text = c.accessibility_name
 		c.queue_redraw()
@@ -273,7 +294,9 @@ func update_marks() -> void:
 	bar_me.accessibility_name = "Your bar, %d checkers%s" % [bar_me.count, ", picked up" if bar_me.selected else ""]
 	bar_cpu.count = b1[25]
 	bar_cpu.side = 1
-	bar_cpu.accessibility_name = "Computer bar, %d checkers" % bar_cpu.count
+	bar_cpu.cpu_from = came_from.has(host.TRAIL_BAR)
+	bar_cpu.accessibility_name = "Computer bar, %d checkers%s" % [bar_cpu.count,
+		", computer moved from here" if bar_cpu.cpu_from else ""]
 	off_me.count = b0[0]
 	off_me.lit = host.dest.has(0)
 	off_me.hint_to = host.hint_dest == 0
@@ -299,6 +322,10 @@ func _name_point(c: Cell) -> String:
 		extra = ", hint: move this checker"
 	elif c.hint_to:
 		extra = ", hint: move to here"
+	if c.cpu_from:
+		extra += ", computer moved from here"
+	if c.cpu_to:
+		extra += ", computer moved here"
 	return "Point %d, %s%s" % [c.pip, what, extra]
 
 
