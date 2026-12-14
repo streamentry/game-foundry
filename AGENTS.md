@@ -202,6 +202,7 @@ If answers are weak, run the falsification test before expanding the implementat
 - Gameplay logic must be pure/testable without a UI scene wherever feasible.
 - Never add copied iconography, level packs, sounds, screenshots or trade dress.
 - No arbitrary third-party SDK copied from a gist; audit version, maintenance, licenses, privacy and mobile platform support.
+- **Telemetry is opt-in and not enabled anywhere.** An opt-in factory telemetry client exists (`shared/foundry-telemetry/` for Godot, `games/evergrove/docs/TELEMETRY.md` for Mosselora). Do not vendor it into a game or define `EVERGROVE_TELEMETRY` for a store build without the owner's go-ahead: it contradicts the "no data collected" store answers, privacy pages, in-app text and `permissions/internet=false` listed in [the decision record](docs/decisions/2026-12-14-factory-telemetry-opt-in.md). Never commit its config or key.
 - Keep independent Godot projects per game. Share tested code via explicitly versioned add-ons or vendoring; never fragile `../` resource paths.
 - Keep app IDs, certificates, Apple/Google credentials and API tokens out of git. Never automate spending or an account owner's legal attestation.
 - **Standing release authorization (founder, 2026-12-04).** Agents may autonomously build, upload, submit and release **free** updates and first versions of Godot catalog games to the App Store and Google Play, without asking per release, when every gate below passes. `games/evergrove/` (Mosselora) is excluded and still needs explicit approval per release.
