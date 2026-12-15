@@ -1,7 +1,18 @@
 {
   "$schema": "../../games/evergrove/site/node_modules/wrangler/config-schema.json",
   "name": "streamentry-puzzles",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./public", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "runlumi.app/games", "zone_name": "runlumi.app" },
+    { "pattern": "runlumi.app/games/*", "zone_name": "runlumi.app" }
+  ],
   "workers_dev": true
 }

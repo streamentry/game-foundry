@@ -7,7 +7,7 @@ Human-readable view of `en-US.json` beside this file. Edit the JSON first, then 
 - Bundle / package: `com.streamentry.emptyboat` · version 0.1.0
 - App Store Connect Apple ID: None (not created)
 - Google Play app ID: None (not created)
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/empty-boat/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/empty-boat/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

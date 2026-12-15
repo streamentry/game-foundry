@@ -12,8 +12,8 @@
   "description": "Offline FreeCell, the classic solitaire where planning ahead decides the game.\n\nMove all 52 cards up to the four foundations, Ace to King in each suit. Build down on the columns in alternating colours, and park a card in a free cell when you need room. Tap a card, then tap where it goes. A run of cards moves together when you have the room.\n\n\u2022 Numbered deals: finish one, and the next is a tap away\n\u2022 Undo as far back as you like\n\u2022 An optional hint lights the move on the table; tap ? to see why it works\n\u2022 Safe cards go home on their own (you can turn this off)\n\u2022 Clear cards with optional four-colour suits\n\u2022 Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\u2022 The game saves after every move\n\nThere's no timer, no money and no wagers.\n\nPlays offline. No ads, no account and no data collection.",
   "keywords": "freecell,solitaire,classic,patience,cards,free,single player,no wifi,brain,puzzle,klondike,spider",
   "release_notes": "First release: classic FreeCell with numbered deals, undo, hints that explain themselves, and safe cards sent home automatically.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/freecell-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/freecell-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
    "purpose": "FreeCell Table: Offline is a FreeCell solitaire card game: an original, offline single-player game with large on-screen controls and no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a deal starts with a short guide. Tap a card, then tap the column, free cell or foundation where it should go.",
@@ -24,8 +24,8 @@
   "title": "FreeCell Table: Offline",
   "short_description": "Offline FreeCell solitaire. No ads, no timer, no account, unlimited undo.",
   "full_description": "Offline FreeCell, the classic solitaire where planning ahead decides the game.\n\nMove all 52 cards up to the four foundations, Ace to King in each suit. Build down on the columns in alternating colours, and park a card in a free cell when you need room. Tap a card, then tap where it goes. A run of cards moves together when you have the room.\n\n\u2022 Numbered deals: finish one, and the next is a tap away\n\u2022 Undo as far back as you like\n\u2022 An optional hint lights the move on the table; tap ? to see why it works\n\u2022 Safe cards go home on their own (you can turn this off)\n\u2022 Clear cards with optional four-colour suits\n\u2022 Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\u2022 The game saves after every move\n\nThere's no timer, no money and no wagers.\n\nPlays offline. No ads, no account and no data collection.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/freecell-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/freecell-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {

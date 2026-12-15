@@ -12,8 +12,8 @@
   "description": "Clear the board using logic alone: every board is checked so it can be solved without a lucky guess. Play offline with no ads, no timer and no account.\n\nThree board sizes, a flag mode, hints that point to a safe square and say why, and unlimited undo. Numbers use marks as well as colour, with large controls, high contrast and larger text built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
   "keywords": "minesweeper,mine,sweeper,logic,puzzle,flags,numbers,offline,no ads,classic,brain",
   "release_notes": "First release: logic mine-clearing boards you can solve without guessing, with hints and unlimited undo.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/mine-sweep-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/mine-sweep-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
    "purpose": "Mine Sweep Table: Offline is an original, offline single-player logic puzzle game with large on-screen controls and no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
@@ -24,8 +24,8 @@
   "title": "Mine Sweep Table: Offline",
   "short_description": "Offline mine-clearing puzzle. No ads, no timer, no account, no-guess boards.",
   "full_description": "Clear the board using logic alone: every board is checked so it can be solved without a lucky guess. Play offline with no ads, no timer and no account.\n\nThree board sizes, a flag mode, hints that point to a safe square and say why, and unlimited undo. Numbers use marks as well as colour, with large controls, high contrast and larger text built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/mine-sweep-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/mine-sweep-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {

@@ -12,8 +12,8 @@
     "description": "Offline cribbage: classic six-card play at an unhurried pace, against a patient computer that never rushes you.\n\nChoose two cards for the crib, cut the starter, then peg toward 31. Fifteens, pairs, runs, Go and 31 all score. At the show, every hand is counted one line at a time (fifteens, pairs, runs, flush and nobs), and each line lights up the cards that make it. Your peg then moves along the maple board toward 121.\n\n• Every point is explained, so learning to count gets easier with each deal\n• A large running count during pegging, so there's no mental arithmetic under pressure\n• Clear cards that show rank and suit as both text and symbol, with optional four-colour suits\n• An optional discard hint while you learn\n• The game saves after every deal\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account and no data collection.",
     "keywords": "crib,peg,board,121,classic,free,solo,single player,no wifi,vs cpu,fifteen,count,pegging,hand",
     "release_notes": "New name, Cribbage Table: Offline, to make it clear the whole game plays without a connection. Same six-card cribbage to 121, with every hand counted aloud. No ads, no account.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/cribbage-table/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/cribbage-table/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "review_items": {
       "purpose": "Cribbage Table: Offline is a cribbage card game: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
       "setup": "no account, login, sample file or configuration. Launch the app and a game against the computer starts with a short guide. Tap two cards to discard to the crib, then tap cards to play during pegging; the running count is shown on screen. Hands are counted for you, line by line, at the show. The game saves after every deal on the device only.",
@@ -24,8 +24,8 @@
     "title": "Cribbage Table: Offline",
     "short_description": "Offline cribbage vs a patient computer. No ads, and every point is explained.",
     "full_description": "Offline cribbage: classic six-card play at an unhurried pace, against a patient computer that never rushes you.\n\nChoose two cards for the crib, cut the starter, then peg toward 31. Fifteens, pairs, runs, Go and 31 all score. At the show, every hand is counted one line at a time (fifteens, pairs, runs, flush and nobs), and each line lights up the cards that make it. Your peg then moves along the maple board toward 121.\n\n• Every point is explained, so learning to count gets easier with each deal\n• A large running count during pegging, so there's no mental arithmetic under pressure\n• Clear cards that show rank and suit as both text and symbol, with optional four-colour suits\n• An optional discard hint while you learn\n• The game saves after every deal\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account and no data collection.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/cribbage-table/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/cribbage-table/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {

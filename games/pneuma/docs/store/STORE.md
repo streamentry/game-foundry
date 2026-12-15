@@ -7,7 +7,7 @@ Human-readable view of `en-US.json`, which is the source. Edit the JSON, then up
 - Bundle / package: `com.streamentry.pneuma` · version 1.0.2 (code 9)
 - App Store Connect Apple ID: 6842235142 (1.0.1 live on 2026-12-05)
 - Google Play app ID: not yet created (weekly new-app limit)
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pneuma/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/pneuma/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

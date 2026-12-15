@@ -12,8 +12,8 @@
   "description": "Offline Gin Rummy for one player against the computer, at your own pace.\n\nBuild sets and runs, discard down to your last card, and knock when your leftover cards count 10 or less. Go gin for the bonus, or catch the computer with an undercut. First to 100 wins the match.\n\n\u2022 Your hand groups itself into melds, marked by shape as well as colour\n\u2022 Undo as far back as you like within your turn\n\u2022 An optional hint lights the best discard; tap ? to see why\n\u2022 Larger text, High contrast, Reduce motion, four-colour suits, and Sound and Vibration switches\n\u2022 The match saves after every move\n\nThere is no timer, no money and no wagers. The computer plays a simple, fair game.\n\nPlays offline. No ads, no account and no data collection.",
   "keywords": "gin rummy,gin,rummy,cards,card game,classic,offline,free,single player,no wifi,melds,knock",
   "release_notes": "First release: classic Gin Rummy against the computer, with grouped melds, undo and hints that explain themselves.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/gin-rummy-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/gin-rummy-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
    "purpose": "Gin Rummy Table: Offline is an original, offline single-player card game with large on-screen controls and no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a deal starts with a short guide.",
@@ -24,8 +24,8 @@
   "title": "Gin Rummy Table: Offline",
   "short_description": "Offline Gin Rummy vs the computer. No ads, no timer, no account, unlimited undo.",
   "full_description": "Offline Gin Rummy for one player against the computer, at your own pace.\n\nBuild sets and runs, discard down to your last card, and knock when your leftover cards count 10 or less. Go gin for the bonus, or catch the computer with an undercut. First to 100 wins the match.\n\n\u2022 Your hand groups itself into melds, marked by shape as well as colour\n\u2022 Undo as far back as you like within your turn\n\u2022 An optional hint lights the best discard; tap ? to see why\n\u2022 Larger text, High contrast, Reduce motion, four-colour suits, and Sound and Vibration switches\n\u2022 The match saves after every move\n\nThere is no timer, no money and no wagers. The computer plays a simple, fair game.\n\nPlays offline. No ads, no account and no data collection.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/gin-rummy-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/gin-rummy-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {

@@ -12,8 +12,8 @@
     "description": "Five dice, one score card and a quiet afternoon on the veranda.\n\nRoll the dice up to three times. Keep the ones you want, roll the rest, then choose a box on your card. Every box shows the points it would score before you commit, so each choice is clear.\n\n• Classic card with 13 boxes, or a Nordic card with 15\n• Play alone, pass the phone to a second player, or play against Maren, a neighbour who takes her turns at a readable pace\n• Upper-section bonus shown as you go\n• Undo your last choice until the next roll\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nRules are listed in the in-game How to play section. There's no money, no timer, no currency and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
     "keywords": "dice,five dice,score card,family,offline,board game,classic,casual,puzzle,strategy",
     "release_notes": "This update adds store descriptions in more languages. The game itself is unchanged.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/yatzy-veranda/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/yatzy-veranda/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "review_items": {
       "purpose": "Yatzy Veranda is an original, offline dice game in the public-domain Yatzy family (Classic 13 boxes or Nordic 15 boxes) for adults who want a calm score sheet that explains every box, solo or against one computer opponent. No ads, purchases, wagering or timers.",
       "setup": "no account, login, sample file or configuration. Launch the app and a solo game starts; a short guide teaches the controls. Tap Roll, tap dice to hold them, then tap a box on the score sheet. The Menu switches scoring and opponent. Progress is saved on the device only.",
@@ -24,8 +24,8 @@
     "title": "Yatzy Veranda",
     "short_description": "Roll five dice, fill your card and play at a calm, readable pace.",
     "full_description": "Five dice, one score card and a quiet afternoon on the veranda.\n\nRoll the dice up to three times. Keep the ones you want, roll the rest, then choose a box on your card. Every box shows the points it would score before you commit, so each choice is clear.\n\n• Classic card with 13 boxes, or a Nordic card with 15\n• Play alone, pass the phone to a second player, or play against Maren, a neighbour who takes her turns at a readable pace\n• Upper-section bonus shown as you go\n• Undo your last choice until the next roll\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nRules are listed in the in-game How to play section. There's no money, no timer, no currency and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/yatzy-veranda/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/yatzy-veranda/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {

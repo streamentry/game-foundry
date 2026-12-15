@@ -7,7 +7,7 @@ Generated from the JSON beside this file (`docs/store/en-US.json`). Edit the JSO
 - Bundle / package: `com.streamentry.slowstep` · version 0.1.0
 - App Store Connect Apple ID: not assigned
 - Google Play app ID: not assigned
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/slowstep/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/slowstep/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

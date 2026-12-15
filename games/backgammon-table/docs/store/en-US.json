@@ -12,8 +12,8 @@
   "description": "Play classic backgammon against the computer, offline, with no ads, no timer and no account.\n\nThree levels, a clear board with lit legal moves, drawn dice, hints that show the move and say why, optional automatic single moves, and unlimited undo within your turn. Large points, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
   "keywords": "backgammon,board game,dice,checkers,bear off,classic,strategy,offline,vs computer,tavla",
   "release_notes": "First release: backgammon against the computer at three levels, with hints that explain themselves.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/backgammon-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/backgammon-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
    "purpose": "Backgammon Table: Offline is an original, offline single-player backgammon game with large on-screen controls and no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
@@ -24,8 +24,8 @@
   "title": "Backgammon Table: Offline",
   "short_description": "Offline Backgammon vs the computer. No ads, no timer, no account.",
   "full_description": "Play classic backgammon against the computer, offline, with no ads, no timer and no account.\n\nThree levels, a clear board with lit legal moves, drawn dice, hints that show the move and say why, optional automatic single moves, and unlimited undo within your turn. Large points, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/backgammon-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/backgammon-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {

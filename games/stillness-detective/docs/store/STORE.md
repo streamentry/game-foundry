@@ -7,7 +7,7 @@ Human-readable view of `en-US.json` beside this page. Edit the JSON, not this pa
 - Bundle / package: `com.streamentry.stillnessdetective` · version 0.1.0
 - App Store Connect Apple ID: not assigned
 - Google Play app ID: not assigned
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/stillness-detective/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/stillness-detective/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

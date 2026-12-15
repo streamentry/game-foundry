@@ -12,8 +12,8 @@
   "description": "Play Killer Sudoku offline, with no ads, no timer and no account.\n\nCages and sums on a 9x9 grid, three difficulties, thirty-six hand-ordered boards then endless new ones, every board checked to have exactly one solution. Pencil notes, unlimited undo and redo, and hints that light the next deduction and say why in one sentence. Large numbers, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
   "keywords": "killer sudoku,sudoku,cages,sums,logic,number puzzle,brain,offline,pencil marks,puzzle",
   "release_notes": "First release: Killer Sudoku with solver-checked boards and hints that explain themselves.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/killer-sudoku-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/killer-sudoku-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
    "purpose": "Killer Sudoku Table: Offline is an original, offline single-player logic puzzle game with large on-screen controls and no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
@@ -24,8 +24,8 @@
   "title": "Killer Sudoku Table: Offline",
   "short_description": "Offline Killer Sudoku with hints that explain. No ads, no timer, no account.",
   "full_description": "Play Killer Sudoku offline, with no ads, no timer and no account.\n\nCages and sums on a 9x9 grid, three difficulties, thirty-six hand-ordered boards then endless new ones, every board checked to have exactly one solution. Pencil notes, unlimited undo and redo, and hints that light the next deduction and say why in one sentence. Large numbers, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/killer-sudoku-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/killer-sudoku-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {

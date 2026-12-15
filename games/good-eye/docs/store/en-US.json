@@ -10,15 +10,15 @@
     "subtitle": "Shape splitting puzzle",
     "description": "Play 200 original levels in order, with shapes growing from 3 sides to 12. Choose a line to split an original shape, then see how close the two areas are to equal. Adjust its position and angle before the cut. Practice offers a short direction cue; Daily Five gives five UTC-based rounds and preserves first-attempt scores. Seeded practice and progress save on this device.",
     "keywords": "shape,puzzle,area,geometry,split,visual,logic,daily,estimate",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/good-eye/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/"
+    "support_url": "https://runlumi.app/games/good-eye/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/"
   },
   "google_play": {
     "title": "Good Eye",
     "short_description": "Compare both areas after splitting an original shape.",
     "full_description": "Play 200 original levels in order, with shapes growing from 3 sides to 12. Choose a line to split an original shape, then see how close the two areas are to equal. Adjust its position and angle before the cut. Practice offers a short direction cue; Daily Five gives five UTC-based rounds and preserves first-attempt scores. Seeded practice and progress save on this device.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/good-eye/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/good-eye/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {

@@ -10,16 +10,16 @@
     "subtitle": "Tents and Trees puzzle",
     "description": "Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included. Solve 110 original, uniquely solvable 5×5, 6×6 and 7×7 boards. Mark grass, undo, restart, and keep your progress on this device. There is no timer or score penalty.",
     "keywords": "tents trees,logic puzzle,grid,forest,number puzzle,offline",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/quiet-camp/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/quiet-camp/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "release_notes": "Version 1.0.2: tents that break a rule now show a dashed ring, and the message names the exact squares. A solved camp lights every tent. New players get three short tips on the first clearing, which you can skip. A new button marks grass on every empty square in rows and columns that already have all their tents; Undo removes it."
   },
   "google_play": {
     "title": "Quiet Camp",
     "short_description": "Place tents, match row totals, and avoid touching.",
     "full_description": "Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included. Solve 110 original, uniquely solvable 5×5, 6×6 and 7×7 boards. Mark grass, undo, restart, and keep your progress on this device. There is no timer or score penalty.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/quiet-camp/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/quiet-camp/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {

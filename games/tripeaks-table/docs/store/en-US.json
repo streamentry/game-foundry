@@ -12,8 +12,8 @@
   "description": "Offline TriPeaks solitaire for one player, at your own pace.\n\nClear all 28 cards from the three peaks. Play any open card that is one rank higher or lower than the card on the pile (Ace and King count as neighbours). Stuck? Turn a card from the stock.\n\n\u2022 Numbered deals: finish one, the next is a tap away\n\u2022 Undo as far back as you like\n\u2022 An optional hint lights a card; tap ? to see why it works\n\u2022 A run counter shows your streak, with no pressure\n\u2022 Clear cards with optional four-colour suits\n\u2022 Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\u2022 The game saves after every move\n\nThere's no timer, no money and no wagers. Some deals cannot be cleared.\n\nPlays offline. No ads, no account and no data collection.",
   "keywords": "tripeaks,tri peaks,solitaire,classic,patience,cards,free,single player,no wifi,brain,puzzle,golf",
   "release_notes": "First release: classic TriPeaks solitaire with numbered deals, undo, and hints that explain themselves.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/tripeaks-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/tripeaks-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
    "purpose": "TriPeaks Table: Offline is an original, offline single-player card game with large on-screen controls and no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a deal starts with a short guide.",
@@ -24,8 +24,8 @@
   "title": "TriPeaks Table: Offline",
   "short_description": "Offline TriPeaks solitaire. No ads, no timer, no account, unlimited undo.",
   "full_description": "Offline TriPeaks solitaire for one player, at your own pace.\n\nClear all 28 cards from the three peaks. Play any open card that is one rank higher or lower than the card on the pile (Ace and King count as neighbours). Stuck? Turn a card from the stock.\n\n\u2022 Numbered deals: finish one, the next is a tap away\n\u2022 Undo as far back as you like\n\u2022 An optional hint lights a card; tap ? to see why it works\n\u2022 A run counter shows your streak, with no pressure\n\u2022 Clear cards with optional four-colour suits\n\u2022 Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\u2022 The game saves after every move\n\nThere's no timer, no money and no wagers. Some deals cannot be cleared.\n\nPlays offline. No ads, no account and no data collection.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/tripeaks-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/tripeaks-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {

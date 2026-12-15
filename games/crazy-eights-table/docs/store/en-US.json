@@ -12,8 +12,8 @@
   "description": "Play classic Crazy Eights against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to 100. Drawn cards with four-colour suits, hints that show the card and say why, and unlimited undo for draws. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
   "keywords": "crazy eights,card game,eights,cards,classic,family,offline,vs computer,matching,wild",
   "release_notes": "First release: Crazy Eights against one to three computers, with hints that explain themselves.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/crazy-eights-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/crazy-eights-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
    "purpose": "Crazy Eights Table: Offline is an original, offline single-player card game with large on-screen controls and no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
@@ -24,8 +24,8 @@
   "title": "Crazy Eights Table: Offline",
   "short_description": "Offline Crazy Eights vs the computer. No ads, no timer, no account.",
   "full_description": "Play classic Crazy Eights against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to 100. Drawn cards with four-colour suits, hints that show the card and say why, and unlimited undo for draws. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/crazy-eights-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/crazy-eights-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {

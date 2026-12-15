@@ -19,7 +19,7 @@ from catalog import VERSION_NAME, Game, select
 
 WORD_GAMES = {"vowel-garden", "word-ladder-lane", "word-search-shores", "word-square-studio"}
 COPYRIGHT = "2026 CLOUDJET SOLUTIONS PTE. LTD."
-SITE = "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/"
+SITE = "https://runlumi.app/games/"
 EXCLUDED_TERRITORIES = {"CHN"}  # needs security assessment + AIGC filings first
 AGE_ENUMS = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated", "gunsOrOtherWeapons",
              "horrorOrFearThemes", "matureOrSuggestiveThemes", "medicalOrTreatmentInformation",

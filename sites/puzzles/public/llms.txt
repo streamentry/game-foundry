@@ -1,0 +1,57 @@
+# Streamentry Puzzles
+
+> Calm, offline logic, word and card puzzle games published by CLOUDJET SOLUTIONS PTE. LTD. The games play fully offline with no ads, no accounts and no data collection. Each game page explains its rules, features and how to get help.
+
+Home: https://runlumi.app/games/
+Privacy policy (last updated 2026-11-30): https://runlumi.app/games/privacy/
+Contact: hi@mosselora.com
+
+Availability differs by store and region. Check each game page and its store listing before relying on a feature.
+
+## Games
+- [Akari Evening](https://runlumi.app/games/akari-evening/): Light every open cell. Place lamps on boards from 4×4 to 7×7 so that every open cell is lit, no two lamps shine on each other, and each numbered wall touches.
+- [Battleship Harbor](https://runlumi.app/games/battleship-harbor/): Find the hidden fleet. Find a small fleet on a 5×5 chart: one ship three cells long, one two cells long and one single-cell ship.
+- [Bridge Isles](https://runlumi.app/games/bridge-isles/): Link islands with bridges. Connect numbered islands with zero, one or two straight bridges so that each island ends up with exactly its number, no bridges.
+- [Cage Hearth](https://runlumi.app/games/cage-hearth/): Arithmetic cage puzzles. Fill a 4×4 grid with 1 to 4 so that no digit repeats in any row or column.
+- [Checkers Porch](https://runlumi.app/games/checkers-porch/): 2 Players, Offline, No Ads. American checkers on a painted porch for one or two players: a well-used board, a fair neighbour or a friend across the table, and.
+- [Cribbage Table](https://runlumi.app/games/cribbage-table/): Card game vs computer, no ads. Offline cribbage: classic six-card play at an unhurried pace, against a patient computer that never rushes you.
+- [Euchre Table](https://runlumi.app/games/euchre-table/): Card game vs computer, no ads. Offline euchre for one player: you and a computer partner against two computer opponents, at your own pace.
+- [Futoshiki Terrace](https://runlumi.app/games/futoshiki-terrace/): Inequality number puzzles. Fill a 4×4 grid with the numbers 1 to 4 so each appears once in every row and column, while every greater-than or less-than sign.
+- [Good Eye](https://runlumi.app/games/good-eye/): Shape splitting puzzle. Play 200 original levels in order, with shapes growing from 3 sides to 12.
+- [Hearts Table](https://runlumi.app/games/hearts-table/): Card game vs computer, no ads. Offline Hearts for one player: you against three computer players, at your own pace.
+- [Hidato Walk](https://runlumi.app/games/hidato-walk/): Number path puzzles. Place the numbers from 1 up to each board's last number on grids from 4×4 to 6×6, each exactly once, so that every consecutive pair.
+- [Hitori Grove](https://runlumi.app/games/hitori-grove/): Shade the repeated numbers. Shade squares so that no number appears more than once in any row or column among the unshaded squares.
+- [Kakuro Compass](https://runlumi.app/games/kakuro-compass/): Clear crossing clues. Fill each Kakuro run with digits 1–9 so its total matches the clue; do not repeat a digit within a run.
+- [Kropki Pairs](https://runlumi.app/games/kropki-pairs/): Dot-clue number puzzles. Fill a 4×4 grid with 1 to 4 so each digit appears once in every row and column.
+- [Kuromasu Windows](https://runlumi.app/games/kuromasu-windows/): Count what you can see. Shade some squares black so that black squares never share an edge and all white squares stay connected.
+- [Ledger Math Crossword](https://runlumi.app/games/ledger-math/): Calm Number Games for Adults. Math Crossword Puzzle: Ledger is a calm, ad-free math crossword.
+- [Loop Lantern](https://runlumi.app/games/loop-lantern/): Draw one closed loop. Draw one closed loop along the grid lines that never branches or crosses itself.
+- [Mancala Shore](https://runlumi.app/games/mancala-shore/): Board game for 1 or 2 players. A classic mancala board game (Kalah rules) on a driftwood board.
+- [Monsoon Arcology](https://runlumi.app/games/monsoon-arcology/): Endless plant-merge puzzle. Grow plants on a 4 by 4 board.
+- [Nonogram Canvas](https://runlumi.app/games/nonogram-canvas/): Reveal the picture. Fill a 5×5–6×6 grid so each row and column matches its run clues: each number is a block of consecutive filled cells, and blocks are.
+- [Number Pyramid](https://runlumi.app/games/number-pyramid/): Add your way to the top. Find the four digits, 1 to 9, along the bottom of a pyramid.
+- [Numberlink Paths](https://runlumi.app/games/numberlink-paths/): Connect matching pairs. Join each numbered pair of endpoints with one route along the squares of a 4×4–7×7 grid.
+- [Nurikabe Bay](https://runlumi.app/games/nurikabe-bay/): Islands and sea puzzles. Mark every square of a 4×4–6×6 bay as sea or land.
+- [Odd Bloom](https://runlumi.app/games/odd-bloom/): Find the different bloom. Find the one original flower whose structure differs from the others.
+- [One Path](https://runlumi.app/games/one-path/): Use each line exactly once. Use each visible connection exactly once.
+- [Orbit Decay](https://runlumi.app/games/orbit-decay/): Turn rings, merge the pieces. Orbit Decay is a calm merge puzzle played around a planet.
+- [Pipe Garden](https://runlumi.app/games/pipe-garden/): Rotate pipes to connect. Rotate the pipe tiles on boards from 3×3 to 5×5 until they form a single continuous, leak-free route from one end to the other.
+- [Quiet Camp](https://runlumi.app/games/quiet-camp/): Tents and Trees puzzle. Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included.
+- [Quiet Shot](https://runlumi.app/games/quiet-shot/): One-shot mirror puzzle. Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target.
+- [Renzoku Meadow](https://runlumi.app/games/renzoku-meadow/): Consecutive-number puzzles. Fill a 4×4 grid with 1 to 4 so each digit appears once in every row and column.
+- [Ripple Rooms](https://runlumi.app/games/ripple-rooms/): Number rooms with spacing. Fill each irregular room with the numbers 1 up to its size.
+- [Shikaku Garden](https://runlumi.app/games/shikaku-garden/): Rectangle logic puzzle. Divide the grid into rectangles.
+- [Skyline Steps](https://runlumi.app/games/skyline-steps/): Tower height puzzles. Fill a 4×4 grid with building heights 1 to 4, never repeating a height in a row or column.
+- [Sliding Tiles](https://runlumi.app/games/sliding-tiles/): Classic 3×3 tile puzzle. Slide the numbered tiles on a 3×3 board into the empty space until they read 1 to 8 in order.
+- [Spades Table](https://runlumi.app/games/spades-table/): Card game vs computer, no ads. Offline spades for one player: you and a computer partner against two computer opponents, at your own pace.
+- [Star Atlas](https://runlumi.app/games/star-atlas/): Star placement puzzles. Place stars on the grid so that every row, every column and every labelled region holds exactly one star, and no two stars touch, even.
+- [Stomplands](https://runlumi.app/games/stomplands/): Merge towers, grow a giant. Stomplands is a calm, turn-based merge puzzle on a 5x5 city.
+- [Takuzu Lab](https://runlumi.app/games/takuzu-lab/): Daily binary puzzles. Play 120 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, or the daily 4×4 puzzle.
+- [Tangram Atelier](https://runlumi.app/games/tangram-atelier/): Classic Chinese 7-piece shapes. Tangram Atelier is the classic Chinese tangram, made calm and beautiful.
+- [Thermometer Studio](https://runlumi.app/games/thermometer-studio/): Fill the thermometers. Fill each of eight two-cell thermometers from its bulb toward its tip, never the other way round.
+- [UNFOLLOW](https://runlumi.app/games/unfollow/): Walk away from the noise. UNFOLLOW is a short, calm walk through a busy night-market street after the rain.
+- [Vowel Garden](https://runlumi.app/games/vowel-garden/): Restore missing vowels. Each phrase appears with its vowels removed, leaving only the consonants.
+- [Word Ladder Lane](https://runlumi.app/games/word-ladder-lane/): Change one letter at a time. Start from one word and reach the goal word by changing exactly one letter at a time, using only the word cards on offer.
+- [Word Search Shores](https://runlumi.app/games/word-search-shores/): Calm word find, big letters. Find three words hidden in a 6×6 grid of large letters.
+- [Word Square Studio](https://runlumi.app/games/word-square-studio/): Make words read both ways. Arrange English words into a square so that each column reads the same word as the matching row.
+- [Yatzy Veranda](https://runlumi.app/games/yatzy-veranda/): Five dice, one card. Five dice, one score card and a quiet afternoon on the veranda.
