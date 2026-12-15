@@ -9,7 +9,7 @@ Status: **draft — not release approved**. English review: not yet reviewed by 
 - Bundle / package: `com.streamentry.gatelessgate` · version 0.1.0 (build 1)
 - App Store Connect Apple ID: none yet
 - Google Play app ID: none yet
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/gateless-gate/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/gateless-gate/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

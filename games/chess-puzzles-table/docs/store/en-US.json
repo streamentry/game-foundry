@@ -12,8 +12,8 @@
   "description": "Solve sixty offline chess puzzles at your own pace, with no ads, no timer and no account.\n\nMate in one, mate in two and knight and piece forks, every puzzle checked by a solver. Tap a piece, tap a square; a wrong move is shown with one plain sentence about why, and you can retry or undo. Hints show the piece first and explain in one sentence. Large squares, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your progress saves on your device.",
   "keywords": "chess puzzles,chess,mate in one,mate in two,fork,tactics,brain,offline,logic,board game",
   "release_notes": "First release: sixty original chess puzzles (mates and forks) with hints that explain themselves.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/chess-puzzles-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/chess-puzzles-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
    "purpose": "Chess Puzzles Table: Offline is an original, offline single-player chess puzzle game with large on-screen controls and no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
@@ -24,8 +24,8 @@
   "title": "Chess Puzzles Table: Offline",
   "short_description": "Offline chess puzzles: mate in one, mate in two, forks. No ads, no timer.",
   "full_description": "Solve sixty offline chess puzzles at your own pace, with no ads, no timer and no account.\n\nMate in one, mate in two and knight and piece forks, every puzzle checked by a solver. Tap a piece, tap a square; a wrong move is shown with one plain sentence about why, and you can retry or undo. Hints show the piece first and explain in one sentence. Large squares, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your progress saves on your device.",
-  "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/chess-puzzles-table/",
-  "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+  "support_url": "https://runlumi.app/games/chess-puzzles-table/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {

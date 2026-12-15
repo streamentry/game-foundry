@@ -7,7 +7,7 @@ Generated from the JSON beside this file (`en-US.json` is the English master). E
 - Bundle / package: `com.streamentry.dustandgold` · version 0.1.0 (build 1)
 - App Store Connect Apple ID: not created
 - Google Play app ID: not created
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/dust-and-gold/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/dust-and-gold/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

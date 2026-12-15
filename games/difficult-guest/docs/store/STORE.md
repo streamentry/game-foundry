@@ -7,7 +7,7 @@ Draft only. Edit `en-US.json` beside this file; this page is its human-readable 
 - Bundle / package: `com.streamentry.difficultguest` · version 0.1.0 (code 1)
 - App Store Connect Apple ID: none yet
 - Google Play app ID: none yet
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/difficult-guest/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/difficult-guest/ · Privacy: https://runlumi.app/games/privacy/
 - Support email (Google Play): hi@mosselora.com
 
 ## App Store (en-US)

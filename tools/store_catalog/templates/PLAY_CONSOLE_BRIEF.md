@@ -27,7 +27,7 @@ First check `app-content/overview` for each app: some declarations may already b
 (battleship-harbor was partly set up). Do only what "Need attention" lists.
 
 1. `app-content/privacy-policy`: click the field ≈(295,408), type
-   `https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/`, Save.
+   `https://runlumi.app/games/privacy/`, Save.
 2. `app-content/ads-declaration`: "No, my app does not contain ads" ≈(300,290), Save.
 3. `app-content/testing-credentials`: "No" ≈(300,410), Save.
 4. `app-content/content-rating-overview` → "Start questionnaire" ≈(138,331). Category step:

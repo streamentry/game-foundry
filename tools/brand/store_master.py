@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 COPY = json.loads((Path(__file__).parent / "store_copy.json").read_text())
-SITE = "https://streamentry-puzzles.4rqnf2gvxf.workers.dev"
+SITE = "https://runlumi.app/games"
 LIMITS = {"name": 30, "subtitle": 30, "short_description": 80, "promotional_text": 170, "description": 4000}
 
 

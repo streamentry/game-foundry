@@ -7,7 +7,7 @@ Draft, not release approved. `en-US.json` is the English master; edit the JSON, 
 - Bundle / package: `com.streamentry.secondarrow` · version 0.1.0 (code 1)
 - App Store Connect Apple ID: not created
 - Google Play app ID: not created
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/second-arrow/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/second-arrow/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

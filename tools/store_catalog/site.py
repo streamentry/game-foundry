@@ -1,6 +1,9 @@
 """Generate the static support + privacy site for the puzzle catalog.
 
-Output: sites/puzzles/public/ (deployed as the streamentry-puzzles Worker).
+Output: sites/puzzles/public/ (deployed as the streamentry-puzzles Worker, served at
+https://runlumi.app/games/). Run tools/store_catalog/site_seo.py afterwards for canonical,
+sitemap, robots and llms.txt metadata. This script does not yet reproduce the hand-tuned
+index, privacy and 404 pages, so review the diff before committing a regenerated tree.
 Usage: python3 tools/store_catalog/site.py
 """
 from __future__ import annotations

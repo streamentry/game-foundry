@@ -65,7 +65,7 @@ def apple(game: Game, app_id: str) -> str:
                       **({"promotionalText": t["promotional_text"]} if t.get("promotional_text") else {}),
                       **({"whatsNew": t["release_notes"]} if is_update and t.get("release_notes") else {}),
                       "supportUrl": meta["apple"]["support_url"],
-                      "marketingUrl": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/"}
+                      "marketingUrl": "https://runlumi.app/games/"}
                 if loc in have_ver:
                     asc.patch("appStoreVersionLocalizations", f"/v1/appStoreVersionLocalizations/{have_ver[loc]}",
                               have_ver[loc], va)

@@ -7,7 +7,7 @@ Generated from `en-US.json` beside this page. Edit the JSON, not this page. `en-
 - Bundle / package: `com.streamentry.noteanddissolve` · version 0.1.0
 - App Store Connect Apple ID: None
 - Google Play app ID: None
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/note-and-dissolve/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/note-and-dissolve/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

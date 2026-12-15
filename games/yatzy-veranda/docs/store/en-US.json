@@ -12,8 +12,8 @@
     "description": "Offline Yatzy on a calm score card: play alone, pass one phone between two players, or play against Maren, a neighbour who takes her turns at a readable pace.\n\nRoll five dice up to three times. Keep the ones you want, roll the rest, then choose a box on your card. Every box shows the points it would score before you commit, so each choice is clear. Tap the ? button any time for the rules in three steps and a key to every mark on the card.\n\n• Two players on one phone: names you set, turns that say whose move it is\n• Classic card with 13 boxes, or a Nordic card with 15\n• Solo, against Maren, or pass and play\n• Upper-section bonus shown as you go\n• Undo your last choice until the next roll\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThere's no money, no timer, no currency and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
     "keywords": "two,player,friend,pass,phone,hotseat,nordic,five dice,score card,family,classic,solo,large text",
     "release_notes": "New: a ? Help button with the rules in three short steps, a key to every mark on the card, and why the underlined box is suggested. Two players on one phone is easier to find in the listing; the game's rules are unchanged.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/yatzy-veranda/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/yatzy-veranda/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "review_items": {
       "purpose": "Yatzy Veranda is an original, offline dice game in the public-domain Yatzy family (Classic 13 boxes or Nordic 15 boxes) for adults who want a calm score sheet that explains every box, solo or against one computer opponent. No ads, purchases, wagering or timers.",
       "setup": "no account, login, sample file or configuration. Launch the app and a solo game starts; a short guide teaches the controls. Tap Roll, tap dice to hold them, then tap a box on the score sheet. The Menu switches scoring and opponent. Progress is saved on the device only.",
@@ -24,8 +24,8 @@
     "title": "Yatzy Veranda: Offline Dice",
     "short_description": "Offline Yatzy for 1–2 players: five dice, a clear score card, no ads.",
     "full_description": "Offline Yatzy on a calm score card: play alone, pass one phone between two players, or play against Maren, a neighbour who takes her turns at a readable pace.\n\nRoll five dice up to three times. Keep the ones you want, roll the rest, then choose a box on your card. Every box shows the points it would score before you commit, so each choice is clear. Tap the ? button any time for the rules in three steps and a key to every mark on the card.\n\n• Two players on one phone: names you set, turns that say whose move it is\n• Classic card with 13 boxes, or a Nordic card with 15\n• Solo, against Maren, or pass and play\n• Upper-section bonus shown as you go\n• Undo your last choice until the next roll\n• Leave in the middle of a turn and come back to the same dice\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThere's no money, no timer, no currency and no purchases.\n\nPlays offline. No ads, no account and no data collection.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/yatzy-veranda/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/yatzy-veranda/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
