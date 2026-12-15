@@ -4,6 +4,14 @@
 
 Build **distinctive, accessible, mobile-first games for adults aged 40 and older** from **verified user-search demand and observed player needs**. The optimization target is validated long-term portfolio value, not game count or lines of code.
 
+## Key criterion: better than similar games in the market (founder, 2026-12-15)
+
+**Required for every new game and every game upgrade.** When developing a game, our game must be **demonstrably better than similar games in the market for our intended players** — not merely complete, functional or polished.
+
+- Identify the strongest comparable games in the category and target audience, then compare ours against them point by point: first 30 seconds and time to the first real move, core play feel and satisfaction, rule clarity and help, readability and accessibility for adults 40+, fairness and difficulty ramp, content depth, offline reliability, interruptions/monetization, localization and store listing quality.
+- Record the comparison with real evidence (build captures, competitor observations, player feedback where available) in the PR or run log. State where we lead, where we lag, and why. Fix fixable gaps before calling the game done; if we lose on any point, either fix it or say so plainly.
+- Never claim we are better without evidence, and never weaken an existing quality, discovery, privacy, accessibility or release gate to appear better. Preserve all other criteria in this file.
+
 ## Long-tail distribution is part of game design (2026-12-10)
 
 Founder strategy: **evergreen, offline-first, accessible, local-first games for adults 40+, localized globally, excellent UX and minimal interruptions, diversified long-tail search demand.** Read [The Long Tail of Play](docs/decisions/2026-12-10-long-tail-discovery-strategy.md) before choosing, building, upgrading, branding or publishing any game. Preserve existing approved experiments and store gates.
