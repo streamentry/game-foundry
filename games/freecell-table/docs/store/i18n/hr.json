@@ -1,0 +1,10 @@
+{
+  "lang": "hr",
+  "status": "machine translation — native review pending",
+  "subtitle": "Pasijans, dnevno, bez oglasa",
+  "keywords": "freecell,pasijans,kartaška igra,karte,slagalica,opuštanje,offline,poništi,savjet,velika slova",
+  "short_description": "Offline FreeCell pasijans s rješivom dnevnom ponudom. Bez oglasa i tajmera.",
+  "description": "Offline FreeCell, klasični pasijans u kojem planiranje unaprijed odlučuje igru.\n\nPrebacite svih 52 karte na četiri temeljna polja, od asa do kralja u svakoj boji. Slažite niz stupce u silaznom redoslijedu i naizmjeničnim bojama te odložite kartu u slobodnu ćeliju kad trebate mjesta. Dodirnite kartu, pa dodirnite mjesto na koje ide. Niz karata se pomiče zajedno kad imate dovoljno mjesta.\n\n• Dnevna ponuda iz izbornika, ista za sve igrače i provjerena kao rješiva pomoću ugrađenog rješavača. Red od sedam točkica prikazuje dane koje ste ovaj tjedan završili; preskakanje dana ne košta ništa\n• Numerirane ponude: završite jednu, a sljedeća je na dodir. Dnevna ponuda nikad ne izbriše vaše mjesto u njima\n• Poništite koliko daleko želite\n• Neobavezni savjet označava potez na stolu; dodirnite ? da vidite zašto funkcionira\n• Sigurne karte same odlaze na temeljna polja (to možete isključiti)\n• Jasne karte, s neobaveznim bojama za četiri boje znakova\n• Veći tekst, visoki kontrast, smanjeno kretanje i prekidači za zvuk i vibraciju\n• Igra se sprema nakon svakog poteza\n\nNema tajmera, novca ni oklada.\n\nRadi offline. Bez oglasa, računa i prikupljanja podataka.\n\nTekst igre je na engleskom jeziku.",
+  "promotional_text": "Novo: dnevna ponuda, ista za sve, koju je ugrađeni rješavač riješio. Poništite bilo koji potez. Bez oglasa, računa i tajmera.",
+  "release_notes": "Novo: dnevna ponuda u izborniku, ista za sve igrače, a svaka je ponuda koju je ugrađeni rješavač potvrdio kao rješivu. Vaša numerirana ponuda čeka dok igrate. Sedam točkica prikazuje dane koje ste ovaj tjedan završili, bez niza koji treba održavati."
+}

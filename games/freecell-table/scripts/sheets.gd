@@ -3,6 +3,7 @@ extends RefCounted
 ## every mark, and "Why?" for the last hint), the menu and the deal-won sheet.
 
 const R = preload("res://scripts/rules.gd")
+const Daily = preload("res://scripts/daily.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const CardFace = preload("res://scripts/kit/card_face.gd")
@@ -218,6 +219,7 @@ func open_menu() -> void:
 	help_return = host.menu_btn
 	var v := _sheet()
 	Look.label(v, "FreeCell Table", host.f_title, 28, INK)
+	_daily_block(v)
 	if host.games_played > 0:
 		var best := " · best %d moves" % host.best_moves if host.best_moves > 0 else ""
 		Look.label(v, "Deals %d · won %d%s" % [host.games_played, host.games_won, best], host.f_ui_bold, 18, INK)
@@ -240,7 +242,7 @@ func open_menu() -> void:
 	v.add_child(row)
 	_button(row, "New deal", func() -> void:
 		close_sheets()
-		host.new_deal(host.deal_no + 1))
+		host.next_deal() if host.daily_day < 0 else host.new_deal(host.home_deal + 1))
 	_button(row, "Start over", func() -> void:
 		close_sheets()
 		host.restart_deal())
@@ -249,9 +251,50 @@ func open_menu() -> void:
 	v.add_child(pick)
 	_button(pick, "Previous deal", func() -> void:
 		close_sheets()
-		host.new_deal(maxi(1, host.deal_no - 1)))
+		host.previous_deal())
 	Look.label(v, "No ads, no account, no tracking. Plays offline.", host.f_ui, 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
+
+
+## Today's deal button and the week row: seven dots, a filled dot with a tick for each
+## daily deal cleared, an open ring for the rest, today underlined. No streak count.
+func _daily_block(v: VBoxContainer) -> void:
+	var cleared: bool = host.daily_cleared_today()
+	var label := "Today's deal · cleared" if cleared else "Today's deal"
+	var b := _button(v, label, func() -> void:
+		close_sheets()
+		host.play_daily(), not cleared and host.daily_day != host.today())
+	b.name = "DailyButton"
+	var marks: Array = Daily.week(host.daily_cleared, host.today())
+	var row := WeekRow.new()
+	row.name = "WeekRow"
+	row.marks = marks
+	row.custom_minimum_size = Vector2(0, 34)
+	row.accessibility_name = "This week: %d of 7 daily deals cleared" % marks.count(true)
+	v.add_child(row)
+
+
+class WeekRow extends Control:
+	var marks: Array = []
+
+	func _draw() -> void:
+		var n := marks.size()
+		if n == 0:
+			return
+		var r := 11.0
+		var gap := 14.0
+		var w := n * r * 2.0 + (n - 1) * gap
+		var x0 := (size.x - w) * 0.5 + r
+		var cy := r + 2.0
+		for i in n:
+			var c := Vector2(x0 + i * (r * 2.0 + gap), cy)
+			if marks[i]:
+				draw_circle(c, r, TEAL)
+				draw_polyline(PackedVector2Array([c + Vector2(-5, 0), c + Vector2(-1.5, 4), c + Vector2(5.5, -4.5)]), IVORY, 2.5, true)
+			else:
+				draw_arc(c, r - 1.0, 0.0, TAU, 32, SOFT_INK, 2.0, true)
+			if i == n - 1:
+				draw_line(c + Vector2(-r, r + 6), c + Vector2(r, r + 6), CORAL_EDGE, 3.0)
 
 
 func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckButton:
@@ -274,15 +317,26 @@ func show_win() -> void:
 	if not host.done:
 		return
 	var v := _sheet(false)
-	var title := Look.label(v, "Deal %d cleared" % host.deal_no, host.f_title, 30, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	var daily: bool = host.daily_day >= 0
+	var title := Look.label(v, "Daily deal cleared" if daily else "Deal %d cleared" % host.deal_no, host.f_title, 30, INK, HORIZONTAL_ALIGNMENT_CENTER)
 	title.accessibility_name = title.text
 	Look.label(v, "%d moves" % host.moves, host.f_num, 40, TEAL, HORIZONTAL_ALIGNMENT_CENTER)
 	if host.games_played > 0:
 		Look.label(v, "Deals %d · won %d" % [host.games_played, host.games_won], host.f_ui, 18, INK, HORIZONTAL_ALIGNMENT_CENTER)
-	var nx := _button(v, "Next deal", func() -> void:
+	if daily:
+		var row := WeekRow.new()
+		row.marks = Daily.week(host.daily_cleared, host.today())
+		row.custom_minimum_size = Vector2(0, 34)
+		row.accessibility_name = "This week: %d of 7 daily deals cleared" % row.marks.count(true)
+		v.add_child(row)
+	var nx := _button(v, "Back to your deals" if daily else "Next deal", func() -> void:
 		close_sheets()
-		host.new_deal(host.deal_no + 1), true)
+		host.next_deal(), true)
 	_focus_later(nx)
+	if not daily and not host.daily_cleared_today():
+		_button(v, "Today's deal", func() -> void:
+			close_sheets()
+			host.play_daily())
 	_button(v, "View the table", close_sheets)
 	if not host.motion.reduced_motion:
 		host.motion.celebrate(host.fx_layer, host.board.root.get_global_rect().get_center(), [TEAL, CORAL, IVORY])
