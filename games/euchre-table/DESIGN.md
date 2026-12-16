@@ -20,7 +20,10 @@ Your first card is about 2 taps in (Order up or Pass, then a card). Signature mo
 Deal five each, turn one card, two calling rounds (computer seats decide in 0.6 s), five tricks (0.55 s per computer card, 0.9 s to read a finished trick), score, next hand. A game is 10 points (about 10–16 hands), or 5 for a short game. No timer; nothing moves while it is your turn.
 
 ## Retention (ethical)
-A table record in the menu (games, won, euchres, marches). No streaks, currency, energy, notifications or ads.
+A table record in the menu (games, won, euchres, marches) and "This game": one line per finished hand, newest first, the last 12 shown (for example "Hand 3 · ♠ · our call · Us +2"; a set hand adds "euchre"). The ledger holds at most 40 hands, is cleared by a new game and saved as an optional `ledger` key; a missing or malformed value loads as empty. No streaks, currency, energy, notifications or ads.
+
+## Last trick
+A 48 pt icon button in the action row (two drawn card outlines, accessibility name "Last trick") opens a short sheet with the cards of the trick just collected, in play order, each with its seat name; the winning card is lifted with an amber edge and the sheet says "Won by …". It is disabled until the first trick of a hand is collected, cleared at each deal, and saved inside the hand snapshot (`last_trick`, optional) so undo and resume restore it. The "?" key explains the icon.
 
 ## Visual system
 | Token | Hex | Use |
@@ -39,6 +42,25 @@ A table record in the menu (games, won, euchres, marches). No streaks, currency,
 Contrast is checked live by `tests/test_contrast.gd`, also with High contrast on. Type: **Literata** (titles, scores) + **Nunito** (UI), both OFL in `fonts/`. No other catalog title uses this pairing.
 
 Marks, never colour alone: the winning card is lifted with an amber edge; unplayable cards are faded *and* lowered; rings fill with tricks won; the caller's chip carries the trump suit mark; a dash marks the partner sitting out; the trump badge is a hollow ring until trump is named, then a filled amber disc with the suit; a small "1" marks a lone caller. Every mark has an accessibility name and a line in the "?" key.
+
+## Events (E2)
+| Event | Sound | Motion | Status line |
+| --- | --- | --- | --- |
+| Tap a card | tap | card lifts | — |
+| Call (order up, name suit, pass) | tap | badge fills when trump is named | "<seat> is deciding." for computer seats |
+| Card played | place | glide from the seat | "Your turn." / "<seat> to play." |
+| Illegal card | error | small shake | the reason |
+| Trick collected | place | cards slide to the winner; Last trick button lights | "Your lead." / "<seat> leads." |
+| Hint | chime | hinted card lifted, call button outlined | "Hint: …"; reason in "?" → Why? (≤ 16 words, tested) |
+| Undo | page | table returns to the earlier state | "Undone." |
+| Hand end | chime (good) / error (bad) | stamp pops | "Hand over." |
+| Game won | solve | confetti (not with Reduce motion) | "Your team won 10–7." |
+
+No analytics events are recorded: the build has no network or data collection.
+
+## Evidence (headless, 2026-12-16)
+- `test_undo_stress`: 3,458 random-action undo comparisons and 50 save → relaunch comparisons, 0 mismatches.
+- `test_hint_legal`: 2,006 hinted positions (221 first-round calls, 43 second-round, 43 stuck-dealer, 192 discards, 1,550 plays); every hint legal, every reason ≤ 16 words.
 
 ## Motion language
 | Event | Motion | Reduce motion |

@@ -14,7 +14,7 @@ Offline Godot 4.7.2 / GDScript partnership euchre: you and a computer partner ag
 Short, plain and adult. The status line holds at most 10 words. No exclamation marks and no praise for routine moves.
 
 ## QA modes
-`tools/qa_shot.gd` modes: `launch`, `call`, `mid`, `hand`, `win`, `help`.
+`tools/qa_shot.gd` modes: `launch`, `call`, `mid`, `hand`, `win`, `help`, `last` (Last trick sheet), `ledger` (menu after four hands).
 
 ## Not doing
 Online play, jokers or other house variants (no "farmer's hand", no "next" or "going under"), multiplayer, leaderboards or ads.
