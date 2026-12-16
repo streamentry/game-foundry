@@ -2,7 +2,7 @@
 
 ## Strategy — The Long Tail of Play
 
-Game Foundry builds evergreen, offline-first, accessible games for adults 40+ with a diversified long-tail discovery strategy. Read the [SEO/GEO/ASO operating standard](docs/decisions/2026-12-10-long-tail-discovery-strategy.md) and [portfolio intent registry](docs/keywords/portfolio-intents.csv). Search hypotheses are not verified demand. Each game must connect research, real gameplay, localized listing and truthful public web content; run `python3 tools/check_discovery.py` and the per-title `--release` gate before submission.
+Game Foundry builds evergreen, offline-first, accessible games for adults 40+ with a diversified long-tail discovery strategy. Read the [SEO/GEO/ASO operating standard](docs/decisions/2026-12-10-long-tail-discovery-strategy.md) and [portfolio intent registry](docs/keywords/portfolio-intents.csv), plus the [standard game idea registry](docs/ideas/idea-registry.csv) and [idea intake rules](docs/ideas/README.md). Search hypotheses are not verified demand. Each game must connect research, real gameplay, localized listing and truthful public web content; run `python3 tools/check_discovery.py` and the per-title `--release` gate before submission.
 
 ## Research playtest — Matchstick Post (2026-12-03)
 
