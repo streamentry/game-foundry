@@ -70,9 +70,9 @@ static func choose_suit(st: Dictionary, who: int) -> int:
 ## A hint for the human: {kind: "card"|"stock"|"pass", card, why}.
 static func hint(st: Dictionary, who: int) -> Dictionary:
 	if R.can_draw(st, who):
-		return {"kind": "stock", "card": -1, "why": "You have no card that matches %s or %s. Draw from the stock." % [R.SUIT_WORD[int(st["suit"])], _rank_word(R.top(st))]}
+		return {"kind": "stock", "card": -1, "why": "Nothing matches %s or %s. Draw from the stock." % [R.SUIT_WORD[int(st["suit"])], _rank_word(R.top(st))]}
 	if R.can_pass(st, who):
-		return {"kind": "pass", "card": -1, "why": "Nothing matches and the stock is empty. Pass."}
+		return {"kind": "pass", "card": -1, "why": "Nothing matches and you cannot draw. Pass."}
 	var c := choose_play(st, who)
 	if c < 0:
 		return {"kind": "none", "card": -1, "why": ""}
@@ -87,11 +87,13 @@ static func hint(st: Dictionary, who: int) -> Dictionary:
 	else:
 		var same: int = suit_counts(rest)[R.suit(c)]
 		var legal_eights := R.legal_plays(st, who).filter(func(x: int) -> bool: return R.is_eight(x))
-		var keep := " Your 8 stays in hand for later." if not legal_eights.is_empty() else ""
+		var keep := " Keep your 8 for later." if not legal_eights.is_empty() else ""
 		if same > 0:
-			why = "The %s matches and you keep %d more %s.%s" % [R.name_of(c), same, R.SUIT_WORD[R.suit(c)], keep]
+			why = "The %s matches. You keep %d more %s.%s" % [R.name_of(c), same, R.SUIT_WORD[R.suit(c)], keep]
+		elif R.points(c) >= 8:
+			why = "The %s matches. Dump this high card first.%s" % [R.name_of(c), keep]
 		else:
-			why = "The %s matches and it is a high card to get rid of.%s" % [R.name_of(c), keep] if R.points(c) >= 8 else "The %s matches.%s" % [R.name_of(c), keep]
+			why = "The %s matches.%s" % [R.name_of(c), keep]
 	return {"kind": "card", "card": c, "why": why}
 
 

@@ -57,6 +57,8 @@ var four_colour := false
 var instant := false
 var games_played := 0
 var games_won := 0
+var hands_played := 0
+var hands_won := 0
 var opp_anchors: Array = []
 var pending: Variant = null
 
@@ -169,6 +171,8 @@ func _load() -> void:
 	look["four_color"] = four_colour
 	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
+	hands_played = _int_or(s.get("hands_played"), 0, 1000000, 0)
+	hands_won = _int_or(s.get("hands_won"), 0, hands_played, 0)
 	pending = s.get("game")
 
 
@@ -202,7 +206,8 @@ func _restore(g: Dictionary) -> bool:
 func persist() -> void:
 	save_data({"hand_no": hand_no, "opponents": opponents, "draw_one": draw_one, "single": single, "scores": scores,
 		"coach": coach_step, "reduced_motion": reduced_motion, "four_colour": four_colour,
-		"games_played": games_played, "games_won": games_won, "game": snapshot()})
+		"games_played": games_played, "games_won": games_won,
+		"hands_played": hands_played, "hands_won": hands_won, "game": snapshot()})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -537,6 +542,9 @@ func choose_suit(s: int) -> void:
 	sheets.close_sheets()
 	Feedback.play("tap", self)
 	persist()
+	if st["phase"] == "over":
+		_end_hand()
+		return
 	render()
 	_ai_turn()
 
@@ -581,6 +589,9 @@ func _coach_play(eight: bool) -> void:
 func _end_hand() -> void:
 	var res: Dictionary = st["result"]
 	scores = R.add_score(scores, res)
+	hands_played += 1
+	if int(res["winner"]) == 0:
+		hands_won += 1
 	if match_over():
 		games_played += 1
 		if R.match_winner(scores, single, int(res["winner"])) == 0:
