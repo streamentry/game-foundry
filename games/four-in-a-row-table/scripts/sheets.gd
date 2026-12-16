@@ -1,12 +1,14 @@
 extends RefCounted
 ## Four in a Row sheets: the "?" help sheet (rules in three illustrated steps, a key to
-## every mark, and "Why?" for the last hint), the menu and the end-of-game sheet.
+## every mark, and "Why?" for the last hint), the menu, the language picker and the
+## end-of-game sheet. Every text passed to a helper is already translated (I18n.t).
 
 const R = preload("res://scripts/rules.gd")
 const AI = preload("res://scripts/ai.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const Disc = preload("res://scripts/disc.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const CREAM := Color("#F6EBD3")
 const INK := Color("#10242A")
@@ -22,6 +24,7 @@ const NO_HINT := "No hint used yet."
 var host = null
 var help_root: Control = null
 var help_return: Control = null
+var lang_btn: Button = null
 
 
 func _init(h) -> void:
@@ -35,6 +38,7 @@ func close_sheets() -> void:
 		c.queue_free()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help_root = null
+	host.render.call_deferred()  # settings such as Larger text may have changed the page
 
 
 func _sheet(scrollable: bool = true, frac: float = 0.72, cap: float = 660.0, dim_alpha: float = 0.66) -> VBoxContainer:
@@ -73,6 +77,7 @@ func _sheet(scrollable: bool = true, frac: float = 0.72, cap: float = 660.0, dim
 	return v
 
 
+## A full-width key-style button. `text` is already translated.
 func _button(parent: Node, text: String, cb: Callable, primary: bool = false) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -119,22 +124,22 @@ func open_help() -> void:
 	var v := _sheet()
 	help_root = v
 	v.name = "HelpSheet"
-	_heading(v, "How to play", 28)
-	_step(v, 1, "Tap a column. Your disc drops to the lowest free space.", _art(7, Vector2(64, 104)))
-	_step(v, 2, "Take turns with the other player. Solid and ringed discs alternate.", _art(8, Vector2(200, 52)))
-	_step(v, 3, "Be first to line up four of your discs: across, up and down, or slanting.", _art(5, Vector2(220, 52)))
-	_heading(v, "Key")
-	_key(v, _tile(Disc.new(1, true)), "Solid disc: you, or Player 1")
-	_key(v, _tile(Disc.new(2, true)), "Ringed disc: the computer, or Player 2")
-	_key(v, _tile(_sized(Disc.new(3, true), Vector2(44, 52))), "Marker above a column: where your disc will drop")
-	_key(v, _tile(_sized(Disc.new(4, true), Vector2(44, 52))), "Gold outline on a column: where the hint points")
-	_key(v, _tile(_sized(Disc.new(5, true), Vector2(60, 40))), "Gold line: the four discs that won")
-	_heading(v, "Why?")
-	var why := Look.label(v, host.why_text if host.why_text != "" else NO_HINT, host.f_ui, 18, INK)
+	_heading(v, I18n.t("How to play"), 28)
+	_step(v, 1, I18n.t("Tap a column. Your disc drops to the lowest free space."), _art(7, Vector2(64, 104)))
+	_step(v, 2, I18n.t("Take turns with the other player. Solid and ringed discs alternate."), _art(8, Vector2(200, 52)))
+	_step(v, 3, I18n.t("Be first to line up four of your discs: across, up and down, or slanting."), _art(5, Vector2(220, 52)))
+	_heading(v, I18n.t("Key"))
+	_key(v, _tile(Disc.new(1, true)), I18n.t("Solid disc: you, or Player 1"))
+	_key(v, _tile(Disc.new(2, true)), I18n.t("Ringed disc: the computer, or Player 2"))
+	_key(v, _tile(_sized(Disc.new(3, true), Vector2(44, 52))), I18n.t("Marker above a column: where your disc will drop"))
+	_key(v, _tile(_sized(Disc.new(4, true), Vector2(44, 52))), I18n.t("Gold outline on a column: where the hint points"))
+	_key(v, _tile(_sized(Disc.new(5, true), Vector2(60, 40))), I18n.t("Gold line: the four discs that won"))
+	_heading(v, I18n.t("Why?"))
+	var why := Look.label(v, host.why_text if host.why_text != "" else I18n.t(NO_HINT), host.f_ui, 18, INK)
 	why.name = "WhyLabel"
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var close := _button(v, "Close", _close_and_return, true)
-	close.accessibility_name = "Close"
+	var close := _button(v, I18n.t("Close"), _close_and_return, true)
+	close.accessibility_name = I18n.t("Close")
 	_focus_later(close)
 
 
@@ -162,10 +167,10 @@ func _score(n: int, a11y: String) -> Label:
 
 
 func _score_sep() -> Label:
-	var l := Look.label(null, "–", host.f_num, 30, SOFT_INK, HORIZONTAL_ALIGNMENT_CENTER, false)
+	var l := Look.label(null, I18n.t("–"), host.f_num, 30, SOFT_INK, HORIZONTAL_ALIGNMENT_CENTER, false)
 	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	l.accessibility_name = "to"
+	l.accessibility_name = I18n.t("to")
 	return l
 
 
@@ -214,43 +219,80 @@ func _key(v: VBoxContainer, icon: Control, text: String) -> void:
 
 
 # ── menu ────────────────────────────────────────────────────────────────────
-func open_menu() -> void:
+func open_menu(focus_language: bool = false) -> void:
 	help_return = host.menu_btn
 	var v := _sheet()
-	_heading(v, "Four in a Row Table", 28)
-	_heading(v, "Play against", 20)
+	_heading(v, I18n.t("Four in a Row Table"), 28)
+	_heading(v, I18n.t("Play against"), 20)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	v.add_child(grid)
 	for i in 3:
-		_choice(grid, AI.LEVEL_NAMES[i], "cpu" == host.mode and host.level == i, func() -> void:
+		_choice(grid, I18n.t(AI.LEVEL_NAMES[i]), "cpu" == host.mode and host.level == i, func() -> void:
 			host.set_opponent("cpu", i)
 			open_menu())
-	_choice(grid, "Two players", host.mode == "two", func() -> void:
+	_choice(grid, I18n.t("Two players"), host.mode == "two", func() -> void:
 		host.set_opponent("two", host.level)
 		open_menu())
 	if host.games_played > 0:
-		Look.label(v, "Games won against the computer: %d of %d" % [host.games_won, host.games_played], host.f_ui_bold, 18, INK)
-	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
+		Look.label(v, I18n.t("Games won against the computer: %d of %d") % [host.games_won, host.games_played], host.f_ui_bold, 18, INK)
+	var wins_text := I18n.t("Wins: %s %d · %s %d · %s %d") % [I18n.t(AI.LEVEL_NAMES[0]), host.level_wins[0],
+		I18n.t(AI.LEVEL_NAMES[1]), host.level_wins[1], I18n.t(AI.LEVEL_NAMES[2]), host.level_wins[2]]
+	Look.label(v, wins_text, host.f_ui_bold, 18, INK).accessibility_name = wins_text
+	v.add_child(_switch("ReduceMotionToggle", I18n.t("Reduce motion"), host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
 		host.persist()))
 	Feedback.attach_toggles(host)
-	_button(v, "New game", func() -> void:
+	_localize_kit(v)
+	lang_btn = _button(v, I18n.t("Language: %s") % I18n.name_of(host.lang), func() -> void:
+		open_language())
+	_button(v, I18n.t("New game"), func() -> void:
 		close_sheets()
 		host.new_game())
-	_text(v, "Four of your discs in a row wins. A full board with no four is a draw.", 16, SOFT_INK)
-	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
-	_button(v, "Close", _close_and_return, true)
+	_text(v, I18n.t("Four of your discs in a row wins. A full board with no four is a draw."), 16, SOFT_INK)
+	_text(v, I18n.t("No ads, no account, no tracking. Plays offline."), 16, SOFT_INK)
+	_button(v, I18n.t("Close"), _close_and_return, true)
+	if focus_language:
+		_focus_later(lang_btn)
+
+
+## The switches the kit adds (sound, vibration, larger text, high contrast) are built from
+## English keys: let Godot translate their text, and translate what a screen reader says.
+func _localize_kit(v: Node) -> void:
+	var kit: Array = v.find_children("Feedback*Toggle", "BaseButton", true, false)
+	kit.append_array(v.find_children("Display*Toggle", "BaseButton", true, false))
+	for n in kit:
+		var b := n as BaseButton
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
+		b.accessibility_name = I18n.t(b.accessibility_name)
+		b.accessibility_description = I18n.t(b.accessibility_description)
+
+
+## The language picker: "Phone setting" first, then each language with a loaded translation in
+## its own name. Choosing one saves it, redraws the whole screen and returns to the menu.
+func open_language() -> void:
+	help_return = host.menu_btn
+	var v := _sheet()
+	_heading(v, I18n.t("Language"), 28)
+	for code in [""] + I18n.available():
+		var choice: String = code
+		_choice(v, I18n.name_of(choice), host.lang == choice, func() -> void:
+			host.set_language(choice)
+			host.relocalize()
+			host.sheets.open_menu(true))
+	_button(v, I18n.t("Back"), func() -> void:
+		host.sheets.open_menu(true))
 
 
 ## One of the opponent choices: the chosen one is filled and bold, the others outlined.
+## `text` is already translated.
 func _choice(parent: Node, text: String, chosen: bool, cb: Callable) -> void:
 	var b := Button.new()
 	b.text = text
-	b.accessibility_name = "%s%s" % [text, ", chosen" if chosen else ""]
+	b.accessibility_name = "%s%s" % [text, I18n.t(", chosen") if chosen else ""]
 	b.custom_minimum_size = Vector2(0, 52)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var fill := TEAL if chosen else Color("#EFE4CC")
@@ -286,10 +328,10 @@ func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckBu
 func _title_for(st: Dictionary) -> String:
 	var w: int = st["winner"]
 	if w == 0:
-		return "A draw"
+		return I18n.t("A draw")
 	if host.mode == "two":
-		return "Player %d wins" % w
-	return "You win" if w == 1 else "Computer wins"
+		return I18n.t("Player %d wins") % w
+	return I18n.t("You win") if w == 1 else I18n.t("Computer wins")
 
 
 func show_game_end() -> void:
@@ -300,23 +342,27 @@ func show_game_end() -> void:
 	v.add_theme_constant_override("separation", 10)
 	var title := Look.label(v, _title_for(st), host.f_title, 30, INK, HORIZONTAL_ALIGNMENT_CENTER, true)
 	title.accessibility_name = title.text
+	if host.first_win_due():
+		var first := I18n.t("First win against %s.") % I18n.t(AI.LEVEL_NAMES[host.level])
+		Look.label(v, first, host.f_ui_bold, 18, INK, HORIZONTAL_ALIGNMENT_CENTER, true).accessibility_name = first
+		host.mark_first_shown()
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 10)
 	v.add_child(row)
 	row.add_child(_tile(Disc.new(1, true), Vector2(60, 48)))
-	row.add_child(_score(host.scores[0], "%s wins: %d" % [host.seat_name(1), host.scores[0]]))
+	row.add_child(_score(host.scores[0], I18n.t("%s wins: %d") % [host.seat_name(1), host.scores[0]]))
 	row.add_child(_score_sep())
-	row.add_child(_score(host.scores[1], "%s wins: %d" % [host.seat_name(2), host.scores[1]]))
+	row.add_child(_score(host.scores[1], I18n.t("%s wins: %d") % [host.seat_name(2), host.scores[1]]))
 	row.add_child(_tile(Disc.new(2, true), Vector2(60, 48)))
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)
 	v.add_child(buttons)
-	var nx := _button(buttons, "Play again", func() -> void:
+	var nx := _button(buttons, I18n.t("Play again"), func() -> void:
 		close_sheets()
 		host.new_game(), true)
 	_focus_later(nx)
-	_button(buttons, "View the board", close_sheets)
+	_button(buttons, I18n.t("View the board"), close_sheets)
 	if st["winner"] != 0 and (host.mode == "two" or st["winner"] == 1) and not host.motion.reduced_motion:
 		host.motion.celebrate(host.fx_layer, host.board.root.get_global_rect().get_center(), [CORAL, Color("#F2C14E"), CREAM])
 	Feedback.play("solve" if st["winner"] == 1 or (host.mode == "two" and st["winner"] != 0) else "chime", host)
