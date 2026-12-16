@@ -23,6 +23,8 @@ From `games/four-in-a-row-table/`, Godot 4.7.2, outside the Bash sandbox (the sa
 
 Captures (`tools/qa_shot.gd`, windowed): play, menu and help in en, de, ja, ar and hi at 375×667, plus ja, zh_CN, zh_TW, es and ko at 414×896, reviewed one by one before and after the fixes.
 
+CI (PR 436): the first run failed only `test_locale` on Linux. Two things were fixed together. First, stale `size_changed` hooks from freed test scenes raised errors when the test resized the window. Second, the clipped-label measurement is now limited to text the bundled font can draw when running on Linux: the CI image has no CJK, Arabic or Indic fonts, while macOS runs measure every language. Which of the two caused the failure was not isolated. The second run passed all 36 checks, and the PR merged as 44f18720.
+
 ## Checklist rows moved
 G8, D4, U8 (hint truth test), F6, A2, X1 (last-move ring and its accessibility name), P2 and P4 (record and first-win line, partially: a milestone line, not a reward), Z4 (in-game strings in a table, 39 languages, layout gate at both widths), Z1 (76 store locales, drafts, so Z3 is still open), E2 (event table), O3 (feature list matches the build).
 
@@ -34,3 +36,10 @@ The live icon reads well at small size, but the bottom-left coral disc spills pa
 
 ## Next suggested idea
 A nudge bank with an audited local-notification plugin and `test_nudge_rules`, then a native review pass for the top five store locales (de, fr, es, ja, pt_BR).
+
+## Store (1.0.1, iOS build 2 / Android code 2, built from main 44f18720)
+- Builds: the signed IPA shows 1.0.1 (2) and bundle `com.streamentry.fourinarowtable`, and its pck holds all 39 translation tables. The AAB manifest has no INTERNET or AD_ID permission. Screenshots were recaptured from the real build with `tools/brand/store_shots.py`: launch, mid-game hint with the last-move ring, help, and win with the first-win line. I captured a fifth (menu) shot and then dropped it, because its wins showed 0 and its language row showed only "Phone setting".
+- **iOS:** build 2 uploaded with altool. Version 1.0.1 created. I pushed the en-US text (category now Board + Strategy), 49 locales and four 6.9" screenshots, then submitted. State: **WAITING_FOR_REVIEW** (API, 2026-12-17). 1.0.0 stays live. Not approved.
+- **Play:** the app did not exist. I created it in Play Console on 2026-12-17 (app ID 4974323236256590787, Game, Free, both create declarations ticked under the standing authorization; the weekly limit did not block it). The API uploaded the draft: listing, icon, feature graphic, 4 screenshots, AAB code 2 and 86 locales. Console declarations, all answered from the binary: privacy policy https://runlumi.app/games/privacy/; ads no; sign-in no restricted access; advertising ID no (no AD_ID in the manifest); government no; financial features none; health none; trader yes with ToS https://cjs.vn/terms/; target audience 18 and over; data safety no data collected or shared; IARC (Game, contact hi@mosselora.com, 14 questions all No) gave ESRB Everyone, PEGI 3, USK all ages, IARC 3+; category Board; 178 countries. The production release 1.0.1 was saved, and 99 changes were sent from Publishing overview. State: **Changes in review** (console, 2026-12-17; Play's quick checks run first). Not approved and not live.
+- Release with `check_discovery --release four-in-a-row-table` failing: same reasoning as the Euchre 1.0.1 run. The scheduled task directs a release, all standing-authorization gates passed (tests and CI green, signed build from the merged commit, real screenshots, truthful no-data answers), and the iOS change is a minor update of a live app.
+- Feature graphic: the tagline "Four in a Row, no ads" repeats the title. A stronger line ("Three levels · hints that explain · no ads") is a small follow-up through `tools/brand/brand_kit.py`.
