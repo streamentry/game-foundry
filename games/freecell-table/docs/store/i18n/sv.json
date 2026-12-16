@@ -1,0 +1,10 @@
+{
+  "lang": "sv",
+  "status": "machine translation — native review pending",
+  "subtitle": "Dagens solitaire, utan reklam",
+  "keywords": "freecell,patiens,kortspel,solitaire,kort,offline,pussel,avkoppling,ångra,tips,stora kort",
+  "short_description": "FreeCell offline, lösbar dagsutmaning. Inga annonser och ingen timer.",
+  "description": "FreeCell offline, den klassiska patiensen där planering i förväg avgör spelet.\n\nFlytta alla 52 korten till de fyra grunderna, från ess till kung i varje färg. Bygg nedåt i kolumnerna i omväxlande färger och lägg ett kort i en ledig cell när du behöver plats. Tryck på ett kort och tryck sedan på dit det ska. En följd av kort flyttas tillsammans när du har plats.\n\n• En dagsutmaning från menyn, densamma för alla spelare och kontrollerad av den inbyggda lösaren så att den går att vinna. En rad med sju prickar visar dagarna du klarat denna vecka; att missa en dag kostar ingenting\n• Numrerade spel: slutför ett, så är nästa en knapptryckning bort. En dagsutmaning tar aldrig bort din plats i dem\n• Ångra så långt tillbaka du vill\n• Ett valfritt tips lyser upp draget på bordet; tryck på ? för att se varför det fungerar\n• Säkra kort går hem av sig själva (du kan stänga av detta)\n• Tydliga kort med valfria symboler i fyra färger\n• Större text, hög kontrast, minskade rörelser samt reglage för ljud och vibration\n• Spelet sparas efter varje drag\n\nDet finns ingen timer, inga pengar och inga vadslagningar.\n\nSpelas offline. Inga annonser, inget konto och ingen datainsamling.\n\nSpelets text är på engelska.",
+  "promotional_text": "Nytt: en dagsutmaning, densamma för alla, som den inbyggda lösaren har klarat. Ångra vilket drag som helst. Inga annonser, inget konto, ingen timer.",
+  "release_notes": "Nytt: en dagsutmaning i menyn, densamma för alla spelare, och varje utmaning är en som den inbyggda lösaren har klarat. Ditt numrerade spel väntar medan du spelar. En rad med sju prickar visar veckans avklarade dagar, utan någon svit att hålla vid liv."
+}

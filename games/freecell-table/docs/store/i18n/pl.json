@@ -1,0 +1,10 @@
+{
+  "lang": "pl",
+  "status": "machine translation — native review pending",
+  "subtitle": "Pasjans dnia, bez reklam",
+  "keywords": "freecell,pasjans,karty,solitaire,patience,gra karciana,offline,bez reklam",
+  "short_description": "Offline FreeCell z dziennym układem do wygrania. Bez reklam i zegara.",
+  "description": "Offline FreeCell, klasyczny pasjans, w którym o wyniku decyduje planowanie z wyprzedzeniem.\n\nPrzenieś wszystkie 52 karty na cztery stosy końcowe, od asa do króla w każdym kolorze. Układaj karty w kolumnach w malejącej kolejności, na przemian w czerwieni i czerni, a gdy potrzebujesz miejsca, odłóż kartę do wolnej komórki. Dotknij karty, a potem miejsca, w które ma trafić. Gdy jest wystarczająco dużo miejsca, cały ciąg kart przesuwa się razem.\n\n• Dzienny układ z menu, taki sam dla wszystkich graczy i sprawdzony przez wbudowany solver jako możliwy do wygrania. Rząd siedmiu kropek pokazuje dni, które ukończyłeś w tym tygodniu; opuszczenie dnia nic nie kosztuje\n• Ponumerowane układy: po ukończeniu jednego następny jest o dotknięcie dalej. Dzienny układ nigdy nie odbiera Ci miejsca w tych układach\n• Cofaj ruchy tak daleko, jak chcesz\n• Opcjonalna podpowiedź podświetla następny ruch na stole; dotknij ?, aby zobaczyć, dlaczego działa\n• Bezpieczne karty same wracają na stosy (można to wyłączyć)\n• Czytelniejsze karty z opcjonalnymi czterokolorowymi znakami kolorów\n• Większy tekst, wysoki kontrast, ograniczenie animacji oraz przełączniki dźwięku i wibracji\n• Gra zapisuje się po każdym ruchu\n\nNie ma zegara, pieniędzy ani zakładów.\n\nDziała offline. Bez reklam, konta i zbierania danych.\n\nTekst gry jest po angielsku.",
+  "promotional_text": "Nowość: dzienny układ taki sam dla wszystkich, wygrany przez wbudowany solver. Cofnij dowolny ruch. Bez reklam, konta i zegara.",
+  "release_notes": "Nowość: dzienny układ w menu, taki sam dla wszystkich graczy, a każdy jest sprawdzony przez wbudowany solver jako możliwy do wygrania. Twój ponumerowany układ czeka, aż do niego wrócisz. Rząd siedmiu kropek pokazuje dni ukończone w tym tygodniu, bez serii do utrzymania."
+}

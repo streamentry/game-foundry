@@ -1,0 +1,10 @@
+{
+  "lang": "vi",
+  "status": "machine translation — native review pending",
+  "subtitle": "Solitaire, không quảng cáo",
+  "keywords": "freecell,solitaire,xếp bài,bài tây,trò chơi bài,ngoại tuyến,hoàn tác",
+  "short_description": "FreeCell offline: ván hằng ngày có lời giải. Không quảng cáo, không đồng hồ.",
+  "description": "FreeCell ngoại tuyến, trò xếp bài cổ điển mà việc lên kế hoạch trước quyết định ván chơi.\n\nChuyển cả 52 lá bài lên bốn ô nền, từ Át đến K trong mỗi chất. Xếp xuống theo cột với màu đan xen nhau, và đặt một lá bài vào ô trống khi cần chỗ. Chạm vào lá bài, rồi chạm vào nơi nó sẽ đến. Một dãy bài sẽ di chuyển cùng nhau khi có đủ chỗ.\n\n• Ván hằng ngày từ menu, giống nhau cho mọi người chơi, và được bộ giải tích hợp kiểm tra để bảo đảm có thể thắng. Một hàng bảy chấm cho thấy những ngày bạn đã hoàn thành trong tuần này; bỏ lỡ một ngày không mất gì\n• Ván được đánh số: hoàn thành một ván, ván tiếp theo chỉ cách một lần chạm. Ván hằng ngày không bao giờ làm bạn mất tiến độ trong các ván này\n• Hoàn tác bao xa tùy ý\n• Gợi ý tùy chọn làm nổi bật nước đi trên bàn; chạm ? để xem vì sao nước đi đó hiệu quả\n• Các lá bài an toàn tự động về ô nền (có thể tắt)\n• Lá bài rõ ràng với chất bốn màu tùy chọn\n• Chữ lớn hơn, độ tương phản cao, giảm chuyển động, cùng các công tắc âm thanh và rung\n• Trò chơi được lưu sau mỗi nước đi\n\nKhông có đồng hồ, tiền bạc hay cá cược.\n\nChơi được ngoại tuyến. Không quảng cáo, không tài khoản và không thu thập dữ liệu.\n\nVăn bản trò chơi là tiếng Anh.",
+  "promotional_text": "Mới: ván hằng ngày giống nhau cho mọi người, đã được bộ giải tích hợp kiểm chứng. Hoàn tác mọi nước đi. Không quảng cáo, không tài khoản, không đồng hồ.",
+  "release_notes": "Mới: ván hằng ngày trong menu, giống nhau cho mọi người chơi, và mỗi ván đều là ván mà bộ giải tích hợp đã giải được. Ván được đánh số của bạn sẽ chờ khi bạn chơi ván hằng ngày. Hàng bảy chấm hiển thị những ngày đã hoàn thành trong tuần này, không có chuỗi ngày cần giữ."
+}
