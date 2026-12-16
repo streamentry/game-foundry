@@ -6,12 +6,12 @@
   "status": "draft — owner review pending",
   "source_locale": "en-US",
   "apple": {
-    "name": "Mancala Shore",
-    "subtitle": "Board game for 1 or 2 players",
+    "name": "Mancala Shore: Offline",
+    "subtitle": "2 Player Board Game, No Ads",
     "promotional_text": "New: two players on one phone. Or sow sea-glass stones against Ines, Tomas or Odile. See where the last stone lands, undo freely, and play offline.",
     "description": "A classic mancala board game (Kalah rules) on a driftwood board. Play a fair computer, or two players on one phone. Each side has six pits and a store. Lift a pit's stones and sow them one by one, then land your last stone in your store to go again, or alone in an empty pit to capture the stones across.\n\n• Two players on one phone: choose Two players in the Menu and pass the phone across the table. Player 1 sows from the bottom row and Player 2 from the top. Undo takes back the last move.\n• Three computer neighbours: Ines is gentle, Tomas is steady and Odile is sharp. Each plays fairly and shows its records.\n• Landing preview: the first tap shows where the last stone lands and the second tap sows. Turn it off for one-tap play.\n• Against the computer, Undo takes back your move and the reply. Hint shows Odile's best move for whoever is to play.\n• Classic 4-stone or quick 3-stone games.\n• Your records per neighbour: wins, losses, draws and your biggest win.\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches.\n\nRules: a classic sowing game. The game ends when one side's pits are empty, and the other side's remaining stones go to its owner. Most stones in the store wins.\n\nPlays offline. No ads, no account and no tracking.",
-    "keywords": "kalah,two,player,offline,classic,strategy,sowing,stones,tabletop,computer,pass,phone,hotseat",
-    "release_notes": "New: two players on one phone. Choose Two players in the Menu, then take turns: Player 1 sows from the bottom row and Player 2 from the top. Undo and Hint work for whoever is playing.",
+    "keywords": "kalah,classic,strategy,sowing,stones,tabletop,computer,pass,phone,hotseat,family,solo,large print",
+    "release_notes": "New: a round ? button with the rules in three pictures, a key to every ring and mark on the board, and the reason behind each hint. The status line is shorter: the rules now live behind ?.",
     "support_url": "https://runlumi.app/games/mancala-shore/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "review_items": {
@@ -21,7 +21,7 @@
     }
   },
   "google_play": {
-    "title": "Mancala Shore",
+    "title": "Mancala Shore: Offline",
     "short_description": "Mancala board game: a fair computer or two players on one phone. Offline.",
     "full_description": "A classic mancala board game (Kalah rules) on a driftwood board. Play a fair computer, or two players on one phone. Each side has six pits and a store. Lift a pit's stones and sow them one by one, then land your last stone in your store to go again, or alone in an empty pit to capture the stones across.\n\n• Two players on one phone: choose Two players in the Menu and pass the phone across the table. Player 1 sows from the bottom row and Player 2 from the top. Undo takes back the last move.\n• Three computer neighbours: Ines is gentle, Tomas is steady and Odile is sharp. Each plays fairly and shows its records.\n• Landing preview: the first tap shows where the last stone lands and the second tap sows. Turn it off for one-tap play.\n• Against the computer, Undo takes back your move and the reply. Hint shows Odile's best move for whoever is to play.\n• Classic 4-stone or quick 3-stone games.\n• Your records per neighbour: wins, losses, draws and your biggest win.\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches.\n\nRules: a classic sowing game. The game ends when one side's pits are empty, and the other side's remaining stones go to its owner. Most stones in the store wins.\n\nPlays offline. No ads, no account and no tracking.",
     "support_url": "https://runlumi.app/games/mancala-shore/",
@@ -31,8 +31,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.mancalashore",
     "package_id": "com.streamentry.mancalashore",
-    "version_name": "1.0.3",
-    "version_code": 10,
+    "version_name": "1.0.4",
+    "version_code": 11,
     "price": "free",
     "territories": "owner to confirm",
     "age_rating": "4+ (all content descriptors None) / Everyone",
@@ -48,6 +48,6 @@
     "store_record_note": "Apple submitted 2026-12-03. Play: app, listing, bundle, content declarations and review still to do once the weekly creation limit resets.",
     "i18n_note": "2026-12-04: en + 75 machine-translated listings in docs/store/i18n (status 'native review pending'; each says the game's text is in English). Pushed by API to the Apple 1.0.2 version: 50 locales with description, keywords, promotional text, What's New and subtitle. Build 1.0.2 (9) uploaded; submitted 2026-12-04 with the founder's approval (WAITING_FOR_REVIEW, AFTER_APPROVAL). Play listings go up when the Play app is created."
   },
-  "keyword_status": "2026-12-12 ASO daily review: 'mancala 2 player' is an App Store autocomplete suggestion with a weak top 10 (docs/research/aso-daily/20261212.md). No search-volume figure is known.",
+  "keyword_status": "2026-12-12 ASO daily review: 'mancala 2 player' is an App Store autocomplete suggestion with a weak top 10 (docs/research/aso-daily/20261212.md). No search-volume figure is known. 2026-12-16 ASO daily review: retitled \"Mancala Shore: Offline\" with subtitle \"2 Player Board Game, No Ads\" for \"mancala offline\" (us rank 98, top 10 has 7 apps under 2,000 ratings) and \"mancala 2 player\" (docs/research/aso-daily/20261216.md).",
   "english_review": "not yet reviewed by the account owner"
 }
