@@ -24,6 +24,7 @@ func expect(ok: bool, message: String) -> void:
 	checks += 1
 	if not ok:
 		failures += 1
+		print("FAIL: " + message)
 		push_error("FAIL: " + message)
 
 
@@ -45,6 +46,14 @@ func _clean() -> void:
 func _settle(n: int = 4) -> void:
 	for i in n:
 		await process_frame
+
+
+## Resizes the window between scenes. Display.watch() binds each freed scene to the
+## viewport's size_changed signal; drop those stale hooks first (a live scene re-watches).
+func _resize(screen: Vector2i) -> void:
+	for c in root.size_changed.get_connections():
+		root.size_changed.disconnect(c["callable"])
+	root.size = screen
 
 
 func _fresh() -> Node:
@@ -125,6 +134,17 @@ func _untranslated(scene: Node, label: String) -> void:
 
 
 ## Nothing visible may run past the screen's right or left edge.
+## Text widths are real only when its glyphs exist here. The Linux CI image has no CJK,
+## Arabic or Indic system fonts, so such text is measured on macOS runs only.
+func _measurable(text: String, f: Font) -> bool:
+	if OS.get_name() != "Linux":
+		return true
+	for i in text.length():
+		if not f.has_char(text.unicode_at(i)):
+			return false
+	return true
+
+
 func _fits(scene: Node, label: String) -> void:
 	var width: float = scene.get_viewport().get_visible_rect().size.x
 	var out: Array[String] = []
@@ -138,7 +158,8 @@ func _fits(scene: Node, label: String) -> void:
 		if r.end.x > width + 1.0 or r.position.x < -1.0:
 			out.append("%s \"%s\" ends at %d" % [c.get_class(), str(c.get("text")).left(24), int(r.end.x)])
 		# A clipped or one-line label must still hold its whole text.
-		if c is Label and (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF and (c as Label).text != "":
+		if c is Label and (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF and (c as Label).text != "" \
+				and _measurable((c as Label).text, (c as Label).get_theme_font("font")):
 			var lb := c as Label
 			var f: Font = lb.get_theme_font("font")
 			var need := f.get_string_size(lb.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lb.get_theme_font_size("font_size")).x
@@ -172,7 +193,7 @@ func _screens(scene: Node, label: String, check: Callable) -> void:
 
 func _run() -> void:
 	_clean()
-	root.size = SCREEN
+	_resize(SCREEN)
 	TranslationServer.set_locale("en")
 
 	# 1. The tables: every key present, tokens kept, no empty values.
@@ -259,7 +280,7 @@ func _run() -> void:
 		if code == "en":
 			continue
 		for screen in [SCREEN, Vector2i(414, 896)]:
-			root.size = screen
+			_resize(screen)
 			scene = _fresh()
 			await _settle(4)
 			scene.set_language(code)
@@ -269,7 +290,7 @@ func _run() -> void:
 			await _screens(scene, "%s %dx%d" % [code, screen.x, screen.y], _fits)
 			scene.queue_free()
 			await _settle(2)
-	root.size = SCREEN
+	_resize(SCREEN)
 	TranslationServer.set_locale("en")
 	_clean()
 
