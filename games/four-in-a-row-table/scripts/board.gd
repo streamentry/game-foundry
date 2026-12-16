@@ -9,6 +9,7 @@ extends RefCounted
 const R = preload("res://scripts/rules.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Disc = preload("res://scripts/disc.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const PAD_F := 0.12
 const MARKER_F := 0.95
@@ -62,6 +63,11 @@ var hint_col := -1
 var line_cells: Array = []
 var line_t := 1.0
 var last_moves := 0
+var last_cell := Vector2i(-1, -1)   # the newest disc, whether or not its mark is shown
+var last_shown := false             # the last-move mark is on screen now
+var _last_wanted := false           # the mark shows once any drop it marks has landed
+var _last_key := Vector4i(-2, -2, -2, -2)
+var _mark_gen := 0
 var _hint_style: StyleBoxFlat = null
 var _hover_style: StyleBoxFlat = null
 
@@ -101,7 +107,7 @@ func build() -> void:
 	for c in R.COLS:
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_ALL
-		b.accessibility_name = "Column %d" % (c + 1)
+		b.accessibility_name = I18n.t("Column %d") % (c + 1)
 		b.pressed.connect(host.tap_column.bind(c))
 		b.button_down.connect(host.set_preview.bind(c))
 		b.mouse_entered.connect(host.set_preview.bind(c))
@@ -201,23 +207,72 @@ func sync(st: Dictionary, animate: bool) -> void:
 			if v != 0:
 				d.kind = v
 			_rest(d)
-	if animate and moves.size() == last_moves + 1 and not host.motion.reduced_motion and not host.instant and root.is_inside_tree():
-		var col: int = moves.back()
-		var r := _row_of_last(grid, col)
-		if r >= 0:
-			_animate_drop(discs[r * R.COLS + col], r)
+	var drop_now: bool = animate and moves.size() == last_moves + 1 and not host.motion.reduced_motion and not host.instant and root.is_inside_tree()
 	last_moves = moves.size()
 	line_cells = st["line"]
 	var show_marker: bool = not st["over"]
 	marker.visible = show_marker
 	marker.kind = st["turn"]
 	marker.lit = hint_col >= 0 and show_marker
+	_sync_last(grid, moves, st["over"] and int(st["winner"]) > 0, drop_now)
+	if drop_now:
+		var col: int = moves.back()
+		var r := _row_of_last(grid, col)
+		if r >= 0:
+			_animate_drop(discs[r * R.COLS + col], r)
+	var last_col: int = moves.back() if not moves.is_empty() else -1
 	for c in buttons.size():
 		var b: Button = buttons[c]
-		var free := R.ROWS - _filled(grid, c)
-		b.accessibility_name = "Column %d, %d free%s" % [c + 1, free, ", suggested" if c == hint_col else ""]
+		b.accessibility_name = _column_name(c, R.ROWS - _filled(grid, c), c == hint_col, c == last_col)
 	_dress_buttons()
 	_place_marker()
+	overlay.queue_redraw()
+
+
+## A column's spoken name: one whole translated sentence per combination of its flags.
+func _column_name(c: int, free: int, hinted: bool, last: bool) -> String:
+	var key := "Column %d, %d free"
+	if hinted and last:
+		key = "Column %d, %d free, suggested, last played"
+	elif hinted:
+		key = "Column %d, %d free, suggested"
+	elif last:
+		key = "Column %d, %d free, last played"
+	return I18n.t(key) % [c + 1, free]
+
+
+## The row and column of the last-move mark, or (-1, -1) while it is hidden.
+func last_mark_cell() -> Vector2i:
+	return last_cell if last_mark_visible() else Vector2i(-1, -1)
+
+
+func last_mark_visible() -> bool:
+	return last_shown and last_cell.x >= 0
+
+
+## Keeps the last-move mark on the newest disc. It hides once a player has won (the gold
+## line says it all) and waits for a drop animation to land before it appears.
+func _sync_last(grid: Array, moves: Array, won: bool, dropping: bool) -> void:
+	var cell := Vector2i(-1, -1)
+	if not moves.is_empty():
+		var col: int = moves.back()
+		cell = Vector2i(_row_of_last(grid, col), col)
+	var wanted := cell.x >= 0 and not won
+	var key := Vector4i(cell.x, cell.y, moves.size(), int(wanted))
+	if key == _last_key:
+		return
+	_last_key = key
+	_mark_gen += 1
+	last_cell = cell
+	_last_wanted = wanted
+	last_shown = wanted and not dropping
+	overlay.queue_redraw()
+
+
+func _reveal_last(gen: int) -> void:
+	if gen != _mark_gen:
+		return
+	last_shown = _last_wanted
 	overlay.queue_redraw()
 
 
@@ -247,6 +302,7 @@ func _animate_drop(d: Control, row: int) -> void:
 	var tw: Tween = host.create_tween()
 	tw.tween_property(d, "offset_transform_position", Vector2.ZERO, DROP_S + row * 0.0) \
 		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(_reveal_last.bind(_mark_gen))
 
 
 func set_marker(col: int) -> void:
@@ -318,6 +374,21 @@ class _Overlay extends Control:
 			return
 		_draw_chevron()
 		_draw_line()
+		_draw_last()
+
+	## The last-move mark: a gold ring with a gold dot, outlined in ink so it reads on coral
+	## and cream. Drawn still (no pulse), so reduced motion changes nothing.
+	func _draw_last() -> void:
+		if not b.last_mark_visible():
+			return
+		var c: Vector2 = b.cell_center(b.last_cell.x, b.last_cell.y)
+		var rr: float = b.cell * Disc.BODY_FRAC * 0.3
+		var ink: Color = b.host.INK
+		draw_arc(c, rr, 0.0, TAU, 32, ink, 6.0, true)
+		draw_arc(c, rr, 0.0, TAU, 32, Disc.GOLD, 3.0, true)
+		var dot: float = rr * 0.35
+		draw_circle(c, dot + 1.5, ink)
+		draw_circle(c, dot, Disc.GOLD)
 
 	func _draw_chevron() -> void:
 		if not b.marker.visible:
