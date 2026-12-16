@@ -21,6 +21,7 @@ const BRASS := Color("#E8A93C")
 const LINE := Color("#C9D2E3")
 const SHADOW := Color(0, 0, 0, 0.4)
 const NO_HINT := "No hint used this hand yet."
+const LEDGER_SHOWN := 12
 
 var host = null
 var help_root: Control = null
@@ -125,6 +126,7 @@ func open_help() -> void:
 	_key(v, _key_badge(2, -1), "Filled ring: the trump suit")
 	_key(v, _key_badge(2, 0), "Small 1: that player is going alone")
 	_key(v, _key_pips(10, 4, "", false, "points"), "Rings under the score: points to win")
+	_key(v, _key_last_trick(), "Last trick: the cards just played and who won.")
 	Look.label(v, "Why?", host.f_title, 22, INK)
 	var why := Look.label(v, host.why_text if host.why_text != "" else NO_HINT, host.f_ui, 18, INK)
 	why.name = "WhyLabel"
@@ -213,6 +215,12 @@ func _key_pips(total: int, took: int, mark: String, out: bool, noun: String = "t
 	return p
 
 
+func _key_last_trick() -> Control:
+	var icon := Hud.LastTrickIcon.new()
+	icon.ink = INK
+	return icon
+
+
 func _key_badge(trump: int, alone: int) -> Control:
 	var b := Hud.TrumpBadge.new()
 	b.ink = INK
@@ -230,6 +238,7 @@ func open_menu() -> void:
 	Look.label(v, "Euchre Table", host.f_title, 28, INK)
 	if host.games_played > 0:
 		Look.label(v, "Games %d · won %d · euchres %d · marches %d" % [host.games_played, host.games_won, host.euchres, host.marches], host.f_ui_bold, 18, INK)
+	_ledger_section(v)
 	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
@@ -260,6 +269,36 @@ func open_menu() -> void:
 	_button(v, "Close", _close_and_return, true)
 
 
+## This game: one line per finished hand, newest first, the last LEDGER_SHOWN only.
+func _ledger_section(v: VBoxContainer) -> void:
+	Look.label(v, "This game", host.f_ui_bold, 18, INK)
+	if host.ledger.is_empty():
+		Look.label(v, "No hands yet.", host.f_ui, 16, INK)
+		return
+	var shown := 0
+	for i in range(host.ledger.size() - 1, -1, -1):
+		if shown >= LEDGER_SHOWN:
+			break
+		var l := Look.label(v, ledger_line(host.ledger[i]), host.f_ui, 16, INK)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		shown += 1
+
+
+## "Hand 2 · ♠ · their call · Us +2": the caller, the trump mark and only the side that scored.
+func ledger_line(e: Dictionary) -> String:
+	var d: Array = e["delta"]
+	var scored := PackedStringArray()
+	if int(d[0]) > 0:
+		scored.append("Us %+d" % int(d[0]))
+	if int(d[1]) > 0:
+		scored.append("Them %+d" % int(d[1]))
+	if int(d[1 - int(e["maker_team"])]) > 0:
+		scored.append("euchre")
+	var caller := "our call" if int(e["maker_team"]) == 0 else "their call"
+	return "Hand %d · %s · %s%s · %s" % [int(e["hand"]), R.GLYPHS[int(e["trump"])], caller,
+		" alone" if e["alone"] else "", ", ".join(scored) if not scored.is_empty() else "no points"]
+
+
 func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckButton:
 	var b := CheckButton.new()
 	b.name = node_name
@@ -273,6 +312,34 @@ func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckBu
 	Look.dress_switch(b, US, Color("#9AA9C8"), IVORY)
 	b.toggled.connect(cb)
 	return b
+
+
+# ── last trick ──────────────────────────────────────────────────────────────
+## The four cards of the last trick collected, in play order, with the winner lifted.
+func open_last_trick() -> void:
+	if not host.can_peek():
+		return
+	help_return = host.hud.last_btn
+	var v := _sheet(false)
+	Look.label(v, "Last trick", host.f_title, 28, INK)
+	var cards: Array = host.last_trick["cards"]
+	var seats: Array = host.last_trick["seats"]
+	var winner: int = host.last_trick["winner"]
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(row)
+	for i in cards.size():
+		var col := VBoxContainer.new()
+		col.custom_minimum_size = Vector2(64, 0)
+		col.add_theme_constant_override("separation", 4)
+		row.add_child(col)
+		col.add_child(_mini_card(cards[i], seats[i] == winner))
+		Look.label(col, host.seat_name(seats[i]), host.f_ui_bold, 16, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	var who: String = "you" if winner == 0 else str(host.seat_name(winner))
+	Look.label(v, "Won by %s" % who, host.f_ui_bold, 18, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	var close := _button(v, "Close", _close_and_return, true)
+	_focus_later(close)
 
 
 # ── hand end and game end ───────────────────────────────────────────────────

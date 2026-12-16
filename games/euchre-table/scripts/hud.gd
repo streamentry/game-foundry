@@ -40,6 +40,8 @@ var status: Label
 var undo_btn: Button
 var hint_btn: Button
 var key_btn: Button
+var last_btn: Button
+var last_icon: LastTrickIcon
 
 
 func _init(h) -> void:
@@ -220,6 +222,13 @@ func build_actions(page: VBoxContainer) -> void:
 		host.motion.press(hint_btn)
 		host.hint())
 	row.add_child(hint_btn)
+	last_btn = _ghost_button("", "Last trick", 48)
+	last_icon = LastTrickIcon.new()
+	last_btn.add_child(last_icon)
+	last_btn.pressed.connect(func() -> void:
+		host.motion.press(last_btn)
+		host.sheets.open_last_trick())
+	row.add_child(last_btn)
 	key_btn = Button.new()
 	key_btn.custom_minimum_size = Vector2(0, 52)
 	key_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -262,6 +271,8 @@ func render() -> void:
 	status.text = host.status_text()
 	undo_btn.disabled = not host.can_undo()
 	hint_btn.disabled = not host.can_hint()
+	last_btn.disabled = not host.can_peek()
+	last_icon.set_lit(not last_btn.disabled)
 	key_btn.disabled = false
 	key_btn.visible = true
 	match phase:
@@ -329,6 +340,36 @@ func stamp_hand(result: Dictionary) -> void:
 func clear_stamps() -> void:
 	for p in plaques:
 		(p["stamp"] as Label).visible = false
+
+
+## Two overlapping card outlines: the "Last trick" icon. Drawn, not an image; the
+## host sets ink (ON_FELT on the felt, INK on a sheet) and whether it is lit.
+class LastTrickIcon:
+	extends Control
+	var ink := ON_FELT
+	var lit := true
+	var card := Vector2(18, 24)
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(40, 40)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func set_lit(on: bool) -> void:
+		if on != lit:
+			lit = on
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var col := ink if lit else ink.darkened(0.45)
+		_card(c + Vector2(-4, -2), -0.2, col.darkened(0.35) if lit else col)
+		_card(c + Vector2(4, 3), 0.16, col)
+
+	func _card(center: Vector2, angle: float, col: Color) -> void:
+		draw_set_transform(center, angle, Vector2.ONE)
+		draw_style_box(Look.box(Color(0, 0, 0, 0), 4, col, 2), Rect2(-card * 0.5, card))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Round badge: hollow ring until trump is named, then the trump suit's glyph
