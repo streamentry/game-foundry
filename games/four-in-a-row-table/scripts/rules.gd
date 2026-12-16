@@ -10,8 +10,8 @@ extends RefCounted
 const COLS := 7
 const ROWS := 6
 const CELLS := 42
-const ORDINALS := ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"]
 const DIRS := [[0, 1], [1, 0], [1, 1], [1, -1]]
+const I18n = preload("res://scripts/i18n.gd")
 
 
 static func new_game(number: int) -> Dictionary:
@@ -154,8 +154,21 @@ static func key(st: Dictionary) -> String:
 	return "%d:%s" % [st["number"], ",".join((st["moves"] as Array).map(func(m: int) -> String: return str(m)))]
 
 
-## "the middle column" / "the third column from the left".
+## "the middle column" / "the third column from the left". Each of the seven is one whole
+## translated key, so no sentence is built from translated fragments.
 static func phrase(col: int) -> String:
-	if col == 3:
-		return "the middle column"
-	return "the %s column from the left" % ORDINALS[clampi(col, 0, COLS - 1)]
+	match clampi(col, 0, COLS - 1):
+		0:
+			return I18n.t("the first column from the left")
+		1:
+			return I18n.t("the second column from the left")
+		2:
+			return I18n.t("the third column from the left")
+		3:
+			return I18n.t("the middle column")
+		4:
+			return I18n.t("the fifth column from the left")
+		5:
+			return I18n.t("the sixth column from the left")
+		_:
+			return I18n.t("the seventh column from the left")

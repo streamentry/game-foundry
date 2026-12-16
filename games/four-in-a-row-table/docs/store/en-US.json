@@ -3,15 +3,15 @@
  "game_slug": "four-in-a-row-table",
  "source_commit": "pending",
  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
- "status": "draft \u2014 owner review pending",
+ "status": "draft — owner review pending",
  "source_locale": "en-US",
  "apple": {
   "name": "Four in a Row Table: Offline",
   "subtitle": "Four in a Row, no ads",
   "promotional_text": "Drop discs, line up four. Three levels, hints that explain themselves, unlimited undo.",
-  "description": "Drop a disc, line up four before the computer does. Play offline with no ads, no timer and no account.\n\nThree computer levels, a two-player mode on one phone, hints that show the column and say why, and unlimited undo. Large controls, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
-  "keywords": "four in a row,connect,drop,disc,line up four,strategy,board game,offline,2 player,vs computer",
-  "release_notes": "First release: play Four in a Row against the computer at three levels or with a friend on one phone.",
+  "description": "Drop a disc, line up four before the computer does. Play offline with no ads, no timer and no account.\n\n• Three computer levels: Easy, Medium and Hard\n• Two players on one phone\n• Hints light up the column and say why it is the best move\n• Unlimited undo\n• A small ring marks the last disc played\n• Your wins at each level, shown in the menu\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• Your game saves on your device\n\nNo accounts, purchases or tracking. No data is collected.",
+  "keywords": "four in a row,drop,disc,line up four,strategy,board game,offline,2 player,vs computer",
+  "release_notes": "Hints now say exactly why a column is best. A small ring marks the last disc played. The menu shows your wins at each level. The game now speaks more than 30 languages.",
   "support_url": "https://runlumi.app/games/four-in-a-row-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
@@ -23,21 +23,22 @@
  "google_play": {
   "title": "Four in a Row Table: Offline",
   "short_description": "Offline Four in a Row vs the computer. No ads, no timer, no account.",
-  "full_description": "Drop a disc, line up four before the computer does. Play offline with no ads, no timer and no account.\n\nThree computer levels, a two-player mode on one phone, hints that show the column and say why, and unlimited undo. Large controls, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
+  "full_description": "Drop a disc, line up four before the computer does. Play offline with no ads, no timer and no account.\n\n• Three computer levels: Easy, Medium and Hard\n• Two players on one phone\n• Hints light up the column and say why it is the best move\n• Unlimited undo\n• A small ring marks the last disc played\n• Your wins at each level, shown in the menu\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• Your game saves on your device\n\nNo accounts, purchases or tracking. No data is collected.",
   "support_url": "https://runlumi.app/games/four-in-a-row-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
-  "support_email": "hi@mosselora.com"
+  "support_email": "hi@mosselora.com",
+  "release_notes": "Hints now say exactly why a column is best. A small ring marks the last disc played. The menu shows your wins at each level. The game now speaks more than 30 languages."
  },
  "release_decisions": {
   "bundle_id": "com.streamentry.fourinarowtable",
   "package_id": "com.streamentry.fourinarowtable",
-  "version_name": "1.0.0",
-  "version_code": 1,
+  "version_name": "1.0.1",
+  "version_code": 2,
   "price": "free",
   "territories": "all available",
   "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
   "privacy_and_data_safety": "No data collected (offline, no SDKs)",
-  "category": "Games \u203a Card (primary), Games \u203a Board (secondary)",
+  "category": "Games › Board (primary), Games › Strategy (secondary)",
   "automatic_release": "not requested",
   "audience_fit_40_plus": "unknown"
  },
