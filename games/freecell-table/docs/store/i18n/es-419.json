@@ -1,0 +1,10 @@
+{
+  "lang": "es-419",
+  "status": "machine translation — native review pending",
+  "subtitle": "Solitario diario, sin anuncios",
+  "keywords": "freecell,solitario,paciencia,juego de cartas,offline,sin wifi,rompecabezas,deshacer,pista",
+  "short_description": "FreeCell offline con un reto diario resoluble. Sin anuncios ni temporizador.",
+  "description": "FreeCell sin conexión, el clásico solitario en el que planear con anticipación decide la partida.\n\nLleve las 52 cartas a los cuatro fundamentos, de as a rey en cada palo. Construya hacia abajo en las columnas en colores alternados y guarde una carta en una celda libre cuando necesite espacio. Toque una carta y luego el lugar donde va. Un grupo de cartas se mueve junto cuando hay espacio.\n\n• Un reto diario en el menú, igual para todos los jugadores y verificado como resoluble por el solucionador integrado. Una fila de siete puntos muestra los días que completó esta semana; si no juega un día, no pasa nada\n• Partidas numeradas: termine una y la siguiente está a un toque. Un reto diario nunca le hace perder su lugar en ellas\n• Deshaga hasta donde quiera\n• Una pista opcional resalta la jugada en la mesa; toque ? para ver por qué funciona\n• Las cartas seguras van a los fundamentos solas (puede desactivarlo)\n• Cartas claras, con palos de cuatro colores opcionales\n• Texto más grande, alto contraste, reducir movimiento e interruptores de sonido y vibración\n• El juego se guarda después de cada jugada\n\nNo hay temporizador, dinero ni apuestas.\n\nSe juega sin conexión. Sin anuncios, sin cuenta y sin recopilación de datos.\n\nEl texto del juego está en inglés.",
+  "promotional_text": "Novedad: un reto diario igual para todos, verificado como resoluble. Deshaga cualquier jugada. Sin anuncios, sin cuenta y sin temporizador.",
+  "release_notes": "Novedad: un reto diario en el menú, igual para todos los jugadores, y cada uno es una partida que el solucionador integrado ha resuelto. Su partida numerada espera mientras juega el reto. Una fila de siete puntos muestra los días completados esta semana, sin racha que mantener."
+}

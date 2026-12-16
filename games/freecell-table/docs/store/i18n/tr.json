@@ -1,0 +1,10 @@
+{
+  "lang": "tr",
+  "status": "machine translation — native review pending",
+  "subtitle": "Solitaire, günlük, reklamsız",
+  "keywords": "freecell,solitaire,pasyans,kağıt oyunu,iskambil,wifisiz,bulmaca,rahatlatıcı,geri al,ipucu",
+  "short_description": "Çevrimdışı FreeCell, kazanılabilir günlük teklif. Reklam ve zamanlayıcı yok.",
+  "description": "Çevrimdışı FreeCell, planlamanın oyunu belirlediği klasik pasyans.\n\n52 kartın tamamını dört temel yığına taşıyın; her renkte As'tan Papaz'a kadar. Sütunlarda renkleri dönüşümlü olarak kullanarak aşağı doğru dizin ve yer gerektiğinde bir kartı boş hücreye koyun. Bir karta dokunun, sonra gideceği yere dokunun. Yeterli yer olduğunda kart dizisi birlikte hareket eder.\n\n• Menüden günlük teklif; her oyuncu için aynıdır ve yerleşik çözücü tarafından kazanılabilir olduğu doğrulanmıştır. Yedi noktadan oluşan sıra, bu hafta tamamladığınız günleri gösterir; bir günü kaçırmanın bir maliyeti yoktur\n• Numaralı oyunlar: birini bitirin, sonrakine bir dokunuş uzaklıktasınız. Günlük teklif, bu oyunlardaki yerinizi asla kaybettirmez\n• İstediğiniz kadar geri alın\n• İsteğe bağlı ipucu masadaki hamleyi aydınlatır; nedenini görmek için ? simgesine dokunun\n• Güvenli kartlar kendiliğinden yuvalarına gider (bunu kapatabilirsiniz)\n• İsteğe bağlı dört renkli takımlarla net kartlar\n• Büyük yazı, yüksek kontrast, hareketi azalt ve Ses ile Titreşim anahtarları\n• Oyun her hamleden sonra kaydedilir\n\nZamanlayıcı, para veya bahis yoktur.\n\nÇevrimdışı oynanır. Reklam, hesap ve veri toplama yoktur.\n\nOyun metni İngilizcedir.",
+  "promotional_text": "Yeni: herkes için aynı, yerleşik çözücünün kazandığı günlük teklif. Her hamleyi geri alın. Reklam, hesap ve zamanlayıcı yok.",
+  "release_notes": "Yeni: menüde herkes için aynı günlük teklif; her biri yerleşik çözücünün kazandığı bir teklif. Siz oynarken numaralı oyununuz bekler. Yedi noktadan oluşan sıra, bu haftaki tamamlanan günleri gösterir; korunacak bir seri yoktur."
+}

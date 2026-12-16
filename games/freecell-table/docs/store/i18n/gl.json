@@ -1,0 +1,10 @@
+{
+  "lang": "gl",
+  "status": "machine translation — native review pending",
+  "subtitle": "Solitario diario sen anuncios",
+  "keywords": "freecell,solitario,paciencia,xogo de cartas,cartas,puzzle,relaxante,sen conexión,desfacer,pista",
+  "short_description": "FreeCell sen conexión, cun reto diario gañable. Sen anuncios nin cronómetro.",
+  "description": "FreeCell sen conexión, o solitario clásico no que a planificación decide a partida.\n\nLevade as 52 cartas aos catro fundamentos, do as ao rei en cada pinta. Constrúa cara abaixo nas columnas alternando cores, e deixe unha carta nunha celda libre cando precise espazo. Toque unha carta e despois toque o lugar onde vai. Un grupo de cartas móvese xunto cando hai espazo.\n\n• Un reto diario no menú, igual para todas as persoas e comprobado como gañable polo solucionador integrado. Unha fila de sete puntos mostra os días que completou esta semana; non xogar un día non custa nada\n• Retos numerados: remate un e o seguinte está a un toque. O reto diario nunca lle fai perder o lugar neles\n• Desfacer tanto como queira\n• Unha pista opcional ilumina o movemento na mesa; toque ? para ver por que funciona\n• As cartas seguras van aos fundamentos por si soas (pode desactivalo)\n• Cartas nítidas, con pintas de catro cores opcionais\n• Texto máis grande, alto contraste, reducir o movemento, e interruptores de son e vibración\n• O xogo gárdase despois de cada movemento\n\nNon hai cronómetro, diñeiro nin apostas.\n\nFunciona sen conexión. Sen anuncios, sen conta e sen recollida de datos.\n\nO texto do xogo está en inglés.",
+  "promotional_text": "Novo: un reto diario igual para todos, que o solucionador integrado xa gañou. Desfaga calquera xogada. Sen anuncios, conta nin cronómetro.",
+  "release_notes": "Novo: un reto diario no menú, igual para todas as persoas, e sempre un reto que o solucionador integrado gañou. O seu reto numerado agarda mentres xoga. Sete puntos mostran os días completados esta semana, sen racha que manter."
+}

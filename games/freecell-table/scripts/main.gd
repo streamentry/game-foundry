@@ -12,6 +12,7 @@ const Look = preload("res://scripts/kit/skin.gd")
 const CardFace = preload("res://scripts/kit/card_face.gd")
 const Board = preload("res://scripts/board.gd")
 const Sheets = preload("res://scripts/sheets.gd")
+const Daily = preload("res://scripts/daily.gd")
 
 const FELT := Color("#0E3D4A")
 const FELT_DEEP := Color("#082A33")
@@ -54,6 +55,11 @@ var games_played := 0
 var games_won := 0
 var best_moves := 0
 var recorded := false
+var daily_day := -1  # day index when the current deal is a daily deal, else -1
+var daily_cleared: Array = []  # day indices of cleared daily deals (see daily.gd)
+var home_deal := 1  # the numbered deal the player returns to after a daily deal
+var home_game: Dictionary = {}  # that deal's saved position while a daily deal is open
+var today_override := -1  # tests and captures pin "today" to a day index
 var pending: Variant = null
 
 var f_title: Font
@@ -131,6 +137,14 @@ func _load() -> void:
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
 	best_moves = _int_or(s.get("best_moves"), 0, 100000, 0)
 	recorded = s.get("recorded", false) == true
+	home_deal = _int_or(s.get("home_deal"), 1, 999999, deal_no)
+	var dc: Variant = s.get("daily_cleared", [])
+	if dc is Array:
+		for d in dc:
+			if _is_num(d):
+				daily_cleared = Daily.mark(daily_cleared, int(d))
+	var hg: Variant = s.get("home_game", {})
+	home_game = hg if hg is Dictionary else {}
 	pending = s.get("game")
 
 
@@ -138,7 +152,7 @@ func snapshot() -> Dictionary:
 	var hist: Array = []
 	for h in undo_stack.slice(maxi(0, undo_stack.size() - 40)):
 		hist.append(h)
-	return {"deal": deal_no, "state": st, "moves": moves, "done": done, "undo": hist}
+	return {"deal": deal_no, "state": st, "moves": moves, "done": done, "undo": hist, "daily": daily_day}
 
 
 func _restore(g: Dictionary) -> bool:
@@ -149,6 +163,9 @@ func _restore(g: Dictionary) -> bool:
 	st = R.normalised(g["state"])
 	moves = _int_or(g["moves"], 0, 1000000, 0)
 	done = g.get("done", false) == true and R.won(st)
+	daily_day = _int_or(g.get("daily"), -1, 1000000, -1)
+	if daily_day >= 0 and Daily.deal_for(daily_day) != deal_no:
+		daily_day = -1
 	undo_stack.clear()
 	var hist: Variant = g.get("undo", [])
 	if hist is Array:
@@ -165,7 +182,8 @@ func _restore(g: Dictionary) -> bool:
 func persist() -> void:
 	save_data({"deal_no": deal_no, "coach": coach_step, "reduced_motion": reduced_motion,
 		"four_colour": four_colour, "auto_home": auto_home, "games_played": games_played,
-		"games_won": games_won, "best_moves": best_moves, "recorded": recorded, "game": snapshot()})
+		"games_won": games_won, "best_moves": best_moves, "recorded": recorded, "game": snapshot(),
+		"home_deal": home_deal, "home_game": home_game, "daily_cleared": daily_cleared})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -310,17 +328,22 @@ func _fit_page() -> void:
 
 func _on_key() -> void:
 	if done or R.won(st):
-		new_deal(deal_no + 1)
+		next_deal()
 	elif stuck():
 		undo()
 
 
 # ── flow ────────────────────────────────────────────────────────────────────
-func new_deal(n: int) -> void:
+## Starts deal n fresh. daily is the day index for a daily deal, or -1 for a numbered deal.
+func new_deal(n: int, daily: int = -1) -> void:
 	sheets.close_sheets()
 	if not done and moves > 0 and not recorded:
 		games_played += 1
 	deal_no = clampi(n, 1, 999999)
+	daily_day = daily
+	if daily < 0:
+		home_deal = deal_no
+		home_game = {}
 	start_st = R.deal(deal_no)
 	st = R.copy(start_st)
 	moves = 0
@@ -334,6 +357,57 @@ func new_deal(n: int) -> void:
 	_settle_home()
 	persist()
 	render()
+
+
+## Today's day index from the device's local calendar date.
+func today() -> int:
+	if today_override >= 0:
+		return today_override
+	var d := Time.get_date_dict_from_system()
+	return Daily.day_index(int(d["year"]), int(d["month"]), int(d["day"]))
+
+
+func daily_cleared_today() -> bool:
+	return daily_cleared.has(today())
+
+
+## Opens today's daily deal. The numbered deal in progress is kept and comes back after.
+func play_daily() -> void:
+	var t := today()
+	if daily_day == t:
+		sheets.close_sheets()
+		return
+	if daily_day < 0:
+		home_game = snapshot()
+		home_deal = deal_no
+		recorded = true  # the numbered deal is parked, not abandoned
+	new_deal(Daily.deal_for(t), t)
+	recorded = false
+
+
+## Next deal: after a daily deal, back to the parked numbered deal if it is unfinished,
+## otherwise the numbered deal after it.
+func next_deal() -> void:
+	if daily_day < 0:
+		new_deal(deal_no + 1)
+		return
+	if not done and moves > 0:
+		games_played += 1
+	var g := home_game
+	home_game = {}
+	if not g.is_empty() and _restore(g) and not done:
+		daily_day = -1
+		recorded = false
+		sheets.close_sheets()
+		persist()
+		render()
+		return
+	recorded = true
+	new_deal(home_deal + 1)
+
+
+func previous_deal() -> void:
+	new_deal(maxi(1, (home_deal if daily_day >= 0 else deal_no) - 1))
 
 
 func restart_deal() -> void:
@@ -482,6 +556,8 @@ func _finish() -> void:
 		games_won += 1
 		if best_moves == 0 or moves < best_moves:
 			best_moves = moves
+		if daily_day >= 0:
+			daily_cleared = Daily.mark(daily_cleared, daily_day)
 	coach_step = COACH.size()
 	persist()
 	render.call_deferred()
@@ -583,7 +659,7 @@ func status_text() -> String:
 func render() -> void:
 	if not is_inside_tree() or board == null or board.root == null or status == null:
 		return
-	title_sub.text = "Deal %d · %d moves" % [deal_no, moves]
+	title_sub.text = ("Daily deal · %d moves" % moves) if daily_day >= 0 else ("Deal %d · %d moves" % [deal_no, moves])
 	status.text = status_text()
 	undo_btn.disabled = not can_undo()
 	hint_btn.disabled = done
@@ -619,6 +695,17 @@ func qa_mode(mode: String) -> void:
 		"win":
 			new_deal(3)
 			_qa_play(1000)
+		"daily", "dailywin", "menu":
+			today_override = 16  # 2026-12-17
+			daily_cleared = [11, 12, 14]
+			new_deal(9)
+			_qa_play(6)
+			if mode != "menu":
+				play_daily()
+			if mode == "dailywin":
+				_qa_play(1000)
+			elif mode == "menu":
+				sheets.open_menu()
 		"help":
 			new_deal(9)
 			_qa_play(8)
@@ -630,7 +717,7 @@ func qa_mode(mode: String) -> void:
 
 ## Plays the first n moves of a solver line (tests and store captures use it).
 func _qa_play(n: int) -> void:
-	var path := R.solve(start_st, 40000)
+	var path := R.solve(st, 40000)  # from the current position, after safe cards went home
 	for k in mini(n, path.size()):
 		_push_undo()
 		st = R.apply(st, path[k])
