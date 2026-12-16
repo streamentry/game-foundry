@@ -68,7 +68,13 @@ func _run() -> void:
 	expect((scene.st["chain"] as Array).size() >= 2 and in_chain, "your tile is in the chain")
 	expect(scene.note.begins_with("Computer"), "the status says what the computer did: %s" % scene.note)
 	expect(scene.board.slot_l.visible and scene.board.slot_r.visible, "the open ends are shown")
-	expect(not scene.can_undo(), "undo covers your own turn only")
+	# Undo takes back your lead and the computer's reply together, back to the lead.
+	var after_lead := R.key(scene.st)
+	expect(scene.can_undo(), "undo takes back your play and the computer's reply")
+	scene.undo()
+	expect((scene.st["chain"] as Array).is_empty() and scene.st["turn"] == 0 and not scene.can_undo(), "undo returns you to the lead with the chain empty")
+	scene.tap_tile(lead)
+	expect(R.key(scene.st) == after_lead, "leading again with the same tile plays the same reply")
 	# Crafted table: nothing fits, so you draw, with undo.
 	scene._qa_table([[6, 6], [6, 0]], [[1, 2], [3, 3]], [[1, 1], [2, 4]], "draw")
 	await _settle(2)

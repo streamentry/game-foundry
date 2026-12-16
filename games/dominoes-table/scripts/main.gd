@@ -34,6 +34,7 @@ const COACH := [
 	"No match? Draw from the boneyard.",
 ]
 const AI_DELAY := 0.8
+const OPP_LEVELS := ["relaxed", "sharp"]
 
 var round_no := 1
 var mode := "draw"
@@ -48,11 +49,15 @@ var note := ""
 var warn := ""
 var coach_step := 0
 var undo_stack: Array = []
+const UNDO_LIMIT := 60
 var busy := false
 var reduced_motion := false
 var instant := false
 var games_played := 0
 var games_won := 0
+var rounds_played := 0
+var rounds_won := 0
+var opp_level := "relaxed"
 var pending: Variant = null
 
 var f_title: Font
@@ -134,6 +139,9 @@ func _load() -> void:
 	mode = str(s.get("mode", "draw")) if str(s.get("mode", "draw")) in R.MODES else "draw"
 	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
+	rounds_played = _int_or(s.get("rounds_played"), 0, 1000000, 0)
+	rounds_won = _int_or(s.get("rounds_won"), 0, rounds_played, 0)
+	opp_level = str(s.get("opp_level", "relaxed")) if str(s.get("opp_level", "relaxed")) in OPP_LEVELS else "relaxed"
 	pending = s.get("game")
 
 
@@ -153,6 +161,8 @@ func _restore(g: Dictionary) -> bool:
 		for h in hist:
 			if R.valid(h):
 				undo_stack.append(R.normalised(h))
+	while undo_stack.size() > UNDO_LIMIT:
+		undo_stack.pop_front()
 	if st["turn"] != 0 or st["phase"] == "over":
 		undo_stack.clear()
 	_clear_marks()
@@ -164,7 +174,8 @@ func _restore(g: Dictionary) -> bool:
 
 func persist() -> void:
 	save_data({"round_no": round_no, "scores": scores, "coach": coach_step, "reduced_motion": reduced_motion,
-		"mode": mode, "games_played": games_played, "games_won": games_won, "game": snapshot()})
+		"mode": mode, "games_played": games_played, "games_won": games_won,
+		"rounds_played": rounds_played, "rounds_won": rounds_won, "opp_level": opp_level, "game": snapshot()})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -397,11 +408,19 @@ func _refuse(message: String, t: int = -1) -> void:
 	render()
 
 
+## Snapshot the turn before a play, pass or draw; the oldest snapshot goes once the cap is reached.
+func _push_undo() -> void:
+	undo_stack.append(R.copy(st))
+	while undo_stack.size() > UNDO_LIMIT:
+		undo_stack.pop_front()
+
+
 func undo() -> void:
 	if not can_undo():
 		return
 	st = undo_stack.pop_back()
 	_clear_marks()
+	last_t = -1
 	note = ""
 	warn = ""
 	Feedback.play("tap", self)
@@ -421,7 +440,7 @@ func tap_boneyard() -> void:
 			_refuse("You have a tile to play.")
 		motion.shake(board.yard)
 		return
-	undo_stack.append(R.copy(st))
+	_push_undo()
 	var before: Array = (st["hands"][0] as Array).duplicate()
 	st = R.draw(st, 0)
 	for t in st["hands"][0]:
@@ -474,9 +493,9 @@ func tap_end(side: String) -> void:
 
 
 func _play(t: int, end: String) -> void:
+	_push_undo()
 	st = R.play(st, 0, t, end)
 	last_t = t
-	undo_stack.clear()
 	_clear_marks()
 	note = ""
 	warn = ""
@@ -496,8 +515,8 @@ func _play(t: int, end: String) -> void:
 func pass_turn() -> void:
 	if not can_pass_now():
 		return
+	_push_undo()
 	st = R.pass_turn(st, 0)
-	undo_stack.clear()
 	_clear_marks()
 	note = "You passed."
 	warn = ""
@@ -520,8 +539,13 @@ func _on_key() -> void:
 
 
 func _end_round() -> void:
+	# A finished round is final: undo never crosses it, because its score is already added.
+	undo_stack.clear()
 	var res: Dictionary = st["result"]
 	scores = R.add_score(scores, res)
+	rounds_played += 1
+	if int(res.get("winner", -1)) == 0:
+		rounds_won += 1
 	var mw := R.match_winner(scores)
 	if mw >= 0:
 		games_played += 1
@@ -552,7 +576,7 @@ func _ai_play() -> void:
 	while R.can_draw(st, 1):
 		st = R.draw(st, 1)
 		drew += 1
-	var p := AI.choose(st, 1)
+	var p: Dictionary = AI.choose_sharp(st, 1) if opp_level == "sharp" else AI.choose(st, 1)
 	if p.is_empty():
 		st = R.pass_turn(st, 1)
 		note = "Computer drew %d, then passed." % drew if drew > 0 else "Computer passed."
@@ -655,13 +679,19 @@ func qa_reset(seed_no: int) -> void:
 	instant = true
 	scores = [0, 0]
 	coach_step = COACH.size()
+	if seed_no > 999:
+		# Store capture passes a date seed: keep the title to a believable round number.
+		seed_no = seed_no % 40 + 1
 	start_round(seed_no if seed_no % 2 == 1 else seed_no + 1)
 
 
 ## Plays n of your turns through the game's own methods (draw when forced, else the computer's choice).
+## A run of several turns stops while you still hold two tiles, so a capture shows a table mid-round.
 func qa_play_moves(n: int) -> void:
 	for _i in n:
 		if not my_turn():
+			break
+		if n > 1 and (st["hands"][0] as Array).size() <= 2:
 			break
 		while can_draw_now():
 			tap_boneyard()

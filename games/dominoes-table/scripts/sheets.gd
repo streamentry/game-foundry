@@ -286,12 +286,14 @@ func _key(v: VBoxContainer, icon: Control, text: String) -> void:
 
 
 # ── menu ────────────────────────────────────────────────────────────────────
-func open_menu() -> void:
+func open_menu(refocus: String = "") -> void:
 	help_return = host.menu_btn
 	var v := _sheet()
 	_heading(v, "Dominoes Table", 28)
 	if host.games_played > 0:
 		Look.label(v, "Games won %d of %d" % [host.games_won, host.games_played], host.f_ui_bold, 18, INK)
+	if host.rounds_played > 0:
+		Look.label(v, "Rounds won %d of %d" % [host.rounds_won, host.rounds_played], host.f_ui_bold, 18, INK)
 	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
@@ -306,9 +308,41 @@ func open_menu() -> void:
 	_button(v, "New game", func() -> void:
 		close_sheets()
 		host.new_game())
+	_heading(v, "Computer", 20)
+	var levels := _row(8)
+	v.add_child(levels)
+	_level_button(levels, "Relaxed", "relaxed")
+	_level_button(levels, "Sharp", "sharp")
+	_text(v, "Sharp counts the tiles it can see. The round goes on.", 16, SOFT_INK)
 	_text(v, "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.", 16, SOFT_INK)
 	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
+	if refocus != "":
+		var fb := v.find_child("Level" + refocus.capitalize(), true, false)
+		if fb != null:
+			_focus_later(fb)
+
+
+func _level_button(parent: Node, text: String, level: String) -> Button:
+	var on: bool = host.opp_level == level
+	var b := Button.new()
+	b.name = "Level" + text
+	b.text = text + (" ✓" if on else "")
+	b.accessibility_name = "Computer: %s%s" % [level, ", selected" if on else ""]
+	b.custom_minimum_size = Vector2(0, 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var fill := GOLD if on else Color("#E8DDC2")
+	Look.dress(b, {"normal": Look.key(fill, 12, GOLD_EDGE if on else Color("#9C9275"), 3),
+		"hover": Look.key(fill.lightened(0.08), 12, INK, 3), "pressed": Look.box(GOLD, 12, GOLD_EDGE, 1),
+		"focus": Look.focus_ring(INK, 12), "ink": INK}, host.f_ui_bold, 18)
+	b.pressed.connect(func() -> void:
+		host.motion.press(b)
+		if host.opp_level != level:
+			host.opp_level = level
+			host.persist()
+			open_menu(level))
+	parent.add_child(b)
+	return b
 
 
 func _mode_button(parent: Node, text: String, m: String) -> Button:
