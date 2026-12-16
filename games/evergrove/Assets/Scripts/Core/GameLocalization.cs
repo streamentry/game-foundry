@@ -103,7 +103,10 @@ namespace Evergrove.Core
             "memory_tree_2","memory_tree_3","memory_bridge_2","memory_bridge_3",
             "memory_flowers_2","memory_flowers_3",
             "preview_title","preview_help","preview_apply","privacy_policy",
-            "garden_save","saved"
+            "garden_save","saved",
+            "help","help_title","help_turn","help_join","help_reach","help_key",
+            "help_rooted","help_open","help_clue","help_tap","help_water",
+            "help_spring","help_garden","help_why","why_edge","why_neighbour","why_join","help_none"
         };
 
         private static readonly string[] English = {
@@ -233,7 +236,25 @@ namespace Evergrove.Core
             "Make this change",
             "Privacy policy",
             "Save garden file…",
-            "Saved"
+            "Saved",
+            "Help",
+            "How to play",
+            "Turn a tile",
+            "Join the water",
+            "Reach the garden",
+            "Every mark",
+            "Rooted: cannot turn",
+            "Open end",
+            "A clue",
+            "Tap to turn",
+            "Water reached",
+            "Spring",
+            "Garden",
+            "Why?",
+            "Any other turn spills water off the edge.",
+            "Any other turn leaves a neighbour dry.",
+            "It joins the water already running.",
+            "Tap Guide me, then come back."
         };
 
         private static readonly Dictionary<string, int> Index = CreateIndex();

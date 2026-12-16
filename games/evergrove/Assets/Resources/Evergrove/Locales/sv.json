@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Sparat"
+    },
+    {
+      "key": "help",
+      "value": "Hjälp"
+    },
+    {
+      "key": "help_title",
+      "value": "Så spelar du"
+    },
+    {
+      "key": "help_turn",
+      "value": "Vrid en bricka"
+    },
+    {
+      "key": "help_join",
+      "value": "Förena vattnet"
+    },
+    {
+      "key": "help_reach",
+      "value": "Nå trädgården"
+    },
+    {
+      "key": "help_key",
+      "value": "Varje märke"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Rotad: kan inte vridas"
+    },
+    {
+      "key": "help_open",
+      "value": "Öppen ände"
+    },
+    {
+      "key": "help_clue",
+      "value": "En ledtråd"
+    },
+    {
+      "key": "help_tap",
+      "value": "Tryck för att vrida"
+    },
+    {
+      "key": "help_water",
+      "value": "Vatten nått"
+    },
+    {
+      "key": "help_spring",
+      "value": "Källa"
+    },
+    {
+      "key": "help_garden",
+      "value": "Trädgård"
+    },
+    {
+      "key": "help_why",
+      "value": "Varför?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Varje annat vrid spiller vatten över kanten."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Varje annat vrid lämnar en granne torr."
+    },
+    {
+      "key": "why_join",
+      "value": "Den förenas med vattnet som redan rinner."
+    },
+    {
+      "key": "help_none",
+      "value": "Tryck på ”Visa mig” och kom tillbaka."
     }
   ]
 }

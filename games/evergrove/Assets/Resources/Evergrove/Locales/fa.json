@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "ذخیره شد"
+    },
+    {
+      "key": "help",
+      "value": "راهنما"
+    },
+    {
+      "key": "help_title",
+      "value": "روش بازی"
+    },
+    {
+      "key": "help_turn",
+      "value": "کاشی را بچرخان"
+    },
+    {
+      "key": "help_join",
+      "value": "آب را وصل کن"
+    },
+    {
+      "key": "help_reach",
+      "value": "به باغ برسان"
+    },
+    {
+      "key": "help_key",
+      "value": "هر نشانه"
+    },
+    {
+      "key": "help_rooted",
+      "value": "ریشه‌دار: نمی‌چرخد"
+    },
+    {
+      "key": "help_open",
+      "value": "سر باز"
+    },
+    {
+      "key": "help_clue",
+      "value": "یک راهنما"
+    },
+    {
+      "key": "help_tap",
+      "value": "برای چرخاندن ضربه بزن"
+    },
+    {
+      "key": "help_water",
+      "value": "آب رسید"
+    },
+    {
+      "key": "help_spring",
+      "value": "چشمه"
+    },
+    {
+      "key": "help_garden",
+      "value": "باغ"
+    },
+    {
+      "key": "help_why",
+      "value": "چرا؟"
+    },
+    {
+      "key": "why_edge",
+      "value": "هر چرخش دیگر آب را از لبه بیرون می‌ریزد."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "هر چرخش دیگر همسایه را خشک می‌گذارد."
+    },
+    {
+      "key": "why_join",
+      "value": "به آبی که در جریان است می‌پیوندد."
+    },
+    {
+      "key": "help_none",
+      "value": "«راهنمایی‌ام کن» را بزن و برگرد."
     }
   ]
 }

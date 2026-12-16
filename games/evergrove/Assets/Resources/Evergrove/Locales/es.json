@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Guardado"
+    },
+    {
+      "key": "help",
+      "value": "Ayuda"
+    },
+    {
+      "key": "help_title",
+      "value": "Cómo jugar"
+    },
+    {
+      "key": "help_turn",
+      "value": "Girar una loseta"
+    },
+    {
+      "key": "help_join",
+      "value": "Unir el agua"
+    },
+    {
+      "key": "help_reach",
+      "value": "Llegar al jardín"
+    },
+    {
+      "key": "help_key",
+      "value": "Cada marca"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Enraizado: no gira"
+    },
+    {
+      "key": "help_open",
+      "value": "Extremo abierto"
+    },
+    {
+      "key": "help_clue",
+      "value": "Una pista"
+    },
+    {
+      "key": "help_tap",
+      "value": "Toca para girar"
+    },
+    {
+      "key": "help_water",
+      "value": "Agua alcanzada"
+    },
+    {
+      "key": "help_spring",
+      "value": "Manantial"
+    },
+    {
+      "key": "help_garden",
+      "value": "Jardín"
+    },
+    {
+      "key": "help_why",
+      "value": "¿Por qué?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Cualquier otro giro derrama agua fuera del borde."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Cualquier otro giro deja seco a un vecino."
+    },
+    {
+      "key": "why_join",
+      "value": "Se une al agua que ya corre."
+    },
+    {
+      "key": "help_none",
+      "value": "Toca «Guíame» y vuelve."
     }
   ]
 }

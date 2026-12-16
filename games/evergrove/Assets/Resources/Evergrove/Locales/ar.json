@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "تم الحفظ"
+    },
+    {
+      "key": "help",
+      "value": "مساعدة"
+    },
+    {
+      "key": "help_title",
+      "value": "طريقة اللعب"
+    },
+    {
+      "key": "help_turn",
+      "value": "أدر البلاطة"
+    },
+    {
+      "key": "help_join",
+      "value": "صِل الماء"
+    },
+    {
+      "key": "help_reach",
+      "value": "اوصل الماء إلى الحديقة"
+    },
+    {
+      "key": "help_key",
+      "value": "كل علامة"
+    },
+    {
+      "key": "help_rooted",
+      "value": "متجذّر: لا يدور"
+    },
+    {
+      "key": "help_open",
+      "value": "طرف مفتوح"
+    },
+    {
+      "key": "help_clue",
+      "value": "تلميح"
+    },
+    {
+      "key": "help_tap",
+      "value": "اضغط للتدوير"
+    },
+    {
+      "key": "help_water",
+      "value": "وصل الماء"
+    },
+    {
+      "key": "help_spring",
+      "value": "نبع"
+    },
+    {
+      "key": "help_garden",
+      "value": "حديقة"
+    },
+    {
+      "key": "help_why",
+      "value": "لماذا؟"
+    },
+    {
+      "key": "why_edge",
+      "value": "أي تدوير آخر يسكب الماء خارج الحافة."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "أي تدوير آخر يترك الجار جافًا."
+    },
+    {
+      "key": "why_join",
+      "value": "يتصل بالماء الجاري بالفعل."
+    },
+    {
+      "key": "help_none",
+      "value": "اضغط «أرشدني» ثم عُد."
     }
   ]
 }

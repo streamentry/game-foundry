@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Imehifadhiwa"
+    },
+    {
+      "key": "help",
+      "value": "Msaada"
+    },
+    {
+      "key": "help_title",
+      "value": "Jinsi ya kucheza"
+    },
+    {
+      "key": "help_turn",
+      "value": "Zungusha kigae"
+    },
+    {
+      "key": "help_join",
+      "value": "Unganisha maji"
+    },
+    {
+      "key": "help_reach",
+      "value": "Fikia bustani"
+    },
+    {
+      "key": "help_key",
+      "value": "Kila alama"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Imekita mizizi: haiwezi kuzungushwa"
+    },
+    {
+      "key": "help_open",
+      "value": "Mwisho wazi"
+    },
+    {
+      "key": "help_clue",
+      "value": "Kidokezo"
+    },
+    {
+      "key": "help_tap",
+      "value": "Gusa kuzungusha"
+    },
+    {
+      "key": "help_water",
+      "value": "Maji yamefika"
+    },
+    {
+      "key": "help_spring",
+      "value": "Chemchemi"
+    },
+    {
+      "key": "help_garden",
+      "value": "Bustani"
+    },
+    {
+      "key": "help_why",
+      "value": "Kwa nini?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Mzunguko mwingine humwaga maji nje ya ukingo."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Mzunguko mwingine humwacha jirani kavu."
+    },
+    {
+      "key": "why_join",
+      "value": "Hujiunga na maji yanayotiririka tayari."
+    },
+    {
+      "key": "help_none",
+      "value": "Gusa “Niongoze”, kisha urudi."
     }
   ]
 }

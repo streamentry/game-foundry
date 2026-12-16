@@ -1010,7 +1010,7 @@ internal static class Program
                LocaleShippingPolicy.Resolve("ja", true) == "ja" &&
                LocaleShippingPolicy.Resolve("invalid", true) == "en",
             "old research preferences and auto-detected draft locales safely fall back");
-        Expect(GameLocalization.Keys.Count == 127,"authoritative localization keys");
+        Expect(GameLocalization.Keys.Count == 145, "authoritative localization keys"); // I438 adds 18 help keys
         Expect(GameLocalization.Normalize("zh-Hant-TW") == "zh-Hant", "traditional Chinese script");
         Expect(GameLocalization.Normalize("zh-TW") == "zh-Hant", "Taiwan defaults traditional");
         Expect(GameLocalization.Normalize("zh-HK") == "zh-Hant", "Hong Kong defaults traditional");
@@ -1998,6 +1998,8 @@ internal static class Program
             assertions += HandOffWordsTests.Run(); // vision 20261130-0801 idea 2
             assertions += ShippedBoardPinTests.Run(); // vision 20261130-1201 idea 1
             assertions += HintReasonTests.Run(); // vision 20261130-1601 idea 2
+            assertions += HintPointsTests.Run(); // I438: the help sheet's Why? points at its squares
+            assertions += HelpSheetTests.Run(); // I438: a "?" on every play screen and a pictured key
             assertions += HintCarryTests.Run(); // vision 20261130-1601 idea 3
             assertions += StillBloomTests.Run(); // vision 20261130-1601 idea 4
             assertions += NotificationWeekTests.Run();

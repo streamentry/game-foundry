@@ -998,10 +998,10 @@ namespace Evergrove.UnityClient
             Vector3 local = root.InverseTransformPoint(rect.position);
             float half = rect.rect.width / 2f, limit = root.rect.width / 2f - 8f;
             rect.anchoredPosition += new Vector2(Mathf.Clamp(local.x, -limit + half, limit - half) - local.x, 0f);
-            // I398: anchored to a whole screen (home, a visit), "above it" would be off the top:
-            // keep the toast on screen, below the top chrome.
-            // I428 (P26, 150% text): the top chrome grows with the text, so the clearance does too.
-            float maxTop = root.rect.yMax - 96f * Mathf.Max(1f, TextScale.Percent / 100f);
+            // I398: keep the toast below the top chrome; I438: that chrome reaches the 48 pt help token inside the safe area.
+            float safeTop = root.rect.height * (1f - Screen.safeArea.yMax / Mathf.Max(1f, Screen.height));
+            float clearance = (16f + EvergroveApp.HelpSize + 10f) * Mathf.Max(1f, TextScale.Percent / 100f);
+            float maxTop = root.rect.yMax - safeTop - clearance;
             if (local.y + rect.rect.height > maxTop)
                 rect.anchoredPosition += new Vector2(0f, maxTop - (local.y + rect.rect.height));
             current = node.AddComponent<RuleToast>();

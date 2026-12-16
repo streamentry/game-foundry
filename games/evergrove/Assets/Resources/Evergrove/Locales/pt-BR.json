@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Salvo"
+    },
+    {
+      "key": "help",
+      "value": "Ajuda"
+    },
+    {
+      "key": "help_title",
+      "value": "Como jogar"
+    },
+    {
+      "key": "help_turn",
+      "value": "Girar uma peça"
+    },
+    {
+      "key": "help_join",
+      "value": "Unir a água"
+    },
+    {
+      "key": "help_reach",
+      "value": "Chegar ao jardim"
+    },
+    {
+      "key": "help_key",
+      "value": "Cada marca"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Enraizado: não gira"
+    },
+    {
+      "key": "help_open",
+      "value": "Extremidade aberta"
+    },
+    {
+      "key": "help_clue",
+      "value": "Uma dica"
+    },
+    {
+      "key": "help_tap",
+      "value": "Toque para girar"
+    },
+    {
+      "key": "help_water",
+      "value": "Água alcançada"
+    },
+    {
+      "key": "help_spring",
+      "value": "Nascente"
+    },
+    {
+      "key": "help_garden",
+      "value": "Jardim"
+    },
+    {
+      "key": "help_why",
+      "value": "Por quê?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Qualquer outro giro derrama água para fora da borda."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Qualquer outro giro deixa um vizinho seco."
+    },
+    {
+      "key": "why_join",
+      "value": "Ele se junta à água que já corre."
+    },
+    {
+      "key": "help_none",
+      "value": "Toque em «Guie-me» e volte."
     }
   ]
 }

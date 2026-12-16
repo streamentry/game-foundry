@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Zapisano"
+    },
+    {
+      "key": "help",
+      "value": "Pomoc"
+    },
+    {
+      "key": "help_title",
+      "value": "Jak grać"
+    },
+    {
+      "key": "help_turn",
+      "value": "Obróć kafelek"
+    },
+    {
+      "key": "help_join",
+      "value": "Połącz wodę"
+    },
+    {
+      "key": "help_reach",
+      "value": "Doprowadź do ogrodu"
+    },
+    {
+      "key": "help_key",
+      "value": "Każdy znak"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Zakorzeniony: nie obraca się"
+    },
+    {
+      "key": "help_open",
+      "value": "Otwarty koniec"
+    },
+    {
+      "key": "help_clue",
+      "value": "Podpowiedź"
+    },
+    {
+      "key": "help_tap",
+      "value": "Dotknij, aby obrócić"
+    },
+    {
+      "key": "help_water",
+      "value": "Woda dotarła"
+    },
+    {
+      "key": "help_spring",
+      "value": "Źródło"
+    },
+    {
+      "key": "help_garden",
+      "value": "Ogród"
+    },
+    {
+      "key": "help_why",
+      "value": "Dlaczego?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Każdy inny obrót wylewa wodę za krawędź."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Każdy inny obrót zostawia sąsiada suchego."
+    },
+    {
+      "key": "why_join",
+      "value": "Dołącza do już płynącej wody."
+    },
+    {
+      "key": "help_none",
+      "value": "Dotknij „Poprowadź mnie” i wróć."
     }
   ]
 }

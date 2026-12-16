@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Gespeichert"
+    },
+    {
+      "key": "help",
+      "value": "Hilfe"
+    },
+    {
+      "key": "help_title",
+      "value": "So wird gespielt"
+    },
+    {
+      "key": "help_turn",
+      "value": "Plättchen drehen"
+    },
+    {
+      "key": "help_join",
+      "value": "Wasser verbinden"
+    },
+    {
+      "key": "help_reach",
+      "value": "Zum Garten leiten"
+    },
+    {
+      "key": "help_key",
+      "value": "Jede Markierung"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Verwurzelt: lässt sich nicht drehen"
+    },
+    {
+      "key": "help_open",
+      "value": "Offenes Ende"
+    },
+    {
+      "key": "help_clue",
+      "value": "Ein Hinweis"
+    },
+    {
+      "key": "help_tap",
+      "value": "Tippen zum Drehen"
+    },
+    {
+      "key": "help_water",
+      "value": "Wasser erreicht"
+    },
+    {
+      "key": "help_spring",
+      "value": "Quelle"
+    },
+    {
+      "key": "help_garden",
+      "value": "Garten"
+    },
+    {
+      "key": "help_why",
+      "value": "Warum?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Jede andere Drehung lässt Wasser über den Rand laufen."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Jede andere Drehung lässt einen Nachbarn trocken."
+    },
+    {
+      "key": "why_join",
+      "value": "Es verbindet sich mit dem bereits fließenden Wasser."
+    },
+    {
+      "key": "help_none",
+      "value": "Tippe auf „Führe mich“, dann komm zurück."
     }
   ]
 }

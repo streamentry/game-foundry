@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "சேமிக்கப்பட்டது"
+    },
+    {
+      "key": "help",
+      "value": "உதவி"
+    },
+    {
+      "key": "help_title",
+      "value": "எப்படி விளையாடுவது"
+    },
+    {
+      "key": "help_turn",
+      "value": "ஓட்டைச் சுழற்று"
+    },
+    {
+      "key": "help_join",
+      "value": "நீரை இணை"
+    },
+    {
+      "key": "help_reach",
+      "value": "தோட்டத்தை அடை"
+    },
+    {
+      "key": "help_key",
+      "value": "ஒவ்வொரு அடையாளம்"
+    },
+    {
+      "key": "help_rooted",
+      "value": "வேரூன்றியது: சுழற்ற முடியாது"
+    },
+    {
+      "key": "help_open",
+      "value": "திறந்த முனை"
+    },
+    {
+      "key": "help_clue",
+      "value": "ஒரு குறிப்பு"
+    },
+    {
+      "key": "help_tap",
+      "value": "சுழற்ற தட்டு"
+    },
+    {
+      "key": "help_water",
+      "value": "நீர் வந்தது"
+    },
+    {
+      "key": "help_spring",
+      "value": "ஊற்று"
+    },
+    {
+      "key": "help_garden",
+      "value": "தோட்டம்"
+    },
+    {
+      "key": "help_why",
+      "value": "ஏன்?"
+    },
+    {
+      "key": "why_edge",
+      "value": "வேறு எந்த சுழற்சியும் நீரை விளிம்புக்கு வெளியே சிந்தும்."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "வேறு எந்த சுழற்சியும் அண்டையை வறண்டதாக விடும்."
+    },
+    {
+      "key": "why_join",
+      "value": "ஏற்கனவே ஓடும் நீரோடு இணைகிறது."
+    },
+    {
+      "key": "help_none",
+      "value": "\"வழிகாட்டு\" என்பதைத் தட்டி, பிறகு திரும்பு."
     }
   ]
 }

@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Bewaard"
+    },
+    {
+      "key": "help",
+      "value": "Hulp"
+    },
+    {
+      "key": "help_title",
+      "value": "Zo speel je"
+    },
+    {
+      "key": "help_turn",
+      "value": "Draai een tegel"
+    },
+    {
+      "key": "help_join",
+      "value": "Verbind het water"
+    },
+    {
+      "key": "help_reach",
+      "value": "Bereik de tuin"
+    },
+    {
+      "key": "help_key",
+      "value": "Elk merkteken"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Geworteld: kan niet draaien"
+    },
+    {
+      "key": "help_open",
+      "value": "Open uiteinde"
+    },
+    {
+      "key": "help_clue",
+      "value": "Een hint"
+    },
+    {
+      "key": "help_tap",
+      "value": "Tik om te draaien"
+    },
+    {
+      "key": "help_water",
+      "value": "Water bereikt"
+    },
+    {
+      "key": "help_spring",
+      "value": "Bron"
+    },
+    {
+      "key": "help_garden",
+      "value": "Tuin"
+    },
+    {
+      "key": "help_why",
+      "value": "Waarom?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Elke andere draai laat water over de rand lopen."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Elke andere draai laat een buur droog."
+    },
+    {
+      "key": "why_join",
+      "value": "Het sluit aan bij het water dat al stroomt."
+    },
+    {
+      "key": "help_none",
+      "value": "Tik op ‘Leid me’ en kom terug."
     }
   ]
 }

@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "נשמר"
+    },
+    {
+      "key": "help",
+      "value": "עזרה"
+    },
+    {
+      "key": "help_title",
+      "value": "איך לשחק"
+    },
+    {
+      "key": "help_turn",
+      "value": "סובב אריח"
+    },
+    {
+      "key": "help_join",
+      "value": "חבר את המים"
+    },
+    {
+      "key": "help_reach",
+      "value": "הגע לגן"
+    },
+    {
+      "key": "help_key",
+      "value": "כל סימן"
+    },
+    {
+      "key": "help_rooted",
+      "value": "מושרש: אינו מסתובב"
+    },
+    {
+      "key": "help_open",
+      "value": "קצה פתוח"
+    },
+    {
+      "key": "help_clue",
+      "value": "רמז"
+    },
+    {
+      "key": "help_tap",
+      "value": "הקש כדי לסובב"
+    },
+    {
+      "key": "help_water",
+      "value": "המים הגיעו"
+    },
+    {
+      "key": "help_spring",
+      "value": "מעיין"
+    },
+    {
+      "key": "help_garden",
+      "value": "גן"
+    },
+    {
+      "key": "help_why",
+      "value": "למה?"
+    },
+    {
+      "key": "why_edge",
+      "value": "כל סיבוב אחר שופך מים מעבר לקצה."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "כל סיבוב אחר משאיר שכן יבש."
+    },
+    {
+      "key": "why_join",
+      "value": "הוא מתחבר למים שכבר זורמים."
+    },
+    {
+      "key": "help_none",
+      "value": "הקש \"הובל אותי\" וחזור."
     }
   ]
 }

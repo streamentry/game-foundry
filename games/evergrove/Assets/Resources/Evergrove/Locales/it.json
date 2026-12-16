@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Salvato"
+    },
+    {
+      "key": "help",
+      "value": "Aiuto"
+    },
+    {
+      "key": "help_title",
+      "value": "Come si gioca"
+    },
+    {
+      "key": "help_turn",
+      "value": "Ruota una tessera"
+    },
+    {
+      "key": "help_join",
+      "value": "Unisci l’acqua"
+    },
+    {
+      "key": "help_reach",
+      "value": "Raggiungi il giardino"
+    },
+    {
+      "key": "help_key",
+      "value": "Ogni segno"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Radicato: non ruota"
+    },
+    {
+      "key": "help_open",
+      "value": "Estremità aperta"
+    },
+    {
+      "key": "help_clue",
+      "value": "Un indizio"
+    },
+    {
+      "key": "help_tap",
+      "value": "Tocca per ruotare"
+    },
+    {
+      "key": "help_water",
+      "value": "Acqua raggiunta"
+    },
+    {
+      "key": "help_spring",
+      "value": "Sorgente"
+    },
+    {
+      "key": "help_garden",
+      "value": "Giardino"
+    },
+    {
+      "key": "help_why",
+      "value": "Perché?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Qualsiasi altro giro fa uscire l’acqua dal bordo."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Qualsiasi altro giro lascia asciutto un vicino."
+    },
+    {
+      "key": "why_join",
+      "value": "Si unisce all’acqua che scorre già."
+    },
+    {
+      "key": "help_none",
+      "value": "Tocca «Guidami», poi torna qui."
     }
   ]
 }
