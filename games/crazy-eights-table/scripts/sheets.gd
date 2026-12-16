@@ -357,6 +357,8 @@ func open_menu() -> void:
 	_heading(v, "Crazy Eights Table", 28)
 	if host.games_played > 0:
 		Look.label(v, "Games won %d of %d" % [host.games_won, host.games_played], host.f_ui_bold, 18, INK)
+	if host.hands_played > 0:
+		Look.label(v, "Hands won %d of %d" % [host.hands_won, host.hands_played], host.f_ui, 18, INK)
 	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on

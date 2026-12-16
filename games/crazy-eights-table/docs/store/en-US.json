@@ -11,7 +11,7 @@
   "promotional_text": "Play Crazy Eights against one to three computer players, offline, with hints that explain themselves.",
   "description": "Play classic Crazy Eights against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to 100. Drawn cards with four-colour suits, hints that show the card and say why, and unlimited undo for draws. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
   "keywords": "crazy eights,card game,eights,cards,classic,family,offline,vs computer,matching,wild",
-  "release_notes": "First release: Crazy Eights against one to three computers, with hints that explain themselves.",
+  "release_notes": "Fixed a rare hand that could go around the table forever; it now ends as a blocked table. New: the menu shows how many hands you have won, with no streaks. Hints are shorter and always name a legal play.",
   "support_url": "https://runlumi.app/games/crazy-eights-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {

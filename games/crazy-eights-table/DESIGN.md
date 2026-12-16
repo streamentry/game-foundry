@@ -19,10 +19,10 @@ First real move: one tap on a raised card. Signature moment: the suit picker, fo
 ## Core loop & pacing
 Play a card that matches the top card's suit or rank, or an 8 (wild: play it any time, then name a suit). With no match, draw from the stock until you can play (default) or draw one card and pass (house rule). Drawing is only allowed when nothing matches. The computer players reply one at a time, about 0.8 s each (instant with Reduce motion). Nothing is timed. Undo is unlimited inside your own turn: it takes back every draw and the 8 you just played while you are naming a suit. It stops when the turn passes.
 
-Rules as built (choices are listed in the README): 52 cards, 5 each with two players, 7 each with three or four, the starter card is never an 8, a card must match suit or rank of the top card or the named suit after an 8, empty stock is refilled by shuffling the pile under its top card, everyone passing blocks the table and the lowest hand wins. When a hand ends, each player except the winner adds their leftover cards to their score (8 = 50, J Q K and 10 = 10, ace = 1, others their number). Lowest score is best. When anyone reaches 100 the match ends and the lowest total wins. "One hand only" makes a single hand the whole game.
+Rules as built (choices are listed in the README): 52 cards, 5 each with two players, 7 each with three or four, the starter card is never an 8, a card must match suit or rank of the top card or the named suit after an 8, empty stock is refilled by shuffling the pile under its top card, everyone passing blocks the table and the lowest hand wins; a hand that has reshuffled the pile six times is going in circles and ends the same way (blocked table, lowest hand wins). When a hand ends, each player except the winner adds their leftover cards to their score (8 = 50, J Q K and 10 = 10, ace = 1, others their number). Lowest score is best. When anyone reaches 100 the match ends and the lowest total wins. "One hand only" makes a single hand the whole game.
 
 ## Retention (ethical)
-A running score per player and "games won of played" in the menu. No streaks, daily pressure, currency, energy, notifications or ads.
+A running score per player, "games won of played" and "hands won of played" in the menu (a lifetime ledger kept on the device; the hands line appears after your first finished hand). No streaks, daily pressure, currency, energy, notifications or ads.
 
 ## Visual system
 | Token | Hex | Use |
@@ -63,6 +63,9 @@ Short, plain, adult. The status line holds at most 10 words ("Match the suit or 
 
 ## Accessibility
 16 px text floor, Larger text, High contrast, Reduce motion, 44 pt targets on all buttons, four-colour suits, safe-area insets, undo inside your turn, drawn suit icons so no suit depends on a font glyph, and a "?" sheet with the rules in three illustrated steps, a key to every mark and "Why?" for the last hint (it says why that card, or the stock, is the move).
+
+## Local events (nothing is recorded or sent)
+Saved on the device only: hand number, scores, settings, `games_played`, `games_won`, `hands_played`, `hands_won`, the current hand and its undo history. No analytics, accounts or network.
 
 ## Known limits
 - The computer reads only its own hand and the pile. It does not count cards or remember what you drew, so it is simple and beatable.

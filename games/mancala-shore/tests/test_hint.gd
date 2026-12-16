@@ -71,8 +71,10 @@ func _check_hint_on_real_game(scene: Node) -> void:
 	var path: Array = R.sow(scene.board, 0, scene.hint_pit)["path"]
 	expect(scene.hint_path == path, "the scene stores the hinted sowing path")
 	expect(scene.board_view.hint_path == path, "the board view receives the hinted path")
-	expect(scene.narration.begins_with("%s would sow from pit" % AI.NAMES[2]), "narration explains the hint: " + scene.narration)
-	expect(scene.narration == scene.hint_reason(scene.board, scene.hint_pit), "narration is exactly the hint sentence")
+	expect(scene.narration == "Try pit %d." % (scene.hint_pit + 1), "the status line shows the move only: " + scene.narration)
+	expect(scene.hint_why.begins_with("%s would sow from pit" % AI.NAMES[2]), "the reason is kept for the Why? line: " + scene.hint_why)
+	expect(scene.hint_why == scene.hint_reason(scene.board, scene.hint_pit), "Why? is exactly the hint sentence")
+	expect(scene.why_text() == scene.hint_why, "why_text returns the sentence while a hint is showing")
 
 
 func _check_path_clears_after_move(scene: Node) -> void:

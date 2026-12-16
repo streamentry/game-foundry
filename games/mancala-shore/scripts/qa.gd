@@ -65,6 +65,11 @@ func mode(name: String) -> void:
 			reset(9)
 			play_moves(2)
 			g._open_menu(false)
+		"help":
+			reset(3)
+			play_moves(2)
+			g._hint()
+			g.open_help()
 		"two":
 			_start_two(11)
 			_play_both(5)
