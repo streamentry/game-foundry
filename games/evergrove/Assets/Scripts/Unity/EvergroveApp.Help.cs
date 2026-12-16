@@ -301,7 +301,7 @@ namespace Evergrove.UnityClient
                 Fill(tile.GetComponent<RectTransform>());
                 var card = tile.AddComponent<Image>();
                 MosseloraArt.PaperTile(card, 9); // the same paper tile the board lays
-                card.color = MosseloraTheme.TileFill(false, false, false, -1, -1, 0, 1);
+                card.color = MosseloraTheme.DryTile; // the board's unreached tile
                 card.raycastTarget = false;
                 MosseloraArt.Edge(tile.transform, MosseloraTheme.TileEdge, 9);
                 var piece = Node("Piece", tile.transform);
