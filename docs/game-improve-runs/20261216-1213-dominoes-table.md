@@ -30,3 +30,6 @@ Real devices, VoiceOver/TalkBack, players aged 40+, how Sharp feels to people (t
 
 ## Next suggested idea
 In-game localization: move every player string into a translation table, add a language picker and font fallbacks, and add a locale gate. Then add the nudge bank and `test_nudge_rules`.
+
+## Release (2026-12-17)
+Owner direction: "Ship 1.0.1 to iOS". Built from main 4e11f8ff (IPA verified 1.0.1 / 2), uploaded with altool, opened version 1.0.1, pushed en-US text, 49 Apple locales (machine drafts) and 3 screenshots from the real build, attached build 2 and submitted: **WAITING_FOR_REVIEW** (submission 3ef07b73). Not approved and not live; 1.0.0 stays live. Android unchanged: no Play app yet.
