@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Na-save"
+    },
+    {
+      "key": "help",
+      "value": "Tulong"
+    },
+    {
+      "key": "help_title",
+      "value": "Paano laruin"
+    },
+    {
+      "key": "help_turn",
+      "value": "Iikot ang tile"
+    },
+    {
+      "key": "help_join",
+      "value": "Ikonekta ang tubig"
+    },
+    {
+      "key": "help_reach",
+      "value": "Maabot ang hardin"
+    },
+    {
+      "key": "help_key",
+      "value": "Bawat marka"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Nakaugat: hindi maiikot"
+    },
+    {
+      "key": "help_open",
+      "value": "Bukas na dulo"
+    },
+    {
+      "key": "help_clue",
+      "value": "Isang pahiwatig"
+    },
+    {
+      "key": "help_tap",
+      "value": "I-tap para iikot"
+    },
+    {
+      "key": "help_water",
+      "value": "Naabot ang tubig"
+    },
+    {
+      "key": "help_spring",
+      "value": "Bukal"
+    },
+    {
+      "key": "help_garden",
+      "value": "Hardin"
+    },
+    {
+      "key": "help_why",
+      "value": "Bakit?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Ang ibang pag-ikot ay nagtatapon ng tubig sa gilid."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Ang ibang pag-ikot ay nag-iiwan ng tuyong kapitbahay."
+    },
+    {
+      "key": "why_join",
+      "value": "Sumasama ito sa tubig na umaagos na."
+    },
+    {
+      "key": "help_none",
+      "value": "I-tap ang “Gabayan ako”, pagkatapos bumalik."
     }
   ]
 }

@@ -81,6 +81,7 @@ internal static class TouchTargetTests
             "name field InputField: NameField height (verify in tour)",
             "letter tap-to-close layer: full screen",
             "neighbour tap-to-close layer: full screen",
+            "help token (EvergroveApp.Help.cs): 48 x 48 literal sizeDelta",
         },
     };
 

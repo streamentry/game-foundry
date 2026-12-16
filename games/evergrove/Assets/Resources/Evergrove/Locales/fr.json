@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Enregistré"
+    },
+    {
+      "key": "help",
+      "value": "Aide"
+    },
+    {
+      "key": "help_title",
+      "value": "Comment jouer"
+    },
+    {
+      "key": "help_turn",
+      "value": "Tourner une tuile"
+    },
+    {
+      "key": "help_join",
+      "value": "Relier l’eau"
+    },
+    {
+      "key": "help_reach",
+      "value": "Atteindre le jardin"
+    },
+    {
+      "key": "help_key",
+      "value": "Chaque repère"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Enraciné : ne tourne pas"
+    },
+    {
+      "key": "help_open",
+      "value": "Extrémité ouverte"
+    },
+    {
+      "key": "help_clue",
+      "value": "Un indice"
+    },
+    {
+      "key": "help_tap",
+      "value": "Touchez pour tourner"
+    },
+    {
+      "key": "help_water",
+      "value": "Eau atteinte"
+    },
+    {
+      "key": "help_spring",
+      "value": "Source"
+    },
+    {
+      "key": "help_garden",
+      "value": "Jardin"
+    },
+    {
+      "key": "help_why",
+      "value": "Pourquoi ?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Tout autre quart de tour fait déborder l’eau."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Tout autre quart de tour assèche un voisin."
+    },
+    {
+      "key": "why_join",
+      "value": "Il rejoint l’eau qui coule déjà."
+    },
+    {
+      "key": "help_none",
+      "value": "Touchez « Guide-moi », puis revenez."
     }
   ]
 }

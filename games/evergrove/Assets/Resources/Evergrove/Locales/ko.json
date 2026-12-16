@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "저장됨"
+    },
+    {
+      "key": "help",
+      "value": "도움말"
+    },
+    {
+      "key": "help_title",
+      "value": "놀이 방법"
+    },
+    {
+      "key": "help_turn",
+      "value": "타일 돌리기"
+    },
+    {
+      "key": "help_join",
+      "value": "물 잇기"
+    },
+    {
+      "key": "help_reach",
+      "value": "정원에 닿기"
+    },
+    {
+      "key": "help_key",
+      "value": "모든 표시"
+    },
+    {
+      "key": "help_rooted",
+      "value": "뿌리내림: 돌릴 수 없음"
+    },
+    {
+      "key": "help_open",
+      "value": "열린 끝"
+    },
+    {
+      "key": "help_clue",
+      "value": "힌트"
+    },
+    {
+      "key": "help_tap",
+      "value": "눌러서 돌리기"
+    },
+    {
+      "key": "help_water",
+      "value": "물이 닿음"
+    },
+    {
+      "key": "help_spring",
+      "value": "샘"
+    },
+    {
+      "key": "help_garden",
+      "value": "정원"
+    },
+    {
+      "key": "help_why",
+      "value": "왜?"
+    },
+    {
+      "key": "why_edge",
+      "value": "다른 방향으로 돌리면 물이 가장자리 밖으로 흘러넘칩니다."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "다른 방향으로 돌리면 이웃이 마릅니다."
+    },
+    {
+      "key": "why_join",
+      "value": "이미 흐르는 물과 이어집니다."
+    },
+    {
+      "key": "help_none",
+      "value": "“안내해 줘”를 누른 뒤 돌아오세요."
     }
   ]
 }

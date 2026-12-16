@@ -84,6 +84,12 @@ namespace Evergrove.UnityClient
                     if (cell >= 0 && map.CanPlace(layout, cell) && !PlantedAt(cell)) { OnMapLand(cell); return; }
         }
 
+        // I438 tour: the "?" page with a live hint behind its Why?, then back to play.
+        internal void QaOpenHelp() { OpenHelp(); }
+        internal void QaCloseHelp() { CloseHelp(); }
+        internal void QaHelpToBottom() { if (helpScroll != null) helpScroll.verticalNormalizedPosition = 0f; }
+        internal void QaHint() { UseGentleHint(); }
+
         internal void QaTalk(int villager)
         {
             if (villager < 0) { speakingWith = -1; Rebuild(); return; }

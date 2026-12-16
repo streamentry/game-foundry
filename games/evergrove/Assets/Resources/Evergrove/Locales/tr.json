@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Kaydedildi"
+    },
+    {
+      "key": "help",
+      "value": "Yardım"
+    },
+    {
+      "key": "help_title",
+      "value": "Nasıl oynanır"
+    },
+    {
+      "key": "help_turn",
+      "value": "Karoyu döndür"
+    },
+    {
+      "key": "help_join",
+      "value": "Suyu birleştir"
+    },
+    {
+      "key": "help_reach",
+      "value": "Bahçeye ulaş"
+    },
+    {
+      "key": "help_key",
+      "value": "Her işaret"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Köklenmiş: dönmez"
+    },
+    {
+      "key": "help_open",
+      "value": "Açık uç"
+    },
+    {
+      "key": "help_clue",
+      "value": "Bir ipucu"
+    },
+    {
+      "key": "help_tap",
+      "value": "Döndürmek için dokun"
+    },
+    {
+      "key": "help_water",
+      "value": "Suya ulaşıldı"
+    },
+    {
+      "key": "help_spring",
+      "value": "Kaynak"
+    },
+    {
+      "key": "help_garden",
+      "value": "Bahçe"
+    },
+    {
+      "key": "help_why",
+      "value": "Neden?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Başka her dönüş suyu kenardan döker."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Başka her dönüş bir komşuyu kuru bırakır."
+    },
+    {
+      "key": "why_join",
+      "value": "Zaten akan suya katılır."
+    },
+    {
+      "key": "help_none",
+      "value": "“Bana yol göster”e dokun, sonra geri gel."
     }
   ]
 }

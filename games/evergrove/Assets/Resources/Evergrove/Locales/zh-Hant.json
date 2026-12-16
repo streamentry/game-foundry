@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "已儲存"
+    },
+    {
+      "key": "help",
+      "value": "說明"
+    },
+    {
+      "key": "help_title",
+      "value": "玩法"
+    },
+    {
+      "key": "help_turn",
+      "value": "轉動瓦片"
+    },
+    {
+      "key": "help_join",
+      "value": "連接水流"
+    },
+    {
+      "key": "help_reach",
+      "value": "通向花園"
+    },
+    {
+      "key": "help_key",
+      "value": "每個標記"
+    },
+    {
+      "key": "help_rooted",
+      "value": "扎根：無法轉動"
+    },
+    {
+      "key": "help_open",
+      "value": "開口端"
+    },
+    {
+      "key": "help_clue",
+      "value": "提示"
+    },
+    {
+      "key": "help_tap",
+      "value": "輕點轉動"
+    },
+    {
+      "key": "help_water",
+      "value": "水流到達"
+    },
+    {
+      "key": "help_spring",
+      "value": "泉眼"
+    },
+    {
+      "key": "help_garden",
+      "value": "花園"
+    },
+    {
+      "key": "help_why",
+      "value": "為什麼？"
+    },
+    {
+      "key": "why_edge",
+      "value": "其他任何轉向都會讓水溢出邊緣。"
+    },
+    {
+      "key": "why_neighbour",
+      "value": "其他任何轉向都會讓相鄰瓦片乾涸。"
+    },
+    {
+      "key": "why_join",
+      "value": "它與已經流動的水相連。"
+    },
+    {
+      "key": "help_none",
+      "value": "輕點「引導我」，然後回來。"
     }
   ]
 }

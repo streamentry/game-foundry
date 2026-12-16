@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Đã lưu"
+    },
+    {
+      "key": "help",
+      "value": "Trợ giúp"
+    },
+    {
+      "key": "help_title",
+      "value": "Cách chơi"
+    },
+    {
+      "key": "help_turn",
+      "value": "Xoay ô"
+    },
+    {
+      "key": "help_join",
+      "value": "Nối nước"
+    },
+    {
+      "key": "help_reach",
+      "value": "Đến khu vườn"
+    },
+    {
+      "key": "help_key",
+      "value": "Mỗi dấu"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Bám rễ: không xoay được"
+    },
+    {
+      "key": "help_open",
+      "value": "Đầu hở"
+    },
+    {
+      "key": "help_clue",
+      "value": "Một gợi ý"
+    },
+    {
+      "key": "help_tap",
+      "value": "Chạm để xoay"
+    },
+    {
+      "key": "help_water",
+      "value": "Nước đã đến"
+    },
+    {
+      "key": "help_spring",
+      "value": "Mạch nước"
+    },
+    {
+      "key": "help_garden",
+      "value": "Khu vườn"
+    },
+    {
+      "key": "help_why",
+      "value": "Vì sao?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Lần xoay khác sẽ làm nước tràn ra ngoài mép."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Lần xoay khác sẽ để hàng xóm khô."
+    },
+    {
+      "key": "why_join",
+      "value": "Nó nối với dòng nước đang chảy."
+    },
+    {
+      "key": "help_none",
+      "value": "Chạm “Dẫn tôi”, rồi quay lại."
     }
   ]
 }

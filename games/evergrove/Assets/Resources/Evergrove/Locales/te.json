@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "సేవ్ అయింది"
+    },
+    {
+      "key": "help",
+      "value": "సహాయం"
+    },
+    {
+      "key": "help_title",
+      "value": "ఎలా ఆడాలి"
+    },
+    {
+      "key": "help_turn",
+      "value": "టైల్ తిప్పండి"
+    },
+    {
+      "key": "help_join",
+      "value": "నీటిని కలపండి"
+    },
+    {
+      "key": "help_reach",
+      "value": "తోటను చేరండి"
+    },
+    {
+      "key": "help_key",
+      "value": "ప్రతి గుర్తు"
+    },
+    {
+      "key": "help_rooted",
+      "value": "వేరుపాటు: తిప్పలేము"
+    },
+    {
+      "key": "help_open",
+      "value": "తెరిచిన చివర"
+    },
+    {
+      "key": "help_clue",
+      "value": "ఒక సూచన"
+    },
+    {
+      "key": "help_tap",
+      "value": "తిప్పడానికి నొక్కండి"
+    },
+    {
+      "key": "help_water",
+      "value": "నీరు చేరింది"
+    },
+    {
+      "key": "help_spring",
+      "value": "ఊట"
+    },
+    {
+      "key": "help_garden",
+      "value": "తోట"
+    },
+    {
+      "key": "help_why",
+      "value": "ఎందుకు?"
+    },
+    {
+      "key": "why_edge",
+      "value": "మరే తిప్పు నీటిని అంచు దాటి పోస్తుంది."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "మరే తిప్పు పక్కనున్నదాన్ని ఆరబెట్టిస్తుంది."
+    },
+    {
+      "key": "why_join",
+      "value": "ఇది ఇప్పటికే ప్రవహిస్తున్న నీటితో కలుస్తుంది."
+    },
+    {
+      "key": "help_none",
+      "value": "\"నన్ను నడిపించు\" నొక్కి, తిరిగి రండి."
     }
   ]
 }
