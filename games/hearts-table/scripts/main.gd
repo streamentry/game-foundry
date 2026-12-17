@@ -14,6 +14,7 @@ const CardFace = preload("res://scripts/kit/card_face.gd")
 const TableLayout = preload("res://scripts/table.gd")
 const Sheets = preload("res://scripts/sheets.gd")
 const Hud = preload("res://scripts/hud.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 # ── tokens (DESIGN.md §Visual system) ───────────────────────────────────────
 const FELT := Color("#3A1D29")
@@ -76,6 +77,8 @@ var moons := 0
 var clean_hands := 0
 var game_recorded := false
 var pending_hand: Variant = null
+# The player's language ("" follows the device). Saved as an optional key: older saves lack it.
+var lang := ""
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
@@ -99,8 +102,9 @@ var hud
 
 func _ready() -> void:
 	motion.owner = self
-	_fonts()
 	_load()
+	I18n.apply(lang)
+	_fonts()
 	motion.reduced_motion = reduced_motion
 	layout = TableLayout.new(self)
 	sheets = Sheets.new(self)
@@ -122,6 +126,9 @@ func _fonts() -> void:
 	f_num = Look.font("res://fonts/Fraunces-Variable.ttf", 700, {"opsz": 36}, {"lnum": 1, "tnum": 1})
 	f_ui = Look.font("res://fonts/Figtree-Variable.ttf", 600)
 	f_ui_bold = Look.font("res://fonts/Figtree-Variable.ttf", 800)
+	if not I18n.attach_fallbacks([f_ui, f_ui_bold, f_title, f_num]):
+		push_warning("No readable font for locale %s; showing English" % TranslationServer.get_locale())
+		TranslationServer.set_locale("en")
 	look = {
 		"paper": IVORY, "ink": INK, "red": CARD_RED, "blue": CARD_BLUE, "green": CARD_GREEN,
 		"back": CARD_BACK, "back_ink": Color("#E8C9D2"), "edge": Color(0, 0, 0, 0.3), "select": GOLD,
@@ -171,6 +178,8 @@ func _load() -> void:
 	clean_hands = int(ch) if ch != null else 0
 	game_recorded = s.get("game_recorded", false) == true
 	pending_hand = s.get("hand")
+	var l := str(s.get("lang", ""))
+	lang = l if I18n.is_known(l) else ""
 
 
 func hand_snapshot() -> Dictionary:
@@ -262,7 +271,7 @@ func _restore_hand(h: Variant) -> bool:
 	selected = -1
 	pass_pick = []
 	hint_card = -1
-	note = "Welcome back. Your hand is as you left it."
+	note = I18n.t("Welcome back. Your hand is as you left it.")
 	return true
 
 
@@ -270,7 +279,7 @@ func persist() -> void:
 	save_data({"scores": scores, "hand_no": hand_no, "target": target,
 		"coach": coach_step, "reduced_motion": reduced_motion, "four_colour": four_colour,
 		"games_played": games_played, "games_won": games_won, "moons": moons,
-		"clean_hands": clean_hands, "game_recorded": game_recorded, "hand": hand_snapshot()})
+		"clean_hands": clean_hands, "game_recorded": game_recorded, "hand": hand_snapshot(), "lang": lang})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -293,6 +302,43 @@ func read_data() -> Dictionary:
 	if v is Dictionary and v.get("version") == 1 and v.get("state") is Dictionary:
 		return v["state"]
 	return {}
+
+
+# ── language ────────────────────────────────────────────────────────────────
+## Switches the game's language ("" follows the device), saves it and rebuilds the screen
+## in place; the hand in progress is kept. Reopens the menu so the player sees the change.
+func set_language(code: String) -> void:
+	lang = code if I18n.is_known(code) else ""
+	persist()
+	I18n.apply(lang)
+	if step_timer != null:
+		step_timer.stop()
+	var gone: Array[Node] = []
+	for c in get_children():
+		if c.name != "FeedbackAudio":
+			gone.append(c)
+	# The kit binds viewport signals to controls (safe area); those connections outlive the
+	# controls, so drop the ones bound to anything we are about to free.
+	var resized := get_viewport().size_changed
+	for conn in resized.get_connections():
+		var cb: Callable = conn["callable"]
+		for arg in cb.get_bound_arguments():
+			if arg is Node and gone.any(func(n: Node) -> bool: return n == arg or n.is_ancestor_of(arg)):
+				resized.disconnect(cb)
+				break
+	for c in gone:
+		remove_child(c)
+		c.queue_free()
+	_fonts()
+	faces = {}  # the card faces lived in the table, which was just freed
+	layout = TableLayout.new(self)
+	sheets = Sheets.new(self)
+	hud = Hud.new(self)
+	_build()
+	Display.apply(self)
+	_layout()
+	render()
+	sheets.open_menu("language")
 
 
 # ── build ───────────────────────────────────────────────────────────────────
@@ -431,7 +477,7 @@ func deal() -> void:
 	moon_noted = -1
 	if pass_dir == R.HOLD:
 		_start_play()
-		note = "Keep your cards this hand."
+		note = I18n.t("Keep your cards this hand.")
 	else:
 		phase = "pass"
 		turn = 0
@@ -471,7 +517,7 @@ func toggle_pass(c: int) -> void:
 	else:
 		motion.shake(face(c), 6.0)
 		Feedback.play("error", self)
-		note = "Three cards are picked. Tap one to put it back."
+		note = I18n.t("Three cards are picked. Tap one to put it back.")
 		render()
 		return
 	hint_card = -1
@@ -503,7 +549,7 @@ func confirm_pass() -> void:
 		coach_step = 1
 	_start_play()
 	var names: Array = received.map(func(c: int) -> String: return R.name_card(c))
-	note = "From %s: %s." % [seat_name(from), " ".join(names)]
+	note = I18n.t("From %s: %s.") % [seat_name(from), " ".join(names)]
 	undo_stack = []  # passing can't be undone: you have seen the cards you got
 	Feedback.play("place", self)
 	persist()
@@ -562,7 +608,7 @@ func _play(seat: int, c: int) -> void:
 		voids[seat].append(R.suit(trick[0]))
 	if R.suit(c) == R.HEART and not broken:
 		broken = true
-		note = "Hearts are broken."
+		note = I18n.t("Hearts are broken.")
 	hands[seat].erase(c)
 	trick.append(c)
 	seen.append(c)
@@ -573,13 +619,15 @@ func _play(seat: int, c: int) -> void:
 		var w := R.seat_of(leader, R.winning_index(trick))
 		var pts := R.trick_points(trick)
 		if pts == 0:
-			note = "%s won the trick." % seat_name(w)
+			note = I18n.t("%s won the trick.") % seat_name(w)
+		elif pts == 1:
+			note = I18n.t("%s took %d point.") % [seat_name(w), pts]
 		else:
-			note = "%s took %d point%s." % [seat_name(w), pts, "" if pts == 1 else "s"]
+			note = I18n.t("%s took %d points.") % [seat_name(w), pts]
 	else:
 		turn = R.next_seat(seat)
 		if turn == 0 and note == "":
-			note = "Your turn."
+			note = I18n.t("Your turn.")
 
 
 ## Clears a finished trick to its winner and moves on.
@@ -602,7 +650,7 @@ func collect() -> void:
 		_end_hand()
 		return
 	phase = "play"
-	note = "Your lead." if w == 0 else "%s leads." % seat_name(w)
+	note = I18n.t("Your lead.") if w == 0 else I18n.t("%s leads.") % seat_name(w)
 	_check_moon()
 	persist()
 	render()
@@ -618,7 +666,7 @@ func _check_moon() -> void:
 
 
 func _moon_line(s: int) -> String:
-	return "You have every point so far." if s == 0 else "%s has every point so far." % seat_name(s)
+	return I18n.t("You have every point so far.") if s == 0 else I18n.t("%s has every point so far.") % seat_name(s)
 
 
 func _end_hand() -> void:
@@ -719,13 +767,13 @@ func hint() -> void:
 		var p: Dictionary = AI.choose_pass(hands[0])
 		pass_pick = p["cards"].duplicate()
 		why_text = p["reason"]
-		note = "Hint: pass %s." % " ".join(pass_pick.map(func(c: int) -> String: return R.name_card(c)))
+		note = I18n.t("Hint: pass %s.") % " ".join(pass_pick.map(func(c: int) -> String: return R.name_card(c)))
 	elif phase == "play" and turn == 0:
 		var p: Dictionary = AI.choose(context(0))
 		hint_card = p["card"]
 		selected = hint_card
 		why_text = p["reason"]  # every reason already names its card
-		note = "Hint: %s." % R.name_card(hint_card)
+		note = I18n.t("Hint: %s.") % R.name_card(hint_card)
 	else:
 		return
 	Feedback.play("chime", self)
@@ -748,7 +796,7 @@ func undo() -> void:
 	step_timer.stop()
 	var snap: Dictionary = undo_stack.pop_back()
 	_restore_hand(snap)
-	note = "Undone."
+	note = I18n.t("Undone.")
 	persist()
 	Feedback.play("page", self)
 	render()
@@ -759,18 +807,20 @@ func undo() -> void:
 func status_text() -> String:
 	if phase == "finished":
 		var w := R.winner(scores, target)
-		return "%s won with %d." % ["You" if w == 0 else seat_name(w), scores[w]]
+		return I18n.t("%s won with %d.") % [seat_name(w), scores[w]]
 	if coach_step < COACH.size():
 		var step_phase: String = ["pass", "play", "play"][coach_step]
 		if phase == step_phase and (coach_step != 1 or turn == 0):
-			return COACH[coach_step]
+			return I18n.t(COACH[coach_step])
 	if phase == "pass":
 		if note != "":
 			return note
-		return "Pass three cards %s." % ("to " + seat_name(R.pass_target(0, pass_dir)) if pass_dir != R.ACROSS else "across to North")
+		if pass_dir == R.ACROSS:
+			return I18n.t("Pass three cards across to North.")
+		return I18n.t("Pass three cards to %s.") % seat_name(R.pass_target(0, pass_dir))
 	if phase == "hand_end":
-		return "Hand over."
-	return note if note != "" else ("Your turn." if turn == 0 else "%s to play." % seat_name(turn))
+		return I18n.t("Hand over.")
+	return note if note != "" else (I18n.t("Your turn.") if turn == 0 else I18n.t("%s to play.") % seat_name(turn))
 
 
 func render() -> void:
@@ -785,6 +835,8 @@ func face(c: int) -> CardFace:
 		return faces[c]
 	var f := CardFace.new()
 	f.setup(R.RANKS[R.rank(c)], R.SUITS[R.suit(c)], look)
+	f.accessibility_name = R.card_name(c)  # the kit's own name is English only
+	f.tooltip_text = f.accessibility_name
 	f.pressed.connect(tap_card.bind(c))
 	table.add_child(f)
 	faces[c] = f

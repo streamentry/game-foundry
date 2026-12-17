@@ -9,6 +9,7 @@ const R = preload("res://scripts/rules.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Pips = preload("res://scripts/pips.gd")
 const TableLayout = preload("res://scripts/table.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const FELT := Color("#3A1D29")
 const ON_FELT := Color("#F7ECEF")
@@ -64,17 +65,17 @@ func build_header(page: VBoxContainer) -> void:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override("separation", -2)
 	row.add_child(titles)
-	var title := Look.label(titles, "Hearts Table", host.f_title, 28, ON_FELT)
-	title.accessibility_name = "Hearts Table"
+	var title := Look.label(titles, I18n.t("Hearts Table"), host.f_title, 28, ON_FELT)
+	title.accessibility_name = I18n.t("Hearts Table")
 	title_sub = Look.label(titles, "", host.f_ui, 16, ON_FELT.darkened(0.1))
-	help_btn = _ghost_button("?", "Help", 48)
+	help_btn = _ghost_button("?", I18n.t("Help"), 48)
 	help_btn.add_theme_font_override("font", host.f_title)
 	help_btn.add_theme_font_size_override("font_size", 24)
 	help_btn.pressed.connect(func() -> void:
 		host.motion.press(help_btn)
 		host.sheets.open_help())
 	row.add_child(help_btn)
-	menu_btn = _ghost_button("Menu", "Open menu", 84)
+	menu_btn = _ghost_button(I18n.t("Menu"), I18n.t("Open menu"), 84)
 	menu_btn.pressed.connect(func() -> void:
 		host.motion.press(menu_btn)
 		host.sheets.open_menu())
@@ -101,7 +102,7 @@ func build_scores(page: VBoxContainer) -> void:
 		moon.offset_right = -2
 		moon.offset_top = -8
 		moon.offset_bottom = 8
-		moon.accessibility_name = "Moon: may shoot the moon"
+		moon.accessibility_name = I18n.t("Moon: may shoot the moon")
 		moon.visible = false
 		name_l.add_child(moon)
 		var num := Look.label(v, "0", host.f_num, 26, INK, HORIZONTAL_ALIGNMENT_CENTER, false)
@@ -149,19 +150,19 @@ func build_table(table: Control) -> void:
 func build_status(page: VBoxContainer) -> void:
 	status = Look.label(page, "", host.f_ui_bold, 18, ON_FELT, HORIZONTAL_ALIGNMENT_CENTER)
 	status.custom_minimum_size.y = 30
-	status.accessibility_name = "Status"
+	status.accessibility_name = I18n.t("Status")
 
 
 func build_actions(page: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	page.add_child(row)
-	undo_btn = _ghost_button("Undo", "Undo", 84)
+	undo_btn = _ghost_button(I18n.t("Undo"), I18n.t("Undo"), 84)
 	undo_btn.pressed.connect(func() -> void:
 		host.motion.press(undo_btn)
 		host.undo())
 	row.add_child(undo_btn)
-	hint_btn = _ghost_button("Hint", "Hint", 84)
+	hint_btn = _ghost_button(I18n.t("Hint"), I18n.t("Hint"), 84)
 	hint_btn.pressed.connect(func() -> void:
 		host.motion.press(hint_btn)
 		host.hint())
@@ -192,7 +193,7 @@ func _on_key() -> void:
 
 func render() -> void:
 	var phase: String = host.phase
-	title_sub.text = "Hand %d · to %d" % [host.hand_no, host.target]
+	title_sub.text = I18n.t("Hand %d · to %d") % [host.hand_no, host.target]
 	var lo := 999999
 	for s in 4:
 		lo = mini(lo, int(host.scores[s]))
@@ -207,8 +208,8 @@ func render() -> void:
 		var watched: bool = s == moon_seat
 		(p["box"] as PanelContainer).add_theme_stylebox_override("panel", _plaque_style(leading))
 		(p["num"] as Label).text = str(host.scores[s])
-		(p["num"] as Label).accessibility_name = "%s score %d%s%s" % [host.seat_name(s), host.scores[s],
-			", lowest" if leading else "", ", may shoot the moon" if watched else ""]
+		(p["num"] as Label).accessibility_name = I18n.t("%s score %d%s%s") % [host.seat_name(s), host.scores[s],
+			I18n.t(", lowest") if leading else "", I18n.t(", may shoot the moon") if watched else ""]
 		(p["moon"] as Control).visible = watched
 		(p["haul"] as Pips).set_state(host.hearts_taken(s), host.queen_taker == s)
 	heart_badge.set_broken(host.broken)
@@ -223,15 +224,15 @@ func render() -> void:
 	match phase:
 		"pass":
 			var n: int = host.pass_pick.size()
-			key_btn.text = "Pass %s" % R.pass_word(host.pass_dir) if n == R.PASS_COUNT else "Pick %d more" % (R.PASS_COUNT - n)
+			key_btn.text = I18n.t("Pass %s") % R.pass_word(host.pass_dir) if n == R.PASS_COUNT else I18n.t("Pick %d more") % (R.PASS_COUNT - n)
 			key_btn.disabled = n != R.PASS_COUNT
 		"play", "trick":
-			key_btn.text = "Play"
+			key_btn.text = I18n.t("Play")
 			key_btn.disabled = phase != "play" or host.turn != 0 or host.selected < 0
 		"hand_end":
-			key_btn.text = "Next hand"
+			key_btn.text = I18n.t("Next hand")
 		"finished":
-			key_btn.text = "New game"
+			key_btn.text = I18n.t("New game")
 	key_btn.accessibility_name = key_btn.text
 
 
@@ -248,7 +249,7 @@ class HeartBadge:
 		if on == broken and accessibility_name != "":
 			return
 		broken = on
-		accessibility_name = "Hearts broken" if on else "Hearts not broken yet"
+		accessibility_name = I18n.t("Hearts broken") if on else I18n.t("Hearts not broken yet")
 		tooltip_text = accessibility_name
 		queue_redraw()
 
@@ -276,7 +277,7 @@ class PassArrow:
 		if d == dir:
 			return
 		dir = d
-		accessibility_name = "Keep your cards this hand" if d == R.HOLD else "Pass three cards to %s" % ["West", "East", "North"][d]
+		accessibility_name = I18n.t("Keep your cards this hand") if d == R.HOLD else I18n.t("Pass three cards to %s") % I18n.t(["West", "East", "North"][d])
 		tooltip_text = accessibility_name
 		queue_redraw()
 

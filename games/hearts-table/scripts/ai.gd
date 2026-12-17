@@ -8,6 +8,7 @@ extends RefCounted
 ## current trick too), voids (Array of 4 Arrays of suits each seat has shown out of).
 
 const R = preload("res://scripts/rules.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 
 # ── passing ─────────────────────────────────────────────────────────────────
@@ -36,10 +37,10 @@ static func choose_pass(hand: Array) -> Dictionary:
 	ranked.sort_custom(func(a: int, b: int) -> bool: return danger(a, hand) > danger(b, hand))
 	var cards: Array = ranked.slice(0, R.PASS_COUNT)
 	var names: Array = cards.map(func(c: int) -> String: return R.name_card(c))
-	var why := "they are the most likely to win tricks with points"
+	var why := I18n.t("they are the most likely to win tricks with points")
 	if R.QUEEN_SPADES in cards:
-		why = "the queen of spades is 13 points; the others are high"
-	return {"cards": cards, "reason": "Pass %s, %s and %s: %s." % [names[0], names[1], names[2], why]}
+		why = I18n.t("the queen of spades is 13 points; the others are high")
+	return {"cards": cards, "reason": I18n.t("Pass %s, %s and %s: %s.") % [names[0], names[1], names[2], why]}
 
 
 # ── play ────────────────────────────────────────────────────────────────────
@@ -68,7 +69,7 @@ static func choose(ctx: Dictionary) -> Dictionary:
 	var trick: Array = ctx["trick"]
 	var legal: Array = R.legal(hand, trick, ctx["broken"], ctx["first"])
 	if legal.size() == 1:
-		return _pick(legal[0], "%s is the only card you can play." % R.name_card(legal[0]))
+		return _pick(legal[0], I18n.t("%s is the only card you can play.") % R.name_card(legal[0]))
 	if trick.is_empty():
 		return _lead(ctx, legal)
 	if R.suit(legal[0]) == R.suit(trick[0]) and R.count_suit(hand, R.suit(trick[0])) > 0:
@@ -87,7 +88,7 @@ static func _lead(ctx: Dictionary, legal: Array) -> Dictionary:
 		var low_spades: Array = legal.filter(func(c: int) -> bool: return R.suit(c) == R.SPADE)
 		if not low_spades.is_empty():
 			var c := highest(low_spades)
-			return _pick(c, "Lead %s: it can't catch the queen of spades, and it may force her out." % R.name_card(c))
+			return _pick(c, I18n.t("Lead %s: it can't catch the queen of spades, and it may force her out.") % R.name_card(c))
 	# Otherwise lead low from a suit that is not spades when the high spades are yours.
 	var guard: bool = R.QUEEN_SPADES in hand or (R.SPADE * 13 + 11) in hand or (R.SPADE * 13 + 12) in hand
 	var pool: Array = legal.filter(func(c: int) -> bool:
@@ -95,7 +96,7 @@ static func _lead(ctx: Dictionary, legal: Array) -> Dictionary:
 	if pool.is_empty():
 		pool = legal
 	var c := lowest(pool)
-	return _pick(c, "Lead low: %s is unlikely to win the trick." % R.name_card(c))
+	return _pick(c, I18n.t("Lead low: %s is unlikely to win the trick.") % R.name_card(c))
 
 
 static func _follow(ctx: Dictionary, legal: Array) -> Dictionary:
@@ -106,39 +107,39 @@ static func _follow(ctx: Dictionary, legal: Array) -> Dictionary:
 	var pts := R.trick_points(trick)
 	# Drop the queen under a higher spade.
 	if R.QUEEN_SPADES in legal and led == R.SPADE and R.rank(win) > R.rank(R.QUEEN_SPADES):
-		return _pick(R.QUEEN_SPADES, "Drop the queen of spades under %s: it gives the 13 points away." % R.name_card(win))
+		return _pick(R.QUEEN_SPADES, I18n.t("Drop the queen of spades under %s: it gives the 13 points away.") % R.name_card(win))
 	var under: Array = legal.filter(func(c: int) -> bool: return not R.beats(c, win, led) and c != R.QUEEN_SPADES)
 	if last and pts == 0:
 		var safe: Array = legal.filter(func(c: int) -> bool: return c != R.QUEEN_SPADES)
 		if not safe.is_empty():
 			var c := highest(safe)
-			return _pick(c, "No points in this trick, so %s can win it safely." % R.name_card(c))
+			return _pick(c, I18n.t("No points in this trick, so %s can win it safely.") % R.name_card(c))
 	if not under.is_empty():
 		var c := highest(under)
-		return _pick(c, "%s stays under %s, so you don't take the trick." % [R.name_card(c), R.name_card(win)])
+		return _pick(c, I18n.t("%s stays under %s, so you don't take the trick.") % [R.name_card(c), R.name_card(win)])
 	var take: Array = legal.filter(func(c: int) -> bool: return c != R.QUEEN_SPADES)
 	if take.is_empty():
 		take = legal
 	if last:
 		var c := highest(take)
-		return _pick(c, "You must win this trick, so win it with your highest, %s." % R.name_card(c))
+		return _pick(c, I18n.t("You must win this trick, so win it with your highest, %s.") % R.name_card(c))
 	var c := lowest(take)
-	return _pick(c, "Every card wins for now; %s is the cheapest, and a later card may go higher." % R.name_card(c))
+	return _pick(c, I18n.t("Every card wins for now; %s is the cheapest, and a later card may go higher.") % R.name_card(c))
 
 
 static func _discard(ctx: Dictionary, legal: Array) -> Dictionary:
 	var hand: Array = ctx["hand"]
 	if R.QUEEN_SPADES in legal:
-		return _pick(R.QUEEN_SPADES, "You can't follow suit: give away the queen of spades.")
+		return _pick(R.QUEEN_SPADES, I18n.t("You can't follow suit: give away the queen of spades."))
 	if _queen_out(ctx):
 		for r in [12, 11]:
 			var c: int = R.SPADE * 13 + r
 			if c in legal:
-				return _pick(c, "You can't follow suit: shed %s before the queen of spades can land on it." % R.name_card(c))
+				return _pick(c, I18n.t("You can't follow suit: shed %s before the queen of spades can land on it.") % R.name_card(c))
 	var hearts: Array = legal.filter(func(c: int) -> bool: return R.suit(c) == R.HEART)
 	if not hearts.is_empty():
 		var c := highest(hearts)
-		return _pick(c, "You can't follow suit: give away %s, a point card." % R.name_card(c))
+		return _pick(c, I18n.t("You can't follow suit: give away %s, a point card.") % R.name_card(c))
 	# Shed the highest card of the shortest suit to make a void.
 	var best: int = legal[0]
 	var best_score := -1.0
@@ -147,4 +148,4 @@ static func _discard(ctx: Dictionary, legal: Array) -> Dictionary:
 		if score > best_score:
 			best_score = score
 			best = c
-	return _pick(best, "You can't follow suit: shed %s, a high card that could win a trick later." % R.name_card(best))
+	return _pick(best, I18n.t("You can't follow suit: shed %s, a high card that could win a trick later.") % R.name_card(best))

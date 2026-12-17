@@ -20,6 +20,13 @@ Offline Godot 4.7.2 / GDScript Hearts: you against three computer players. No ne
 - `scripts/pips.gd`: the drawn haul of hearts and the queen.
 - `scripts/kit/` is the vendored Parlor kit. Fonts: Fraunces + Figtree (OFL).
 
+## Languages
+- Every player-visible string is in `i18n/ui/en.json` (the English master, keyed by its English text; no context keys are needed yet). `scripts/i18n.gd` looks strings up with `I18n.t()`.
+- `python3 tools/i18n_build.py --scan` checks that every `I18n.t("...")` literal has a key; `python3 tools/i18n_build.py` validates each `i18n/ui/<locale>.json` and rebuilds `i18n/strings.csv` and the `locale/translations` list in `project.godot`. Then run `--import` in Godot.
+- Menu → Language lists "Device language" and each shipped language in its own name (only languages with a shipped table are offered). Picking one rebuilds the screen in place and keeps the hand.
+- Chinese uses bundled Noto Sans SC/TC subsets (`tools/make_cjk_fonts.py`, SIL OFL, `fonts/OFL-NotoSansCJK.txt`).
+- Only English ships at present. Translations are machine drafts marked native review pending until signed off.
+
 ## Run
 ```bash
 godot --headless --path games/hearts-table --editor --import --quit

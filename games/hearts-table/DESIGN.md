@@ -80,6 +80,12 @@ Short, plain and adult. The status line holds at most 10 words. No exclamation m
 ## QA modes
 `tools/qa_shot.gd` modes: `launch`, `pass`, `mid`, `hand`, `win`, `help`.
 
+## Languages
+- The English text is the master. Every player-visible string, including card names, seat names, hint reasons and accessibility names, goes through the string table; glyphs (♠ ♥ ♦ ♣), digits and the Q♠ pill stay as drawn.
+- Translations are machine drafts marked `native review pending` until a reviewer signs them off. No language is claimed as reviewed without that sign-off.
+- Missing text falls back to English. Fonts: Figtree and Fraunces for Latin, device fonts for other scripts (checked on macOS), and bundled Chinese subsets.
+- The play screen must stay inside the text budget in every language: the "?" sheet holds the longer rule text, and the play screen shows only short status lines. Only English has been checked against it so far.
+
 ## Not doing
 Jack of diamonds variants, Black Maria, online play, multiplayer, leaderboards or ads.
 

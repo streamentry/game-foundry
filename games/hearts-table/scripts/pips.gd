@@ -3,6 +3,8 @@ extends Control
 ## taken, and a "Q♠" pill once the queen of spades is taken. With nothing taken
 ## the strip shows a short dash. The accessible name says it in words.
 
+const I18n = preload("res://scripts/i18n.gd")
+
 var hearts := -1
 var queen := false
 var ink := Color("#2A1F24")
@@ -18,14 +20,15 @@ func set_state(h: int, q: bool) -> void:
 	queen = q
 	var pts := hearts + (13 if queen else 0)
 	if pts == 0:
-		accessibility_name = "No points this hand"
+		accessibility_name = I18n.t("No points this hand")
 	else:
 		var parts: Array = []
 		if hearts > 0:
-			parts.append("%d heart%s" % [hearts, "" if hearts == 1 else "s"])
+			# Singular and plural are separate keys, so each language picks its own noun form.
+			parts.append(I18n.t("%d heart") % hearts if hearts == 1 else I18n.t("%d hearts") % hearts)
 		if queen:
-			parts.append("the queen of spades")
-		accessibility_name = "Took %s: %d points" % [" and ".join(parts), pts]
+			parts.append(I18n.t("the queen of spades"))
+		accessibility_name = I18n.t("Took %s: %d points") % [(" %s " % I18n.t("and")).join(parts), pts]
 	tooltip_text = accessibility_name
 	queue_redraw()
 

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Hearts Table rules: four-player Hearts, every seat for itself. Pure functions.
+## Words the player reads (seat names, pass words, card names, reasons) go through I18n.
 ## House rules (README): pass three cards left, right, across, then a hold hand;
 ## the two of clubs leads the first trick; no heart or queen of spades on the
 ## first trick unless a hand holds nothing else; hearts cannot be led until a
@@ -11,6 +12,7 @@ extends RefCounted
 ## Cards are ints 0..51: suit = c / 13 (clubs, diamonds, hearts, spades),
 ## rank = c % 13 (0 is the two, 12 is the ace).
 
+const I18n = preload("res://scripts/i18n.gd")
 const SUITS := ["C", "D", "H", "S"]
 const RANKS := ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
 const GLYPHS := ["♣", "♦", "♥", "♠"]
@@ -57,11 +59,18 @@ static func name_card(c: int) -> String:
 
 
 static func words(c: int) -> String:
-	return "%s of %s" % [RANK_WORDS[rank(c)], SUIT_WORDS[suit(c)]]
+	return I18n.t("%s of %s") % [I18n.t(RANK_WORDS[rank(c)]), I18n.t(SUIT_WORDS[suit(c)])]
+
+
+## The card as the table's accessibility names say it: "Queen of spades", "7 of hearts".
+static func card_name(c: int) -> String:
+	var named := {12: "Ace", 11: "King", 10: "Queen", 9: "Jack"}
+	var rank_text: String = I18n.t(named[rank(c)]) if named.has(rank(c)) else str(rank(c) + 2)
+	return I18n.t("%s of %s") % [rank_text, I18n.t(SUIT_WORDS[suit(c)])]
 
 
 static func seat_word(s: int) -> String:
-	return ["You", "West", "North", "East"][s]
+	return I18n.t(["You", "West", "North", "East"][s])
 
 
 ## Your hand in display order: suits alternate colour, high cards first.
@@ -134,7 +143,7 @@ static func pass_target(seat: int, dir: int) -> int:
 
 
 static func pass_word(dir: int) -> String:
-	return ["left", "right", "across", "hold"][dir]
+	return I18n.t(["left", "right", "across", "hold"][dir])
 
 
 ## The seat holding the two of clubs leads the first trick.
@@ -174,11 +183,11 @@ static func illegal_reason(hand: Array, trick: Array, broken: bool, first: bool,
 		return ""
 	if trick.is_empty():
 		if first:
-			return "The two of clubs leads the first trick."
-		return "Hearts can't lead until one has been played."
+			return I18n.t("The two of clubs leads the first trick.")
+		return I18n.t("Hearts can't lead until one has been played.")
 	if suit(c) != suit(trick[0]) and count_suit(hand, suit(trick[0])) > 0:
-		return "Follow %s while you hold one." % SUIT_WORDS[suit(trick[0])]
-	return "No points on the first trick."
+		return I18n.t("Follow %s while you hold one.") % I18n.t(SUIT_WORDS[suit(trick[0])])
+	return I18n.t("No points on the first trick.")
 
 
 ## True when card a beats card b in a trick whose led suit is `led`. No trumps.
