@@ -1,0 +1,10 @@
+{
+  "lang": "es-ES",
+  "status": "machine translation — native review pending",
+  "subtitle": "Crazy 8s, sin anuncios",
+  "keywords": "8s,ocho locos,mau mau,última carta,clásico,contra el ordenador,robar dos,saltar",
+  "short_description": "Crazy 8s contra el ordenador, cartas de acción. Sin anuncios ni temporizador.",
+  "description": "Juega al clásico Crazy 8s contra uno a tres jugadores controlados por el ordenador, sin conexión, sin anuncios, sin temporizador y sin cuenta.\n\nCombina por palo o valor, juega un 8 para elegir el palo y sé el primero en vaciar tu mano. Gana la puntuación más baja al llegar a 100, o juega una mano cada vez.\n\n• Cartas de acción opcionales: un 2 hace que el siguiente jugador robe dos cartas y pierda el turno, una reina salta al siguiente jugador y un as invierte el sentido de la partida. Las reglas clásicas son las predeterminadas\n• Regla de la casa: roba una carta y pasa, en lugar de robar hasta poder jugar\n• Las pistas muestran la carta y explican por qué; toca ? para leer el motivo\n• Deshacer sin límite para tus robos y tu 8\n• Jugadores del ordenador justos: solo ven sus cartas y el montón, y cada reparto sale del número de su mano\n• Cartas grandes con símbolos opcionales de cuatro colores, alto contraste y texto más grande\n• La partida se guarda después de cada jugada\n\nSin cuentas, compras ni seguimiento. Tu partida se guarda en tu dispositivo. El texto del juego está en inglés.",
+  "promotional_text": "Novedad: cartas de acción opcionales. Un 2 hace robar dos cartas, una reina salta y un as invierte el sentido. Sin anuncios ni temporizador.",
+  "release_notes": "Nueva regla de la casa: cartas de acción. Un 2 hace que el siguiente jugador robe dos cartas y pierda el turno, una reina salta al siguiente jugador y un as invierte el sentido de la partida. Actívala en el menú; las reglas clásicas siguen por defecto. Una flecha en la mesa indica hacia dónde va la partida."
+}
