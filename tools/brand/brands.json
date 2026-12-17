@@ -581,11 +581,11 @@
     "name": "Killer Sudoku Table",
     "tagline": "Killer Sudoku, no ads or timer",
     "icon": "icon-v1.png",
-    "bg": "#F1EEE5",
-    "bg2": "#E2DECF",
+    "bg": "#2F2680",
+    "bg2": "#1F1A5C",
     "ink": "#F1EEE5",
-    "muted": "#B9B3D6",
-    "accent": "#4A3FA6",
+    "muted": "#CFCAEA",
+    "accent": "#F7DE5A",
     "display": {
       "path": "games/killer-sudoku-table/fonts/Literata-Variable.ttf",
       "weight": 700

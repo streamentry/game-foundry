@@ -1128,6 +1128,8 @@ func qa_mode(mode: String) -> void:
 				sheets.open_menu()
 			elif mode == "journey":
 				solved = {1: true, 2: true, 3: true, 4: true, 13: true}
+				for n in solved:
+					Milestones.record("board-%d" % n, J.COUNT)
 				sheets.open_boards()
 			elif mode == "notes":
 				set_notes_mode(true)
