@@ -13,6 +13,10 @@ const CardFace = preload("res://scripts/kit/card_face.gd")
 const Board = preload("res://scripts/board.gd")
 const Sheets = preload("res://scripts/sheets.gd")
 const Daily = preload("res://scripts/daily.gd")
+const HintSearch = preload("res://scripts/hint_search.gd")
+const TargetCard = preload("res://scripts/target_card.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const FELT := Color("#0E3D4A")
 const FELT_DEEP := Color("#082A33")
@@ -29,12 +33,14 @@ const CARD_GREEN := Color("#2E6B3A")
 
 const SAVE := "user://freecell_v1.json"
 const UNDO_DEPTH := 120
+var hint_ms := 400  # and at most this long, so a hint never stalls the table (tests may set 0: steps only)
 const COACH := [
 	"Tap a card, then tap where it goes.",
 	"Build down, alternating colours.",
 	"Send aces up first. Clear the table.",
 ]
 const SUIT_WORD := ["clubs", "diamonds", "hearts", "spades"]
+const NO_MOVES_WHY := "No moves left. Undo, or start the deal again."
 
 var deal_no := 1
 var st: Dictionary = {}
@@ -42,6 +48,11 @@ var start_st: Dictionary = {}
 var moves := 0
 var sel: Dictionary = {}  # {from, i, n} or empty
 var hint_move: Dictionary = {}
+var hint_line: Array = []  # solver line from the last sure hint; the first move is the one hinted
+var hint_line_key := ""  # R.key of the position after hint_line[0] is played
+var hint_sure := true  # false when the hint is a one-move guess with no known way out
+var hint_solves := 0  # how many times the solver ran (tests check the cache)
+var hint_fail_key := ""  # R.key of the last position where the solver found no line (not searched again)
 var why_text := ""
 var note := ""
 var coach_step := 0
@@ -50,17 +61,22 @@ var done := false
 var reduced_motion := false
 var four_colour := false
 var auto_home := true
+var show_targets := true  # destination marks while a card is selected (menu switch)
 var instant := false
 var games_played := 0
 var games_won := 0
 var best_moves := 0
 var recorded := false
+var last_seal := 0  # mark won by the latest win this session (0 = none); never saved
 var daily_day := -1  # day index when the current deal is a daily deal, else -1
 var daily_cleared: Array = []  # day indices of cleared daily deals (see daily.gd)
 var home_deal := 1  # the numbered deal the player returns to after a daily deal
 var home_game: Dictionary = {}  # that deal's saved position while a daily deal is open
 var today_override := -1  # tests and captures pin "today" to a day index
 var pending: Variant = null
+var lang := ""  # the chosen language; "" follows the phone
+var why_move: Dictionary = {}  # the last hinted move, explained again after a language change
+var why_none := false  # the last hint found no move at all
 
 var f_title: Font
 var f_num: Font
@@ -89,10 +105,13 @@ func _ready() -> void:
 	motion.owner = self
 	_fonts()
 	_load()
+	# Language is applied before any control is built. Every string is translated explicitly
+	# (I18n.t), so the scene itself must not translate text a second time.
+	I18n.apply(lang)
+	_font_fallbacks()
+	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	motion.reduced_motion = reduced_motion
-	board = Board.new(self)
-	sheets = Sheets.new(self)
-	_build()
+	_construct()
 	Display.watch(self)
 	get_viewport().size_changed.connect(_layout)
 	if pending is Dictionary and _restore(pending):
@@ -115,6 +134,14 @@ func _fonts() -> void:
 	}
 
 
+## Explicit CJK fallbacks on every game font, ordered for the current language.
+func _font_fallbacks() -> void:
+	var loc := TranslationServer.get_locale()
+	for pair in [[f_title, 700], [f_num, 700], [f_ui, 400], [f_ui_bold, 700], [ThemeDB.fallback_font, 400]]:
+		if pair[0] is Font:
+			(pair[0] as Font).fallbacks = I18n.fallbacks(loc, pair[1])
+
+
 # ── persistence ─────────────────────────────────────────────────────────────
 func _is_num(v: Variant) -> bool:
 	return (v is int or v is float) and not is_nan(float(v)) and not is_inf(float(v))
@@ -130,8 +157,11 @@ func _load() -> void:
 	var c: Variant = s.get("coach", 0 if s.is_empty() else COACH.size())
 	coach_step = clampi(int(c), 0, COACH.size()) if _is_num(c) else COACH.size()
 	reduced_motion = s.get("reduced_motion", false) == true
+	lang = _saved_lang(s.get("lang"))
 	four_colour = s.get("four_colour", false) == true
 	auto_home = s.get("auto_home", true) != false
+	var tv: Variant = s.get("show_targets", true)
+	show_targets = not (tv is bool and tv == false)
 	look["four_color"] = four_colour
 	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
@@ -146,6 +176,17 @@ func _load() -> void:
 	var hg: Variant = s.get("home_game", {})
 	home_game = hg if hg is Dictionary else {}
 	pending = s.get("game")
+
+
+## Optional key: the chosen language. "" (follow the phone) is the default; anything that is not
+## a supported or loaded locale reads as "".
+func _saved_lang(raw: Variant) -> String:
+	if not (raw is String):
+		return ""
+	var code: String = raw
+	if code == "" or code in I18n.LANGS or TranslationServer.get_loaded_locales().has(code):
+		return code
+	return ""
 
 
 func snapshot() -> Dictionary:
@@ -174,16 +215,20 @@ func _restore(g: Dictionary) -> bool:
 				undo_stack.append({"state": R.normalised(h["state"]), "moves": int(h["moves"])})
 	sel = {}
 	hint_move = {}
+	_clear_hint_line()
 	why_text = ""
+	why_move = {}
+	why_none = false
 	note = ""
+	last_seal = 0
 	return true
 
 
 func persist() -> void:
 	save_data({"deal_no": deal_no, "coach": coach_step, "reduced_motion": reduced_motion,
-		"four_colour": four_colour, "auto_home": auto_home, "games_played": games_played,
+		"four_colour": four_colour, "auto_home": auto_home, "show_targets": show_targets, "games_played": games_played,
 		"games_won": games_won, "best_moves": best_moves, "recorded": recorded, "game": snapshot(),
-		"home_deal": home_deal, "home_game": home_game, "daily_cleared": daily_cleared})
+		"home_deal": home_deal, "home_game": home_game, "daily_cleared": daily_cleared, "lang": lang})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -209,6 +254,36 @@ func read_data() -> Dictionary:
 
 
 # ── build ───────────────────────────────────────────────────────────────────
+func _construct() -> void:
+	board = Board.new(self)
+	sheets = Sheets.new(self)
+	_build()
+
+
+## Saves and applies a language ("" follows the phone). Call relocalize() to redraw.
+func set_language(code: String) -> void:
+	lang = code
+	I18n.apply(code)
+	_font_fallbacks()
+	persist()
+
+
+## Rebuilds the screen in the current language: every control is made again from the table.
+## The game itself (board, cards, undo, hint) is untouched; the last hint is explained again.
+func relocalize() -> void:
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	faces.clear()
+	if why_text != "":
+		if why_none:
+			why_text = I18n.t(NO_MOVES_WHY)
+		elif not why_move.is_empty() and why_move in R.legal_moves(st):
+			why_text = _hint_why(why_move, hint_sure)
+	_construct()
+	_layout()
+
+
 func _ghost(text: String, a11y: String, w: float) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -252,17 +327,18 @@ func _build() -> void:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override("separation", -2)
 	row.add_child(titles)
-	var title := Look.label(titles, "FreeCell Table", f_title, 28, ON_FELT)
-	title.accessibility_name = "FreeCell Table"
+	var title := Look.label(titles, I18n.t("FreeCell Table"), f_title, 28, ON_FELT)
+	title.accessibility_name = I18n.t("FreeCell Table")
 	title_sub = Look.label(titles, "", f_ui, 16, ON_FELT.darkened(0.1))
-	help_btn = _ghost("?", "Help", 48)
+	title_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long language wraps rather than widening the header
+	help_btn = _ghost(I18n.t("?"), I18n.t("Help"), 48)
 	help_btn.add_theme_font_override("font", f_title)
 	help_btn.add_theme_font_size_override("font_size", 24)
 	help_btn.pressed.connect(func() -> void:
 		motion.press(help_btn)
 		sheets.open_help())
 	row.add_child(help_btn)
-	menu_btn = _ghost("Menu", "Open menu", 84)
+	menu_btn = _ghost(I18n.t("Menu"), I18n.t("Open menu"), 84)
 	menu_btn.pressed.connect(func() -> void:
 		motion.press(menu_btn)
 		sheets.open_menu())
@@ -276,16 +352,16 @@ func _build() -> void:
 	board.root.resized.connect(board.snap_place)
 	status = Look.label(page, "", f_ui_bold, 18, ON_FELT, HORIZONTAL_ALIGNMENT_CENTER)
 	status.custom_minimum_size.y = 30
-	status.accessibility_name = "Status"
+	status.accessibility_name = I18n.t("Status")
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	page.add_child(actions)
-	undo_btn = _ghost("Undo", "Undo", 84)
+	undo_btn = _ghost(I18n.t("Undo"), I18n.t("Undo"), 84)
 	undo_btn.pressed.connect(func() -> void:
 		motion.press(undo_btn)
 		undo())
 	actions.add_child(undo_btn)
-	hint_btn = _ghost("Hint", "Hint", 84)
+	hint_btn = _ghost(I18n.t("Hint"), I18n.t("Hint"), 84)
 	hint_btn.pressed.connect(func() -> void:
 		motion.press(hint_btn)
 		hint())
@@ -350,10 +426,14 @@ func new_deal(n: int, daily: int = -1) -> void:
 	undo_stack.clear()
 	sel = {}
 	hint_move = {}
+	_clear_hint_line()
 	why_text = ""
+	why_move = {}
+	why_none = false
 	note = ""
 	done = false
 	recorded = false
+	last_seal = 0
 	_settle_home()
 	persist()
 	render()
@@ -417,23 +497,22 @@ func restart_deal() -> void:
 	undo_stack.clear()
 	sel = {}
 	hint_move = {}
+	_clear_hint_line()
 	note = ""
 	done = false
+	last_seal = 0
 	_settle_home()
 	persist()
 	render()
 
 
 func _settle_home() -> void:
-	if not auto_home:
-		return
-	var guard := 0
-	while guard < 60:
-		guard += 1
-		var m := R.auto_move(st)
-		if m.is_empty():
-			break
-		st = R.apply(st, m)
+	st = _settled(st)
+
+
+## The same position with safe cards sent home (pure; used by hints to predict the table).
+func _settled(s: Dictionary) -> Dictionary:
+	return R.settle_all(s) if auto_home else s
 
 
 func stuck() -> bool:
@@ -458,6 +537,39 @@ func selected_cards() -> Array:
 		return [st["cells"][sel["i"]]]
 	var col: Array = st["cols"][sel["i"]]
 	return col.slice(col.size() - int(sel["n"]))
+
+
+## Every destination the current selection can legally reach, for the destination marks.
+## {to: "cell"|"found"|"col", j}: "found" uses the suit index, and only the first empty cell
+## is listed. A cell or foundation move is the single top card, as tap_slot plays it.
+func targets() -> Array:
+	var out: Array = []
+	if not show_targets or done or sel.is_empty():
+		return out
+	var single := {"from": sel["from"], "i": sel["i"], "n": 1}
+	var run := {"from": sel["from"], "i": sel["i"], "n": sel["n"]}
+	var card: int = st["cells"][sel["i"]] if sel["from"] == "cell" else (st["cols"][sel["i"]] as Array)[-1]
+	var f: Dictionary = single.duplicate()
+	f["to"] = "found"
+	f["j"] = 0
+	if R.can_move(st, f):
+		out.append({"to": "found", "j": R.suit(card)})
+	for k in R.CELLS:
+		if st["cells"][k] != -1:
+			continue
+		var c: Dictionary = single.duplicate()
+		c["to"] = "cell"
+		c["j"] = k
+		if R.can_move(st, c):
+			out.append({"to": "cell", "j": k})
+		break  # every empty cell is alike: mark the first one only
+	for j in R.COLS:
+		var m: Dictionary = run.duplicate()
+		m["to"] = "col"
+		m["j"] = j
+		if R.can_move(st, m):
+			out.append({"to": "col", "j": j})
+	return out
 
 
 func _select(loc: Dictionary) -> bool:
@@ -553,7 +665,9 @@ func _finish() -> void:
 	if not recorded:
 		recorded = true
 		games_played += 1
+		var won_before := games_won
 		games_won += 1
+		last_seal = Milestones.reached(won_before, games_won)
 		if best_moves == 0 or moves < best_moves:
 			best_moves = moves
 		if daily_day >= 0:
@@ -582,97 +696,152 @@ func undo() -> void:
 	moves = int(h["moves"])
 	sel = {}
 	hint_move = {}
+	_clear_hint_line()
 	note = ""
+	last_seal = 0
 	Feedback.play("tap", self)
 	persist()
 	render()
 
 
 # ── hint ────────────────────────────────────────────────────────────────────
+## Hints the first move of a sure way out (the solver's line). When there is none, it falls
+## back to the best one-move guess and says so. The line is reused while the player follows it.
 func hint() -> void:
 	if done:
 		return
 	sel = {}
-	var best: Dictionary = {}
-	var best_score := -1000000
-	var last_key := R.key(undo_stack[undo_stack.size() - 1]["state"]) if not undo_stack.is_empty() else ""
-	for m in R.legal_moves(st):
-		var nx := R.apply(st, m)
-		var k := R.key(nx)
-		if k == last_key:
-			continue
-		var sc := R._score(nx)
-		if m["to"] == "found":
-			sc += 40
-		if m["to"] == "cell":
-			sc -= 8
-		if sc > best_score:
-			best_score = sc
-			best = m
-	if best.is_empty():
+	if R.legal_moves(st).is_empty():
+		_clear_hint_line()
 		hint_move = {}
-		why_text = "No moves left. Undo, or start the deal again."
+		hint_sure = true
+		why_text = I18n.t(NO_MOVES_WHY)
+		why_none = true
+		why_move = {}
 		note = "No moves left."
 		render()
 		return
-	hint_move = best
-	why_text = _why(best)
-	note = ""
-	Feedback.play("tap", self)
+	var best := HintSearch.cached_move(self)
+	if best.is_empty():
+		best = HintSearch.solved_move(self)
+	if not best.is_empty():
+		hint_sure = true
+		hint_move = best
+		why_text = _why(best)
+		why_move = best
+		why_none = false
+		note = ""
+		Feedback.play("tap", self)
+		render()
+		return
+	hint_sure = false
+	hint_move = HintSearch.greedy(self)
+	why_move = hint_move
+	why_none = hint_move.is_empty()
+	if hint_move.is_empty():
+		why_text = I18n.t(NO_MOVES_WHY)
+		note = "No moves left."
+	else:
+		why_text = _hint_why(hint_move, false)
+		note = ""
+		Feedback.play("tap", self)
 	render()
 
 
+func _clear_hint_line() -> void:
+	hint_line = []
+	hint_line_key = ""
+
+
 func card_name(c: int) -> String:
-	var rn: String = R.RANK_WORD[R.rank(c)] if R.RANK_WORD.has(R.rank(c)) else str(R.rank(c) + 1)
-	return "%s of %s" % [rn, SUIT_WORD[R.suit(c)]]
+	var rn: String = I18n.t(R.RANK_WORD[R.rank(c)]) if R.RANK_WORD.has(R.rank(c)) else str(R.rank(c) + 1)
+	return I18n.t("%s of %s") % [rn, I18n.t(SUIT_WORD[R.suit(c)])]
+
+
+## A hint's sentence: the move's reason, with a note when no sure way out is known.
+func _hint_why(m: Dictionary, sure: bool) -> String:
+	return _why(m) if sure else I18n.t("%s No sure way out found from here; Undo may help.") % _why(m)
 
 
 func _why(m: Dictionary) -> String:
 	var card: int = st["cells"][m["i"]] if m["from"] == "cell" else (st["cols"][m["i"]] as Array)[(st["cols"][m["i"]] as Array).size() - int(m["n"])]
 	match m["to"]:
 		"found":
-			return "The %s can go home: it is next in its suit." % card_name(card)
+			return I18n.t("The %s can go home: it is next in its suit.") % card_name(card)
 		"cell":
-			return "No better move. Park the %s in a free cell." % card_name(card)
+			return I18n.t("No better move. Park the %s in a free cell.") % card_name(card)
 		_:
 			var dest: Array = st["cols"][m["j"]]
 			if dest.is_empty():
-				return "The %s fills the empty column, which frees more room." % card_name(card)
-			return "The %s fits on the %s: one lower, other colour." % [card_name(card), card_name(dest[dest.size() - 1])]
+				return I18n.t("The %s fills the empty column, which frees more room.") % card_name(card)
+			return I18n.t("The %s fits on the %s: one lower, other colour.") % [card_name(card), card_name(dest[dest.size() - 1])]
 
 
 # ── render ──────────────────────────────────────────────────────────────────
 func status_text() -> String:
 	if done:
-		return "Deal won."
+		return I18n.t("Deal won.")
 	if note != "":
-		return note
+		return I18n.t(note)
 	if stuck():
-		return "No moves left. Try Undo."
+		return I18n.t("No moves left. Try Undo.")
 	if coach_step < COACH.size():
-		return COACH[coach_step]
+		return I18n.t(COACH[coach_step])
 	if not hint_move.is_empty():
-		return "Try the lit move."
+		return I18n.t("Try the lit move.")
 	return ""
 
 
 func render() -> void:
 	if not is_inside_tree() or board == null or board.root == null or status == null:
 		return
-	title_sub.text = ("Daily deal · %d moves" % moves) if daily_day >= 0 else ("Deal %d · %d moves" % [deal_no, moves])
+	title_sub.text = I18n.t("Daily deal · %d moves") % moves if daily_day >= 0 else I18n.t("Deal %d · %d moves") % [deal_no, moves]
 	status.text = status_text()
 	undo_btn.disabled = not can_undo()
 	hint_btn.disabled = done
 	key_btn.visible = done or stuck()
-	key_btn.text = "Next deal" if done else "Undo"
+	key_btn.text = I18n.t("Next deal") if done else I18n.t("Undo")
+	_fit_actions()
 	key_btn.accessibility_name = key_btn.text
 	board.place_all()
+
+
+## The action row (Undo, Hint, the key button) steps its text down together, never below 16 px,
+## until the row fits the phone. Longer languages take smaller labels; the row never widens the page.
+func _fit_actions() -> void:
+	var row: Container = undo_btn.get_parent()
+	var budget := get_viewport_rect().size.x - 32.0
+	var delta := 0
+	while true:
+		undo_btn.add_theme_font_size_override("font_size", maxi(16, 18 - delta))
+		hint_btn.add_theme_font_size_override("font_size", maxi(16, 18 - delta))
+		key_btn.add_theme_font_size_override("font_size", maxi(16, 20 - delta))
+		var w := 8.0 * maxf(row.get_child_count() - 1, 0)
+		for b in row.get_children():
+			w += (b as Control).get_combined_minimum_size().x
+		if w <= budget or delta >= 4:
+			break
+		delta += 1
+	# The wide key button ("Next deal") wraps onto two lines rather than push the row past
+	# the screen edge; Undo and Hint are single short words and keep their whole text.
+	key_btn.autowrap_mode = TextServer.AUTOWRAP_OFF
+	if _row_min_width(row) > budget:
+		key_btn.autowrap_mode = TextServer.AUTOWRAP_WORD
+
+
+## Width the visible buttons of a row need.
+func _row_min_width(row: Container) -> float:
+	var shown: Array = row.get_children().filter(func(b): return (b as Control).visible)
+	var w := 8.0 * maxf(shown.size() - 1, 0)
+	for b in shown:
+		w += (b as Control).get_combined_minimum_size().x
+	return w
 
 
 func face(c: int) -> CardFace:
 	if faces.has(c):
 		return faces[c]
-	var f := CardFace.new()
+	var f := TargetCard.new()
 	f.setup(R.RANKS[R.rank(c)], R.SUITS[R.suit(c)], look)
 	f.pressed.connect(tap_card.bind(c))
 	board.root.add_child(f)
@@ -692,9 +861,26 @@ func qa_mode(mode: String) -> void:
 			hint()
 		"stuck":
 			new_deal(11982)
-		"win":
+		"win", "seal":
+			if mode == "seal":  # the win that earns the tenth-deal seal
+				games_played = 9
+				games_won = 9
 			new_deal(3)
 			_qa_play(1000)
+		"fit":  # a column card held, with its destination marks showing
+			new_deal(9)
+			_qa_play(10)
+			var best_n := 0
+			var pick: Dictionary = {}
+			for i in R.COLS:
+				var col: Array = st["cols"][i]
+				if col.is_empty():
+					continue
+				sel = {"from": "col", "i": i, "n": 1}
+				if targets().size() > best_n:
+					best_n = targets().size()
+					pick = sel
+			sel = pick
 		"daily", "dailywin", "menu":
 			today_override = 16  # 2026-12-17
 			daily_cleared = [11, 12, 14]
@@ -727,3 +913,4 @@ func _qa_play(n: int) -> void:
 			break
 	sel = {}
 	hint_move = {}
+	_clear_hint_line()

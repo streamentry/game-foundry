@@ -422,15 +422,19 @@
   ],
   [
    "mid",
-   "Hints show the move"
+   "Hints follow a winning line"
   ],
   [
-   "help",
-   "Rules and hints, one tap away"
+   "fit",
+   "See where each card can go"
   ],
   [
-   "win",
-   "Clear the table, deal by deal"
+   "daily",
+   "A new daily deal, checked winnable"
+  ],
+  [
+   "seal",
+   "Quiet seals for deals won"
   ]
  ],
  "pyramid-table": [
