@@ -21,7 +21,7 @@ GAME = Path(__file__).resolve().parents[1]
 UI = GAME / "i18n" / "ui"
 PLACEHOLDER = re.compile(r"%0?\d*[ds]")
 # Words that may stay the same as English in a translation (names, symbols, loanwords).
-SAME_OK = {"Menu", "Hint", "Status", "Computer", "Game", "Key", "Sound", "Language", "Pass", "Draw",
+SAME_OK = {"Hearts Table", "Menu", "Hint", "Status", "Computer", "Game", "Key", "Sound", "Language", "Pass", "Draw",
            "Block", "Domino. You went out", "OK"}
 
 
@@ -37,7 +37,7 @@ def problems(lang: str, source: dict) -> list[str]:
         if not isinstance(value, str) or not value.strip():
             out.append(f"{lang}: missing {key!r}")
             continue
-        if sorted(PLACEHOLDER.findall(value)) != sorted(PLACEHOLDER.findall(english)):
+        if PLACEHOLDER.findall(value) != PLACEHOLDER.findall(english):  # same order: % formats by position
             out.append(f"{lang}: placeholders differ in {key!r}: {value!r}")
         if PLACEHOLDER.findall(value) != PLACEHOLDER.findall(english):
             out.append(f"{lang}: placeholder order changed in {key!r} (Godot fills them in order)")

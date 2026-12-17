@@ -57,7 +57,7 @@ func _table_checks() -> Array:
 	english = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/ui/en.json"))
 	expect(english.size() > 100, "en.json lists the game's strings (%d)" % english.size())
 	var paths: PackedStringArray = ProjectSettings.get_setting("internationalization/locale/translations", PackedStringArray())
-	expect(paths.size() >= 1, "the English master ships")
+	expect(paths.size() > RELEASE_LANGUAGES, "more than %d languages ship (%d)" % [RELEASE_LANGUAGES, paths.size()])
 	print("test_locales: %d languages shipped (release target %d)" % [paths.size(), RELEASE_LANGUAGES])
 	var locales: Array = []
 	for path in paths:

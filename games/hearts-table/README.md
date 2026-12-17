@@ -42,6 +42,9 @@ The tests cover:
 - passing, save and resume, and undo;
 - the help sheet and the text budget;
 - contrast, 16 px text and safe area;
-- a 3,000-tap sweep.
+- a 3,000-tap sweep;
+- undo stress (1,534 random actions, 348 undos, 181 save/reloads) and a hint audit (27,757 positions, every hint legal, every "Why?" 16 words or fewer);
+- the moon watch rule and a 400-hand simulation of how often it shows;
+- every language on six screens at 375×667 and 414×896 (`tests/test_locales.gd`).
 
 Real-device QA, age fit with adults 40+, search demand and retention are unverified.

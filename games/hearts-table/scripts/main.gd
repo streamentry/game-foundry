@@ -311,6 +311,9 @@ func set_language(code: String) -> void:
 	lang = code if I18n.is_known(code) else ""
 	persist()
 	I18n.apply(lang)
+	# Lines already on screen were written in the old language; the next move writes new ones.
+	note = ""
+	why_text = ""
 	if step_timer != null:
 		step_timer.stop()
 	var gone: Array[Node] = []
@@ -339,6 +342,15 @@ func set_language(code: String) -> void:
 	_layout()
 	render()
 	sheets.open_menu("language")
+	# The new containers sort on the next frame; place the cards and seat chips again then,
+	# or they keep the sizes measured before the page had a width.
+	_relayout_soon()
+
+
+func _relayout_soon() -> void:
+	await get_tree().process_frame
+	if is_inside_tree():
+		_layout()
 
 
 # ── build ───────────────────────────────────────────────────────────────────
@@ -872,6 +884,12 @@ func _qa_play_until(stop_tricks: int) -> void:
 
 
 func qa_mode(mode: String) -> void:
+	# "mid@ja" captures a mode in one language (store and locale review shots).
+	if mode.contains("@"):
+		var parts := mode.split("@")
+		mode = parts[0]
+		set_language(parts[1])
+		sheets.close_sheets()
 	match mode:
 		"pass":
 			qa_reset(5)
@@ -899,6 +917,24 @@ func qa_mode(mode: String) -> void:
 				qa_reset(sd)
 				_qa_play_until(13)
 				if phase == "hand_end" and int(result["taken"][0]) == 0 and int(result["moon"]) < 0:
+					break
+		"moon":
+			# The first seeded hand where one player holds every point and it is your turn.
+			for sd in range(20, 400):
+				qa_reset(sd)
+				var guard := 0
+				while guard < 160 and phase != "hand_end" and not (phase == "play" and turn == 0 and R.moon_watch(won) >= 0):
+					guard += 1
+					if phase == "pass":
+						hint()
+						confirm_pass()
+					elif phase == "play" and turn == 0:
+						play_human(AI.choose(context(0))["card"])
+					elif phase == "trick":
+						collect()
+					else:
+						_pump()
+				if phase == "play" and turn == 0 and R.moon_watch(won) >= 0:
 					break
 		"win":
 			qa_reset(3)

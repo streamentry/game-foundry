@@ -45,6 +45,8 @@ const BUNDLED_CJK := {
 	"zh_Hant": "res://fonts/NotoSansTC-Hearts.ttf",
 }
 
+const LATIN_EXT := "res://fonts/Lato-Hearts-Bold.ttf"
+
 static var _device_fonts: Array[Font] = []
 static var _device_for := ""
 
@@ -135,6 +137,11 @@ static func attach_fallbacks(fonts: Array, with_names: bool = false) -> bool:
 			bundled.append(load(BUNDLED_CJK[k]))
 	var chinese := locale.begins_with("zh")
 	var chain: Array[Font] = []
+	# Figtree and Fraunces draw Latin only. Cyrillic, Greek and Vietnamese come from a bundled
+	# Lato Bold subset (SIL OFL, fonts/OFL-Lato.txt): the macOS device fallback for them drew
+	# with wide gaps between letters, and iOS gives no automatic fallback at all.
+	if ResourceLoader.exists(LATIN_EXT):
+		chain.append(load(LATIN_EXT))
 	if chinese:
 		chain.append_array(bundled)
 	var names: Array = CJK_FAMILIES[key].duplicate()

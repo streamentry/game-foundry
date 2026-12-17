@@ -10,6 +10,7 @@ const Look = preload("res://scripts/kit/skin.gd")
 const Pips = preload("res://scripts/pips.gd")
 const TableLayout = preload("res://scripts/table.gd")
 const I18n = preload("res://scripts/i18n.gd")
+const Display = preload("res://scripts/kit/display.gd")
 
 const FELT := Color("#3A1D29")
 const ON_FELT := Color("#F7ECEF")
@@ -44,16 +45,25 @@ func _init(h) -> void:
 	host = h
 
 
-func _ghost_button(text: String, a11y: String, w: float) -> Button:
+func _ghost_button(text: String, a11y: String, w: float, max_w: float = 124.0) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.accessibility_name = a11y
 	b.custom_minimum_size = Vector2(w, 48)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# The button grows to fit its word (up to max_w), so "メニュー" never breaks mid-word;
+	# anything longer wraps inside the button instead of widening the page.
+	var fs := 18
+	var text_w: float = (host.f_ui_bold as Font).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if text_w + 26.0 > max_w:
+		fs = 16  # one step down, never below the 16 px floor
+		text_w = (host.f_ui_bold as Font).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	b.custom_minimum_size.x = clampf(ceilf(text_w) + 26.0, w, maxf(w, max_w))
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Look.dress(b, {"normal": Look.box(Color(0, 0, 0, 0), 24, ON_FELT.darkened(0.25), 2),
 		"hover": Look.box(CHIP, 24, ON_FELT, 2), "pressed": Look.box(GOLD, 24, GOLD_EDGE, 2),
 		"disabled": Look.box(Color(0, 0, 0, 0), 24, ON_FELT.darkened(0.6), 2),
-		"focus": Look.focus_ring(GOLD, 24), "ink": ON_FELT, "ink_disabled": ON_FELT.darkened(0.45)}, host.f_ui_bold, 18)
+		"focus": Look.focus_ring(GOLD, 24), "ink": ON_FELT, "ink_disabled": ON_FELT.darkened(0.45)}, host.f_ui_bold, fs)
 	return b
 
 
@@ -75,7 +85,7 @@ func build_header(page: VBoxContainer) -> void:
 		host.motion.press(help_btn)
 		host.sheets.open_help())
 	row.add_child(help_btn)
-	menu_btn = _ghost_button(I18n.t("Menu"), I18n.t("Open menu"), 84)
+	menu_btn = _ghost_button(I18n.t("Menu"), I18n.t("Open menu"), 84, 136)
 	menu_btn.pressed.connect(func() -> void:
 		host.motion.press(menu_btn)
 		host.sheets.open_menu())
@@ -95,6 +105,11 @@ func build_scores(page: VBoxContainer) -> void:
 		v.add_theme_constant_override("separation", -2)
 		box.add_child(v)
 		var name_l := Look.label(v, host.seat_name(s), host.f_ui_bold, 16, INK, HORIZONTAL_ALIGNMENT_CENTER, false)
+		# A long seat name in some languages ends in "…" rather than widening the row;
+		# the score's spoken name always says it in full.
+		name_l.clip_text = true
+		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_l.custom_minimum_size.x = 1
 		# The crescent floats in the name row's right corner, so showing it never moves the name.
 		var moon := MoonMark.new()
 		moon.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
@@ -131,7 +146,11 @@ func build_table(table: Control) -> void:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.custom_minimum_size = Vector2(TableLayout.CHIP_W, 0)
 		table.add_child(box)
-		var name_l := Look.label(box, host.seat_name(s), host.f_ui_bold, 16, ON_FELT, HORIZONTAL_ALIGNMENT_CENTER)
+		var name_l := Look.label(box, host.seat_name(s), host.f_ui_bold, 16, ON_FELT, HORIZONTAL_ALIGNMENT_CENTER, false)
+		# One line always: a name too long for its chip ends in "…" (the plaque names it too).
+		name_l.clip_text = true
+		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_l.custom_minimum_size.x = 1
 		chips[s] = {"box": box, "name": name_l}
 	heart_badge = HeartBadge.new()
 	heart_badge.ink = ON_FELT
@@ -170,6 +189,7 @@ func build_actions(page: VBoxContainer) -> void:
 	key_btn = Button.new()
 	key_btn.custom_minimum_size = Vector2(0, 52)
 	key_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	key_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Look.dress(key_btn, {"normal": Look.key(KEY, 14, KEY_EDGE, 4), "hover": Look.key(KEY.lightened(0.08), 14, KEY_EDGE, 4),
 		"pressed": Look.box(KEY_EDGE, 14, KEY_EDGE, 1), "disabled": Look.box(Color("#5A3443"), 14, Color("#5A3443"), 1),
 		"focus": Look.focus_ring(ON_FELT, 14), "ink": INK, "ink_disabled": ON_FELT}, host.f_ui_bold, 20)
@@ -234,6 +254,23 @@ func render() -> void:
 		"finished":
 			key_btn.text = I18n.t("New game")
 	key_btn.accessibility_name = key_btn.text
+	_fit_key_text()
+
+
+## The key button keeps one line where it can: 20 px, then down to the 16 px floor; only
+## then does a long translation wrap (two 16 px lines still fit the 52 px button).
+func _fit_key_text() -> void:
+	var room := key_btn.size.x - 28.0
+	if room <= 0.0:
+		return
+	var f := host.f_ui_bold as Font
+	# Larger text scales the 20 px base; the step-down works on the scaled size.
+	var scale: float = Display.LARGE_SCALE if Display.large_text else 1.0
+	var fs := int(round(20 * scale))
+	while fs > 16 and f.get_string_size(key_btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1
+	key_btn.set_meta(&"_display_px", maxi(16, int(round(fs / scale))))
+	key_btn.add_theme_font_size_override("font_size", fs)
 
 
 ## Round badge: a hollow heart before hearts are broken, a filled gold disc once they are.

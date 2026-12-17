@@ -83,6 +83,8 @@ func _button(parent: Node, text: String, cb: Callable, primary: bool = false) ->
 	b.accessibility_name = b.text
 	b.custom_minimum_size = Vector2(0, 52)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Long translations wrap inside the button instead of widening the sheet.
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var fill := KEY if primary else Color("#F1E6E9")
 	Look.dress(b, {"normal": Look.key(fill, 12, KEY_EDGE if primary else Color("#A88C96"), 3),
 		"hover": Look.key(fill.lightened(0.08), 12, INK, 3), "pressed": Look.box(GOLD, 12, KEY_EDGE, 1),
@@ -150,6 +152,8 @@ func _step(v: VBoxContainer, n: int, text: String, art: Control) -> void:
 	num.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Lifted mini-cards rise above their row; the gap keeps them off the last line of text.
+	col.add_theme_constant_override("separation", 14)
 	row.add_child(col)
 	var l := Look.label(col, text, host.f_ui, 18, INK)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

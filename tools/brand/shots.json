@@ -377,6 +377,10 @@
    "See who is winning the trick"
   ],
   [
+   "moon",
+   "A crescent marks a moon run"
+  ],
+  [
    "hand",
    "Lowest score wins"
   ],

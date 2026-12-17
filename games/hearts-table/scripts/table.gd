@@ -11,6 +11,15 @@ const CardFace = preload("res://scripts/kit/card_face.gd")
 const TABLE_MIN := 300.0
 const TABLE_MIN_COMPACT := 214.0
 const CHIP_W := 88.0
+const CHIP_MAX_W := 128.0  # long seat names in some languages (Zulu "Ntshonalanga") fit on one line
+
+
+## A seat chip is wide enough for its name on one line, between CHIP_W and CHIP_MAX_W.
+static func chip_width(name_l: Label) -> float:
+	var f := name_l.get_theme_font("font")
+	var size := name_l.get_theme_font_size("font_size")
+	var text_w: float = f.get_string_size(name_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if f != null else 0.0
+	return clampf(ceilf(text_w) + 20.0, CHIP_W, CHIP_MAX_W)
 const CHIP_TOP_H := 44.0
 ## Short screens (an iPhone SE is 667 pt tall) get smaller cards so the hand
 ## and the action row stay on screen without scrolling.
@@ -173,15 +182,20 @@ func _place_fixtures() -> void:
 	var up := side_chips_up()
 	for s in [1, 2, 3]:
 		var box: Control = hud.chips[s]["box"]
-		box.size = Vector2(CHIP_W, box.get_combined_minimum_size().y)
+		# Only North's chip grows for a long name: side chips would slide under the cards
+		# West and East play, and in the compact top row three chips share the width.
+		var w := chip_width(hud.chips[s]["name"]) if s == 2 else CHIP_W
+		if up:
+			w = minf(w, (tw - 24.0) / 3.0)
+		box.size = Vector2(w, box.get_combined_minimum_size().y)
 		var side_y: float = 4.0 if up else c.y - box.size.y * 0.5
 		match s:
 			1:
 				box.position = Vector2(6, side_y)
 			2:
-				box.position = Vector2((tw - CHIP_W) * 0.5, 4)
+				box.position = Vector2((tw - w) * 0.5, 4)
 			3:
-				box.position = Vector2(tw - CHIP_W - 6, side_y)
+				box.position = Vector2(tw - w - 6, side_y)
 	var badge: Control = hud.heart_badge
 	badge.size = Vector2(36, 36)
 	badge.position = Vector2(12, _th() - 48)
