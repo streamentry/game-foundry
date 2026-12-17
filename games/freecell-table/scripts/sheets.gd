@@ -96,17 +96,20 @@ func _button(parent: Node, text: String, cb: Callable, primary: bool = false) ->
 
 
 ## Safety net for long or fallback-font text: no sheet text may widen the sheet past the
-## screen. Labels stacked in a column wrap; sheet buttons and switches (all full-width) clip
-## with an ellipsis instead of growing. The step-downs above still keep text whole where the
+## screen. A column label or a full-width button or switch whose whole text would not fit
+## wraps onto a second line instead of growing (never an ellipsis: every word stays). The step-downs above still keep text whole where the
 ## bundled fonts can measure it, and tests/test_locale.gd checks the result.
 func _no_widen(root: Node) -> void:
+	var budget: float = host.get_viewport_rect().size.x - 64.0
 	for n in root.find_children("*", "Control", true, false):
-		if n is Label and n.get_parent() is VBoxContainer and (n as Label).autowrap_mode == TextServer.AUTOWRAP_OFF:
-			(n as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		elif n is Button and not (n is CardFace) and (n as Button).text != "" \
-				and (n as Control).size_flags_horizontal & Control.SIZE_EXPAND or n is CheckButton:
-			(n as Button).clip_text = true
-			(n as Button).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var c := n as Control
+		if c is Label and c.get_parent() is VBoxContainer and (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF:
+			if c.get_combined_minimum_size().x > budget:
+				(c as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		elif c is Button and not (c is CardFace) and (c as Button).text != "":
+			var holder: Control = c.get_parent() as Control if c.get_parent() is HBoxContainer else c
+			if holder.get_combined_minimum_size().x > budget:
+				(c as Button).autowrap_mode = TextServer.AUTOWRAP_WORD
 
 
 func _close_and_return() -> void:
