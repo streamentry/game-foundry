@@ -10,6 +10,7 @@ const N := 9
 const CELLS := 81
 const FULL := 511  # bitmask of digits 1..9 (bit d-1)
 const DIFFS := ["Easy", "Medium", "Hard"]
+const I18n = preload("res://scripts/i18n.gd")
 
 static var _pop := PackedByteArray()
 static var _units: Array = []
@@ -76,10 +77,10 @@ static func units() -> Array:
 
 static func unit_name(u: int) -> String:
 	if u < 9:
-		return "row"
+		return I18n.t("row")
 	if u < 18:
-		return "column"
-	return "box"
+		return I18n.t("column")
+	return I18n.t("box")
 
 
 ## For each cell, the PackedInt32Array of the 20 cells sharing a row, column or box.
@@ -295,3 +296,66 @@ static func count_digit(vals: Array, d: int) -> int:
 
 static func cage_label(p: Dictionary, cell: int) -> String:
 	return "cage total %d" % int(p["sums"][int(p["cage"][cell])])
+
+
+# ── cage sums ───────────────────────────────────────────────────────────────
+## Every ascending list of `size` distinct digits 1..9 that adds up to `total` and holds every
+## digit in `placed` (zeros and out-of-range values ignored). Listed in lexicographic order.
+static func cage_combos(total: int, size: int, placed: Array) -> Array:
+	var out: Array = []
+	if size < 1 or size > 9 or total < 1:
+		return out
+	var need := 0
+	for v in placed:
+		var d := int(v)
+		if d >= 1 and d <= 9:
+			need |= bit(d)
+	if pop(need) > size:
+		return out
+	_walk_combos(1, size, total, need, [], out)
+	return out
+
+
+static func _walk_combos(start: int, left: int, rest: int, need: int, cur: Array, out: Array) -> void:
+	if left == 0:
+		if rest == 0 and (_mask_of(cur) & need) == need:
+			out.append(cur)
+		return
+	for d in range(start, 10):
+		if d > rest:
+			break
+		_walk_combos(d + 1, left - 1, rest - d, need, cur + [d], out)
+
+
+static func _mask_of(digits: Array) -> int:
+	var m := 0
+	for d in digits:
+		m |= bit(int(d))
+	return m
+
+
+## "17 = 8+9", or "15 = 1+5+9, 1+6+8, 2+4+9 +5 more" with at most max_shown sets. Wordless, so it
+## reads the same in every language; `size` is kept for callers and tests.
+## Empty when there are no combinations.
+static func combos_text(total: int, size: int, combos: Array, max_shown: int = 3) -> String:
+	if combos.is_empty():
+		return ""
+	var cap := maxi(1, max_shown)
+	var body := ""
+	for i in mini(cap, combos.size()):
+		if i > 0:
+			body += ", "
+		body += _digits_text(combos[i])
+	var text := I18n.t("%d = %s") % [total, body]
+	if combos.size() > cap:
+		text += " " + I18n.t("+%d more") % (combos.size() - cap)
+	return text
+
+
+static func _digits_text(digits: Array) -> String:
+	var s := ""
+	for d in digits:
+		if s != "":
+			s += "+"
+		s += str(d)
+	return s
