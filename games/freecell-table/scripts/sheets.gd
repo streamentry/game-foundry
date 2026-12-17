@@ -95,6 +95,20 @@ func _button(parent: Node, text: String, cb: Callable, primary: bool = false) ->
 	return b
 
 
+## Safety net for long or fallback-font text: no sheet text may widen the sheet past the
+## screen. Labels stacked in a column wrap; sheet buttons and switches (all full-width) clip
+## with an ellipsis instead of growing. The step-downs above still keep text whole where the
+## bundled fonts can measure it, and tests/test_locale.gd checks the result.
+func _no_widen(root: Node) -> void:
+	for n in root.find_children("*", "Control", true, false):
+		if n is Label and n.get_parent() is VBoxContainer and (n as Label).autowrap_mode == TextServer.AUTOWRAP_OFF:
+			(n as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		elif n is Button and not (n is CardFace) and (n as Button).text != "" \
+				and (n as Control).size_flags_horizontal & Control.SIZE_EXPAND or n is CheckButton:
+			(n as Button).clip_text = true
+			(n as Button).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+
 func _close_and_return() -> void:
 	var back := help_return
 	help_return = null
@@ -132,6 +146,7 @@ func open_help() -> void:
 	var close := _button(v, I18n.t("Close"), _close_and_return, true)
 	close.accessibility_name = I18n.t("Close")
 	_focus_later(close)
+	_no_widen(v)
 
 
 func _step(v: VBoxContainer, n: int, text: String, art: Control) -> void:
@@ -291,6 +306,7 @@ func open_menu(focus_language: bool = false) -> void:
 		_focus_later(lang_btn)
 	Look.label(v, I18n.t("No ads, no account, no tracking. Plays offline."), host.f_ui, 16, SOFT_INK)
 	_button(v, I18n.t("Close"), _close_and_return, true)
+	_no_widen(v)
 
 
 ## Today's deal button and the week row: seven dots, a filled dot with a tick for each
@@ -368,6 +384,7 @@ func open_language() -> void:
 			b.accessibility_name = I18n.name_of(choice) + I18n.t(", chosen")
 	_button(v, I18n.t("Back"), func() -> void:
 		host.sheets.open_menu(true))
+	_no_widen(v)
 
 
 ## The kit adds its sound, vibration, larger text and contrast switches from English keys:
@@ -488,6 +505,7 @@ func show_win() -> void:
 			close_sheets()
 			host.play_daily())
 	_button(v, I18n.t("View the table"), close_sheets)
+	_no_widen(v)
 	if not host.motion.reduced_motion:
 		host.motion.celebrate(host.fx_layer, host.board.root.get_global_rect().get_center(), [TEAL, CORAL, IVORY])
 	Feedback.play("solve", host)

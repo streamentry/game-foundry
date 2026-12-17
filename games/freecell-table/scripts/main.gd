@@ -822,6 +822,19 @@ func _fit_actions() -> void:
 		if w <= budget or delta >= 4:
 			break
 		delta += 1
+	# Still too wide at 16 px (a font the engine cannot measure ahead, say): clip with an
+	# ellipsis rather than push the page past the screen edge.
+	var over: bool = _row_min_width(row) > budget
+	for btn in [undo_btn, hint_btn, key_btn, menu_btn]:
+		(btn as Button).clip_text = over
+		(btn as Button).text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+
+func _row_min_width(row: Container) -> float:
+	var w := 8.0 * maxf(row.get_child_count() - 1, 0)
+	for b in row.get_children():
+		w += (b as Control).get_combined_minimum_size().x
+	return w
 
 
 func face(c: int) -> CardFace:
