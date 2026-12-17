@@ -1,0 +1,10 @@
+{
+  "lang": "hr",
+  "status": "machine translation — native review pending",
+  "subtitle": "Gin Rummy bez oglasa",
+  "keywords": "gin rummy,rummy,kartaška igra,karte,klasična,offline,bez interneta,jedan igrač",
+  "short_description": "Offline gin rummy protiv računala. Bez oglasa, tajmera i računa.",
+  "promotional_text": "Izvlačite, grupirajte kombinacije, pokucajte ili idite na gin. Igrajte do 100 vlastitim tempom. Bez oglasa i računa.",
+  "description": "Offline gin rummy za jednog igrača protiv računala, vlastitim tempom.\n\nSlažite nizove i serije, odbacujte do posljednje karte i pokucajte kada zbroj preostalih karata iznosi 10 ili manje. Idite na gin za bonus ili uhvatite računalo podrezom. Prvi do 100 pobjeđuje u meču.\n\n• Ruka se sama slaže u kombinacije, označene oblikom i bojom\n• Poništite koliko god želite unutar svog poteza\n• Neobavezni savjet označava najbolju kartu za odbacivanje; dodirnite ? za objašnjenje\n• Mjedeni okvir oko zbroja neslaganih karata pokazuje kada odbacivanje omogućuje kucanje\n• Veći tekst, visok kontrast, smanjeno kretanje, četverobojni znakovi te prekidači za zvuk i vibraciju\n• Meč se sprema nakon svakog poteza\n\nNema tajmera, novca ni oklada. Računalo igra jednostavnu i poštenu igru.\n\nRadi offline. Bez oglasa, računa i prikupljanja podataka.\n\nIzbornici i pravila igre su na engleskom jeziku.",
+  "release_notes": "Kada odbacivanje omogućuje kucanje ili gin, statusna linija to kaže, a mjedeni okvir obilazi zbroj vaših neslaganih karata. Izbornik sada tiho bilježi osvojene ruke i ginove, a savjeti su kraći."
+}

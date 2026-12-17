@@ -1,0 +1,10 @@
+{
+  "lang": "fi",
+  "status": "machine translation — native review pending",
+  "subtitle": "Gin Rummy ilman mainoksia",
+  "keywords": "gin rummy,korttipeli,rummy,kortit,klassinen,offline,ilman nettiä,yksinpeli",
+  "short_description": "Offline gin rummy tietokonetta vastaan. Ei mainoksia, ajastinta eikä tiliä.",
+  "promotional_text": "Nosta, ryhmittele yhdistelmäsi, koputa tai mene ginille. Pelaa 100 pisteeseen omassa tahdissasi. Ei mainoksia eikä tiliä.",
+  "description": "Offline gin rummy yhdelle pelaajalle tietokonetta vastaan omassa tahdissasi.\n\nRakenna sarjoja ja jonoja, poista kortteja viimeiseen korttiisi asti ja koputa, kun jäljellä olevien korttien arvo on 10 tai vähemmän. Mene ginille bonuksen vuoksi tai yllätä tietokone undercutilla. Ensimmäinen, joka saavuttaa 100 pistettä, voittaa ottelun.\n\n• Kätesi ryhmittyy yhdistelmiksi itsestään, merkittynä muodolla ja värillä\n• Peru siirtoja niin pitkälle kuin haluat oman vuorosi sisällä\n• Valinnainen vihje valaisee parhaan poistettavan kortin; napauta ? nähdäksesi miksi\n• Messinkikehys käsikorttiesi pistemäärän ympärillä näyttää, kun poisto mahdollistaa koputuksen\n• Suurempi teksti, korkea kontrasti, vähennetty liike, neliväriset maat sekä ääni- ja värinävalitsimet\n• Ottelu tallentuu jokaisen siirron jälkeen\n\nAjastinta, rahaa tai panoksia ei ole. Tietokone pelaa yksinkertaista ja reilua peliä.\n\nToimii offline. Ei mainoksia, tiliä eikä tietojen keräämistä.\n\nPelin valikot ja säännöt ovat englanniksi.",
+  "release_notes": "Kun poisto mahdollistaa koputuksen tai ginin, tilarivi kertoo sen ja messinkikehys kiertää käsikorttiesi pistemäärän. Valikko pitää nyt hiljaista kirjaa voitetuista käsistä ja gineistä, ja vihjeet ovat lyhyempiä."
+}

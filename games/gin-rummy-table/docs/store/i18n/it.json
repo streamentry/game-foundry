@@ -1,0 +1,10 @@
+{
+  "lang": "it",
+  "status": "machine translation — native review pending",
+  "subtitle": "Gin Rummy senza pubblicità",
+  "keywords": "rummy,carte,gioco di carte,classico,offline,giocatore singolo,senza wifi,combinazioni,bussare",
+  "short_description": "Gin Rummy offline contro il computer. Senza pubblicità, timer e account.",
+  "promotional_text": "Pesca, raggruppa le combinazioni, bussa o fai gin. Gioca fino a 100 al tuo ritmo. Senza pubblicità né account.",
+  "description": "Gin Rummy offline per un giocatore contro il computer, al tuo ritmo.\n\nForma combinazioni e sequenze, scarta fino all'ultima carta e bussa quando le carte rimaste valgono 10 o meno. Fai gin per il bonus, oppure sorprendi il computer con un undercut. Vince la partita chi arriva per primo a 100.\n\n• La tua mano si raggruppa da sola in combinazioni, segnate per forma oltre che per colore\n• Annulla quanto vuoi all'interno del tuo turno\n• Un suggerimento facoltativo evidenzia lo scarto migliore; tocca ? per vedere perché\n• Una cornice d'ottone sul valore delle carte non combinate indica quando uno scarto ti permette di bussare\n• Testo più grande, alto contrasto, movimento ridotto, semi a quattro colori e interruttori per suono e vibrazione\n• La partita viene salvata dopo ogni mossa\n\nNon ci sono timer, denaro né scommesse. Il computer gioca in modo semplice e leale.\n\nFunziona offline. Nessuna pubblicità, nessun account e nessuna raccolta di dati.\n\nI menu e le regole del gioco sono in inglese.",
+  "release_notes": "Quando uno scarto ti permette di bussare o fare gin, la barra di stato lo indica e una cornice d'ottone circonda il valore delle carte non combinate. Il menu ora conserva un registro discreto delle mani e dei gin vinti, e i suggerimenti sono più brevi."
+}

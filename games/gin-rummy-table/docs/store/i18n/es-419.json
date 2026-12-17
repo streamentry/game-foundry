@@ -1,0 +1,10 @@
+{
+  "lang": "es-419",
+  "status": "machine translation — native review pending",
+  "subtitle": "Gin Rummy sin anuncios",
+  "keywords": "gin rummy,rummy,cartas,juego de cartas,clásico,sin conexión,sin internet,gratis,un jugador",
+  "short_description": "Gin Rummy sin conexión contra la computadora. Sin anuncios ni temporizador.",
+  "promotional_text": "Robe, forme sus juegos, cierre o haga gin. Juegue hasta 100 a su propio ritmo. Sin anuncios y sin cuenta.",
+  "description": "Gin Rummy sin conexión para un jugador contra la computadora, a su propio ritmo.\n\nForme juegos y escaleras, descarte hasta su última carta y cierre cuando las cartas que le queden sumen 10 o menos. Haga gin para obtener la bonificación o sorprenda a la computadora con un undercut. Gana la partida quien llegue primero a 100.\n\n• Su mano se agrupa sola en juegos, marcados por forma y también por color\n• Deshaga tantas jugadas como quiera dentro de su turno\n• Una pista opcional resalta el mejor descarte; toque ? para ver por qué\n• Un marco dorado sobre el conteo de cartas sueltas muestra cuándo un descarte le permite cerrar\n• Texto más grande, alto contraste, reducir movimiento, palos en cuatro colores e interruptores de sonido y vibración\n• La partida se guarda después de cada jugada\n\nNo hay temporizador, dinero ni apuestas. La computadora juega un juego sencillo y justo.\n\nFunciona sin conexión. Sin anuncios, sin cuenta y sin recopilación de datos.\n\nLos menús y las reglas del juego están en inglés.",
+  "release_notes": "Cuando un descarte permite cerrar o hacer gin, la línea de estado lo indica y un marco dorado rodea el conteo de cartas sueltas. El menú ahora guarda un registro discreto de manos y gins ganados, y las pistas son más breves."
+}
