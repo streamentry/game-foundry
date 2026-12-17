@@ -1852,3 +1852,21 @@ Added a bounded geometry playtest at founder request, not a new production selec
 - 2026-12-17: game-improve hearts-table: undo stress (1,534 actions) and hint audit (27,757 positions, Why? ≤16 words), moon-watch crescent (five-heart rule; 10-point rule fired in 42.5% of hands, five hearts in 7.5% and flagged every shot), in-game UI in 76 languages (75 machine drafts, native review pending; Lato subset for Cyrillic/Greek/Vietnamese; locale gate 259,443 checks at 375×667 and 414×896), 76 machine-draft store locales, 1.0.1 (build/code 2). `check_discovery --release` still fails (thresholds); nudges not built.
 - 2026-12-17 — **Crazy Eights Table 1.0.2 submitted on iOS** (build 3 from main ce4965a9, PR 445): WAITING_FOR_REVIEW with the en-US listing, 48 locales and 5 new screenshots; 1.0.1 still live. No Play app yet. Not approved.
 - 2026-12-17 — **Hearts Table 1.0.1 submitted to both stores** (build/code 2 from main 635d7dab, PR 446). iOS WAITING_FOR_REVIEW with 49 locales and 6 new screenshots; 1.0.0 stays live. Play: production 1.0.1 with 86 listing locales, Console "Changes in review" (1.0.0 never went live; public page 404). Not approved. Shipped despite `check_discovery --release` failing (thresholds), as in earlier catalog updates.
+
+## 2026-12-18 — Catalog baseline and repeat-player review pilot
+
+[93 project folders](game-catalog-2026-12-18.csv) at 4e8201fd. Regenerate with `python3 tools/audit_game_catalog.py`. Counts reflect tracked paths only. A zero means the named convention was absent. Check alternate layouts manually. The asset columns inspect the highest numbered vN pack under store/assets/<game>. The review column looks for docs/store/review-trigger.md, not runtime behavior. Unity has separate gates.
+
+64 of 92 Godot projects have all four named UI tests. 31 projects have raw, framed and framed-play PNGs in the inspected layout. Presence proves neither test results nor visual quality. No age-band or retention inference.
+
+For adults 40+ arriving through organic searches, test whether a returning player can finish and resume without an interruption. Pilot the shared eligibility rules in these games before porting further. Proposed capture and event checks require real builds.
+
+| Search | First screenshot to test | Completion and pause |
+| --- | --- | --- |
+| offline chess puzzles | A readable tactical position with the side to move visible | Finished puzzle attempt after save, before leaving the results view. Exclude hints and undo. |
+| dominoes offline | A live chain with both open ends legible | Saved hand result including blocked hands. Exclude draws from the boneyard. |
+| offline canasta | Meld groups and score visible together | Settled hand after scoring. Exclude individual melds. |
+
+Stop rollout on any interrupted turn, duplicate request, lost state or inaccessible result. Observe repeat sessions with older players and compare return rates before expansion. Keep unsupported channels silent. No store changes or build approvals.
+
+[Eligibility harness](../../shared/review-v1/README.md) passed locally on Godot 4.8. Pinned 4.7.2, device testing and native integration remain open.
