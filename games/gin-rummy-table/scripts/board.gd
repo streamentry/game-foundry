@@ -26,7 +26,7 @@ var opp_score: Label = null
 var you_name: Label = null
 var you_score: Label = null
 var dw_chip: Control = null
-var dw_icon: Control = null
+var dw_icon: _DeadwoodIcon = null
 var dw_label: Label = null
 var stock_count: Label = null
 var snap := true
@@ -261,7 +261,14 @@ func _place_you(w: float, y: float, lay: Dictionary) -> void:
 	you_score.size = Vector2(70, 36)
 	var dw: int = host.shown_deadwood()
 	dw_label.text = str(dw)
+	var kn: int = host.knock_ready()
+	var cue: bool = kn >= 0 if host.sel < 0 else (kn >= 0 and dw <= R.KNOCK_MAX)
+	if dw_icon.knock_cue != cue:
+		dw_icon.knock_cue = cue
+		dw_icon.queue_redraw()
 	dw_chip.accessibility_name = "Deadwood %d" % dw
+	if cue:
+		dw_chip.accessibility_name += ", you can go gin" if dw == 0 else ", you can knock"
 	dw_chip.size = Vector2(110, 36)
 	dw_chip.position = Vector2(w - 112.0, y + 1)
 	dw_icon.position = Vector2(0, 4)
@@ -382,6 +389,8 @@ func _move(f: CardFace, to: Vector2) -> void:
 ## The deadwood icon: a card with a slash through it, drawn, with no text.
 class _DeadwoodIcon extends Control:
 	var host = null
+	## A brass frame around the icon: a discard here lets you knock. Static, no motion.
+	var knock_cue := false
 
 	func _init(h) -> void:
 		host = h
@@ -396,3 +405,10 @@ class _DeadwoodIcon extends Control:
 		sb.set_corner_radius_all(4)
 		draw_style_box(sb, card)
 		draw_line(Vector2(2, 26), Vector2(28, 2), host.BRASS, 3.0, true)
+		if knock_cue:
+			var frame := StyleBoxFlat.new()
+			frame.draw_center = false
+			frame.border_color = host.BRASS
+			frame.set_border_width_all(2)
+			frame.set_corner_radius_all(7)
+			draw_style_box(frame, Rect2(Vector2(-3, -4), Vector2(36, 36)))

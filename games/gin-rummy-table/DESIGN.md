@@ -3,7 +3,7 @@
 Skills loaded for this build: `gamedev:card-game`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:game-ai`, `gamedev:godot-gdscript-headless-testing`.
 
 ## Why this game exists
-A calm, offline, ad-free, no-timer Gin Rummy against a simple computer opponent for adults 40+, who already know the game. This is a hypothesis to test with players, not proven demand; no discovery entry or store listing exists yet (see AGENTS.md before registering one). The player job: a relaxed hand of gin on the sofa, with undo inside your own turn and hints that explain themselves.
+A calm, offline, ad-free, no-timer Gin Rummy against a simple computer opponent for adults 40+, who already know the game. This is a hypothesis to test with players, not proven demand. The player job: a relaxed hand of gin on the sofa, with undo inside your own turn and hints that explain themselves.
 
 ## Fantasy & context
 A card room in the evening: deep burgundy baize under a brass lamp, cream cards, a brass bar under every group you have built.
@@ -22,7 +22,7 @@ Draw (stock or top discard), pick a card, Discard, or Knock/Gin when the cards y
 Rules as built (house simplifications are listed in the README): 10 cards each, 52-card deck, aces low, runs never wrap, layoffs onto the knocker's groups are applied automatically for the defender, gin 25 bonus plus the other hand's deadwood, undercut 25 bonus plus the difference, first to 100, the hand is a draw when the stock falls to two cards.
 
 ## Retention (ethical)
-A running game score and "games won of played" in the menu. No streaks, daily pressure, currency, energy, notifications or ads.
+A running game score, "Games won X of Y" and "Hands won X of Y · Gins Z" in the menu only (saved on the device; old saves load zeros; a drawn hand counts as played, not won). No streaks, daily pressure, currency, energy, notifications or ads.
 
 ## Visual system
 | Token | Hex | Use |
@@ -40,7 +40,7 @@ A running game score and "games won of played" in the menu. No streaks, daily pr
 
 Contrast is checked live by `tests/test_contrast.gd`, also with High contrast on. Type: **IBM Plex Serif Bold** (title, numbers, card ranks) + **Atkinson Hyperlegible** Regular/Bold (UI and body), both OFL in `fonts/`. Both are static files, so no variable-font weight file is needed. No other catalog title uses this pairing.
 
-Marks, never colour alone: a **run** is a brass bar with three rising steps, a **set** is a sage bar with three equal dots, deadwood has no bar; the selected card is raised with a brass outline, a hinted card or pile has the outline without the raise; the deadwood chip is a drawn slashed card plus a number. Every card, pile and chip carries an accessibility name ("7 of hearts, in a run", "Stock, 31 cards. Tap to draw", "Deadwood 6").
+Marks, never colour alone: a **run** is a brass bar with three rising steps, a **set** is a sage bar with three equal dots, deadwood has no bar; the selected card is raised with a brass outline, a hinted card or pile has the outline without the raise; the deadwood chip is a drawn slashed card plus a number. When some discard leaves 10 or fewer deadwood, a static brass rounded frame surrounds the slashed card (a ring would read as a "not allowed" sign), the chip is named "Deadwood 6, you can knock" ("you can go gin" at 0) and, with no card picked, the status line reads "You can knock: pick a card." or "You can go gin: pick a card.". It says that a knock exists, never which card; the hint still does that. The "?" key lists the frame. Every card, pile and chip carries an accessibility name ("7 of hearts, in a run", "Stock, 31 cards. Tap to draw", "Deadwood 6").
 
 ## Layout
 Computer's face-down hand on top, a table panel with the stock (count beside it) and the discard pile, your row (name, score, deadwood), then your hand in two rows of up to six, groups kept together and never split across rows. Wide windows use one row of eleven. Cards are 55 to 70 px wide on a phone, so the whole card is the tap target and no two hand cards overlap.
@@ -61,6 +61,22 @@ Short, plain, adult. The status line holds at most 10 words ("Your turn: draw a 
 
 ## Accessibility
 16 px text floor, Larger text, High contrast, Reduce motion, 44 pt targets on all buttons, four-colour suits, safe-area insets, undo inside your turn, and a "?" sheet with the rules in three illustrated steps, a key to every mark and "Why?" for the last hint (it says why the discard or the pile is best).
+
+## Local events (E2; nothing leaves the device)
+| Event | Where | Effect |
+| --- | --- | --- |
+| draw (stock / pile) | `_take` | undo point pushed, coach step 1 |
+| pick a card | `tap_card` | selection, coach step 2 |
+| discard | `_discard` | undo cleared, computer turn |
+| knock / gin | `knock` | hand ends |
+| hand end | `_end_hand` | scores, hands/gins ledger, games ledger, end sheet |
+| hint | `hint` | lit card or pile, "Why?" text |
+| undo | `undo` | restores the pre-draw table |
+
+No analytics, network or tracking: these are code paths, not telemetry.
+
+## Evidence tests (2026-12-17)
+`test_undo_stress` (1,006 actions, 277 undos, exact restore), `test_meld_oracle` (independent brute-force deadwood oracle, 2,000 + 500 hands), `test_hint_legal` (300 hands, 4,080 hints legal, why ≤ 15 words), `test_knock_cue`, `test_ledger`.
 
 ## Known limits
 - The computer plays from its own hand and the visible pile; it is simple and beatable, not a strong player. It does not track your discards.

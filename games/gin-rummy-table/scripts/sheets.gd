@@ -133,6 +133,7 @@ func open_help() -> void:
 	_key(v, _mark("run"), "Brass bar with steps: a run")
 	_key(v, _mark("set"), "Sage bar with dots: a set")
 	_key(v, _dw_icon(), "Deadwood: cards outside groups, fewer is better")
+	_key(v, _dw_icon(true), "Brass frame: a discard lets you knock")
 	_key(v, _mini(R.deal(2)["hands"][0][3], true), "Lit outline: where the hint points")
 	_heading(v, "Why?")
 	var why := Look.label(v, host.why_text if host.why_text != "" else NO_HINT, host.f_ui, 18, INK)
@@ -253,8 +254,9 @@ func _mark(kind: String) -> MeldMark:
 	return m
 
 
-func _dw_icon() -> Control:
+func _dw_icon(cue: bool = false) -> Control:
 	var i := Board._DeadwoodIcon.new(host)
+	i.knock_cue = cue
 	i.custom_minimum_size = Vector2(30, 28)
 	var tint := ColorRect.new()
 	tint.color = FELT
@@ -287,6 +289,8 @@ func open_menu() -> void:
 	_heading(v, "Gin Rummy Table", 28)
 	if host.games_played > 0:
 		Look.label(v, "Games won %d of %d" % [host.games_won, host.games_played], host.f_ui_bold, 18, INK)
+	if host.hands_played > 0:
+		Look.label(v, "Hands won %d of %d · Gins %d" % [host.hands_won, host.hands_played, host.gins], host.f_ui_bold, 18, INK)
 	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on

@@ -37,9 +37,9 @@ static func discard_hint(st: Dictionary, who: int) -> Dictionary:
 	var dw: int = pick["dw"]
 	var why := "Discard the %s: you keep %d deadwood, the lowest you can reach." % [R.name_of(card), dw]
 	if dw == 0:
-		why = "Discard the %s and every card you keep is in a group. That is gin." % R.name_of(card)
+		why = "Discard the %s for gin: every card you keep is in a group." % R.name_of(card)
 	elif dw <= R.KNOCK_MAX:
-		why = "Discard the %s to knock: you keep %d deadwood, which is 10 or less." % [R.name_of(card), dw]
+		why = "Discard the %s to knock: you keep %d deadwood, at most 10." % [R.name_of(card), dw]
 	return {"card": card, "dw": dw, "why": why}
 
 
