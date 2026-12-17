@@ -47,6 +47,7 @@ Marks, never colour alone:
 - The lowest score's plaque gets a thicker gold border.
 - The pass arrow points toward the receiver; a ring with a dot means keep your cards this hand.
 - The heart badge is hollow (not broken) or filled (broken).
+- A small drawn crescent on a score plaque means that player has every point so far, including at least five hearts, and may shoot the moon; it shows only during play, and the status line names the player once per hand.
 
 Every mark has an accessibility name and a line in the "?" key.
 
@@ -77,7 +78,30 @@ Kit sounds: a soft tap, a card place, a chime for a hint or a clean hand, a low 
 Short, plain and adult. The status line holds at most 10 words. No exclamation marks and no praise for routine moves.
 
 ## QA modes
-`tools/qa_shot.gd` modes: `launch`, `pass`, `mid`, `hand`, `win`, `help`.
+`tools/qa_shot.gd` modes: `launch`, `pass`, `mid`, `hand`, `moon`, `win`, `help`. Add `@<locale>` to capture a mode in one language, for example `mid@ja`.
+
+## Languages
+- 76 in-game languages: English (master) and 75 machine drafts, all `native review pending` until a reviewer signs them off. No language is claimed as reviewed.
+- Every player-visible string, including card names, seat names, hint reasons and accessibility names, goes through `i18n/ui/*.json` → `tools/i18n_build.py` → `i18n/strings.csv`. Placeholders must keep the English order. Glyphs (♠ ♥ ♦ ♣), digits and the Q♠ pill stay as drawn. The game title "Hearts Table" stays in English.
+- Menu → Language lists "Device language" first, then every language by its own name. Picking one rebuilds the screen in place and keeps the hand.
+- Fonts: Figtree and Fraunces draw Latin. A bundled Lato Bold subset (OFL) draws Cyrillic, Greek and Vietnamese, because the macOS device fallback drew them with wide gaps. Bundled Noto Sans SC/TC subsets draw Chinese. Other scripts use device fonts, checked on macOS only. Missing text falls back to English.
+- Layout rules for long words: header and action buttons grow to fit their word (up to a cap), then step down to 16 px, then wrap. The key button steps from 20 px to 16 px before wrapping. Plaque names and side seat chips end in "…" when a name is too long, and the score's spoken name always says it in full.
+- Gate: `tests/test_locales.gd` checks every language on the menu, mid-hand, pass, help, hand-end and win screens at 375×667 and 414×896, with Larger text off and on (259,443 checks, more than 30 languages required).
+
+## Events
+| Event | Sound | Motion | Status line |
+| --- | --- | --- | --- |
+| Card picked to pass | tap | card lifts, gold edge | "Pick N more" on the key |
+| Pass confirmed | place | received cards pulse | "From West: …" |
+| Card played | place | glides to the centre | "West to play." |
+| Illegal card | error | small shake | the reason, one line |
+| Trick taken | none | cards slide to the winner | "West took 2 points." |
+| Hearts broken | none | badge fills | "Hearts are broken." |
+| Moon watch starts | none | crescent appears, static | "West has every point so far." (once per hand) |
+| Hint | chime | hinted card lifts | "Hint: 9♦."; "Why?" in the ? sheet |
+| Undo | page | the table returns to before the card | "Undone." |
+| Hand ends | chime for a clean hand, page otherwise | your plaque sweeps gold on a clean hand | scoring sheet |
+| Game won | solve | confetti | winner line |
 
 ## Not doing
 Jack of diamonds variants, Black Maria, online play, multiplayer, leaderboards or ads.
