@@ -67,3 +67,23 @@ Captures reviewed one by one: mid, journey and win (en, 414×896); mid@ru, menu@
 
 ## Next suggested idea
 A "Why?" for cage sums (which placed digit removed a set), grammatical-case-safe hint sentences (one key per unit type), and native review of de, fr, es, ja and pt_BR.
+
+## Store (1.0.1, iOS build 2 / Android code 2, built from main d5208142 after PR 456 merged with 36/36 checks green)
+- **Builds:** the signed IPA shows `com.streamentry.killersudokutable` 1.0.1 (2). The AAB manifest has no INTERNET or AD_ID permission.
+- **Store graphics:** the old Play feature graphic's title was cream on a cream background and could barely be read. This brand's backdrop is now the game's deep violet (#2F2680 to #1F1A5C), with cream type and a highlighter-yellow accent (`tools/brand/brands.json`); the feature graphic and lockup were regenerated. Six screenshots were captured from the real build with `tools/brand/store_shots.py` and reviewed one by one: launch, cage sums, hint, journey (60 boards plus Today's board), help and win. The icon is unchanged: the app is live, and Codex image generation was out of credits.
+- **iOS:** build 2 was uploaded with altool and version 1.0.1 created. Pushed through the API: en-US text (name, subtitle, Puzzle category), 49 more locales with What's New, and six 6.9" screenshots. Submitted: **WAITING_FOR_REVIEW** (submission 80efc3de, 2026-12-18). 1.0.0 stays live (READY_FOR_SALE). Not approved.
+- **Play:** the app was created in Play Console (app ID 4976142301312695605); the create form's two declarations were ticked under the 2026-12-10 owner authorization. AAB code 2 went to production through the API with the en-US listing, icon, feature graphic, 6 screenshots and 86 listing locales, all with 0 failures. Console declarations, answered truthfully for the binary:
+  - Privacy policy https://runlumi.app/games/privacy/
+  - Ads: no
+  - Sign in: no restricted access
+  - Advertising ID: no
+  - Government: no
+  - Financial features: none
+  - Health: none
+  - Trader: yes, ToS https://cjs.vn/terms/
+  - Target audience: 18 and over
+  - Data safety: no data collected or shared
+  - IARC: category Game, contact hi@mosselora.com, all 14 answers "No". Result: ESRB Everyone, PEGI 3, USK all ages, IARC 3+.
+  - Category Puzzle; 178 countries.
+  
+  The release review shows two warnings only (no deobfuscation file, no native debug symbols). 99 changes were sent: Publishing overview shows **Changes in review** (quick checks first). Not approved and not live.
