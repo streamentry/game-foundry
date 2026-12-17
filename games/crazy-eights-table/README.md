@@ -9,10 +9,11 @@ Offline Godot 4.7.2 / GDScript Crazy Eights for one player against one to three 
 - When the stock is empty the pile under its top card is shuffled (the same way for the same hand) and becomes the stock. If there is nothing to draw you pass.
 - A hand ends when someone empties their hand, or when every player passes in a row (the table is blocked and the lowest hand wins: fewest points, then fewest cards, then the lowest seat).
 - Scoring: everyone except the winner adds the points of their leftover cards: 8 is 50, J Q K and 10 are 10, ace is 1, other cards their number. The winner adds nothing. Lowest score is best. When anyone reaches 100 the match ends and the lowest total wins (ties go to the winner of the last hand). Menu option "One hand only": whoever goes out wins at once.
-- House simplifications: no "draw two" or skip cards, no stacking, no penalty for going out on an 8, no calling "last card".
+- **House rule "Action cards" (menu, off by default):** a 2 makes the next player draw two cards and miss their turn, a queen skips the next player, an ace reverses the direction of play (with one opponent an ace is a skip). A round arrow left of the stock shows the direction when it matters (three or more players). Drawing two refills the stock from the pile like any draw. The starter card has no effect, and going out on an action card ends the hand at once (nobody draws). The switch takes effect immediately; turning it off sets play back to clockwise.
+- House simplifications: no stacking of 2s, no draw-five or jokers, no penalty for going out on an 8, no calling "last card".
 
 ## Computer players
-`scripts/ai.gd`: plays a legal card, keeps its 8s for later unless an 8 is its last card or the only legal play, dumps the card with the most points (preferring cards of the suit it holds most), and names the suit it holds most after an 8. It draws until it can play. It never reads your hand and does not count cards. Names: "Computer" when alone, otherwise Ada, Ben and Eli.
+`scripts/ai.gd`: plays a legal card, keeps its 8s for later unless an 8 is its last card or the only legal play, dumps the card with the most points (preferring cards of the suit it holds most), and names the suit it holds most after an 8. With action cards on it slightly prefers playing a 2, queen or ace. It draws until it can play. It never reads your hand and does not count cards. Names: "Computer" when alone, otherwise Ada, Ben and Eli.
 
 ## Undo and saving
 Undo takes back each draw in your turn and the 8 you played while the suit picker is open. It ends when the turn passes. The game saves after every move (`user://crazy_eights_v1.json`) and resumes mid-turn, including an open suit picker. Saves are validated and a damaged one starts a fresh game.
@@ -21,7 +22,7 @@ Undo takes back each draw in your turn and the 8 you played while the suit picke
 Short, plain and adult. The status line holds at most 10 words. No exclamation marks and no praise for routine moves.
 
 ## QA modes
-`tools/qa_shot.gd` modes: `launch, mid, mid3, many, suit, win, menu, help`.
+`tools/qa_shot.gd` modes: `launch, mid, mid3, many, suit, win, menu, help, actions, actionsmenu`.
 
 ## Tests
 `bash tools/run_game_tests.sh games/crazy-eights-table`

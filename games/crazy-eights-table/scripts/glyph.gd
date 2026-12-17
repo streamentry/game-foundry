@@ -1,5 +1,6 @@
 extends Control
-## Drawn icons: the four suits (C D H S) and a score star. Vector shapes, so they never
+## Drawn icons: the four suits (C D H S), a score star and the direction of play
+## ("cw" clockwise, "ccw" counter-clockwise: a round arrow). Vector shapes, so they never
 ## depend on a font having the suit symbols and they scale with the control. Purely
 ## visual and mouse-transparent; the accessible name says what it shows.
 
@@ -14,7 +15,7 @@ func setup(k: String, t: Color) -> void:
 	tint = t
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
-	accessibility_name = "Star" if k == "star" else SUIT_WORD.get(k, k)
+	accessibility_name = {"star": "Star", "cw": "Play goes clockwise", "ccw": "Play goes counter-clockwise"}.get(k, SUIT_WORD.get(k, k))
 	queue_redraw()
 
 
@@ -61,6 +62,8 @@ func _draw() -> void:
 			draw_circle(o + Vector2(side * 0.5, side * 0.5), r * 0.8, tint)
 			draw_colored_polygon(PackedVector2Array([o + Vector2(side * 0.5, side * 0.45), o + Vector2(side * 0.64, side * 0.98),
 				o + Vector2(side * 0.36, side * 0.98)]), tint)
+		"cw", "ccw":
+			_round_arrow(box, kind == "cw")
 		"star":
 			var pts := PackedVector2Array()
 			var c2 := box.get_center()
@@ -69,3 +72,24 @@ func _draw() -> void:
 				var rr := side * (0.5 if i % 2 == 0 else 0.22)
 				pts.append(c2 + Vector2(cos(a), sin(a)) * rr)
 			draw_colored_polygon(pts, tint)
+
+
+## A three-quarter ring with an arrowhead at its leading end; clockwise on screen when `cw`.
+func _round_arrow(box: Rect2, cw: bool) -> void:
+	var side := box.size.x
+	var c := box.get_center()
+	var r := side * 0.34
+	var w := maxf(side * 0.13, 2.0)
+	var a0 := -PI * 0.35
+	var a1 := a0 + PI * 1.5
+	if not cw:
+		var t := a0
+		a0 = PI - a1
+		a1 = PI - t
+	draw_arc(c, r, a0, a1, 40, tint, w, true)
+	var tip_a := a1 if cw else a0
+	var p := c + Vector2(cos(tip_a), sin(tip_a)) * r
+	var tangent := Vector2(-sin(tip_a), cos(tip_a)) * (1.0 if cw else -1.0)
+	var normal := Vector2(cos(tip_a), sin(tip_a))
+	var h := side * 0.24
+	draw_colored_polygon(PackedVector2Array([p + tangent * h, p + normal * h * 0.8, p - normal * h * 0.8]), tint)
