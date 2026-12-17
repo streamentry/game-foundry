@@ -1,46 +1,46 @@
 {
- "schema_version": 1,
- "game_slug": "crazy-eights-table",
- "source_commit": "pending",
- "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
- "status": "draft \u2014 owner review pending",
- "source_locale": "en-US",
- "apple": {
-  "name": "Crazy Eights Table: Offline",
-  "subtitle": "Crazy Eights, no ads or timer",
-  "promotional_text": "Play Crazy Eights against one to three computer players, offline, with hints that explain themselves.",
-  "description": "Play classic Crazy Eights against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to 100. Drawn cards with four-colour suits, hints that show the card and say why, and unlimited undo for draws. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
-  "keywords": "crazy eights,card game,eights,cards,classic,family,offline,vs computer,matching,wild",
-  "release_notes": "Fixed a rare hand that could go around the table forever; it now ends as a blocked table. New: the menu shows how many hands you have won, with no streaks. Hints are shorter and always name a legal play.",
-  "support_url": "https://runlumi.app/games/crazy-eights-table/",
-  "privacy_policy_url": "https://runlumi.app/games/privacy/",
-  "review_items": {
-   "purpose": "Crazy Eights Table: Offline is an original, offline single-player card game with large on-screen controls and no ads, purchases or sign-in.",
-   "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
-   "material": "not applicable. Traditional public-domain game. No real money, wagering, prizes or purchases. All art and text are original to this app."
-  }
- },
- "google_play": {
-  "title": "Crazy Eights Table: Offline",
-  "short_description": "Offline Crazy Eights vs the computer. No ads, no timer, no account.",
-  "full_description": "Play classic Crazy Eights against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to 100. Drawn cards with four-colour suits, hints that show the card and say why, and unlimited undo for draws. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
-  "support_url": "https://runlumi.app/games/crazy-eights-table/",
-  "privacy_policy_url": "https://runlumi.app/games/privacy/",
-  "support_email": "hi@mosselora.com"
- },
- "release_decisions": {
-  "bundle_id": "com.streamentry.crazyeightstable",
-  "package_id": "com.streamentry.crazyeightstable",
-  "version_name": "1.0.0",
-  "version_code": 1,
-  "price": "free",
-  "territories": "all available",
-  "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
-  "privacy_and_data_safety": "No data collected (offline, no SDKs)",
-  "category": "Games \u203a Card (primary), Games \u203a Board (secondary)",
-  "automatic_release": "not requested",
-  "audience_fit_40_plus": "unknown"
- },
- "keyword_status": "targets 'crazy eights offline' (see docs/research/top-20-offline-aso-games-2026-12-13.md); Apple top-10 scan 2026-12-13; no popularity score (unknown)",
- "english_review": "not yet reviewed by the account owner"
+  "schema_version": 1,
+  "game_slug": "crazy-eights-table",
+  "source_commit": "pending",
+  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Crazy Eights Table: Offline",
+    "subtitle": "Crazy 8s Card Game, No Ads",
+    "promotional_text": "New: optional action cards. A 2 makes the next player draw two, a queen skips and an ace reverses. No ads, no timer.",
+    "description": "Play classic Crazy Eights (Crazy 8s) against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to empty your hand. Lowest score at 100 wins, or play one hand at a time.\n\n• Optional action cards: a 2 makes the next player draw two and miss a turn, a queen skips the next player, an ace reverses the direction of play. Classic rules stay the default\n• House rule: draw one card, then pass, instead of drawing until you can play\n• Hints show the card and say why; tap ? to read the reason\n• Unlimited undo for your draws and your 8\n• Fair computer players: they see only their own cards and the pile, and every deal comes from its hand number\n• Large drawn cards with optional four-colour suits, high contrast and larger text\n• The game saves after every move\n\nNo accounts, purchases or tracking. Your game saves on your device. Game text is in English.",
+    "keywords": "8s,crazy8,switch,mau mau,last card,classic,vs computer,draw two,skip,reverse,family,solo,wild",
+    "release_notes": "New house rule: action cards. A 2 makes the next player draw two and miss a turn, a queen skips the next player, and an ace reverses the direction of play. Turn it on in the menu; classic rules stay the default. An arrow on the table shows which way play goes.",
+    "support_url": "https://runlumi.app/games/crazy-eights-table/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "review_items": {
+      "purpose": "Crazy Eights Table: Offline is an original, offline single-player card game with large on-screen controls and no ads, purchases or sign-in.",
+      "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
+      "material": "not applicable. Traditional public-domain game. No real money, wagering, prizes or purchases. All art and text are original to this app."
+    }
+  },
+  "google_play": {
+    "title": "Crazy Eights Table: Offline",
+    "short_description": "Offline Crazy 8s vs the computer, with optional action cards. No ads or timer.",
+    "full_description": "Play classic Crazy Eights (Crazy 8s) against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to empty your hand. Lowest score at 100 wins, or play one hand at a time.\n\n• Optional action cards: a 2 makes the next player draw two and miss a turn, a queen skips the next player, an ace reverses the direction of play. Classic rules stay the default\n• House rule: draw one card, then pass, instead of drawing until you can play\n• Hints show the card and say why; tap ? to read the reason\n• Unlimited undo for your draws and your 8\n• Fair computer players: they see only their own cards and the pile, and every deal comes from its hand number\n• Large drawn cards with optional four-colour suits, high contrast and larger text\n• The game saves after every move\n\nNo accounts, purchases or tracking. Your game saves on your device. Game text is in English.",
+    "support_url": "https://runlumi.app/games/crazy-eights-table/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.crazyeightstable",
+    "package_id": "com.streamentry.crazyeightstable",
+    "version_name": "1.0.2",
+    "version_code": 3,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+    "privacy_and_data_safety": "No data collected (offline, no SDKs)",
+    "category": "Games › Card (primary), Games › Board (secondary)",
+    "automatic_release": "not requested",
+    "audience_fit_40_plus": "unknown"
+  },
+  "keyword_status": "targets 'crazy eights' and 'crazy 8s' (aso-daily 2026-12-17b: #46 for 'crazy eights', not in top 163 for 'crazy 8'/'crazy 8s'); keywords no longer repeat title words; no popularity score (unknown)",
+  "english_review": "not yet reviewed by the account owner"
 }
