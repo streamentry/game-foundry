@@ -577,6 +577,10 @@
    "Hints show the move"
   ],
   [
+   "actionplay",
+   "Optional draw two, skip, reverse"
+  ],
+  [
    "help",
    "Rules one tap away"
   ],
