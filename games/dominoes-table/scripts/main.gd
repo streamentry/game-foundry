@@ -220,9 +220,20 @@ func set_language(code: String) -> void:
 	note = ""
 	warn = ""
 	why_text = ""
+	var gone: Array[Node] = []
 	for c in get_children():
-		if c.name == "FeedbackAudio":
-			continue
+		if c.name != "FeedbackAudio":
+			gone.append(c)
+	# The kit binds viewport signals to controls (safe area); those connections outlive the
+	# controls, so drop the ones bound to anything we are about to free.
+	var resized := get_viewport().size_changed
+	for conn in resized.get_connections():
+		var cb: Callable = conn["callable"]
+		for arg in cb.get_bound_arguments():
+			if arg is Node and gone.any(func(n: Node) -> bool: return n == arg or n.is_ancestor_of(arg)):
+				resized.disconnect(cb)
+				break
+	for c in gone:
 		remove_child(c)
 		c.queue_free()
 	_fonts()
