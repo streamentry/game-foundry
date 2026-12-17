@@ -1,0 +1,10 @@
+{
+  "lang": "fi",
+  "status": "machine translation — native review pending",
+  "subtitle": "Killer Sudoku ilman mainoksia",
+  "keywords": "summat,häkit,logiikka,numeropulma,lyijykynämerkit,päivittäin,ilman wifiä,aivojumppa",
+  "short_description": "Killer Sudoku offline: 60 tarkistettua lautaa, häkkisummat ja vihjeet.",
+  "promotional_text": "Häkit ja summat 9x9-ruudukolla: kuusikymmentä tarkistettua lautaa, uusi lauta joka päivä ja vihjeet, jotka selittävät itse itsensä. Ei mainoksia.",
+  "description": "Pelaa Killer Sudokua offline omaan tahtiisi: ei mainoksia, ajastinta tai tiliä.\n\nJokaisessa rivissä, sarakkeessa ja 3x3-laatikossa on numerot 1–9 täsmälleen kerran. Jokaisen katkoviivahäkin kulmassa oleva pieni numero on häkin summa, eikä yhdessä häkissä toista samaa numeroa.\n\n• Kuusikymmentä numeroitua lautaa tasoilla Helppo, Keskitaso ja Vaikea, ja sen jälkeen loputtomasti uusia. Ratkaisija on tarkistanut jokaisen laudan: sillä on täsmälleen yksi ratkaisu ja se ratkeaa pelkällä logiikalla\n• Tämän päivän lauta: joka päivä uusi lauta, sama kaikille, tallennettuna erillään edistymisestäsi\n• Häkkien summat: valitse ruutu, ja laudan alle ilmestyvät ne numerojoukot, jotka vielä sopivat sen häkkiin. Voit kytkeä ne pois valikosta\n• Vihjeet valaisevat ensin seuraavan ruudun; napauta ?, niin näet syyn yhdessä selkeässä lauseessa\n• Lyijykynämerkinnät, rajaton kumoaminen ja uudelleen tekeminen sekä valinnainen tarkistus pelin aikana\n• Merkit 10, 25 ja 50 laudan kohdalla sekä kaikkien kuudenkymmenen suorittamisesta\n• Isot numerot, Suurempi teksti, Korkea kontrasti, Vähemmän liikettä sekä ääni- ja värinäkytkimet\n• Valikot, säännöt ja vihjeet 76 kielellä\n\nPelattavissa offline. Ei mainoksia, ostoksia, tiliä eikä tietojen keräämistä. Pelisi tallentuu laitteellesi.",
+  "release_notes": "Kuusikymmentä numeroitua lautaa, kaikki ratkaisijan tarkistamia. Uusi lauta joka päivä. Häkkien summat näyttävät numerojoukot, jotka vielä sopivat nykyiseen häkkiisi. Merkit 10, 25 ja 50 laudan kohdalla. Valikot, säännöt ja vihjeet 76 kielellä. Lyijykynämerkinnät tyhjällä laudalla tallentuvat nyt."
+}

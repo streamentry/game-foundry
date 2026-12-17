@@ -1,0 +1,10 @@
+{
+  "lang": "pl",
+  "status": "machine translation — native review pending",
+  "subtitle": "Sumy w klatkach, bez reklam",
+  "keywords": "klatki,sumy,logika,łamigłówka,ołówek,dzienna,bez wifi,matematyka,9x9",
+  "short_description": "Łamigłówki z sumami w klatkach offline: 60 plansz, podpowiedzi. Bez reklam.",
+  "promotional_text": "Klatki i sumy na spokojnej siatce 9x9: sześćdziesiąt sprawdzonych plansz, nowa każdego dnia i podpowiedzi z wyjaśnieniem. Bez reklam i zegara.",
+  "description": "Graj w Killer Sudoku offline, we własnym tempie: bez reklam, bez zegara i bez konta.\n\nKażdy wiersz, kolumna i blok 3x3 zawiera cyfry 1–9 dokładnie raz. Każda przerywana klatka sumuje się do małej liczby w rogu, a cyfry w obrębie klatki się nie powtarzają.\n\n• Sześćdziesiąt ponumerowanych plansz w trybach Łatwy, Średni i Trudny, a potem nieskończenie wiele nowych. Każda plansza jest sprawdzona przez solver: ma dokładnie jedno rozwiązanie i da się ją rozwiązać samą logiką\n• Plansza dnia: jedna nowa plansza każdego dnia, taka sama dla wszystkich, oddzielona od Twojej drogi\n• Sumy klatek: zaznacz pole, a pod planszą pojawią się zestawy cyfr, które jeszcze pasują do klatki. Wyłączysz to w menu\n• Podpowiedzi najpierw podświetlają następne pole; dotknij ?, aby zobaczyć powód w jednym prostym zdaniu\n• Notatki ołówkiem, nieograniczone cofanie i ponawianie oraz opcjonalne sprawdzanie na bieżąco\n• Odznaki po 10, 25 i 50 planszach oraz za ukończenie wszystkich sześćdziesięciu\n• Duże cyfry, większy tekst, wysoki kontrast, ograniczenie animacji oraz przełączniki dźwięku i wibracji\n• Menu, zasady i podpowiedzi w 76 językach\n\nDziała offline. Bez reklam, zakupów, konta i zbierania danych. Gra zapisuje się na Twoim urządzeniu.",
+  "release_notes": "Sześćdziesiąt ponumerowanych plansz, wszystkie sprawdzone przez solver. Nowa plansza każdego dnia. Sumy klatek pokazują zestawy cyfr, które jeszcze pasują do klatki, na której stoisz. Odznaki po 10, 25 i 50 planszach. Menu, zasady i podpowiedzi w 76 językach. Notatki ołówkiem na planszy bez innych wpisów są teraz zapisywane."
+}

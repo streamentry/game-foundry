@@ -3,15 +3,15 @@
  "game_slug": "killer-sudoku-table",
  "source_commit": "pending",
  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
- "status": "draft \u2014 owner review pending",
+ "status": "draft — owner review pending",
  "source_locale": "en-US",
  "apple": {
   "name": "Killer Sudoku Table: Offline",
   "subtitle": "Killer Sudoku, no ads or timer",
-  "promotional_text": "Killer Sudoku with cages and sums: solver-checked boards, hints that explain themselves, no timer.",
-  "description": "Play Killer Sudoku offline, with no ads, no timer and no account.\n\nCages and sums on a 9x9 grid, three difficulties, thirty-six hand-ordered boards then endless new ones, every board checked to have exactly one solution. Pencil notes, unlimited undo and redo, and hints that light the next deduction and say why in one sentence. Large numbers, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
-  "keywords": "killer sudoku,sudoku,cages,sums,logic,number puzzle,brain,offline,pencil marks,puzzle",
-  "release_notes": "First release: Killer Sudoku with solver-checked boards and hints that explain themselves.",
+  "promotional_text": "Cages and sums on a calm 9x9 grid: sixty solver-checked boards, a fresh board each day and hints that explain themselves. No ads, no timer.",
+  "description": "Play Killer Sudoku offline, at your own pace: no ads, no timer and no account.\n\nEvery row, column and 3x3 box holds 1 to 9 once, and each dashed cage adds up to the small number in its corner, with no repeats inside a cage.\n\n• Sixty numbered boards in Easy, Medium and Hard, then endless new ones. Every board is checked by a solver to have exactly one solution and to fall to logic alone\n• Today's board: one fresh board each day, the same for everyone, kept apart from your journey\n• Cage sums: select a square and the number sets that still fit its cage appear under the board. Switch it off in the menu\n• Hints light the next square first; tap ? to see why in one plain sentence\n• Pencil notes, unlimited undo and redo, and an optional check as you go\n• Badges at 10, 25 and 50 boards, and for finishing all sixty\n• Large numbers, Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• Menus, rules and hints in 76 languages\n\nPlays offline. No ads, no purchases, no account and no data collection. Your game saves on your device.",
+  "keywords": "sumdoku,cages,sums,logic,number puzzle,pencil marks,daily,no wifi,calcudoku,math puzzle,9x9",
+  "release_notes": "Sixty numbered boards, all solver-checked. A new board each day. Cage sums show the number sets that still fit the cage you are on. Badges at 10, 25 and 50 boards. Menus, rules and hints in 76 languages. Pencil notes on an otherwise empty board are now saved.",
   "support_url": "https://runlumi.app/games/killer-sudoku-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
@@ -22,8 +22,8 @@
  },
  "google_play": {
   "title": "Killer Sudoku Table: Offline",
-  "short_description": "Offline Killer Sudoku with hints that explain. No ads, no timer, no account.",
-  "full_description": "Play Killer Sudoku offline, with no ads, no timer and no account.\n\nCages and sums on a 9x9 grid, three difficulties, thirty-six hand-ordered boards then endless new ones, every board checked to have exactly one solution. Pencil notes, unlimited undo and redo, and hints that light the next deduction and say why in one sentence. Large numbers, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
+  "short_description": "Offline Killer Sudoku: 60 checked boards, cage sums, hints that explain. No ads.",
+  "full_description": "Play Killer Sudoku offline, at your own pace: no ads, no timer and no account.\n\nEvery row, column and 3x3 box holds 1 to 9 once, and each dashed cage adds up to the small number in its corner, with no repeats inside a cage.\n\n• Sixty numbered boards in Easy, Medium and Hard, then endless new ones. Every board is checked by a solver to have exactly one solution and to fall to logic alone\n• Today's board: one fresh board each day, the same for everyone, kept apart from your journey\n• Cage sums: select a square and the number sets that still fit its cage appear under the board. Switch it off in the menu\n• Hints light the next square first; tap ? to see why in one plain sentence\n• Pencil notes, unlimited undo and redo, and an optional check as you go\n• Badges at 10, 25 and 50 boards, and for finishing all sixty\n• Large numbers, Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• Menus, rules and hints in 76 languages\n\nPlays offline. No ads, no purchases, no account and no data collection. Your game saves on your device.",
   "support_url": "https://runlumi.app/games/killer-sudoku-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
@@ -31,13 +31,13 @@
  "release_decisions": {
   "bundle_id": "com.streamentry.killersudokutable",
   "package_id": "com.streamentry.killersudokutable",
-  "version_name": "1.0.0",
-  "version_code": 1,
+  "version_name": "1.0.1",
+  "version_code": 2,
   "price": "free",
   "territories": "all available",
   "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
   "privacy_and_data_safety": "No data collected (offline, no SDKs)",
-  "category": "Games \u203a Card (primary), Games \u203a Board (secondary)",
+  "category": "Games › Puzzle (primary), Games › Board (secondary)",
   "automatic_release": "not requested",
   "audience_fit_40_plus": "unknown"
  },

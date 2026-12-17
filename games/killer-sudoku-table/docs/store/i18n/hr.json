@@ -1,0 +1,10 @@
+{
+  "lang": "hr",
+  "status": "machine translation — native review pending",
+  "subtitle": "Killer Sudoku bez oglasa",
+  "keywords": "zbrojevi,kavezi,logika,brojevna zagonetka,bilješke olovkom,dnevna,bez interneta,calcudoku,9x9",
+  "short_description": "Killer Sudoku offline: 60 provjerenih ploča, zbrojevi i savjeti. Bez oglasa.",
+  "promotional_text": "Kavezi i zbrojevi na mirnoj mreži 9x9: šezdeset ploča provjerenih rješavačem, nova ploča svaki dan i savjeti koji sami objašnjavaju. Bez oglasa i tajmera.",
+  "description": "Igraj Killer Sudoku offline, svojim tempom: bez oglasa, tajmera i računa.\n\nSvaki redak, stupac i kutija 3x3 sadrži brojeve 1 do 9 po jednom, a svaki isprekidani kavez zbraja se u malen broj u svom kutu, bez ponavljanja unutar kaveza.\n\n• Šezdeset numeriranih ploča u lakoj, srednjoj i teškoj težini, zatim beskrajno nove. Svaku ploču provjerava rješavač: ima točno jedno rješenje i rješava se samo logikom\n• Dnevna ploča: svaki dan nova ploča, ista za sve, odvojena od tvog napretka\n• Zbrojevi kaveza: odaberi polje i ispod ploče se pojave brojevi koji još odgovaraju tom kavezu. Isključi u izborniku\n• Savjeti prvo osvijetle sljedeće polje; dodirni ? da vidiš zašto, jednom jasnom rečenicom\n• Bilješke olovkom, neograničeno poništavanje i ponavljanje te opcionalna provjera tijekom igre\n• Značke za 10, 25 i 50 ploča te za završenih svih šezdeset\n• Veliki brojevi, veći tekst, visoki kontrast, smanjeni pokreti te prekidači za zvuk i vibraciju\n• Izbornici, pravila i savjeti na 76 jezika\n\nRadi offline. Bez oglasa, kupnji, računa i prikupljanja podataka. Igra se sprema na tvoj uređaj.",
+  "release_notes": "Šezdeset numeriranih ploča, sve provjerene rješavačem. Nova ploča svaki dan. Zbrojevi kaveza prikazuju brojeve koji još odgovaraju kavezu na kojem si. Značke za 10, 25 i 50 ploča. Izbornici, pravila i savjeti na 76 jezika. Bilješke olovkom na inače praznoj ploči sada se spremaju."
+}
