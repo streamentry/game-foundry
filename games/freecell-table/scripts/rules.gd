@@ -217,6 +217,19 @@ static func auto_move(st: Dictionary) -> Dictionary:
 	return {}
 
 
+## The position with every safe card sent home, one move at a time (pure).
+static func settle_all(st: Dictionary) -> Dictionary:
+	var out := st
+	var guard := 0
+	while guard < 60:
+		guard += 1
+		var m := auto_move(out)
+		if m.is_empty():
+			break
+		out = apply(out, m)
+	return out
+
+
 static func key(st: Dictionary) -> String:
 	var cols: Array = []
 	for col in st["cols"]:
@@ -241,9 +254,14 @@ static func _score(st: Dictionary) -> int:
 
 
 ## Best-first search for a winning line. Returns the moves, or [] if the budget ran out.
-static func solve(start: Dictionary, budget: int = 60000) -> Array:
-	var open: Array = [[_score(start), 0, start, []]]
-	var seen := {key(start): true}
+## settled: every position has its safe cards sent home first, as the table does after a move,
+## so the line is playable on a table that settles (hints use it when auto-home is on).
+## max_ms > 0 also stops the search after that many milliseconds (hints keep the table responsive).
+static func solve(start: Dictionary, budget: int = 60000, settled := false, max_ms := 0) -> Array:
+	var t0 := Time.get_ticks_msec()
+	var s0 := settle_all(start) if settled else start
+	var open: Array = [[_score(s0), 0, s0, []]]
+	var seen := {key(s0): true}
 	var steps := 0
 	var tick := 0
 	while not open.is_empty() and steps < budget:
@@ -257,9 +275,13 @@ static func solve(start: Dictionary, budget: int = 60000) -> Array:
 		if won(st):
 			return node[3]
 		steps += 1
+		if max_ms > 0 and Time.get_ticks_msec() - t0 > max_ms:
+			break
 		var moves := legal_moves(st)
 		for m in moves:
 			var nx := apply(st, m)
+			if settled:
+				nx = settle_all(nx)
 			var k2 := key(nx)
 			if seen.has(k2):
 				continue
