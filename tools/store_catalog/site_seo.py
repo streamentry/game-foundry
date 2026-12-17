@@ -26,6 +26,7 @@ SITE_NAME = "Streamentry Puzzles"
 PUBLISHER = "CLOUDJET SOLUTIONS PTE. LTD."
 CONTACT = "hi@mosselora.com"
 PRIVACY_UPDATED = "2026-11-30"
+TERMS_UPDATED = "2026-12-18"
 DESC_LIMIT = 160
 
 STRIP = [
@@ -188,6 +189,27 @@ def privacy_page() -> tuple[str, str, str]:
     return title, description, block
 
 
+def terms_page() -> tuple[str, str, str]:
+    title = "Terms of service — Streamentry Puzzles"
+    description = trim(
+        "Terms for the free, offline Streamentry Puzzles games: personal use, store terms, "
+        "no data collection and how to contact us."
+    )
+    graph = [
+        {
+            "@type": "WebPage",
+            "name": title,
+            "url": f"{BASE}/terms/",
+            "dateModified": TERMS_UPDATED,
+            "inLanguage": "en",
+            "publisher": publisher(),
+        }
+    ]
+    block = page_block(url=f"{BASE}/terms/", title=title, description=description,
+                       og_type="website", image=None, graph=graph)
+    return title, description, block
+
+
 def rewrite(path: Path, title: str | None, block: str, text: str) -> str:
     for pattern in STRIP:
         text = pattern.sub("", text)
@@ -199,16 +221,18 @@ def rewrite(path: Path, title: str | None, block: str, text: str) -> str:
 def main() -> None:
     pages = sorted(PUBLIC.glob("*/index.html"))
     games = [(p.parent.name, clean_text(H1.search(p.read_text()).group(1)))
-             for p in pages if p.parent.name != "privacy"]
+             for p in pages if p.parent.name not in ("privacy", "terms")]
     games.sort(key=lambda item: item[1].lower())
 
     changed = 0
-    for path in [PUBLIC / "index.html", PUBLIC / "privacy" / "index.html"] + [PUBLIC / s / "index.html" for s, _ in games]:
+    for path in [PUBLIC / "index.html", PUBLIC / "privacy" / "index.html", PUBLIC / "terms" / "index.html"] + [PUBLIC / s / "index.html" for s, _ in games]:
         text = path.read_text()
         if path == PUBLIC / "index.html":
             title, _description, block = home_page(games)
         elif path.parent == PUBLIC / "privacy":
             title, _description, block = privacy_page()
+        elif path.parent == PUBLIC / "terms":
+            title, _description, block = terms_page()
         else:
             title, _description, block = game_page(path.parent.name, text)
         new = rewrite(path, title, block, text)
@@ -216,7 +240,7 @@ def main() -> None:
             path.write_text(new)
             changed += 1
 
-    urls = [f"{BASE}/"] + [f"{BASE}/{s}/" for s, _ in games] + [f"{BASE}/privacy/"]
+    urls = [f"{BASE}/"] + [f"{BASE}/{s}/" for s, _ in games] + [f"{BASE}/privacy/", f"{BASE}/terms/"]
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sitemap += [f"  <url><loc>{html.escape(u, quote=False)}</loc></url>" for u in urls]
@@ -234,6 +258,7 @@ def main() -> None:
         "",
         f"Home: {BASE}/",
         f"Privacy policy (last updated {PRIVACY_UPDATED}): {BASE}/privacy/",
+        f"Terms of service (last updated {TERMS_UPDATED}): {BASE}/terms/",
         f"Contact: {CONTACT}",
         "",
         "Availability differs by store and region. Check each game page and its store listing before relying on a feature.",
