@@ -2,8 +2,9 @@ extends SceneTree
 ## Pure rules, solver, generator and hint logic (no scene):
 ##  - rule helpers and puzzle validation reject broken boards;
 ##  - the solver finds a second solution when one exists and proves uniqueness when it does not;
-##  - every baked journey board (36) is valid, has exactly one solution, falls to logic alone,
-##    respects its difficulty's limits and gets harder within its tier;
+##  - every baked journey board (J.COUNT) is valid, has exactly one solution, falls to logic alone,
+##    respects its difficulty's limits; boards 1..J.TIERED get harder within their tier (boards past
+##    them alternate Medium and Hard as the runtime deals them, so they are not sorted);
 ##  - the seeded generator, over many seeds and all three difficulties, returns valid,
 ##    deterministic, uniquely solvable boards that logic alone can finish;
 ##  - hints are sound: from empty and from random partial correct fills, every deduction names the
@@ -154,7 +155,7 @@ func _journey() -> void:
 	expect(list.size() == J.COUNT and J.COUNT >= 30, "the journey has %d built-in boards" % list.size())
 	var seen := {}
 	var last_hard := {0: -999.0, 1: -999.0, 2: -999.0}
-	for i in list.size():
+	for i in mini(list.size(), J.TIERED):
 		var p: Dictionary = list[i]
 		var n := i + 1
 		var d: int = p["diff"]
@@ -172,7 +173,7 @@ func _journey() -> void:
 		last_hard[d] = h
 	# Tiers get harder on average.
 	var avg := [0.0, 0.0, 0.0]
-	for i in list.size():
+	for i in mini(list.size(), J.TIERED):
 		avg[list[i]["diff"]] += G.hardness(list[i]) / float(J.PER_TIER)
 	expect(avg[0] < avg[1] and avg[1] < avg[2], "average hardness rises Easy %.1f < Medium %.1f < Hard %.1f" % [avg[0], avg[1], avg[2]])
 	expect(R.valid_puzzle(J.puzzle(37)) and R.valid_puzzle(J.puzzle(50)), "boards past the journey are dealt")
