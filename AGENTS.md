@@ -12,6 +12,15 @@ Build **distinctive, accessible, mobile-first games for adults aged 40 and older
 - Record the comparison with real evidence (build captures, competitor observations, player feedback where available) in the PR or run log. State where we lead, where we lag, and why. Fix fixable gaps before calling the game done; if we lose on any point, either fix it or say so plainly.
 - Never claim we are better without evidence, and never weaken an existing quality, discovery, privacy, accessibility or release gate to appear better. Preserve all other criteria in this file.
 
+## Long-tail publishing and offline ASO
+
+Plan toward **500 distinct, maintained products across all four Foundries**. Game Foundry has a provisional share of 250. Follow the [portfolio roadmap](docs/roadmap.md#long-tail-portfolio-plan) before selecting work, changing a title or preparing a store update. Existing approval and release requirements apply.
+
+- For each listing, record market, locale, one primary search phrase, buyer or player, competing alternative and the specific job or mechanic that earns a separate product. Check existing listings for overlap. Consolidate variants that serve the same intent.
+- Use docs/keywords/portfolio-intents.csv and the game brief. Lead with the familiar game name. Consider “offline” for solo play or local multiplayer, and describe any online mode separately. Keep the existing playtest limits and accessibility gates.
+- For every title review, record the current name, a natural localized challenger, why offline use matters and where the term belongs. Use the title only when it improves clarity. Otherwise use a supported secondary field, screenshot or description, or omit it. Avoid repeated keywords, cloned listings and literal translations. Check each store’s current metadata rules.
+- Demonstrate the advertised task disconnected on the release build, including restart and recovery. State any required initial download or activation. Preserve product identity and IDs. Record proposed edits and evidence before publishing through the normal release process.
+
 ## Long-tail distribution is part of game design (2026-12-10)
 
 Founder strategy: **evergreen, offline-first, accessible, local-first games for adults 40+, localized globally, excellent UX and minimal interruptions, diversified long-tail search demand.** Read [The Long Tail of Play](docs/decisions/2026-12-10-long-tail-discovery-strategy.md) before choosing, building, upgrading, branding or publishing any game. Preserve existing approved experiments and store gates.
