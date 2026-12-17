@@ -38,7 +38,7 @@ static func choose_pass(hand: Array) -> Dictionary:
 	var names: Array = cards.map(func(c: int) -> String: return R.name_card(c))
 	var why := "they are the most likely to win tricks with points"
 	if R.QUEEN_SPADES in cards:
-		why = "the queen of spades is 13 points, and the others are high"
+		why = "the queen of spades is 13 points; the others are high"
 	return {"cards": cards, "reason": "Pass %s, %s and %s: %s." % [names[0], names[1], names[2], why]}
 
 

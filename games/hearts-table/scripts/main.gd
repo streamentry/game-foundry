@@ -61,6 +61,7 @@ var selected := -1
 var hint_card := -1
 var why_text := ""
 var note := ""
+var moon_noted := -1  # seat named once this hand as having every point so far (moon watch)
 var coach_step := 0
 var reduced_motion := false
 var four_colour := false
@@ -177,7 +178,8 @@ func hand_snapshot() -> Dictionary:
 		return {}
 	return {"hands": hands.duplicate(true), "won": won.duplicate(true), "trick": trick.duplicate(),
 		"leader": leader, "turn": turn, "broken": broken, "seen": seen.duplicate(),
-		"voids": voids.duplicate(true), "phase": phase, "pass_dir": pass_dir, "received": received.duplicate()}
+		"voids": voids.duplicate(true), "phase": phase, "pass_dir": pass_dir, "received": received.duplicate(),
+		"moon_noted": moon_noted}
 
 
 func _card_list(v: Variant) -> Variant:
@@ -220,7 +222,9 @@ func _restore_hand(h: Variant) -> bool:
 	var ld: Variant = _int_in(h.get("leader"), 0, 3)
 	var tn: Variant = _int_in(h.get("turn"), 0, 3)
 	var pd: Variant = _int_in(h.get("pass_dir"), 0, 3)
-	if null in [new_hands, new_won, new_voids, tr, sn, rc, ld, tn, pd] or tr.size() > 4:
+	# Saves from before the moon watch have no key: that means nobody has been named yet.
+	var mn: Variant = _int_in(h.get("moon_noted", -1), -1, 3)
+	if null in [new_hands, new_won, new_voids, tr, sn, rc, ld, tn, pd, mn] or tr.size() > 4:
 		return false
 	# Every card is either in a hand or already seen; nothing repeats.
 	var all: Dictionary = {}
@@ -248,6 +252,7 @@ func _restore_hand(h: Variant) -> bool:
 	leader = int(ld)
 	turn = int(tn)
 	pass_dir = int(pd)
+	moon_noted = int(mn)
 	broken = h.get("broken", false) == true
 	phase = str(ph)
 	queen_taker = -1
@@ -423,6 +428,7 @@ func deal() -> void:
 	why_text = ""
 	undo_stack = []
 	note = ""
+	moon_noted = -1
 	if pass_dir == R.HOLD:
 		_start_play()
 		note = "Keep your cards this hand."
@@ -549,6 +555,9 @@ func play_human(c: int) -> void:
 
 
 func _play(seat: int, c: int) -> void:
+	# The moon line is a one-off: it clears when the next card lands.
+	if moon_noted >= 0 and note == _moon_line(moon_noted):
+		note = ""
 	if not trick.is_empty() and R.suit(c) != R.suit(trick[0]) and not R.suit(trick[0]) in voids[seat]:
 		voids[seat].append(R.suit(trick[0]))
 	if R.suit(c) == R.HEART and not broken:
@@ -594,8 +603,22 @@ func collect() -> void:
 		return
 	phase = "play"
 	note = "Your lead." if w == 0 else "%s leads." % seat_name(w)
+	_check_moon()
 	persist()
 	render()
+
+
+## Names the seat that has every point so far, once per hand (moon watch).
+func _check_moon() -> void:
+	var m: int = R.moon_watch(won)
+	if m < 0 or moon_noted >= 0:
+		return
+	moon_noted = m
+	note = _moon_line(m)
+
+
+func _moon_line(s: int) -> String:
+	return "You have every point so far." if s == 0 else "%s has every point so far." % seat_name(s)
 
 
 func _end_hand() -> void:
@@ -701,7 +724,7 @@ func hint() -> void:
 		var p: Dictionary = AI.choose(context(0))
 		hint_card = p["card"]
 		selected = hint_card
-		why_text = "%s: %s" % [R.name_card(hint_card), p["reason"]]
+		why_text = p["reason"]  # every reason already names its card
 		note = "Hint: %s." % R.name_card(hint_card)
 	else:
 		return

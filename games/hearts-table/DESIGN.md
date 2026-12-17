@@ -47,6 +47,7 @@ Marks, never colour alone:
 - The lowest score's plaque gets a thicker gold border.
 - The pass arrow points toward the receiver; a ring with a dot means keep your cards this hand.
 - The heart badge is hollow (not broken) or filled (broken).
+- A small drawn crescent on a score plaque means that player has every point so far, including at least five hearts, and may shoot the moon; it shows only during play, and the status line names the player once per hand.
 
 Every mark has an accessibility name and a line in the "?" key.
 

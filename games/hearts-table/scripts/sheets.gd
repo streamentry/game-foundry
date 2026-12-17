@@ -124,6 +124,7 @@ func open_help() -> void:
 	_key(v, _key_arrow(R.HOLD), "Ring: keep your cards this hand")
 	_key(v, _key_badge(false), "Hollow heart: hearts not broken yet")
 	_key(v, _key_badge(true), "Filled heart: hearts are broken")
+	_key(v, _key_moon(), "Moon: one player has every point so far.")
 	Look.label(v, "Why?", host.f_title, 22, INK)
 	var why := Look.label(v, host.why_text if host.why_text != "" else NO_HINT, host.f_ui, 18, INK)
 	why.name = "WhyLabel"
@@ -242,6 +243,15 @@ func _key_badge(on: bool) -> Control:
 	b.custom_minimum_size = Vector2(36, 36)
 	b.set_broken(on)
 	return b
+
+
+func _key_moon() -> Control:
+	var m := Hud.MoonMark.new()
+	m.ink = INK
+	m.fill = PLUM
+	m.custom_minimum_size = Vector2(36, 36)
+	m.accessibility_name = "Moon: may shoot the moon"
+	return m
 
 
 # ── menu ────────────────────────────────────────────────────────────────────

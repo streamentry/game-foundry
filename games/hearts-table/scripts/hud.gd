@@ -94,13 +94,23 @@ func build_scores(page: VBoxContainer) -> void:
 		v.add_theme_constant_override("separation", -2)
 		box.add_child(v)
 		var name_l := Look.label(v, host.seat_name(s), host.f_ui_bold, 16, INK, HORIZONTAL_ALIGNMENT_CENTER, false)
+		# The crescent floats in the name row's right corner, so showing it never moves the name.
+		var moon := MoonMark.new()
+		moon.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+		moon.offset_left = -18
+		moon.offset_right = -2
+		moon.offset_top = -8
+		moon.offset_bottom = 8
+		moon.accessibility_name = "Moon: may shoot the moon"
+		moon.visible = false
+		name_l.add_child(moon)
 		var num := Look.label(v, "0", host.f_num, 26, INK, HORIZONTAL_ALIGNMENT_CENTER, false)
 		var haul := Pips.new()
 		haul.ink = INK
 		haul.rose = ROSE
 		haul.font = host.f_ui_bold
 		v.add_child(haul)
-		plaques.append({"box": box, "name": name_l, "num": num, "haul": haul})
+		plaques.append({"box": box, "name": name_l, "num": num, "haul": haul, "moon": moon})
 
 
 ## The lowest score wears a gold border and a thicker edge (shape, not colour alone).
@@ -189,12 +199,17 @@ func render() -> void:
 	var anyone := false
 	for s in 4:
 		anyone = anyone or int(host.scores[s]) != 0
+	# The moon crescent shows only while cards are in play, on the one seat that has every point so far.
+	var moon_seat: int = R.moon_watch(host.won) if (phase == "play" or phase == "trick") else -1
 	for s in 4:
 		var p: Dictionary = plaques[s]
 		var leading: bool = anyone and int(host.scores[s]) == lo
+		var watched: bool = s == moon_seat
 		(p["box"] as PanelContainer).add_theme_stylebox_override("panel", _plaque_style(leading))
 		(p["num"] as Label).text = str(host.scores[s])
-		(p["num"] as Label).accessibility_name = "%s score %d%s" % [host.seat_name(s), host.scores[s], ", lowest" if leading else ""]
+		(p["num"] as Label).accessibility_name = "%s score %d%s%s" % [host.seat_name(s), host.scores[s],
+			", lowest" if leading else "", ", may shoot the moon" if watched else ""]
+		(p["moon"] as Control).visible = watched
 		(p["haul"] as Pips).set_state(host.hearts_taken(s), host.queen_taker == s)
 	heart_badge.set_broken(host.broken)
 	var passing: bool = phase == "pass"
@@ -289,3 +304,34 @@ class PassArrow:
 		pts[12] = tip + back * head * 0.8
 		draw_polyline(pts, lit, maxf(2.5, r * 0.11), true)
 		draw_colored_polygon(PackedVector2Array([tip, tip + back * head + side * head * 0.62, tip + back * head - side * head * 0.62]), lit)
+
+
+## Moon watch: a static crescent (PLUM fill, INK edge, 9.5:1 on IVORY). Drawn, never animated.
+## It shows that one player has every point so far and may shoot the moon.
+class MoonMark:
+	extends Control
+	var ink := Color("#2A1F24")
+	var fill := Color("#6B2D3E")
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var r := minf(size.x, size.y) * 0.5 - 1.0
+		if r <= 1.0:
+			return
+		# The bite is a circle of the same radius, offset to the right; the crescent is
+		# the outer circle minus that bite, and the outline is traced around both arcs.
+		var d := r * 0.55
+		var c := size * 0.5 - Vector2((-r + d * 0.5) * 0.5, 0.0)
+		var phi := acos(clampf(d * 0.5 / r, -1.0, 1.0))
+		var pts := PackedVector2Array()
+		for i in 25:
+			var t := phi + (TAU - 2.0 * phi) * i / 24.0
+			pts.append(c + Vector2(cos(t), sin(t)) * r)
+		for i in 25:
+			var t2 := PI + phi - 2.0 * phi * i / 24.0
+			pts.append(c + Vector2(d, 0.0) + Vector2(cos(t2), sin(t2)) * r)
+		draw_colored_polygon(pts, fill)
+		pts.append(pts[0])
+		draw_polyline(pts, ink, 1.5, true)
