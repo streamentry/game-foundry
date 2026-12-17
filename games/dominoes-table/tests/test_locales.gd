@@ -116,7 +116,10 @@ func _check_font(ctl: Control, text: String, tag: String) -> void:
 		var ch := text.unicode_at(i)
 		if ch <= 0x20 or font.has_char(ch):
 			continue
-		var bundled := ch >= 0x2E80 and (TranslationServer.get_locale().begins_with("zh"))
+		# The bundled Noto Sans SC/TC promise Han letters and CJK punctuation in Chinese;
+		# Hangul, kana and every other script come from the device, checked on macOS.
+		var han := (ch >= 0x2E80 and ch <= 0x303F) or (ch >= 0x3400 and ch <= 0x9FFF) or (ch >= 0xF900 and ch <= 0xFAFF) or (ch >= 0xFF00 and ch <= 0xFFEF)
+		var bundled := han and TranslationServer.get_locale().begins_with("zh")
 		if not bundled and OS.get_name() != "macOS":
 			continue  # device fonts differ by platform; checked on macOS and in captures
 		var ok := font.fallbacks.any(func(f: Font) -> bool: return f.has_char(ch))

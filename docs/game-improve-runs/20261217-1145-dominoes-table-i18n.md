@@ -20,7 +20,7 @@ Languages: af, am, ar, az, be, bg, bn, ca, cs, da, de, el, en, es, es_MX, et, eu
    - Rebuilding the chain dropped the current language's font, because `has_char()` also searches existing fallbacks.
    - Picking a face from a font collection always took face 0 (Burmese drew in Black weight), because the face index must be set before the data.
 
-   Chinese uses bundled Noto Sans SC/TC subsets (131 KB each, SIL OFL). Outside Chinese, those fonts come last, so Japanese kanji keep Japanese letterforms. If a language still cannot be drawn, the game shows English rather than blank text.
+   Chinese uses bundled Noto Sans SC/TC subsets (138 KB each, SIL OFL). Outside Chinese, those fonts come last, so Japanese kanji keep Japanese letterforms. If a language still cannot be drawn, the game shows English rather than blank text.
 4. **Layout:**
    - Names on the board are measured, so longer words push the score along.
    - Switch labels wrap: Burmese "High contrast" was wide enough to push the menu past the screen edge in the 375-px capture.
@@ -49,7 +49,7 @@ From `games/dominoes-table/` with Godot 4.7.2 (outside the Bash sandbox, which b
 | help_sheet | 21 |
 | hint_legal | 14,541 |
 | ledger | 17 |
-| **locales (new)** | **179,199** (76 locales, about 36 s) |
+| **locales (new)** | **179,206** (76 locales, about 36 s) |
 | opponent_level | 8 |
 | rules | 122 |
 | safe_area | 7 |

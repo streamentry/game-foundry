@@ -2,7 +2,7 @@
 
 Takes Noto Sans SC / TC variable fonts (SIL OFL 1.1, from github.com/google/fonts), fixes
 the weight at 400 and keeps only the characters the game's Chinese text uses, plus ASCII
-and both Chinese language names (the language list shows them in every locale).
+and the language names written in Han characters (the language list shows them).
 Rerun after changing i18n/ui/zh_Hans.json or zh_Hant.json; tests/test_locales.gd fails if
 a Chinese character is missing from its bundled font.
 
@@ -22,7 +22,7 @@ from fontTools.varLib import instancer
 GAME = Path(__file__).resolve().parents[1]
 OUT = GAME / "fonts"
 ASCII = "".join(chr(c) for c in range(0x20, 0x7F))
-EXTRA = "…·✓—–‘’“”×简体中文繁體"
+EXTRA = "…·✓—–‘’“”×简体中文繁體日本語"  # language-list names in Han characters
 TARGETS = {"sc": ("zh_Hans", "NotoSansSC-Dominoes.ttf"), "tc": ("zh_Hant", "NotoSansTC-Dominoes.ttf")}
 
 
