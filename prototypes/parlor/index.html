@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Parlor · RunLumi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 system-ui;--paper:#f6f3ea;--ink:#1d322e;--accent:#166655;--tile:#fffefa;--line:#c5c9bc}
+header,main{max-width:1040px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
+header strong{font:bold 22px Georgia}small,.tag{font: bold 12px/1.5 monospace;letter-spacing:1.1px;text-transform:uppercase}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--tile);border-radius:12px;padding:10px;min-width:0;min-height:46px}
+button{cursor:pointer;touch-action:manipulation;font-weight:600}button:hover{border-color:var(--accent)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #de8222;outline-offset:2px}
+button.on,.primary{background:var(--accent);color:white;border-color:transparent}button:disabled{cursor:default;opacity:.8}
+h1{font:normal clamp(32px,6vw,56px)/1.05 Georgia;margin:12px 0 20px;letter-spacing:-1px}h2{font:normal 26px Georgia}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.card{display:flex;flex-direction:column;text-align:left;padding:18px;min-height:132px;justify-content:space-between;gap:10px}
+.card b{font:normal 23px Georgia}.card small,.tag{color:var(--accent)}.card i{font-style:normal;font-size:15px;font-weight:400}
+#notice{max-width:1000px;margin:auto;padding:0 16px}p{max-width:64ch}main{padding-bottom:72px}
+@media(max-width:520px){header,main{padding:14px}.cards{grid-template-columns:1fr 1fr}.card{padding:12px}.card b{font-size:20px}button{font-size:16px}}
+@media print{header,button,nav,#notice{display:none!important}body{color:black!important;background:white!important}}
+</style>
+<header><strong>Lantern Parlor</strong><button onclick="home()">All 25 ↗</button></header>
+<div id="notice" role="status"></div><main id="app"></main>
+<script>
+'use strict'
+const root=document.getElementById('app'), notice=document.getElementById('notice')
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function save(key,value){
+ try{localStorage.setItem('runlumi-v1-'+key,JSON.stringify(value));return true}
+ catch{notice.textContent='Storage unavailable. Keep this tab open.';return false}
+}
+function read(key){
+ try{return JSON.parse(localStorage.getItem('runlumi-v1-'+key))}catch{return null}
+}
+let group='All'
+function home(){
+ clearInterval(window.tick)
+ notice.textContent=''
+ const groups=['All',...new Set(items.map(i=>i.group))]
+ root.innerHTML='<div class="tag">RunLumi &nbsp; / &nbsp; Offline edition</div><h1>'+heading+'</h1><nav>'+groups.map(g=>'<button class="'+(group===g?'on':'')+'" onclick="group=this.textContent;home()">'+g+'</button>').join('')+'</nav><div class="cards">'+items.filter(i=>group==='All'||i.group===group).map(i=>'<button class="card" onclick="openItem('+i.id+')"><small>'+i.group+' · '+i.id+'</small><b>'+esc(i.title)+'</b><i>'+esc(i.summary)+'</i></button>').join('')+'</div>'
+ window.scrollTo(0,0)
+}
+const heading='Choose a table.'
+const items=[],range=n=>Array.from({length:n},(_,i)=>i),sum=a=>a.reduce((x,y)=>x+y,0)
+const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)]
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const grid=(n,a)=>'<div class="grid" style="--n:'+n+'">'+a.join('')+'</div>'
+const btn=(label,key,on=false,disabled=false)=>'<button '+(disabled?'disabled':'')+' class="'+(on?'on':'')+'" onclick="play('+key+')">'+label+'</button>'
+const bar=(...a)=>'<div class="row">'+a.join('')+'</div>'
+const stat=t=>'<p class="stat">'+t+'</p>'
+let game,s
+function register(id,group,title,summary,start,view,move){items.push({id,group,title,summary,start,view,move})}
+function openItem(id,fresh=false){
+ clearInterval(window.tick)
+ game=items.find(x=>x.id===id)
+ s=(!fresh&&read('game'+id))||game.start()
+ notice.textContent=''
+ draw();window.scrollTo(0,0)
+ if(id===525)window.tick=setInterval(()=>{if(!s.end&&s.until){if(Date.now()>=s.until)play(-1);else document.getElementById('clock').textContent=Math.ceil((s.until-Date.now())/1000)+'s'}},250)
+}
+function draw(){
+ const board=game.view(s)
+ root.innerHTML='<div class="tag">'+game.group+' / IR-'+game.id+'</div><h1>'+game.title+'</h1><p>'+game.summary+'</p><section>'+(s.end?'<h2 role="status">'+s.end+'</h2>':'')+'<fieldset '+(s.end?'disabled':'')+'>'+board+'</fieldset><p role="status">'+(s.end?'':s.msg||'')+'</p></section><div class="row"><button onclick="if(s.end||confirm(\'Replace this round?\'))openItem(game.id,true)">New round</button><small>Local play</small></div>'
+ save('game'+game.id,s)
+}
+function play(k){
+ if(s.end)return
+ s.msg=''
+ game.move(s,k)
+ draw()
+}
+const cells=range(16),row=i=>Math.floor(i/4),col=i=>i%4
+const near=(a,b)=>Math.abs(row(a)-row(b))+Math.abs(col(a)-col(b))===1
+const touch=(a,b)=>Math.max(Math.abs(row(a)-row(b)),Math.abs(col(a)-col(b)))===1
+function counts(a){return [...range(4).map(i=>a.filter(x=>row(x)===i).length),...range(4).map(i=>a.filter(x=>col(x)===i).length)]}
+function framed(t,buttons){
+ return grid(5,['<span></span>',...t.slice(4).map(x=>'<b>'+x+'</b>'),...range(4).flatMap(i=>['<b>'+t[i]+'</b>',...buttons.slice(i*4,i*4+4)])])
+}
+function tents(){
+ const solution=shuffle([[0,2,9,15],[1,7,8,14],[3,5,12,15],[0,3,10,12]])[0]
+ const trees=[]
+ function plant(i){
+  if(i===solution.length)return true
+  for(let x of shuffle(cells))if(near(x,solution[i])&&!solution.includes(x)&&!trees.includes(x)){
+   trees.push(x);if(plant(i+1))return true;trees.pop()
+  }
+  return false
+ }
+ plant(0)
+ return {trees,target:counts(solution),placed:[]}
+}
+function matchTrees(t,a){return !t.length||a.some(x=>near(t[0],x)&&matchTrees(t.slice(1),a.filter(y=>y!==x)))}
+register(104,'Grids','Pine camp','Tap to pitch one tent beside each tree, side to side. Meet the totals. Tents cannot touch, even diagonally.',tents,
+ s=>framed(s.target,cells.map(i=>btn(s.trees.includes(i)?'♣':s.placed.includes(i)?'△':'·',i,s.placed.includes(i),s.trees.includes(i)))),
+ (s,k)=>{
+ if(s.placed.includes(k))s.placed=s.placed.filter(i=>i!==k)
+ else if(s.placed.some(x=>touch(x,k)))s.msg='Leave a gap between tents.'
+ else if(!s.trees.some(x=>near(x,k)))s.msg='Choose a square beside a tree.'
+ else s.placed.push(k)
+ if(s.placed.length===4){
+ if(counts(s.placed).join()===s.target.join()&&matchTrees(s.trees,s.placed))s.end='Camp complete'
+ else s.msg='Check totals and tree pairs. Tap a tent to remove it.'
+ }
+})
+function adjacent(a,b,id){
+ if(id===109)return near(a,b)
+ if(id===108)return touch(a,b)
+ const x=i=>col(i)+row(i)%2/2
+ return near(a,b)&&row(a)===row(b)||Math.abs(row(a)-row(b))===1&&Math.abs(x(a)-x(b))===0.5
+}
+function pathBoard(id){
+ let path=[]
+ function extend(){
+ if(path.length===16)return true
+ for(const x of shuffle(cells))if(!path.includes(x)&&(!path.length||adjacent(path.at(-1),x,id))){
+ path.push(x);if(extend())return true;path.pop()
+ }
+ return false
+ }
+ extend()
+ return {clues:path.map((x,i)=>i%3===0?x:-1),trail:[path[0]]}
+}
+for(const [id,title,hint] of [[108,'King’s path','Move sideways, vertically or diagonally.'],[109,'Right angles','Use only horizontal and vertical steps.'],[125,'Honey trail','Step to any of six neighboring hexes.']]){
+ register(id,'Grids',title,hint+' Trace 1 to 16. Tap each next cell, including numbered stops.',()=>pathBoard(id),
+ s=>stat('Next · '+Math.min(16,s.trail.length+1))+'<div class="'+(id===125?'hex':'')+'">'+grid(4,cells.map(i=>btn(s.trail.includes(i)?s.trail.indexOf(i)+1:s.clues.includes(i)?s.clues.indexOf(i)+1:'·',i,s.trail.includes(i))))+'</div>'+btn('Undo',-1),
+ (s,k)=>{
+ if(k<0){if(s.trail.length>1)s.trail.pop();return}
+ const n=s.trail.length
+ if(!adjacent(k,s.trail.at(-1),id)||s.trail.includes(k)||s.clues[n]>=0&&s.clues[n]!==k||s.clues.includes(k)&&s.clues[n]!==k){s.msg='Check the next number and direction.';return}
+ s.trail.push(k);if(s.trail.length===16)s.end='Path complete'
+ })
+}
+const lanes=a=>[...range(4).map(i=>a.slice(i*4,i*4+4)),...range(4).map(i=>range(4).map(j=>a[j*4+i]))]
+function visible(a){let m=0,n=0;for(const v of a)if(v>m){m=v;n++}return n}
+const skyline=a=>lanes(a).map(x=>visible(x)+'/'+visible(x.slice().reverse()))
+register(116,'Grids','Roofline','Tap to cycle heights 1–4. Use each once per line. Clues count visible towers from left/right or top/bottom.',()=>{
+ const a=shuffle(range(4)),b=shuffle(range(4)),c=shuffle([1,2,3,4]),v=cells.map(i=>c[(a[row(i)]+b[col(i)])%4])
+ const fixed=shuffle(cells).slice(0,4)
+ return {t:skyline(v),fixed,v:v.map((x,i)=>fixed.includes(i)?x:0)}
+},s=>framed(s.t,s.v.map((v,i)=>btn(v||'·',i,s.fixed.includes(i),s.fixed.includes(i)))),(s,k)=>{
+ s.v[k]=(s.v[k]+1)%5
+ if(!s.v.includes(0)){
+ if(lanes(s.v).every(l=>new Set(l).size===4)&&skyline(s.v).join()===s.t.join())s.end='Skyline matched'
+ else s.msg='Check heights and sight lines.'
+ }
+})
+const poles=a=>lanes(a).map(l=>l.filter(x=>x===1).length+'/'+l.filter(x=>x===-1).length)
+register(122,'Grids','Polar pairs','Each horizontal pair cycles +−, −+ or empty. Match the +/− totals. Equal poles cannot share an edge.',()=>{
+ const v=cells.map(i=>(row(i)+col(i))%2?1:-1)
+ for(const i of shuffle(range(8)).slice(0,3))v[i*2]=v[i*2+1]=0
+ return {t:poles(v),v:cells.map(()=>0)}
+},s=>'<div class="magnets">'+framed(s.t,s.v.map((x,i)=>btn(x===1?'+':x===-1?'−':'·',i,x===1)))+'</div>',(s,k)=>{
+ const i=k-k%2;s.v[i]=s.v[i]===1?-1:s.v[i]===-1?0:1;s.v[i+1]=-s.v[i]
+ if(s.v.some((v,i)=>v&&cells.some(j=>near(i,j)&&v===s.v[j])))s.msg='Equal poles touch.'
+ else if(poles(s.v).join()===s.t.join())s.end='All magnets balanced'
+})
+const deck=()=>shuffle(range(52)),rank=c=>c%13+1,suit=c=>Math.floor(c/13)
+const face=c=>c==null?'·':'<span class="'+([1,2].includes(suit(c))?'red':'black')+'">'+['A',2,3,4,5,6,7,8,9,10,'J','Q','K'][rank(c)-1]+'♠♥♦♣'[suit(c)]+'</span>'
+const match=(a,b)=>rank(a)===rank(b)||suit(a)===suit(b)
+const canFold=(a,i,d)=>i>=d&&match(a[i],a[i-d])
+register(132,'Cards','Accordion','Select a card, then match its rank or suit one or three places left. Collapse the ribbon to one pile.',()=>({a:deck(),sel:-1}),
+ s=>stat(s.a.length+' piles')+grid(6,s.a.map((c,i)=>btn(face(c),i,s.sel===i))),
+ (s,k)=>{
+ if(s.sel<0){s.sel=k;return}
+ const d=s.sel-k
+ if([1,3].includes(d)&&canFold(s.a,s.sel,d)){s.a[k]=s.a[s.sel];s.a.splice(s.sel,1)}
+ else if(k!==s.sel)s.msg='Choose a matching pile one or three places left.'
+ s.sel=-1
+ if(!s.a.some((_,i)=>canFold(s.a,i,1)||canFold(s.a,i,3)))s.end=s.a.length===1?'One pile!':'Finished with '+s.a.length+' piles'
+})
+register(133,'Cards','Midnight','Turn the highlighted pile. Aces send you to one, queens to twelve and kings to the center. Reveal all 52 before the fourth king.',()=>{
+ const a=deck();return {p:range(13).map(()=>a.splice(0,4)),next:12,seen:0}
+},s=>stat(s.seen+' turned · '+(s.seen?face(s.last):'Start at K'))+'<div class="dial">'+s.p.map((p,i)=>'<div style="left:'+(50+(i===12?0:41*Math.sin((i+1)*Math.PI/6)))+'%;top:'+(50-(i===12?0:41*Math.cos((i+1)*Math.PI/6)))+'%">'+btn((i===12?'K':i+1)+'<br>'+p.length,i,s.next===i,s.next!==i)+'</div>').join('')+'</div>',
+ (s,k)=>{s.last=s.p[k].pop();s.seen++;s.next=rank(s.last)-1;if(!s.p[s.next].length)s.end=s.seen===52?'Full clock':'Four kings · '+s.seen+' revealed'})
+const high=c=>rank(c)===1?14:rank(c)
+const removable=(p,i)=>p[i].length&&p.some(a=>a.length&&suit(a.at(-1))===suit(p[i].at(-1))&&high(a.at(-1))>high(p[i].at(-1)))
+register(143,'Cards','Aces up','Discard a lower top card of the same suit. Aces are high. Tap a stack to fill an empty space, or deal four. Finish with just the aces.',()=>{
+ const a=deck();return {a,p:range(4).map(()=>[a.pop()])}
+},s=>grid(4,s.p.map((a,i)=>btn(face(a.at(-1))+'<br>'+a.length,i,false,!a.length)))+bar(btn('Deal · '+s.a.length,-1,false,!s.a.length),btn('Finish',-2)),
+ (s,k)=>{
+ const empty=s.p.findIndex(a=>!a.length)
+ if(k===-2)s.end=sum(s.p.map(a=>a.length))+s.a.length+' cards left'
+ else if(k===-1)s.p.forEach(a=>a.push(s.a.pop()))
+ else if(removable(s.p,k))s.p[k].pop()
+ else if(empty>=0)s.p[empty].push(s.p[k].pop())
+ else s.msg='No higher card of that suit is showing.'
+ if(!s.a.length&&s.p.every(a=>a.length===1&&rank(a[0])===1))s.end='Four aces!'
+})
+function score(a){
+ if(a.includes(null))return 0
+ const ranks=a.map(rank).sort((x,y)=>x-y)
+ const freq=[...new Set(ranks)].map(v=>ranks.filter(t=>v===t).length).sort((x,y)=>y-x)
+ const royal=ranks.join()==='1,10,11,12,13',straight=royal||freq.length===5&&ranks[4]-ranks[0]===4,flush=new Set(a.map(suit)).size===1
+ return straight&&flush?(royal?100:75):freq[0]===4?50:freq[0]===3&&freq[1]===2?25:flush?20:straight?15:freq[0]===3?10:freq[1]===2?5:freq[0]===2?2:0
+}
+const poker=a=>sum(range(5).map(i=>score(a.slice(i*5,i*5+5))+score(range(5).map(j=>a[5*j+i]))))
+register(144,'Cards','Poker squares','Place the next card to score five rows and five columns. Pair 2, two pairs 5, trips 10, straight 15, flush 20, full house 25, four 50, straight flush 75, royal 100.',()=>({a:deck(),v:Array(25).fill(null)}),
+ s=>stat('Score '+poker(s.v)+(s.end?'':' · Place '+face(s.a.at(-1))))+grid(5,s.v.map((c,i)=>btn(face(c),i,false,c!==null))),
+ (s,k)=>{s.v[k]=s.a.pop();if(!s.v.includes(null))s.end=poker(s.v)+' points'})
+const pair=(a,i,j)=>i!==j&&Math.abs(i%5-j%5)<=1&&Math.abs(Math.floor(i/5)-Math.floor(j/5))<=1&&rank(a[i])===rank(a[j])
+function pairsDone(s){if(!s.v.some((_,i)=>s.v.some((_,j)=>pair(s.v,i,j))))s.end=s.v.length?'No pairs · '+(52-s.v.length-s.a.length)+' removed':'Deck cleared'}
+register(145,'Cards','Monte Carlo','Match touching ranks, including diagonals. Each pair closes the gaps and draws replacements.',()=>{
+ const a=deck(),state={a,v:a.splice(0,25),sel:-1};pairsDone(state);return state
+},s=>stat(s.a.length+' in reserve')+grid(5,s.v.map((c,i)=>btn(face(c),i,i===s.sel))),
+ (s,k)=>{
+ if(s.sel<0){s.sel=k;return}
+ if(pair(s.v,s.sel,k)){s.v=s.v.filter((_,i)=>i!==k&&i!==s.sel).concat(s.a.splice(0,2));pairsDone(s)}
+ else if(s.sel!==k)s.msg='Match neighboring ranks.'
+ s.sel=-1
+})
+const dice=n=>range(n).map(()=>1+rand(6)),rollText=a=>a.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')
+function boxRoll(s){
+ s.roll=dice(sum(s.tiles)<=6?1:2);s.chosen=[]
+ const totals=new Set([0])
+ for(const n of s.tiles)for(const t of [...totals])totals.add(t+n)
+ if(!s.tiles.length)s.end='Box shut!'
+ else if(!totals.has(sum(s.roll)))s.end='No move · '+sum(s.tiles)+' left'
+}
+register(204,'Dice','Shut the box','Select tiles totaling the roll, then close them. One die when the open total falls to six or less.',()=>{
+ const s={tiles:range(9).map(i=>i+1)};boxRoll(s);return s
+},s=>stat(rollText(s.roll)+' = '+sum(s.roll))+grid(3,s.tiles.map(n=>btn(n,n,s.chosen.includes(n))))+bar(btn('Close '+sum(s.chosen),0)),
+ (s,k)=>{
+ if(k)s.chosen=s.chosen.includes(k)?s.chosen.filter(v=>v!==k):[...s.chosen,k]
+ else if(sum(s.chosen)===sum(s.roll)){s.tiles=s.tiles.filter(n=>!s.chosen.includes(n));boxRoll(s)}
+ else s.msg='The selected total must equal the dice.'
+})
+register(205,'Dice','Pig for two','Pass the phone. Bank points to switch turns. A one loses unbanked points. First to 100 wins.',()=>({scores:[0,0],p:0,turn:0}),
+ s=>stat('Player '+(s.p+1)+' · '+s.scores.join(' / '))+stat((s.d?rollText([s.d]):'')+' +'+s.turn)+bar(btn('Roll',1),btn('Bank',0,false,!s.turn)),
+ (s,k)=>{
+ if(k){s.d=1+rand(6);if(s.d!==1){s.turn+=s.d;return}s.msg='One! Pass the phone.'}
+ else s.scores[s.p]+=s.turn
+ s.turn=0
+ if(s.scores[s.p]>=100)s.end='Player '+(s.p+1)+' wins'
+ else s.p=1-s.p
+})
+register(219,'Dice','Cargo run','Lock 6, 5, 4 in order in three rolls. Once aboard, bank the last two dice or reroll both.',()=>({held:[],a:[],left:3}),
+ s=>stat('Locked '+(rollText(s.held)||'—'))+stat(rollText(s.a))+bar(btn('Roll · '+s.left,1,false,!s.left),btn('Bank',0,false,s.held.length!==3)),
+ (s,k)=>{
+ if(k){s.a=dice(5-s.held.length);s.left--
+ while(s.held.length<3&&s.a.includes(6-s.held.length))s.held.push(s.a.splice(s.a.indexOf(6-s.held.length),1)[0])}
+ if(!k||!s.left)s.end=s.held.length===3?'Cargo · '+sum(s.a):'Ship incomplete'
+})
+register(222,'Dice','Low threes','Keep at least one die each roll. Threes count as zero. Finish with the lowest possible total.',()=>({a:dice(5),held:[],chosen:[]}),
+ s=>stat('Kept '+(rollText(s.held)||'—'))+bar(...s.a.map((v,i)=>btn(rollText([v]),i,s.chosen.includes(i))))+btn('Keep and roll',-1,false,!s.chosen.length),
+ (s,k)=>{
+ if(k>=0)s.chosen=s.chosen.includes(k)?s.chosen.filter(x=>x!==k):[...s.chosen,k]
+ else{s.held.push(...s.chosen.map(i=>s.a[i]));s.a=dice(5-s.held.length);s.chosen=[]
+ if(!s.a.length)s.end=sum(s.held.filter(n=>n!==3))+' points'}
+})
+register(267,'Mind','Mirror letters','Use every tile to make a palindrome. Any arrangement that reads the same both ways wins.',()=>({letters:shuffle([...pick(['LEVEL','RACECAR','ROTATOR','REDIVIDER','NEVERODDOREVEN','KAYAK','CIVIC','TENET','REDDER'])]),order:[]}),
+ s=>stat(s.order.map(i=>s.letters[i]).join('')||'—')+grid(5,s.letters.map((l,i)=>btn(l,i,false,s.order.includes(i))))+bar(btn('Undo',-1)),
+ (s,k)=>{if(k===-1)s.order.pop();else s.order.push(k)
+ const a=s.order.map(i=>s.letters[i])
+ if(a.length===s.letters.length){if(a.join()===a.reverse().join())s.end='Perfect reflection';else s.msg='Not mirrored yet. Undo a tile.'}
+})
+register(503,'Mind','Number field','Find 1 through 25 in order. Try to finish without a miss.',()=>({a:shuffle(range(25)),n:0,miss:0}),
+ s=>stat('Next '+Math.min(s.n+1,25)+' · Misses '+s.miss)+grid(5,s.a.map(x=>btn(x+1,x,x<s.n,x<s.n))),
+ (s,k)=>{if(k===s.n)s.n++;else s.miss++;if(s.n===25)s.end='Complete · '+s.miss+' misses'})
+const gates=['AND','OR','XOR','NAND','NOR']
+const logic=(x,y,k)=>[x&y,x|y,x^y,1-(x&y),1-(x|y)][k]
+const truth=v=>range(4).map(i=>logic(logic(i>>1,i%2,v[0]),logic(i>>1,i%2,v[1]),v[2]))
+register(508,'Mind','Logic bench','Tap to cycle two gates fed by A and B. A third gate combines their outputs. Match all four targets.',()=>{
+ let goal;do{goal=truth([rand(5),rand(5),rand(5)])}while(goal.join()===truth([0,0,0]).join());return {v:[0,0,0],goal}
+},s=>bar(...s.v.map((v,k)=>btn(['Left ','Right ','Combine '][k]+gates[v],k)))+grid(4,['A','B','Out','Goal',...truth(s.v).flatMap((v,i)=>[i>>1,i%2,v,s.goal[i]].map(x=>'<b>'+x+'</b>'))]),
+ (s,k)=>{s.v[k]=(s.v[k]+1)%5;if(truth(s.v).join()===s.goal.join())s.end='Circuit matched'})
+register(509,'Mind','Eight switches','Toggle bits to build the target number. Each switch adds its printed value.',()=>({goal:1+rand(255),v:0}),
+ s=>stat(s.v+' → '+s.goal+' · 0x'+s.goal.toString(16).toUpperCase())+grid(4,range(8).reverse().map(i=>btn(2**i,i,!!(s.v&(1<<i))))),
+ (s,k)=>{s.v^=1<<k;if(s.v===s.goal)s.end='Byte matched'})
+function roman(n){
+ let out=''
+ for(const [value,symbol] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=value){out+=symbol;n-=value}
+ return out
+}
+const alphabet='Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ')
+function quiz(s,id){
+ const target=id===525?10+rand(1990):range(3).map(()=>rand(26))
+ const choices=id===525?[target,target+1,target+10,target-5]:[target,...range(3).map(i=>target.map((x,j)=>j===i?(x+1+rand(25))%26:x))]
+ s.question=id===525?roman(target):target.map(x=>alphabet[x]).join(' ')
+ s.answers=shuffle(choices.map(c=>id===525?String(c):c.map(x=>String.fromCharCode(65+x)).join('')))
+ s.correct=s.answers.indexOf(id===525?String(target):target.map(x=>String.fromCharCode(65+x)).join(''))
+ return s
+}
+for(const id of [525,538])register(id,'Mind',id===525?'Roman minute':'Radio room',id===525?'Decode ten Roman numbers. Race the clock only if you choose the minute challenge.':'Read ten phonetic callsigns. Pick the corresponding three letters.',
+ ()=>id===525?{score:0,n:0}:quiz({score:0,n:0},id),
+ s=>!s.question?bar(btn('Untimed',0),btn('60 seconds',1)):stat('Correct '+s.score+' / '+s.n+' <span id="clock">'+(s.until?Math.max(0,Math.ceil((s.until-Date.now())/1000))+'s':'')+'</span>')+stat(s.question)+grid(2,s.answers.map((v,i)=>btn(v,i))),
+ (s,k)=>{
+ if(!s.question){if(k)s.until=Date.now()+60000;quiz(s,id);return}
+ if(s.until&&Date.now()>=s.until){s.end='Time · '+s.score+' correct';return}
+ if(k===s.correct)s.score++;else s.msg=s.question+' = '+s.answers[s.correct]
+ if(++s.n===10)s.end=s.score+' of 10 correct · Last answer '+s.answers[s.correct]
+ else quiz(s,id)
+})
+function toggle(a,k){for(const x of cells)if(x===k||near(x,k))a[x]^=1}
+function slide(a,k){
+ const spots=lanes(cells)[k],v=a[spots.at(-1)]
+ for(let i=3;i>0;i--)a[spots[i]]=a[spots[i-1]]
+ a[spots[0]]=v
+}
+register(574,'Grids','Afterglow','Tap a light to switch it and its four neighbors. Turn every light off.',()=>{
+ const a=cells.map(()=>0);for(const i of shuffle(cells).slice(0,5))toggle(a,i);if(!sum(a))toggle(a,0);return {a,n:0}
+},s=>stat(sum(s.a)+' lights · '+s.n+' moves')+grid(4,s.a.map((v,i)=>btn(v?'☀':'·',i,!!v))),
+ (s,k)=>{toggle(s.a,k);s.n++;if(!sum(s.a))s.end='Lights out in '+s.n})
+register(575,'Grids','Loop tiles','Restore 1–16 in reading order. Arrows slide an entire row or column and wrap the last tile around.',()=>{
+ let a;do{a=cells.slice();for(let i=0;i<6;i++)slide(a,rand(8))}while(a.join()===cells.join());return {a,n:0}
+},s=>stat(s.n+' moves')+grid(5,[...range(4).flatMap(r=>[...s.a.slice(4*r,4*r+4).map((v,i)=>'<b class="'+(v===4*r+i?'lit':'')+'">'+(v+1)+'</b>'),btn('→',r)]),...range(4).map(i=>btn('↓',4+i))]),
+ (s,k)=>{slide(s.a,k);s.n++;if(s.a.join()===cells.join())s.end='In order · '+s.n+' moves'})
+register(582,'Together','Last stick','Take one or more from just one row. Tap a stick to remove it and everything to its right. Whoever takes the last stick loses.',()=>({a:[1,3,5,7],p:1}),
+ s=>stat('Player '+s.p)+s.a.map((v,i)=>grid(7,range(v).map(j=>btn('┃',i*10+j)))).join(''),
+ (s,k)=>{s.a[Math.floor(k/10)]=k%10;s.p=3-s.p;if(!sum(s.a))s.end='Player '+s.p+' wins'})
+function equation(){
+ const x=rand(30),y=rand(30),v=x+y
+ return {q:x+' + '+y,a:shuffle([v,v+1,v+3]),v}
+}
+register(589,'Together','Across the table','Sit opposite each other. Tap the correct sum on your half. A miss costs one point. First to ten wins.',()=>({q:[equation(),equation()],scores:[0,0]}),
+ s=>s.q.map((q,i)=>'<div class="player">'+stat('P'+(i+1)+' · '+s.scores[i]+' / 10')+stat(q.q)+grid(3,q.a.map((x,j)=>btn(x,i*3+j)))+'</div>').join(''),
+ (s,k)=>{const p=Math.floor(k/3),q=s.q[p];s.scores[p]=Math.max(0,s.scores[p]+(q.a[k%3]===q.v?1:-1));s.q[p]=equation();if(s.scores[p]===10)s.end='Player '+(p+1)+' wins'})
+home()
+</script>
+<style>
+body{--paper:#122923;--ink:#f5ecda;--tile:#203d35;--line:#476054;--accent:#fed580}
+button.on{color:#1b3029}.cards .card{background:linear-gradient(128deg,#25493e,#18322d)}.card:nth-child(3n+2){background:linear-gradient(128deg,#39344c,#262b3c)}.card:nth-child(3n){background:linear-gradient(128deg,#513530,#342825)}
+section{margin:auto;max-width:590px}fieldset{border:0;min-width:0;padding:0;margin:0}h2{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;align-items:center;text-align:center;margin:6px 0}
+.grid button,.dial button{padding:3px 0;font: bold clamp(16px,4.4vw,22px) system-ui;min-height:48px;border-radius:9px}
+.grid b{display:grid;place-content:center;min-height:38px}.stat{font:normal clamp(20px,5vw,29px) Georgia;overflow-wrap:anywhere;margin:14px 0}
+.hex{width:88%}.hex button{clip-path:polygon(50% 0,100% 23%,100% 77%,50% 100%,0 77%,0 23%)}
+.hex button:nth-child(n+5):nth-child(-n+8),.hex button:nth-child(n+13){transform:translateX(51%)}
+.magnets button:nth-child(5n+2),.magnets button:nth-child(5n+4){border-right:4px solid var(--accent)}
+.red,.black{background:#fff9e8;color:#182534;display:inline-block;min-width:90%;border-radius:6px;padding:5px 0}.red{color:#b42532}
+.stat span{min-width:auto;padding:2px}.grid button.on:has(span){outline:3px solid #ffd37b}
+.dial{position:relative;width:100%;aspect-ratio:1}.dial div{position:absolute;transform:translate(-50%,-50%)}.dial button{width:48px;line-height:1}
+.player{padding:8px 0;text-align:center}.player:first-child{transform:rotate(180deg);border-top:2px dashed var(--line)}.lit{color:#fed580}
+@media(max-width:370px){.grid{gap:3px}.grid button{font-size:14px}.dial button{width:40px;min-height:40px}}
+</style></html>

@@ -11,7 +11,7 @@
   "promotional_text": "Draw or block dominoes with a calm table, clear tiles and hints that explain themselves.",
   "description": "Play classic dominoes against the computer, offline, with no ads, no timer and no account.\n\nDraw and Block modes, matches to 100, playable tiles lifted and lit, hints that show the tile and say why, and a clear boneyard count. Undo takes back your last move until the round ends. Choose a relaxed computer, or a sharper one that counts the tiles it can see.\n\nLarge tiles, high contrast and larger text are built in. Menus, rules and hints are in 76 languages.\n\nNo accounts, purchases or tracking. Your match saves on your device.",
   "keywords": "dominoes,domino,tiles,draw,block,double six,classic,offline,vs computer,table game,strategy",
-  "release_notes": "Undo now takes back your last tile or pass, not only a draw. A sharper computer is in the menu, and the menu counts rounds won.",
+  "release_notes": "Menus, rules and hints now come in 76 languages. Pick one under Language in the menu, or follow your device. Undo also takes back your last tile or pass.",
   "support_url": "https://runlumi.app/games/dominoes-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
@@ -31,8 +31,8 @@
  "release_decisions": {
   "bundle_id": "com.streamentry.dominoestable",
   "package_id": "com.streamentry.dominoestable",
-  "version_name": "1.0.1",
-  "version_code": 2,
+  "version_name": "1.0.2",
+  "version_code": 3,
   "price": "free",
   "territories": "all available",
   "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
