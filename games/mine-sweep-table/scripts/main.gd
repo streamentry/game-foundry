@@ -19,7 +19,7 @@ const ProgressStrip = preload("res://scripts/progress_strip.gd")
 const SAVE := "user://mine_sweep_v1.json"
 const COACH := [
 	"Tap any square. The first is safe.",
-	"Switch to Flag, then mark a mine.",
+	"Hold a square to flag a mine.",
 	"Tap a number once its flags are set.",
 ]
 const MAX_UNDO := 150
@@ -281,8 +281,8 @@ func _build_header() -> void:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override("separation", -2)
 	row.add_child(titles)
-	var title := Look.label(titles, "Mine Sweep Table", f_title, 24, Pal.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
-	title.accessibility_name = "Mine Sweep Table"
+	var title := Look.label(titles, "Minesweeper", f_title, 24, Pal.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	title.accessibility_name = "Minesweeper"
 	title_sub = Look.label(titles, "", f_ui, 16, Pal.SOFT_INK, HORIZONTAL_ALIGNMENT_LEFT, true)
 	help_btn = _ghost("?", "Help", 48)
 	help_btn.add_theme_font_override("font", f_title)
@@ -485,6 +485,21 @@ func tap_cell(i: int) -> void:
 		_flag(i)
 	else:
 		_dig(i)
+
+
+## Holding a square does what a tap would do in the other mode: flag in Reveal mode, dig in Flag
+## mode. A held number chords, as a tap does. The mode buttons stay for anyone who cannot hold.
+func hold_cell(i: int) -> void:
+	if st.is_empty() or i < 0 or i >= R.size(st) or R.over(st) or sheets.is_open():
+		return
+	if int(st["cells"][i]) == R.OPEN:
+		_chord(i)
+		return
+	Feedback.play("tap", self)
+	if flag_mode:
+		_dig(i)
+	else:
+		_flag(i)
 
 
 func can_undo() -> bool:
@@ -755,6 +770,7 @@ func qa_reset(seed_no: int, lv: int = 0) -> void:
 	coach_step = COACH.size()
 	level = lv
 	daily = false
+	flag_mode = false   # qa_flag_proven saves Flag mode mid-run; captures always start in Reveal
 	board_no[lv] = maxi(1, seed_no)
 	start_board(lv, false, false)
 
@@ -839,5 +855,17 @@ func qa_mode(mode: String) -> void:
 			qa_reset(7)
 			qa_play_moves(3)
 			set_flag_mode(true)
+		"hold":
+			# A hold part-way: the ring fills round a covered mine the numbers prove, one flag already down.
+			qa_reset(7)
+			qa_play_moves(4)
+			qa_flag_proven(1)
+			for m in st["mines"]:
+				if int(st["cells"][m]) == R.HIDDEN:
+					var c = board.cell(int(m))
+					c.button_down.emit()
+					c.set_process(false)
+					c.advance_hold(c.HOLD_SECONDS * 0.7)
+					break
 	instant = DisplayServer.get_name() == "headless"
 	render()

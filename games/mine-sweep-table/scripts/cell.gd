@@ -26,6 +26,15 @@ var clue := false:      # the number behind the hint
 var font: Font = null
 var high_contrast := false
 
+## A tap fires `tapped`; holding the square for HOLD_SECONDS fires `held` instead, and the release
+## that ends the hold does not also tap. A ring fills round the square while it is held, so the
+## player sees the hold coming before it acts.
+signal tapped
+signal held
+const HOLD_SECONDS := 0.45
+var _hold_t := -1.0       # seconds held so far; -1 when not holding
+var _consumed := false    # the current press already fired `held`
+
 
 func setup(f: Font) -> void:
 	font = f
@@ -36,6 +45,50 @@ func setup(f: Font) -> void:
 	var none := StyleBoxEmpty.new()
 	for k in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 		add_theme_stylebox_override(k, none)
+	button_down.connect(_on_down)
+	button_up.connect(_on_up)
+	pressed.connect(_on_pressed)
+	set_process(false)
+
+
+func _on_down() -> void:
+	_consumed = false
+	_hold_t = 0.0
+	set_process(true)
+
+
+func _on_up() -> void:
+	_hold_t = -1.0
+	set_process(false)
+	queue_redraw()
+
+
+func _on_pressed() -> void:
+	if _consumed:
+		_consumed = false
+		return
+	tapped.emit()
+
+
+## Advances a hold. Public so headless tests can drive it without real time passing.
+func advance_hold(delta: float) -> void:
+	if _hold_t < 0.0 or _consumed:
+		return
+	_hold_t += delta
+	if _hold_t >= HOLD_SECONDS:
+		_consumed = true
+		_hold_t = -1.0
+		set_process(false)
+		held.emit()
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	advance_hold(delta)
+
+
+func hold_progress() -> float:
+	return clampf(_hold_t / HOLD_SECONDS, 0.0, 1.0) if _hold_t >= 0.0 else 0.0
 
 
 ## For help illustrations: a fixed look that ignores taps.
@@ -112,6 +165,10 @@ func _draw() -> void:
 		draw_dashed_line(Vector2(q.end.x, q.position.y), q.end, col, 2.5, 6.0)
 		draw_dashed_line(q.end, Vector2(q.position.x, q.end.y), col, 2.5, 6.0)
 		draw_dashed_line(Vector2(q.position.x, q.end.y), q.position, col, 2.5, 6.0)
+	var hp := hold_progress()
+	if hp > 0.08 and (kind == "hidden" or kind == "flag"):
+		# The hold ring starts at the top and fills clockwise; when it closes, the flag drops.
+		draw_arc(size / 2.0, u * 0.5 - 3.0, -PI / 2.0, -PI / 2.0 + TAU * hp, 40, Pal.PERSIMMON_DEEP, 4.0, true)
 	if has_focus():
 		var f := _face(Color(0, 0, 0, 0), Pal.INK, rad + 2, 3)
 		f.draw_center = false
