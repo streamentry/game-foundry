@@ -847,9 +847,26 @@ func qa_mode(mode: String) -> void:
 			hint()
 		"stuck":
 			new_deal(11982)
-		"win":
+		"win", "seal":
+			if mode == "seal":  # the win that earns the tenth-deal seal
+				games_played = 9
+				games_won = 9
 			new_deal(3)
 			_qa_play(1000)
+		"fit":  # a column card held, with its destination marks showing
+			new_deal(9)
+			_qa_play(10)
+			var best_n := 0
+			var pick: Dictionary = {}
+			for i in R.COLS:
+				var col: Array = st["cols"][i]
+				if col.is_empty():
+					continue
+				sel = {"from": "col", "i": i, "n": 1}
+				if targets().size() > best_n:
+					best_n = targets().size()
+					pick = sel
+			sel = pick
 		"daily", "dailywin", "menu":
 			today_override = 16  # 2026-12-17
 			daily_cleared = [11, 12, 14]
