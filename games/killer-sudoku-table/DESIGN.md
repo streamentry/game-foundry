@@ -3,7 +3,7 @@
 Skills loaded for this build: `gamedev:puzzle`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:procedural-gen`, `gamedev:godot-gdscript-headless-testing`.
 
 ## Why this game exists
-A calm, offline, ad-free, no-timer Killer Sudoku (9x9 with dashed cages and sums) for adults 40+ who already know Sudoku and want the next step up. This is a hypothesis to test with players, not proven demand; no discovery entry or store listing exists yet (see AGENTS.md before registering one). The player job: a quiet half hour with a puzzle where every board falls to reasoning, a hint that shows the next deduction and says why in one sentence, and no guessing.
+A calm, offline, ad-free, no-timer Killer Sudoku (9x9 with dashed cages and sums) for adults 40+ who already know Sudoku and want the next step up. This is a hypothesis to test with players, not proven demand; Version 1.0.0 is live on the App Store (2026-12); the Play listing is not yet created. The player job: a quiet half hour with a puzzle where every board falls to reasoning, a hint that shows the next deduction and says why in one sentence, and no guessing.
 
 ## Fantasy & context
 A sheet of graph paper under a lamp: warm paper, graphite rules, a violet pen for your numbers and cages, a yellow highlighter on the square you are on.
@@ -17,15 +17,21 @@ The app opens straight into Board 1 (Easy). A lone-number square is lit and the 
 First real move: two taps (lit square, then the number equal to its corner total). Board 1 has a dozen single-square groups, so the first fill is fast; the first board finishes in a minute or two. Signature moment: the solved sheet with a drawn violet seal and a tick, then "Next board". No splash, streaks, timers, currency or ads.
 
 ## Core loop & pacing
-Tap a square, tap a number (the same number again clears it). Notes turns the pad into pencil marks. Undo and Redo are unlimited and saved with the board. Hint lights the next deduction (target square with a double frame, the squares involved in yellow); tapping Hint again fills it. Nothing is timed.
+Tap a square, tap a number (the same number again clears it). Notes turns the pad into pencil marks. Undo and Redo are unlimited and saved with the board. Hint lights the next deduction (target square with a double frame, the squares involved in yellow); tapping Hint again fills it. Cage sums (a setting, on by default) puts the digit sets that still fit the selected square's cage on the status line, without solving anything. Nothing is timed.
 
 Rules as built (standard Killer Sudoku): each row, column and 3x3 box holds 1 to 9 once; each dashed cage holds different digits that add up to its corner total. Single-square cages are allowed (the total is the number). Placing a number clears that digit from the notes of its row, column, box and cage; Undo brings them back. Check as I go (a setting, off by default) slashes a wrong number immediately; with it off, a full board that is not right slashes the wrong numbers once.
+
+### Today's board
+One shared Medium board per local date, from the same generator and seed rule everywhere (a hash of the date text), so everyone on a day gets the same puzzle. It opens from the first button on the Boards sheet and has its own undo, redo, notes and progress. Playing it never changes the journey's board number, solved boards or progress. Solving it records the day for a calm streak that forgives one missed day; the solved sheet then offers "Back to the journey". The Boards sheet shows one calm status line near the button and no countdown, reminder or guilt message.
+
+### Milestones
+Badges for boards solved on this device at 10, 25, 50, 100, 150 and 200, and for every board. A new badge adds one line to the solved sheet with a small drawn seal; the Boards sheet shows the badges earned and the next goal. Badges are never lost. Boards solved before milestones existed are credited without a popup.
 
 ## The puzzles
 - `scripts/generator.gd`: seeded (same seed, difficulty and ramp give the same board). Deals a random grid, deals cages from a size mix per difficulty, then runs a local search that re-deals the cages around open cells until the solver's own propagation (cage sums, singles) fills the whole board. That proves one solution, and also that logic alone finishes it, so a hint always exists. Cost charges extra for given (single-square) cages.
 - `scripts/solver.gd`: exhaustive backtracking with candidate masks, cage-feasibility memo and hidden/naked singles; `tests/test_rules.gd` re-proves every baked board unique with it and checks 90 generated boards (30 per difficulty).
 - `scripts/logic.gd`: the human-style solver behind hints and grading, never guessing: cage sum, naked singles with cage combinations, hidden singles, cage combinations (a digit the cage must hold), the 45 rule and locked cages.
-- Journey: 36 baked boards in `data/journey.json` (12 Easy, 12 Medium, 12 Hard) made by `dev/bake.gd`, each tier ordered by a hardness score (fewer and larger cages, fewer given squares, more hidden-single and cage-combination steps). Boards 37 and up are dealt on demand from the generator (about 0.1 to 1 s).
+- Journey: 60 baked boards in `data/journey.json`. Boards 1-36 are three tiers of 12 (Easy, Medium, Hard), each ordered by a hardness score (fewer and larger cages, fewer given squares, more hidden-single and cage-combination steps), made by `dev/bake.gd`. Boards 37-60 alternate Medium and Hard, made by `dev/bake_extra.gd`. Boards 61 and up are dealt on demand from the generator (about 0.1 to 1 s).
 
 | Difficulty | Cages (avg size) | Given squares | Largest cage |
 | --- | --- | --- | --- |
@@ -67,10 +73,28 @@ Header (title, board label, "?" 48 px, Menu), the board (as wide as the screen, 
 Kit sounds: soft tap, a place sound, a low error tone, a flourish for a solved board. Sound and Vibration switches are in the menu.
 
 ## Copy voice
-Short, plain, adult. The status line holds at most 10 words ("34 of 81 filled.", "Lit square is next. Hint again fills it."). No exclamation marks, no praise for routine moves, no brain or health claims. Hint sentences name the rule they use: "This cage totals 7 and the other cells add to 4, so this cell is 3." / "In this row, 5 has no other place to go." / "The cage total 9, with its row, column and box, leaves only 4 here."
+Short, plain, adult. The status line holds at most 10 words ("34 of 81 filled.", "Lit square is next. Hint again fills it.", "17 = 8+9", "15 = 1+5+9, 1+6+8, 2+4+9 +5 more" (the cage line uses no words, so it reads the same in every language)). No exclamation marks, no praise for routine moves, no brain or health claims. Hint sentences name the rule they use: "This cage totals 7 and the other cells add to 4, so this cell is 3." / "In this row, 5 has no other place to go." / "The cage total 9, with its row, column and box, leaves only 4 here."
 
 ## Accessibility
-16 px text floor (board totals included), Larger text, High contrast, Reduce motion, 44 pt or larger buttons (the number pad and tools are 52 to 60 px), safe-area insets, undo and redo, keyboard play (arrows, Tab, Enter) and a "?" sheet with the rules in three drawn steps, a key to every mark and tool, and "Why?" for the last hint.
+16 px text floor (board totals included), Larger text, High contrast, Reduce motion, 44 pt or larger buttons (the number pad and tools are 52 to 60 px), safe-area insets, undo and redo, keyboard play (arrows, Tab, Enter), a Cage sums switch in the menu, and a "?" sheet with the rules in three drawn steps, a key to every mark and tool, and "Why?" for the last hint.
+
+## Languages
+Menus, rules, help, hints, coach lines and accessibility names come from `i18n/ui/<locale>.json` (76 locales, 121 strings), built into `i18n/strings.csv` by `tools/i18n_build.py`. The menu has a Language row ("Device language" first, then native names); the choice is saved with the game. Non-Latin scripts use device fonts with explicit fallbacks; Chinese uses bundled Noto Sans SC/TC subsets made by `tools/make_cjk_fonts.py` (OFL). Every translation is a machine draft, native review pending. Known gap: row/column/box names drop into hint sentences without grammatical case, which reads awkwardly in languages with noun cases or gender (for example bg, cs, et, fi, it, lt, ru, sv). `tests/test_locales.gd` checks every locale for missing keys, English leakage, overflow at 375x667 and 414x896 (Larger text on and off) and glyph coverage.
+
+## Events
+| Event | Trigger | Feedback |
+| --- | --- | --- |
+| Select square | tap or arrow keys | highlighter, row/column/box tint, cage sums line |
+| Place number | number key | digit pop, place sound, light haptic |
+| Note toggled | number key with Notes on | pencil mark, pad dot |
+| Refused move | number with no square selected, a note on a filled square, erase on an empty one | low tone, one status line |
+| Wrong number | Check as I go, or a full wrong board | slash and red |
+| Hint (1st tap) | Hint | double frame and lit squares, "Why?" in the help sheet |
+| Hint (2nd tap) | Hint again | fills the number |
+| Undo / Redo | tool keys | previous or next state, notes included |
+| Board solved | last correct number | seal, solve sound, solved sheet; milestone line at 10/25/50 and all 60 |
+| Today's board solved | last correct number | solved sheet with "Back to the journey" |
+| Language changed | Menu > Language | screen rebuilt in the new language |
 
 ## Known limits
 - Pencil notes are drawn at about 10 to 11 px (nine of them share a 40 px square), below the 16 px floor that every other text meets. The selected square's notes are echoed as dots on the number pad.
