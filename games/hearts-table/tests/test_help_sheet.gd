@@ -3,7 +3,7 @@ extends SceneTree
 ## the sheet; it shows the rules in three steps and a key that explains every
 ## mark on the table; "Why?" says no hint yet, then explains the last hint;
 ## Close hides the sheet and gives focus back to the Help button.
-const KEY_TEXTS := ["winning the trick", "can't play", "points taken", "queen of spades", "lowest score", "three cards go", "keep your cards", "not broken", "are broken"]
+const KEY_TEXTS := ["winning the trick", "can't play", "points taken", "queen of spades", "lowest score", "three cards go", "keep your cards", "not broken", "are broken", "every point so far"]
 const NO_HINT := "No hint used this hand yet."
 var checks := 0
 var failures := 0

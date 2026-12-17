@@ -1,0 +1,10 @@
+{
+  "lang": "fi",
+  "status": "machine translation — native review pending",
+  "subtitle": "Hertat konetta vastaan",
+  "keywords": "hertat,pata-rouva,kuu,klassinen,ilmainen,yksinpeli,ilman wifiä,korttipeli,hearts",
+  "short_description": "Offline-hertat kolmea tietokonepelaajaa vastaan. Ei mainoksia eikä tiliä.",
+  "promotional_text": "Anna kolme korttia, väistä pata-rouva ja pidä pistemääräsi alhaalla. Jokainen ottamasi piste näkyy pöydällä. Ei mainoksia, tiliä eikä ajastinta.",
+  "description": "Offline-hertat yhdelle pelaajalle: sinä kolmea tietokonepelaajaa vastaan omassa tahdissasi.\n\nEnnen jokaista kättä annat kolme korttia: vasemmalle, oikealle, vastapäätä, ja pidät loput. Seuraa pelattua maata; kyseisen maan korkein kortti voittaa tikin. Jokainen ottamasi hertta on yksi piste ja pata-rouva on 13 pistettä, joten voittaa pienin pistemäärä. Jos otat kaikki pisteet, ammut kuuhun: muut saavat sen sijaan 26.\n\n• Ottamasi hertat ja rouva näkyvät kunkin nimen alla, joten tiedät aina vahingon\n• Nuoli näyttää, minne kolme korttiasi menevät tässä kädessä\n• Jokainen käsi päättyy lyhyeen pistelomakkeeseen, pienin pistemäärä ensin\n• Valinnainen vihje näyttää pöydän kortin; napauta ?, niin näet, miksi se on hyvä siirto\n• Pieni puolikuu näyttää, kun pelaajalla on tähän mennessä kaikki pisteet ja hän voi ampua kuuhun\n• Peruuta mikä tahansa pelaamasi kortti\n• Pelaa 100 pisteeseen tai lyhyt peli 50 pisteeseen\n• Selkeät kortit valinnaisilla nelivärisillä mailla\n• Suurempi teksti, korkea kontrasti, vähemmän liikettä sekä ääni- ja värinäkytkimet\n• Peli tallentuu jokaisen kortin jälkeen\n• Valikot, säännöt ja vihjeet 76 kielellä\n\nEi rahaa, panoksia eikä ajastinta.\n\nToimii offline. Ei mainoksia, tiliä eikä tietojen keräämistä.",
+  "release_notes": "Pieni puolikuu merkitsee nyt pelaajan, jolla on tähän mennessä kaikki pisteet, joten kuuhun päättyvä sarja ei yllätä. Valikot, säännöt ja vihjeet ovat nyt 76 kielellä; valitse kieli valikosta. Vihjeet ovat hieman lyhyempiä."
+}
