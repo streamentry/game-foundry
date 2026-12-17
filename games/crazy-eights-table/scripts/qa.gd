@@ -107,6 +107,14 @@ static func mode(h, name: String) -> void:
 				h.hint()
 			else:
 				h.sheets.open_menu()
+		"actionplay":
+			# One opponent, so play comes straight back and the effect line stays on screen.
+			if h.opponents != 1:
+				h.set_opponents(1)
+			h.set_actions(true)
+			reset(h, 5)
+			table(h, "2H 9H QC 4D KS 6C", ["3H 5D 9S 7C AD"], "7H")
+			h.tap_card(codes("2H")[0])
 		"many":
 			reset(h, 5)
 			var big := "AS 2S 3S 4S 5S 6S 7S 9S 10S JS QS KS AH 2H 3H 4H 5H 6H 7H 9H AC 2C 3C 4C 5C 6C"
