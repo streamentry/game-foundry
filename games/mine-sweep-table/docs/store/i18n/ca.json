@@ -1,0 +1,10 @@
+{
+  "lang": "ca",
+  "status": "machine translation — native review pending",
+  "subtitle": "Buscamines: sense anuncis",
+  "keywords": "mines,bomba,bandera,clàssic,cervell,diari,quadrícula,desfer,pista,offline,wifi,lògica",
+  "short_description": "Buscamines offline, sense endevinar. Mantén per marcar. Sense anuncis.",
+  "description": "El buscamines clàssic que pots acabar amb lògica. Cada tauler es verifica amb un resolutor perquè es pugui netejar sense una endevinalla afortunada: al final no hi ha cap 50/50. Juga offline, sense anuncis, sense temporitzador i sense compte.\n\n• Mantén una casella per marcar-la i toca per excavar. Prefereixes un toc per acció? Canvia al mode Bandera\n• Toca un número amb totes les banderes posades per obrir les caselles del voltant\n• El primer toc és sempre segur i obre una zona\n• Tres mides de tauler pensades per al mòbil, més un tauler diari per a cada mida\n• Les pistes obren una casella que els números demostren segura; «Per què?» n'explica el motiu en una frase\n• Desfer il·limitat mentre jugues, i un desfer després de mina\n• Els números tenen punts a més del color; les caselles grans, l'alt contrast i el text més gran són integrats\n• Un temporitzador opcional, desactivat tret que l'activis\n\nSense comptes, compres ni seguiment. El joc es desa al teu dispositiu. El text del joc és en anglès.",
+  "promotional_text": "Novetat: mantén una casella per marcar-la. Cada tauler es pot resoldre amb lògica, sense endevinar 50/50. Sense anuncis ni temporitzador.",
+  "release_notes": "Mantén una casella per marcar-la: un anell s'omple al voltant i després cau la bandera. Al mode Bandera, mantenir excava. Els botons de mode hi són si prefereixes un toc per acció. El joc ara apareix com a Minesweeper Table."
+}

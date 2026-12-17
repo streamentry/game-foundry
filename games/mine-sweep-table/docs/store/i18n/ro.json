@@ -1,0 +1,10 @@
+{
+  "lang": "ro",
+  "status": "machine translation — native review pending",
+  "subtitle": "Fără ghicit, fără reclame",
+  "keywords": "minesweeper,logică,mine,bombă,steag,clasic,retro,zilnic,grilă,anulează,indiciu,offline,wifi",
+  "short_description": "Offline, fără ghicit. Ține apăsat pentru steag. Fără reclame, fără cronometru.",
+  "description": "Minesweeper clasic pe care îl poți termina cu logică. Fiecare tablă este verificată de un solver, deci poate fi curățată fără o ghicire norocoasă: fără 50/50 la final. Joacă offline, fără reclame, fără cronometru și fără cont.\n\n• Ține apăsat o celulă ca să pui steag, atinge ca s-o deschizi. Preferi o atingere pentru fiecare acțiune? Treci în modul Steag\n• Atinge un număr ale cărui steaguri sunt toate puse ca să deschizi celulele din jur\n• Prima atingere este mereu sigură și deschide o zonă\n• Trei dimensiuni de tablă potrivite pentru telefon, plus o tablă zilnică pentru fiecare dimensiune\n• Indiciile deschid o celulă pe care numerele o dovedesc sigură, iar \"De ce?\" explică raționamentul într-o propoziție\n• Anulare nelimitată în timpul jocului și o anulare după o mină\n• Numerele au puncte pe lângă culoare; celulele mari, contrastul ridicat și textul mai mare sunt incluse\n• Un cronometru opțional, dezactivat până îl pornești\n\nFără conturi, achiziții sau urmărire. Jocul tău se salvează pe dispozitiv. Textul jocului este în engleză.",
+  "promotional_text": "Nou: ține apăsat o celulă ca să pui steag. Fiecare tablă se poate termina cu logică, fără ghicire 50/50. Fără reclame, fără cronometru.",
+  "release_notes": "Ține apăsat o celulă ca să pui steag: un inel se umple în jurul celulei, apoi steagul cade. În modul Steag, apăsarea lungă sapă. Butoanele de mod sunt încă acolo dacă preferi o atingere pe acțiune. Jocul apare acum ca Minesweeper Table."
+}

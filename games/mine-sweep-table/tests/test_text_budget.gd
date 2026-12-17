@@ -4,7 +4,7 @@ extends SceneTree
 ## "tap X then Y" instructions. Checked on the first launch (with the coach), mid-board with a hint,
 ## in Flag mode, on the biggest board, after a lost board and after a win.
 const STATUS_MAX := 10
-const ALLOWED := ["Mine Sweep Table"]
+const ALLOWED := ["Minesweeper"]
 const TOTAL_MAX := 18   # words in all visible labels together: title, board label, status, counter
 var checks := 0
 var failures := 0
