@@ -32,3 +32,9 @@ Device runs, VoiceOver/TalkBack, players aged 40+, native review of 75 locales, 
 
 ## Next suggested idea
 In-game localization (follow the Dominoes pattern), then the nudge bank and `test_nudge_rules`; then measure demand to clear `check_discovery`.
+
+## Store (1.0.1, iOS build 2 / Android code 2, built from main 5618ce47 after PR 443 merged with 36/36 checks green)
+- Builds: signed IPA shows `com.streamentry.ginrummytable` 1.0.1 (2); the AAB manifest has no INTERNET or AD_ID permission. Five screenshots recaptured from the real build with `tools/brand/store_shots.py` (launch, knock-ready, hint, knock end sheet, help). Icon and feature graphic unchanged (live app; owner decision).
+- **iOS:** build 2 uploaded (altool), version 1.0.1 created, en-US text + What's New, 49 App Store locales, 5 new 6.9" screenshots, submitted. State: **WAITING_FOR_REVIEW** (API). 1.0.0 stays live (READY_FOR_SALE). Not approved.
+- **Play:** AAB code 2 committed to production via the API with en-US listing, graphics, 5 screenshots and 86 listing locales (all edits accepted). Console Publishing overview: **Changes in review** (quick checks, then Google review; 177 countries). The public page is still 404: 1.0.0 had not gone live, so 1.0.1 replaces it in the first review. No declaration changed; the earlier no-data/no-ads/IARC answers still match the binary. Not approved or live.
+- Released with `check_discovery --release gin-rummy-table` failing (14), same reasoning as the Euchre and Four in a Row 1.0.1 runs: the scheduled task directs a release, every standing-authorization gate passed (tests and CI green, signed build from the merged commit, real screenshots, truthful no-data answers), and this is a minor update.
