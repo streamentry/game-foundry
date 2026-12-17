@@ -107,16 +107,22 @@ static func hint(st: Dictionary, who: int) -> Dictionary:
 	if p.is_empty():
 		var e := R.ends(st)
 		if R.can_draw(st, who):
-			return {"kind": "draw", "why": "Nothing fits the %d or the %d. Draw from the boneyard." % [e["l"], e["r"]]}
-		return {"kind": "pass", "why": "Nothing fits the %d or the %d, and the boneyard is empty. Pass." % [e["l"], e["r"]]}
+			return {"kind": "draw", "why": _t("Nothing fits the %d or the %d. Draw from the boneyard.") % [e["l"], e["r"]]}
+		return {"kind": "pass", "why": _t("Nothing fits the %d or the %d, and the boneyard is empty. Pass.") % [e["l"], e["r"]]}
 	var t: int = p["tile"]
 	var e2 := R.ends(st)
 	var why := ""
 	if e2["l"] < 0:
-		why = "Lead with the %s: your heaviest %s." % [R.name_of(t), "double" if R.is_double(t) else "tile"]
+		var lead := "Lead with the %s: your heaviest double." if R.is_double(t) else "Lead with the %s: your heaviest tile."
+		why = _t(lead) % R.name_of(t)
 	elif R.is_double(t) and (st["hands"][who] as Array).size() > 3:
-		why = "Play the %s now: doubles are hard to place later." % R.name_of(t)
+		why = _t("Play the %s now: doubles are hard to place later.") % R.name_of(t)
 	else:
 		var v: int = e2[p["end"]]
-		why = "Play the %s: it matches the %d and gets rid of the most pips." % [R.name_of(t), v]
+		why = _t("Play the %s: it matches the %d and gets rid of the most pips.") % [R.name_of(t), v]
 	return {"kind": "play", "tile": t, "end": p["end"], "why": why}
+
+
+## The hint's reason in the player's language (the string table keys are the English text).
+static func _t(text: String) -> String:
+	return String(TranslationServer.translate(text))

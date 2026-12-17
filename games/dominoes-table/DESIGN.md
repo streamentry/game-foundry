@@ -83,4 +83,6 @@ Short, plain, adult. The status line holds at most 10 words ("Needs a 3 or a 5."
 - Pips are counted, never typed numerals, so very small chain tiles at the 20 px floor have small pips.
 - Undo stops at the end of a round.
 - Public Sans was not available offline in the repo, so Lato is the sans.
+- In-game text is in 76 languages, 75 of them machine drafts with native review pending. Reviewers should check the domino words first: the agents were unsure of "boneyard", "tile" and "double" in several languages (Romansh, Lao, Khmer, Burmese, Amharic, Swahili, Zulu, Georgian, Armenian, Mongolian, Kyrgyz, Kazakh, Azerbaijani), and the Draw and Block mode names are descriptive rather than established terms in most languages. Hebrew "You" uses the plural אתם.
+- Non-Latin scripts other than Chinese draw with the device's fonts, which differ by phone; they were checked on macOS fonts only, not on an iPhone or Android device.
 - Not tested on a real device or with players. Age fit is not validated.
