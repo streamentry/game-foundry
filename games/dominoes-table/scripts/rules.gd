@@ -43,8 +43,8 @@ static func name_of(t: int) -> String:
 ## Spoken name for screen readers: "six-four", "double five".
 static func spoken(t: int) -> String:
 	if is_double(t):
-		return "double %s" % WORDS[low(t)]
-	return "%s-%s" % [WORDS[high(t)], WORDS[low(t)]]
+		return String(TranslationServer.translate("double %s")) % TranslationServer.translate(WORDS[low(t)])
+	return "%s-%s" % [TranslationServer.translate(WORDS[high(t)]), TranslationServer.translate(WORDS[low(t)])]
 
 
 static func hand_pips(hand: Array) -> int:

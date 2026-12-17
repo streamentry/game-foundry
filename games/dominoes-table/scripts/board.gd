@@ -8,6 +8,7 @@ const R = preload("res://scripts/rules.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Tile = preload("res://scripts/domino_tile.gd")
 const Slot = preload("res://scripts/end_slot.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const GAP := 6.0
 const GLIDE_S := 0.2
@@ -56,16 +57,16 @@ func build() -> void:
 	root.add_child(table_panel)
 	ghost = _Ghost.new(host)
 	root.add_child(ghost)
-	opp_name = _name_label("Computer")
-	opp_score = _num_label("Computer score")
-	you_name = _name_label("You")
-	you_score = _num_label("Your score")
+	opp_name = _name_label(I18n.t("Computer"))
+	opp_score = _num_label(I18n.t("Computer score"))
+	you_name = _name_label(I18n.t("You"))
+	you_score = _num_label(I18n.t("Your score"))
 	for i in 22:
 		var b := Tile.new()
 		b.setup(host.look)
 		b.face_down = true
 		b.make_inert()
-		b.accessibility_name = "Computer tile"
+		b.accessibility_name = I18n.t("Computer tile")
 		root.add_child(b)
 		backs.append(b)
 	slot_l = _slot("l")
@@ -73,7 +74,7 @@ func build() -> void:
 	yard = _Boneyard.new(host)
 	yard.pressed.connect(host.tap_boneyard)
 	root.add_child(yard)
-	yard_count = _num_label("Tiles in the boneyard")
+	yard_count = _num_label(I18n.t("Tiles in the boneyard"))
 	chip = Control.new()
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(chip)
@@ -199,6 +200,12 @@ func place_all() -> void:
 	spawn = {}
 
 
+## Width of a label's text at its current font and size (Larger text included).
+func _text_w(l: Label) -> float:
+	var f := l.get_theme_font("font")
+	return f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 2.0
+
+
 func _label_at(l: Label, pos: Vector2, size: Vector2, text: String = "") -> void:
 	l.position = pos
 	l.size = size
@@ -208,12 +215,15 @@ func _label_at(l: Label, pos: Vector2, size: Vector2, text: String = "") -> void
 
 func _place_opponent(w: float, y: float, st: Dictionary) -> void:
 	var small: bool = root.size.y < 560.0 and w < 420.0
-	_label_at(opp_name, Vector2(4, y), Vector2(122, OPP_H), "Computer")
-	_label_at(opp_score, Vector2(128, y), Vector2(66, OPP_H), str(host.scores[1]))
+	# Names are measured, so a longer word in another language pushes the score along
+	# instead of running under it.
+	var name_w := maxf(_text_w(opp_name), 40.0)
+	_label_at(opp_name, Vector2(4, y), Vector2(name_w, OPP_H))
+	_label_at(opp_score, Vector2(4.0 + name_w + 6.0, y), Vector2(66, OPP_H), str(host.scores[1]))
 	var n: int = (st["hands"][1] as Array).size()
 	var bw := 22.0 if small else 26.0
 	var bh := 38.0 if small else 46.0
-	var x_start := 200.0
+	var x_start := maxf(200.0, opp_score.position.x + _text_w(opp_score) + 8.0)
 	var avail: float = w - x_start - 2.0
 	var step: float = minf(bw * 0.7, (avail - bw) / maxf(float(n - 1), 1.0))
 	var x0: float = w - (bw + step * maxf(n - 1.0, 0.0)) - 2.0
@@ -271,7 +281,7 @@ func _place_chain(w: float, y: float, area_h: float, st: Dictionary) -> void:
 		d.size = Vector2(2.0 * s, s)
 		d.pivot_offset = d.size / 2.0
 		d.z_index = 2
-		d.accessibility_name = "Chain tile %s" % R.spoken(t)
+		d.accessibility_name = I18n.t("Chain tile %s") % R.spoken(t)
 		if not was_shown and spawn.has(t):
 			d.position = spawn[t]
 			d.set_meta("placed", true)
@@ -288,9 +298,11 @@ func _place_slot(sl: Slot, at: Vector2, s: float, value: int, lit: bool, w: floa
 	var p := at + Vector2(s, s) / 2.0 - node / 2.0
 	sl.position = Vector2(clampf(p.x, 0.0, w - node.x), p.y)
 	sl.z_index = 6 if lit else 1
-	var word: String = R.WORDS[value]
-	var where := "Left" if sl.side == "l" else "Right"
-	sl.accessibility_name = "%s end, %s. Tap to play the chosen tile here" % [where, word] if lit else "%s end, %s" % [where, word]
+	var word: String = I18n.t(R.WORDS[value])
+	if sl.side == "l":
+		sl.accessibility_name = I18n.t("Left end, %s. Tap to play the chosen tile here") % word if lit else I18n.t("Left end, %s") % word
+	else:
+		sl.accessibility_name = I18n.t("Right end, %s. Tap to play the chosen tile here") % word if lit else I18n.t("Right end, %s") % word
 	sl.queue_redraw()
 
 
@@ -307,15 +319,16 @@ func _place_mid(w: float, y: float, st: Dictionary) -> void:
 		yard.count = n_yard
 		yard.lit = host.can_draw_now()
 		yard.hinted = host.hint_kind == "draw"
-		yard.accessibility_name = "Boneyard, %d tiles. Tap to draw one" % n_yard if n_yard > 0 else "Boneyard, empty"
+		yard.accessibility_name = I18n.t("Boneyard, %d tiles. Tap to draw one") % n_yard if n_yard > 0 else I18n.t("Boneyard, empty")
 		yard_anchor = yard.position + Vector2(10, 8)
 		_label_at(yard_count, Vector2(70, y), Vector2(40, MID_H), str(n_yard))
 		x_you = 114.0
-	_label_at(you_name, Vector2(x_you, y), Vector2(58, MID_H), "You")
-	_label_at(you_score, Vector2(x_you + 60.0, y), Vector2(72, MID_H), str(host.scores[0]))
+	var you_w := maxf(_text_w(you_name), 40.0)
+	_label_at(you_name, Vector2(x_you, y), Vector2(you_w, MID_H))
+	_label_at(you_score, Vector2(x_you + you_w + 6.0, y), Vector2(72, MID_H), str(host.scores[0]))
 	var total: int = R.hand_pips(st["hands"][0])
 	chip_label.text = str(total)
-	chip.accessibility_name = "Pips in your hand: %d" % total
+	chip.accessibility_name = I18n.t("Pips in your hand: %d") % total
 	chip.size = Vector2(98, MID_H)
 	chip.position = Vector2(w - 100.0, y)
 	chip.get_child(0).position = Vector2(0, (MID_H - 22.0) / 2.0)
@@ -352,8 +365,14 @@ func _place_hand(w: float, y0: float, hand: Array, st: Dictionary) -> void:
 		d.hinted = t == host.hint_tile
 		d.dimmed = my_turn and not playable.is_empty() and not ok
 		var word: String = R.spoken(t)
-		var state := ", chosen" if d.chosen else (", can play" if ok else (", no match" if my_turn else ""))
-		d.accessibility_name = "%s%s" % [word, state]
+		if d.chosen:
+			d.accessibility_name = I18n.t("%s, chosen") % word
+		elif ok:
+			d.accessibility_name = I18n.t("%s, can play") % word
+		elif my_turn:
+			d.accessibility_name = I18n.t("%s, no match") % word
+		else:
+			d.accessibility_name = word
 		if not was_shown and spawn.has(t):
 			d.position = spawn[t]
 			d.set_meta("placed", true)
