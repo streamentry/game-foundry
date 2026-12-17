@@ -458,8 +458,8 @@
     }
   },
   "mine-sweep-table": {
-    "name": "Mine Sweep Table",
-    "tagline": "Mine Sweep, no ads or guessing",
+    "name": "Minesweeper Table",
+    "tagline": "Logic puzzle, no guess, no ads",
     "icon": "icon-v1.png",
     "bg": "#F1E7D0",
     "bg2": "#E8DCBF",
