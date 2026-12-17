@@ -57,7 +57,8 @@ func rebuild(w: int, h: int) -> void:
 	for i in w * h:
 		var c := Cell.new()
 		c.setup(host.f_num)
-		c.pressed.connect(host.tap_cell.bind(i))
+		c.tapped.connect(host.tap_cell.bind(i))
+		c.held.connect(host.hold_cell.bind(i))
 		root.add_child(c)
 		cells.append(c)
 	root.custom_minimum_size.y = rows * TOUCH + PAD * 2.0

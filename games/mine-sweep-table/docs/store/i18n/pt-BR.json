@@ -1,0 +1,10 @@
+{
+  "lang": "pt-BR",
+  "status": "machine translation — native review pending",
+  "subtitle": "Sem chutes, sem anúncios",
+  "keywords": "campo minado,lógica,minas,bomba,bandeira,clássico,diário,grade,desfazer,dica,offline,wifi",
+  "short_description": "Offline, sem chute. Segure para marcar bandeira. Sem anúncios, sem cronômetro.",
+  "description": "Campo minado clássico que você termina usando lógica. Cada tabuleiro é verificado por um solucionador, então dá para limpá-lo sem um palpite de sorte: nada de 50/50 no final. Jogue offline, sem anúncios, sem cronômetro e sem conta.\n\n• Segure uma casa para marcar com bandeira, toque para abrir. Prefere um toque por ação? Troque para o modo Bandeira\n• Toque num número cujas bandeiras já estão todas marcadas para abrir as casas ao redor\n• Seu primeiro toque é sempre seguro e abre uma área\n• Três tamanhos de tabuleiro adequados ao celular, mais um tabuleiro diário para cada tamanho\n• Dicas abrem uma casa que os números provam segura, e \"Por quê?\" explica o raciocínio em uma frase\n• Desfazer ilimitado enquanto joga, e um desfazer depois de uma mina\n• Os números têm pontos além da cor; casas grandes, alto contraste e texto maior já estão incluídos\n• Um cronômetro opcional, desligado até você ativá-lo\n\nSem contas, compras ou rastreamento. Seu jogo é salvo no seu dispositivo. O texto do jogo está em inglês.",
+  "promotional_text": "Novidade: segure uma casa para marcá-la com bandeira. Todo tabuleiro pode ser concluído por lógica, sem chute de 50/50. Sem anúncios, sem cronômetro.",
+  "release_notes": "Segure uma casa para marcar: um anel se preenche ao redor dela e depois a bandeira cai. No modo Bandeira, segurar escava. Os botões de modo continuam aí se você preferir um toque por ação. O jogo agora aparece como Minesweeper Table."
+}

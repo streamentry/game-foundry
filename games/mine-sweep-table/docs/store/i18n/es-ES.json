@@ -1,0 +1,10 @@
+{
+  "lang": "es-ES",
+  "status": "machine translation — native review pending",
+  "subtitle": "Buscaminas lógico sin anuncios",
+  "keywords": "minas,bomba,bandera,clásico,cerebro,diario,cuadrícula,deshacer,pista,offline,wifi,minesweeper",
+  "short_description": "Buscaminas offline sin adivinar. Mantén para bandera. Sin anuncios.",
+  "description": "Buscaminas clásico que puedes terminar con lógica. Cada tablero está comprobado por un resolutor, así que se puede despejar sin una adivinanza afortunada: al final no hay ningún 50/50. Juega sin conexión, sin anuncios, sin temporizador y sin cuenta.\n\n• Mantén pulsada una casilla para poner una bandera y pulsa para descubrirla. ¿Prefieres un toque por acción? Cambia al modo Bandera\n• Pulsa un número cuyas banderas estén todas colocadas para abrir las casillas de alrededor\n• Tu primer toque siempre es seguro y abre una zona\n• Tres tamaños de tablero pensados para el móvil, más un tablero diario para cada tamaño\n• Las pistas abren una casilla que los números demuestran segura; «¿Por qué?» explica el razonamiento en una frase\n• Deshacer ilimitado mientras juegas, y un deshacer después de una mina\n• Los números llevan puntos además del color; las casillas grandes, el alto contraste y el texto más grande vienen integrados\n• Un temporizador opcional, desactivado hasta que lo actives\n\nSin cuentas, compras ni seguimiento. Tu partida se guarda en tu dispositivo. El texto del juego está en inglés.",
+  "promotional_text": "Novedad: mantén pulsada una casilla para marcarla. Cada tablero se puede resolver con lógica, sin adivinar 50/50. Sin anuncios ni temporizador.",
+  "release_notes": "Mantén pulsada una casilla para poner una bandera: se llena un anillo alrededor y luego cae la bandera. En el modo Bandera, mantener pulsado descubre. Los botones de modo siguen ahí si prefieres un toque por acción. El juego ahora aparece como Minesweeper Table."
+}

@@ -163,16 +163,16 @@ func open_help() -> void:
 	_heading(v, "How to play", 28)
 	_step(v, 1, "Tap a square to dig. Your first tap is always safe.", _art_dig())
 	_step(v, 2, "A number counts the mines touching that square, all eight around it.", _art_count())
-	_step(v, 3, "Flag the mines you find. Tap a number with all its flags to open the rest.", _art_chord())
+	_step(v, 3, "Hold a square to flag a mine. Tap a number with all its flags to open the rest.", _art_chord())
 	_heading(v, "Key")
-	_key(v, _mini("hidden"), "Hidden square: tap to dig, or to flag in Flag mode")
+	_key(v, _mini("hidden"), "Hidden square: tap to dig, hold to flag")
 	_key(v, _mini("flag"), "Flag: marks a mine you found")
 	_key(v, _mini("num", 3), "Number: mines next to it, repeated as dots")
 	_key(v, _icon("burr"), "Mine counter: mines minus your flags")
 	var modes := _row(6)
 	modes.add_child(_icon("trowel", 26))
 	modes.add_child(_icon("pennant", 26))
-	_key(v, modes, "Reveal and Flag: choose what a tap does")
+	_key(v, modes, "Reveal and Flag: choose what a tap does; a hold does the other")
 	_key(v, _icon("bulb"), "Hint button: opens one square that is certainly safe")
 	_key(v, _icon("undo"), "Undo button: takes back your last move")
 	var lit := _mini("num", 1)
@@ -260,7 +260,7 @@ func _key(v: VBoxContainer, icon: Control, text: String) -> void:
 func open_menu() -> void:
 	help_return = host.menu_btn
 	var v := _sheet()
-	_heading(v, "Mine Sweep Table", 28)
+	_heading(v, "Minesweeper Table", 28)
 	if host.cleared_total() > 0:
 		Look.label(v, "Boards cleared: %d" % host.cleared_total(), host.f_ui_bold, 18, Pal.INK)
 	_heading(v, "Board size")

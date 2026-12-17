@@ -519,12 +519,16 @@
  ],
  "mine-sweep-table": [
   [
-   "launch",
-   "No timer, no ads"
+   "mid",
+   "No ads, no forced guess"
   ],
   [
-   "mid",
-   "Hints show the move"
+   "hold",
+   "Hold a square to flag"
+  ],
+  [
+   "launch",
+   "First tap is always safe"
   ],
   [
    "help",
