@@ -461,10 +461,10 @@
     "name": "Minesweeper Table",
     "tagline": "Logic puzzle, no guess, no ads",
     "icon": "icon-v1.png",
-    "bg": "#F1E7D0",
-    "bg2": "#E8DCBF",
-    "ink": "#1E2A38",
-    "muted": "#5B6470",
+    "bg": "#2A3B52",
+    "bg2": "#1E2A38",
+    "ink": "#FBF5E6",
+    "muted": "#D3C49C",
     "accent": "#D9532B",
     "display": {
       "path": "games/mine-sweep-table/fonts/Literata-Bold.ttf"

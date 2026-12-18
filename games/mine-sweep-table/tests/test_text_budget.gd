@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## Play-first text budget with sheets closed: the play screen shows the title, one board label,
 ## numbers, one status line of at most 10 words, and button labels. No rule paragraphs, legends or
 ## "tap X then Y" instructions. Checked on the first launch (with the coach), mid-board with a hint,
@@ -18,6 +19,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(90.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("text budget watchdog")

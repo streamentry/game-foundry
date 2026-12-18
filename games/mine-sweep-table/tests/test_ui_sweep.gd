@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## Layout, touch targets and robustness on the real scene (QA checklist U3, U5, F2, T3):
 ##   - every visible, enabled button is at least 44 x 44 pt at phone width;
 ##   - at 375x667, 414x896, 430x932, iPad portrait and landscape, and phone
@@ -24,6 +25,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(90.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("ui sweep watchdog")

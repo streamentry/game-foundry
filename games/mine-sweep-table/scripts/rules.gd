@@ -10,18 +10,20 @@ extends RefCounted
 ## are retried until the deduction rules in solver.gd clear them without a guess.
 
 const Solver = preload("res://scripts/solver.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const HIDDEN := 0
 const OPEN := 1
 const FLAG := 2
 const MAX_ATTEMPTS := 500
+## Milestone total: boards are generated without a limit, so "Every Board" never fires.
+const JOURNEY_TOTAL := 1000000
 const LEVELS: Array = [
 	{"id": "beginner", "name": "Beginner", "w": 6, "h": 8, "mines": 6},
 	{"id": "intermediate", "name": "Intermediate", "w": 7, "h": 9, "mines": 10},
 	{"id": "advanced", "name": "Advanced", "w": 8, "h": 10, "mines": 16},
 ]
 const PHASES := ["ready", "play", "won", "lost"]
-const NUMBER_WORDS := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 
 
 static func new_game(level: int, seed_no: int) -> Dictionary:
@@ -279,16 +281,55 @@ static func _why(st: Dictionary, known: Array, f: Dictionary) -> String:
 		"sat":
 			var n: int = known[f["anchor"]]
 			if _flagged_all(st, f):
-				return "This %d already touches %s. Its other squares are safe." % [n, flag_words(n)]
-			return "This %d has all its mines worked out. The rest around it are safe." % n
+				if n == 1:
+					return I18n.t("This 1 already touches its flag. Its other squares are safe.")
+				return I18n.t("This %d already touches %d flags. Its other squares are safe.") % [n, n]
+			return I18n.t("This %d has all its mines worked out. The rest around it are safe.") % n
 		"subset":
-			return "The %d and the %d beside it show this square is safe." % [known[f["anchor"]], known[f["anchor2"]]]
-	return "Every mine is already found, so this square is safe."
+			return I18n.t("The %d and the %d beside it show this square is safe.") % [known[f["anchor"]], known[f["anchor2"]]]
+	return I18n.t("Every mine is already found, so this square is safe.")
 
 
-static func flag_words(n: int) -> String:
-	var word: String = NUMBER_WORDS[n] if n >= 0 and n < NUMBER_WORDS.size() else str(n)
-	return "%s flag%s" % [word, "" if n == 1 else "s"]
+## Why the mine `dug` was not safe, judged from the numbers just before the losing move (`before`,
+## in play). Same deduction as hint(). A proved mine names the numbers that proved it; otherwise the
+## reason says the numbers had not decided it and names the square they did decide as safe (lit), if any.
+## {"kind": "proved"|"undecided", "anchor", "anchor2", "safe", "why"}; {} when `before` is not in play.
+static func loss_reason(before: Dictionary, dug: int) -> Dictionary:
+	if before["phase"] != "play":
+		return {}
+	var known := known_from(before)
+	var d := Solver.deduce(int(before["w"]), int(before["h"]), int(before["n"]), known)
+	var mine_facts: Dictionary = d["mine"]
+	var safe_facts: Dictionary = d["safe"]
+	if mine_facts.has(dug):
+		var f: Dictionary = mine_facts[dug]
+		var why := ""
+		match f["kind"]:
+			"sat":
+				var anchor: int = f["anchor"]
+				var hidden := 0
+				for j in nbrs(before, anchor):
+					if int(known[j]) < 0 and not safe_facts.has(j):
+						hidden += 1
+				if hidden == 1:
+					why = I18n.t("This %d had only one hidden square left. It was a mine.") % int(known[anchor])
+				else:
+					why = I18n.t("This %d had only %d hidden squares left. All were mines.") % [int(known[anchor]), hidden]
+			"subset":
+				why = I18n.t("The %d and the %d beside it proved this square was a mine.") % [int(known[f["anchor"]]), int(known[f["anchor2"]])]
+			_:
+				why = I18n.t("Every safe square was found, so this one was a mine.")
+		return {"kind": "proved", "anchor": int(f["anchor"]), "anchor2": int(f["anchor2"]), "safe": -1, "why": why}
+	var cells: Array = safe_facts.keys()
+	cells.sort()
+	var safe := -1
+	for c in cells:
+		if int(before["cells"][c]) == HIDDEN:
+			safe = int(c)
+			break
+	var text := I18n.t("The numbers had not decided this square. The lit one was safe.") if safe >= 0 \
+		else I18n.t("The numbers could not decide any square here. It was a fair guess.")
+	return {"kind": "undecided", "anchor": -1, "anchor2": -1, "safe": safe, "why": text}
 
 
 # ── validation (saved games are never trusted) ──────────────────────────────

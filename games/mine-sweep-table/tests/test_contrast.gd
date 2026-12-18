@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## Contrast (QA checklist U4, X4): every visible text control in the real scene reaches 4.5:1
 ## against the surface behind it (3:1 for text 24 px and larger), and 7:1 with the High contrast
 ## setting on, on the play screen and on every sheet. The palette's drawn marks are checked
@@ -21,6 +22,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(40.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("contrast test watchdog")

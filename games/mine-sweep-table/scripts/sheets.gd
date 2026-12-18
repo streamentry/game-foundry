@@ -8,8 +8,10 @@ const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const Cell = preload("res://scripts/cell.gd")
 const IconView = preload("res://scripts/icon_view.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
-const NO_HINT := "No hint used yet."
 const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 var host = null
@@ -86,6 +88,8 @@ func _button(parent: Node, text: String, cb: Callable, primary: bool = false, a1
 	b.accessibility_name = a11y if a11y != "" else text
 	b.custom_minimum_size = Vector2(0, 52)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Long translated labels wrap instead of widening the sheet past the screen.
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var fill := Pal.PERSIMMON_DEEP if primary else Pal.PAPER
 	var ink := Pal.PAPER_LIGHT if primary else Pal.INK
 	var edge := Pal.INK if primary else Pal.TILE_EDGE
@@ -146,7 +150,7 @@ func _arrow() -> Label:
 	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	l.custom_minimum_size = Vector2(26, 0)
-	l.accessibility_name = "then"
+	l.accessibility_name = I18n.t("then")
 	return l
 
 
@@ -160,34 +164,34 @@ func open_help() -> void:
 	var v := _sheet()
 	help_root = v
 	v.name = "HelpSheet"
-	_heading(v, "How to play", 28)
-	_step(v, 1, "Tap a square to dig. Your first tap is always safe.", _art_dig())
-	_step(v, 2, "A number counts the mines touching that square, all eight around it.", _art_count())
-	_step(v, 3, "Hold a square to flag a mine. Tap a number with all its flags to open the rest.", _art_chord())
-	_heading(v, "Key")
-	_key(v, _mini("hidden"), "Hidden square: tap to dig, hold to flag")
-	_key(v, _mini("flag"), "Flag: marks a mine you found")
-	_key(v, _mini("num", 3), "Number: mines next to it, repeated as dots")
-	_key(v, _icon("burr"), "Mine counter: mines minus your flags")
+	_heading(v, I18n.t("How to play"), 28)
+	_step(v, 1, I18n.t("Tap a square to dig. Your first tap is always safe."), _art_dig())
+	_step(v, 2, I18n.t("A number counts the mines touching that square, all eight around it."), _art_count())
+	_step(v, 3, I18n.t("Hold a square to flag a mine. Tap a number with all its flags to open the rest."), _art_chord())
+	_heading(v, I18n.t("Key"))
+	_key(v, _mini("hidden"), I18n.t("Hidden square: tap to dig, hold to flag"))
+	_key(v, _mini("flag"), I18n.t("Flag: marks a mine you found"))
+	_key(v, _mini("num", 3), I18n.t("Number: mines next to it, repeated as dots"))
+	_key(v, _icon("burr"), I18n.t("Mine counter: mines minus your flags"))
 	var modes := _row(6)
 	modes.add_child(_icon("trowel", 26))
 	modes.add_child(_icon("pennant", 26))
-	_key(v, modes, "Reveal and Flag: choose what a tap does; a hold does the other")
-	_key(v, _icon("bulb"), "Hint button: opens one square that is certainly safe")
-	_key(v, _icon("undo"), "Undo button: takes back your last move")
+	_key(v, modes, I18n.t("Reveal and Flag: choose what a tap does; a hold does the other"))
+	_key(v, _icon("bulb"), I18n.t("Hint button: opens one square that is certainly safe"))
+	_key(v, _icon("undo"), I18n.t("Undo button: takes back your last move"))
 	var lit := _mini("num", 1)
 	lit.lit = true
-	_key(v, lit, "Lit square: the one the hint opened")
+	_key(v, lit, I18n.t("Lit square: the one the hint opened"))
 	var clue := _mini("num", 2)
 	clue.clue = true
-	_key(v, clue, "Outlined number: the clue behind the hint")
-	_key(v, _mini("mine"), "Mine: shown when a board ends")
-	_key(v, _mini("wrong"), "Crossed flag: a flag on a square with no mine")
-	_heading(v, "Why?")
-	var why := Look.label(v, host.why_text if host.why_text != "" else NO_HINT, host.f_ui, 18, Pal.INK)
+	_key(v, clue, I18n.t("Outlined number: the clue behind the hint"))
+	_key(v, _mini("mine"), I18n.t("Mine: shown when a board ends"))
+	_key(v, _mini("wrong"), I18n.t("Crossed flag: a flag on a square with no mine"))
+	_heading(v, I18n.t("Why?"))
+	var why := Look.label(v, host.why_text if host.why_text != "" else I18n.t("No hint used yet."), host.f_ui, 18, Pal.INK)
 	why.name = "WhyLabel"
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var close := _button(v, "Close", _close_and_return, true)
+	var close := _button(v, I18n.t("Close"), _close_and_return, true)
 	_focus_later(close)
 
 
@@ -226,7 +230,7 @@ func _art_count() -> Control:
 	grid.add_theme_constant_override("v_separation", 2)
 	for spec in [["hidden", 0], ["mine", 0], ["hidden", 0], ["hidden", 0], ["num", 2], ["mine", 0], ["hidden", 0], ["hidden", 0], ["hidden", 0]]:
 		grid.add_child(_mini(spec[0], spec[1]))
-	grid.accessibility_name = "A two with two mines touching it"
+	grid.accessibility_name = I18n.t("A two with two mines touching it")
 	return grid
 
 
@@ -257,46 +261,80 @@ func _key(v: VBoxContainer, icon: Control, text: String) -> void:
 
 
 # ── menu ────────────────────────────────────────────────────────────────────
-func open_menu() -> void:
+func open_menu(refocus: String = "") -> void:
 	help_return = host.menu_btn
 	var v := _sheet()
-	_heading(v, "Minesweeper Table", 28)
-	if host.cleared_total() > 0:
-		Look.label(v, "Boards cleared: %d" % host.cleared_total(), host.f_ui_bold, 18, Pal.INK)
-	_heading(v, "Board size")
+	_heading(v, I18n.t("Minesweeper Table"), 28)
+	_journey(v)
+	_heading(v, I18n.t("Board size"))
 	for lv in R.LEVELS.size():
 		var spec: Dictionary = R.LEVELS[lv]
-		var text := "%s · %d × %d · %d mines" % [spec["name"], spec["w"], spec["h"], spec["mines"]]
+		var level_name := I18n.t(spec["name"])
+		var text := I18n.t("%s · %d × %d · %d mines") % [level_name, spec["w"], spec["h"], spec["mines"]]
 		var b := _button(v, text, func() -> void:
 			close_sheets()
 			host.start_board(lv, false, lv == host.level and not host.daily),
-			host.level == lv, "%s board, %d by %d, %d mines" % [spec["name"], spec["w"], spec["h"], spec["mines"]])
+			host.level == lv, I18n.t("%s board, %d by %d, %d mines") % [level_name, spec["w"], spec["h"], spec["mines"]])
 		b.add_to_group("level_button")
 	var today := Time.get_date_dict_from_system()
-	_button(v, "Daily board · %s %d" % [MONTHS[int(today["month"]) - 1], int(today["day"])], func() -> void:
+	_button(v, I18n.t("Daily board · %s %d") % [I18n.t(MONTHS[int(today["month"]) - 1]), int(today["day"])], func() -> void:
 		close_sheets()
 		host.start_board(host.level, true, false))
-	_button(v, "New board", func() -> void:
+	_button(v, I18n.t("New board"), func() -> void:
 		close_sheets()
 		host.start_board(host.level, false, true))
-	_button(v, "Retry this board", func() -> void:
+	_button(v, I18n.t("Retry this board"), func() -> void:
 		close_sheets()
 		host.retry())
-	_heading(v, "Settings")
-	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
+	_heading(v, I18n.t("Settings"))
+	v.add_child(_switch("ReduceMotionToggle", I18n.t("Reduce motion"), host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
 		host.persist()))
 	Feedback.attach_toggles(host)
-	v.add_child(_switch("TimerToggle", "Show timer", host.timer_on, func(on: bool) -> void:
+	_spoken_names(v)
+	v.add_child(_switch("TimerToggle", I18n.t("Show timer"), host.timer_on, func(on: bool) -> void:
 		host.timer_on = on
 		host.persist()
 		host.render()))
-	_button(v, "Replay tips", func() -> void:
+	_heading(v, I18n.t("Language"), 20)
+	var lang_btn := _button(v, _language_label(), open_languages)
+	lang_btn.name = "LanguageButton"
+	lang_btn.accessibility_name = I18n.t("Language: %s") % _language_label()
+	_button(v, I18n.t("Replay tips"), func() -> void:
 		close_sheets()
 		host.replay_tips())
-	_text(v, "No ads, no account, no tracking. Plays offline.", 16, Pal.SOFT_INK)
-	_button(v, "Close", _close_and_return, true)
+	_text(v, I18n.t("No ads, no account, no tracking. Plays offline."), 16, Pal.SOFT_INK)
+	_button(v, I18n.t("Close"), _close_and_return, true)
+	if refocus == "language":
+		_focus_later(lang_btn)
+
+
+## The kit's switches translate their own text; their spoken names and explanations come from here.
+func _spoken_names(v: Control) -> void:
+	for n in ["FeedbackSoundToggle", "FeedbackVibrationToggle", "DisplayLargeTextToggle", "DisplayHighContrastToggle"]:
+		var tb := v.find_child(n, true, false) as BaseButton
+		if tb != null:
+			tb.accessibility_name = I18n.t(tb.text)
+			tb.accessibility_description = I18n.t(tb.accessibility_description)
+
+
+## Journey: boards cleared, badges so far, the next goal and the forgiving daily streak. Calm, no countdown.
+## The next goal stops at the last named badge (200), since the game has no fixed board count.
+func _journey(v: VBoxContainer) -> void:
+	_heading(v, I18n.t("Journey"))
+	var solved_boards: int = host.cleared_total()
+	var cleared_line := I18n.t("1 board cleared") if solved_boards == 1 else I18n.t("%d boards cleared") % solved_boards
+	Look.label(v, cleared_line, host.f_ui_bold, 18, Pal.INK).accessibility_name = cleared_line
+	var badges := Milestones.badges_text(R.JOURNEY_TOTAL)
+	if badges != "":
+		_text(v, badges, 18, Pal.INK)
+	var goal := Milestones.next_text(Milestones.STEPS.back())
+	if goal != "":
+		_text(v, goal, 18, Pal.SOFT_INK)
+	var streak := Daily.status_text(Daily.today())
+	if streak != "":
+		_text(v, streak, 18, Pal.SOFT_INK)
 
 
 func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckButton:
@@ -309,8 +347,63 @@ func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckBu
 	b.add_theme_font_size_override("font_size", 18)
 	b.add_theme_color_override("font_color", Pal.INK)
 	b.custom_minimum_size.y = 48
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Look.dress_switch(b, Pal.INK, Color("#8A7F66"), Pal.PAPER_LIGHT)
 	b.toggled.connect(cb)
+	return b
+
+
+# ── language ────────────────────────────────────────────────────────────────
+func _language_label() -> String:
+	if host.lang == "":
+		return I18n.t("Device language") + " · " + I18n.name_of(TranslationServer.get_locale())
+	return I18n.name_of(host.lang)
+
+
+## Every language the game ships, each written in its own script, plus "Device language".
+## Picking one rebuilds the screen in that language and reopens the menu.
+func open_languages() -> void:
+	help_return = host.menu_btn
+	I18n.attach_fallbacks([host.f_ui, host.f_ui_bold, host.f_title], true)
+	var v := _sheet(0.8, 760.0)
+	v.name = "LanguageSheet"
+	_heading(v, I18n.t("Language"), 28)
+	var device := _choice(v, I18n.t("Device language"), host.lang == "", "")
+	device.name = "LangDevice"
+	var chosen: Button = device
+	for p in I18n.offered():
+		var b := _choice(v, p[1], host.lang == p[0], p[0])
+		b.name = "Lang_" + p[0]
+		if host.lang == p[0]:
+			chosen = b
+	_button(v, I18n.t("Close"), func() -> void:
+		# Back to the current language's own fallbacks: the full list is taller (see i18n.gd).
+		I18n.attach_fallbacks([host.f_ui, host.f_ui_bold, host.f_title])
+		open_menu("language"), true)
+	_focus_later(chosen)
+
+
+func _choice(v: Control, text: String, on: bool, code: String) -> Button:
+	var b := Button.new()
+	b.text = text + (" ✓" if on else "")
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.accessibility_name = (I18n.t("%s, selected") if on else "%s") % text
+	b.custom_minimum_size = Vector2(0, 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var fill := Pal.PAPER_LIGHT if on else Pal.PAPER
+	Look.dress(b, {"normal": Look.key(fill, 12, Pal.INK if on else Pal.TILE_EDGE, 3),
+		"hover": Look.key(fill.lightened(0.06), 12, Pal.INK, 3), "pressed": Look.box(Pal.TILE_LIP, 12, Pal.INK, 1),
+		"focus": Look.focus_ring(Pal.PERSIMMON_DEEP, 12), "ink": Pal.INK}, host.f_ui_bold, 18)
+	b.pressed.connect(func() -> void:
+		host.motion.press(b)
+		if on:
+			I18n.attach_fallbacks([host.f_ui, host.f_ui_bold, host.f_title])
+			open_menu("language")
+		else:
+			close_sheets()
+			host.set_language(code))
+	v.add_child(b)
 	return b
 
 
@@ -320,46 +413,50 @@ func show_end() -> void:
 		return
 	var won: bool = host.st["phase"] == "won"
 	var v := _sheet(0.86, 560.0)
-	var title := Look.label(v, "Board cleared" if won else "You dug a mine", host.f_title, 28, Pal.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var title := Look.label(v, I18n.t("Board cleared") if won else I18n.t("You dug a mine"), host.f_title, 28, Pal.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
 	title.accessibility_name = title.text
 	var stamp := _icon("stamp" if won else "burr", 56)
 	stamp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	stamp.accessibility_name = "Cleared" if won else "Mine"
+	stamp.accessibility_name = I18n.t("Cleared") if won else I18n.t("Mine")
 	v.add_child(stamp)
 	var line: String = host.board_label() if won else "%s · %s" % [host.board_label(), _opened_line()]
 	var info := Look.label(v, line, host.f_ui_bold, 18, Pal.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	info.accessibility_name = line
+	if won and host.milestone_line != "":
+		_text(v, host.milestone_line, 18, Pal.INK).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not won and host.why_text != "":
+		_text(v, host.why_text, 18, Pal.INK).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if host.timer_on:
-		_text(v, "Time %s" % host.time_text(), 18, Pal.SOFT_INK).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_text(v, I18n.t("Time %s") % host.time_text(), 18, Pal.SOFT_INK).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if host.hints_used > 0:
-		_text(v, "Hints used: %d" % host.hints_used, 16, Pal.SOFT_INK).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_text(v, I18n.t("Hints used: %d") % host.hints_used, 16, Pal.SOFT_INK).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var first: Button = null
 	if won:
-		first = _button(v, "Next board", func() -> void:
+		first = _button(v, I18n.t("Next board"), func() -> void:
 			close_sheets()
 			host.start_board(host.level, false, true), true)
 	else:
 		var can_undo: bool = host.can_undo()
 		if can_undo:
-			first = _button(v, "Undo that move", func() -> void:
+			first = _button(v, I18n.t("Undo that move"), func() -> void:
 				close_sheets()
 				host.undo(), true)
-		var retry := _button(v, "Retry this board", func() -> void:
+		var retry := _button(v, I18n.t("Retry this board"), func() -> void:
 			close_sheets()
 			host.retry(), not can_undo)
 		if first == null:
 			first = retry
-		_button(v, "New board", func() -> void:
+		_button(v, I18n.t("New board"), func() -> void:
 			close_sheets()
 			host.start_board(host.level, false, true))
-	_button(v, "Look at the board", func() -> void:
+	_button(v, I18n.t("Look at the board"), func() -> void:
 		close_sheets()
 		host.render())
 	_focus_later(first)
 
 
 func _opened_line() -> String:
-	return "%d of %d safe squares open" % [R.opened(host.st), R.safe_total(host.st)]
+	return I18n.t("%d of %d safe squares open") % [R.opened(host.st), R.safe_total(host.st)]
 
 
 ## Focuses a sheet button on the next frame, if the sheet is still open.

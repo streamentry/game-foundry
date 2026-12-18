@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## Pure rules: first dig safe and opening, flood fill, flags, chord, win and lose, determinism,
 ## no-guess generation (checked by playing boards through the game's own hint), undo-friendly
 ## immutability, restart, daily seeds, and validation of damaged saves.
@@ -16,6 +17,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(300.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("rules watchdog")
@@ -196,12 +200,11 @@ func _hints() -> void:
 			if touches_open and int(flagged["cells"][m]) == R.HIDDEN:
 				flagged = R.toggle_flag(flagged, m)
 		var hh := R.hint(flagged)
-		if not hh.is_empty() and str(hh["why"]).contains("already touches"):
+		if not hh.is_empty() and str(hh["why"]).contains("already touches") and str(hh["why"]).ends_with("Its other squares are safe."):
 			named = true
 			expect(not (flagged["mines"] as Array).has(int(hh["cell"])), "a flag-based hint is safe")
 			break
 	expect(named, "a hint can say a number already touches its flags")
-	expect(R.flag_words(1) == "one flag" and R.flag_words(2) == "two flags", "flag wording")
 
 
 ## Plays boards to the end with nothing but hints: proves the generated boards need no guess.

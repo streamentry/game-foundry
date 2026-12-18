@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## Readability floor (QA checklist U2): every label, button and text field the
 ## real main scene builds renders at 16 px or larger, and the game still fits a
 ## 390-pt-wide phone without horizontal scrolling.
@@ -15,6 +16,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(15.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("text size test watchdog")

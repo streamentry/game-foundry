@@ -23,6 +23,20 @@ var clue := false:      # the number behind the hint
 	set(v):
 		clue = v
 		queue_redraw()
+## A mine on a won board. Set from board.update (state-derived), so a new board clears it. It draws
+## as a flat cleared square with a paper flower in place of the flag or burr.
+var bloom := false:
+	set(v):
+		bloom = v
+		if not v:
+			_end_bloom()
+		queue_redraw()
+## Scale of the flower, 0.2 to 1.0; animated by main.gd and exactly 1.0 at rest.
+var bloom_scale := 1.0:
+	set(v):
+		bloom_scale = v
+		queue_redraw()
+var bloom_tween: Tween = null
 var font: Font = null
 var high_contrast := false
 
@@ -101,6 +115,20 @@ func make_static(kind_name: String, number: int, px: float = 40.0) -> Button:
 	return self
 
 
+## Stops a running bloom and puts the flower at rest (used when the square stops being a cleared mine).
+func _end_bloom() -> void:
+	if bloom_tween != null and bloom_tween.is_valid():
+		bloom_tween.kill()
+	bloom_tween = null
+	bloom_scale = 1.0
+
+
+## The flower's square: about 70% of the cell, centred, grown by bloom_scale.
+func _bloom_rect(r: Rect2) -> Rect2:
+	var ext := r.size * 0.70 * bloom_scale
+	return Rect2(r.get_center() - ext / 2.0, ext)
+
+
 func _face(fill: Color, edge: Color, radius: int, border: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = fill
@@ -115,7 +143,7 @@ func _draw() -> void:
 	var u := minf(size.x, size.y)
 	var r := Rect2(Vector2(1.5, 1.5), size - Vector2(3, 3))
 	var rad := int(maxf(5.0, u * 0.14))
-	var raised := kind == "hidden" or kind == "flag"
+	var raised := (kind == "hidden" or kind == "flag") and not bloom
 	if raised:
 		var down := 2.0 if (is_pressed() or get_draw_mode() == DRAW_PRESSED) else 0.0
 		var lip := 3.0 if down == 0.0 else 1.0
@@ -136,16 +164,19 @@ func _draw() -> void:
 		if kind != "boom":
 			draw_line(r.position + Vector2(rad, 3), r.position + Vector2(r.size.x - rad, 3), Color(0.35, 0.28, 0.12, 0.20), 2.0)
 		var ir2 := Rect2(r.position + r.size * 0.16, r.size * 0.68)
-		match kind:
-			"mine":
-				Icons.draw(self, "burr", ir2, Pal.INK, Pal.PERSIMMON)
-			"boom":
-				Icons.draw(self, "burr", ir2, Pal.INK, Pal.PAPER_LIGHT)
-			"wrong":
-				Icons.draw(self, "pennant", Rect2(r.position + r.size * 0.14, r.size * 0.72), Pal.INK, Pal.PERSIMMON)
-				Icons.draw(self, "cross", Rect2(r.position + r.size * 0.12, r.size * 0.76), Pal.PERSIMMON_DEEP, Pal.PERSIMMON_DEEP)
-			"num":
-				_draw_number(r)
+		if bloom:
+			Icons.draw(self, "flower", _bloom_rect(r), Pal.INK, Pal.PERSIMMON)
+		else:
+			match kind:
+				"mine":
+					Icons.draw(self, "burr", ir2, Pal.INK, Pal.PERSIMMON)
+				"boom":
+					Icons.draw(self, "burr", ir2, Pal.INK, Pal.PAPER_LIGHT)
+				"wrong":
+					Icons.draw(self, "pennant", Rect2(r.position + r.size * 0.14, r.size * 0.72), Pal.INK, Pal.PERSIMMON)
+					Icons.draw(self, "cross", Rect2(r.position + r.size * 0.12, r.size * 0.76), Pal.PERSIMMON_DEEP, Pal.PERSIMMON_DEEP)
+				"num":
+					_draw_number(r)
 	if lit:
 		var ring := _face(Color(0, 0, 0, 0), Pal.PERSIMMON, rad + 2, 4)
 		ring.draw_center = false

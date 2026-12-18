@@ -1,10 +1,10 @@
 {
-  "lang": "vi",
-  "status": "machine translation — native review pending",
-  "subtitle": "Dò mìn: logic, không quảng cáo",
-  "keywords": "bom,cắm cờ,retro,hằng ngày,chữ lớn,hoàn tác,gợi ý,ngoại tuyến,wifi,đoán",
-  "short_description": "Dò mìn ngoại tuyến. Nhấn giữ ô để cắm cờ. Không quảng cáo, không đồng hồ.",
-  "description": "Dò mìn cổ điển bạn có thể hoàn thành bằng logic. Mỗi bảng được một bộ giải kiểm tra, nên có thể mở hết mà không cần đoán may rủi: cuối ván không có 50/50. Chơi ngoại tuyến, không quảng cáo, không đồng hồ và không cần tài khoản.\n\n• Nhấn giữ một ô để cắm cờ, chạm để đào. Muốn một lần chạm cho mỗi thao tác? Chuyển sang chế độ cắm cờ\n• Chạm vào một số có đủ cờ xung quanh để mở các ô lân cận\n• Lần chạm đầu tiên luôn an toàn và mở một vùng\n• Ba cỡ bảng vừa màn hình điện thoại, cùng một bảng hằng ngày cho mỗi cỡ\n• Gợi ý mở ô mà các con số chứng minh là an toàn; “Vì sao?” giải thích lý do trong một câu\n• Hoàn tác không giới hạn khi chơi, và một lần hoàn tác sau khi trúng mìn\n• Các số có chấm bên cạnh màu; ô lớn, độ tương phản cao và chữ lớn hơn đã được tích hợp\n• Đồng hồ tùy chọn, tắt cho đến khi bạn bật\n\nKhông tài khoản, mua hàng hay theo dõi. Trò chơi được lưu trên thiết bị của bạn. Văn bản trò chơi bằng tiếng Anh.",
-  "promotional_text": "Mới: nhấn giữ ô để cắm cờ. Mọi bảng chơi đều giải được bằng logic, không cần đoán 50/50. Không quảng cáo, không đồng hồ.",
-  "release_notes": "Nhấn giữ một ô để cắm cờ: một vòng tròn sẽ đầy quanh ô, rồi cờ được đặt xuống. Ở chế độ cắm cờ, nhấn giữ sẽ đào ô. Các nút chế độ vẫn còn nếu bạn thích một lần chạm cho mỗi thao tác. Trò chơi hiện có tên Minesweeper Table."
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Dò mìn: logic, không quảng cáo",
+ "keywords": "bom,cắm cờ,retro,hằng ngày,chữ lớn,hoàn tác,gợi ý,ngoại tuyến,wifi,đoán",
+ "short_description": "Dò mìn ngoại tuyến. Nhấn giữ ô để cắm cờ. Không quảng cáo, không đồng hồ.",
+ "description": "Dò mìn cổ điển bạn có thể hoàn thành bằng logic. Mỗi câu đố được một bộ giải kiểm tra, nên có thể mở hết mà không cần đoán may rủi: cuối ván không có 50/50. Chơi ngoại tuyến, không quảng cáo, không đồng hồ và không cần tài khoản.\n\n• Nhấn giữ một ô để cắm cờ, chạm để đào. Muốn một lần chạm cho mỗi thao tác? Chuyển sang chế độ cắm cờ\n• Chạm vào một số có đủ cờ xung quanh để mở các ô lân cận\n• Lần chạm đầu tiên luôn an toàn và mở một vùng\n• Ba cỡ câu đố vừa màn hình điện thoại, cùng một câu đố hằng ngày cho mỗi cỡ\n• Huy hiệu khi giải được 10, 25, 50, 100, 150 và 200 câu đố; một ngày bỏ lỡ không làm bạn mất gì\n• Gợi ý mở ô mà các con số chứng minh là an toàn; “Vì sao?” giải thích lý do trong một câu\n• Đã mở trúng mìn? Câu đố hiện con số đã chứng minh điều đó, trong một câu điềm tĩnh\n• Hoàn tác không giới hạn khi chơi, và một lần hoàn tác sau khi trúng mìn\n• Các số có chấm bên cạnh màu; ô lớn, độ tương phản cao và chữ lớn hơn đã được tích hợp\n• Đồng hồ tùy chọn, tắt cho đến khi bạn bật\n• Menu, luật chơi và gợi ý bằng 76 ngôn ngữ\n\nKhông tài khoản, mua hàng hay theo dõi. Trò chơi được lưu trên thiết bị của bạn.",
+ "promotional_text": "Mới: nhấn giữ ô để cắm cờ. Mọi câu đố đều giải được bằng logic, không cần đoán 50/50. Huy hiệu và giải thích điềm tĩnh sau khi trúng mìn. Không quảng cáo.",
+ "release_notes": "Nhấn giữ một ô để cắm cờ: một vòng tròn sẽ đầy quanh ô, rồi cờ được đặt xuống. Sau khi mở trúng mìn, câu đố hiện con số đã chứng minh điều đó trong một câu điềm tĩnh. Khu vực đã dọn nay nở hoa. Huy hiệu khi giải được 10, 25, 50, 100, 150 và 200 câu đố, cùng một dòng hằng ngày nhẹ nhàng. Menu, luật chơi và gợi ý bằng 76 ngôn ngữ."
 }

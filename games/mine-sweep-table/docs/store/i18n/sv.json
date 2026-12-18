@@ -1,10 +1,10 @@
 {
-  "lang": "sv",
-  "status": "machine translation — native review pending",
-  "subtitle": "Minröjning: logik, utan reklam",
-  "keywords": "mina,minsök,bomb,flagga,klassisk,retro,hjärna,dagligen,stor text,ångra,tips,gissning,offline,wifi",
-  "short_description": "Offline-minröjning utan gissningar. Håll ned en ruta för flagga. Inga annonser.",
-  "description": "Klassisk minröjning som du kan lösa med logik. Varje bana kontrolleras av en lösare så att den kan rensas utan en lycklig gissning: inga 50/50 på slutet. Spela offline utan annonser, timer och konto.\n\n• Håll ned en ruta för att flagga den, tryck för att gräva. Föredrar du ett tryck per åtgärd? Byt till flaggläge\n• Tryck på en siffra vars flaggor är satta för att öppna rutorna runt den\n• Ditt första tryck är alltid säkert och öppnar ett område\n• Tre brädstorlekar anpassade för mobilen och en daglig bana för varje storlek\n• Tips öppnar en ruta som siffrorna visar är säker, och ”Varför?” förklarar resonemanget i en mening\n• Obegränsad ångra under spelet och en ångra efter en mina\n• Siffrorna har prickar utöver färgen; stora rutor, hög kontrast och större text ingår\n• En valfri timer, avstängd tills du slår på den\n\nInga konton, köp eller spårning. Ditt spel sparas på din enhet. Spelets text är på engelska.",
-  "promotional_text": "Nytt: håll ned en ruta för att flagga den. Varje bana går att lösa med logik, utan 50/50-gissning. Inga annonser och ingen timer.",
-  "release_notes": "Håll ned en ruta för att flagga den: en ring fylls runt rutan och flaggan faller ned. I flaggläget gräver ett långt tryck. Lägesknapparna finns kvar om du föredrar ett tryck per åtgärd. Spelet listas nu som Minesweeper Table."
+ "lang": "sv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Minröjning: logik, utan reklam",
+ "keywords": "mina,minsök,bomb,flagga,klassisk,retro,hjärna,dagligen,stor text,ångra,tips,gissning,offline,wifi",
+ "short_description": "Offline-minröjning utan gissningar. Håll ned en ruta för flagga. Inga annonser.",
+ "description": "Klassisk minröjning som du kan lösa med logik. Varje bana kontrolleras av en lösare så att den kan rensas utan en lycklig gissning: inga 50/50 på slutet. Spela offline utan annonser, timer och konto.\n\n• Håll ned en ruta för att flagga den, tryck för att gräva. Föredrar du ett tryck per åtgärd? Byt till flaggläge\n• Tryck på en siffra vars flaggor är satta för att öppna rutorna runt den\n• Ditt första tryck är alltid säkert och öppnar ett område\n• Tre brädstorlekar anpassade för mobilen och en daglig bana för varje storlek\n• Märken vid 10, 25, 50, 100, 150 och 200 banor; en dag utan spel kostar dig aldrig något\n• Tips öppnar en ruta som siffrorna visar är säker, och ”Varför?” förklarar resonemanget i en mening\n• Grävde du upp en mina? Banan visar siffran som bevisade det, i en lugn mening\n• Obegränsad ångra under spelet och en ångra efter en mina\n• Siffrorna har prickar utöver färgen; stora rutor, hög kontrast och större text ingår\n• En valfri timer, avstängd tills du slår på den\n• Menyer, regler och tips på 76 språk\n\nInga konton, köp eller spårning. Ditt spel sparas på din enhet.",
+ "promotional_text": "Varje bana går att lösa med logik, utan 50/50-gissning. Nu på 76 språk, med märken och en lugn förklaring efter en mina. Inga annonser.",
+ "release_notes": "Efter en mina visar banan siffran som bevisade det, i en lugn mening. Ett rensat fält blommar nu ut i blommor. Märken vid 10, 25, 50, 100, 150 och 200 banor, och en mjuk daglig rad. Menyer, regler och tips på 76 språk."
 }

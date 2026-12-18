@@ -14,6 +14,8 @@ Offline Godot 4.7.2 / GDScript mine-clearing logic game for one player. First ta
 - Hint opens one square that the numbers prove safe, lights it, and "Why?" in the "?" sheet explains it.
 - No timer by default; an optional timer is in the menu. Progress saves and resumes.
 
+In-game languages: every string goes through `I18n.t`; the Menu has a Language picker. Translations live in `i18n/ui/` (English only for now; see `i18n/README.md`).
+
 ## Code map
 `scripts/rules.gd` pure immutable rules, `scripts/solver.gd` deduction, `scripts/main.gd` flow and saves, `scripts/board.gd` + `cell.gd` the grid, `scripts/sheets.gd` help, menu and end sheets, `scripts/icons.gd` original vector icons, `scripts/kit/` vendored Parlor kit.
 

@@ -15,6 +15,9 @@ const Sheets = preload("res://scripts/sheets.gd")
 const IconButton = preload("res://scripts/icon_button.gd")
 const IconView = preload("res://scripts/icon_view.gd")
 const ProgressStrip = preload("res://scripts/progress_strip.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const SAVE := "user://mine_sweep_v1.json"
 const COACH := [
@@ -27,6 +30,8 @@ const SAVED_UNDO := 60
 const END_DELAY := 1.0
 const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
+## The player's language ("" follows the device). Saved as an optional key: older saves lack it.
+var lang := ""
 var level := 0
 var board_no: Array = [1, 1, 1]
 var daily := false
@@ -48,6 +53,10 @@ var instant := false
 var pending: Variant = null
 var _shown_second := -1
 var _styled_mode := -1
+var last_open := -1           # the square the last dig, chord or hint opened (the bloom ripples from it)
+var daily_date := ""           # the date key a daily board was started with (survives midnight)
+var milestones_migrated := false
+var milestone_line := ""       # celebration line for the board just won; shown on its end sheet only
 
 var f_title: Font
 var f_num: Font
@@ -80,8 +89,9 @@ var stamp: IconView = null
 func _ready() -> void:
 	motion.owner = self
 	instant = DisplayServer.get_name() == "headless"
-	_fonts()
 	_load()
+	I18n.apply(lang)
+	_fonts()
 	motion.reduced_motion = reduced_motion
 	board = Board.new(self)
 	sheets = Sheets.new(self)
@@ -93,6 +103,7 @@ func _ready() -> void:
 	else:
 		start_board(level, daily, false)
 	pending = null
+	_migrate_legacy()
 	_layout()
 	if R.over(st):
 		sheets.show_end.call_deferred()
@@ -103,6 +114,9 @@ func _fonts() -> void:
 	f_num = Look.font("res://fonts/Literata-Bold.ttf", 700)
 	f_ui = Look.font("res://fonts/Figtree-Variable.ttf", 400)
 	f_ui_bold = Look.font("res://fonts/Figtree-Variable.ttf", 700)
+	if not I18n.attach_fallbacks([f_ui, f_ui_bold, f_title]):
+		push_warning("No readable font for locale %s; showing English" % TranslationServer.get_locale())
+		TranslationServer.set_locale("en")
 
 
 # ── persistence ─────────────────────────────────────────────────────────────
@@ -137,6 +151,11 @@ func _load() -> void:
 	hints_used = _int_or(s.get("hints_used"), 0, 100000, 0)
 	elapsed = float(_int_or(s.get("elapsed"), 0, 360000, 0))
 	pending = s.get("game")
+	var dd: Variant = s.get("daily_date")
+	daily_date = dd if dd is String else ""
+	milestones_migrated = s.get("milestones_migrated", false) == true
+	var l := str(s.get("lang", ""))
+	lang = l if I18n.is_known(l) else ""
 
 
 func _restore(g: Dictionary) -> bool:
@@ -153,6 +172,8 @@ func _restore(g: Dictionary) -> bool:
 	_clear_marks()
 	note = ""
 	why_text = ""
+	if st["phase"] == "lost" and not undo_stack.is_empty() and undo_stack.back()["phase"] == "play":
+		_mark_loss(undo_stack.back(), st)
 	return true
 
 
@@ -160,7 +181,8 @@ func persist() -> void:
 	var keep := undo_stack.slice(maxi(0, undo_stack.size() - SAVED_UNDO))
 	save_data({"level": level, "board_no": board_no, "cleared": cleared, "daily": daily, "flag_mode": flag_mode,
 		"coach": coach_step, "coach_digs": coach_digs, "reduced_motion": reduced_motion, "timer_on": timer_on,
-		"hints_used": hints_used, "elapsed": int(elapsed), "game": {"state": st, "undo": keep}})
+		"hints_used": hints_used, "elapsed": int(elapsed), "daily_date": daily_date,
+		"milestones_migrated": milestones_migrated, "lang": lang, "game": {"state": st, "undo": keep}})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -185,6 +207,50 @@ func read_data() -> Dictionary:
 	return {}
 
 
+## Switches the game's language ("" follows the device), saves it and rebuilds the screen in place;
+## the board in progress is kept. Reopens the menu so the player sees the change. The hint
+## explanation on screen keeps its old language until the next hint; a lost board's reason is
+## re-derived, so the end sheet and "Why?" are right at once.
+func set_language(code: String) -> void:
+	lang = code if I18n.is_known(code) else ""
+	persist()
+	I18n.apply(lang)
+	note = ""
+	_clear_marks()
+	why_text = ""
+	if st["phase"] == "lost" and not undo_stack.is_empty() and undo_stack.back()["phase"] == "play":
+		_mark_loss(undo_stack.back(), st)
+	var gone: Array[Node] = []
+	for c in get_children():
+		if c.name != "FeedbackAudio":
+			gone.append(c)
+	# The kit binds viewport signals to controls (safe area); those connections outlive the
+	# controls, so drop the ones bound to anything we are about to free.
+	var resized := get_viewport().size_changed
+	for conn in resized.get_connections():
+		var cb: Callable = conn["callable"]
+		for arg in cb.get_bound_arguments():
+			if arg is Node and gone.any(func(n: Node) -> bool: return n == arg or n.is_ancestor_of(arg)):
+				resized.disconnect(cb)
+				break
+	for c in gone:
+		remove_child(c)
+		c.queue_free()
+	_fonts()
+	stamp = null
+	board.cells = []
+	board.cols = 0
+	board.rows = 0
+	sheets = Sheets.new(self)
+	_build()
+	if not st.is_empty():
+		board.rebuild(int(st["w"]), int(st["h"]))
+	Display.apply(self)
+	_layout()
+	render()
+	sheets.open_menu("language")
+
+
 # ── build ───────────────────────────────────────────────────────────────────
 func _ghost(text: String, a11y: String, w: float) -> Button:
 	var b := Button.new()
@@ -207,7 +273,9 @@ func _tool(kind: String, text: String, a11y: String) -> IconButton:
 	b.icon_kind = kind
 	b.text = text
 	b.accessibility_name = a11y
-	b.custom_minimum_size = Vector2(80, 56)
+	b.fit = true
+	b.custom_minimum_size = Vector2(64, 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_override("font", f_ui_bold)
 	b.add_theme_font_size_override("font_size", 17)
@@ -252,10 +320,10 @@ func _build() -> void:
 	for side in ["left", "right"]:
 		margin.add_theme_constant_override("margin_" + side, 6)
 	margin.add_theme_constant_override("margin_top", 6)
-	margin.add_theme_constant_override("margin_bottom", 8)
+	margin.add_theme_constant_override("margin_bottom", 6)
 	scroll.add_child(margin)
 	page = VBoxContainer.new()
-	page.add_theme_constant_override("separation", 6)
+	page.add_theme_constant_override("separation", 5)
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.add_child(page)
 	SafeArea.attach(scroll)
@@ -265,7 +333,7 @@ func _build() -> void:
 	page.add_child(board.root)
 	status = Look.label(page, "", f_ui_bold, 18, Pal.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
 	status.custom_minimum_size.y = 28
-	status.accessibility_name = "Status"
+	status.accessibility_name = I18n.t("Status")
 	_build_toolbar()
 	fx_layer = _layer()
 	fx_layer.z_index = 90
@@ -281,17 +349,17 @@ func _build_header() -> void:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override("separation", -2)
 	row.add_child(titles)
-	var title := Look.label(titles, "Minesweeper", f_title, 24, Pal.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
-	title.accessibility_name = "Minesweeper"
+	var title := Look.label(titles, I18n.t("Minesweeper"), f_title, 24, Pal.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	title.accessibility_name = I18n.t("Minesweeper")
 	title_sub = Look.label(titles, "", f_ui, 16, Pal.SOFT_INK, HORIZONTAL_ALIGNMENT_LEFT, true)
-	help_btn = _ghost("?", "Help", 48)
+	help_btn = _ghost("?", I18n.t("Help"), 48)
 	help_btn.add_theme_font_override("font", f_title)
 	help_btn.add_theme_font_size_override("font_size", 24)
 	help_btn.pressed.connect(func() -> void:
 		motion.press(help_btn)
 		sheets.open_help())
 	row.add_child(help_btn)
-	menu_btn = _ghost("Menu", "Open menu", 76)
+	menu_btn = _ghost(I18n.t("Menu"), I18n.t("Open menu"), 76)
 	menu_btn.pressed.connect(func() -> void:
 		motion.press(menu_btn)
 		sheets.open_menu())
@@ -307,7 +375,7 @@ func _build_info_row() -> void:
 	mine_icon.kind = "burr"
 	mine_icon.custom_minimum_size = Vector2(28, 28)
 	mine_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	mine_icon.accessibility_name = "Mines left"
+	mine_icon.accessibility_name = I18n.t("Mines left")
 	row.add_child(mine_icon)
 	counter = Look.label(row, "0", f_num, 28, Pal.INK, HORIZONTAL_ALIGNMENT_LEFT, false)
 	counter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -316,7 +384,7 @@ func _build_info_row() -> void:
 	progress = ProgressStrip.new()
 	progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	progress.accessibility_name = "Progress"
+	progress.accessibility_name = I18n.t("Progress")
 	row.add_child(progress)
 	timer_box = HBoxContainer.new()
 	timer_box.add_theme_constant_override("separation", 6)
@@ -327,32 +395,32 @@ func _build_info_row() -> void:
 	timer_box.add_child(clock)
 	timer_label = Look.label(timer_box, "0:00", f_ui_bold, 18, Pal.INK, HORIZONTAL_ALIGNMENT_RIGHT, false)
 	timer_label.size_flags_horizontal = Control.SIZE_SHRINK_END
-	timer_label.accessibility_name = "Time"
+	timer_label.accessibility_name = I18n.t("Time")
 	row.add_child(timer_box)
 
 
 func _build_toolbar() -> void:
-	var bar := HFlowContainer.new()
-	bar.add_theme_constant_override("h_separation", 8)
-	bar.add_theme_constant_override("v_separation", 8)
-	bar.alignment = FlowContainer.ALIGNMENT_CENTER
+	# One row of four equal keys in every language (a flow container wrapped long labels onto
+	# a second row and cost the board its 44 px squares).
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
 	page.add_child(bar)
-	reveal_btn = _tool("trowel", "Reveal", "Reveal mode. Taps dig squares.")
+	reveal_btn = _tool("trowel", I18n.t("Reveal"), I18n.t("Reveal mode. Taps dig squares."))
 	reveal_btn.pressed.connect(func() -> void:
 		motion.press(reveal_btn)
 		set_flag_mode(false))
 	bar.add_child(reveal_btn)
-	flag_btn = _tool("pennant", "Flag", "Flag mode. Taps mark mines.")
+	flag_btn = _tool("pennant", I18n.t("Flag"), I18n.t("Flag mode. Taps mark mines."))
 	flag_btn.pressed.connect(func() -> void:
 		motion.press(flag_btn)
 		set_flag_mode(true))
 	bar.add_child(flag_btn)
-	hint_btn = _tool("bulb", "Hint", "Hint. Open one square that is certainly safe.")
+	hint_btn = _tool("bulb", I18n.t("Hint"), I18n.t("Hint. Open one square that is certainly safe."))
 	hint_btn.pressed.connect(func() -> void:
 		motion.press(hint_btn)
 		hint())
 	bar.add_child(hint_btn)
-	undo_btn = _tool("undo", "Undo", "Undo the last move.")
+	undo_btn = _tool("undo", I18n.t("Undo"), I18n.t("Undo the last move."))
 	undo_btn.pressed.connect(func() -> void:
 		motion.press(undo_btn)
 		undo())
@@ -374,6 +442,32 @@ func _layout() -> void:
 func _clear_marks() -> void:
 	hint_cell = -1
 	hint_anchors = []
+
+
+## A lost board shows its reason: the numbers that proved the mine get the dashed outline, "Why?"
+## and the end sheet carry the sentence, and an undecided loss lights the square the numbers did
+## decide as safe. Derived from the undo top, so a reloaded lost board shows it again.
+func _mark_loss(prev: Dictionary, next: Dictionary) -> void:
+	var dug := _loss_cell(prev, next)
+	if dug < 0:
+		return
+	var r := R.loss_reason(prev, dug)
+	if r.is_empty():
+		return
+	why_text = String(r["why"])
+	for a in [r["anchor"], r["anchor2"]]:
+		if int(a) >= 0:
+			hint_anchors.append(int(a))
+	if int(r["safe"]) >= 0:
+		hint_cell = int(r["safe"])
+
+
+## The lowest-index mine that this move opened (a dig opens one; a chord may open several).
+func _loss_cell(prev: Dictionary, next: Dictionary) -> int:
+	for k in R.size(next):
+		if int(next["cells"][k]) == R.OPEN and int(prev["cells"][k]) != R.OPEN and (next["mines"] as Array).has(k):
+			return k
+	return -1
 
 
 func _process(delta: float) -> void:
@@ -398,11 +492,20 @@ func cleared_total() -> int:
 
 
 func board_label() -> String:
-	var name: String = R.LEVELS[level]["name"]
+	var name := I18n.t(R.LEVELS[level]["name"])
 	if daily:
+		# The date the daily board was dealt, so a board played across midnight keeps its label.
+		var parts := daily_date.split("-")
+		if parts.size() == 3:
+			return I18n.t("%s · Daily %s %d") % [name, I18n.t(MONTHS[clampi(int(parts[1]), 1, 12) - 1]), int(parts[2])]
 		var d := Time.get_date_dict_from_system()
-		return "%s · Daily %s %d" % [name, MONTHS[int(d["month"]) - 1], int(d["day"])]
-	return "%s · Board %d" % [name, int(board_no[level])]
+		return I18n.t("%s · Daily %s %d") % [name, I18n.t(MONTHS[int(d["month"]) - 1]), int(d["day"])]
+	return I18n.t("%s · Board %d") % [name, int(board_no[level])]
+
+
+## "1 mine left" or "3 mines left": one whole sentence per count, so no grammar is glued on.
+func mines_left_text(left: int) -> String:
+	return I18n.t("1 mine left") if left == 1 else I18n.t("%d mines left") % left
 
 
 func _seed_for(lv: int, no: int) -> int:
@@ -416,6 +519,8 @@ func start_board(lv: int, is_daily: bool, advance: bool) -> void:
 	if advance:
 		board_no[level] = mini(int(board_no[level]) + 1, 999999)
 	daily = is_daily
+	daily_date = Daily.today() if daily else ""
+	milestone_line = ""
 	var seed_no: int
 	if daily:
 		var d := Time.get_date_dict_from_system()
@@ -446,6 +551,7 @@ func retry() -> void:
 	if int(st["first"]) < 0:
 		return
 	st = R.restart(st)
+	milestone_line = ""
 	undo_stack.clear()
 	_clear_marks()
 	why_text = ""
@@ -525,6 +631,7 @@ func undo() -> void:
 	sheets.close_sheets()
 	_drop_stamp()
 	_clear_marks()
+	why_text = ""
 	note = ""
 	Feedback.play("tap", self)
 	persist()
@@ -542,14 +649,14 @@ func _refuse(message: String, i: int = -1) -> void:
 
 func _dig(i: int) -> void:
 	if int(st["cells"][i]) == R.FLAG:
-		_refuse("Lift the flag first.", i)
+		_refuse(I18n.t("Lift the flag first."), i)
 		return
 	_move(R.reveal(st, i), i)
 
 
 func _flag(i: int) -> void:
 	if st["phase"] == "ready":
-		_refuse("Dig once, then place flags.", i)
+		_refuse(I18n.t("Dig once, then place flags."), i)
 		return
 	var next := R.toggle_flag(st, i)
 	if R.key(next) == R.key(st):
@@ -576,11 +683,14 @@ func _chord(i: int) -> void:
 		return
 	var flags := R.flags_around(st, i)
 	if R.open_targets(st, i).is_empty():
-		_refuse("Nothing left to open here.", i)
+		_refuse(I18n.t("Nothing left to open here."), i)
 	elif flags < cnt:
-		_refuse("This %d needs %d more flag%s." % [cnt, cnt - flags, "" if cnt - flags == 1 else "s"], i)
+		if cnt - flags == 1:
+			_refuse(I18n.t("This %d needs 1 more flag.") % cnt, i)
+		else:
+			_refuse(I18n.t("This %d needs %d more flags.") % [cnt, cnt - flags], i)
 	else:
-		_refuse("Too many flags around this %d." % cnt, i)
+		_refuse(I18n.t("Too many flags around this %d.") % cnt, i)
 
 
 ## Applies a dig or chord: undo snapshot, newly opened squares animate outward, end handling.
@@ -592,10 +702,14 @@ func _move(next: Dictionary, origin: int) -> void:
 	for k in R.size(st):
 		if int(st["cells"][k]) != R.OPEN and int(next["cells"][k]) == R.OPEN:
 			opened_now.append(k)
+	var prev := st
 	_push_undo()
 	st = next
 	_clear_marks()
+	if next["phase"] == "lost" and prev["phase"] == "play":
+		_mark_loss(prev, next)
 	note = ""
+	last_open = origin
 	if was_ready:
 		coach_step = maxi(coach_step, 1) if coach_step == 0 else coach_step
 	coach_digs += 1
@@ -624,8 +738,10 @@ func _animate_open(opened_now: Array, origin: int) -> void:
 func _end_board() -> void:
 	coach_step = COACH.size()
 	var won: bool = st["phase"] == "won"
+	milestone_line = ""
 	if won:
 		cleared[level] = int(cleared[level]) + 1
+		milestone_line = _record_win()
 		persist()
 		_win_moment()
 	else:
@@ -634,6 +750,28 @@ func _end_board() -> void:
 		sheets.show_end.call_deferred()
 	else:
 		get_tree().create_timer(END_DELAY).timeout.connect(_show_end_if_still_over)
+
+
+## Journey record for a won board. A daily board counts for its date (streak) and its own
+## milestone key; a journey board counts by level and board number. Replays of one key count once.
+func _record_win() -> String:
+	if daily:
+		var date_key := daily_date if daily_date != "" else Daily.today()
+		Daily.record_solve(date_key)
+		return Milestones.record("D%d-%s" % [level, date_key], R.JOURNEY_TOTAL)
+	return Milestones.record("L%d-B%d" % [level, int(board_no[level])], R.JOURNEY_TOTAL)
+
+
+## Progress from before milestones existed is credited once, silently: no line, no badge shown.
+func _migrate_legacy() -> void:
+	if milestones_migrated:
+		return
+	milestones_migrated = true
+	if Milestones.solved_count() == 0:
+		# Capped at the last badge step: more legacy keys would add nothing and cost a write each.
+		for i in mini(cleared_total(), int(Milestones.STEPS.back())):
+			Milestones.record("legacy-%d" % i, R.JOURNEY_TOTAL)
+	persist()
 
 
 func _show_end_if_still_over() -> void:
@@ -647,7 +785,7 @@ func _win_moment() -> void:
 	stamp = IconView.new()
 	stamp.kind = "stamp"
 	stamp.accent = Pal.PERSIMMON_DEEP
-	stamp.accessibility_name = "Board cleared"
+	stamp.accessibility_name = I18n.t("Board cleared")
 	var side := 150.0
 	stamp.custom_minimum_size = Vector2(side, side)
 	stamp.size = Vector2(side, side)
@@ -670,6 +808,41 @@ func _win_moment() -> void:
 			flags.append(board.cell(k))
 	motion.sweep(flags, Pal.PERSIMMON)
 	motion.celebrate(fx_layer, board.root.get_global_rect().get_center(), [Pal.PERSIMMON, Pal.INK, Pal.PAPER_LIGHT])
+	_bloom_mines()
+
+
+## The field blooms: every mine on the won board becomes a paper flower, rippling outward from the
+## last square opened (the board centre if unknown). 30 ms a step, compressed so the whole ripple
+## ends within BLOOM_SPAN + BLOOM_MS (0.6 s). Reduced motion, instant or off-tree: set at rest, no
+## tween. Game state never waits for these.
+const BLOOM_STEP := 0.03
+const BLOOM_SPAN := 0.38
+const BLOOM_MS := 0.22
+const BLOOM_FROM := 0.2
+
+
+func _bloom_mines() -> void:
+	var mines: Array = []
+	for m in st["mines"]:
+		if board.cell(int(m)) != null:
+			mines.append(int(m))
+	if mines.is_empty():
+		return
+	var centre := (board.rows / 2) * board.cols + board.cols / 2
+	var origin := last_open if last_open >= 0 and last_open < R.size(st) else centre
+	var ordered := board.by_distance(mines, origin)
+	var step := minf(BLOOM_STEP, BLOOM_SPAN / maxi(1, ordered.size() - 1))
+	var animate := not (reduced_motion or instant or not is_inside_tree())
+	for i in ordered.size():
+		var c = board.cell(int(ordered[i]))
+		if not animate:
+			c.bloom_scale = 1.0
+			continue
+		c.bloom_scale = BLOOM_FROM
+		var tw := create_tween()
+		c.bloom_tween = tw
+		tw.tween_property(c, "bloom_scale", 1.0, BLOOM_MS).set_delay(i * step) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _drop_stamp() -> void:
@@ -684,7 +857,7 @@ func hint() -> void:
 		return
 	var h := R.hint(st)
 	if h.is_empty():
-		_refuse("No square is certain yet.")
+		_refuse(I18n.t("No square is certain yet."))
 		return
 	var before := st
 	var cell_i: int = h["cell"]
@@ -698,6 +871,7 @@ func hint() -> void:
 	hints_used += 1
 	why_text = h["why"]
 	hint_cell = cell_i
+	last_open = cell_i
 	hint_anchors = []
 	for a in [h["anchor"], h["anchor2"]]:
 		if int(a) >= 0:
@@ -713,28 +887,46 @@ func hint() -> void:
 
 
 # ── render ──────────────────────────────────────────────────────────────────
+## Keeps the status line on one line where it can: long translations step the font down
+## toward the 16 px floor before they wrap (a second line takes room from the board).
+func _fit_status() -> void:
+	var font := status.get_theme_font("font")
+	var room := status.size.x if status.size.x > 0.0 else page.size.x
+	if font == null or room <= 0.0:
+		return
+	var px := 18
+	if status.has_meta(&"_display_px"):
+		var base := int(status.get_meta(&"_display_px"))
+		px = int(round(base * Display.LARGE_SCALE)) if Display.large_text else base
+	while px > 16 and font.get_string_size(status.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		px -= 1
+	status.add_theme_font_size_override("font_size", px)
+
+
 func status_text() -> String:
 	match st["phase"]:
 		"won":
-			return "Field swept."
+			return I18n.t("Field swept.")
 		"lost":
-			return "You dug a mine."
+			return I18n.t("You dug a mine.")
 	if note != "":
 		return note
 	if hint_cell >= 0:
-		return "The lit square is safe."
+		return I18n.t("The lit square is safe.")
 	if coach_step < COACH.size():
-		return COACH[coach_step]
+		return I18n.t(COACH[coach_step])
 	if st["phase"] == "ready":
-		return "Tap a square. The first is safe."
+		return I18n.t("Tap a square. The first is safe.")
 	if flag_mode:
-		return "Flag mode: tap to mark mines."
+		return I18n.t("Flag mode: tap to mark mines.")
 	var left := R.mines_left(st)
 	if left < 0:
-		return "More flags than mines."
+		return I18n.t("More flags than mines.")
 	if left == 0:
-		return "Every mine is flagged."
-	return "%d mine%s left to find." % [left, "" if left == 1 else "s"]
+		return I18n.t("Every mine is flagged.")
+	if left == 1:
+		return I18n.t("1 mine left to find.")
+	return I18n.t("%d mines left to find.") % left
 
 
 func render() -> void:
@@ -743,11 +935,12 @@ func render() -> void:
 	title_sub.text = board_label()
 	var left := R.mines_left(st)
 	counter.text = str(left)
-	mine_icon.accessibility_name = "%d mines left" % left
-	counter.accessibility_name = "%d mines left" % left
+	mine_icon.accessibility_name = mines_left_text(left)
+	counter.accessibility_name = mines_left_text(left)
 	progress.fraction = float(R.opened(st)) / float(maxi(1, R.safe_total(st)))
-	progress.accessibility_name = "%d of %d safe squares open" % [R.opened(st), R.safe_total(st)]
+	progress.accessibility_name = I18n.t("%d of %d safe squares open") % [R.opened(st), R.safe_total(st)]
 	status.text = status_text()
+	_fit_status()
 	timer_box.visible = timer_on
 	timer_label.text = time_text()
 	var playing: bool = st["phase"] == "play"
@@ -758,8 +951,8 @@ func render() -> void:
 		_styled_mode = mode
 		_style_tool(reveal_btn, not flag_mode)
 		_style_tool(flag_btn, flag_mode)
-	reveal_btn.accessibility_name = "Reveal mode, selected. Taps dig squares." if not flag_mode else "Reveal mode. Taps dig squares."
-	flag_btn.accessibility_name = "Flag mode, selected. Taps mark mines." if flag_mode else "Flag mode. Taps mark mines."
+	reveal_btn.accessibility_name = I18n.t("Reveal mode, selected. Taps dig squares.") if not flag_mode else I18n.t("Reveal mode. Taps dig squares.")
+	flag_btn.accessibility_name = I18n.t("Flag mode, selected. Taps mark mines.") if flag_mode else I18n.t("Flag mode. Taps mark mines.")
 	board.update(st, hint_cell, hint_anchors)
 
 
@@ -811,6 +1004,11 @@ func qa_flag_proven(limit: int = 99) -> void:
 
 func qa_mode(mode: String) -> void:
 	instant = true
+	# "mode@locale" captures a screen in one language (QA only; the choice is not kept).
+	if mode.contains("@"):
+		var parts := mode.split("@")
+		mode = parts[0]
+		set_language(parts[1])
 	coach_step = COACH.size()
 	match mode:
 		"launch":
