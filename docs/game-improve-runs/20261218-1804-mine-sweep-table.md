@@ -75,3 +75,9 @@ We still lag or are unknown on board variety (three sizes, no custom size), firs
 
 ## Next suggested idea
 Per-language date formats (a whole-label key per locale), grammatical-case-safe badge lines, and a check of competitors' reviews for board-size requests before considering a custom size.
+
+## Store (1.0.2, iOS build 3 / Android code 3, built from main 93f2c3ba after PR #462 merged with 36/36 checks green)
+- **Builds:** the signed IPA shows `com.streamentry.minesweeptable` 1.0.2 (3). The AAB manifest has no INTERNET or AD_ID permission (same permission strings as the shipped catalog games).
+- **Store art:** six new screenshots were captured from this build with `tools/brand/store_shots.py` on the new ink backdrop and reviewed one by one: no forced guess; the loss reason; the blooming field; hold to flag; the Journey menu; the Japanese play screen ("Menus and hints in 76 languages"). The Play feature graphic is the regenerated ink version. The icon is unchanged.
+- **iOS:** build 3 was uploaded with altool (UPLOAD SUCCEEDED). It was **not submitted**: 1.0.1 (build 2) is still WAITING_FOR_REVIEW, and the runbook says not to swap or withdraw a build in review without the owner. Next step: when 1.0.1 is approved, open 1.0.2, push the 49-locale text and six screenshots, and submit build 3.
+- **Play:** the first release was still in review. The API commit for 1.0.2 (code 3) was accepted this time. It sends the AAB, en-US listing, feature graphic and six screenshots, then `i18n_store.py play` pushes 85 locales with 0 failures. Publishing overview shows **Changes in review** with Production 1.0.2 (managed publishing off). The declarations answered for 1.0.1 still hold: no data, no ads, no accounts, IARC 3+. Not approved and not live.
