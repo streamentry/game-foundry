@@ -15,8 +15,9 @@ Hidato Walk,iOS,Apple ID 6840299321,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wa
 Hidato Walk,Android,package com.streamentry.hidatowalk,1.0.2,9,production:completed (sent to review),n/a,Wait for Google review,2026-12-03
 Hitori Grove,iOS,Apple ID 6840299337,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-12-02
 Hitori Grove,Android,package com.streamentry.hitorigrove,1.0.2,9,production:completed (sent to review),n/a,Wait for Google review; then live,2026-12-02
-Kakuro Compass,iOS,Apple ID 6840299757,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Build 9 (1.0.2, commit e684b02e) uploaded 2026-12-13; not attached because 1.0.0 is still in review; submit 1.0.2 after approval",2026-12-13
-Kakuro Compass,Android,package com.streamentry.kakurocompass,1.0.2,9,production:completed,n/a,"1.0.2 build 9 (commit e684b02e) sent to review 2026-12-13; check Publishing overview",2026-12-13
+Kakuro Compass: Offline,iOS,Apple ID 6840299757,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Live (read via ASC API 2026-12-19); 1.0.2 build 9 had never been submitted,2026-12-19
+Kakuro Compass: Offline,iOS,Apple ID 6840299757,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Build 9 (uploaded 2026-12-13 from e684b02e; game code identical on main f286ad96, PR 465) attached and submitted 2026-12-19 (submission 773a5e67) as 'Kakuro Compass: Offline', subtitle 'Cross Sums Puzzles, No Ads'; 49 locales (non-English What's New = English notes), 4 new screenshots; wait for Apple review",2026-12-19
+Kakuro Compass: Offline,Android,package com.streamentry.kakurocompass,1.0.2,9,production:completed,n/a,"1.0.2 (9) on production since 2026-12-13. Listing-only update 2026-12-19 via play_listing.py: en-US title 'Kakuro Compass: Offline', new short/full description, 87 listings, 4 new screenshots (committed; no new bundle)",2026-12-19
 Kropki Pairs,iOS,Apple ID 6840299344,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
 Kropki Pairs,Android,package com.streamentry.kropkipairs,1.0.0,3,production:completed,n/a,Wait for Google review (check Publishing overview),2026-11-29
 Kuromasu Windows,iOS,Apple ID 6840299733,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-11-29
