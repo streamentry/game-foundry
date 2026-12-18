@@ -1,10 +1,10 @@
 {
-  "lang": "sl",
-  "status": "machine translation — native review pending",
-  "subtitle": "Minolovec: logika brez oglasov",
-  "keywords": "mine,mine polje,zastavica,bomba,klasika,retro,možgani,dnevno,velik tisk,razveljavi,namig,offline",
-  "short_description": "Minolovec brez povezave, brez ugibanja. Držite za zastavico. Brez oglasov.",
-  "description": "Klasični minolovec, ki ga lahko dokončate z logiko. Vsako ploščo preveri reševalnik, zato jo lahko odkrijete brez srečnega ugibanja: na koncu ni 50/50. Igrajte brez povezave, brez oglasov, časovnika in računa.\n\n• Držite polje, da ga označite z zastavico, tapnite, da ga odkopljete. Raje en dotik na dejanje? Preklopite v način zastavic\n• Tapnite številko, pri kateri so vse zastavice nastavljene, da se odprejo polja okoli nje\n• Prvi dotik je vedno varen in odpre območje\n• Tri velikosti plošč, prilagojene telefonu, in dnevna plošča za vsako velikost\n• Namigi odprejo polje, ki ga številke dokažejo za varno, »Zakaj?« pa razloži sklep v enem stavku\n• Neomejeno razveljavljanje med igro in en preklic po mini\n• Številke imajo pike poleg barve; velika polja, visok kontrast in večje besedilo so vgrajeni\n• Izbirni časovnik, izklopljen, dokler ga ne vklopite\n\nBrez računov, nakupov in sledenja. Igra se shrani v vaši napravi. Besedilo igre je v angleščini.",
-  "promotional_text": "Novo: držite polje, da postavite zastavico. Vsako ploščo je mogoče rešiti z logiko, brez ugibanja 50/50. Brez oglasov in časovnika.",
-  "release_notes": "Držite polje, da ga označite z zastavico: okoli polja se napolni krog, nato pade zastavica. V načinu zastavic držanje odkoplje. Gumbi načinov ostanejo, če raje tapnete enkrat za dejanje. Igra je zdaj navedena kot Minesweeper Table."
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Minolovec: logika brez oglasov",
+ "keywords": "mine,mine polje,zastavica,bomba,klasika,retro,možgani,dnevno,velik tisk,razveljavi,namig,offline",
+ "short_description": "Minolovec brez povezave, brez ugibanja. Držite za zastavico. Brez oglasov.",
+ "description": "Klasični minolovec, ki ga lahko dokončate z logiko. Vsako ploščo preveri reševalnik, zato jo lahko odkrijete brez srečnega ugibanja: na koncu ni 50/50. Igrajte brez povezave, brez oglasov, časovnika in računa.\n\n• Držite polje, da ga označite z zastavico, tapnite, da ga odkopljete. Raje en dotik na dejanje? Preklopite v način zastavic\n• Tapnite številko, pri kateri so vse zastavice nastavljene, da se odprejo polja okoli nje\n• Prvi dotik je vedno varen in odpre območje\n• Tri velikosti plošč, prilagojene telefonu, in dnevna plošča za vsako velikost\n• Značke pri 10, 25, 50, 100, 150 in 200 ugankah; zamujen dan vas nikoli ne stane\n• Nameki odprejo polje, ki ga številke dokažejo za varno, »Zakaj?« pa razloži sklep v enem stavku\n• Izkopali ste mino? Plošča pokaže številko, ki je to dokazala, v enem mirnem stavku\n• Neomejeno razveljavljanje med igro in en preklic po mini\n• Številke imajo pike poleg barve; velika polja, visok kontrast in večje besedilo so vgrajeni\n• Izbirni časovnik, izklopljen, dokler ga ne vklopite\n• Meniji, pravila in nameki v 76 jezikih\n\nBrez računov, nakupov in sledenja. Igra se shrani v vaši napravi.",
+ "promotional_text": "Vsako ploščo je mogoče rešiti z logiko, brez ugibanja 50/50. V 76 jezikih, z značkami in mirnim razlogom po mini. Brez oglasov.",
+ "release_notes": "Po mini plošča pokaže številko, ki je to dokazala, v enem mirnem stavku. Počiščeno polje zdaj cveti v rože. Značke pri 10, 25, 50, 100, 150 in 200 ugankah ter nežna dnevna vrstica. Meniji, pravila in nameki v 76 jezikih."
 }

@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## Fit: on the first and the last (largest) board, at 375 x 667 and 414 x 896 in real canvas units
 ## (stretch off so the window is the canvas), no visible control passes any screen edge, the page
 ## needs no scrolling, and every square is at least 44 px (the touch target floor).
@@ -16,6 +17,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(90.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("board fit watchdog")

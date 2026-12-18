@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## The real scene plays through its own methods: a refused flag, the first dig, undo to the start,
 ## hints that open a safe square and explain it, flags and the mine counter, chord refusals and a
 ## chord, a lost board with exactly one undo, a won board, save and resume, a damaged save, the
@@ -16,6 +17,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(200.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("scene watchdog")

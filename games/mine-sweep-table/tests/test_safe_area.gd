@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## Safe-area inset math for real iPhone geometry, and that the game's root
 ## scroll is wired to the helper.
 const SafeArea = preload("res://scripts/kit/safe_area.gd")
@@ -18,6 +19,9 @@ func near(a: float, b: float) -> bool:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	# iPhone 17 Pro portrait: 1206x2622 px, safe area 62 pt top / 34 pt bottom at 3x.
 	var scale := 1206.0 / 414.0
 	var vis := Vector2(414.0, 2622.0 / scale)

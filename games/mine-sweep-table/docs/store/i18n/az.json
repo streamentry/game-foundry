@@ -1,10 +1,10 @@
 {
-  "lang": "az",
-  "status": "machine translation — native review pending",
-  "subtitle": "Minesweeper: məntiq, reklamsız",
-  "keywords": "mina,axtarış,bomba,bayraq,klassik,gündəlik,şəbəkə,ipucu,geri,oflayn,wifi",
-  "short_description": "Oflayn Minesweeper. Təxmin yox, bayraq üçün basıb saxlayın. Reklamsız.",
-  "description": "Məntiqlə tamamlaya biləcəyiniz klassik Minesweeper. Hər lövhə həll edicidən keçirilib, buna görə şanslı təxmin olmadan təmizlənə bilər: sonda 50/50 yoxdur. Oflayn, reklamsız, taymersiz və hesabsız oynayın.\n\n• Bayraq üçün kvadratı basıb saxlayın, açmaq üçün toxunun. Hər hərəkət üçün bir toxunuş istəyirsiniz? Bayraq rejiminə keçin\n• Bayraqları tam qoyulmuş rəqəmə toxunun; ətrafdakı kvadratlar açılacaq\n• İlk toxunuşunuz həmişə təhlükəsizdir və bir sahə açır\n• Telefon üçün uyğun üç lövhə ölçüsü və hər ölçü üçün gündəlik lövhə\n• İpucular rəqəmlərə görə təhlükəsiz olan kvadratı açır; «Niyə?» səbəbi bir cümlədə izah edir\n• Oynayarkən limitsiz geri qaytarma və mina partlayışından sonra bir geri qaytarma\n• Rəqəmlər rənglə yanaşı nöqtələrlə də göstərilir; böyük kvadratlar, yüksək kontrast və böyük mətn daxildir\n• İsteğe bağlı taymer, siz yandırmasanız söndür\n\nHesab, alış-veriş və izləmə yoxdur. Oyununuz cihazınızda saxlanılır. Oyun mətni ingilis dilindədir.",
-  "promotional_text": "Yeni: bayraq üçün kvadratı basıb saxlayın. Hər lövhə məntiqlə tamamlana bilər, 50/50 təxmin yoxdur. Reklam və taymer yoxdur.",
-  "release_notes": "Bayraq üçün kvadratı basıb saxlayın: kvadratın ətrafında halqa dolur, sonra bayraq düşür. Bayraq rejimində isə basıb saxlamaq qazır. Hər hərəkət üçün bir toxunuş istəyirsinizsə, rejim düymələri hələ də var. Oyun indi Minesweeper Table adı ilə göstərilir."
+ "lang": "az",
+ "status": "machine translation — native review pending",
+ "subtitle": "Minesweeper: məntiq, reklamsız",
+ "keywords": "mina,axtarış,bomba,bayraq,klassik,gündəlik,şəbəkə,ipucu,geri,oflayn,wifi",
+ "short_description": "Oflayn Minesweeper. Təxmin yox, bayraq üçün basıb saxlayın. Reklamsız.",
+ "description": "Məntiqlə tamamlaya biləcəyiniz klassik Minesweeper. Hər lövhə həll edicidən keçirilib, buna görə şanslı təxmin olmadan təmizlənə bilər: sonda 50/50 yoxdur. Oflayn, reklamsız, taymersiz və hesabsız oynayın.\n\n• Bayraq üçün kvadratı basıb saxlayın, açmaq üçün toxunun. Hər hərəkət üçün bir toxunuş istəyirsiniz? Bayraq rejiminə keçin\n• Bayraqları tam qoyulmuş rəqəmə toxunun; ətrafdakı kvadratlar açılacaq\n• İlk toxunuşunuz həmişə təhlükəsizdir və bir sahə açır\n• Telefon üçün uyğun üç lövhə ölçüsü və hər ölçü üçün gündəlik lövhə\n• Lövhə sayına görə nişanlar: 10, 25, 50, 100, 150 və 200 lövhədə; buraxılmış gün heç nəyə başa gəlmir\n• İpucular rəqəmlərə görə təhlükəsiz olan kvadratı açır; «Niyə?» səbəbi bir cümlədə izah edir\n• Mina partlayanda lövhə, bunu sübut edən rəqəmi bir sakit cümlədə göstərir\n• Oynayarkən limitsiz geri qaytarma və mina partlayışından sonra bir geri qaytarma\n• Rəqəmlər rənglə yanaşı nöqtələrlə də göstərilir; böyük kvadratlar, yüksək kontrast və böyük mətn daxildir\n• İsteğe bağlı taymer, siz yandırmasanız söndür\n• Menyu, qaydalar və ipuçları 76 dildə\n\nHesab, alış-veriş və izləmə yoxdur. Oyununuz cihazınızda saxlanılır.",
+ "promotional_text": "Hər lövhəni məntiqlə tamamlamaq olar, 50/50 təxmin yoxdur. İndi 76 dildə, nişanlar və mina partlayışından sonra sakit izahla. Reklam yoxdur.",
+ "release_notes": "Mina partlayanda lövhə, bunu sübut edən rəqəmi bir sakit cümlədə göstərir. Təmizlənmiş sahə indi çiçəklərlə açılır. 10, 25, 50, 100, 150 və 200 lövhədə nişanlar və mülayim gündəlik sətir. Menyu, qaydalar və ipuçları 76 dildə."
 }

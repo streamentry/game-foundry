@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## "?" help sheet on the real scene: the round Help button (44 pt or larger) opens the sheet; it
 ## shows the rules in three steps and a key that explains every mark on the board and toolbar;
 ## "Why?" says no hint yet, then explains the last hint; Close hides the sheet and gives focus
@@ -18,6 +19,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(60.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("help sheet watchdog")

@@ -1,4 +1,5 @@
 extends SceneTree
+const I18n = preload("res://scripts/i18n.gd")
 ## Hold to flag: holding a hidden square flags it in Reveal mode and digs it in Flag mode; the
 ## release that ends a hold does not also tap; a short press still taps; a press released early or
 ## dragged off resets cleanly; holds are refused before the first dig, ignored on a finished board
@@ -16,6 +17,9 @@ func expect(ok: bool, message: String) -> void:
 
 
 func _initialize() -> void:
+	# English assertions hold on any machine language (the locale gate sets its own).
+	I18n.forced_device = "en"
+	TranslationServer.set_locale("en")
 	var watchdog := create_timer(120.0)
 	watchdog.timeout.connect(func() -> void:
 		push_error("hold watchdog")

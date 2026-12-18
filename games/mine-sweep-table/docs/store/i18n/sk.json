@@ -1,10 +1,10 @@
 {
-  "lang": "sk",
-  "status": "machine translation — native review pending",
-  "subtitle": "Hľadanie mín: bez hádania",
-  "keywords": "mína,mínové pole,vlajka,klasika,retro,mozog,denné,veľké písmo,späť,nápoveda,offline",
-  "short_description": "Hľadanie mín offline bez hádania. Podržte na vlajku. Bez reklám a časovača.",
-  "description": "Klasické hľadanie mín, ktoré dokončíte logikou. Každú dosku kontroluje riešiteľ, takže sa dá vyriešiť bez šťastného hádania: na konci nie je šanca 50/50. Hrajte offline, bez reklám, časovača a účtu.\n\n• Podržte políčko na označenie vlajkou, ťuknutím ho odkryjete. Radšej jedno ťuknutie na akciu? Prepnite na režim vlajok\n• Ťuknite na číslo, pri ktorom sú všetky vlajky nastavené, a otvoria sa políčka okolo neho\n• Prvé ťuknutie je vždy bezpečné a otvorí oblasť\n• Tri veľkosti dosky prispôsobené telefónu a denná doska pre každú veľkosť\n• Nápovedy otvoria políčko, ktoré čísla dokazujú ako bezpečné, a „Prečo?” vysvetlí úvahu jednou vetou\n• Neobmedzené vrátenie ťahu počas hry a jedno vrátenie po mine\n• Čísla majú bodky aj farbu; veľké políčka, vysoký kontrast a väčší text sú zabudované\n• Voliteľný časovač, vypnutý, kým ho nezapnete\n\nBez účtov, nákupov a sledovania. Hra sa ukladá do vášho zariadenia. Texty hry sú v angličtine.",
-  "promotional_text": "Novinka: podržte políčko a označte ho vlajkou. Každú dosku možno vyriešiť logikou, bez hádania 50/50. Bez reklám a časovača.",
-  "release_notes": "Podržte políčko, aby ste ho označili vlajkou: okolo políčka sa naplní krúžok a potom vlajka dopadne. V režime vlajok podržanie políčko odkryje. Režimy zostávajú, ak preferujete jedno ťuknutie na akciu. Hra sa teraz volá Minesweeper Table."
+ "lang": "sk",
+ "status": "machine translation — native review pending",
+ "subtitle": "Hľadanie mín: bez hádania",
+ "keywords": "mína,mínové pole,vlajka,klasika,retro,mozog,denné,veľké písmo,späť,nápoveda,offline",
+ "short_description": "Hľadanie mín offline bez hádania. Podržte na vlajku. Bez reklám a časovača.",
+ "description": "Klasické hľadanie mín, ktoré dokončíte logikou. Každý hlavolam kontroluje riešiteľ, takže sa dá vyriešiť bez šťastného hádania: na konci nie je šanca 50/50. Hrajte offline, bez reklám, časovača a účtu.\n\n• Podržte políčko na označenie vlajkou, ťuknutím ho odkryjete. Radšej jedno ťuknutie na akciu? Prepnite na režim vlajok\n• Ťuknite na číslo, pri ktorom sú všetky vlajky nastavené, a otvoria sa políčka okolo neho\n• Prvé ťuknutie je vždy bezpečné a otvorí oblasť\n• Tri veľkosti hlavolamu prispôsobené telefónu a denný hlavolam pre každú veľkosť\n• Odznaky za 10, 25, 50, 100, 150 a 200 hlavolamov; zabudnutý deň vás nikdy nič nestojí\n• Nápovedy odkryjú políčko, o ktorom čísla dokazujú, že je bezpečné, a „Prečo?“ vysvetlí úvahu jednou vetou\n• Narazili ste na mínu? Hlavolam ukáže číslo, ktoré to dokázalo, jednou pokojnou vetou\n• Neobmedzené vrátenie ťahu počas hry a jedno vrátenie po mine\n• Čísla majú bodky aj farbu; veľké políčka, vysoký kontrast a väčší text sú zabudované\n• Voliteľná časomiera, vypnutá, kým ju nezapnete\n• Ponuka, pravidlá a nápovede v 76 jazykoch\n\nBez účtov, nákupov a sledovania. Hra sa ukladá do vášho zariadenia.",
+ "promotional_text": "Každý hlavolam sa dá vyriešiť logikou, bez hádania 50/50. Teraz v 76 jazykoch, s odznakmi a pokojným vysvetlením po mine. Bez reklám.",
+ "release_notes": "Po mine hlavolam ukáže číslo, ktoré to dokázalo, jednou pokojnou vetou. Vyčistené pole teraz rozkvitne kvetmi. Odznaky za 10, 25, 50, 100, 150 a 200 hlavolamov a jemný denný riadok. Ponuka, pravidlá a nápovede v 76 jazykoch."
 }
