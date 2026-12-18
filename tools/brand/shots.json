@@ -158,15 +158,19 @@
  "kakuro-compass": [
   [
    "launch",
-   "Two clues. One number."
+   "Kakuro cross sums, no ads"
   ],
   [
-   "mid",
-   "The compass narrows every square"
+   "hint",
+   "Hints point to the square first"
+  ],
+  [
+   "help",
+   "Rules and a key, one tap away"
   ],
   [
    "solved",
-   "120 boards, no timer"
+   "120 boards. No timer."
   ]
  ],
  "pinochle-parlor": [
