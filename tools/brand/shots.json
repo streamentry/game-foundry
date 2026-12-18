@@ -444,11 +444,19 @@
  "pyramid-table": [
   [
    "launch",
-   "No timer, no ads"
+   "Every deal you get can be won"
+  ],
+  [
+   "pairs",
+   "See which cards make 13"
   ],
   [
    "mid",
-   "Hints show the move"
+   "Hints follow a winning line"
+  ],
+  [
+   "seal",
+   "Calm seals for milestones"
   ],
   [
    "help",

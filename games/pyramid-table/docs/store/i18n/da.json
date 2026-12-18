@@ -1,0 +1,10 @@
+{
+ "lang": "da",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pyramide, uden reklamer",
+ "keywords": "pyramide,kabale,kortspil,patience,solitaire,offline,puslespil,fortryd,tip",
+ "short_description": "Offline pyramide-kabale med spil, der kan vindes. Ingen reklamer eller timer.",
+ "description": "Offline pyramide-kabale for én spiller, i dit eget tempo.\n\nRyd pyramiden ved at fjerne frie kortpar, der giver 13 tilsammen (Es 1, Knægt 11, Dronning 12). En konge fjernes alene. Vend kort fra bunken, og gennemgå den tre gange.\n\n• Spil, der kan vindes: med “Kun spil, der kan vindes” slået til (standard), har hvert spil du får en vindende vej fundet af den indbyggede løser. Slå det fra for at spille alle nummererede spil\n• Nummererede spil: afslut ét, og det næste er et tryk væk\n• Fortryd så langt tilbage, du vil\n• Et valgfrit hint viser næste træk på en vindende vej, når løseren finder en, og siger tydeligt, når den ikke gør. Tryk på ? for at se, hvorfor det virker\n• Når du har valgt et kort, viser bløde konturer de frie kort, der giver 13 sammen med det (kan slås fra)\n• Rolige segl markerer dit første, 10., 25., 50. og 100. vundne spil\n• Tydelige kort med valgfri firefarvede symboler\n• Større tekst, Høj kontrast, Reducer bevægelse samt kontakter til Lyd og Vibration\n• Spillet gemmes efter hvert træk\n• Spilteksten findes på 39 sprog (maskinoversættelser, afventer gennemgang af modersmålstalende); engelsk er referencen\n\nDer er ingen timer, penge eller væddemål. Med “Kun spil, der kan vindes” slået fra kan nogle spil ikke ryddes.\n\nSpiller offline. Ingen reklamer, konto eller dataindsamling.",
+ "promotional_text": "Nyt: hvert spil du får, kan vindes, hints følger en vindende vej, og spillet findes på 39 sprog. Ingen reklamer, konto eller timer.",
+ "release_notes": "Nyt: med “Kun spil, der kan vindes” slået til, har hvert spil du får en vindende vej fundet af den indbyggede løser. Hints følger nu en vindende vej, når en findes. Bløde konturer viser, hvilke kort der passer til det valgte. Rolige segl markerer milepæle. Spilteksten findes nu på 39 sprog."
+}
