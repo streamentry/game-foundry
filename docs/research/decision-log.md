@@ -1860,3 +1860,21 @@ Added a bounded geometry playtest at founder request, not a new production selec
 - 2026-12-18 — **Killer Sudoku Table 1.0.1 submitted to both stores** (build/code 2 from main d5208142, PR 456). iOS WAITING_FOR_REVIEW with 50 locales and 6 new screenshots; 1.0.0 stays live. Play app created (4976142301312695605), all declarations truthful for an offline no-data build (IARC 3+/Everyone), 86 listing locales, 178 countries, Console 'Changes in review'. Not approved, not live.
 - 2026-12-18 — **ASO daily bet (second run): ship Checkers Porch 1.0.3 as "Checkers Porch: Offline".** Live 1.0.2 is absent from all 160 iTunes results for "checkers offline" (6 of the top 10 under 2K ratings, two with 0–2 ratings ranking on title alone); the "<Name>: Offline" retitle moved Yatzy #154 → #45. 1.0.3 (two players on one phone, "?" help sheet) was built and tested on 12-13 but never shipped. New subtitle "2 Players on One Phone, No Ads", keywords, real-build shots led by pass-and-play; 16/16 tests, i18n 0 problems. `check_discovery --release` fails (13, people-owned), as for every update shipped since 12-16. [Log](aso-daily/20261218b.md)
 - 2026-12-18 — **Checkers Porch 1.0.3 submitted to both stores** (build/code 10 from main 213e0504, PR 459). iOS WAITING_FOR_REVIEW as "Checkers Porch: Offline", 49 locales, 5 new screenshots; 1.0.2 stays live. Play: app created (ID 4973157812396156450, "Checkers Porch: 2 Player"), 86 listing locales, declarations answered from the binary (IARC 3+ / ESRB Everyone), category Board, 178 countries, 99 changes in review. Not approved, not live.
+
+## 2026-12-18 — Catalog baseline and repeat-player review pilot
+
+[93 project folders](game-catalog-2026-12-18.csv) at 4e8201fd. Regenerate with `python3 tools/audit_game_catalog.py`. Counts reflect tracked paths only. A zero means the named convention was absent. Check alternate layouts manually. The asset columns inspect the highest numbered vN pack under store/assets/<game>. The review column looks for docs/store/review-trigger.md, not runtime behavior. Unity has separate gates.
+
+64 of 92 Godot projects have all four named UI tests. 31 projects have raw, framed and framed-play PNGs in the inspected layout. Presence proves neither test results nor visual quality. No age-band or retention inference.
+
+For adults 40+ arriving through organic searches, test whether a returning player can finish and resume without an interruption. Pilot the shared eligibility rules in these games before porting further. Proposed capture and event checks require real builds.
+
+| Search | First screenshot to test | Completion and pause |
+| --- | --- | --- |
+| offline chess puzzles | A readable tactical position with the side to move visible | Finished puzzle attempt after save, before leaving the results view. Exclude hints and undo. |
+| dominoes offline | A live chain with both open ends legible | Saved hand result including blocked hands. Exclude draws from the boneyard. |
+| offline canasta | Meld groups and score visible together | Settled hand after scoring. Exclude individual melds. |
+
+Stop rollout on any interrupted turn, duplicate request, lost state or inaccessible result. Observe repeat sessions with older players and compare return rates before expansion. Keep unsupported channels silent. No store changes or build approvals.
+
+[Eligibility harness](../../shared/review-v1/README.md) passed locally on Godot 4.8. Pinned 4.7.2, device testing and native integration remain open.

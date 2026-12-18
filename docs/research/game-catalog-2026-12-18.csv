@@ -1,0 +1,94 @@
+game,engine,design_md,en_us_json,missing_godot_tests,asset_version,icon_1024,play_banner,raw_png,framed_png,framed_play_png,review_trigger_doc
+acrostic-notes,Godot,1,1,-,v1,1,1,4,4,4,0
+akari-evening,Godot,1,1,-,,0,0,0,0,0,0
+attention-span,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+backgammon-table,Godot,1,1,-,v1,1,1,4,4,4,0
+battleship-harbor,Godot,1,1,-,,0,0,0,0,0,0
+box-forecast,Godot,1,0,safe_area ui_sweep,,0,0,0,0,0,0
+bridge-isles,Godot,1,1,-,v1,1,1,3,3,0,0
+cage-hearth,Godot,1,1,-,,0,0,0,0,0,0
+canasta-table,Godot,1,1,-,v1,1,1,4,4,4,0
+checkers-porch,Godot,1,1,-,v1,0,0,5,5,5,0
+chess-puzzles-table,Godot,1,1,-,v1,1,1,4,4,4,0
+codeword-press,Godot,1,1,-,v1,1,1,4,4,4,0
+crazy-eights-table,Godot,1,1,-,v1,1,1,5,5,5,0
+cribbage-table,Godot,1,1,-,v1,1,1,5,5,5,0
+cutting-room,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+daily-fill-in,Godot,1,1,-,v1,1,1,5,5,5,0
+daily-logic-mystery,Godot,1,1,-,v1,1,1,4,4,4,0
+difficult-guest,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+domino-quilt,Godot,1,0,-,,0,0,0,0,0,0
+dominoes-table,Godot,1,1,-,v1,1,1,4,4,4,0
+dust-and-gold,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+empty-boat,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+euchre-table,Godot,1,1,-,v1,1,1,6,6,6,0
+evergrove,Unity,0,0,manual,,0,0,0,0,0,0
+farkle-table,Godot,1,1,-,v1,1,1,6,6,6,0
+four-in-a-row-table,Godot,1,1,-,v1,1,1,4,4,4,0
+freecell-table,Godot,1,1,-,v1,1,1,5,5,5,0
+futoshiki-terrace,Godot,1,1,-,,0,0,0,0,0,0
+gateless-gate,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+gin-rummy-table,Godot,1,1,-,v1,1,1,5,5,5,0
+good-eye,Godot,1,1,-,,0,0,0,0,0,0
+hanafuda-garden,Godot,1,1,-,v1,1,1,4,4,4,0
+hearts-table,Godot,1,1,-,v1,1,1,6,6,6,0
+heat-run,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+hidato-walk,Godot,1,1,-,,0,0,0,0,0,0
+hitori-grove,Godot,1,1,-,,0,0,0,0,0,0
+kakuro-compass,Godot,1,1,-,v1,1,1,3,3,0,0
+karma-ripples,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+killer-sudoku-table,Godot,1,1,-,v1,1,1,4,4,4,0
+kropki-pairs,Godot,1,1,-,,0,0,0,0,0,0
+kuromasu-windows,Godot,1,1,-,,0,0,0,0,0,0
+ledger-math,Godot,1,1,-,v1,0,1,5,5,5,0
+loop-lantern,Godot,1,1,-,,0,0,0,0,0,0
+made-by-hand,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+mancala-shore,Godot,1,1,-,v1,0,0,5,5,5,0
+marble-fork,Godot,1,0,-,,0,0,0,0,0,0
+matchstick-post,Godot,1,0,contrast text_size safe_area ui_sweep,,0,0,0,0,0,0
+mine-sweep-table,Godot,1,1,-,v1,1,1,4,4,4,0
+monsoon-arcology,Godot,1,1,text_size ui_sweep,,0,0,0,0,0,0
+nonogram-canvas,Godot,1,1,-,,0,0,0,0,0,0
+note-and-dissolve,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+number-pyramid,Godot,1,1,-,,0,0,0,0,0,0
+numberlink-paths,Godot,1,1,-,,0,0,0,0,0,0
+nurikabe-bay,Godot,1,1,-,,0,0,0,0,0,0
+odd-bloom,Godot,1,1,-,,0,0,0,0,0,0
+one-path,Godot,1,1,-,,0,0,0,0,0,0
+orbit-decay,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+phrasebridge,Godot,1,0,text_size ui_sweep,,0,0,0,0,0,0
+phraseframe,Godot,1,0,text_size ui_sweep,,0,0,0,0,0,0
+pinochle-parlor,Godot,1,1,-,v1,1,1,4,4,4,0
+pipe-garden,Godot,1,1,-,,0,0,0,0,0,0
+pneuma,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+pyramid-table,Godot,1,1,-,v1,1,1,4,4,4,0
+quiet-camp,Godot,1,1,-,,0,0,0,0,0,0
+quiet-shot,Godot,1,1,-,,0,0,0,0,0,0
+renzoku-meadow,Godot,1,1,-,,0,0,0,0,0,0
+right-of-way,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+ripple-rooms,Godot,1,1,-,,0,0,0,0,0,0
+second-arrow,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+shikaku-garden,Godot,1,1,-,,0,0,0,0,0,0
+skyline-steps,Godot,1,1,-,,0,0,0,0,0,0
+sliding-tiles,Godot,1,1,-,,0,0,0,0,0,0
+slowstep,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+spades-table,Godot,1,1,-,v1,1,1,5,5,5,0
+spark-and-ore,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+star-atlas,Godot,1,1,-,,0,0,0,0,0,0
+stickwright,Godot,1,0,contrast ui_sweep,,0,0,0,0,0,0
+stillness-detective,Godot,1,1,text_size safe_area ui_sweep,,0,0,0,0,0,0
+stomplands,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+takuzu-lab,Godot,1,1,-,,0,0,0,0,0,0
+tangram-atelier,Godot,1,1,-,v1,0,0,6,6,6,0
+ten-pair-table,Godot,1,1,-,v1,1,1,4,4,4,0
+thermometer-studio,Godot,1,1,-,,0,0,0,0,0,0
+tile-relay,Godot,1,0,ui_sweep,,0,0,0,0,0,0
+tripeaks-table,Godot,1,1,-,v1,1,1,4,4,4,0
+twin-frames,Godot,1,1,contrast text_size ui_sweep,,0,0,0,0,0,0
+twin-target,Godot,1,0,ui_sweep,,0,0,0,0,0,0
+unfollow,Godot,1,1,contrast text_size safe_area ui_sweep,v1,0,1,0,0,4,0
+vowel-garden,Godot,1,1,-,v1,1,1,0,0,0,0
+word-ladder-lane,Godot,1,1,-,v1,0,0,5,5,5,0
+word-search-shores,Godot,1,1,-,v1,1,1,5,5,5,0
+word-square-studio,Godot,1,1,-,,0,0,0,0,0,0
+yatzy-veranda,Godot,1,1,-,v1,0,0,5,5,5,0
