@@ -594,5 +594,22 @@
       "path": "games/killer-sudoku-table/fonts/Manrope-Variable.ttf",
       "weight": 400
     }
+  },
+  "nonogram-canvas": {
+    "name": "Nonogram Canvas",
+    "tagline": "Picture logic, no ads",
+    "icon": "icon-v1.png",
+    "bg": "#27343D",
+    "bg2": "#1C262D",
+    "ink": "#F7F0E1",
+    "muted": "#C9C2B2",
+    "accent": "#C4452F",
+    "display": {
+      "path": "games/cribbage-table/fonts/Lora-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
+    }
   }
 }
