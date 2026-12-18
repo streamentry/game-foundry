@@ -744,8 +744,13 @@ func _refresh()->void:
     # After a solve, Next is the next action and takes the one primary fill; until then the board is the primary group.
     if solved and not daily and Progress.can_advance(state):
         _style(next_button,ACCENT,WHITE,true,ACCENT_HOVER,ACCENT_PRESSED)
+        # The primary style replaces the nav padding; give "Next" room inside its fill.
+        for mode in ["normal","hover","pressed","disabled"]:
+            var box:StyleBoxFlat=next_button.get_theme_stylebox(mode)
+            box.content_margin_left=20
+            box.content_margin_right=20
     else:
-        _quiet_style(next_button)
+        _nav_item(next_button)
     daily_button.text="Back to my boards" if daily else "Today's board"
     daily_button.accessibility_name=daily_button.text
     daily_label.text=Daily.status_text(Daily.today())
@@ -972,11 +977,34 @@ func _share()->void:
 ## states with motion reduced. Saves written here live under the capture's temporary HOME.
 func qa_mode(mode:String)->void:
     _apply_reduced_motion(true)
+    coach_step=Coach.DONE
     if mode=="hint" or mode=="help":
-        coach_step=Coach.DONE
         _hint()
         _hint()
         _hint()
         _refresh()
         if mode=="help":
             open_help()
+    elif mode=="mid":
+        _qa_board(QA_BOARD)
+        _qa_fill(14)
+    elif mode=="solved":
+        _qa_board(QA_BOARD)
+        _qa_fill(level["size"]*level["size"])
+    elif mode=="daily":
+        _daily_pressed()
+        _qa_fill(8)
+    _refresh()
+
+const QA_BOARD:int=61   # "Bee", a 6x6 board with a clear picture
+
+func _qa_board(index:int)->void:
+    state["unlocked"]=maxi(int(state["unlocked"]),index+1)
+    Progress.set_level(state,index)
+    _load_level()
+
+## Marks the first `count` squares as the answer has them (filled or crossed).
+func _qa_fill(count:int)->void:
+    var answer:Array=Factory.reference_solution(_board_index())
+    for i in range(mini(count,answer.size())):
+        _set_entry(i,int(answer[i]))

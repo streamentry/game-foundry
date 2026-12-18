@@ -676,5 +676,27 @@
    "win",
    "Solve the cages"
   ]
+ ],
+ "nonogram-canvas": [
+  [
+   "solved",
+   "Every board reveals a picture"
+  ],
+  [
+   "mid",
+   "Fill squares to match the numbers"
+  ],
+  [
+   "help",
+   "Rules and a key, one tap away"
+  ],
+  [
+   "hint",
+   "Hints point before they fill"
+  ],
+  [
+   "daily",
+   "A shared board every day. No ads."
+  ]
  ]
 }
