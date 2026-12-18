@@ -23,11 +23,14 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             continue
         if value == FILLED:
             return {"kind": "mistake", "cells": [i], "area": [i],
-                "text": _t("This square should be empty. Tap it to change it.")}
+                "text": _t("This square should be empty. Tap it to change it."),
+                "why": _t("Filling this square gives its row or column more filled squares than its clue allows.")}
         return {"kind": "mistake", "cells": [i], "area": [i],
-            "text": _t("This cross sits on a filled square. Tap it to change it.")}
+            "text": _t("This cross sits on a filled square. Tap it to change it."),
+            "why": _t("This square is part of the picture: its row and column clues need it filled.")}
     if solved:
-        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place.")}
+        return {"kind": "none", "cells": [], "area": [], "text": _t("Every square is in place."),
+            "why": _t("Every square is in place.")}
 
     var best_k := -1
     var best_count := 0
@@ -73,7 +76,12 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
         else:
             text = _t("Look at %s: its clue %s in %d squares fixes %d %s %s. Tap Hint again to see one.") % [
                 _line_name(n, best_k), _clue_text(_clue(level, best_k)), n, same, kind_word, _plural(same)]
-        return _reveal(n, cell, value, _line(n, best_k), text)
+        var why_template := _t("Every way to fit the clue %s into %s agrees on %d %s %s, so they are certain.")
+        if _has_marks(best_known):
+            why_template = _t("Every way to fit the clue %s into %s around your marks agrees on %d %s %s, so they are certain.")
+        var why := why_template % [
+            _clue_text(_clue(level, best_k)), _line_name(n, best_k), same, kind_word, _plural(same)]
+        return _reveal(n, cell, value, _line(n, best_k), text, why)
 
     var line_cells := _line(n, open_k)
     var target := -1
@@ -83,7 +91,8 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             break
     var fallback := _t("Look at %s: only %d %s still open there. Tap Hint again to see one.") % [
         _line_name(n, open_k), open_count, _plural(open_count)]
-    return _reveal(n, target, int(solution[target]), line_cells, fallback)
+    var why_open := _t("No line forces a square yet, so the hint uses %s, the line with the fewest open squares.") % _line_name(n, open_k)
+    return _reveal(n, target, int(solution[target]), line_cells, fallback, why_open)
 
 
 ## Translated through the game's string table (QA Z4); English when no table matches.
@@ -91,9 +100,14 @@ static func _t(text: String) -> String:
     return str(TranslationServer.translate(text))
 
 
-static func _reveal(n: int, cell: int, value: int, area: Array, text: String) -> Dictionary:
+static func _reveal(n: int, cell: int, value: int, area: Array, text: String, why: String) -> Dictionary:
     return {"kind": "reveal", "cells": [cell], "value": value, "area": area, "text": text,
-        "reveal_text": _reveal_text(n, cell, value)}
+        "reveal_text": _reveal_text(n, cell, value), "why": why}
+
+
+## One plain sentence for the help sheet's "Why?": the deduction behind a hint.
+static func why(hint: Dictionary) -> String:
+    return str(hint.get("why", hint.get("text", "")))
 
 
 @warning_ignore("integer_division")

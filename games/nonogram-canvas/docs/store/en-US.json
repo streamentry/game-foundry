@@ -6,18 +6,19 @@
   "status": "release candidate — owner review pending",
   "source_locale": "en-US",
   "apple": {
-    "name": "Nonogram Canvas",
-    "subtitle": "Reveal the picture",
-    "description": "Fill a 5×5–6×6 grid so each row and column matches its run clues: each number is a block of consecutive filled cells, and blocks are separated by at least one empty cell. Each board is a small pixel design.\n\nTap a cell to fill it, tap again to cross it out, and again to clear it. All clue lines stay visible.\n\n130 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
-    "keywords": "picross,griddler,hanjie,paint by numbers,picture,pixel,logic,grid,puzzle",
+    "name": "Nonogram Canvas: Offline",
+    "subtitle": "Picture Logic Puzzles, No Ads",
+    "description": "Fill a small grid so each row and column matches its clue numbers, and a pixel picture appears. Each number is a block of filled squares, in order, with at least one empty square between blocks.\n\nTap a square to fill it, tap again to cross it out, and again to clear it. A Tap setting lets you fill or cross with a single tap instead. Finished rows and columns mark their clues as done, and the clues for the square you just tapped are outlined.\n\nStuck? Hint first shows the line to look at, then fills one square. The \"?\" button opens the rules in three steps, a key to every mark on the board, and a plain \"Why?\" for your last hint.\n\n130 original boards (5×5 and 6×6), each with one answer found by logic alone, plus one shared board each day. My pictures collects every picture you have drawn. Larger text, high contrast, reduce motion, sound and vibration switches are built in.\n\nUndo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "keywords": "picross,griddler,hanjie,paint by numbers,pixel,grid,daily,untimed,cross,brain,relax,art",
     "support_url": "https://runlumi.app/games/nonogram-canvas/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
-    "release_notes": "Finished rows and columns now mark their clues as done, and the clues for the square you just tapped are outlined. A new Tap setting lets you fill or cross squares with a single tap. A solved board shows the clean picture and its name, and My pictures collects every picture you have drawn. New players get three short tips on the first board."
+    "release_notes": "A new \"?\" button opens the rules, a key to every mark on the board, and a plain \"Why?\" for your last hint. The board screen is calmer, with the rules moved behind \"?\". Finished rows and columns mark their clues as done, and the clues for the square you just tapped are outlined. A Tap setting fills or crosses with a single tap. A solved board shows the clean picture, and My pictures collects every picture you have drawn.",
+    "promotional_text": "130 picture logic puzzles with big squares, clues that mark themselves done, and hints that explain why. No ads, no timer, plays offline."
   },
   "google_play": {
-    "title": "Nonogram Canvas",
-    "short_description": "Use row and column clues to reveal a hidden 5×5–6×6 picture.",
-    "full_description": "Fill a 5×5–6×6 grid so each row and column matches its run clues: each number is a block of consecutive filled cells, and blocks are separated by at least one empty cell. Each board is a small pixel design.\n\nTap a cell to fill it, tap again to cross it out, and again to clear it. All clue lines stay visible.\n\n130 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "title": "Nonogram Canvas: Offline",
+    "short_description": "Picture logic puzzles with big squares. No ads, no timer, plays offline.",
+    "full_description": "Fill a small grid so each row and column matches its clue numbers, and a pixel picture appears. Each number is a block of filled squares, in order, with at least one empty square between blocks.\n\nTap a square to fill it, tap again to cross it out, and again to clear it. A Tap setting lets you fill or cross with a single tap instead. Finished rows and columns mark their clues as done, and the clues for the square you just tapped are outlined.\n\nStuck? Hint first shows the line to look at, then fills one square. The \"?\" button opens the rules in three steps, a key to every mark on the board, and a plain \"Why?\" for your last hint.\n\n130 original boards (5×5 and 6×6), each with one answer found by logic alone, plus one shared board each day. My pictures collects every picture you have drawn. Larger text, high contrast, reduce motion, sound and vibration switches are built in.\n\nUndo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
     "support_url": "https://runlumi.app/games/nonogram-canvas/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
