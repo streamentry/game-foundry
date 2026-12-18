@@ -1031,6 +1031,13 @@ func qa_mode(mode: String) -> void:
             _qa_fill(-1)
         "menu":
             _qa_scroll_to(reduce_toggle)
+        "hint":
+            _qa_fill(5)
+            _hint()
+        "help":
+            _qa_fill(5)
+            _hint()
+            help_button.pressed.emit()
 
 
 ## Fills the first `count` open squares with the reference answer (all when negative),
