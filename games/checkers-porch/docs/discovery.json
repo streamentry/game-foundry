@@ -4,7 +4,7 @@
   "stage": "draft",
   "player_job": "Play classic American checkers offline, against a fair computer or face to face with another person on one phone, without ads, timers or an account.",
   "distinctness": "Our only draughts game; differs from Mancala Shore (sowing) and Yatzy Veranda (dice). Original painted-porch art and named neighbours; no competitor names, art or levels used.",
-  "stop_test": "If 28 days after the two-player update is live on iOS, App Store Search impressions for Checkers Porch stay under 100 (owner-read App Store Connect analytics; the API key cannot read analytics), or the app is not in the top 50 for 'checkers 2 players' in the iTunes Search API, stop investing in this intent and revisit.",
+  "stop_test": "If 28 days after 1.0.3 (renamed 'Checkers Porch: Offline') is live on iOS the app is not in the top 50 for 'checkers 2 players' or the top 20 for 'checkers offline' in the iTunes Search API, or App Store Search impressions stay under 100 (owner-read analytics), stop investing in this intent and revisit.",
   "intents": [
     {
       "platform": "apple",
@@ -12,19 +12,19 @@
       "locale": "en-US",
       "primary_query": "checkers 2 players",
       "secondary_queries": [
-        "checkers 2 players offline",
         "checkers offline",
+        "checkers 2 players offline",
         "checkers",
         "draughts"
       ],
       "evidence": {
         "status": "observed",
         "source": "Apple search hints https://search.itunes.apple.com/WebObjects/MZSearchHints.woa/wa/hints?clientApplication=Software&term=checkers%202 (US storefront 143441); iTunes Search API https://itunes.apple.com/search?term=checkers%202%20players&entity=software&country=us",
-        "observed_on": "2026-12-13",
+        "observed_on": "2026-12-18",
         "metric": "autocomplete: 'checkers 2 players' is the 6th hint for 'checkers' and 'checkers 2' returns 7 two-player variants; no volume figure available",
         "value": null,
         "coverage": "US App Store, English, iPhone; one observation",
-        "competitor_audit": "docs/research/aso-daily/20261213.md: top 10 for 'checkers 2 players' includes apps with 4, 24 and 224 ratings next to 60K-88K leaders; #1 (4,392 ratings) last updated 2018-03-30; 41 of 128 recent 1-3 star reviews mention ads.",
+        "competitor_audit": "docs/research/aso-daily/20261213.md: top 10 for 'checkers 2 players' includes apps with 4, 24 and 224 ratings next to 60K-88K leaders; #1 (4,392 ratings) last updated 2018-03-30; 41 of 128 recent 1-3 star reviews mention ads. Re-read 2026-12-18 (docs/research/aso-daily/20261218b.md): 'checkers offline' top 10 = 88171, 15117, 60366, 2, 0, 475, 833, 227, 4393, 0 ratings (6 under 2K); Checkers Porch not in 160 results; 32 of 105 recent 1-3 star reviews mention ads, 14 say the computer cheats or is too hard.",
         "gap": "Ad-free, offline pass-and-play on one phone with readable board and forced jumps explained; most two-player listings lead with online play and ads."
       },
       "metadata_file": "games/checkers-porch/docs/store/en-US.json",
