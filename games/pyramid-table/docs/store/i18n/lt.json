@@ -1,0 +1,10 @@
+{
+ "lang": "lt",
+ "status": "machine translation — native review pending",
+ "subtitle": "Piramidė, be reklamų",
+ "keywords": "piramidė,pasjansas,kortų žaidimas,kortos,solitaire,patience,offline",
+ "short_description": "Neprisijungus žaidžiamas piramidės pasjansas. Be reklamų, be laikmačio.",
+ "description": "Piramidės pasjansas vienam žaidėjui be interneto, jūsų tempu.\n\nPašalinkite iš piramidės laisvas kortų poras, kurių vertės sudaro 13 (Tūzas 1, Valetas 11, Dama 12). Karalius pašalinamas vienas. Vartykite kortas iš atsargų ir praeikite jas tris kartus.\n\n• Įjungus „Tik įveikiami dalijimai“ (numatytasis), kiekvienas dalijimas turi laimėjimo kelią, kurį rado įmontuotas sprendiklis. Išjunkite, kad žaistumėte visus numeruotus dalijimus\n• Numeruoti dalijimai: baigus vieną, kitas – vienu palietimu\n• Atšaukite tiek veiksmų, kiek norite\n• Pasirenkama užuomina rodo kitą laimėjimo kelio ėjimą, kai sprendiklis jį randa, ir aiškiai praneša, kai nerado; palieskite ?, kad sužinotumėte, kodėl tai veikia\n• Pasirinkus kortą, švelnūs kontūrai rodo laisvas kortas, kurios su ja sudaro 13 (galite išjungti)\n• Ramūs antspaudai pažymi pirmą, 10-ą, 25-ą, 50-ą ir 100-ą laimėtą dalijimą\n• Aiškios kortos su pasirenkamais keturių spalvų simboliais\n• Didesnis tekstas, Didelis kontrastas, Mažinti judesį ir Garso bei Vibracijos jungikliai\n• Žaidimas išsaugomas po kiekvieno ėjimo\n• Žaidimo tekstas 39 kalbomis (mašininis vertimas, laukiama gimtosios kalbos peržiūros); pagrindinė – anglų\n\nLaikmačio, pinigų ir lažybų nėra. Išjungus „Tik įveikiami dalijimai“, kai kurių dalijimų nepavyks įveikti.\n\nVeikia neprisijungus. Be reklamų, be paskyros ir be duomenų rinkimo.",
+ "promotional_text": "Naujiena: kiekvieną gautą dalijimą galima įveikti, užuominos seka laimėjimo kelią ir žaidimas 39 kalbomis. Be reklamų, be paskyros, be laikmačio.",
+ "release_notes": "Naujiena: įjungus „Tik įveikiami dalijimai“, kiekvienas dalijimas turi laimėjimo kelią, kurį rado įmontuotas sprendiklis. Užuominos dabar seka laimėjimo kelią. Švelnūs kontūrai rodo, kurios kortos dera su pasirinkta. Ramūs antspaudai žymi svarbius etapus. Žaidimo tekstas dabar 39 kalbomis."
+}

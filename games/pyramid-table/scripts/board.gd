@@ -6,6 +6,8 @@ extends RefCounted
 const R = preload("res://scripts/rules.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const CardFace = preload("res://scripts/kit/card_face.gd")
+const PairMark = preload("res://scripts/pair_mark.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const GAP := 4.0
 const GLIDE_S := 0.2
@@ -25,6 +27,7 @@ var pips: Array = []
 var pip_box: Control = null
 var count_label: Label = null
 var rings: Array = []
+var pair_marks: Dictionary = {}  # loc -> PairMark over each card that pairs with the selection
 var snap := true
 var cw := 48.0
 var ch := 68.0
@@ -42,7 +45,7 @@ func _plain(c: Control) -> void:
 
 func build_slots() -> void:
 	stock_slot = Button.new()
-	stock_slot.accessibility_name = "Stock"
+	stock_slot.accessibility_name = I18n.t("Stock")
 	stock_slot.focus_mode = Control.FOCUS_ALL
 	stock_slot.pressed.connect(host.tap_stock)
 	root.add_child(stock_slot)
@@ -51,11 +54,13 @@ func build_slots() -> void:
 	recycle_icon.draw.connect(_draw_recycle)
 	stock_slot.add_child(recycle_icon)
 	waste_slot = PanelContainer.new()
-	waste_slot.accessibility_name = "Waste"
+	waste_slot.accessibility_name = I18n.t("Waste")
 	_plain(waste_slot)
 	root.add_child(waste_slot)
 	pip_box = Control.new()
 	_plain(pip_box)
+	# The table is a physical layout: the pips sit right of the waste in every language.
+	pip_box.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	root.add_child(pip_box)
 	for _i in R.START_PASSES:
 		var p := Panel.new()
@@ -65,7 +70,7 @@ func build_slots() -> void:
 	count_label = Look.label(root, "", host.f_num, 20, host.ON_FELT)
 	count_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_plain(count_label)
-	count_label.accessibility_name = "Cards in stock"
+	count_label.accessibility_name = I18n.t("Cards in stock")
 	for _i in 2:
 		var ring := Panel.new()
 		_plain(ring)
@@ -145,17 +150,20 @@ func place_all() -> void:
 	_geo(stock_slot, stock_pos(), Vector2(cw, ch))
 	_dress_slot(not hm.is_empty() and hm["kind"] in ["draw", "recycle"])
 	var can_cycle: bool = R.can_recycle(st)
-	stock_slot.accessibility_name = "Stock, %d cards" % stock.size() if not stock.is_empty() else ("Stock, empty. Turn the waste over" if can_cycle else "Stock, empty")
+	if not stock.is_empty():
+		stock_slot.accessibility_name = I18n.t("Stock, %d cards") % stock.size()
+	else:
+		stock_slot.accessibility_name = I18n.t("Stock, empty. Turn the waste over") if can_cycle else I18n.t("Stock, empty")
 	recycle_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	recycle_icon.visible = stock.is_empty() and can_cycle
 	recycle_icon.queue_redraw()
 	_geo(waste_slot, waste_pos(), Vector2(cw, ch))
-	waste_slot.accessibility_name = "Waste, %s" % ("empty" if waste.is_empty() else host.card_name(waste[waste.size() - 1]))
+	waste_slot.accessibility_name = I18n.t("Waste, empty") if waste.is_empty() else I18n.t("Waste, %s") % host.card_name(waste[waste.size() - 1])
 	var px: float = _left() + 2.0 * (cw + GAP) + 12.0
 	var py: float = stock_y() + (ch - (3.0 * PIP + 2.0 * 8.0)) / 2.0
 	var passes: int = int(st["passes"])
 	pip_box.size = Vector2(px + PIP, py + 3.0 * PIP + 16.0)
-	pip_box.accessibility_name = "Passes left: %d of %d" % [passes, R.START_PASSES]
+	pip_box.accessibility_name = I18n.t("Passes left: %d of %d") % [passes, R.START_PASSES]
 	for i in pips.size():
 		var p: Panel = pips[i]
 		var on: bool = i < passes
@@ -171,6 +179,7 @@ func place_all() -> void:
 		var f: CardFace = host.face(c)
 		was[c] = f.visible
 		f.visible = false
+		f.pairs = false
 	var sel_card: int = host.selected_card()
 	var lit: Array = []
 	if not hm.is_empty() and hm["kind"] in ["pair", "king"]:
@@ -187,6 +196,7 @@ func place_all() -> void:
 	if not stock.is_empty():
 		var sc: int = stock[stock.size() - 1]
 		_card(sc, stock_pos(), 10, false, was[sc], true)
+	_pair_marks()
 	# hint rings
 	for i in rings.size():
 		var ring: Panel = rings[i]
@@ -201,6 +211,33 @@ func place_all() -> void:
 		if ring.visible:
 			ring.position = pos - Vector2(4, 4)
 			ring.size = Vector2(cw + 8.0, ch + 8.0)
+
+
+## One dashed mark over each free card that makes 13 with the selected card. Each marked card
+## also says so to screen readers (its name ends ", pairs with it"); marks no longer needed are freed.
+func _pair_marks() -> void:
+	var want: Array = host.pair_locs()
+	var marked: Array = []
+	for loc in want:
+		marked.append(R.card_at(host.st, loc))
+	for loc in pair_marks.keys():
+		if not want.has(loc):
+			var old: Control = pair_marks[loc]
+			pair_marks.erase(loc)
+			old.remove_from_group("pair_mark")
+			old.queue_free()
+	for loc in want:
+		var mk: Control = pair_marks.get(loc, null)
+		if mk == null:
+			mk = PairMark.new()
+			root.add_child(mk)
+			pair_marks[loc] = mk
+			mk.show_mark(not host.reduced_motion and not host.instant)
+		mk.position = loc_pos(loc)
+		mk.size = Vector2(cw, ch)
+		mk.z_index = 40
+	for c in 52:
+		host.face(c).pairs = marked.has(c)
 
 
 func _geo(ctl: Control, pos: Vector2, size: Vector2) -> void:

@@ -1,0 +1,10 @@
+{
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pasjans, rešljiv, brez oglasov",
+ "keywords": "piramida,pasjans,solitaire,kartna igra,karte,brez interneta,offline,uganka,razveljavi,namig",
+ "short_description": "Piramidni pasjans offline z rešljivimi delitvami. Brez oglasov in časovnika.",
+ "description": "Piramidni pasjans za enega igralca brez povezave, v vašem tempu.\n\nPokrijte piramido tako, da odstranite proste pare kart, katerih vsota je 13 (As 1, fant 11, dama 12). Kralj gre sam. Obračajte karte iz zaloge in jo pregledajte trikrat.\n\n• Rešljive delitve: ob vklopljeni možnosti »Samo rešljive delitve« (privzeto) ima vsaka delitev zmagovalno pot, ki jo najde vgrajeni reševalnik. Izklopite jo, če želite igrati vse oštevilčene delitve\n• Oštevilčene delitve: ko končate eno, je naslednja en dotik stran\n• Razveljavite poteze, kolikor želite\n• Izbirni namig pokaže naslednjo potezo zmagovalne poti, kadar jo reševalnik najde, in jasno pove, kadar je ne najde; tapnite ?, da izveste, zakaj deluje\n• Ko izberete karto, mehki obrisi prikažejo proste karte, ki z njo tvorijo 13 (to lahko izklopite)\n• Tihi pečati označujejo vašo prvo, 10., 25., 50. in 100. zmagano delitev\n• Jasne karte z izbirnimi štiribarvnimi simboli\n• Večje besedilo, visok kontrast, zmanjšano gibanje ter stikali za zvok in vibracije\n• Igra se shrani po vsaki potezi\n• Besedilo igre v 39 jezikih (strojni prevodi, pregled izvornih govorcev še čaka); referenca je angleščina\n\nNi časovnika, denarja ali stav. Če je »Samo rešljive delitve« izklopljeno, nekaterih delitev ni mogoče počistiti.\n\nDeluje brez povezave. Brez oglasov, računa in zbiranja podatkov.",
+ "promotional_text": "Novo: vsako delitev je mogoče zmagati, namigi sledijo zmagovalni poti, igra je v 39 jezikih. Brez oglasov, računa in časovnika.",
+ "release_notes": "Novo: ob vklopljeni možnosti »Samo rešljive delitve« ima vsaka delitev zmagovalno pot, ki jo najde vgrajeni reševalnik. Namigi zdaj sledijo zmagovalni poti, kadar jo najde. Mehki obrisi kažejo, s katero karto se lahko poveže izbrana karta. Tihi pečati označujejo mejnike. Besedilo igre je zdaj v 39 jezikih."
+}

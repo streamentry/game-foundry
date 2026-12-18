@@ -1,0 +1,10 @@
+{
+ "lang": "lv",
+ "status": "machine translation — native review pending",
+ "subtitle": "Piramīda, bez reklāmām",
+ "keywords": "piramīda,pasjanss,kāršu spēle,bezsaistē,solitaire,patience",
+ "short_description": "Bezsaistes piramīdas pasjanss ar atrisināmiem dalījumiem. Bez reklāmām.",
+ "description": "Bezsaistes piramīdas pasjanss vienam spēlētājam, jūsu tempā.\n\nNoņemiet no piramīdas brīvus kāršu pārus, kuru vērtības kopā ir 13 (Tūzis 1, Džeks 11, Dāma 12). Karalis tiek noņemts atsevišķi. Atklājiet kārtis no krājuma un izejiet to trīs reizes.\n\n• Ja ieslēgts „Tikai atrisināmi dalījumi“ (noklusējums), katram dalījumam ir uzvaras ceļš, ko atrada iebūvētais risinātājs. Izslēdziet, lai spēlētu visus numurētos dalījumus\n• Numurēti dalījumi: pabeidziet vienu, nākamais ir viena pieskāriena attālumā\n• Atsauciet jebkuru gājienu\n• Pēc izvēles padoms rāda nākamo soli uzvaras ceļā, kad risinātājs to atrod, un skaidri paziņo, ja nav atrasts; pieskarieties ?, lai redzētu, kāpēc tas darbojas\n• Pēc kārts izvēles maigi kontūri parāda brīvās kārtis, kas kopā ar to veido 13 (to var izslēgt)\n• Mierīgi zīmogi atzīmē pirmo, 10., 25., 50. un 100. uzvarēto dalījumu\n• Skaidras kārtis ar pēc izvēles četrkrāsu zīmēm\n• Lielāks teksts, Augsts kontrasts, Samazināt kustību un skaņas un vibrācijas slēdži\n• Spēle saglabājas pēc katra gājiena\n• Spēles teksts 39 valodās (mašīntulkojumi, gaida dzimtās valodas pārskatīšanu); atsauce ir angļu valoda\n\nTaimera, naudas un derību nav. Ja „Tikai atrisināmi dalījumi“ ir izslēgts, dažus dalījumus nevar notīrīt.\n\nDarbojas bezsaistē. Bez reklāmām, konta un datu vākšanas.",
+ "promotional_text": "Jaunums: katrs dalījums ir atrisināms, padomi seko uzvaras ceļam un spēle 39 valodās. Bez reklāmām, bez konta, bez taimera.",
+ "release_notes": "Jaunums: ieslēdzot „Tikai atrisināmi dalījumi“, katram dalījumam ir uzvaras ceļš, ko atrada iebūvētais risinātājs. Padomi tagad seko uzvaras ceļam. Maigi kontūri rāda, kuras kārtis sakrīt ar izvēlēto. Mierīgi zīmogi atzīmē svarīgus posmus. Spēles teksts tagad 39 valodās."
+}

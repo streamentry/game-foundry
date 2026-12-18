@@ -1,0 +1,10 @@
+{
+ "lang": "cs",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pyramida solitaire bez reklam",
+ "keywords": "pyramida,pasiáns,karetní hra,solitaire,offline,hlavolam,vrátit zpět,nápověda,karty",
+ "short_description": "Pyramida offline s řešitelnými hrami. Bez reklam, časomíry a účtu.",
+ "description": "Offline pyramida solitaire pro jednoho hráče, vlastním tempem.\n\nOdstraňujte volné dvojice karet, jejichž součet je 13, a tím pyramidu vyčistěte (eso 1, spodek 11, dáma 12). Král se odstraňuje sám. Otáčejte karty ze zásobníku a projděte jím třikrát.\n\n• Řešitelné hry: při zapnuté volbě „Jen řešitelné hry“ (výchozí) má každé rozdání vítěznou cestu, kterou nalezl vestavěný řešitel. Vypnutím si můžete zahrát každou očíslovanou hru\n• Očíslované hry: po dokončení jedné je další na dotyk\n• Vracejte se zpět, jak daleko chcete\n• Volitelná nápověda ukáže další tah vítězné cesty, když ji řešitel najde, a když ne, řekne to přímo; klepnutím na ? zjistíte proč to funguje\n• Po výběru karty měkké obrysy ukazují volné karty, které s ní dají 13 (lze vypnout)\n• Klidné pečeti označují vaši první, desátou, dvacátou pátou, padesátou a stou vyhranou hru\n• Čisté karty s volitelnými čtyřbarevnými symboly\n• Větší text, Vysoký kontrast, Omezit pohyb a přepínače Zvuk a Vibrace\n• Hra se uloží po každém tahu\n• Text hry v 39 jazycích (strojový překlad, čeká na kontrolu rodilým mluvčím); referenční je angličtina\n\nNení tu časomíra, peníze ani sázky. Při vypnutém „Jen řešitelné hry“ některé hry nejdou vyčistit.\n\nHraje offline. Bez reklam, účtu a sběru dat.",
+ "promotional_text": "Novinka: každou hru lze vyhrát, nápovědy vedou vítěznou cestou a hra je v 39 jazycích. Bez reklam, účtu a časomíry.",
+ "release_notes": "Novinka: při zapnuté volbě „Jen řešitelné hry“ má každé rozdání vítěznou cestu, kterou nalezl vestavěný řešitel. Nápovědy nyní vedou vítěznou cestou, pokud ji lze najít. Měkké obrysy ukazují, které karty ladí s vybranou. Klidné pečeti označují milníky. Text hry je nyní v 39 jazycích."
+}
