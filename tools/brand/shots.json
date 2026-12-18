@@ -523,20 +523,24 @@
    "No ads, no forced guess"
   ],
   [
+   "lose",
+   "See which number proved it"
+  ],
+  [
+   "swept",
+   "A swept field blooms"
+  ],
+  [
    "hold",
    "Hold a square to flag"
   ],
   [
-   "launch",
-   "First tap is always safe"
+   "menu",
+   "Badges and a daily board"
   ],
   [
-   "help",
-   "Rules one tap away"
-  ],
-  [
-   "win",
-   "Sweep the board"
+   "mid@ja",
+   "Menus and hints in 76 languages"
   ]
  ],
  "dominoes-table": [
