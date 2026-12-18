@@ -15,6 +15,7 @@ const Chapters = preload("res://scripts/chapters.gd")
 const TapMode = preload("res://scripts/tap_mode.gd")
 const Gallery = preload("res://scripts/gallery.gd")
 const Coach = preload("res://scripts/coach.gd")
+const HelpSheet = preload("res://scripts/help_sheet.gd")
 const TITLE:String="Nonogram Canvas"
 const SETTINGS_PATH:String="user://settings.json"
 const PAPER:Color=Color("#F7F0E1")
@@ -49,7 +50,10 @@ var grid:GridContainer
 var heading:Label
 var chapter_label:Label
 var status_label:Label
-var help_label:Label
+var help_button:Button
+var help_panel        # the HelpSheet control (untyped: it has its own open() and reduced_motion)
+var last_why:String="" # the last hint's sentence, shown under "Why?" on the help sheet
+const CLEAR:Color=Color(0,0,0,0)
 var next_button:Button
 var prev_button:Button
 var undo_button:Button
@@ -245,9 +249,16 @@ func _build_ui()->void:
     var column:=VBoxContainer.new()
     margin.add_child(column)
     column.add_theme_constant_override("separation",12)
-    column.add_child(_label("NONOGRAM CANVAS / PICTURE IN NUMBERS",16,INK_MUTED))
-    column.add_child(_label("Let the picture appear.",28))
-    column.add_child(_label("The numbers by each row and column give the lengths of its blocks of filled squares, in order. Blocks have at least one empty square between them. Mark every square filled or empty.",16))
+    # Header: the game's name and the round "?" button. The rules live behind "?".
+    var header:=HBoxContainer.new()
+    header.add_theme_constant_override("separation",12)
+    var title:=_label(TITLE,28)
+    title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    title.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+    header.add_child(title)
+    help_button=_help_button()
+    header.add_child(help_button)
+    column.add_child(header)
     heading=_label("",16)
     column.add_child(heading)
     chapter_label=_label("",16,INK_MUTED)
@@ -274,8 +285,6 @@ func _build_ui()->void:
     # One status line under the board: the clue count and squares marked, or a message.
     status_label=_label("",16)
     column.add_child(status_label)
-    help_label=_label("Tap a square: filled → crossed empty → unknown.",16,INK_MUTED)
-    column.add_child(help_label)
     tap_mode_button=_button(TapMode.label(tap_mode),_cycle_tap_mode)
     _outline_style(tap_mode_button)
     var mode_row:=_row()
@@ -327,6 +336,42 @@ func _build_ui()->void:
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
     column.add_child(_label("No timer, no account, no ads. Your progress stays on this device.",16))
+    # Added last so it covers the play screen; hidden until the "?" button opens it.
+    help_panel=HelpSheet.new()
+    add_child(help_panel)
+    help_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(help_panel)
+
+## The "?" button in the header: a round outline icon button that opens the help sheet.
+func _help_button()->Button:
+    var item:=Button.new()
+    item.text="?"
+    item.accessibility_name=tr("Help")
+    item.custom_minimum_size=Vector2(48,48)
+    item.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+    item.add_theme_font_size_override("font_size",22)
+    for kv in [["normal",INK,2],["hover",INK,2],["pressed",INK,2],["focus",FOCUS,3]]:
+        var box:=StyleBoxFlat.new()
+        box.bg_color=SOFT if kv[0]=="hover" or kv[0]=="pressed" else CLEAR
+        box.border_color=kv[1]
+        box.set_border_width_all(kv[2])
+        box.set_corner_radius_all(24)
+        item.add_theme_stylebox_override(kv[0],box)
+    for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+        item.add_theme_color_override(mode,INK)
+    item.pressed.connect(open_help)
+    return item
+
+## Opens the help sheet with the last hint's sentence. Focus returns to the control
+## that had it (or to the "?" button when nothing had focus).
+func open_help()->void:
+    if help_panel.visible:return
+    var focus:Control=get_viewport().gui_get_focus_owner()
+    help_panel.reduced_motion=motion.reduced_motion
+    help_panel.open(last_why,focus if focus!=null else help_button)
+
+func help_sheet():
+    return help_panel
 
 ## The coach card sits above the board. It is not modal: board input is never blocked.
 func _build_coach_card()->PanelContainer:
@@ -435,6 +480,7 @@ func _new_clue(text_value:String,px:int,font:int)->Button:
 func _load_level()->void:
     level=Factory.make(_board_index())
     history.clear()
+    last_why=""
     milestone_line=""
     current_cell=-1
     for old in grid.get_children():
@@ -521,6 +567,7 @@ func _write(index:int,value:int)->bool:
 func _hint()->void:
     var key:String=_hint_key()
     var hint:Dictionary=Hints.next_hint(level,_entries(),Factory.reference_solution(_board_index()))
+    last_why=Hints.why(hint)   # worked out before a reveal changes the board, for the "?" sheet
     var action:String=HintLog.step(key,str(_entries()),hint)
     if action=="reveal":
         var cell_index:int=int(hint["cells"][0])
@@ -648,12 +695,9 @@ func _refresh()->void:
         heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
     else:
         heading.text=tr("PUZZLE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
-    var journey_board:bool=not daily
     chapter_label.visible=not daily
     chapter_label.text="" if daily else Chapters.line(int(state["level"]),Factory.COUNT)
     badge_label.text=_badge_text()
-    # The coach already teaches the tap cycle; the help line waits until it is done.
-    help_label.visible=journey_board and int(state["level"])==0 and coach_step==Coach.DONE
     var filled:int=0
     for i in range(cells.size()):
         var item:Button=cells[i]
@@ -700,8 +744,13 @@ func _refresh()->void:
     # After a solve, Next is the next action and takes the one primary fill; until then the board is the primary group.
     if solved and not daily and Progress.can_advance(state):
         _style(next_button,ACCENT,WHITE,true,ACCENT_HOVER,ACCENT_PRESSED)
+        # The primary style replaces the nav padding; give "Next" room inside its fill.
+        for mode in ["normal","hover","pressed","disabled"]:
+            var box:StyleBoxFlat=next_button.get_theme_stylebox(mode)
+            box.content_margin_left=20
+            box.content_margin_right=20
     else:
-        _quiet_style(next_button)
+        _nav_item(next_button)
     daily_button.text="Back to my boards" if daily else "Today's board"
     daily_button.accessibility_name=daily_button.text
     daily_label.text=Daily.status_text(Daily.today())
@@ -923,3 +972,39 @@ func _share()->void:
             challenge+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(challenge)
     status_label.text="Challenge text prepared where clipboard access allows."
+
+## QA/store capture only (tools/qa_shot.gd); never called during play. Shows resting
+## states with motion reduced. Saves written here live under the capture's temporary HOME.
+func qa_mode(mode:String)->void:
+    _apply_reduced_motion(true)
+    coach_step=Coach.DONE
+    if mode=="hint" or mode=="help":
+        _hint()
+        _hint()
+        _hint()
+        _refresh()
+        if mode=="help":
+            open_help()
+    elif mode=="mid":
+        _qa_board(QA_BOARD)
+        _qa_fill(14)
+    elif mode=="solved":
+        _qa_board(QA_BOARD)
+        _qa_fill(level["size"]*level["size"])
+    elif mode=="daily":
+        _daily_pressed()
+        _qa_fill(8)
+    _refresh()
+
+const QA_BOARD:int=61   # "Bee", a 6x6 board with a clear picture
+
+func _qa_board(index:int)->void:
+    state["unlocked"]=maxi(int(state["unlocked"]),index+1)
+    Progress.set_level(state,index)
+    _load_level()
+
+## Marks the first `count` squares as the answer has them (filled or crossed).
+func _qa_fill(count:int)->void:
+    var answer:Array=Factory.reference_solution(_board_index())
+    for i in range(mini(count,answer.size())):
+        _set_entry(i,int(answer[i]))

@@ -102,3 +102,22 @@ Step 3 of 3: Make every row and column match its numbers.,Step 3 of 3: Make ever
 "%s, done","%s, done"
 "Column %d clue %s","Column %d clue %s"
 "Row %d clue %s","Row %d clue %s"
+Help,Help
+How to play,How to play
+Key,Key
+Why?,Why?
+No hint used on this board yet.,No hint used on this board yet.
+Tap a square to fill it.,Tap a square to fill it.
+Tap it again to cross it out as empty.,Tap it again to cross it out as empty.
+"Each number is a block of filled squares, in order, with a gap between blocks.","Each number is a block of filled squares, in order, with a gap between blocks."
+"A filled square, part of the picture.","A filled square, part of the picture."
+"A crossed square, marked empty.","A crossed square, marked empty."
+A square you have not decided yet.,A square you have not decided yet.
+"A clue line that matches, done.","A clue line that matches, done."
+The clues for the square you just tapped.,The clues for the square you just tapped.
+"Every board has one answer, found by logic alone. No timer, no account.","Every board has one answer, found by logic alone. No timer, no account."
+Filling this square gives its row or column more filled squares than its clue allows.,Filling this square gives its row or column more filled squares than its clue allows.
+This square is part of the picture: its row and column clues need it filled.,This square is part of the picture: its row and column clues need it filled.
+"Every way to fit the clue %s into %s agrees on %d %s %s, so they are certain.","Every way to fit the clue %s into %s agrees on %d %s %s, so they are certain."
+"Every way to fit the clue %s into %s around your marks agrees on %d %s %s, so they are certain.","Every way to fit the clue %s into %s around your marks agrees on %d %s %s, so they are certain."
+"No line forces a square yet, so the hint uses %s, the line with the fewest open squares.","No line forces a square yet, so the hint uses %s, the line with the fewest open squares."
