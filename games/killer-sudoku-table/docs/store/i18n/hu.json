@@ -1,0 +1,10 @@
+{
+  "lang": "hu",
+  "status": "machine translation — native review pending",
+  "subtitle": "Killer Sudoku, reklám nélkül",
+  "keywords": "összegek,ketrecek,logika,számrejtvény,jegyzet,napi,internet nélkül,calcudoku,9x9",
+  "short_description": "Killer Sudoku offline: 60 tábla, ketreces összegek, tippek. Reklám nélkül.",
+  "promotional_text": "Ketrecek és összegek nyugodt 9x9-es rácson: hatvan ellenőrzött tábla, minden nap új tábla és magyarázó tippek. Reklám és időzítő nélkül.",
+  "description": "Játssz Killer Sudokut offline, a saját tempódban: reklám, időzítő és fiók nélkül.\n\nMinden sorban, oszlopban és 3x3-as dobozban az 1-től 9-ig terjedő számok egyszer szerepelnek. Minden szaggatott ketrec sarkában lévő kis szám a benne lévő számok összege, ketrecen belül nincs ismétlés.\n\n• Hatvan számozott tábla Könnyű, Közepes és Nehéz szinten, majd végtelen új. Minden táblát megoldó program ellenőriz: pontosan egy megoldása van, és csak logikával megfejthető\n• Napi tábla: minden nap egy új, mindenki számára ugyanaz, külön a haladásodtól\n• Ketrecösszegek: válassz ki egy mezőt, és a tábla alatt megjelennek a számkészletek, amelyek még beleférnek a ketrecbe. A menüben kikapcsolható\n• A tippek először a következő mezőt világítják meg; koppints a ? gombra, és egy világos mondatban megtudod, miért\n• Ceruzás jegyzetek, korlátlan visszavonás és újra, valamint választható ellenőrzés közben\n• Jelvények 10, 25 és 50 tábla után, és a hatvan befejezéséért\n• Nagy számok, nagyobb szöveg, nagy kontraszt, csökkentett mozgás, valamint hang- és rezgéskapcsoló\n• Menük, szabályok és tippek 76 nyelven\n\nOffline játszható. Nincs reklám, vásárlás, fiók és adatgyűjtés. A játék az eszközödön mentődik.",
+  "release_notes": "Hatvan számozott tábla, mindegyik megoldó programmal ellenőrizve. Minden nap új tábla. A ketrecösszegek megmutatják, mely számkészletek férnek még a ketrecbe. Jelvények 10, 25 és 50 tábla után. Menük, szabályok és tippek 76 nyelven. A ceruzás jegyzetek egy egyébként üres táblán mostantól mentésre kerülnek."
+}

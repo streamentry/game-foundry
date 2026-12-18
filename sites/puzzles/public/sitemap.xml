@@ -1,46 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://runlumi.app/games/</loc></url>
+  <url><loc>https://runlumi.app/games/acrostic-notes/</loc></url>
   <url><loc>https://runlumi.app/games/akari-evening/</loc></url>
+  <url><loc>https://runlumi.app/games/backgammon-table/</loc></url>
   <url><loc>https://runlumi.app/games/battleship-harbor/</loc></url>
   <url><loc>https://runlumi.app/games/bridge-isles/</loc></url>
   <url><loc>https://runlumi.app/games/cage-hearth/</loc></url>
+  <url><loc>https://runlumi.app/games/canasta-table/</loc></url>
   <url><loc>https://runlumi.app/games/checkers-porch/</loc></url>
+  <url><loc>https://runlumi.app/games/chess-puzzles-table/</loc></url>
+  <url><loc>https://runlumi.app/games/codeword-press/</loc></url>
+  <url><loc>https://runlumi.app/games/crazy-eights-table/</loc></url>
   <url><loc>https://runlumi.app/games/cribbage-table/</loc></url>
+  <url><loc>https://runlumi.app/games/daily-fill-in/</loc></url>
+  <url><loc>https://runlumi.app/games/daily-logic-mystery/</loc></url>
+  <url><loc>https://runlumi.app/games/dominoes-table/</loc></url>
+  <url><loc>https://runlumi.app/games/dust-and-gold/</loc></url>
+  <url><loc>https://runlumi.app/games/empty-boat/</loc></url>
   <url><loc>https://runlumi.app/games/euchre-table/</loc></url>
+  <url><loc>https://runlumi.app/games/farkle-table/</loc></url>
+  <url><loc>https://runlumi.app/games/four-in-a-row-table/</loc></url>
+  <url><loc>https://runlumi.app/games/freecell-table/</loc></url>
   <url><loc>https://runlumi.app/games/futoshiki-terrace/</loc></url>
+  <url><loc>https://runlumi.app/games/gin-rummy-table/</loc></url>
   <url><loc>https://runlumi.app/games/good-eye/</loc></url>
+  <url><loc>https://runlumi.app/games/hanafuda-garden/</loc></url>
   <url><loc>https://runlumi.app/games/hearts-table/</loc></url>
   <url><loc>https://runlumi.app/games/hidato-walk/</loc></url>
   <url><loc>https://runlumi.app/games/hitori-grove/</loc></url>
   <url><loc>https://runlumi.app/games/kakuro-compass/</loc></url>
+  <url><loc>https://runlumi.app/games/killer-sudoku-table/</loc></url>
   <url><loc>https://runlumi.app/games/kropki-pairs/</loc></url>
   <url><loc>https://runlumi.app/games/kuromasu-windows/</loc></url>
   <url><loc>https://runlumi.app/games/ledger-math/</loc></url>
   <url><loc>https://runlumi.app/games/loop-lantern/</loc></url>
   <url><loc>https://runlumi.app/games/mancala-shore/</loc></url>
+  <url><loc>https://runlumi.app/games/mine-sweep-table/</loc></url>
   <url><loc>https://runlumi.app/games/monsoon-arcology/</loc></url>
   <url><loc>https://runlumi.app/games/nonogram-canvas/</loc></url>
+  <url><loc>https://runlumi.app/games/note-and-dissolve/</loc></url>
   <url><loc>https://runlumi.app/games/number-pyramid/</loc></url>
   <url><loc>https://runlumi.app/games/numberlink-paths/</loc></url>
   <url><loc>https://runlumi.app/games/nurikabe-bay/</loc></url>
   <url><loc>https://runlumi.app/games/odd-bloom/</loc></url>
   <url><loc>https://runlumi.app/games/one-path/</loc></url>
   <url><loc>https://runlumi.app/games/orbit-decay/</loc></url>
+  <url><loc>https://runlumi.app/games/pinochle-parlor/</loc></url>
   <url><loc>https://runlumi.app/games/pipe-garden/</loc></url>
+  <url><loc>https://runlumi.app/games/pneuma/</loc></url>
+  <url><loc>https://runlumi.app/games/pyramid-table/</loc></url>
   <url><loc>https://runlumi.app/games/quiet-camp/</loc></url>
   <url><loc>https://runlumi.app/games/quiet-shot/</loc></url>
   <url><loc>https://runlumi.app/games/renzoku-meadow/</loc></url>
   <url><loc>https://runlumi.app/games/ripple-rooms/</loc></url>
+  <url><loc>https://runlumi.app/games/karma-ripples/</loc></url>
   <url><loc>https://runlumi.app/games/shikaku-garden/</loc></url>
   <url><loc>https://runlumi.app/games/skyline-steps/</loc></url>
   <url><loc>https://runlumi.app/games/sliding-tiles/</loc></url>
+  <url><loc>https://runlumi.app/games/slowstep/</loc></url>
   <url><loc>https://runlumi.app/games/spades-table/</loc></url>
   <url><loc>https://runlumi.app/games/star-atlas/</loc></url>
+  <url><loc>https://runlumi.app/games/stillness-detective/</loc></url>
   <url><loc>https://runlumi.app/games/stomplands/</loc></url>
   <url><loc>https://runlumi.app/games/takuzu-lab/</loc></url>
   <url><loc>https://runlumi.app/games/tangram-atelier/</loc></url>
+  <url><loc>https://runlumi.app/games/ten-pair-table/</loc></url>
+  <url><loc>https://runlumi.app/games/difficult-guest/</loc></url>
+  <url><loc>https://runlumi.app/games/gateless-gate/</loc></url>
+  <url><loc>https://runlumi.app/games/second-arrow/</loc></url>
   <url><loc>https://runlumi.app/games/thermometer-studio/</loc></url>
+  <url><loc>https://runlumi.app/games/tripeaks-table/</loc></url>
   <url><loc>https://runlumi.app/games/unfollow/</loc></url>
   <url><loc>https://runlumi.app/games/vowel-garden/</loc></url>
   <url><loc>https://runlumi.app/games/word-ladder-lane/</loc></url>
@@ -48,4 +78,5 @@
   <url><loc>https://runlumi.app/games/word-square-studio/</loc></url>
   <url><loc>https://runlumi.app/games/yatzy-veranda/</loc></url>
   <url><loc>https://runlumi.app/games/privacy/</loc></url>
+  <url><loc>https://runlumi.app/games/terms/</loc></url>
 </urlset>

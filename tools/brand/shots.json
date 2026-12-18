@@ -189,20 +189,20 @@
  ],
  "checkers-porch": [
   [
-   "launch",
-   "Classic checkers, calm and clear"
+   "two",
+   "Two players on one phone"
   ],
   [
    "mid",
-   "Play June, Walt or Rosa"
+   "Or play June, Walt or Rosa"
   ],
   [
    "jump",
    "When a jump is open, you are told"
   ],
   [
-   "crown",
-   "Reach the far row, earn a crown"
+   "help",
+   "Rules and a key, one tap away"
   ],
   [
    "menu",
@@ -519,12 +519,16 @@
  ],
  "mine-sweep-table": [
   [
-   "launch",
-   "No timer, no ads"
+   "mid",
+   "No ads, no forced guess"
   ],
   [
-   "mid",
-   "Hints show the move"
+   "hold",
+   "Hold a square to flag"
+  ],
+  [
+   "launch",
+   "First tap is always safe"
   ],
   [
    "help",
@@ -654,7 +658,15 @@
   ],
   [
    "mid",
+   "Cage sums show what fits"
+  ],
+  [
+   "hint",
    "Hints show the move"
+  ],
+  [
+   "journey",
+   "Sixty boards, plus one a day"
   ],
   [
    "help",

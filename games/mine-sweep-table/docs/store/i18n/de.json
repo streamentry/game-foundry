@@ -1,0 +1,10 @@
+{
+  "lang": "de",
+  "status": "machine translation — native review pending",
+  "subtitle": "Minensucher: Logik, werbefrei",
+  "keywords": "minesweeper,minen,bombe,flagge,klassisch,gehirn,täglich,rückgängig,tipp,offline,wifi",
+  "short_description": "Offline Minensucher ohne Raten. Halten für Flagge. Keine Werbung.",
+  "description": "Klassischer Minensucher, den Sie mit Logik lösen können. Jedes Brett wird von einem Löser geprüft, damit es sich ohne glücklichen Tipp räumen lässt: am Ende gibt es kein 50/50. Spielen Sie offline, ohne Werbung, ohne Timer und ohne Konto.\n\n• Halten Sie ein Feld, um eine Flagge zu setzen, und tippen Sie, um es aufzudecken. Bevorzugen Sie einen Tipp pro Aktion? Wechseln Sie in den Flaggenmodus\n• Tippen Sie auf eine Zahl, deren Flaggen alle gesetzt sind, um die Felder darum herum zu öffnen\n• Ihr erster Tipp ist immer sicher und öffnet einen Bereich\n• Drei Brettgrößen für das Telefon, dazu ein tägliches Brett für jede Größe\n• Hinweise öffnen ein Feld, das die Zahlen als sicher belegen; „Warum?“ erklärt die Begründung in einem Satz\n• Unbegrenztes Rückgängigmachen während des Spiels und ein Rückgängigmachen nach einer Mine\n• Zahlen tragen Punkte zusätzlich zur Farbe; große Felder, hoher Kontrast und größere Schrift sind eingebaut\n• Ein optionaler Timer, der aus bleibt, bis Sie ihn einschalten\n\nKeine Konten, Käufe oder Tracking. Ihr Spiel wird auf Ihrem Gerät gespeichert. Der Spieltext ist auf Englisch.",
+  "promotional_text": "Neu: Feld halten, um eine Flagge zu setzen. Jedes Brett lässt sich logisch lösen, ganz ohne 50/50-Raten. Keine Werbung, kein Timer.",
+  "release_notes": "Feld halten, um eine Flagge zu setzen: Um das Feld füllt sich ein Ring, dann fällt die Flagge. Im Flaggenmodus gräbt Halten stattdessen. Die Modusschaltflächen bleiben, wenn Sie ein Tippen pro Aktion bevorzugen. Das Spiel heißt jetzt Minesweeper Table."
+}

@@ -109,6 +109,17 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, font: Font, ink: Color,
 			ci.draw_arc(c, u * 0.40, 0.0, TAU, 40, P.ON_VIOLET, maxf(2.0, u * 0.03), true)
 			var k2 := u * 0.18
 			ci.draw_polyline(PackedVector2Array([c + Vector2(-k2 * 1.4, 0), c + Vector2(-k2 * 0.4, k2 * 1.0), c + Vector2(k2 * 1.5, -k2 * 1.1)]), P.ON_VIOLET, u * 0.09, true)
+		"badge":
+			# A milestone seal: a violet rosette with an ink outline and two ribbon tails.
+			var bc := c + Vector2(0, -u * 0.12)
+			var br := u * 0.30
+			ci.draw_colored_polygon(PackedVector2Array([bc + Vector2(-br * 0.5, br * 0.7), bc + Vector2(-br * 0.95, u * 0.46), bc + Vector2(-br * 0.35, u * 0.40), bc + Vector2(0, br * 0.9)]), ink)
+			ci.draw_colored_polygon(PackedVector2Array([bc + Vector2(br * 0.5, br * 0.7), bc + Vector2(br * 0.95, u * 0.46), bc + Vector2(br * 0.35, u * 0.40), bc + Vector2(0, br * 0.9)]), ink)
+			ci.draw_circle(bc, br, accent)
+			ci.draw_arc(bc, br, 0.0, TAU, 40, ink, lw, true)
+			ci.draw_arc(bc, br * 0.72, 0.0, TAU, 40, ink, maxf(1.0, lw * 0.5), true)
+			var k4 := u * 0.12
+			ci.draw_polyline(PackedVector2Array([bc + Vector2(-k4 * 1.3, 0), bc + Vector2(-k4 * 0.3, k4 * 0.9), bc + Vector2(k4 * 1.4, -k4 * 1.0)]), ink, maxf(2.0, u * 0.08), true)
 		"done":
 			var k3 := u * 0.2
 			ci.draw_polyline(PackedVector2Array([c + Vector2(-k3, 0), c + Vector2(-k3 * 0.3, k3 * 0.8), c + Vector2(k3, -k3 * 0.8)]), ink, lw * 1.2, true)

@@ -1,0 +1,10 @@
+{
+  "lang": "da",
+  "status": "machine translation — native review pending",
+  "subtitle": "Minesøger: logik, uden reklame",
+  "keywords": "mine,bombe,flag,klassisk,hjerne,daglig,gitter,fortryd,hint,offline,wifi,sweeper",
+  "short_description": "Offline minesøger uden gætteri. Hold for flag. Ingen reklamer.",
+  "description": "Klassisk minesøger, som du kan gennemføre med logik. Hvert bræt er kontrolleret af en løser, så det kan ryddes uden et heldigt gæt: der er ingen 50/50 til sidst. Spil offline uden reklamer, timer eller konto.\n\n• Hold et felt for at sætte flag, og tryk for at grave. Foretrækker du ét tryk pr. handling? Skift til flagtilstand\n• Tryk på et tal, hvis flag alle er sat, for at åbne felterne omkring det\n• Dit første tryk er altid sikkert og åbner et område\n• Tre brætstørrelser, tilpasset en telefon, plus et dagligt bræt for hver størrelse\n• Hints åbner et felt, som tallene beviser er sikkert; „Hvorfor?“ forklarer begrundelsen i én sætning\n• Ubegrænset fortryd, mens du spiller, og ét fortryd efter en mine\n• Tallene har prikker og ikke kun farve; store felter, høj kontrast og større tekst er indbygget\n• En valgfri timer, slukket indtil du tænder den\n\nIngen konti, køb eller sporing. Dit spil gemmes på din enhed. Spilteksten er på engelsk.",
+  "promotional_text": "Nyt: hold et felt for at sætte flag. Hvert bræt kan løses med logik, uden 50/50-gæt. Ingen reklamer og ingen timer.",
+  "release_notes": "Hold et felt for at sætte flag: en ring fyldes rundt om feltet, og så falder flaget. I flagtilstand graver et hold i stedet. Tilstandsknapperne er der, hvis du foretrækker ét tryk pr. handling. Spillet hedder nu Minesweeper Table."
+}

@@ -1,10 +1,11 @@
-"""Generate the static support + privacy site for the puzzle catalog.
+"""Generate the static support, privacy and terms site for the puzzle catalog.
 
 Output: sites/puzzles/public/ (deployed as the streamentry-puzzles Worker, served at
 https://runlumi.app/games/). Run tools/store_catalog/site_seo.py afterwards for canonical,
 sitemap, robots and llms.txt metadata. This script does not yet reproduce the hand-tuned
 index, privacy and 404 pages, so review the diff before committing a regenerated tree.
-Usage: python3 tools/store_catalog/site.py
+Usage: python3 tools/store_catalog/site.py              # regenerate the whole tree
+       python3 tools/store_catalog/site.py --add-missing  # only add support pages that are missing
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import html
 import json
 import os
 import shutil
+import sys
 from pathlib import Path
 
 from catalog import ROOT, games
@@ -20,6 +22,7 @@ OUT = ROOT / "sites" / "puzzles" / "public"
 PUBLISHER = "CLOUDJET SOLUTIONS PTE. LTD."
 EMAIL = "hi@mosselora.com"
 UPDATED = "30 November 2026"
+TERMS_UPDATED = "18 December 2026"
 PROGRESS_NOTE = "Progress is saved on your device only. Deleting the app removes it; there is no cloud backup."
 
 CSS = """
@@ -43,7 +46,7 @@ def page(title: str, body: str, depth: int) -> str:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>
 <link rel="stylesheet" href="{up}style.css"></head><body><main>{body}
-<footer>Published by {PUBLISHER} · <a href="{up}privacy/">Privacy policy</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></footer>
+<footer>Published by {PUBLISHER} · <a href="{up}privacy/">Privacy policy</a> · <a href="{up}terms/">Terms of service</a> · <a href="mailto:{EMAIL}">{EMAIL}</a></footer>
 </main></body></html>"""
 
 
@@ -62,6 +65,27 @@ device. Deleting the app deletes it. Some games keep nothing between launches.</
 is collected, no data from children is collected.</p>
 <h2>Contact</h2><p>Questions about privacy: <a href="mailto:{EMAIL}">{EMAIL}</a>.
 If this policy changes, the new version will be posted here with a new date.</p>""", 1)
+
+
+def terms() -> str:
+    return page("Terms of service — Streamentry Puzzles", f"""
+<p class="eyebrow">Streamentry Puzzles</p><h1>Terms of service</h1>
+<p>Last updated {TERMS_UPDATED}. These terms cover every game listed on <a href="../">this site</a>,
+published by {PUBLISHER} on the App Store and Google Play.</p>
+<h2>Using the games</h2><p>The games are free to download and play for your own personal,
+non-commercial use. There are no accounts, purchases, subscriptions or advertising. You may not copy,
+resell, decompile or redistribute the games except where the law allows it.</p>
+<h2>Store terms</h2><p>You get each game from the App Store or Google Play, and that store's own terms
+also apply. On Apple devices, Apple's standard Licensed Application End User License Agreement governs
+your licence to use the game.</p>
+<h2>Your data</h2><p>The games collect no personal data. See the <a href="../privacy/">privacy policy</a>.
+Progress and settings stay on your device.</p>
+<h2>No warranty</h2><p>We work hard to make the games correct, readable and reliable, but they are
+provided as they are, without warranties beyond those the law requires. We are not liable for indirect
+losses, to the extent the law allows. Nothing in these terms limits rights you have as a consumer
+under the law where you live.</p>
+<h2>Changes and contact</h2><p>If these terms change, the new version will be posted here with a new
+date. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>""", 1)
 
 
 def support(game) -> str:
@@ -84,6 +108,20 @@ def index(all_games) -> str:
 <ul class="games">{items}</ul>""", 0)
 
 
+def add_missing(all_games) -> None:
+    """Write support pages for released games that have none, leaving every existing page alone."""
+    added = []
+    for g in all_games:
+        d = OUT / g.slug
+        if (d / "index.html").exists():
+            continue
+        d.mkdir(exist_ok=True)
+        (d / "index.html").write_text(support(g))
+        shutil.copy(g.path / "icon.png", d / "icon.png")
+        added.append(g.slug)
+    print("added", len(added), " ".join(added))
+
+
 def main() -> None:
     # Only released games get support pages: those with an App Store record in
     # $STORE_OUT/apple_apps.json (when available), store copy and an icon.
@@ -92,18 +130,23 @@ def main() -> None:
     all_games = [g for g in games()
                  if (g.store_dir / "en-US.json").exists() and (g.path / "icon.png").exists()
                  and (released is None or g.slug in released)]
+    if "--add-missing" in sys.argv[1:]:
+        add_missing(all_games)
+        return
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "privacy").mkdir(parents=True)
+    (OUT / "terms").mkdir()
     (OUT / "style.css").write_text(CSS)
     (OUT / "index.html").write_text(index(all_games))
     (OUT / "privacy" / "index.html").write_text(privacy())
+    (OUT / "terms" / "index.html").write_text(terms())
     for g in all_games:
         d = OUT / g.slug
         d.mkdir()
         (d / "index.html").write_text(support(g))
         shutil.copy(g.path / "icon.png", d / "icon.png")
-    print("pages", len(all_games) + 2)
+    print("pages", len(all_games) + 3)
 
 
 if __name__ == "__main__":

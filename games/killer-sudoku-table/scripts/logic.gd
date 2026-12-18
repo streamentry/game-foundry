@@ -10,6 +10,7 @@ extends RefCounted
 
 const R = preload("res://scripts/rules.gd")
 const S = preload("res://scripts/solver.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const TIER_NAMES := ["singles and cage sums", "hidden singles and cage combinations", "the 45 rule and locked cages"]
 
@@ -100,9 +101,9 @@ static func _cage_sum(p: Dictionary, vals: Array, st: Dictionary, cells: Array) 
 			if int(vals[c]) == 0:
 				var total: int = p["sums"][k]
 				if (cells[k] as Array).size() == 1:
-					return _make(c, d, "cage_sum", 0, cells[k], "This group is a single square, so its total is the number: %d." % d)
+					return _make(c, d, "cage_sum", 0, cells[k], I18n.t("This group is a single square, so its total is the number: %d.") % d)
 				return _make(c, d, "cage_sum", 0, cells[k],
-					"This cage totals %d and the other cells add to %d, so this cell is %d." % [total, total - d, d])
+					I18n.t("This cage totals %d and the other cells add to %d, so this cell is %d.") % [total, total - d, d])
 	return {}
 
 
@@ -113,10 +114,10 @@ static func _naked(p: Dictionary, vals: Array, st: Dictionary, cand: PackedInt32
 		var d := int(R.digits_of(cand[i])[0])
 		var sud: int = ~(st["row"][i / 9] | st["col"][i % 9] | st["box"][R.box(i)]) & 511
 		if R.pop(sud) == 1:
-			return _make(i, d, "naked", 0, [], "Its row, column and box already hold every number except %d." % d)
+			return _make(i, d, "naked", 0, [], I18n.t("Its row, column and box already hold every number except %d.") % d)
 		var k := int(p["cage"][i])
 		return _make(i, d, "naked_cage", 0, cells[k],
-			"The cage total %d, with its row, column and box, leaves only %d here." % [int(p["sums"][k]), d])
+			I18n.t("The cage total %d, with its row, column and box, leaves only %d here.") % [int(p["sums"][k]), d])
 	return {}
 
 
@@ -142,7 +143,7 @@ static func _hidden(_p: Dictionary, vals: Array, st: Dictionary, cand: PackedInt
 					spot = c
 			if n == 1:
 				return _make(spot, d, "hidden", 1, us[u],
-					"In this %s, %d has no other place to go." % [R.unit_name(u), d])
+					I18n.t("In this %s, %d has no other place to go.") % [R.unit_name(u), d])
 	return {}
 
 
@@ -165,7 +166,7 @@ static func _cage_required(p: Dictionary, vals: Array, st: Dictionary, cand: Pac
 			if n == 1:
 				var total: int = p["sums"][k]
 				return _make(spot, d, "cage_required", 1, cells[k],
-					"This cage totals %d, so it must hold a %d, and only this cell can." % [total, d])
+					I18n.t("This cage totals %d, so it must hold a %d, and only this cell can.") % [total, d])
 	return {}
 
 
@@ -207,7 +208,7 @@ static func _forty_five(p: Dictionary, vals: Array, cells: Array) -> Dictionary:
 			var d: int = 45 - inside_sum - known
 			if d >= 1 and d <= 9:
 				return _make(open[0], d, "innie", 2, us[u],
-					"The cages inside this %s add up to %d, so its last cell is %d." % [R.unit_name(u), inside_sum, d])
+					I18n.t("The cages inside this %s add up to %d, so its last cell is %d.") % [R.unit_name(u), inside_sum, d])
 		# Outie: cells of the touching cages that lie outside the unit.
 		open = []
 		known = 0
@@ -224,7 +225,7 @@ static func _forty_five(p: Dictionary, vals: Array, cells: Array) -> Dictionary:
 				var marks: Array = us[u].duplicate()
 				marks.append(open[0])
 				return _make(open[0], d2, "outie", 2, marks,
-					"The cages over this %s stick out by one cell, which must be %d." % [R.unit_name(u), d2])
+					I18n.t("The cages over this %s stick out by one cell, which must be %d.") % [R.unit_name(u), d2])
 	return {}
 
 ## Locked cages: a cage whose open cells all lie in one unit must hold its required digits
@@ -294,7 +295,7 @@ static func _locked(p: Dictionary, vals: Array, st: Dictionary, cand: PackedInt3
 
 static func _locked_step(p: Dictionary, cell: int, digit: int, rec: Dictionary, cells: Array) -> Dictionary:
 	var req := digits_text(int(rec["req"]))
-	var text := "The lit cage, total %d, sits in this %s and must hold %s, so %d is left here." % [
+	var text := I18n.t("The lit cage, total %d, sits in this %s and must hold %s, so %d is left here.") % [
 		int(p["sums"][int(rec["k"])]), R.unit_name(int(rec["u"])), req, digit]
 	var marks: Array = (cells[int(rec["k"])] as Array).duplicate()
 	return _make(cell, digit, "locked", 2, marks, text)
@@ -303,11 +304,12 @@ static func _locked_step(p: Dictionary, cell: int, digit: int, rec: Dictionary, 
 static func digits_text(mask: int) -> String:
 	var ds := R.digits_of(mask)
 	if ds.size() == 1:
-		return "a %d" % ds[0]
-	var parts: Array[String] = []
-	for d in ds:
-		parts.append(str(d))
-	return "%s and %s" % [", ".join(parts.slice(0, parts.size() - 1)), parts[parts.size() - 1]]
+		return I18n.t("a %d") % ds[0]
+	# A list reads "1, 2 and 3": each join is a whole-phrase key with placeholders.
+	var head := str(ds[0])
+	for i in range(1, ds.size() - 1):
+		head = I18n.t("%s, %d") % [head, ds[i]]
+	return I18n.t("%s and %d") % [head, ds[ds.size() - 1]]
 
 
 
