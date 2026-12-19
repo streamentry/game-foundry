@@ -1,6 +1,6 @@
 # Cribbage Table
 
-Independent offline Godot 4.7.2 / GDScript engineering playtest. Original UI, no network, account, ads, payments, gambling, publishing or production approval.
+Independent offline Godot 4.7.2 / GDScript engineering playtest. Original UI, no account, ads, payments, gambling, publishing or production approval.
 
 ## Play
 Two-player six-card cribbage against a local computer. Race to 121. Choose two cards for the crib, then reveal the starter. Peg by playing cards without exceeding 31; scores include fifteens, 31, pairs, triples, quads, runs, Go/last card. The non-dealer leads. When pegging ends, count non-dealer hand, dealer hand, then crib. Show scoring includes fifteens, runs, pairs, flush and nobs; a jack starter gives dealer two. The dealer alternates. Points and explanations are visible, no timer.

@@ -15,7 +15,7 @@ Credits: Nunito by The Nunito Project Authors, SIL Open Font License 1.1 (fonts/
 - Finish a course to open the next one. Menu, then Courses, lists all 60 with Cleared, Open and Locked.
 - Restart course is in the Menu and asks for confirmation first, so a slipped hold cannot lose a run. A lost run resumes after you close the app.
 - Menu: Courses, Settings (text size 100, 125 or 150 percent; pace, where Slow stretches the whole flight; reduce motion, which stills the guide ring and removes the kite halo) and How to play.
-- No sound, no microphone, no account, no network.
+- No sound, no microphone, no account; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 The first-run How to play is a centred overlay with a Start flying button. The hidden rule is not explained anywhere in the game; hints appear only after repeated losses on the same course.
 

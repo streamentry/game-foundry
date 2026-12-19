@@ -47,7 +47,7 @@ Daily note + "Notebook" archive of collected passages (the reward is the passage
 | Note complete | note card lifts, letters `sweep` in reading order, the passage re-sets in full serif text (fade), sprig `pop`, `celebrate` blush/sage/cream, **Keep this note** (to Notebook) + **Next note** | solve |
 
 ## Key events (E2)
-No analytics are sent; these are the moments a future, consented measurement plan would name: first launch (coach step 0), note start (`level()`), note solve (`_ceremony()`), note left unfinished (another note opened), hint (`hint_letter()`), daily note (`daily()`), notebook open.
+No analytics are sent; these are the moments a future, consented measurement plan would name: first launch (coach step 0), note start (`level()`), note solve (`_ceremony()`), note left unfinished (another note opened), hint (`hint_letter()`), daily note (`daily()`), notebook open. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Audio
 Soft piano (generated).

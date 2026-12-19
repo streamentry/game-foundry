@@ -26,7 +26,7 @@ Status key: **Pass** = evidence listed. **Fail** = the criterion is not met. **U
 | H4 | HIT | N/A — endless mode, no levels | no levels |
 | H5 | HIT | N/A — endless mode, no solve or win moment | reaction feedback is the log line and a cell pop (scripts/main.gd _refresh, _pop) |
 | H6 | HIT | N/A — endless mode; New board is offered at game over | over_panel in scripts/main.gd |
-| H7 | HIT | N/A — no tutorial and no analytics by design | offline, no network code in scripts/ |
+| H7 | HIT | N/A — no tutorial and no analytics by design | offline, no network code in scripts/. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -145,7 +145,7 @@ Endless mode: no level list (L1). Level rows are N/A.
 | T1 | SHIP | Unknown — pending: device timing | not measured on a device |
 | T2 | SHIP | Unknown — pending: profiler capture on a mid-range phone | not measured |
 | T3 | SHIP | Unknown — pending: 30-minute monkey test | headless suite ran with no crash; monkey test and store vitals not done |
-| T4 | SHIP | Unknown — pending: airplane-mode device test | no network code in scripts/ (grep) |
+| T4 | SHIP | Unknown — pending: airplane-mode device test | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | all 10 headless tests exit 0 with no SCRIPT ERROR, Parse Error or FAIL line (README table) |
 | T6 | SHIP | Unknown — pending: real iPhone and Android check | no device session yet |
 | T7 | HIT | Unknown — pending: not measured | no export, so no build size |
@@ -177,7 +177,7 @@ Endless mode: no level list (L1). Level rows are N/A.
 | R1 | SHIP | Pass | tests/test_glyphs.gd collects 273 player-facing strings; none say prototype, TODO or debug |
 | R2 | SHIP | Unknown — pending: store submission not started, review notes not written | docs/store/en-US.json is a draft; not submitted |
 | R3 | SHIP | Unknown — pending: portfolio review (AGENTS.md, Apple 4.3) | not done |
-| R4 | SHIP | Unknown — pending: network audit of the exported build; privacy policy URL not live | no network code in scripts/; privacy URL null in docs/store/en-US.json |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown — pending: store console record (age rating not answered) | docs/store/en-US.json |
 | R6 | SHIP | Unknown — pending: owner declarations by the account owner | not started |
 
@@ -185,7 +185,7 @@ Endless mode: no level list (L1). Level rows are N/A.
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | N/A — no in-app analytics (offline by design); store analytics not connected | no analytics code |
+| E1 | HIT | N/A — no in-app analytics (offline by design); store analytics not connected | no analytics code. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Fail | no event list in DESIGN.md (no analytics planned yet) |
 | E3 | HIT | Fail | no numeric retention targets written; docs/research/decision-log.md is outside this game folder and was not edited |
 

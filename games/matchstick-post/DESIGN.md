@@ -42,4 +42,4 @@ Taps are ignored while the slide runs; Reset finishes it at once. Every tween en
 
 ## Events (E2) — defined, not instrumented
 
-First launch, puzzle open (practice/daily, id), lift, wrong move, fix found (fresh/repeat), hint step, all fixes found, milestone, challenge copied, setting changed. The build records none of these and sends nothing; they name what a future, disclosed measurement would count.
+First launch, puzzle open (practice/daily, id), lift, wrong move, fix found (fresh/repeat), hint step, all fixes found, milestone, challenge copied, setting changed. The build records none of these and sends nothing; they name what a future, disclosed measurement would count. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.

@@ -22,4 +22,7 @@ Verify screenshots at 375×667, 414×896 and tablets; notch/safe area, native te
 - **Settings:** Larger text and Calm motion, both persisted in `user://phraseframe_v1.cfg` (`large`, `calm`; old saves without `calm` load with it off). Disabled text is #4A5A61 (5.27:1 on #EADBC4); see `tests/test_contrast.gd`. Content is inset by the device safe area (`scripts/safe_area.gd`, vendored template copy).
 
 ## Key events (E2 definitions only — no analytics is collected)
+
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 first launch · picture open (practice/daily) · choices shown · hint shown · wrong guess · solve · daily opened · challenge copied · gallery complete.

@@ -96,7 +96,7 @@ The switch is saved with the game (`reduce_motion`). When on, the orbit sweep is
 
 ## 10. Events (local only)
 
-The game records no analytics and sends nothing. These are the player-visible events a future, consented measurement plan would name; today they exist only as status lines and save writes: `orbit_started`, `move_made` (dir, gain, kessler, broom), `move_refused`, `undo`, `suggest_shown` (dir or none), `first_tier` (tier), `orbit_locked` (score), `save_recovered`, `setting_changed` (reduce motion, high contrast, text size).
+The game records no analytics and sends nothing. These are the player-visible events a future, consented measurement plan would name; today they exist only as status lines and save writes: `orbit_started`, `move_made` (dir, gain, kessler, broom), `move_refused`, `undo`, `suggest_shown` (dir or none), `first_tier` (tier), `orbit_locked` (score), `save_recovered`, `setting_changed` (reduce motion, high contrast, text size). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## 11. QA checklist
 

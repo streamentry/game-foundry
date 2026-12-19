@@ -131,7 +131,7 @@ Glyphs are drawn with `draw_line` and `draw_colored_polygon`, not font character
 
 ## Key events (E2)
 
-The build logs nothing and sends nothing. These are the moments a future, opt-in, privacy-reviewed measurement would name; today each one is only visible on screen.
+The build logs nothing and sends nothing. These are the moments a future, opt-in, privacy-reviewed measurement would name; today each one is only visible on screen. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event | Where in code | What the player sees |
 | --- | --- | --- |

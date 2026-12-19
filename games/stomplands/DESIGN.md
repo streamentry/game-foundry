@@ -77,7 +77,7 @@ Reduce motion is stored in `user://stomplands_settings.json`. No timers, no loop
 
 ## Event list (E2)
 
-No analytics exist in the build; these are the in-game events a future, consented measurement would use, as produced by `Events.describe`: `hatch`, `fight_won`, `giant_fell`, `wild_arrived`, `power_up`, `first_skyscraper`, `rubble_cleared`, plus `move`, `blocked_move`, `undo`, `restart`, `suggest`, `game_over`.
+No analytics exist in the build; these are the in-game events a future, consented measurement would use, as produced by `Events.describe`: `hatch`, `fight_won`, `giant_fell`, `wild_arrived`, `power_up`, `first_skyscraper`, `rubble_cleared`, plus `move`, `blocked_move`, `undo`, `restart`, `suggest`, `game_over`. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Sound and haptics
 
@@ -107,7 +107,7 @@ An original 1024 px icon drawn by `tools/make_icon.py`: a daylight city of five 
 - Reduce-motion toggle.
 - Text size control: 100%, 125% or 150%. It scales every font size; cell names shrink only to fit their cell and never go below 16 px.
 - Each board cell is a screen reader item (for example "Row 2, column 3: Suburb, tier 2"). A Giant is described once, on its top-left cell.
-- No timer, no account, no ads, no network.
+- No timer, no account, no ads, no network needed. Sends anonymous usage statistics, which you can turn off in Settings.
 - Labels at 16 px or larger at 100%; contrast at least 4.5:1.
 
 ## Originality notes

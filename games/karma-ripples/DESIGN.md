@@ -92,7 +92,7 @@ One intention, placed before Play, at a chosen moment of the loop. The intention
 
 ## Key events (planned, not collected)
 
-No analytics SDK is in the game; nothing is sent off the device. These are the events a future, consented measurement would need (checklist E2), written here so the names are fixed before any code exists: `first_launch`, `scene_open` (scene index), `scene_solved` (scene index, ticks to first untangle), `scene_quit` (scene index, ticks played), `hint_shown` (scene index, fail count), `intention_placed` (kind, tick). Adding any of them requires a privacy review and a store disclosure first (`AGENTS.md`).
+No analytics SDK is in the game; nothing is sent off the device. These are the events a future, consented measurement would need (checklist E2), written here so the names are fixed before any code exists: `first_launch`, `scene_open` (scene index), `scene_solved` (scene index, ticks to first untangle), `scene_quit` (scene index, ticks played), `hint_shown` (scene index, fail count), `intention_placed` (kind, tick). Adding any of them requires a privacy review and a store disclosure first (`AGENTS.md`). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Accessibility notes
 

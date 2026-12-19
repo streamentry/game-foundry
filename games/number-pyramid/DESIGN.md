@@ -235,7 +235,7 @@ All 200 boards share one shape: four editable bottom stones (digits 1–9), six 
 
 ## Events
 
-Planned events for E2. None is emitted yet; the game has no analytics SDK and no network calls.
+Planned events for E2. None is emitted yet; the game has no analytics SDK and no network calls. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event | Where it happens in code |
 | --- | --- |
@@ -246,4 +246,4 @@ Planned events for E2. None is emitted yet; the game has no analytics SDK and no
 | Hint | `main.gd` `_hint()`, on each `HintLog.step()` result: "nudge", "reveal", "mistake" or "none". |
 | Daily play | `main.gd` `_enter_daily()`, when today's board starts. |
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports (E1).
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports (E1). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.

@@ -105,7 +105,7 @@ Journey markers: each cleared stretch keeps its calmest peak Fluster (`profile.b
 
 ## Event list (defined, not instrumented)
 
-No analytics by design; these names exist so a future, disclosed, store-provided measurement can use them: `first_launch`, `howto_closed`, `stretch_start(index, pace)`, `stretch_won(index, peak)`, `stretch_lost(index)`, `stretch_quit(index)`, `hint_shown(index, level)`, `milestone(kind)`. There is no daily mode, so no `daily_play`.
+No analytics by design; these names exist so a future, disclosed, store-provided measurement can use them: `first_launch`, `howto_closed`, `stretch_start(index, pace)`, `stretch_won(index, peak)`, `stretch_lost(index)`, `stretch_quit(index)`, `hint_shown(index, level)`, `milestone(kind)`. There is no daily mode, so no `daily_play`. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Why
 

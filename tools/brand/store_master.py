@@ -14,6 +14,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 COPY = json.loads((Path(__file__).parent / "store_copy.json").read_text())
 SITE = "https://runlumi.app/games"
+# Owner decision 2026-12-19: first-party usage telemetry, on by default, switch in Settings.
+PRIVACY = ("Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. "
+           "Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, "
+           "encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.")
 LIMITS = {"name": 30, "subtitle": 30, "short_description": 80, "promotional_text": 170, "description": 4000}
 
 
@@ -55,7 +59,7 @@ def write(slug: str) -> None:
             "version_name": prev_rel.get("version_name", "1.0.0"), "version_code": prev_rel.get("version_code", 1),
             "price": "free", "territories": c.get("territories", "all available"),
             "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling) — owner to confirm",
-            "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+            "privacy_and_data_safety": PRIVACY,
             "category": c["category"], "automatic_release": prev_rel.get("automatic_release", "not requested"),
             "audience_fit_40_plus": "unknown",
             "apple_id": prev_rel.get("apple_id", "not created"), "play_app_id": prev_rel.get("play_app_id", "not created"),

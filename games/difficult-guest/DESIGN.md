@@ -75,6 +75,8 @@ The mean beats needed never falls from one night to the next, every guest needs 
 
 ## Events (design only; nothing is recorded or sent)
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 The game has no analytics and no network code. These names exist so playtest notes and any future, consented measurement talk about the same moments:
 
 | Event | When | Fields a playtest note would record |

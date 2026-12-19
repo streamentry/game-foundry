@@ -38,6 +38,8 @@ Measured from `scripts/rules.gd` on 2026-12-02; difficulty is not calibrated aga
 **Known gap:** after warm-up 24 no new twist arrives (one lattice shape, no new constraint), so G6 depth over time is weak and L6 breathers are not planned. The generator (`tools/levelgen/daily-fill-in.py`) is the place to add new shapes; a solver-ranked difficulty order is not yet available.
 
 ## Events (E2)
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 No analytics ship in this build. These are the moments the game itself reacts to, for a future measurement plan only:
 `puzzle_open`, `slot_select`, `word_place`, `word_clash`, `word_clear`, `undo`, `restart`, `hint_point` (step 1), `hint_list` (step 2), `hint_dead_end`, `fit_filter_toggle`, `puzzle_filed`, `milestone_reached`, `today_offer_open`.
 

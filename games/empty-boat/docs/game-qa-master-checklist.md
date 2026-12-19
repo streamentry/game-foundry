@@ -271,7 +271,7 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | H4 | Pending: adults 40+ | |
 | H5 | Pending: adults 40+ | |
 | H6 | Pending: adults 40+ | "Next stretch" appears after a win (`test_scene`). |
-| H7 | n/a | No funnel instrumentation; no analytics by design. |
+| H7 | n/a | No funnel instrumentation; no analytics by design. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | G1 | Pass | One loop: steer, let go when calm, reach the mouth (`test_rules`). |
 | G2 | Pass | `test_rules` (73 checks). |
 | G3 | Pass | A drifter that lets go when calm wins every stretch on both paces (`test_levels`). This is a policy check, not human solvability. |
@@ -333,7 +333,7 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | T1 | Blocked: device | Launch time not measured on a device. |
 | T2 | Blocked: device | |
 | T3 | Pending | Automated tests pass; a device soak is not run. |
-| T4 | Pass | No network code (`scripts/`). |
+| T4 | Pass | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | Pass | All tests pass headless (see the verify run in the README). |
 | T6 | Blocked: device | No physical device or iOS Simulator. |
 | T7 | Pass | No art assets; small project. |
@@ -350,11 +350,11 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | R1 | Pending | Prototype; not a release. |
 | R2 | Pending | Review notes not written. |
 | R3 | Pass | One original game, not a repeated template. |
-| R4 | Pass (draft) | No data collected; owner to confirm. |
+| R4 | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | Pending: owner | |
 | R6 | Pending: owner | |
 | E1 | n/a | No measurement. |
-| E2 | Pass (doc) | Event list in `DESIGN.md`, defined but not instrumented (no analytics by design). |
+| E2 | Pass (doc) | Event list in `DESIGN.md`, defined but not instrumented (no analytics by design). 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E3 | Pending | Retention targets not written; no launch. |
 | Q1 | Partial | Automated play-through via policies (`tests/policy.gd`). A human internal play-through is pending. |
 | Q2 | Pending: adults 40+ | See `docs/playtest.md`. Not run. |

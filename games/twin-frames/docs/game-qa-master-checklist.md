@@ -159,7 +159,7 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | T1 | SHIP | Unknown — pending: device timing | Not measured on a device |
 | T2 | SHIP | Unknown — pending: profiler capture | Not measured |
 | T3 | SHIP | Unknown — pending: 30-minute monkey test | All 15 headless test files exit 0 with no errors; no monkey test |
-| T4 | SHIP | Unknown — pending: airplane-mode device test | No network code in scripts/ (grep for HTTP and sockets: none) |
+| T4 | SHIP | Unknown — pending: airplane-mode device test | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | All 15 tests/test_*.gd exit 0 (2026-12-11); no SCRIPT ERROR or Parse Error lines in the run logs |
 | T6 | SHIP | Unknown — pending: real iPhone and Android | No device check yet |
 | T7 | HIT | Unknown — pending: build size | Not measured |
@@ -181,7 +181,7 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 |---|---|---|---|
 | O1 | SHIP | Unknown — pending: 60 px icon contact sheet | games/twin-frames/icon.png exists; not yet checked at 60 px |
 | O2 | SHIP | Unknown — pending: store screenshot set review | 20 real-play PNGs in docs/screenshots/ (rendered, not title art) |
-| O3 | SHIP | Pass | docs/store/en-US.json: what the game is, how it plays, no ads, no account, no data collection |
+| O3 | SHIP | Pass | docs/store/en-US.json: what the game is, how it plays, no ads, no account, no data collection. 2026-12-19: the store copy now says the game sends anonymous usage statistics that can be turned off in Settings. |
 | O4 | HIT | Unknown — pending: keyword demand not measured | docs/store/en-US.json keyword_status: unmeasured |
 | O5 | HIT | Unknown — pending: no preview video | Not made |
 | O6 | HIT | Unknown — pending: no store experiments | Not run |
@@ -194,7 +194,7 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | R1 | SHIP | Pass | No prototype, TODO, debug or test wording in player-facing strings (grep of scripts/; hits are code identifiers only) |
 | R2 | SHIP | Unknown — pending: review notes | Not written; review_notes.py not run for this slug |
 | R3 | SHIP | Unknown — pending: portfolio review | Not reviewed against the other merge-grid games |
-| R4 | SHIP | Unknown — pending: privacy policy URL and network audit | No privacy URL yet; no network code in scripts/ |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown — pending: console record | Age rating not answered (docs/store/en-US.json) |
 | R6 | SHIP | Unknown — pending: owner declarations | Account owner to complete |
 

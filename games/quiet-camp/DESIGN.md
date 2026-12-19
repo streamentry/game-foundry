@@ -299,7 +299,7 @@ line sweep. Tests in `tests/test_grass_lines.gd`.
 
 ## Events
 
-The checklist asks for these events. The game collects **no analytics**: nothing is sent off the device, and measurement uses App Store Connect and Play Console reports (installs, first opens, retention, crashes). The events below are the code paths where each would be recorded if an analytics plan is added later.
+The checklist asks for these events. The game collects **no analytics**: nothing is sent off the device, and measurement uses App Store Connect and Play Console reports (installs, first opens, retention, crashes). The events below are the code paths where each would be recorded if an analytics plan is added later. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event | Where in code | Notes |
 | --- | --- | --- |

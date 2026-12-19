@@ -18,4 +18,4 @@ Settings ("Workshop settings", below the shelf): Reduce motion (saved in `stickw
 
 Journey: "Workshop shelf: N of 24 squared" + today's daily state, and 24 numbered 48 px tiles that open any practice board.
 
-Key events (E2, defined only — no analytics is collected): first launch (no save file), level start (`load_round`), level solve (`completed[key]` set), level quit (next/shelf/daily before solve), hint (step 1 / step 2), daily play (`toggle_daily` on).
+Key events (E2, defined only — no analytics is collected): first launch (no save file), level start (`load_round`), level solve (`completed[key]` set), level quit (next/shelf/daily before solve), hint (step 1 / step 2), daily play (`toggle_daily` on). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.

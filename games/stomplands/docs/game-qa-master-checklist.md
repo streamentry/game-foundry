@@ -29,7 +29,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | H4 | HIT | N/A | Endless mode, no levels (see L1). |
 | H5 | HIT | Pass | A hatch, won fight or power up names itself on the moment line and outlines your Giant in gold (`scripts/events.gd`, `tests/test_wiring.gd` hatch check). Device feel not reviewed. |
 | H6 | HIT | N/A | Endless mode: the next board is the same run, not a new level. |
-| H7 | HIT | N/A | No tutorial steps and no analytics events in the prototype. |
+| H7 | HIT | N/A | No tutorial steps and no analytics events in the prototype. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -146,7 +146,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | T1 | SHIP | Unknown | Unknown — pending: not measured (device cold start). |
 | T2 | SHIP | Unknown | Unknown — pending: not measured (profiler capture). |
 | T3 | SHIP | Unknown | pending: 30-minute monkey test not run. All headless tests exit 0 with no script errors. |
-| T4 | SHIP | Pass | No networking code (no `HTTPRequest` or sockets). Local JSON only. Airplane-mode device test not run. |
+| T4 | SHIP | Pass | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | All 17 test files exit 0 with no `SCRIPT ERROR` or `Parse Error` lines (see report). |
 | T6 | SHIP | Unknown | pending: real iPhone and Android not run. |
 | T7 | HIT | Unknown | Unknown — pending: not measured (build size). |
@@ -166,7 +166,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 |---|---|---|---|
 | O1 | SHIP | Unknown | Unknown — pending: not measured (60 px icon contact sheet). |
 | O2 | SHIP | Unknown | pending: store screenshot set not made. `docs/screenshots/` holds layout captures of real play. |
-| O3 | SHIP | Pass | `docs/store/en-US.json` says only what is built: no ads, no account, no network, prototype status. |
+| O3 | SHIP | Pass | `docs/store/en-US.json` says only what is built: no ads, no account, no network, prototype status. 2026-12-19: the store copy now says the game sends anonymous usage statistics that can be turned off in Settings. |
 | O4 | HIT | Unknown | pending: keyword volume not measured (`keyword_status` unmeasured). |
 | O5 | HIT | Unknown | pending: no preview video. |
 | O6 | HIT | Unknown | pending: no store-page test. |
@@ -178,7 +178,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | R1 | SHIP | Pass | Grep of player-facing strings in `scripts/main.gd` finds no `prototype`, `TODO`, `test` or `debug` text. |
 | R2 | SHIP | Unknown | pending: review notes not written (`tools/store_catalog/review_notes.py` not run). |
 | R3 | SHIP | Unknown | pending: portfolio review (33 games on one account; Apple 4.3 risk). |
-| R4 | SHIP | Pass | Code audit: no network, analytics, accounts or ad SDKs; data stays in `user://` files. Network audit of a built binary not run. |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown | pending: store console age rating record. |
 | R6 | SHIP | Unknown | pending: account owner declarations. |
 
@@ -186,8 +186,8 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown | pending: not launched. No in-app analytics exists in the code. |
-| E2 | HIT | Pass | Event list in `DESIGN.md` Event list (E2); in-game events produced by `Events.describe`. No analytics in the build. |
+| E1 | HIT | Unknown | pending: not launched. No in-app analytics exists in the code. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| E2 | HIT | Pass | Event list in `DESIGN.md` Event list (E2); in-game events produced by `Events.describe`. No analytics in the build. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E3 | HIT | Unknown | pending: retention targets not yet written to `docs/research/decision-log.md`. |
 
 ## 18. Playtest evidence

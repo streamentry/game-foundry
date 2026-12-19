@@ -28,7 +28,7 @@ Run the test suite yourself before trusting this list: `tools/run_game_tests.sh 
 - [ ] Played start-to-finish on a physical Android phone (TalkBack spot-check)
 - [ ] Observed sessions with adults 40+ (record bands and denominators)
 - [ ] Fonts, sounds, art and puzzle content rights confirmed (OFL files present, original art)
-- [ ] App Privacy / Data safety answers entered by the account owner (draft: no data collected)
+- [ ] App Privacy / Data safety answers entered by the account owner (Data Not Linked to You: Usage Data, Device ID; Play: App activity, Device or other IDs)
 - [ ] Age-rating questionnaires completed by the account owner
 - [ ] Apple 4.3 distinctness reviewed against the rest of the catalog
 - [ ] Founder authorized submission of this specific build
@@ -41,7 +41,7 @@ Run the test suite yourself before trusting this list: `tools/run_game_tests.sh 
 4. Played start-to-finish on a physical Android phone (TalkBack spot-check)
 5. Observed sessions with adults 40+ (record bands and denominators)
 6. Fonts, sounds, art and puzzle content rights confirmed (OFL files present, original art)
-7. App Privacy / Data safety answers entered by the account owner (draft: no data collected)
+7. App Privacy / Data safety answers entered by the account owner (Data Not Linked to You: Usage Data, Device ID; Play: App activity, Device or other IDs)
 8. Age-rating questionnaires completed by the account owner
 9. Apple 4.3 distinctness reviewed against the rest of the catalog
 10. Founder authorized submission of this specific build

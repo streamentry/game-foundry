@@ -18,7 +18,7 @@ Five adults who have not seen the game, recruited across age bands. Aim for **at
 
 - Use the CI web artifact from the PR head (`unfollow-web-playtest`), served with `python3 serve.py` on the facilitator's laptop, or the iOS simulator build. Note the build in the sheet.
 - Facilitator-only settings go in the page URL and are never shown to the player:
-  - `?log=1` turns on the local event log (console lines `UNFOLLOW_EVENT {...}`; native builds also write `user://unfollow_events.jsonl`). Nothing is sent anywhere.
+  - `?log=1` turns on the local event log (console lines `UNFOLLOW_EVENT {...}`; native builds also write `user://unfollow_events.jsonl`). This local log is never sent; the separate anonymous usage statistics can be turned off in Settings.
   - `&age=40-49`, `50-64` or `65+` stamps the band on each event. Anything else is recorded as `unrecorded`.
   - In `run_ended`, `freed` includes `freed_at_end` (people still following when the walk ended, freed then; D015). People freed by the player's own choice = `freed - freed_at_end`; `releases` counts only chosen Let go moments.
   - `&variant=A|B|C` picks the release rule: **A** manual Let go anytime (default), **B** Let go only inside the four glowing gathering places, **C** people leave on their own once attention builds (no button).
@@ -62,4 +62,4 @@ Five sessions are directional only; they decide whether to fix, change one core 
 
 ## Privacy
 
-No account, no network, no ads. Event logs stay on the test device and are opt-in. Record age band only, never names in the sheet. Recordings only with explicit consent, stored outside Git.
+No account, no ads. The build sends anonymous usage statistics unless switched off in Settings; playtest event logs stay on the test device and are opt-in. Record age band only, never names in the sheet. Recordings only with explicit consent, stored outside Git.

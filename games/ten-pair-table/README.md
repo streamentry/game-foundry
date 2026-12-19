@@ -1,6 +1,6 @@
 # Ten Pair Table
 
-Offline Godot 4.7.2 / GDScript number-matching puzzle (store display name "Ten Pair"). Clear the board by pairing digit tiles that are equal or add up to 10, then add rows when you are stuck. Seeded boards, unlimited undo, hints that explain themselves. No network, account, ads or payments.
+Offline Godot 4.7.2 / GDScript number-matching puzzle (store display name "Ten Pair"). Clear the board by pairing digit tiles that are equal or add up to 10, then add rows when you are stuck. Seeded boards, unlimited undo, hints that explain themselves. No network, account, ads or payments. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Rules as built
 - A board is 3 rows of 8 tiles (digits 1 to 9). A board number always gives the same board.

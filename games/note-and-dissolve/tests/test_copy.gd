@@ -59,7 +59,16 @@ func _check_store() -> void:
 	expect(String(google["title"]).length() <= 30, "Play title is at most 30 characters")
 	expect(String(google["short_description"]).length() <= 80, "Play short description is at most 80 characters")
 	expect(String(data["status"]).find("not release approved") >= 0, "store status says not release approved")
-	expect(String(decisions["privacy"]).find("No data collected") == 0, "privacy is stated as no data collected")
+	# Owner decision 2026-12-19: anonymous usage telemetry ships on by default with a Settings switch,
+	# so the store answers must declare it (App Privacy and Play Data safety), never "no data collected".
+	var privacy: String = String(decisions["privacy_and_data_safety"])
+	expect(privacy.find("Usage Data (Product Interaction)") >= 0 and privacy.find("Identifiers (Device ID)") >= 0,
+		"App Privacy declares usage data and device ID, not linked to the player")
+	expect(privacy.find("App activity") >= 0, "Play Data safety declares app activity")
+	expect(privacy.to_lower().find("no data collected") < 0, "privacy no longer claims no data collected")
+	var listing: String = (String(apple["description"]) + " " + String(google["full_description"])).to_lower()
+	expect(listing.find("anonymous usage statistics") >= 0, "store copy discloses anonymous usage statistics")
+	expect(listing.find("no data collection") < 0, "store copy no longer claims no data collection")
 	expect(decisions["apple_id"] == null and decisions["play_app_id"] == null, "store identifiers are not invented")
 	expect(String(decisions["audience_fit_45_plus"]) == "unknown", "audience fit is recorded as unknown")
 	var copy_text: String = (String(apple["description"]) + " " + String(google["full_description"]) + " "

@@ -4,7 +4,7 @@
 
 ## What it is
 
-A turn-based sliding merge on a 4 by 4 board. Plants grow from Seed to Living City (tier 11), Water slides beside them, and the climate rewrites the rules every 15 changing moves: Temperate, Heatwave, Monsoon and Solar Bloom. Reaching an Arcology (tier 10) sets the win flag. Play can continue afterwards. Nothing moves unless the player moves: no timer, no account, no ads, no network.
+A turn-based sliding merge on a 4 by 4 board. Plants grow from Seed to Living City (tier 11), Water slides beside them, and the climate rewrites the rules every 15 changing moves: Temperate, Heatwave, Monsoon and Solar Bloom. Reaching an Arcology (tier 10) sets the win flag. Play can continue afterwards. Nothing moves unless the player moves: no timer, no account, no ads, no network. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Run
 
@@ -52,7 +52,7 @@ Neither policy is a skilled player. The Arcology is out of reach for both, which
 - Text size control: 100, 125 or 150 percent, saved on the device. Tile names stop scaling at 125 percent (see DESIGN.md).
 - A drag that starts on the board never scrolls the page. Tests inject real touch events and check the board moves and the page does not.
 - Every button and board cell has a screen-reader name that updates after each move.
-- No sound, haptics, network, analytics or timers.
+- No sound, haptics or timers; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Research status
 

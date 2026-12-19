@@ -254,7 +254,7 @@ Estimates, not measurements: 4×4 about 2 min, 5×5 about 5 min, 6×6 about 10 m
 
 ## Events
 
-The checklist events, with where each happens in code. Nothing is sent anywhere. The game collects no analytics; measurement uses App Store Connect and Play Console reports.
+The checklist events, with where each happens in code. Nothing is sent anywhere. The game collects no analytics; measurement uses App Store Connect and Play Console reports. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event | Where in code | Notes |
 |---|---|---|

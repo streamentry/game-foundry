@@ -1,6 +1,6 @@
 # Hearts Table
 
-Offline Godot 4.7.2 / GDScript Hearts: you against three computer players. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript Hearts: you against three computer players. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## House rules
 - Four players, each for themselves. 52 cards, 13 each.

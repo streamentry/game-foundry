@@ -64,7 +64,7 @@
   "claim_trace": [
     {
       "claim": "No ads, no timer, plays offline, no account",
-      "build_evidence": "No network, ads or analytics code in games/nonogram-canvas/scripts",
+      "build_evidence": "No ads or third-party analytics code (first-party usage telemetry only) in games/nonogram-canvas/scripts",
       "test_evidence": "not separately tested"
     },
     {

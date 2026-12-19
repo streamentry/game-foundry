@@ -66,6 +66,8 @@ Short, plain and adult. The status line holds at most 10 words. No exclamation m
 A drawn icon button (two card outlines and a curved arrow, 48 pt, spoken name "Last trick") sits between Hint and the key button. It is disabled until a trick has been collected this hand. It opens a sheet with the four cards of the last trick in play order, each with its seat name, the winner's card lifted, and "Won by …". The record is saved with the hand, cleared on each deal and restored by undo; a missing or malformed record loads as "no trick yet" (`scripts/last_trick.gd`, `tests/test_last_trick.gd`).
 
 ## Events
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 Defined for later, store-provided measurement only; the game records nothing and sends nothing.
 | Event | Sound | Motion | Status line |
 | --- | --- | --- | --- |

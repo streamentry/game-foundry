@@ -24,7 +24,7 @@ Slowstep is a walking-meditation cadence game. Each step paints a brush mark on 
 
 ## Scope of this prototype
 
-Steps are simulated by taps. The prototype does not request GPS, pedometer, motion or microphone access, makes no network calls and includes no analytics or accounts. The save file is `user://slowstep_save.json` on the device. The rules take timestamps as input, so a real step sensor could feed the same calls later.
+Steps are simulated by taps. The prototype does not request GPS, pedometer, motion or microphone access, makes no network calls and includes no analytics or accounts. The save file is `user://slowstep_save.json` on the device. The rules take timestamps as input, so a real step sensor could feed the same calls later. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Layout
 

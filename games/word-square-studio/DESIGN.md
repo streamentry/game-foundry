@@ -151,6 +151,8 @@ Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards abou
 
 The game collects no analytics. Measurement uses App Store Connect and Play Console reports.
 These are the checklist events, with where each one happens in code (names are for the team's
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 review, nothing is sent):
 
 | Event | Where in code |

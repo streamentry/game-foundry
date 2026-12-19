@@ -9,7 +9,7 @@ Everyone wants to follow you. Your goal is to set them free. A nonviolent revers
 Distracted NPCs pursue; sustained exposure to quiet radius converts them to followers. Followers expand radius but increase attention pressure. Release at any time: freed NPCs leave independently, pressure falls, radius shrinks. They cannot rejoin. A release is irreversible. Current slice uses local pursuit, a shared exposure threshold, pressure-based spawning and slowdown. Full pressure scatters temporary followers, with recovery; freed people remain free. Released NPCs choose one of four destinations. Session ends after 60 seconds; test 3–5 minutes only if justified. No death, combat or permanent loss. Compare manual release with alternative release rules before expanding.
 
 ## Local playtest events
-Facilitator-only and opt-in: events are written only when a facilitator starts the build with `log=1`, stay on the device in `user://unfollow_events.jsonl`, are never sent anywhere, and are off in normal play.
+Facilitator-only and opt-in: events are written only when a facilitator starts the build with `log=1`, stay on the device in `user://unfollow_events.jsonl`, are never sent anywhere, and are off in normal play. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 Every row carries `event`, `build`, `variant`, `age_band`, `session`, `seed`, `elapsed` and `unix_time`; the extra fields below are added to that row.
 

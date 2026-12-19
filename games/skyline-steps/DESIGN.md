@@ -302,6 +302,8 @@ board 100). The largest board in the set scores 2241.
 
 ## Events
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 No analytics are collected. Measurement uses App Store Connect and Play Console reports only.
 The game has no event system, so nothing below is sent anywhere. Each moment is marked where it
 happens in code:

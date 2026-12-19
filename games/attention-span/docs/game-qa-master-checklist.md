@@ -26,7 +26,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | H4 | HIT | N/A | Endless mode: no levels |
 | H5 | HIT | Unknown | Unknown — pending: not measured (no solve event; the cell pulse is the only response, scripts/board_view.gd) |
 | H6 | HIT | N/A | Endless mode: there is no next board |
-| H7 | HIT | N/A | No analytics by design (no SDK, no network; README) |
+| H7 | HIT | N/A | No analytics by design (no SDK, no network; README) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -62,7 +62,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 |---|---|---|---|
 | D1 | SHIP | Unknown | Unknown — pending: needs adults 40+ for a rules review. Spawns are random (Clip 90%, Meme 10%), so outcomes are partly luck |
 | D2 | SHIP | Pass | No timer: the countdown counts changing moves (scripts/rules.gd COUNTDOWN); no Timer node in scripts/ |
-| D3 | HIT | Unknown | Unknown — pending: not measured (no analytics) |
+| D3 | HIT | Unknown | Unknown — pending: not measured (no analytics) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | D4 | HIT | Pass | Calm status copy in scripts/main.gd (e.g. "That swipe changes nothing. Try another direction.") |
 
 ## 6. Game feel and animation
@@ -143,7 +143,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | T1 | SHIP | Unknown | Unknown — pending: not measured on a mid-range device |
 | T2 | SHIP | Unknown | Unknown — pending: not measured (no profiler capture) |
 | T3 | SHIP | Unknown | Not measured: no 30-minute monkey test. Headless suite, 20 windowed layout captures and a 70-move autoplay run completed without crashes |
-| T4 | SHIP | Unknown | Device airplane-mode test not run. No network code: no HTTPRequest, sockets or URLs in scripts/ |
+| T4 | SHIP | Unknown | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | All nine tests/test_*.gd exit 0 with no SCRIPT ERROR, Parse Error or FAIL lines (see README for commands) |
 | T6 | SHIP | Unknown | No real device and no iOS simulator run yet (tools/godot_ios_sim_check.sh not run) |
 | T7 | HIT | Unknown | Unknown — pending: not measured (build size, battery) |
@@ -163,7 +163,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 |---|---|---|---|
 | O1 | SHIP | Unknown | Unknown — pending: not measured at 60 px (icon contact sheet not made) |
 | O2 | SHIP | Unknown | No store screenshot set yet. The 20 files in docs/screenshots/ are layout captures of real play, not store art |
-| O3 | SHIP | Pass | docs/store/en-US.json: no health or brain-training claim; states offline, no ads, no account, no data collection; matches the build |
+| O3 | SHIP | Pass | docs/store/en-US.json: no health or brain-training claim; states offline, no ads, no account, no data collection; matches the build. 2026-12-19: the store copy now says the game sends anonymous usage statistics that can be turned off in Settings. |
 | O4 | HIT | Unknown | Unknown — pending: not measured (keyword_status "unmeasured") |
 | O5 | HIT | Unknown | No preview video |
 | O6 | HIT | Unknown | Not launched: no conversion data |
@@ -175,7 +175,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | R1 | SHIP | Pass | Player-facing strings have no "prototype", "TODO", "test" or "debug" text (grep of scripts/; the word appears only in a code comment) |
 | R2 | SHIP | Unknown | Review notes not written; the build is not submitted |
 | R3 | SHIP | Unknown | Portfolio review pending: ten merge-grid variants share one studio (docs/ideas/merge-grid-variants-2026-11-29.md §0) |
-| R4 | SHIP | Unknown | Privacy policy URL not set; no network code, so no data leaves the device. Owner to confirm the store answers |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown | Owner questionnaire not answered (docs/store/en-US.json age_rating) |
 | R6 | SHIP | Unknown | Account owner declarations pending |
 
@@ -184,7 +184,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | E1 | HIT | Pass | No analytics SDK, no in-app tracking (grep of scripts/, README) |
-| E2 | HIT | Fail | No event list: the prototype has no analytics by design (unchanged in the 2026-11-30 run) |
+| E2 | HIT | Fail | No event list: the prototype has no analytics by design (unchanged in the 2026-11-30 run) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E3 | HIT | Unknown | Retention targets not written in docs/research/decision-log.md yet |
 
 ## 18. Playtest evidence

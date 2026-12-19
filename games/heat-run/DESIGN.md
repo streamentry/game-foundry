@@ -122,6 +122,8 @@ None. The prototype has no audio and no haptic calls. Players rely on the status
 
 ## Event list (E2)
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 No analytics is collected; this build has no network code. If measurement is ever approved, these are the events and the code paths that would fire them:
 
 | Event | Fires in | Meaning |
@@ -151,7 +153,7 @@ Captured by `tools/qa_capture.gd` in a windowed run: 20 PNGs in `docs/screenshot
 - Every button has a screen-reader name. Each board cell is named by row, column and content, for example "Row 2, column 3: Joyride, tier 3" or "Row 1, column 1: empty" (`tests/test_access.gd`).
 - Debug builds only: `QA_AUTOPLAY=<n>` drives n real touch swipes for simulator checks; it is inert otherwise.
 - Swipe is never the only route: on-screen arrows (68 by 50 px) and keyboard arrows or WASD also work. Undo is unlimited; Restart asks first.
-- No timer, no account, no ads, no network.
+- No timer, no account, no ads, no network needed. Sends anonymous usage statistics, which you can turn off in Settings.
 - Reduce motion toggle; the core game needs no motion to read.
 - How-to panel explains each rule in plain words.
 - Not tested with VoiceOver or TalkBack on a device.

@@ -259,7 +259,7 @@ New boards: `python3 tools/levelgen/loop-lantern.py --fresh SEED [--count 20] [-
 
 ## Events
 
-Measured in App Store Connect and Play Console reports. The game collects no analytics and has no event-logging code.
+Measured in App Store Connect and Play Console reports. The game collects no analytics and has no event-logging code. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event (E2) | Where it happens in code |
 | --- | --- |

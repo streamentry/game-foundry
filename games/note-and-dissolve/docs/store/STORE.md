@@ -15,7 +15,7 @@ Generated from `en-US.json` beside this page. Edit the JSON, not this page. `en-
 - **Subtitle:** Name the drifting thoughts
 - **Keywords:** `recognition,labels,attention,courtyard,offline,puzzle,sessions`
 
-> A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account.
+> A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account. Sends anonymous usage statistics, which you can turn off in Settings.
 
 ## Google Play (en-US)
 

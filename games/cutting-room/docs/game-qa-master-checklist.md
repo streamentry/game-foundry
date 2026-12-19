@@ -2,7 +2,7 @@
 
 Copied from `docs/game-qa-master-checklist.md` (every section and ID). Status is `Pass`, `Fail`, `Unknown` or `N/A`, each with an evidence pointer. `Unknown — pending: …` marks items that need people, a store or a device. Nothing is marked Pass without a pointer.
 
-Shape of this build: an endless, offline puzzle with no levels (L1 is N/A: no level list). It has one screen, a local save and no network, analytics, sound or haptics.
+Shape of this build: an endless, offline puzzle with no levels (L1 is N/A: no level list). It has one screen, a local save and no network, analytics, sound or haptics. (2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings.)
 
 Status at the last run (game-improve 20261201-0003, see README for commands): all 16 headless test files pass; `docs/screenshots` passes the layout audit (QA_LAYOUT_DONE shots=20 issues=0).
 
@@ -25,7 +25,7 @@ Status at the last run (game-improve 20261201-0003, see README for commands): al
 | H4 | HIT | N/A | N/A — endless mode, no levels |
 | H5 | HIT | Unknown | Unknown — pending: screen recording. A cut now gives a tier-scaled pop and Tier 4-5 scenes are named in the status line (scripts/feel.gd, tests/test_scene.gd) |
 | H6 | HIT | Unknown | Unknown — pending: screen recording of wrap to New film (New film needs a confirm tap) |
-| H7 | HIT | Fail | Fail — no in-app analytics (offline by design; no tutorial steps) |
+| H7 | HIT | Fail | Fail — no in-app analytics (offline by design; no tutorial steps) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 ## 3. Core loop and gameplay
 
 | ID | Tier | Status | Evidence |
@@ -131,7 +131,7 @@ Status at the last run (game-improve 20261201-0003, see README for commands): al
 | T1 | SHIP | Unknown | Unknown — pending: device launch timing |
 | T2 | SHIP | Unknown | Unknown — pending: profiler capture on a mid-range phone |
 | T3 | SHIP | Unknown | Unknown — pending: 30-minute monkey test (headless suite runs without crashes) |
-| T4 | SHIP | Unknown | Unknown — pending: airplane-mode device test (no network code in scripts/) |
+| T4 | SHIP | Unknown | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | Pass — all 16 test files exit 0 with no SCRIPT ERROR, Parse Error or FAIL lines (last full run) |
 | T6 | SHIP | Unknown | Unknown — pending: real iPhone and Android device check |
 | T7 | HIT | Unknown | Unknown — pending: export build size |
@@ -160,14 +160,14 @@ Status at the last run (game-improve 20261201-0003, see README for commands): al
 | R1 | SHIP | Pass | Pass — grep of scripts/ and scenes/ finds no prototype, TODO, debug or test wording in player-facing strings |
 | R2 | SHIP | Unknown | Unknown — pending: App Review notes not written (no submission planned) |
 | R3 | SHIP | Unknown | Unknown — pending: owner portfolio review (Apple 4.3; see docs/ideas/merge-grid-variants-2026-11-29.md) |
-| R4 | SHIP | Unknown | Unknown — pending: network and privacy audit of the built binary (no network code in scripts/) |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown | Unknown — pending: owner age rating record |
 | R6 | SHIP | Unknown | Unknown — pending: account owner declarations |
 ## 17. Analytics and experiment readiness
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Pass | Pass — no in-app analytics in scripts/; store analytics not live yet |
+| E1 | HIT | Pass | Pass — no in-app analytics in scripts/; store analytics not live yet. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Pass | Pass — DESIGN.md Events (design list, not instrumented; the game sends nothing) |
 | E3 | HIT | Unknown | Unknown — pending: retention targets not in the decision log |
 ## 18. Playtest evidence

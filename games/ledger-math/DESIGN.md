@@ -75,6 +75,8 @@ Generated pages, not a fixed level list, so the ladder is by difficulty:
 Breathers: the player can pick Gentle practice at any time; the ledger book ribbons (10, 25, 50, 100, 250 balanced pages) mark rest points. No timers at any step.
 
 ## Events (E2) — definitions only, not instrumented
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 The build sends nothing. These names define what store-provided analytics or a future, disclosed and consented measurement would mean; none is collected today.
 | Event | Meaning |
 |---|---|

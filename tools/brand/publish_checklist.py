@@ -27,7 +27,7 @@ HUMAN = [
     ("device_android", "Played start-to-finish on a physical Android phone (TalkBack spot-check)"),
     ("age_fit", "Observed sessions with adults 40+ (record bands and denominators)"),
     ("rights", "Fonts, sounds, art and puzzle content rights confirmed (OFL files present, original art)"),
-    ("privacy_labels", "App Privacy / Data safety answers entered by the account owner (draft: no data collected)"),
+    ("privacy_labels", "App Privacy / Data safety answers entered by the account owner (Data Not Linked to You: Usage Data, Device ID; Play: App activity, Device or other IDs)"),
     ("age_rating", "Age-rating questionnaires completed by the account owner"),
     ("apple_4_3", "Apple 4.3 distinctness reviewed against the rest of the catalog"),
     ("release_authorization", "Founder authorized submission of this specific build"),

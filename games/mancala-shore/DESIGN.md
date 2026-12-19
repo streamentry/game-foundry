@@ -67,8 +67,11 @@ Seaside calm: "Odile captured 4." "Your turn." Never "GAME OVER".
 ## Records
 Per neighbour: wins, losses, draws; biggest winning margin. The result card adds a recap line for your game ("Your best capture: 7 · Extra turns: 4", or "No captures or extra turns this time."), saved with the game and rolled back by undo. After a win against Ines or Tomas it offers a secondary "Play Tomas next" / "Play Odile next" key under Play again. The Menu calls the 4/3 setting "stones per pit".
 
-## Events (definitions only; the build collects nothing)
-`game_start(opponent, stones)`, `move(side, pit, captured, extra_turn)`, `hint_used`, `undo`, `game_end(winner, my_store, their_store, best_capture, extra_turns)`, `play_next(opponent)`. No analytics SDK is present; these names exist so any future, consented measurement uses one vocabulary.
+## Events (definitions only; not recorded or sent)
+
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
+`game_start(opponent, stones)`, `move(side, pit, captured, extra_turn)`, `hint_used`, `undo`, `game_end(winner, my_store, their_store, best_capture, extra_turns)`, `play_next(opponent)`. No analytics SDK is present; these names exist so any future, consented measurement uses one vocabulary. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## QA modes
 `mid` (after 4 moves of a seeded game), `win`, `menu`, `capture` (a capture just made, narration visible), `preview` (a previewed pit with its path).

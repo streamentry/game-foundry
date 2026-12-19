@@ -63,7 +63,7 @@ Rank + suit as text and shape; peg colors always paired with names; count disc 4
 Patient club regular. "Fifteen for two." "Go — the computer can't play under 31, you get one." Never "Oops".
 
 ## Events (E2)
-`deal` · `discard` (2 cards to crib, starter cut, his heels) · `peg_play` (you/computer, points, Go, 31, last card) · `count_line` (stage, owner, label, points) · `new_best_hand` · `match_end` (recorded once) · `resume` · `practice_hint_shown`. Names for the design record only: the build sends nothing anywhere.
+`deal` · `discard` (2 cards to crib, starter cut, his heels) · `peg_play` (you/computer, points, Go, 31, last card) · `count_line` (stage, owner, label, points) · `new_best_hand` · `match_end` (recorded once) · `resume` · `practice_hint_shown`. Names for the design record only: the build sends nothing anywhere. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## QA modes
 `mid` (pegging in progress), `show` (counting a hand), `win`, `menu`.

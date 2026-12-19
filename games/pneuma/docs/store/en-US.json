@@ -7,7 +7,7 @@
   "apple": {
     "name": "Pneuma: Paper Kite",
     "subtitle": "Hold to lift, let go to glide",
-    "description": "Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account, no ads and no data collection.",
+    "description": "Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account and no ads. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "kite,glide,gap,one button,offline,skill game,wind,hold,arcade",
     "support_url": "https://runlumi.app/games/pneuma/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
@@ -21,7 +21,7 @@
   "google_play": {
     "title": "Pneuma",
     "short_description": "Hold to lift a paper kite through narrowing gaps. 60 offline courses.",
-    "full_description": "Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account, no ads and no data collection.",
+    "full_description": "Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account and no ads. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": "https://runlumi.app/games/pneuma/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -34,7 +34,7 @@
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
-    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "automatic_release": "not requested",
     "audience_fit_45_plus": "unknown",
     "apple_id": null,

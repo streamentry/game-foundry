@@ -1,6 +1,6 @@
 # Four in a Row Table
 
-Offline Godot 4.7.2 / GDScript "four in a row" for one player against the computer (Easy, Medium, Hard) or two players on one phone. Seeded games, unlimited undo, hints that explain themselves. No network, account, ads, payments or gambling. Neutral name and original art: no third-party brand or trade dress.
+Offline Godot 4.7.2 / GDScript "four in a row" for one player against the computer (Easy, Medium, Hard) or two players on one phone. Seeded games, unlimited undo, hints that explain themselves. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings). Neutral name and original art: no third-party brand or trade dress.
 
 ## Rules as built
 - 7 columns, 6 rows. A disc dropped in a column falls to the lowest free space. Players alternate.

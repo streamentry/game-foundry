@@ -32,7 +32,7 @@ Rules as built, all of them also in the "?" sheet and README:
 A running game score and "games won of played" in the menu. A quiet table ledger sits under it: hands played, canastas made and your best hand, kept on this device only and never reset by New game. No streaks, daily pressure, currency, energy, notifications or ads.
 
 ## Key events (local only, never transmitted)
-The game reacts to these moments in its own state: first launch, hand start, draw, meld, canasta made, hand end, game end, hint used, undo used. Nothing is sent anywhere, and nothing is logged beyond the game's own save. The ledger holds only three counters (hands, canastas, best hand).
+The game reacts to these moments in its own state: first launch, hand start, draw, meld, canasta made, hand end, game end, hint used, undo used. Nothing is sent anywhere, and nothing is logged beyond the game's own save. The ledger holds only three counters (hands, canastas, best hand). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Visual system
 | Token | Hex | Use |

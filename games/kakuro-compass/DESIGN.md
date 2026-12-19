@@ -157,6 +157,8 @@ length and crossings (G6 partial).
 
 ## 6c. Events worth measuring (E2, design intent only)
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 No analytics code exists and none is added without a privacy review. If store-level or
 consented measurement is ever added, these are the events: first launch, board start (index),
 board solve (index, hints used), board leave unsolved, hint pressed (kind), restart, undo after
@@ -309,7 +311,7 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event | Where it happens in code |
 | --- | --- |

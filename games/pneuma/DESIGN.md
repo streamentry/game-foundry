@@ -75,7 +75,7 @@ Each clear records the flight's Air peak as a whole percent; the lowest is kept 
 
 ## Event list (E2)
 
-No analytics are built or sent. If store-provided measurement ever needs in-game events, these are the names: `first_launch`, `intro_done`, `course_start` (level, pace), `course_clear` (level, air_peak), `course_lost` (level, reason), `hint_shown` (level, stage), `next_course`, `setting_changed` (name, value). Adding any of them needs a privacy review and updated store answers first.
+No analytics are built or sent. If store-provided measurement ever needs in-game events, these are the names: `first_launch`, `intro_done`, `course_start` (level, pace), `course_clear` (level, air_peak), `course_lost` (level, reason), `hint_shown` (level, stage), `next_course`, `setting_changed` (name, value). Adding any of them needs a privacy review and updated store answers first. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Level plan
 

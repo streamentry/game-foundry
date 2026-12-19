@@ -62,7 +62,10 @@ Short, plain, adult. The status line holds at most 10 words ("Your turn: draw a 
 ## Accessibility
 16 px text floor, Larger text, High contrast, Reduce motion, 44 pt targets on all buttons, four-colour suits, safe-area insets, undo inside your turn, and a "?" sheet with the rules in three illustrated steps, a key to every mark and "Why?" for the last hint (it says why the discard or the pile is best).
 
-## Local events (E2; nothing leaves the device)
+## Local events (E2; these stay on the device)
+
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 | Event | Where | Effect |
 | --- | --- | --- |
 | draw (stock / pile) | `_take` | undo point pushed, coach step 1 |
@@ -73,7 +76,7 @@ Short, plain, adult. The status line holds at most 10 words ("Your turn: draw a 
 | hint | `hint` | lit card or pile, "Why?" text |
 | undo | `undo` | restores the pre-draw table |
 
-No analytics, network or tracking: these are code paths, not telemetry.
+These are local code paths, not the telemetry events; the game sends only first-party usage telemetry (app opens, sessions, active days; switch in Settings).
 
 ## Evidence tests (2026-12-17)
 `test_undo_stress` (1,006 actions, 277 undos, exact restore), `test_meld_oracle` (independent brute-force deadwood oracle, 2,000 + 500 hands), `test_hint_legal` (300 hands, 4,080 hints legal, why ≤ 15 words), `test_knock_cue`, `test_ledger`.

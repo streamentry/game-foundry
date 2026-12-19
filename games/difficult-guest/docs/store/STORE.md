@@ -30,7 +30,7 @@ Full description: same text as the App Store description.
 - Keywords are draft terms; there is no keyword-demand evidence yet.
 - English copy has not been reviewed by the account owner.
 - Age fit for adults 40+ is `unknown`; no playtest has been run.
-- Privacy: no data collected by design (offline, no SDKs); the owner must confirm in each console.
+- Privacy (2026-12-19): App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs", collected, not shared, encrypted in transit; Android INTERNET permission on. The owner enters both in the consoles.
 
 ## Translations
 

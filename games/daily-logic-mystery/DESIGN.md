@@ -70,7 +70,7 @@ Gentle archivist. "The tea room's reservation book is missing a line." Avoid cri
 Known gaps (honest): there is no new mechanic after file 13 (G6), no deliberate breather file inside 13–24 (L6), and the four-person files share one clue template, so L5 "teach before testing" is only the 3→4 step. Difficulty of the four-person files is unmeasured. Today's case rotates through files 13–24 by UTC date and repeats every 12 days.
 
 ## Events (E2: names only, nothing is collected or sent)
-No analytics are built. If a measurement question ever needs one, the candidate events are: `case_open` (index, source: casebook/today/next), `first_mark`, `clue_struck`, `check` (wrong confirmed count, wrong crosses count), `hint` (kind, clues named), `undo`, `case_closed` (index, guided). Adding any of them needs the privacy and authorisation gates in `AGENTS.md`.
+No analytics are built. If a measurement question ever needs one, the candidate events are: `case_open` (index, source: casebook/today/next), `first_mark`, `clue_struck`, `check` (wrong confirmed count, wrong crosses count), `hint` (kind, clues named), `undo`, `case_closed` (index, guided). Adding any of them needs the privacy and authorisation gates in `AGENTS.md`. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Not doing
 No timers, crime/violence, lives, ads, energy, or paywalled hints.

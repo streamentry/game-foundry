@@ -71,7 +71,7 @@ Order inside a group is not proven by solver effort (not measured). Solving a pu
 "Puzzles" starts with "Today · <goal>": one of the 60 puzzles picked by calendar date (`scripts/daily.gd`), the same on every device. A solved day is recorded locally; a streak forgives one missed day and is only shown as a quiet line in that sheet, never as a threat. Milestones at 10, 25, 50 and all 60 distinct puzzles appear once on the solved status line (`scripts/milestones.gd`). A group of ten with all solved shows a drawn medal beside a "10 of 10 solved" line. After a solve the status line adds the one-sentence idea ("Why"), so the pattern is learned, not only the answer.
 
 ## Local-only events (E2)
-Nothing is sent anywhere. The device records, in `user://`: puzzle started (current index), move made, hint asked, puzzle solved, daily solved, milestone reached. These exist only to resume play and to draw ticks and medals.
+Nothing is sent anywhere. The device records, in `user://`: puzzle started (current index), move made, hint asked, puzzle solved, daily solved, milestone reached. These exist only to resume play and to draw ticks and medals. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Known limits
 - Promotion always makes a queen; no puzzle needs another piece (tested).

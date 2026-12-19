@@ -108,7 +108,7 @@ Not captured. Visual QA on real phones is still required (portrait 414 x 896 bas
 
 ## Events (design list, not instrumented)
 
-The game has no analytics and sends nothing. This list fixes what a future, consented, on-device measurement would count, so it is decided before any code exists (checklist E2). Nothing below is collected today.
+The game has no analytics and sends nothing. This list fixes what a future, consented, on-device measurement would count, so it is decided before any code exists (checklist E2). Nothing below is collected today. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event | When | Fields |
 | --- | --- | --- |

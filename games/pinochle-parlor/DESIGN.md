@@ -20,6 +20,8 @@ Meld review (one tap "Score melds") → trick play (you lead/follow; computer pl
 Completed deals and wins vs the Host, plus parlor records (best opening meld, best deal total) shown on the deal summary with a calm "New best meld." line. No streaks, no goals; records never gate anything.
 
 ## Key events (E2, local only)
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 Defined for design review; the game sends nothing anywhere (no analytics, no network):
 
 | Event | When |

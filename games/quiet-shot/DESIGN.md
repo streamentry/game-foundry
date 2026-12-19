@@ -325,6 +325,8 @@ built, so the journey has no themes yet.
 
 ## Events
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 No analytics SDK or event sender is in the game. Quiet Shot collects no analytics; measurement
 uses App Store Connect and Play Console reports. The six checklist events are defined here with
 where each would occur in code:

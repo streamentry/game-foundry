@@ -56,7 +56,7 @@ Marks, never colour alone: the winning card is lifted with an amber edge; unplay
 | Hand end | chime (good) / error (bad) | stamp pops | "Hand over." |
 | Game won | solve | confetti (not with Reduce motion) | "Your team won 10–7." |
 
-No analytics events are recorded: the build has no network or data collection.
+No analytics events are recorded: the build has no network or data collection. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Evidence (headless, 2026-12-16)
 - `test_undo_stress`: 3,458 random-action undo comparisons and 50 save → relaunch comparisons, 0 mismatches.
