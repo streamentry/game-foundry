@@ -10,6 +10,7 @@ const Display = preload("res://scripts/kit/display.gd")
 const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
+const M = preload("res://scripts/milestones.gd")
 
 const SAVE := "user://playtest_v1.json"
 const COACH_DONE := 3
@@ -20,6 +21,8 @@ const GUIDED_FIGURES := 2
 const STUDIES := "Studies"
 ## Day zero for Today's study; the study changes at local midnight and repeats after the whole series.
 const DAY_ZERO := {"year": 2026, "month": 1, "day": 1, "hour": 0, "minute": 0, "second": 0}
+## Undo snapshots kept for the current figure. In memory only: never saved, cleared on figure change.
+const UNDO_CAP := 40
 
 var figures: Array = []
 var index := 0
@@ -32,6 +35,9 @@ var hint_piece := -1
 var guides_on := false
 var classic_seen := false
 var note := ""
+var undo_stack: Array = []
+## The seal earned by the drop that finished the current figure, shown on the win card; 0 when none.
+var last_seal := 0
 var motion := Motion.new()
 
 var f_display: Font
@@ -53,6 +59,8 @@ var win_card: PanelContainer
 var win_title: Label
 var win_sub: Label
 var hint_btn: Button
+var undo_btn: Button
+var help_btn: Button
 var piece_row: HBoxContainer
 var turn_back_btn: Button
 var flip_btn: Button
@@ -280,10 +288,16 @@ func _build_header() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	page.add_child(head)
-	var title := Look.label(head, "Tangram Atelier", f_display, 28, P.CREAM)
+	var title := Look.label(head, "Tangram Atelier", f_display, 22, P.CREAM)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title.accessibility_name = "Tangram Atelier"
-	btn(head, "Menu", _open_menu).custom_minimum_size = Vector2(96, 52)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	help_btn = _help_button(head)
+	var menu := btn(head, "Menu", _open_menu)
+	menu.custom_minimum_size = Vector2(96, 52)
+	menu.size_flags_horizontal = Control.SIZE_SHRINK_END
 	name_label = Look.label(page, "", f_serif, 30, P.CREAM)
 	caption_label = Look.label(page, "", f_ui, 16, P.HAZE)
 
@@ -308,6 +322,8 @@ func _build_actions() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	page.add_child(row)
+	undo_btn = btn(row, "Undo", undo)
+	undo_btn.accessibility_name = "Undo"
 	hint_btn = btn(row, "Hint", show_hint)
 	reset_btn = btn(row, "Reset pieces", reset_pieces)
 	piece_row = HBoxContainer.new()
@@ -355,6 +371,45 @@ func btn(parent: Node, text: String, cb: Callable, kind: String = "plain") -> Bu
 func _pressed(b: Button, cb: Callable) -> void:
 	motion.press(b)
 	cb.call()
+
+
+## The round "?" in the header. Opens the help sheet; its accessibility name is Help.
+func _help_button(parent: Node) -> Button:
+	var b := Button.new()
+	b.text = "?"
+	b.accessibility_name = "Help"
+	b.tooltip_text = "Help"
+	b.custom_minimum_size = Vector2(52, 52)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var fill := P.INDIGO_LIFT
+	var edge := P.HAZE.darkened(0.25)
+	Look.dress(b, {
+		"normal": Look.key(fill, 26, edge, 3),
+		"hover": Look.key(fill.lightened(0.08), 26, edge, 3),
+		"pressed": Look.box(fill.darkened(0.08), 26, edge, 1),
+		"disabled": Look.box(P.INDIGO.lightened(0.05), 26, P.HAZE.darkened(0.3), 1),
+		"focus": Look.focus_ring(P.CREAM, 26),
+		"ink": P.CREAM,
+		"ink_disabled": P.HAZE.darkened(0.2),
+	}, f_ui_bold, 24)
+	b.pressed.connect(_pressed.bind(b, _open_help))
+	parent.add_child(b)
+	return b
+
+
+func _open_help() -> void:
+	sheets.open_help()
+
+
+## One plain sentence on the last hint, for "Why?" on the help sheet.
+func hint_reason() -> String:
+	if hint_slot < 0:
+		return "No hint used yet."
+	var kind := str(R.PIECE_NAMES[str(current_figure()["pieces"][hint_slot]["type"])]).to_lower()
+	var text := "The outline shows where the %s sits in one way to make this figure, in a place your pieces leave open." % kind
+	if hint_piece >= 0:
+		text += " The marked piece is that %s; turn it to match." % kind
+	return text
 
 
 # ── state ───────────────────────────────────────────────────────────────────
@@ -487,6 +542,8 @@ func set_reduced_motion(on: bool) -> void:
 func drop_piece(i: int, centre: Vector2) -> bool:
 	if is_done():
 		return false
+	_push_undo()
+	var before := made_count()
 	var pieces: Array = entry()["pieces"]
 	var st: Dictionary = pieces[i]
 	st["slot"] = -1
@@ -515,6 +572,8 @@ func drop_piece(i: int, centre: Vector2) -> bool:
 			coach_step = 1
 	persist()
 	var finished := is_done()
+	if finished:
+		last_seal = M.new_seal(before, made_count())
 	_refresh(finished)
 	if settled:
 		motion.pop(board.piece_view(i))
@@ -545,6 +604,7 @@ func tap_piece(i: int) -> void:
 	var st: Dictionary = pieces[i]
 	if is_placed(st) or is_done():
 		return
+	_push_undo()
 	st["rot"] = (int(st["rot"]) + 1) % 8
 	selected = i
 	_clear_hints()
@@ -561,6 +621,7 @@ func tap_piece(i: int) -> void:
 func turn_back_selected() -> void:
 	if not _can_turn():
 		return
+	_push_undo()
 	var i := selected
 	var st: Dictionary = entry()["pieces"][i]
 	st["rot"] = (int(st["rot"]) + 7) % 8
@@ -581,6 +642,7 @@ func _can_turn() -> bool:
 func flip_selected() -> void:
 	if not _can_flip():
 		return
+	_push_undo()
 	var st: Dictionary = entry()["pieces"][selected]
 	st["flip"] = not bool(st["flip"])
 	_clear_hints()
@@ -598,10 +660,12 @@ func _can_flip() -> bool:
 func reset_pieces() -> void:
 	if _untouched():
 		return
+	_push_undo()
 	progress[str(current_figure()["id"])]["pieces"] = _fresh_pieces()
 	selected = -1
 	_clear_hints()
 	note = ""
+	last_seal = 0
 	persist()
 	_refresh()
 
@@ -641,6 +705,8 @@ func show_hint() -> void:
 	hint_piece = -1
 	hint_slot = _find_hint()
 	if hint_slot < 0:
+		if _has_fitted():
+			_push_undo()
 		var moved := 0
 		for st in entry()["pieces"]:
 			if st.get("fit") is Array:
@@ -653,6 +719,13 @@ func show_hint() -> void:
 	Feedback.play("page", self)
 	persist()
 	_refresh()
+
+
+func _has_fitted() -> bool:
+	for st in entry()["pieces"]:
+		if st.get("fit") is Array:
+			return true
+	return false
 
 
 func _find_hint() -> int:
@@ -669,11 +742,39 @@ func goto_figure(i: int) -> void:
 	selected = -1
 	_clear_hints()
 	note = ""
+	undo_stack.clear()
+	last_seal = 0
 	board.load_figure(current_figure())
 	board.reduced = reduced_motion
 	persist()
 	_refresh()
 	sheets.close()
+
+
+## Records the current figure's pieces before a change, so Undo can put them back.
+func _push_undo() -> void:
+	undo_stack.append(entry()["pieces"].duplicate(true))
+	while undo_stack.size() > UNDO_CAP:
+		undo_stack.pop_front()
+
+
+func can_undo() -> bool:
+	return not undo_stack.is_empty() and not is_done()
+
+
+## Puts back the pieces from before the last change to this figure. Hints and the help flag are not undone.
+func undo() -> void:
+	if not can_undo():
+		return
+	var snap: Array = undo_stack.pop_back()
+	entry()["pieces"] = snap
+	selected = -1
+	_clear_hints()
+	note = ""
+	last_seal = 0
+	Feedback.play("tap", self)
+	persist()
+	_refresh()
 
 
 func next_figure() -> void:
@@ -724,6 +825,7 @@ func _refresh(fade: bool = false) -> void:
 	flip_btn.visible = _can_flip()
 	piece_row.visible = turn_back_btn.visible or flip_btn.visible
 	hint_btn.disabled = done
+	undo_btn.disabled = not can_undo()
 	reset_btn.disabled = _untouched()
 	prev_btn.disabled = index == 0
 	next_btn.disabled = index == figures.size() - 1
@@ -743,6 +845,8 @@ func _finished_detail(fig: Dictionary, help: bool) -> String:
 		lines.append("Every figure in %s is made." % str(fig["chapter"]))
 	else:
 		lines.append("%s: %d of %d made." % [fig["chapter"], ch.x, ch.y])
+	if last_seal > 0:
+		lines.append("Seal earned: %s." % M.NAMES[last_seal])
 	return "\n".join(lines)
 
 
@@ -758,6 +862,8 @@ func _open_chapters() -> void:
 func qa_reset(_seed_value: int) -> void:
 	progress = {}
 	index = 0
+	undo_stack.clear()
+	last_seal = 0
 	coach_step = 0
 	selected = -1
 	_clear_hints()
@@ -826,6 +932,8 @@ func qa_mode(mode: String) -> void:
 			get_tree().create_timer(0.2).timeout.connect(sheets.scroll_gallery_to.bind(_index_of("creatures-01")))
 		"menu":
 			sheets.open_menu()
+		"help":
+			sheets.open_help()
 		"chapter":
 			sheets.open_chapters()
 		"gallery":

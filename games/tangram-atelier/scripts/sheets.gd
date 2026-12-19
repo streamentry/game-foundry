@@ -1,10 +1,12 @@
-## Overlay sheets: Menu, Chapters and the QA-only Gallery. Built once, shown and hidden.
+## Overlay sheets: Menu, Chapters, the "?" How to play sheet and the QA-only Gallery.
+## Menu, Chapters and Gallery are built once; the help sheet is rebuilt each time it opens.
 extends RefCounted
 
 const Rules = preload("res://scripts/rules.gd")
 const P = preload("res://scripts/palette.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
+const M = preload("res://scripts/milestones.gd")
 
 var g: Control
 var roots: Dictionary = {}
@@ -14,6 +16,130 @@ var chapter_heads: Dictionary = {}
 var chapter_thumbs: Dictionary = {}
 var today_btn: Button
 var gallery_grid: GridContainer
+var help_return: Control = null
+var seal_marks: Dictionary = {}
+var seal_row: HBoxContainer
+var seal_label: Label
+
+const STEP_TEXTS := [
+	"Drag a piece onto the shape.",
+	"Tap a piece to turn it. Turn back and Flip appear when you need them.",
+	"Fill the shape with all seven pieces. Any arrangement that fits counts.",
+]
+## Key rows: the swatch kind and the label. Every mark the board can show is listed.
+const KEY_ROWS := [
+	["held", "Gold outline: the piece you are holding"],
+	["hint", "Dashed outline: a hint, one empty place"],
+	["ring", "Dashed gold ring: the piece that fits that place"],
+	["guide", "Guide lines: where each piece goes (Menu › Guide lines)"],
+	["ink", "Solid ink: a finished figure"],
+]
+
+
+## A small drawn mark from the board, on the tile it is seen on. Shape carries each meaning, not colour alone.
+class Swatch extends Control:
+	var kind := ""
+
+	func _draw() -> void:
+		var paper := kind == "guide" or kind == "ink"
+		draw_rect(Rect2(Vector2.ZERO, size), P.CREAM if paper else P.INDIGO)
+		var pts := _piece(size.x * 0.17)
+		var c := size * 0.5
+		match kind:
+			"held":
+				draw_colored_polygon(pts, P.WASHI[0])
+				_closed(pts, P.GOLD, 3.0)
+			"hint":
+				_dashed(pts, P.GOLD, 3.0)
+			"ring":
+				draw_colored_polygon(pts, P.WASHI[2])
+				_dashed(_grown(pts, c, 5.0), P.GOLD, 3.0)
+			"guide":
+				draw_colored_polygon(pts, Color(P.NIGHT, 0.13))
+				_closed(pts, P.NIGHT, 1.5)
+			_:
+				draw_colored_polygon(pts, P.SILHOUETTE)
+
+	func _piece(k: float) -> PackedVector2Array:
+		var base: Array = Rules.PIECES["LT"]
+		var mid := Vector2(2.0, 2.0 / 3.0)
+		var out := PackedVector2Array()
+		for v in base:
+			out.append(size * 0.5 + (v - mid) * k)
+		return out
+
+	func _closed(pts: PackedVector2Array, col: Color, w: float) -> void:
+		var o := pts.duplicate()
+		o.append(pts[0])
+		draw_polyline(o, col, w, true)
+
+	func _dashed(pts: PackedVector2Array, col: Color, w: float) -> void:
+		for k in range(pts.size()):
+			draw_dashed_line(pts[k], pts[(k + 1) % pts.size()], col, w, 6.0)
+
+	func _grown(pts: PackedVector2Array, c: Vector2, px: float) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for p in pts:
+			out.append(p + (p - c).normalized() * px)
+		return out
+
+
+## A round paper seal with its step number. Shape and text carry the meaning, not colour alone.
+class SealMark extends Control:
+	var step := 1
+	var font: Font
+
+	func _draw() -> void:
+		if font == null:
+			return
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.5 - 2.0
+		var pts := PackedVector2Array()
+		for k in range(48):
+			var a := TAU * float(k) / 48.0
+			pts.append(c + Vector2(cos(a), sin(a)) * r * (1.0 + 0.03 * cos(a * 12.0)))
+		draw_colored_polygon(pts, P.GOLD)
+		pts.append(pts[0])
+		draw_polyline(pts, P.GOLD_EDGE, 2.0, true)
+		draw_arc(c, r * 0.72, 0.0, TAU, 40, P.GOLD_EDGE, 1.0, true)
+		var fs := 18
+		var base := c.y + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5
+		draw_string(font, Vector2(0.0, base), str(step), HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, P.INDIGO)
+
+
+## The illustration for one "How to play" step, on a 96 x 72 indigo tile.
+class StepArt extends Control:
+	var step := 1
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), P.INDIGO)
+		if step == 1:
+			_piece("LT", 0, Vector2(24, 36), 7.0, P.WASHI[0])
+			_arrow(Vector2(46, 36), Vector2(62, 36))
+			draw_rect(Rect2(66, 20, 26, 32), P.CREAM)
+			_piece("LT", 0, Vector2(79, 36), 4.5, P.SILHOUETTE)
+		elif step == 2:
+			_piece("SQ", 1, Vector2(22, 36), 6.5, P.WASHI[2])
+			draw_arc(Vector2(50, 36), 14.0, -PI * 0.5, PI * 0.5, 14, P.CREAM, 3.0, true)
+			var tip := Vector2(50, 50)
+			draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(7, -5), tip + Vector2(7, 5)]), P.CREAM)
+			draw_rect(Rect2(68, 22, 22, 28), P.CREAM)
+			_piece("SQ", 0, Vector2(79, 36), 5.0, P.SILHOUETTE)
+		else:
+			draw_rect(Rect2(8, 12, 80, 48), P.CREAM)
+			_piece("PG", 0, Vector2(48, 36), 9.0, P.SILHOUETTE)
+			_piece("ST", 0, Vector2(44, 36), 6.0, P.WASHI[3])
+
+	func _piece(t: String, rot: int, centre: Vector2, k: float, col: Color) -> void:
+		var pl := Rules.vertices({"type": t, "rot": rot, "flip": false, "x": 0.0, "y": 0.0})
+		var pts := PackedVector2Array()
+		for v in pl:
+			pts.append(centre + v * k)
+		draw_colored_polygon(pts, col)
+
+	func _arrow(a: Vector2, b: Vector2) -> void:
+		draw_line(a, b, P.CREAM, 3.0, true)
+		draw_colored_polygon(PackedVector2Array([b, b + Vector2(-8, -5), b + Vector2(-8, 5)]), P.CREAM)
 
 
 ## A silhouette preview of one figure: its pieces filled in ink on a cream card.
@@ -50,7 +176,7 @@ func _init(main: Control) -> void:
 
 
 func build() -> void:
-	roots["menu"] = _sheet_root()
+	roots["menu"] = _sheet_root(true)
 	_fill_menu(_body("menu"))
 	roots["chapters"] = _sheet_root()
 	_fill_chapters(_body("chapters"))
@@ -59,6 +185,7 @@ func build() -> void:
 
 
 func open_menu() -> void:
+	_render_seals()
 	_show("menu")
 
 
@@ -71,6 +198,72 @@ func open_gallery() -> void:
 	_show("gallery")
 
 
+## The "?" sheet: the rules in three illustrated steps, a key to every mark, and "Why?" for the last hint.
+func open_help() -> void:
+	if roots.has("help"):
+		var old: Control = roots["help"]
+		g.sheet_layer.remove_child(old)
+		old.queue_free()
+		roots.erase("help")
+	help_return = g.help_btn
+	roots["help"] = _sheet_root()
+	var root: Control = roots["help"]
+	root.name = "HelpSheet"
+	var body := _body("help")
+	Look.label(body, "How to play", g.f_display, 28, P.CREAM)
+	for k in range(STEP_TEXTS.size()):
+		body.add_child(_step_row(k + 1, STEP_TEXTS[k]))
+	Look.label(body, "Key", g.f_display, 22, P.CREAM)
+	for row in KEY_ROWS:
+		body.add_child(_key_row(str(row[0]), str(row[1])))
+	Look.label(body, "Why?", g.f_display, 22, P.CREAM).name = "WhyTitle"
+	var why := Look.label(body, g.hint_reason(), g.f_ui, 18, P.CREAM)
+	why.add_to_group("help_why")
+	btn(body, "Close", _close_help, "primary")
+	_show("help")
+
+
+func help_sheet() -> Control:
+	return roots.get("help") as Control
+
+
+func _close_help() -> void:
+	var back := help_return
+	help_return = null
+	close()
+	if back != null and is_instance_valid(back) and back.is_inside_tree():
+		back.grab_focus()
+
+
+func _step_row(n: int, text: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.name = "Step%d" % n
+	var art := StepArt.new()
+	art.step = n
+	art.custom_minimum_size = Vector2(96, 72)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(art)
+	var l := Look.label(row, text, g.f_ui, 18, P.CREAM)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return row
+
+
+func _key_row(kind: String, text: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.accessibility_name = text
+	row.add_to_group("help_key")
+	var sw := Swatch.new()
+	sw.kind = kind
+	sw.custom_minimum_size = Vector2(64, 64)
+	sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(sw)
+	var l := Look.label(row, text, g.f_ui, 18, P.CREAM)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return row
+
+
 func close() -> void:
 	for r in roots.values():
 		(r as Control).visible = false
@@ -81,7 +274,8 @@ func _show(which: String) -> void:
 	(roots[which] as Control).visible = true
 
 
-func _sheet_root() -> Control:
+## A full-screen shade with a panel. A scrollable panel holds its body in a ScrollContainer (the Menu, which can be taller than a phone).
+func _sheet_root(scrollable: bool = false) -> Control:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -103,7 +297,14 @@ func _sheet_root() -> Control:
 	var body := VBoxContainer.new()
 	body.name = "Body"
 	body.add_theme_constant_override("separation", 12)
-	panel.add_child(body)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if scrollable:
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		panel.add_child(scroll)
+		scroll.add_child(body)
+	else:
+		panel.add_child(body)
 	return root
 
 
@@ -139,11 +340,50 @@ func _fill_menu(body: VBoxContainer) -> void:
 	Look.dress_switch(gl, P.GOLD, P.INDIGO, P.CREAM)
 	gl.toggled.connect(g.set_guides)
 	body.add_child(gl)
+	_fill_seals(body)
 	Feedback.attach_toggles(body)
-	Look.label(body, P.HOW_TO, g.f_ui, 17, P.CREAM)
+	btn(body, "How to play", open_help)
 	btn(body, "Today's study", g.goto_today, "primary")
 	btn(body, "Chapters", open_chapters)
 	btn(body, "Close", close, "dark")
+
+
+## One seal per collection step, shown only once earned; the text says how many figures are made and the next seal.
+func _fill_seals(body: VBoxContainer) -> void:
+	Look.label(body, "Seals", g.f_display, 22, P.CREAM)
+	seal_row = HBoxContainer.new()
+	seal_row.name = "SealRow"
+	seal_row.add_theme_constant_override("separation", 8)
+	body.add_child(seal_row)
+	for s in M.STEPS:
+		var mark := SealMark.new()
+		mark.step = s
+		mark.font = g.f_ui_bold
+		mark.custom_minimum_size = Vector2(44, 44)
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.accessibility_name = M.NAMES[s]
+		seal_row.add_child(mark)
+		seal_marks[s] = mark
+	seal_label = Look.label(body, "", g.f_ui, 18, P.CREAM)
+	seal_label.name = "SealText"
+	_render_seals()
+
+
+func _render_seals() -> void:
+	var count: int = g.made_count()
+	var earned: Array = M.earned(count)
+	for s in seal_marks:
+		(seal_marks[s] as Control).visible = earned.has(s)
+	seal_row.visible = not earned.is_empty()
+	var nxt := M.next_step(count)
+	if earned.is_empty():
+		seal_label.text = "No seals yet. The first comes with your first figure."
+	elif nxt == 0:
+		seal_label.text = "%d figures made. Every seal earned." % count
+	elif count == 1:
+		seal_label.text = "1 figure made. Next seal at %d." % nxt
+	else:
+		seal_label.text = "%d figures made. Next seal at %d." % [count, nxt]
 
 
 func _fill_chapters(body: VBoxContainer) -> void:

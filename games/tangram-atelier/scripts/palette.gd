@@ -40,9 +40,8 @@ const COACH := [
 	"Tap a piece to turn it.",
 	"When a piece fits, it settles in place.",
 ]
-const NOTE_CLASSIC := "From here the lines are hidden, as in a classic tangram. Any arrangement that fills the shape counts."
+const NOTE_CLASSIC := "From here the shape is solid. Any arrangement that fills it counts."
 const NOTE_RETURNED := "The pieces you placed off the pattern went back to the tray. The outline shows one place to start."
 const NOTE_HINT_PIECE := "The marked piece fits the outlined place. Turn it to match."
 const STUDIES_INTRO := "Abstract silhouettes, one for every day. Today's study changes at midnight."
-const HOW_TO := "Seven pieces make each shape: two large triangles, a medium triangle, two small triangles, a square and a parallelogram. Drag a piece onto the shape. Tap a piece to turn it by 45 degrees; Turn back turns it the other way, and the parallelogram also flips. A piece settles with a soft click wherever it fits inside the shape, and any arrangement that fills the shape counts. Drag a placed piece to lift it off again. Every piece has to be used, and no timer runs. Hint outlines one empty place; press it again to mark the piece that fits. Either marks the figure as made with help. Guide lines show where each piece goes, for a gentler game."
 
