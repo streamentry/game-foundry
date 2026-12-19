@@ -15,8 +15,12 @@ const ORIGIN = "https://runlumi.app";
 const LEGACY_HOST = "streamentry-puzzles.4rqnf2gvxf.workers.dev";
 
 export const SECURITY_HEADERS = {
+  // The only script allowed is the zone's Cloudflare Web Analytics beacon (owner decision,
+  // 2026-12-19). On a proxied zone it reports to /cdn-cgi/rum on this origin: connect-src 'self'.
+  // The privacy page discloses it (tools/tests/test_puzzle_site.py checks that).
   "Content-Security-Policy":
-    "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; " +
+    "default-src 'none'; script-src https://static.cloudflareinsights.com; connect-src 'self'; " +
+    "style-src 'self'; img-src 'self'; font-src 'self'; " +
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",

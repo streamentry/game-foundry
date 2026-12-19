@@ -165,6 +165,7 @@ def llms(categories: list[Category], games: dict[str, Game], checked: str) -> st
         "- Price: free. No ads, no in-app purchases, no subscriptions.",
         "- Offline: plays fully offline; no account or sign-in.",
         f"- Privacy: no personal data collected, no analytics or tracking ({BASE}/privacy/).",
+        "- This website (not the games) counts page views with Cloudflare Web Analytics; see the privacy policy.",
         "- Progress and settings stay on the player's device.",
         f"- Store availability checked {human_date(checked)} for the US storefronts.",
         f"- Contact: {EMAIL}",

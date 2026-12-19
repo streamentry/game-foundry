@@ -137,7 +137,7 @@ def home(categories: list[Category], games: dict[str, Game], featured: list[str]
 <ul class="promise">
 <li><strong>No ads, ever</strong><span>Free to play, with no in-app purchases or subscriptions.</span></li>
 <li><strong>Works offline</strong><span>On a plane, on a train, with Wi-Fi off.</span></li>
-<li><strong>Nothing collected</strong><span>No accounts, no analytics, no tracking. <a href="{MOUNT}privacy/">Privacy policy</a></span></li>
+<li><strong>Games collect nothing</strong><span>No accounts, analytics or tracking in any game. <a href="{MOUNT}privacy/">Privacy policy</a></span></li>
 </ul></div>
 <div class="fan" aria-hidden="true">{fan}</div></section>
 <nav aria-label="Game types"><ul class="jump" id="games">{jump}</ul></nav>

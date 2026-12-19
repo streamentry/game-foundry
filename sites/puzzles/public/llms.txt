@@ -6,6 +6,7 @@ Facts that apply to every game on this site:
 - Price: free. No ads, no in-app purchases, no subscriptions.
 - Offline: plays fully offline; no account or sign-in.
 - Privacy: no personal data collected, no analytics or tracking (https://runlumi.app/games/privacy/).
+- This website (not the games) counts page views with Cloudflare Web Analytics; see the privacy policy.
 - Progress and settings stay on the player's device.
 - Store availability checked 19 December 2026 for the US storefronts.
 - Contact: hi@mosselora.com

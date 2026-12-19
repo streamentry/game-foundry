@@ -233,8 +233,8 @@ def main(argv: list[str]) -> int:
     privacy_url, terms_url = f"{BASE}/privacy/", f"{BASE}/terms/"
     pages[privacy_url] = render.shell(head=seo.head(
         title="Privacy Policy | Streamentry Puzzles",
-        description="The Streamentry Puzzles games play fully offline. No advertising, analytics, tracking, "
-                    "accounts or data collection of any kind.",
+        description="The games play offline and collect no data: no ads, analytics, tracking or accounts. "
+                    "This website counts page views with Cloudflare Web Analytics.",
         url=privacy_url, image=f"{BASE}/og.jpg", image_alt=SITE_NAME, large_image=False,
         graph=[{"@type": "WebPage", "@id": f"{privacy_url}#page", "url": privacy_url, "name": "Privacy policy",
                 "isPartOf": {"@id": seo.SITE_ID}, "publisher": {"@id": seo.ORG_ID}}]),
