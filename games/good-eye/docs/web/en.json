@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "category": "shape-and-picture-puzzles",
+  "game_type": "Shape Splitting Puzzle",
+  "also_called": [],
+  "seo_title": "Shape Splitting Puzzle Offline: 200 Levels | Good Eye",
+  "meta_description": "Good Eye is an offline shape splitting puzzle with 200 original levels and no timer. Place one straight cut and judge by eye whether the two areas are even.",
+  "answer": "Good Eye is a free, offline shape splitting puzzle for one player. You place one straight cut across an original convex shape and try to divide its area evenly. It has 200 levels that unlock in order, shapes grow from 3 sides to 12, and there is no timer and no ads.",
+  "how_to_play": [
+    "Each level shows one original convex shape. Tap the shape to place the cutting line across it.",
+    "Fine-tune the line with Move and Turn until the two sides look like an even split, then press Cut shape.",
+    "After the cut, the two areas appear as percentages, with how many points you were off an even split.",
+    "A level passes when the cut lands inside its target. Next level opens after a pass, and you can retry as often as you like."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How is a cut scored?",
+      "text": "The two areas are measured from the clipped shape, not from its bounding box. The error is how far the larger share sits from an exact 50 percent split, shown in points. Many cuts can be equally good, so there is no single answer."
+    },
+    {
+      "heading": "What is Daily Five?",
+      "text": "Daily Five is five rounds of shapes that are the same for everyone on a given UTC date. Each round's first cut is saved and counted, so the day's scores cannot be replayed to improve them."
+    }
+  ],
+  "tips": [
+    "Judge the area, not the outline. Look at how much of the shape sits on each side of the line, rather than how long each side looks.",
+    "Hint shows which button to look at first. Press it again to make one move or turn for you. Hints are free and unlimited.",
+    "Practice repeats an identical seeded shape when you retry, so you can compare two cuts on the same challenge."
+  ],
+  "faq": [
+    {
+      "q": "How many levels are there?",
+      "a": "200 original levels, which unlock in order. Shapes start as triangles and grow to 12 irregular sides, and rectangles and long, thin shapes appear along the way."
+    },
+    {
+      "q": "Do I need geometry to play?",
+      "a": "No. You judge the area by eye. The percentages stay hidden until you press Cut shape, and the exact split appears only after the cut."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "200 fixed original levels; convex shapes; 3 to 12 sides; generated level data",
+      "file": "games/good-eye/scripts/level_data.gd"
+    },
+    {
+      "claim": "cut error and percentage split, clipped areas, score formula, Daily Five (five rounds, UTC, first attempt append-only)",
+      "file": "games/good-eye/scripts/game_state.gd"
+    },
+    {
+      "claim": "area clipping by the line and percentage of area A",
+      "file": "games/good-eye/scripts/split_geometry.gd"
+    },
+    {
+      "claim": "Move, Turn, Cut shape, percentages shown after the cut, Next level, retry, Hint free and unlimited, Daily five UTC",
+      "file": "games/good-eye/scripts/main.gd"
+    },
+    {
+      "claim": "shapes start as triangles and grow to twelve sides, rectangles and long thin shapes, seeded Practice, Daily Five",
+      "file": "games/good-eye/README.md"
+    },
+    {
+      "claim": "offline, 200 original levels in order, no ads, no account, no analytics",
+      "file": "games/good-eye/docs/store/en-US.json"
+    }
+  ]
+}

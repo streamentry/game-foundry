@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "category": "word-puzzles",
+  "game_type": "Acrostic",
+  "also_called": [],
+  "seo_title": "Acrostic Puzzle Offline, No Ads | Acrostic Notes",
+  "meta_description": "Acrostic Notes is a free offline acrostic puzzle with 12 original mini acrostics that reveal a hidden note, with no ads and no timer.",
+  "answer": "Acrostic Notes is a free acrostic word puzzle that plays fully offline, with no ads, no timer and no account. Answer each word clue, and its letters settle into a hidden note. Crossing words help you guess the rest. It has 12 original mini acrostics, and the puzzles are in English.",
+  "how_to_play": [
+    "Pick a clue card, then type its answer with the large keyboard. Use the clue bar above the keyboard to move between clues.",
+    "Each letter you type settles into its linked place in the hidden note. Punctuation and unlinked letters are shown from the start.",
+    "Tap a letter in the note to jump to its clue. Tap a word in the note to select the clue of its nearest linked letter.",
+    "Check marks the letters that need another look, without giving the answer. Undo and clear fix a mistake.",
+    "When the note is complete, it is revealed in full and kept in your Notebook to reread."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How does the hidden note fill in?",
+      "text": "Each clue's answer letters are linked to fixed places in a short passage. The letters you have already placed help you guess the words that cross them, so an unsolved clue often becomes clear once the note shows its letters."
+    },
+    {
+      "heading": "What does Hint do?",
+      "text": "Hint reveals the next correct letter of the clue you have selected. It is not counted and carries no penalty."
+    }
+  ],
+  "tips": [
+    "Start with the clue whose answer you are surest of. Its letters place themselves in the note, and those letters become clues for the others.",
+    "Read the note as a set of crossing letters. Once a word's linked letters are known, guess the word that fits them.",
+    "If a clue will not come, leave it and return later. Other answers often give you the letters you need.",
+    "Tap any clue in the list to jump straight to it. Finished notes stay in the Notebook for rereading."
+  ],
+  "faq": [
+    {
+      "q": "Is there a penalty for Hint or Check?",
+      "a": "No. Hint is not counted and carries no penalty. Check only marks letters that need another look, and it does not give the answer."
+    },
+    {
+      "q": "How many acrostics are there?",
+      "a": "12 original mini acrostics, each with a short, warm note to reveal. Finished notes stay in your Notebook."
+    },
+    {
+      "q": "Can I use a hardware keyboard?",
+      "a": "Yes. Letters type, Backspace deletes, the arrow keys move between clues, and Enter checks."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "12 original mini acrostics, answer clues to reveal a hidden note, letters link both ways, Check marks letters without the answer, Undo and clear, no timer and no penalties, Notebook, English, offline",
+      "file": "games/acrostic-notes/docs/store/en-US.json"
+    },
+    {
+      "claim": "word clues, letters settle into linked note slot, punctuation shown from the start, clue bar, Undo Clear Check, hardware keyboard letters Backspace arrows Enter, Notebook, 12 original mini linked-quotation puzzles",
+      "file": "games/acrostic-notes/README.md"
+    },
+    {
+      "claim": "fixed letter positions per answer in a short passage, check and hint data",
+      "file": "games/acrostic-notes/scripts/rules.gd"
+    },
+    {
+      "claim": "Hint reveals next correct letter of the selected clue, not counted or penalised; Check marks letters that do not match; guess words in the note; Notebook",
+      "file": "games/acrostic-notes/scripts/main.gd"
+    },
+    {
+      "claim": "Undo Clear Hint Check action row",
+      "file": "games/acrostic-notes/scripts/dock.gd"
+    }
+  ]
+}

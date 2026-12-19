@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Hearts",
+  "also_called": [],
+  "seo_title": "Hearts Offline vs Computer, No Ads | Hearts Table",
+  "meta_description": "Hearts Table is free, offline Hearts for one player against three computer players. Pass three cards, shoot the moon. No ads, no timer.",
+  "answer": "Hearts Table is a free, offline Hearts card game for one player. You play against three computer players, each for itself, with no partners. Before each hand you pass three cards, and the lowest score wins when someone reaches 100 points, or 50 in a short game. Taking all 26 points shoots the moon. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "Before each hand, pass three cards to the left, then to the right, then across. Every fourth hand has no pass, so you keep your cards.",
+    "The player holding the two of clubs leads the first trick. On the first trick you cannot play a heart or the queen of spades, unless you hold nothing else.",
+    "Follow the suit led if you can, and the highest card of that suit takes the trick. There are no trumps. Hearts cannot be led until a heart has been played, unless you hold only hearts.",
+    "Each heart is 1 point and the queen of spades is 13, so the hand is worth 26 points. Take as few as you can, because the lowest score wins.",
+    "Taking all 26 points shoots the moon: you score 0 and each other player scores 26. The game ends after the hand in which someone reaches 100, or 50 in a short game (turn on Short game in the menu)."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How is a hearts hand scored?",
+      "text": "Each player scores the points it took this hand: 1 for each heart and 13 for the queen of spades. The scoring sheet at the end of each hand lists the scores, lowest first."
+    },
+    {
+      "heading": "What does shooting the moon mean?",
+      "text": "Taking every heart and the queen of spades in one hand shoots the moon. The shooter scores 0 for the hand, and each other player scores 26. A small crescent shows when one player has taken every point so far and at least five hearts."
+    },
+    {
+      "heading": "Which Hearts rules does this build use?",
+      "text": "Hearts Table plays four players, each for themselves, with 52 cards and no trumps. It uses the pass of three cards to the left, right and across, with no pass on every fourth hand. The two of clubs leads the first trick. A tie for the lowest score plays on."
+    }
+  ],
+  "tips": [
+    "When you pass, send away the queen of spades if you hold it, and high spades if you hold few of them.",
+    "When you cannot follow suit, discard a high heart or the queen of spades if you can, since those are the cards that score.",
+    "Keep an eye on the queen of spades. Once it has been played, that hand's biggest risk is gone, so play your high spades carefully until then.",
+    "If you are unsure of a card, press Hint to see the card on the table, then tap ? and Why? to read the reason."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Hearts Table?",
+      "a": "Three computer players, West, North and East, each playing for itself. There are no teams, so the lowest score alone wins."
+    },
+    {
+      "q": "What do the marks on the table mean?",
+      "a": "The hearts you have taken show under your name. A Q♠ pill means that player took the queen of spades, which is 13 points. A gold border marks the lowest score, and a hollow heart means hearts are not broken yet."
+    },
+    {
+      "q": "What happens if two players share the lowest score?",
+      "a": "The game does not end on a tie for lowest. Play goes on until one player has the lowest score alone."
+    },
+    {
+      "q": "Is the game in my language?",
+      "a": "The menus and help are offered in 76 languages. Every language other than English is a machine draft that a native speaker has not yet checked."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "four players each for themselves, 52 cards, no trumps, three-card pass left, right, across with a hold hand, two of clubs leads, first-trick rule, hearts broken rule, 1 point per heart, queen 13, shooting the moon, lowest score wins at target, tie plays on",
+      "file": "games/hearts-table/README.md"
+    },
+    {
+      "claim": "points per card, moon rule of 26, pass direction cycle, first trick rule, tie plays on, winner rule, seat order West North East",
+      "file": "games/hearts-table/scripts/rules.gd"
+    },
+    {
+      "claim": "targets 100 and 50, undo depth, Short game toggle, Hint, Why",
+      "file": "games/hearts-table/scripts/main.gd"
+    },
+    {
+      "claim": "help sheet steps, gold border lowest score, Q-spade pill, hollow heart, moon key, Short game toggle text",
+      "file": "games/hearts-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "76 in-game languages, all machine drafts pending native review",
+      "file": "games/hearts-table/DESIGN.md"
+    },
+    {
+      "claim": "offline, no ads, no timer, no wagers, no account, play to 100 or short game to 50, 76 languages, hint, moon crescent, scoring sheet",
+      "file": "games/hearts-table/docs/store/en-US.json"
+    }
+  ]
+}

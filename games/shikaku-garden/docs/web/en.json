@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Shikaku",
+  "also_called": [
+    "Divide by Squares"
+  ],
+  "seo_title": "Shikaku Offline: 100 Box Puzzles, No Ads | Shikaku Garden",
+  "meta_description": "Shikaku Garden is a free offline Shikaku game with 100 original gardens from 4×4 to 7×7, no ads, no timer and a hint that places one box at a time.",
+  "answer": "Shikaku Garden is a free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original gardens from 4×4 to 7×7. Divide the grid into rectangles so that each rectangle holds exactly one number and its area equals that number. Every garden has one full solution, and Undo and Restart are always available.",
+  "how_to_play": [
+    "Tap one cell to set the first corner of a rectangle, then tap the opposite corner to place it.",
+    "A rectangle is accepted only if it stays inside the board, does not overlap an earlier one, contains exactly one number, and its area equals that number.",
+    "Fill the whole board with rectangles so that every number has its own box. Undo and Restart work at any time.",
+    "Stuck? Hint points to the number with the fewest boxes that can still fit around it, and the next press places its box. The next garden unlocks when the rules are satisfied."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does a number in a garden mean?",
+      "text": "A number is the size of its box. A 6 must sit in a rectangle of six squares, such as 2 by 3 or 1 by 6. Each box holds exactly one number, so a box with no number or with two numbers is not accepted."
+    },
+    {
+      "heading": "What is saved between sessions?",
+      "text": "Partial progress and the gardens you have unlocked are saved on your device. Invalid saved boxes are discarded safely when the game loads."
+    }
+  ],
+  "tips": [
+    "Start with the 1s. A 1 is a single square, so it is already decided.",
+    "Use the larger numbers to narrow the shapes. A 12 can be 3 by 4, 2 by 6 or 1 by 12, and the numbers around it often rule most of those out.",
+    "A corner square can only be covered by a rectangle that reaches into that corner, so trace the few shapes that could fit there.",
+    "Use the first press of Hint to see where to look, and place the box yourself before pressing again."
+  ],
+  "faq": [
+    {
+      "q": "How many gardens are there?",
+      "a": "There are 100 original gardens from 4×4 to 7×7, arranged in chapters of ten. Each garden unlocks the next once its rules are satisfied."
+    },
+    {
+      "q": "Does Shikaku Garden have a timer?",
+      "a": "No. There is no timer and no time penalty, and Undo and Restart work on every garden."
+    },
+    {
+      "q": "Which shapes can I place?",
+      "a": "Only rectangles that stay inside the board, hold exactly one number, and have an area equal to that number. Boxes that overlap an earlier box are not accepted."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "100 original gardens, 4x4 to 7x7, Undo and Restart, no timer, offline, tap-to-select corners, unlocked progression",
+      "file": "games/shikaku-garden/docs/store/en-US.json"
+    },
+    {
+      "claim": "100 gardens from 4x4 to 7x7 with exact-cover unique solutions; corner taps; rule for area, one clue, no overlap; saves unlocked and partial progress; invalid saved rectangles discarded",
+      "file": "games/shikaku-garden/README.md"
+    },
+    {
+      "claim": "100 fixtures",
+      "file": "games/shikaku-garden/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten gardens",
+      "file": "games/shikaku-garden/scripts/chapters.gd"
+    },
+    {
+      "claim": "rectangle validity: inside board, no overlap, exactly one clue, area equals clue number",
+      "file": "games/shikaku-garden/scripts/rectangle_rules.gd"
+    },
+    {
+      "claim": "hint picks the number with fewest rectangles that can fit, mistakes first, then places one solution rectangle",
+      "file": "games/shikaku-garden/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button: first press shows where to look, press again to place one rectangle",
+      "file": "games/shikaku-garden/scripts/main.gd"
+    }
+  ]
+}

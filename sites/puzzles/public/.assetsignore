@@ -1,0 +1,2 @@
+# Never upload local tool folders or dotfiles from the build output.
+.*

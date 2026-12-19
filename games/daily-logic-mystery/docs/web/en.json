@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Logic Grid Puzzle",
+  "also_called": [
+    "Zebra puzzle"
+  ],
+  "seo_title": "Logic Grid Puzzles Offline, No Ads | Daily Logic Mystery",
+  "meta_description": "Daily Logic Mystery is a free offline logic grid game with 24 original mystery cases, no ads, no timer and hints that explain instead of solving.",
+  "answer": "Daily Logic Mystery is a free logic grid puzzle game that plays fully offline, with no ads, no timer and no account. It has 24 original cases: 12 introductory three-person cases and 12 four-person cases. Each case has exactly one solution. Check reports how many confirmed squares disagree with the clues, without saying which.",
+  "how_to_play": [
+    "Read the case intro, then the clues. Each clue states a link or a non-link, such as Ada is linked to Window or Ben is not linked to Mint.",
+    "Tap a square once to rule it out with a red-pencil cross, and again to confirm a match with a violet tick.",
+    "Auto-cross, on by default, marks the rest of a confirmed square's row and column as ruled out. Tap a clue to strike it off once you have used it.",
+    "When every row has a confirmed square, the case closes with a stamp and a one-line summary. Hint names one clue or square and explains why, but it never fills in the answer."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How is a logic grid solved?",
+      "text": "Each person is matched with exactly one option from each table, and every option is used once, so the answer is a one-to-one matching. A confirmed match rules out its row and column, and each clue narrows the options still open."
+    },
+    {
+      "heading": "What does Auto-cross do?",
+      "text": "With Auto-cross on, a confirmed square also shows the rest of its row and column as ruled out. Those derived marks are not saved. You can switch Auto-cross off in the menu to mark every square by hand."
+    }
+  ],
+  "tips": [
+    "Start with clues that link two specific things directly. A clue that links one person to one option confirms that match, and the rest of its row and column can then be ruled out.",
+    "When every other square in a row is ruled out, the last one must be the match, so confirm it.",
+    "Strike off a clue once you have used it, so the open clues show only what you still need.",
+    "If Check says some confirmed squares disagree, recheck the clues that touch the squares you confirmed, one at a time."
+  ],
+  "faq": [
+    {
+      "q": "Are the cases in other languages?",
+      "a": "No. The cases and clues are in English."
+    },
+    {
+      "q": "How many cases are there, and where do I start?",
+      "a": "There are 24 original cases. The first are three-person cases, and the Casebook lists them all. Next case opens an unsolved file."
+    },
+    {
+      "q": "What does Hint show?",
+      "a": "Hint points to one clue or one forced square and explains why. It never fills in an answer, so you still make the last step yourself."
+    },
+    {
+      "q": "Is there a daily case?",
+      "a": "Yes. Today's case is a four-person case chosen by the UTC date from the fixed set. It is saved in the Casebook like any other case."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "24 cases, 12 three-person and 12 four-person, one solution, Check, Hint, Casebook, Auto-cross, strike clues",
+      "file": "games/daily-logic-mystery/docs/store/en-US.json"
+    },
+    {
+      "claim": "case structure, one-to-one assignments, Auto-cross default, Check, Hint, Casebook, Next case, Today's case by UTC date",
+      "file": "games/daily-logic-mystery/README.md"
+    },
+    {
+      "claim": "clue text examples: linked to and not linked to; 12 three-person and 12 four-person case files",
+      "file": "games/daily-logic-mystery/scripts/rules.gd"
+    },
+    {
+      "claim": "red-pencil cross, violet tick, coach text that the case closes when every row has a confirmed square",
+      "file": "games/daily-logic-mystery/scripts/main.gd"
+    },
+    {
+      "claim": "identity and red pencil style of the marks",
+      "file": "games/daily-logic-mystery/DESIGN.md"
+    }
+  ]
+}

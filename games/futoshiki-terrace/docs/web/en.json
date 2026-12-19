@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Futoshiki",
+  "also_called": [
+    "Inequality Sudoku"
+  ],
+  "seo_title": "Futoshiki Offline, 100 Boards, No Ads | Futoshiki Terrace",
+  "meta_description": "Futoshiki Terrace is free, offline Futoshiki with 100 original 4x4 boards and a hint that points before it fills. No ads, no timer, no account.",
+  "answer": "Futoshiki Terrace is a free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original 4x4 boards in ten chapters, and each board unlocks the next once it is solved. Greater-than and less-than signs between neighbouring squares give the clues. Undo and Restart are always available.",
+  "how_to_play": [
+    "Fill the 4x4 grid with the numbers 1 to 4. Each number appears exactly once in every row and every column.",
+    "Each greater-than or less-than sign sits between two neighbouring squares. The sign must be true: the number at its wide end is the larger one.",
+    "Tap an open square, then one of the four large digit buttons. Erase clears the square you have selected.",
+    "Press Hint for help. The first press shows where to look and why. The second press fills in one number.",
+    "The board is solved when every row, column and sign is correct. Solving it unlocks the next board."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Does every board have one answer?",
+      "text": "Yes. Each of the 100 boards is built from one valid solution, and the test suite checks that the board has exactly one solution, with no repeated number in any row or column and every sign true."
+    },
+    {
+      "heading": "What does Hint show?",
+      "text": "The first Hint points at one square and gives the reason, using the signs and fixed numbers around it. The second Hint fills in that number. If a number you have entered does not match the solution, Hint says so and asks you to choose another."
+    }
+  ],
+  "tips": [
+    "Check each sign against the fixed numbers first. A sign next to a fixed 1 or 4 removes at least one choice from the square beside it.",
+    "Two signs in a chain, such as x < m < z, narrow the middle square. In a 4x4 board that middle square can only hold a 2 or a 3.",
+    "When a row or column already holds three of the four numbers, the last number is forced, so you can place it without checking the signs.",
+    "Try the square yourself before pressing Hint. The first press only shows where to look, so you can still find the number on your own."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Futoshiki Terrace?",
+      "a": "No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent."
+    },
+    {
+      "q": "How many boards are there, and how are they arranged?",
+      "a": "There are 100 original 4x4 boards, arranged in ten chapters of ten boards each. Each chapter is named for a stretch of one day in the terrace, so the journey reads as a route."
+    },
+    {
+      "q": "Can I undo a move?",
+      "a": "Yes. Undo steps back one move at a time, and Restart clears the board to its starting numbers."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "4x4 grid, numbers 1 to 4 once per row and column, greater-than and less-than signs, Erase, Hint, Restart, Undo",
+      "file": "games/futoshiki-terrace/README.md"
+    },
+    {
+      "claim": "100 original boards, unlocking on solve, no timer, no ads, no account, offline",
+      "file": "games/futoshiki-terrace/docs/store/en-US.json"
+    },
+    {
+      "claim": "100 boards in the fixtures, one solution per board",
+      "file": "games/futoshiki-terrace/scripts/level_factory.gd"
+    },
+    {
+      "claim": "ten chapters of ten boards each, chapter names",
+      "file": "games/futoshiki-terrace/scripts/chapters.gd"
+    },
+    {
+      "claim": "Hint first press points to a square with reasons, second press fills one number, wrong numbers flagged",
+      "file": "games/futoshiki-terrace/scripts/hints.gd"
+    },
+    {
+      "claim": "forced end and chain sign ideas used for tips",
+      "file": "games/futoshiki-terrace/scripts/level_plan.gd"
+    },
+    {
+      "claim": "numbers 1 to 4 once per row and column, signs hold, undo and restart rules",
+      "file": "games/futoshiki-terrace/scripts/rules.gd"
+    }
+  ]
+}

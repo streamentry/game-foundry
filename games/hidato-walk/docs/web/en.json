@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Hidato",
+  "also_called": [
+    "Hidoku"
+  ],
+  "seo_title": "Hidato Offline, 130 Boards, No Ads | Hidato Walk",
+  "meta_description": "Hidato Walk is a free, offline Hidato puzzle with 130 original boards from 4x4 to 6x6, a hint that points first and no ads or timer.",
+  "answer": "Hidato Walk is a free Hidato puzzle game that plays fully offline, with no ads, no timer and no account. Place the numbers from 1 up to the last number on 4x4, 5x5 and 6x6 grids, so that each number touches the next one, horizontally, vertically or diagonally. It has 130 original boards in chapters of ten, and each board unlocks the next once it is solved.",
+  "how_to_play": [
+    "Place every number from 1 up to the board's last number on the grid, each exactly once. The last number is 16 on a 4x4 board, 25 on a 5x5 board and 36 on a 6x6 board.",
+    "Each number must touch the next one in sequence. Squares touch horizontally, vertically or diagonally, so 1 touches 2, 2 touches 3, and so on.",
+    "Some numbers are given and cannot be moved. Build the path around them.",
+    "Tap an editable cell, then choose a number on the keypad. Erase clears the selected cell.",
+    "The board is solved when the whole path from 1 to the last number is placed and every consecutive pair touches."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does touching mean in Hidato?",
+      "text": "Two squares touch when they share an edge or a corner. Diagonal neighbours count, so the path can turn in any direction from one number to the next."
+    },
+    {
+      "heading": "What does Hint show?",
+      "text": "The first Hint looks around one number and says which free squares can take the next number, so you see the reason first. The second Hint fills in one number."
+    }
+  ],
+  "tips": [
+    "Look for a number whose neighbours are almost all filled. If only one free square touches it, that square must hold the next number.",
+    "Begin where the squares are tight. A square with only one free neighbour has only one place for the next number in the path.",
+    "Trace the path with a finger before you tap. Diagonal steps are easy to miss on a small board.",
+    "Use Undo to step back when a path turns out to be a dead end, instead of erasing a whole section."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Hidato Walk?",
+      "a": "No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent."
+    },
+    {
+      "q": "How many boards are there, and how big are they?",
+      "a": "There are 130 original boards. The first 35 are 4x4 boards, and 5x5 and 6x6 boards follow and mix with them. The boards come in chapters of ten, and each chapter is named for a stretch of one day or one season."
+    },
+    {
+      "q": "Does every board have only one solution?",
+      "a": "Yes. The solver is required to show exactly one valid solution on every board, so a board never has two correct paths."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "130 original boards, 4x4 to 6x6, unlocking on solve, Undo, Erase, Restart, no timer, no ads, no account",
+      "file": "games/hidato-walk/docs/store/en-US.json"
+    },
+    {
+      "claim": "last numbers 16, 25 and 36; first 35 boards are 4x4; 5x5 and 6x6 boards follow and mix; exactly one solution; Undo and keypad",
+      "file": "games/hidato-walk/README.md"
+    },
+    {
+      "claim": "130 boards in the level table, 4x4 by default, 5x5 and 6x6 entries by size",
+      "file": "games/hidato-walk/scripts/level_factory.gd"
+    },
+    {
+      "claim": "orthogonal and diagonal adjacency, givens immovable, boards 4x4 to 6x6",
+      "file": "games/hidato-walk/scripts/rules.gd"
+    },
+    {
+      "claim": "chapters of ten journey boards named for a day or a season",
+      "file": "games/hidato-walk/scripts/chapters.gd"
+    },
+    {
+      "claim": "Hint first press looks around a number, second press fills one number",
+      "file": "games/hidato-walk/scripts/main.gd"
+    }
+  ]
+}

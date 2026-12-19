@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Star Battle",
+  "also_called": [],
+  "seo_title": "Star Battle Offline, 100 Boards, No Ads | Star Atlas",
+  "meta_description": "Star Atlas is a free offline Star Battle puzzle game with 100 original boards from 5×5 to 8×8, no ads, no timer and hints that place one star at a time.",
+  "answer": "Star Atlas is a free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original boards from 5×5 to 8×8. Place exactly one star in each row, each column and each labelled region, and no two stars may touch, even diagonally. Each board has exactly one legal star placement.",
+  "how_to_play": [
+    "Tap a square to cycle it through star, dot and blank. A dot is a note that a square cannot hold a star.",
+    "Each row, each column and each labelled region must hold exactly one star.",
+    "Stars may not touch in any of the eight directions, so every star rules out the squares around it.",
+    "Stuck? Hint shows where to look first, and the next press fills in one star. Undo and Restart are always available."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What do the region letters mean?",
+      "text": "Each labelled region is a group of connected squares that carries its own letter, such as A or B. Letters are given in reading order, so the region you meet first from the top left is A."
+    },
+    {
+      "heading": "Do dots count as mistakes?",
+      "text": "A dot on its own is only a note. Hint flags a dot placed on a square that belongs to the solution, and it flags a star placed where the solution has none."
+    }
+  ],
+  "tips": [
+    "Check the smallest regions first. A region with few open squares has fewer places for its star, so it is often the quickest to settle.",
+    "When a star is placed, the squares around it and the rest of its row, column and region can all be ruled out. Dot them so you can see what is left.",
+    "If every open square of a region lies in one row or column, that line's star must come from that region, so the other squares in the line can be dotted.",
+    "Press Hint once to see the region it picks, then decide that star yourself before pressing again."
+  ],
+  "faq": [
+    {
+      "q": "How many boards are there, and how big are they?",
+      "a": "There are 100 original boards: 18 at 5×5, 32 at 6×6, 30 at 7×7 and 20 at 8×8, arranged in chapters of ten."
+    },
+    {
+      "q": "Does Star Atlas have a timer?",
+      "a": "No. There is no timer and no countdown. Your progress saves on your device."
+    },
+    {
+      "q": "Does Hint show the whole solution?",
+      "a": "No. Hint fills one star at a time, and only after its first press has shown where to look."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "100 original boards from 5x5 to 8x8, star, dot and blank cycle, no touching, one star per row column and region, Undo and Restart, no timer, offline",
+      "file": "games/star-atlas/docs/store/en-US.json"
+    },
+    {
+      "claim": "100 boards: 18 at 5x5, 32 at 6x6, 30 at 7x7, 20 at 8x8; regions are connected; each board has exactly one legal placement",
+      "file": "games/star-atlas/README.md"
+    },
+    {
+      "claim": "100 fixtures",
+      "file": "games/star-atlas/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/star-atlas/scripts/chapters.gd"
+    },
+    {
+      "claim": "one star per row, column and region; no touching in 8 directions; clash kinds; region letters in reading order",
+      "file": "games/star-atlas/scripts/rules.gd"
+    },
+    {
+      "claim": "dot on a solution star and star off the solution are mistakes; hint picks the region with fewest squares, then its star",
+      "file": "games/star-atlas/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button: first press shows where to look, press again to fill one star",
+      "file": "games/star-atlas/scripts/main.gd"
+    }
+  ]
+}

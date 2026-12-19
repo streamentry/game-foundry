@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "order": [
+    "card-games",
+    "number-puzzles",
+    "logic-puzzles",
+    "word-puzzles",
+    "board-and-dice-games",
+    "shape-and-picture-puzzles",
+    "calm-games"
+  ],
+  "categories": {
+    "card-games": {
+      "name": "Card games",
+      "h1": "Offline card games and solitaire",
+      "seo_title": "Offline Card Games and Solitaire, No Ads | Streamentry",
+      "meta_description": "Free offline card games against a patient computer: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle and solitaire. No ads, no timer.",
+      "lead": "Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.",
+      "body": [
+        "Euchre, spades and hearts seat you with computer players, so you can play a full table alone. Cribbage, gin rummy, canasta, pinochle and Hanafuda play one against one, and Crazy Eights plays against one to three computer players. FreeCell, Pyramid and TriPeaks are solitaire: you play alone, at your own pace.",
+        "Each game page lists the exact rules the game uses, including any house rules, so you know what to expect before you deal."
+      ],
+      "accent": "card",
+      "games": [
+        "cribbage-table",
+        "euchre-table",
+        "spades-table",
+        "hearts-table",
+        "gin-rummy-table",
+        "canasta-table",
+        "pinochle-parlor",
+        "crazy-eights-table",
+        "hanafuda-garden",
+        "freecell-table",
+        "pyramid-table",
+        "tripeaks-table"
+      ]
+    },
+    "number-puzzles": {
+      "name": "Number puzzles",
+      "h1": "Offline number puzzles",
+      "seo_title": "Offline Number Puzzles: Kakuro, Killer Sudoku, No Ads",
+      "meta_description": "Free offline number puzzles with no ads and no timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, number match and more.",
+      "lead": "Logic with digits, at your own pace: no timer and no arithmetic under pressure. Each game page explains the rules in a few steps and lists the help the game gives you.",
+      "body": [
+        "If you enjoy Sudoku, start with Killer Sudoku or Futoshiki. If you like crosswords and sums, try Kakuro. Takuzu uses only 0 and 1, and Hidato asks you to draw a path of consecutive numbers.",
+        "Every board plays offline, keeps your progress on your device and can be undone one step at a time."
+      ],
+      "accent": "number",
+      "games": [
+        "kakuro-compass",
+        "killer-sudoku-table",
+        "futoshiki-terrace",
+        "cage-hearth",
+        "hidato-walk",
+        "kropki-pairs",
+        "renzoku-meadow",
+        "takuzu-lab",
+        "ripple-rooms",
+        "number-pyramid",
+        "ledger-math",
+        "ten-pair-table"
+      ]
+    },
+    "logic-puzzles": {
+      "name": "Logic puzzles",
+      "h1": "Offline logic puzzles",
+      "seo_title": "Offline Logic Puzzles: Nonograms, Bridges, No Ads",
+      "meta_description": "Free offline logic puzzles with no ads and no timer: nonograms, Hashi bridges, Slitherlink loops, Nurikabe, Akari, Star Battle, minesweeper and logic grids.",
+      "lead": "Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction. Each game page explains the rules in a few steps before you start.",
+      "body": [
+        "Nonograms reveal a picture, Bridge Isles links islands, Loop Lantern draws one closed loop, and the logic-grid mysteries turn clues into a solved case. Minesweeper Table checks every board with a solver, so it can be cleared without a lucky guess.",
+        "All of them play offline, with progress saved on your device."
+      ],
+      "accent": "logic",
+      "games": [
+        "nonogram-canvas",
+        "daily-logic-mystery",
+        "bridge-isles",
+        "loop-lantern",
+        "mine-sweep-table",
+        "akari-evening",
+        "nurikabe-bay",
+        "shikaku-garden",
+        "star-atlas",
+        "hitori-grove",
+        "kuromasu-windows",
+        "numberlink-paths",
+        "skyline-steps",
+        "thermometer-studio",
+        "quiet-camp",
+        "battleship-harbor",
+        "one-path"
+      ]
+    },
+    "word-puzzles": {
+      "name": "Word puzzles",
+      "h1": "Offline word puzzles",
+      "seo_title": "Offline Word Puzzles: Word Search, Fill-In, Codeword",
+      "meta_description": "Free offline word puzzles with no ads and no timer: large-print word search, fill-in crosswords, codewords, acrostics, word ladders and word squares.",
+      "lead": "Newspaper-page word games on a phone, with large letters and no clock. The puzzles are in English.",
+      "body": [
+        "Word Search Shores keeps the grid large and the word list readable. Daily Fill-In fits words into a crossword grid, Codeword Press cracks a number cipher, and Acrostic Notes reveals a hidden note as you solve the clues.",
+        "Each game plays offline and keeps your place on your device."
+      ],
+      "accent": "word",
+      "games": [
+        "word-search-shores",
+        "daily-fill-in",
+        "codeword-press",
+        "acrostic-notes",
+        "word-ladder-lane",
+        "word-square-studio",
+        "vowel-garden"
+      ]
+    },
+    "board-and-dice-games": {
+      "name": "Board and dice games",
+      "h1": "Offline board and dice games",
+      "seo_title": "Offline Board and Dice Games: Backgammon, Farkle, Yatzy",
+      "meta_description": "Free offline board and dice games with no ads: backgammon, checkers, dominoes, mancala, four in a row, chess puzzles, Farkle and Yatzy.",
+      "lead": "Familiar table games against a computer opponent, and some for two people on one device. No accounts, no lobbies and no waiting for a stranger to move.",
+      "body": [
+        "Backgammon, checkers, dominoes, mancala and four in a row play against the computer. Chess Puzzles Table is a set of positions to solve at your own pace. Farkle and Yatzy are dice games with the scoring shown on screen.",
+        "Each page lists the rules the game uses and whether it has a two-player mode."
+      ],
+      "accent": "board",
+      "games": [
+        "backgammon-table",
+        "checkers-porch",
+        "dominoes-table",
+        "mancala-shore",
+        "four-in-a-row-table",
+        "chess-puzzles-table",
+        "farkle-table",
+        "yatzy-veranda"
+      ]
+    },
+    "shape-and-picture-puzzles": {
+      "name": "Shape and picture puzzles",
+      "h1": "Offline shape and picture puzzles",
+      "seo_title": "Offline Shape Puzzles: Tangram, Sliding Tiles, No Ads",
+      "meta_description": "Free offline shape and picture puzzles with no ads: tangrams, sliding tiles, pipe connecting, mirror shots, shape splitting and spot the odd one out.",
+      "lead": "Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.",
+      "body": [
+        "Tangram Atelier and Sliding Tiles are classic spatial puzzles. Pipe Garden connects flow tiles, Quiet Shot reflects one ray off fixed mirrors to clear every target, Good Eye asks you to split a shape into two equal areas by eye, and Odd Bloom asks you to find the odd one out.",
+        "All of them play offline, with no ads and nothing to sign up for."
+      ],
+      "accent": "shape",
+      "games": [
+        "tangram-atelier",
+        "sliding-tiles",
+        "pipe-garden",
+        "quiet-shot",
+        "good-eye",
+        "odd-bloom"
+      ]
+    },
+    "calm-games": {
+      "name": "Calm games",
+      "h1": "Calm, short offline games",
+      "seo_title": "Calm Offline Games: Merge Puzzles and Quiet Stories",
+      "meta_description": "Free calm offline games with no ads: merge puzzles, quiet story games, a paper kite, a river run and small detective rooms. Short sessions, no pressure.",
+      "lead": "Small, original games for a quiet ten minutes: merge puzzles, short stories told through choices, and gentle games of steering and timing.",
+      "body": [
+        "Monsoon Arcology, Orbit Decay and Stomplands are merge puzzles. The Difficult Guest, Stillness Detective and Gateless Gate are short story and reasoning games. Pneuma, Empty Boat and Slowstep are about steering, timing and walking.",
+        "Like every game here, they play offline with no ads, no account and no data collection."
+      ],
+      "accent": "calm",
+      "games": [
+        "monsoon-arcology",
+        "orbit-decay",
+        "stomplands",
+        "stillness-detective",
+        "difficult-guest",
+        "gateless-gate",
+        "karma-ripples",
+        "dust-and-gold",
+        "pneuma",
+        "empty-boat",
+        "slowstep",
+        "note-and-dissolve",
+        "second-arrow",
+        "unfollow"
+      ]
+    }
+  }
+}

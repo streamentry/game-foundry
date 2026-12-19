@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Arithmetic cage puzzle",
+  "also_called": [],
+  "seo_title": "Arithmetic Cage Puzzle Offline, No Ads | Cage Hearth",
+  "meta_description": "Cage Hearth is a free, offline arithmetic cage puzzle with 130 original 4x4 boards, visible cage targets and hints that point first. No ads, no timer.",
+  "answer": "Cage Hearth is a free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account. Fill a 4x4 grid with the numbers 1 to 4 so that no number repeats in any row or column, and make each coloured cage reach its target. It has 130 original boards in chapters of ten, and each board unlocks the next once it is solved.",
+  "how_to_play": [
+    "Fill the 4x4 grid with the numbers 1 to 4 so that no number repeats in any row or column.",
+    "Each coloured cage shows an operation and a target. The digits inside must reach the target with that operation: sum, product, difference, quotient, or a single value.",
+    "Tap a cell, then enter a digit on the large keypad. Erase clears the selected cell. Undo and Restart are always available.",
+    "Press Hint once to see where to look. Press it again to fill in one square.",
+    "The board is solved when every row, every column and every cage is correct."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How does each cage operation work?",
+      "text": "A sum cage adds its digits, and a product cage multiplies them. A difference cage takes the gap between its two digits. A quotient cage needs the larger digit divided by the smaller to give the target exactly. A single-value cage holds its number."
+    },
+    {
+      "heading": "Does every board have one answer?",
+      "text": "Yes. The build's solver is required to show exactly one valid solution on every board, and the scene tests solve the first board with real taps on the keypad."
+    }
+  ],
+  "tips": [
+    "Start with the cages that have only one answer. A single-value cage is already fixed, and a difference of 3 in two squares can only be 1 and 4.",
+    "A sum of 7 in two squares must be 3 and 4 in some order, and a product of 8 in two squares must be 2 and 4.",
+    "Work through each row. Once three squares of a row are filled, the fourth number is forced, and the cage it sits in may then be easy to finish.",
+    "If you are stuck, press Hint once to see where to look before it fills a square, so you can still solve the step yourself."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Cage Hearth?",
+      "a": "No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent."
+    },
+    {
+      "q": "How many boards are there?",
+      "a": "There are 130 original boards, arranged in chapters of ten. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Does every board have a single solution?",
+      "a": "Yes. The solver checks that each board has exactly one valid solution before it is shipped."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "4x4 grid, numbers 1 to 4 once per row and column, cages with operations, Erase, Undo, Restart, Hint",
+      "file": "games/cage-hearth/docs/store/en-US.json"
+    },
+    {
+      "claim": "130 original boards in the fixture table",
+      "file": "games/cage-hearth/scripts/level_factory.gd"
+    },
+    {
+      "claim": "operations: sum, product, difference, quotient and single value; row and column checks",
+      "file": "games/cage-hearth/scripts/rules.gd"
+    },
+    {
+      "claim": "chapters of ten journey puzzles",
+      "file": "games/cage-hearth/scripts/chapters.gd"
+    },
+    {
+      "claim": "Hint first press shows where to look, second press fills one square",
+      "file": "games/cage-hearth/scripts/main.gd"
+    },
+    {
+      "claim": "exactly one valid solution on every board, scene tests use real taps",
+      "file": "games/cage-hearth/README.md"
+    }
+  ]
+}

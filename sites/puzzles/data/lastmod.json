@@ -1,0 +1,350 @@
+{
+ "https://runlumi.app/games/": {
+  "hash": "2df1fd1ea36915f1",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/about/": {
+  "hash": "7520179f4cda6f14",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/acrostic-notes/": {
+  "hash": "ac96a539584c91c9",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/akari-evening/": {
+  "hash": "5f05df55e9f6f3e7",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/backgammon-table/": {
+  "hash": "e1deaba436657f56",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/battleship-harbor/": {
+  "hash": "59913deddc998eae",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/board-and-dice-games/": {
+  "hash": "14d6e59e9cb0f229",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/bridge-isles/": {
+  "hash": "799f24a946328d2b",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/cage-hearth/": {
+  "hash": "dbb7def49f8bc68c",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/calm-games/": {
+  "hash": "4bd4102a908a95bd",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/canasta-table/": {
+  "hash": "c0a657a0f50d0f7c",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/card-games/": {
+  "hash": "6f42600263b68ff3",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/checkers-porch/": {
+  "hash": "da261bcf8c4dc4aa",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/chess-puzzles-table/": {
+  "hash": "fc6969dcaf2cf565",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/codeword-press/": {
+  "hash": "12c82c7bf27fde0b",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/crazy-eights-table/": {
+  "hash": "d0ea80e2efc68c15",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/cribbage-table/": {
+  "hash": "d27b48e7b46ce8e2",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/daily-fill-in/": {
+  "hash": "6e608b480ca11770",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/daily-logic-mystery/": {
+  "hash": "55fd4085a1055d5e",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/difficult-guest/": {
+  "hash": "210b3b1b331a43b7",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/dominoes-table/": {
+  "hash": "287593e32342c86d",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/dust-and-gold/": {
+  "hash": "75c20db53603b275",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/empty-boat/": {
+  "hash": "fdde67ecfc7bb363",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/euchre-table/": {
+  "hash": "c5cbe3c3ead5ef0b",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/farkle-table/": {
+  "hash": "50892f61176ff569",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/four-in-a-row-table/": {
+  "hash": "9eeff32aaa65ff7a",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/freecell-table/": {
+  "hash": "3c53072230cef711",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/futoshiki-terrace/": {
+  "hash": "6b3bf25551f92696",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/gateless-gate/": {
+  "hash": "36496f94ab86d992",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/gin-rummy-table/": {
+  "hash": "0291c213d1ad3247",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/good-eye/": {
+  "hash": "baa838c47d96a2bb",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/hanafuda-garden/": {
+  "hash": "881c77dfe6c2d996",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/hearts-table/": {
+  "hash": "2660169b6565886b",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/hidato-walk/": {
+  "hash": "fa0ad515d6197ea0",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/hitori-grove/": {
+  "hash": "e86ed0a478165732",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/kakuro-compass/": {
+  "hash": "c57ca2fb81c95eda",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/karma-ripples/": {
+  "hash": "3b2f787e7545b472",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/killer-sudoku-table/": {
+  "hash": "a79937a7ee4f9e08",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/kropki-pairs/": {
+  "hash": "43731bdc227f0390",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/kuromasu-windows/": {
+  "hash": "38c5acbdf8e92e66",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/ledger-math/": {
+  "hash": "a19006da71f97c74",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/logic-puzzles/": {
+  "hash": "e1378f6aba55f70a",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/loop-lantern/": {
+  "hash": "e88c94d633f972e0",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/mancala-shore/": {
+  "hash": "0de9954c1357b09f",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/mine-sweep-table/": {
+  "hash": "9787f39b174d2424",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/monsoon-arcology/": {
+  "hash": "0eaed42d506b3d31",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/nonogram-canvas/": {
+  "hash": "3b577fdeb5c8b7a1",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/note-and-dissolve/": {
+  "hash": "ee82d940f94e7001",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/number-puzzles/": {
+  "hash": "239fbde2ecc766fb",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/number-pyramid/": {
+  "hash": "1dc4d18b311115ba",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/numberlink-paths/": {
+  "hash": "8f768dfd137f6ef8",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/nurikabe-bay/": {
+  "hash": "3661c1992088e96b",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/odd-bloom/": {
+  "hash": "3b52e2c6184200b8",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/one-path/": {
+  "hash": "80cacfe102132dbc",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/orbit-decay/": {
+  "hash": "51a06443e666544f",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/pinochle-parlor/": {
+  "hash": "9df3217ecb7bcf48",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/pipe-garden/": {
+  "hash": "a62bbf8bf4b31eb4",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/pneuma/": {
+  "hash": "ae30d3811ad7c5a9",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/privacy/": {
+  "hash": "9fd71f77dc984a7c",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/pyramid-table/": {
+  "hash": "43b9b1b334c7e7ec",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/quiet-camp/": {
+  "hash": "d8a8cc89ba0d368e",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/quiet-shot/": {
+  "hash": "7d764052a519e77b",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/renzoku-meadow/": {
+  "hash": "a719ce11c90ddeb3",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/ripple-rooms/": {
+  "hash": "47b0451514e528a0",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/second-arrow/": {
+  "hash": "e07701766077f6b3",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/shape-and-picture-puzzles/": {
+  "hash": "891b951ddbc1d91f",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/shikaku-garden/": {
+  "hash": "89e1719d0ca957d0",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/skyline-steps/": {
+  "hash": "8a57c2e68657f9aa",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/sliding-tiles/": {
+  "hash": "32a3461e2589e588",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/slowstep/": {
+  "hash": "d05db0a5ead84a1d",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/spades-table/": {
+  "hash": "e58853473a69ca2b",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/star-atlas/": {
+  "hash": "2aa9a4eabebf5538",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/stillness-detective/": {
+  "hash": "dff36b03b4d36a90",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/stomplands/": {
+  "hash": "fad7591ad1c732eb",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/takuzu-lab/": {
+  "hash": "2ee55465fbecd441",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/tangram-atelier/": {
+  "hash": "f5dcad14b970b8ab",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/ten-pair-table/": {
+  "hash": "667a0369adb6565c",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/terms/": {
+  "hash": "e7d3cc40a94729b8",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/thermometer-studio/": {
+  "hash": "4230e7844ddafece",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/tripeaks-table/": {
+  "hash": "cf7e9326ba3c5b4f",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/unfollow/": {
+  "hash": "97b2d1212be281e0",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/vowel-garden/": {
+  "hash": "8e35339088aba334",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/word-ladder-lane/": {
+  "hash": "2aec2fae6d2b2de3",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/word-puzzles/": {
+  "hash": "1868c3594e6cb435",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/word-search-shores/": {
+  "hash": "304996374da5eb2e",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/word-square-studio/": {
+  "hash": "718b6c9bd2fd818a",
+  "lastmod": "2026-12-19"
+ },
+ "https://runlumi.app/games/yatzy-veranda/": {
+  "hash": "f5061525680c89dc",
+  "lastmod": "2026-12-19"
+ }
+}

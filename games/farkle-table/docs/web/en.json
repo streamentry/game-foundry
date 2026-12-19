@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Farkle",
+  "also_called": [],
+  "seo_title": "Farkle Dice Offline vs Computer, No Ads | Farkle Table",
+  "meta_description": "Farkle Table is free, offline Farkle dice for one player or two on one device. Set aside scoring dice, then bank or push on. No ads.",
+  "answer": "Farkle Table is a free, offline Farkle dice game. You play alone against a computer opponent, or pass the phone to a second player on the same device. You roll six dice, set aside the scoring dice, then bank the turn's points or roll the rest, racing to a quick 3,000 or a classic 10,000 match. The score guide is always available. There are no ads, no account, no wagers and no purchases.",
+  "how_to_play": [
+    "Roll six dice. Tap the scoring dice to set them aside. A single 1 is worth 100 and a single 5 is worth 50.",
+    "Three of a kind is the face value times 100, and three ones are 1,000. Four, five and six of a kind double, triple and quadruple the triple value. A straight from 1 to 6 or three pairs is 1,500.",
+    "After you set dice aside, roll the dice you have left to push your luck, or bank the turn's points. Every die you set aside must score.",
+    "A roll with no scoring dice is a farkle, and the turn's unbanked points are lost. If all six dice score, you have hot dice and roll all six again.",
+    "The first player to reach the target, 3,000 or 10,000, wins at once."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What are the Farkle odds?",
+      "text": "With the optional odds turned on, the table shows the exact chance that a roll has no scoring dice. The odds are off by default. One die has a 66.7% chance of no score, and six dice about 2.3%."
+    },
+    {
+      "heading": "Which Farkle rules does this build use?",
+      "text": "Farkle Table plays a disclosed practice variant with house scoring, listed in the score guide. Every die set aside must belong to a scoring combination. The first to the target wins at once, with no final round, no opening score needed before you can bank, and no tournament rules."
+    },
+    {
+      "heading": "How does the computer decide when to bank?",
+      "text": "The computer uses only its own rolls and the public score. It banks when its turn total reaches a threshold that depends on its temperament and on how many dice it has left. Careful Cora banks early, Steady Sam balances the risk, and Bold Ben rolls on for more."
+    }
+  ],
+  "tips": [
+    "Set aside only the dice you need. Keeping a single 5 and rolling five dice gives you more chances than setting everything aside.",
+    "With only one or two dice left, a farkle is likely, so a good turn total is often worth banking.",
+    "Check the points on each selection before you choose, and use the score guide when you are unsure of a combination.",
+    "Tap Ask the table for an optional suggestion. It never sets dice aside or plays for you."
+  ],
+  "faq": [
+    {
+      "q": "Can two people play on one device?",
+      "a": "Yes. Pass the phone to a second player, and the two of you take turns at the same table."
+    },
+    {
+      "q": "What happens if I leave in the middle of a turn?",
+      "a": "The dice stay where they were. Leaving does not roll a pending turn again, so you come back to the same dice."
+    },
+    {
+      "q": "Can I see the score guide?",
+      "a": "Yes. The score guide lists the scoring combinations and is always available from the table."
+    },
+    {
+      "q": "Who are the computer opponents?",
+      "a": "Careful Cora, Steady Sam and Bold Ben. Each plays with a different temperament, and you choose Careful, Steady or Bold in the menu."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "six dice, scoring values for 1 and 5, three of a kind and multiples, straight and three pairs 1500, farkle loses unbanked points, hot dice restores six, first to target wins, selections must score, targets 3000 and 10000, exact no-score odds, computer banking thresholds by temperament and dice left, Ask the table advice",
+      "file": "games/farkle-table/scripts/rules.gd"
+    },
+    {
+      "claim": "house scoring and practice variant disclosure, no final round, no opening threshold, odds off by default, leaving does not reroll a pending turn, computer uses public score only",
+      "file": "games/farkle-table/README.md"
+    },
+    {
+      "claim": "how-to-play text with scoring values, hot dice, target wins, and the score guide",
+      "file": "games/farkle-table/scripts/palette.gd"
+    },
+    {
+      "claim": "computer names Careful Cora, Steady Sam and Bold Ben with temperaments; Ask the table button; computer temperament menu",
+      "file": "games/farkle-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "offline, no ads, no account, no money, no chips, no wagers, no purchases, quick 3000 or classic 10000 match, score guide always available, optional exact odds off by default, leave and come back to the same dice",
+      "file": "games/farkle-table/docs/store/en-US.json"
+    }
+  ]
+}

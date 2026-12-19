@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "City merge puzzle",
+  "also_called": [],
+  "seo_title": "City Merge Puzzle Offline, No Ads | Stomplands",
+  "meta_description": "Stomplands is an offline city merge puzzle on a 5 by 5 grid. Merge Skyscrapers to hatch a Giant that crushes the city. No timer, no ads, no account.",
+  "answer": "Stomplands is an offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account. Merge two Skyscrapers to hatch a Giant that walks through the city, crushing buildings into Rubble and gaining power from each Skyscraper it crushes. A Wild Giant arrives every 25 moves after your first hatch. Nothing moves unless you move.",
+  "how_to_play": [
+    "Swipe the city, press an arrow button, or use the arrow keys or W, A, S and D. Every building and piece of Rubble slides toward that side.",
+    "Equal buildings that meet merge into the next tier, from Hut up through Suburb, Downtown and Tower to Skyscraper. Two Skyscrapers that meet hatch your Giant, which starts at power 3.",
+    "After it hatches, your Giant steps one cell on every move and crushes the buildings it walks onto. The buildings turn into Rubble behind it. Each Skyscraper it crushes adds 1 power. A Giant cannot walk onto Rubble.",
+    "A Wild Giant arrives every 25 moves after your first hatch. When two Giants meet, the higher power wins and loses half the loser's power. Undo is unlimited, and Restart asks first."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How does a Giant fight a Wild Giant?",
+      "text": "The higher power wins. The winner loses half the loser's power, rounded down, and the loser is removed. A tie costs each Giant 1 power. A Wild Giant starts at power 3 plus one for each Wild Giant you have already defeated. A won fight scores 200 points for each point of the defeated Giant's power."
+    },
+    {
+      "heading": "What does Rubble do?",
+      "text": "A building your Giant crushes becomes Rubble in the cells it leaves behind, and a Giant cannot walk onto Rubble. Two pieces of Rubble that meet vanish and score 10 points."
+    },
+    {
+      "heading": "How is the score counted?",
+      "text": "A merge scores 2 to the power of the new building's tier, so a merge into a Tower scores 16. Hatching a Giant scores 32 points, and any buildings it absorbs score their own value."
+    }
+  ],
+  "tips": [
+    "Only one player Giant exists at a time. Once yours has hatched, a second pair of Skyscrapers will not hatch another Giant.",
+    "A hatch needs a clear 2 by 2 block for the Giant. A Wild Giant in that block stops the hatch, so the two Skyscrapers bump instead.",
+    "Crushing leaves Rubble behind your Giant, and a Giant cannot walk onto Rubble. Swipe so that its path stays open.",
+    "Wild Giants step toward your highest building every move. Expect them to come your way once you have a Tower or a Skyscraper.",
+    "Suggest looks one move ahead, names a good side to swipe and changes nothing on the board."
+  ],
+  "faq": [
+    {
+      "q": "What do the building names mean?",
+      "a": "Hut, Suburb, Downtown, Tower and Skyscraper are the five building tiers, from smallest to tallest. Rubble is what a Giant leaves behind when it crushes a building."
+    },
+    {
+      "q": "Who else is in the city?",
+      "a": "Your Giant, once it has hatched, and any Wild Giants. A Wild Giant arrives every 25 moves after your first hatch and walks toward your highest building."
+    },
+    {
+      "q": "When does a game end?",
+      "a": "When no swipe can move any building, Rubble or Giant. The game then shows the score for that run."
+    },
+    {
+      "q": "Can I make the text bigger?",
+      "a": "Yes. Text size can be set to 100, 125 or 150 percent, and Reduce motion turns off the board fade."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no timer, no ads, no account, 5 by 5 city, Skyscraper merge hatches a Giant, Giant crushes buildings and gains power, Wild Giant every 25 moves, Undo unlimited, Restart asks first, Reduce motion turns off the board fade",
+      "file": "games/stomplands/docs/store/en-US.json"
+    },
+    {
+      "claim": "slide and merge rules, hatch on two Skyscrapers, Rubble merge vanishes for 10 points, hatch scores 32 and absorbed buildings score their value, merge score is 2 to the power of new tier, game over when no direction changes the board",
+      "file": "games/stomplands/scripts/rules.gd"
+    },
+    {
+      "claim": "Giant steps, crush and Rubble, power gained per crushed Skyscraper, combat rule (higher wins, winner loses half, tie costs 1 each), Wild Giant power 3 plus defeated, 200 points per power, Wild Giant walks toward highest building, Wild Giant every 25 moves",
+      "file": "games/stomplands/scripts/giants.gd"
+    },
+    {
+      "claim": "building names Hut to Skyscraper, Rubble, start power 3, 25-move Wild Giant, 32 hatch score, 10 point Rubble vanish, 2 to the power of tier, Hut 90 percent",
+      "file": "games/stomplands/scripts/codes.gd"
+    },
+    {
+      "claim": "help text: controls and WASD, hatch rules, power per Skyscraper, combat, Rubble, Suggest, Undo and Restart labels, Rules button",
+      "file": "games/stomplands/scripts/main.gd"
+    },
+    {
+      "claim": "text size 100, 125 and 150 percent",
+      "file": "games/stomplands/scripts/settings.gd"
+    }
+  ]
+}

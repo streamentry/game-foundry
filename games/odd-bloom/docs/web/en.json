@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "category": "shape-and-picture-puzzles",
+  "game_type": "Odd One Out",
+  "also_called": [],
+  "seo_title": "Odd One Out Puzzle Offline: 200 Rounds | Odd Bloom",
+  "meta_description": "Odd Bloom is an offline odd one out puzzle with 200 rounds and no timer. Find the one flower whose petals, rings, leaves or centre differ from the others.",
+  "answer": "Odd Bloom is a free, offline odd one out puzzle for one player. Each round shows a grid of original flowers, and exactly one differs from the rest in a single structural feature. It has 200 rounds, boards grow from 6 flowers to 25, and there is no timer, no score penalty and no ads.",
+  "how_to_play": [
+    "Each flower is drawn from the same set of features: petal count, petal shape, rings, leaves and centre mark.",
+    "Exactly one flower differs from all the others in one feature. Colour is never the difference.",
+    "Tap the flower you think is different. A wrong choice gets a short message that names the flower to look again at, and nothing is timed.",
+    "When you find it, the game says what was different and shows it beside one of the others. Then choose Next blooms to open the next round."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Why is colour never the difference?",
+      "text": "Each difference is a shape feature: the number of petals, petal shape, rings, leaves or the centre mark. The game checks every board so that exactly one flower has exactly one changed feature."
+    },
+    {
+      "heading": "What does Today's board do?",
+      "text": "Today's board is one shared pattern for each day, and everyone who plays it sees the same board. Playing it does not change your place in the journey."
+    }
+  ],
+  "tips": [
+    "Go through the features one at a time: petals, petal shape, rings, leaves, then the centre. Comparing a single feature across the whole grid keeps the search simple.",
+    "Hint works in two presses. The first points at a wrong choice or narrows the search to the half of the grid that holds the odd flower. The second chooses it for you.",
+    "Practice opens endless rounds with the same rules. It never changes your journey progress, so you can try new approaches without losing your place."
+  ],
+  "faq": [
+    {
+      "q": "How many rounds are there?",
+      "a": "200 deterministic rounds, grouped in chapters of ten. Boards grow from 6 flowers to 25, and you open each round after finishing the one before."
+    },
+    {
+      "q": "Can I go back to an earlier round?",
+      "a": "Yes. Earlier rounds stay reachable, and Try this pattern again resets the same board so you can replay it."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "200 rounds; board sizes 6 to 25; exactly one structural difference; features petals, rings, leaves, style, mark; colour never the difference",
+      "file": "games/odd-bloom/scripts/pattern_factory.gd"
+    },
+    {
+      "claim": "feature wording for the answer note and difference text",
+      "file": "games/odd-bloom/scripts/describe.gd"
+    },
+    {
+      "claim": "two-press hint, wrong-choice message, difference note, Today's board, Practice, Try this pattern again, Next blooms",
+      "file": "games/odd-bloom/scripts/main.gd"
+    },
+    {
+      "claim": "chapters of ten rounds",
+      "file": "games/odd-bloom/scripts/chapters.gd"
+    },
+    {
+      "claim": "200 deterministic rounds, boards 6 to 25, no timer, no score penalty, practice and Today's board do not change progress",
+      "file": "games/odd-bloom/README.md"
+    },
+    {
+      "claim": "odd flower tap, difference shown beside one of the others, three tips on the first board, no timer, offline, no ads",
+      "file": "games/odd-bloom/docs/store/en-US.json"
+    }
+  ]
+}

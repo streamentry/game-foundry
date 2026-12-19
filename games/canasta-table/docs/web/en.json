@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Canasta",
+  "also_called": [],
+  "seo_title": "Canasta Offline vs Computer, No Ads | Canasta Table",
+  "meta_description": "Canasta Table is free, offline two-player canasta against the computer. Wild cards, canastas and hints that say why. No ads, no timer.",
+  "answer": "Canasta Table is a free, offline two-player canasta game. You play against the computer with two 52-card decks and four jokers, melding groups of one rank, using wild cards and building canastas on the way to 5,000 points. You can also play one hand only. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "Each player is dealt 15 cards. On your turn, draw from the stock or take the discard pile, meld if you wish, then discard one card to end the turn.",
+    "A meld is three or more cards of one rank. Each new group needs at least two natural cards. Twos and jokers are wild, and a group holds at most three of them. Threes cannot be melded.",
+    "To take the discard pile, match its top card with two naturals, or one natural and one wild if unfrozen. An unfrozen pile needs no match for a rank you have melded. A black 3 or wild card on top blocks it.",
+    "A canasta is seven or more cards of one rank in a group. You must have one before you go out, and you must keep two cards in hand until then.",
+    "Your first melds in a hand must reach the opening minimum. The first to 5,000 points wins. Turn on One hand only in the menu to play a single hand."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How is canasta scored?",
+      "text": "Melded cards count their points. A natural canasta, with no wild cards, adds 500, and a mixed canasta adds 300. Going out adds 100. Cards left in your hand count against you: jokers 50, twos and aces 20, eights to kings 10, and threes to sevens 5."
+    },
+    {
+      "heading": "What happens to the red 3s?",
+      "text": "Red threes are laid aside as soon as they are dealt or drawn, and you draw a replacement. Each red three scores 100 for a side that has melded, and all four score 800. A side with no melds loses those points instead."
+    },
+    {
+      "heading": "When does a hand end without anyone going out?",
+      "text": "When the stock runs out, the hand goes on only if the next player has already opened and can take the pile. Otherwise the hand ends with no going-out bonus."
+    },
+    {
+      "heading": "Which canasta rules does this build use?",
+      "text": "Canasta Table plays two players, with two decks and four jokers. Groups are three or more of one rank, with no sequences, and there is no concealed-hand bonus. The One hand only option plays a single hand, and the higher score wins."
+    }
+  ],
+  "tips": [
+    "Use a wild card to finish a group you already hold two naturals for, rather than to start a new one.",
+    "Avoid discarding a wild card when you can. A wild card on top blocks the pile, and a wild card anywhere in it freezes it.",
+    "Open before the stock runs low. A side with no melds loses the red three points.",
+    "Press Hint to see the draw and the next meld, then tap ? and Why? for the reason in one sentence."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Canasta Table?",
+      "a": "The computer. It takes the pile whenever it can, melds every group it can make, and discards the card it needs least. It never reads your hand."
+    },
+    {
+      "q": "What is the difference between a natural and a mixed canasta?",
+      "a": "A natural canasta is seven or more cards of one rank with no wild cards, and it scores 500. A mixed canasta includes wild cards and scores 300."
+    },
+    {
+      "q": "Can I undo a move?",
+      "a": "Yes. Undo takes back moves within your own turn, as many as you need, until you end the turn by discarding."
+    },
+    {
+      "q": "Does the game explain the house rules?",
+      "a": "Yes. The ? sheet sets out the house rules in a short, calm list, and it shows the key to every mark on the table."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "two 52-card decks and four jokers, 15 cards each, meld three or more of one rank, no sequences, two natural cards for a new group, at most three wild cards, canasta seven or more, natural 500 mixed 300, going out 100, red 3s 100 each and 800 for all four, opening minimums 50 90 120 15, pile rules, card values, 5000 target, one hand only, stock-out rule, house simplifications",
+      "file": "games/canasta-table/README.md"
+    },
+    {
+      "claim": "card values, meld rules, canasta bonuses, going out needs canasta, two cards kept, pile freeze and take rules, red 3 bonus, stock-out finish, match target 5000",
+      "file": "games/canasta-table/scripts/rules.gd"
+    },
+    {
+      "claim": "One hand only menu switch and its text, the first to 5000 wins, the help sheet steps",
+      "file": "games/canasta-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "one hand only option, Hint with draw and meld and Why, undo within turn",
+      "file": "games/canasta-table/scripts/main.gd"
+    },
+    {
+      "claim": "computer takes the pile when legal, lays every meld, discards the card it needs least, never reads the player's hand",
+      "file": "games/canasta-table/scripts/ai.gd"
+    },
+    {
+      "claim": "offline, no ads, no timer, no wagers, no account, race to 5,000, one hand, wild cards, canasta, hints, undo, help sheet",
+      "file": "games/canasta-table/docs/store/en-US.json"
+    }
+  ]
+}

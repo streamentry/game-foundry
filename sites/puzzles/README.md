@@ -1,0 +1,55 @@
+# runlumi.app/games
+
+The public catalog site for the Godot games: a home page, seven category hubs, one page per
+game, about, privacy, terms and 404. It is static HTML with no JavaScript, served by the
+`streamentry-puzzles` Worker on the route `runlumi.app/games*`.
+
+## What each game page carries
+
+- A one-paragraph answer that says what the game is, how it plays and what it does not do
+  (ads, timer, account), written to be quoted by search and AI answers.
+- How to play in 3–6 steps, the build's own rules variants, tips, and an FAQ.
+- Store buttons only for listings that are live today (`data/store_live.json`), store facts
+  (version, size, minimum OS, languages), real-build screenshots and related games.
+- JSON-LD: `VideoGame` + `MobileApplication` (price 0, no rating markup), `FAQPage`,
+  `BreadcrumbList`; the home and hubs carry `Organization`, `WebSite` and `CollectionPage`.
+
+Every number in an answer, step or FAQ must appear in the game's store copy or in a source
+file the content cites; `site_content.py` enforces this together with the banned-claim list
+(no "best", "#1", brain or health claims, no "seniors"). See
+[the content brief](../../docs/briefs/web-page-content-brief.md).
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `data/categories.json` | Category order, hub copy and which games sit in each hub |
+| `data/store_live.json` | Public App Store and Google Play state, refreshed by `tools/store_catalog/site_store_live.py` |
+| `data/lastmod.json` | Content hash and lastmod per URL, so the sitemap dates only move when a page changes |
+| `data/assets.json` | Source hash per generated image; an image is rebuilt only when its sources change |
+| `theme/site.css`, `theme/fonts/` | Stylesheet and WOFF2 subsets (Fraunces, Atkinson Hyperlegible; OFL) |
+| `theme/indexnow-key.txt` | Public IndexNow key, served at `/games/<key>.txt` |
+| `games/<slug>/docs/web/en.json` | Per-game rules, tips, FAQ and answer (outside this folder) |
+| `src/worker.js` | Routing, security headers and cache policy |
+| `public/` | Generated output: do not edit by hand |
+
+## Commands
+
+```bash
+python3 tools/store_catalog/site_content.py            # check every game's web content
+python3 tools/store_catalog/site_store_live.py         # refresh live store state (network)
+python3 tools/store_catalog/site.py                    # build public/ (needs Pillow)
+python3 -m unittest tools.tests.test_puzzle_site       # check the built output
+cd sites/puzzles && npm test                           # Worker routing and header tests
+cd sites/puzzles && npx wrangler deploy                # deploy (Cloudflare credentials)
+python3 tools/store_catalog/site_indexnow.py           # tell IndexNow engines what changed today
+```
+
+`site_fonts.py` rebuilds the font subsets and needs fonttools; it only has to run when the
+character set changes.
+
+## Adding a game
+
+1. Write `games/<slug>/docs/web/en.json` from the content brief and run the checker.
+2. Add the slug to a category in `data/categories.json`.
+3. Refresh `store_live.json`, build, run the tests, deploy, then run `site_indexnow.py`.

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "One-Stroke Path",
+  "also_called": [
+    "Euler Path"
+  ],
+  "seo_title": "One-Stroke Path Offline, No Ads: Trace Lines | One Path",
+  "meta_description": "One Path is a free offline one-stroke path puzzle with 190 original graph boards, no ads, no timer and undo for every step of your trail.",
+  "answer": "One Path is a free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account. It has 190 original graph boards. Trace one route that uses every visible connection exactly once. You may return to a dot you have already visited, and Undo takes back any step.",
+  "how_to_play": [
+    "Start on a dot. When a board allows only certain starts, those dots are highlighted.",
+    "Move along a connection to the next dot. Each connection can be used only once, but you may return to a dot you have visited before.",
+    "Where two lines cross without a dot, you cannot change direction there. Only a dot is a junction.",
+    "Tap a dot, drag along connections, or press a large Dot button. Undo removes your last step.",
+    "The board is solved when every visible connection has been used exactly once."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Why can some dots start the trail and others not?",
+      "text": "A route that uses every line once can only begin and end at dots with an odd number of lines. If every dot has an even number of lines, any dot can start, and the route can finish where it began."
+    },
+    {
+      "heading": "Can I use the same line twice?",
+      "text": "No. Each connection is one line, and the route may use it once. Revisiting a dot is allowed, and the rules do not limit how often you return to one."
+    }
+  ],
+  "tips": [
+    "Count the lines at each dot before you move. A dot with an odd number of lines must be the start or the end of the route.",
+    "Do not enter a dot that has only one unused line left, unless it is your last stop, because you cannot leave it again.",
+    "Before you take a line that would split the remaining lines into separate groups, check that you can still finish the rest.",
+    "If you are stuck, press Hint once to see where to look next, and press again to draw one line. Dot A to H buttons are an alternative to precise tapping and dragging."
+  ],
+  "faq": [
+    {
+      "q": "Can I visit a dot more than once?",
+      "a": "Yes. You may return to any dot as often as the route needs. Only the connections are limited to one use each."
+    },
+    {
+      "q": "How many boards are in One Path?",
+      "a": "190 original graph boards, in chapters of ten. Each board unlocks the next once it is solved, and earlier boards stay open for replay."
+    },
+    {
+      "q": "What does Hint do?",
+      "a": "The first press shows where to look next or which line to check. The next press draws one line of the route, and Undo takes it back."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "190 original graph boards, use each visible connection once, dots may be revisited, crossings without a dot are not junctions, Undo, Restart, offline",
+      "file": "games/one-path/docs/store/en-US.json"
+    },
+    {
+      "claim": "Use each visible connection exactly once, revisit dots, cross without a dot is not a junction, tap, drag or Dot A to H buttons, earlier boards revisitable, 190 original graph puzzles",
+      "file": "games/one-path/README.md"
+    },
+    {
+      "claim": "Euler trail rules: every edge exactly once, vertices may be revisited, odd vertices count 0 or 2, a line can be used once",
+      "file": "games/one-path/scripts/trail_rules.gd"
+    },
+    {
+      "claim": "COUNT 190 boards, tip that every dot has an even number of lines so any dot can start",
+      "file": "games/one-path/scripts/graph_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/one-path/scripts/chapters.gd"
+    },
+    {
+      "claim": "hint order: a line that keeps the rest finishable, a bridge only when nothing else works",
+      "file": "games/one-path/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text: first press shows where to look next, press again draws one line",
+      "file": "games/one-path/scripts/main.gd"
+    }
+  ]
+}

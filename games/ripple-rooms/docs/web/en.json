@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Ripple Effect",
+  "also_called": [],
+  "seo_title": "Ripple Effect Offline, 100 Boards, No Ads | Ripple Rooms",
+  "meta_description": "Ripple Rooms is free, offline Ripple Effect with 100 original irregular-room boards, room labels and a hint that explains itself. No ads, no timer.",
+  "answer": "Ripple Rooms is a free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account. Fill each irregular room with the numbers 1 up to its size, so that a repeated number in the same row or column has enough squares between the two copies. It has 100 original boards, and each board unlocks the next once it is solved.",
+  "how_to_play": [
+    "Each irregular room is a connected group of squares. Fill it with the numbers 1 up to the room's size, using each number once.",
+    "If the same number k appears twice in one row or column, at least k squares must lie between the two copies.",
+    "Each square shows its room letter and the room size beside the number, so you can see which squares belong together.",
+    "Tap a square, then enter a digit from 1 to 4 on the large buttons.",
+    "The board is solved when every room and every spacing rule is correct."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does k squares between mean?",
+      "text": "A repeated 1 needs one square between the two copies in its row or column. A repeated 2 needs two squares between them, and so on. The gap is counted along that row or column only."
+    },
+    {
+      "heading": "What does Hint show?",
+      "text": "The first Hint gives the reason for one square and tells you to tap again. The next press shows the number for that square."
+    }
+  ],
+  "tips": [
+    "A room of size 1 holds only a 1, so fill those squares first.",
+    "On a 4x4 board, no two squares in one row or column are far enough apart for a repeated 4, so a 4 can never repeat along a line.",
+    "When you place a number, mark the squares in its row and column that are too close for the same number to sit there.",
+    "Check each room against its size before you move on, since a room with a number missing or repeated is easy to overlook."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Ripple Rooms?",
+      "a": "No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent."
+    },
+    {
+      "q": "How many boards are there?",
+      "a": "There are 100 original boards, each on a 4x4 grid with irregular rooms. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Does every board have one solution?",
+      "a": "Yes. Each original board is checked by a solver to have exactly one legal solution."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "irregular rooms filled with 1 up to room size, k squares between repeats, room letter and size shown, 1 to 4 digit buttons, Undo and Restart, no timer, no ads, 100 boards",
+      "file": "games/ripple-rooms/docs/store/en-US.json"
+    },
+    {
+      "claim": "100 original irregular-room 4x4 puzzles, exactly one legal solution per board, offline saved progress",
+      "file": "games/ripple-rooms/README.md"
+    },
+    {
+      "claim": "100 boards in the level factory",
+      "file": "games/ripple-rooms/scripts/level_factory.gd"
+    },
+    {
+      "claim": "distance must exceed k, same row or column only, rooms hold 1..size, room letters",
+      "file": "games/ripple-rooms/scripts/rules.gd"
+    },
+    {
+      "claim": "Hint gives a reason and asks to tap again",
+      "file": "games/ripple-rooms/scripts/hints.gd"
+    },
+    {
+      "claim": "chapters of journey boards",
+      "file": "games/ripple-rooms/scripts/chapters.gd"
+    }
+  ]
+}

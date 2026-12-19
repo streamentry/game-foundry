@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Gin Rummy",
+  "also_called": [
+    "Gin"
+  ],
+  "seo_title": "Gin Rummy Offline vs Computer, No Ads | Gin Rummy Table",
+  "meta_description": "Gin Rummy Table is free, offline gin rummy against a simple computer opponent. Sets, runs, knock and gin, with hints. No ads, no timer.",
+  "answer": "Gin Rummy Table is a free, offline gin rummy game for one player against the computer. You draw and discard to build sets and runs, knock when the cards outside your groups total 10 points or fewer, and race to 100. Going gin, with no deadwood at all, scores a 25-point bonus. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "On your turn, draw the top card of the stock or the top card of the discard pile, then discard one card. You cannot discard the card you just took from the discard pile.",
+    "Group your cards into sets of three or four cards of one rank, and runs of three or more cards of one suit in order. Aces are low, so A-2-3 is a run, but Q-K-A is not.",
+    "Cards outside groups are deadwood: aces count 1, number cards their face value, and jack, queen and king count 10. Knock when the cards you keep total 10 or fewer deadwood points.",
+    "If you knock, the computer lays off its leftover cards onto your groups where they fit, and the lower total wins the hand. With gin, zero deadwood, the computer cannot lay off.",
+    "You score the difference when you knock with less deadwood. The first to 100 points wins the match. A hand is a draw when the stock falls to two cards."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does going gin mean?",
+      "text": "Going gin means all 10 cards you keep are in groups, with zero deadwood. You score a 25-point bonus plus the computer's deadwood, and the computer cannot lay off cards against gin."
+    },
+    {
+      "heading": "What is an undercut?",
+      "text": "If the computer's deadwood, after it lays off cards onto your groups, is equal to or lower than yours, it undercuts you. It scores the difference plus a 25-point bonus."
+    },
+    {
+      "heading": "Which gin rummy rules does this build use?",
+      "text": "Gin Rummy Table uses these house simplifications: there is no pass round for the first upcard, so on your turn you draw from the stock or the discard pile. It has no big gin and no box or line bonuses, and layoffs are applied automatically."
+    }
+  ],
+  "tips": [
+    "Keep pairs of one rank, and two cards one apart in the same suit. A pair can become a set, and a sequence can become a run with one more card.",
+    "Discard high cards early, especially from suits you have no run in, since face cards count 10 each when they stay as deadwood.",
+    "Gin is worth 25 points, but waiting for it can cost you a knock. A small deadwood total is often enough to knock.",
+    "If you are unsure, press Hint to light the suggested discard, then tap ? to read why."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Gin Rummy Table?",
+      "a": "A computer opponent on your device. It takes the top discard only when the card joins one of its groups, and it never reads your hand."
+    },
+    {
+      "q": "How do I know when I can knock?",
+      "a": "A brass frame around your deadwood count shows when a discard lets you knock."
+    },
+    {
+      "q": "What do the marks on the board mean?",
+      "a": "A brass bar with steps marks a run, a sage bar with dots marks a set, and a lit outline shows where the hint points. The ? sheet has a key to every mark."
+    },
+    {
+      "q": "How does the match end?",
+      "a": "The match is first to 100 points. Each hand adds its points to the winner, and the scores carry from hand to hand."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "52 cards, 10 each, 31 in stock, draw from stock or discard, cannot discard card just taken, set and run definitions, aces low, deadwood values, knock at 10 or less, gin, layoffs, undercut, draw when stock falls to two, house simplifications",
+      "file": "games/gin-rummy-table/README.md"
+    },
+    {
+      "claim": "deadwood values, knock max 10, gin bonus 25, undercut and knock scoring, draw at stock two, match target 100, layoffs",
+      "file": "games/gin-rummy-table/scripts/rules.gd"
+    },
+    {
+      "claim": "computer takes discard only if it joins a group, never reads the player's hand",
+      "file": "games/gin-rummy-table/scripts/ai.gd"
+    },
+    {
+      "claim": "help sheet steps, brass frame for knock, brass bar run, sage bar set, lit outline hint, ? key",
+      "file": "games/gin-rummy-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "undo within your turn, hint, Why, offline, no ads, no timer, no wagers, first to 100",
+      "file": "games/gin-rummy-table/scripts/main.gd"
+    },
+    {
+      "claim": "store copy: sets and runs, knock at 10 or less, gin bonus, undercut, first to 100, hint, brass frame, no timer, no wagers",
+      "file": "games/gin-rummy-table/docs/store/en-US.json"
+    }
+  ]
+}

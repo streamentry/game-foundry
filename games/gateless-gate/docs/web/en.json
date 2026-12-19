@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Koan puzzle game",
+  "also_called": [],
+  "seo_title": "Koan Puzzle Offline, 24 Rooms, No Ads | Gateless Gate",
+  "meta_description": "Gateless Gate is an offline koan puzzle with 24 original rooms. Each room is a paradox where the obvious move keeps the way shut. No ads, no account.",
+  "answer": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads, no account and no analytics. Each room is a small paradox where the obvious move keeps the way shut. You move on a 5 by 5 board with arrow buttons or taps, rooms unlock in order, and a hint is available when a room has beaten you for a while.",
+  "how_to_play": [
+    "Move with the arrow buttons, UP, DOWN, LEFT and RIGHT, or tap a square to step one square toward it. A refused press says why, and the figure does not move.",
+    "SIT, PUT DOWN and WAIT are the other buttons. PUT DOWN sets down whatever your hands hold, and stepping onto a thing picks it up.",
+    "Some rooms have a chest. Open lid and Shut lid appear beside the status line in those rooms, once you stand beside the chest.",
+    "Rooms unlock in order. The Menu lists every room you have reached, and it holds the pace, text size, Reduce motion and a Restart this room button. UNDO LAST MOVE takes back your last accepted move."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How does a stillness room work?",
+      "text": "A ring at the top of the screen fills while you stay still. A move starts it over. On Standard pace the ring has to fill to 6 seconds; on Gentle pace it fills to 4 seconds."
+    },
+    {
+      "heading": "When does HINT appear?",
+      "text": "HINT appears after four refused presses, or after 40 moves with nothing changing. Each room has two nudges. UNDO LAST MOVE does not step back past a hint you were shown."
+    }
+  ],
+  "tips": [
+    "Read the reason on screen when a press is refused. A refused press leaves the figure where it was, but four refused presses in a room make HINT available.",
+    "Use UNDO LAST MOVE to test an idea. It takes back your last accepted move, so you can try another route without restarting the room.",
+    "If a room stalls, HINT is there. It appears after four refused presses or after 40 moves with nothing changing.",
+    "If the stillness ring is slow to fill for you, switch the pace to Gentle. It needs 4 seconds instead of 6.",
+    "A room you have passed can be walked again from the Menu."
+  ],
+  "faq": [
+    {
+      "q": "How many rooms are there?",
+      "a": "24 original rooms on a 5 by 5 board, unlocked in order. The first 16 rooms each ask for one thing, rooms 17 to 23 ask for two, and room 24 asks for three."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "Nothing is timed against you. Some rooms ask you to keep still for a few seconds, and the ring at the top shows how much is left."
+    },
+    {
+      "q": "Can I stop in the middle of a room?",
+      "a": "Yes. Your progress and the room you are in are saved on this device, so the game picks up where you left it."
+    },
+    {
+      "q": "Can I change the pace or the motion?",
+      "a": "Yes. The Menu has PACE: STANDARD or PACE: GENTLE, a text size setting, and REDUCE MOTION: ON or OFF."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no ads, no account, no analytics, 24 original rooms, rooms unlock in order, arrow buttons and tap, SIT, PUT DOWN, WAIT, progress and room saved on device, hint",
+      "file": "games/gateless-gate/docs/store/en-US.json"
+    },
+    {
+      "claim": "5 by 5 board, 24 rooms, stillness ring, a move starts it over, Open lid and Shut lid beside the status line in chest rooms, Menu lists rooms, undo not past a hint, HINT after four refused presses or 40 moves, two nudges per room, Nothing is timed, ramp of one, two and three kinds",
+      "file": "games/gateless-gate/README.md"
+    },
+    {
+      "claim": "stillness pace: 6 seconds Standard, 4 seconds Gentle",
+      "file": "games/gateless-gate/scripts/rules.gd"
+    },
+    {
+      "claim": "hint limits: 4 refused presses, 40 stuck moves, 2 hints per room",
+      "file": "games/gateless-gate/scripts/rules.gd"
+    },
+    {
+      "claim": "help text: arrow buttons, tap, SIT, PUT DOWN, WAIT, refused press says why, Menu, Nothing is timed; button labels UNDO LAST MOVE, Restart this room, PACE, REDUCE MOTION; milestone lines for 8, 16 and 24 rooms",
+      "file": "games/gateless-gate/scripts/copy.gd"
+    }
+  ]
+}

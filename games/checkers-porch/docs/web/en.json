@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Checkers",
+  "also_called": [
+    "Draughts",
+    "English draughts"
+  ],
+  "seo_title": "Checkers Offline, Two Players, No Ads | Checkers Porch",
+  "meta_description": "Checkers Porch is a free offline checkers game for one or two players, with three computer neighbours, required jumps, a Hint arrow and no ads.",
+  "answer": "Checkers Porch is a free American checkers game that plays fully offline, with no ads and no account. It is played on an 8×8 board against one of three computer neighbours, June, Walt or Rosa, or with two people sharing one phone. Jumps are required by default, and every capture you can make is shown on the board.",
+  "how_to_play": [
+    "Dark plays from the bottom and moves first. Men step forward one diagonal square, and kings step one diagonal square in any direction.",
+    "Tap a dark piece that can move. It is ringed, then tap a dotted square to move there. A jump captures an enemy piece next to yours by landing on the empty square beyond it.",
+    "Jumps are required by default, so you must capture when you can. When several captures exist, you may choose any of them.",
+    "A man that reaches the far row becomes a king, and its move ends there. You win when the other side has no piece or no legal move."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How is a checkers game drawn?",
+      "text": "The game is a draw after 80 plies in a row with no capture and no man move. It is also a draw when the same position occurs with the same side to move a third time."
+    },
+    {
+      "heading": "Can I play without required jumps?",
+      "text": "Yes. Switch off Jumps are required in the Menu for casual play, where a jump is optional. Required jumps are the default."
+    }
+  ],
+  "tips": [
+    "Keep your back-row pieces where they are for as long as you can. A man still on the back row stops the other side from crowning there.",
+    "Before you move a piece forward, check which captures it opens for the other side.",
+    "When you are ahead, trading pieces simplifies the position, which makes your advantage easier to convert.",
+    "Hint shows a good move as a soft arrow on the board. Its reason is one sentence under Why? in the ? sheet."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against?",
+      "a": "One of three computer neighbours, June (gentle), Walt (steady) or Rosa (sharp). You choose the neighbour in the Menu, and the choice applies to the next game."
+    },
+    {
+      "q": "How do I play with a friend on one phone?",
+      "a": "Choose Two players · one phone in the Menu. Dark plays from the bottom and moves first, Light sits at the top, and whoever is to move taps. No computer moves in this mode."
+    },
+    {
+      "q": "Can I make the text easier to read?",
+      "a": "Yes. The Menu has Larger text and High contrast switches, and the ? sheet has a key that explains every mark the board can show."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "three neighbours June Walt Rosa, required jumps and casual option, Undo, Hint arrow, draw rule of 80 plies, two players on one phone, records",
+      "file": "games/checkers-porch/docs/store/en-US.json"
+    },
+    {
+      "claim": "8 x 8 board, Dark from bottom moves first, men forward, kings any diagonal, jumps required by default, crowning ends the move, draw after 80 plies, third repetition, Why? and key in ? sheet, two players mode",
+      "file": "games/checkers-porch/README.md"
+    },
+    {
+      "claim": "80-ply quiet limit",
+      "file": "games/checkers-porch/scripts/rules.gd"
+    },
+    {
+      "claim": "neighbours 0 June, 1 Walt, 2 Rosa",
+      "file": "games/checkers-porch/scripts/ai.gd"
+    },
+    {
+      "claim": "? help sheet: three steps, key for every mark, and Why? line",
+      "file": "games/checkers-porch/scripts/help_sheet.gd"
+    }
+  ]
+}

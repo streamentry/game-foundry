@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "category": "word-puzzles",
+  "game_type": "Word Ladder",
+  "also_called": [
+    "Doublets"
+  ],
+  "seo_title": "Word Ladder Offline, No Ads | Word Ladder Lane",
+  "meta_description": "Word Ladder Lane is a free offline word ladder with 200 original four-letter boards, an exact step budget, no ads and no timer.",
+  "answer": "Word Ladder Lane is a free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account. Change one letter at a time to climb from a start word to a goal word, using only the word cards on offer. It has 200 original boards, and each sets an exact step budget equal to the shortest route.",
+  "how_to_play": [
+    "Start from the first word on the ladder. Each board names a goal word and an exact step budget, which is the length of the shortest route.",
+    "Each step changes exactly one letter, and the new word must be one of the eligible next-word cards on offer.",
+    "Tap a card to climb to that word. A word can be used only once in a ladder.",
+    "The current ladder, the goal and your step count stay on screen. Reach the goal in exactly the budgeted number of steps to finish.",
+    "Reaching the goal marks the board and shows the route you climbed."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Why is the step budget exact?",
+      "text": "No route can be shorter than the shortest route, so each budget equals the length of the shortest route. A board is finished when the goal is reached in exactly that many steps."
+    },
+    {
+      "heading": "Can I type any four-letter word?",
+      "text": "No. Each board shows its own word cards, and you can climb only through those cards. This keeps every board to one accepted shortest route, so the game does not check spelling guesses."
+    }
+  ],
+  "tips": [
+    "Work backwards from the goal. Find the card that differs from the goal by one letter, then the card that differs from that one.",
+    "Count the steps left after each move. If the goal can no longer be reached in the steps you have, use Undo to step back to an earlier rung.",
+    "A word already on the ladder cannot be used again, so do not spend steps going back over a rung you have passed.",
+    "If you are stuck, press Hint once to see the rung to look at. A second press fills in one step, and Undo takes it back."
+  ],
+  "faq": [
+    {
+      "q": "How many boards are in Word Ladder Lane?",
+      "a": "200 original boards in 20 named chapters, plus a shared board each day. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Does the game check my spelling?",
+      "a": "You cannot type a word. You choose from the word cards on offer, so a word that is not on the board cannot be entered."
+    },
+    {
+      "q": "What happens if I take too many steps?",
+      "a": "The step budget is exact, so a ladder that can no longer reach the goal in the steps left is a dead end. Undo steps you back to an earlier rung."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "200 original boards, change exactly one letter, word cards on offer, exact step budget equal to the shortest route, goal marks the board and shows the route, shared daily board, 20 named chapters, Undo Restart, no timer, offline",
+      "file": "games/word-ladder-lane/docs/store/en-US.json"
+    },
+    {
+      "claim": "200 original small curated word graphs with one accepted shortest path each, offline saved progress, Undo Restart Next, no timer",
+      "file": "games/word-ladder-lane/README.md"
+    },
+    {
+      "claim": "one-letter change rule, no repeated word, exact move budget, no spelling guesses, moves 2 to 6 per board",
+      "file": "games/word-ladder-lane/scripts/rules.gd"
+    },
+    {
+      "claim": "COUNT 200 boards, move budgets 3 to 6 per board, reference shortest path",
+      "file": "games/word-ladder-lane/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards grouped into named chapters",
+      "file": "games/word-ladder-lane/scripts/chapters.gd"
+    },
+    {
+      "claim": "hint: a mistake is a rung after which the goal can no longer be reached; otherwise the next step on a shortest route; the nudge names the letter slot",
+      "file": "games/word-ladder-lane/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text: first press shows where to look, press again fills one step",
+      "file": "games/word-ladder-lane/scripts/main.gd"
+    }
+  ]
+}

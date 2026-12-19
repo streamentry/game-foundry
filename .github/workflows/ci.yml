@@ -32,8 +32,12 @@ jobs:
         run: python3 tools/fetch_apple_popularity.py --mode genre --month 2026-10 --countries US,GB --dry-run > /dev/null
       - name: Validate discovery registry and existing manifests
         run: python3 tools/check_discovery.py
-      - name: Unit tests for research tooling
+      - name: Unit tests for research tooling and the runlumi.app/games site
         run: python3 -m unittest discover -s tools/tests -v
+      - name: Games site content check (rules, FAQ and claims traced to sources)
+        run: cd tools/store_catalog && python3 site.py --check
+      - name: Games site Worker routing and header tests
+        run: node --test sites/puzzles/test/worker.test.mjs
 
   godot:
     runs-on: ubuntu-24.04

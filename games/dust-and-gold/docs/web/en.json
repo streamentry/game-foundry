@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Tile placement puzzle",
+  "also_called": [],
+  "seo_title": "Tile Placement Puzzle Offline, No Ads | Dust & Gold",
+  "meta_description": "Dust and Gold is an offline tile puzzle about a garden that ages. Place Stone, Reed or Pool, bank points from sweeps and open 60 gardens. No ads, no timers.",
+  "answer": "Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers. Each turn you place Stone, Reed or Pool on an open square, and every tile ages a step, from new to aging to grey dust. Each garden has a banking target and a limited number of placements, and the points you bank unlock palettes.",
+  "how_to_play": [
+    "Choose Stone, Reed or Pool, then tap an empty square to place it. Each placement takes one turn, and every tile in the garden ages by one turn.",
+    "Tiles show their age in words: new, then aging, then dust. Dust blocks its square for good. When half of the playable squares hold dust, the garden locks.",
+    "Tap Sweep once, then tap it again to confirm. A sweep clears every tile and all dust, and banks points toward the garden's target. Undo takes back your last placement, but it cannot undo a sweep.",
+    "Reach the garden's target before the placements run out to pass it and open the next garden. A sweep does not give placements back."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How do palettes unlock?",
+      "text": "Points banked from sweeps add up across all gardens. Sand is open from the start, Moss opens at 40 points, Koi at 120 points and Moon at 260 points."
+    },
+    {
+      "heading": "Which tiles and boards come in each stage?",
+      "text": "The 60 gardens come in six stages of ten, growing from 4 by 4 to 6 by 6. The first ten gardens use Stone and Reed, and Pool joins from garden 11. Gardens 31 to 40 have three holes in a 5 by 5 board, and gardens 51 to 60 have four holes in a 6 by 6 board."
+    },
+    {
+      "heading": "Do later gardens age faster?",
+      "text": "Yes. Each garden sets how fast its tiles age. In the first stage a tile turns to dust after 7 turns, and in the last stage it turns to dust after 4 to 6 turns."
+    }
+  ],
+  "tips": [
+    "Read the chips above the board before each placement. Placements left and dust against the lock count show how close the garden is to locking.",
+    "Use Undo to correct your last placement before you commit to a sweep. Undo does not work on a sweep.",
+    "Restart this garden keeps the points already banked, but the points from this attempt are lost.",
+    "A hint appears after two failed attempts at the same garden, and a plainer hint comes from the third failure.",
+    "Any garden can be replayed from the Gardens page."
+  ],
+  "faq": [
+    {
+      "q": "What does Pace change?",
+      "a": "Pace changes how fast the fading looks, and it can be set to Slow or Normal. It does not change the rules."
+    },
+    {
+      "q": "What happens when a garden locks?",
+      "a": "A locked garden can only be swept to begin again, and that sweep banks only a tenth of the usual value."
+    },
+    {
+      "q": "What do the chips above the board show?",
+      "a": "The garden number, the beauty now, the highest beauty reached so far, the points banked against the target, the placements left, and the dust against the count that locks the garden."
+    },
+    {
+      "q": "Can I change the text size or the contrast?",
+      "a": "Yes. The Menu has a text size of 100, 125 or 150 percent, a Strong contrast switch, a reduce motion switch and a palette choice."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no ads, no account, no timers, Stone, Reed or Pool, one turn per placement, ageing new then aging then dust, Sweep and banking, sixty gardens from 4 by 4 to 6 by 6, some with holes, palettes unlock from banked points",
+      "file": "games/dust-and-gold/docs/store/en-US.json"
+    },
+    {
+      "claim": "six stages of ten gardens, board sizes and holes per stage, kinds per stage (Stone and Reed first, Pool from the second stage), dust turns per stage, lock share 0.5 of playable squares",
+      "file": "games/dust-and-gold/scripts/gardens.gd"
+    },
+    {
+      "claim": "palette unlock totals Sand 0, Moss 40, Koi 120, Moon 260; locked garden banks a tenth; dust penalty; hint levels after failures; beauty chip meaning",
+      "file": "games/dust-and-gold/scripts/dust_rules.gd"
+    },
+    {
+      "claim": "how to play, Sweep tapped twice, Undo one step not a sweep, Restart this garden asks for two taps and keeps banked points, Pace only affects fading, placements do not come back after sweep, all-passed text about Gardens page",
+      "file": "games/dust-and-gold/scripts/copy.gd"
+    },
+    {
+      "claim": "Menu items: Strong contrast, reduce motion, text size 100/125/150, palette, Gardens page, Pace Slow or Normal",
+      "file": "games/dust-and-gold/README.md"
+    },
+    {
+      "claim": "hint appears after two failed attempts on the same garden, plainer hint from the third",
+      "file": "games/dust-and-gold/scripts/screen_play.gd"
+    }
+  ]
+}

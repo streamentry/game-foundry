@@ -1,0 +1,1827 @@
+{
+ "checked": "2026-12-19",
+ "country": "US",
+ "developer": {
+  "apple": "https://apps.apple.com/us/developer/id1857847432",
+  "google_play": "https://play.google.com/store/apps/dev?id=8959600245071053925"
+ },
+ "games": {
+  "acrostic-notes": {
+   "apple": {
+    "id": "6841286993",
+    "live": false
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.acrosticnotes",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.acrosticnotes"
+   }
+  },
+  "akari-evening": {
+   "apple": {
+    "id": "6840298882",
+    "live": false
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.akarievening",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.akarievening"
+   }
+  },
+  "backgammon-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846760683",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67548160,
+    "store_name": "Backgammon Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846760683",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.backgammontable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.backgammontable"
+   }
+  },
+  "battleship-harbor": {
+   "apple": {
+    "id": "6840298979",
+    "live": false
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.battleshipharbor",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.battleshipharbor"
+   }
+  },
+  "bridge-isles": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299138",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 70284288,
+    "store_name": "Bridge Isles",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840299138",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.bridgeisles",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.bridgeisles"
+   }
+  },
+  "cage-hearth": {
+   "apple": {
+    "id": "6840299254",
+    "live": false
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.cagehearth",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.cagehearth"
+   }
+  },
+  "canasta-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846770148",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67798016,
+    "store_name": "Canasta Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846770148",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.canastatable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.canastatable"
+   }
+  },
+  "checkers-porch": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842455421",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67339264,
+    "store_name": "Checkers Porch",
+    "updated": "2026-12-04",
+    "url": "https://apps.apple.com/us/app/id6842455421",
+    "version": "1.0.2"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.checkersporch",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.checkersporch"
+   }
+  },
+  "chess-puzzles-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846772157",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67671040,
+    "store_name": "Chess Puzzles Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846772157",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.chesspuzzlestable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.chesspuzzlestable"
+   }
+  },
+  "codeword-press": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6841287037",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-18",
+    "size_bytes": 72483840,
+    "store_name": "Codeword Press",
+    "updated": "2026-12-19",
+    "url": "https://apps.apple.com/us/app/id6841287037",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.codewordpress",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.codewordpress"
+   }
+  },
+  "crazy-eights-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846762259",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 68174848,
+    "store_name": "Crazy Eights Table: Offline",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6846762259",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.crazyeightstable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.crazyeightstable"
+   }
+  },
+  "cribbage-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6841287356",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-18",
+    "size_bytes": 73626624,
+    "store_name": "Cribbage Table: Card Game",
+    "updated": "2026-12-19",
+    "url": "https://apps.apple.com/us/app/id6841287356",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.cribbagetable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.cribbagetable"
+   }
+  },
+  "daily-fill-in": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6841286355",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-18",
+    "size_bytes": 73401344,
+    "store_name": "Daily Fill-In",
+    "updated": "2026-12-19",
+    "url": "https://apps.apple.com/us/app/id6841286355",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.dailyfillin",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.dailyfillin"
+   }
+  },
+  "daily-logic-mystery": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6841286640",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-18",
+    "size_bytes": 73438208,
+    "store_name": "Daily Logic Mystery",
+    "updated": "2026-12-19",
+    "url": "https://apps.apple.com/us/app/id6841286640",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.dailylogicmystery",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.dailylogicmystery"
+   }
+  },
+  "difficult-guest": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842236601",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67380224,
+    "store_name": "The Difficult Guest",
+    "updated": "2026-12-03",
+    "url": "https://apps.apple.com/us/app/id6842236601",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.difficultguest",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.difficultguest"
+   }
+  },
+  "dominoes-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846755596",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 68490240,
+    "store_name": "Dominoes Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846755596",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.dominoestable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.dominoestable"
+   }
+  },
+  "dust-and-gold": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842234830",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67359744,
+    "store_name": "Dust & Gold: Quiet Garden",
+    "updated": "2026-12-03",
+    "url": "https://apps.apple.com/us/app/id6842234830",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.dustandgold",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.dustandgold"
+   }
+  },
+  "empty-boat": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842235613",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67007488,
+    "store_name": "Empty Boat: River Run",
+    "updated": "2026-12-03",
+    "url": "https://apps.apple.com/us/app/id6842235613",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.emptyboat",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.emptyboat"
+   }
+  },
+  "euchre-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846702721",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 68191232,
+    "store_name": "Euchre Table: Offline",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6846702721",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.euchretable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.euchretable"
+   }
+  },
+  "farkle-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6841286740",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-18",
+    "size_bytes": 72778752,
+    "store_name": "Farkle Table",
+    "updated": "2026-12-19",
+    "url": "https://apps.apple.com/us/app/id6841286740",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.farkletable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.farkletable"
+   }
+  },
+  "four-in-a-row-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846748381",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 68215808,
+    "store_name": "Four in a Row Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846748381",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.fourinarowtable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.fourinarowtable"
+   }
+  },
+  "freecell-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846711531",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67494912,
+    "store_name": "FreeCell Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846711531",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.freecelltable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.freecelltable"
+   }
+  },
+  "futoshiki-terrace": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299005",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 68969472,
+    "store_name": "Futoshiki Terrace",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840299005",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.futoshikiterrace",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.futoshikiterrace"
+   }
+  },
+  "gateless-gate": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842235626",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 66855936,
+    "store_name": "Gateless Gate: Koan Rooms",
+    "updated": "2026-12-03",
+    "url": "https://apps.apple.com/us/app/id6842235626",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.gatelessgate",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.gatelessgate"
+   }
+  },
+  "gin-rummy-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846735723",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67277824,
+    "store_name": "Gin Rummy Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846735723",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.ginrummytable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.ginrummytable"
+   }
+  },
+  "good-eye": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299682",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 68785152,
+    "store_name": "Good Eye: Split the Shape",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840299682",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.goodeye",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.goodeye"
+   }
+  },
+  "hanafuda-garden": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6841286913",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-18",
+    "size_bytes": 69956608,
+    "store_name": "Hanafuda Garden",
+    "updated": "2026-12-19",
+    "url": "https://apps.apple.com/us/app/id6841286913",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.hanafudagarden",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.hanafudagarden"
+   }
+  },
+  "hearts-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846689784",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67372032,
+    "store_name": "Hearts Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846689784",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.heartstable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.heartstable"
+   }
+  },
+  "hidato-walk": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299321",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 69481472,
+    "store_name": "Hidato Walk",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840299321",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.hidatowalk",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.hidatowalk"
+   }
+  },
+  "hitori-grove": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299337",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 69157888,
+    "store_name": "Hitori Grove",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840299337",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.hitorigrove",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.hitorigrove"
+   }
+  },
+  "kakuro-compass": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299757",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 68985856,
+    "store_name": "Kakuro Compass",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840299757",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.kakurocompass",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.kakurocompass"
+   }
+  },
+  "karma-ripples": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842236104",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 66765824,
+    "store_name": "Ripples: Cause and Effect",
+    "updated": "2026-12-03",
+    "url": "https://apps.apple.com/us/app/id6842236104",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.karmaripples",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.karmaripples"
+   }
+  },
+  "killer-sudoku-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846775022",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67625984,
+    "store_name": "Killer Sudoku Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846775022",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.killersudokutable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.killersudokutable"
+   }
+  },
+  "kropki-pairs": {
+   "apple": {
+    "id": "6840299344",
+    "live": false
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.kropkipairs",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.kropkipairs"
+   }
+  },
+  "kuromasu-windows": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299733",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 69043200,
+    "store_name": "Kuromasu Windows",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840299733",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.kuromasuwindows",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.kuromasuwindows"
+   }
+  },
+  "ledger-math": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842456006",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67249152,
+    "store_name": "Math Crossword Puzzle: Ledger",
+    "updated": "2026-12-09",
+    "url": "https://apps.apple.com/us/app/id6842456006",
+    "version": "1.1.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.ledgermath",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.ledgermath"
+   }
+  },
+  "loop-lantern": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299895",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 69170176,
+    "store_name": "Loop Lantern",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840299895",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.looplantern",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.looplantern"
+   }
+  },
+  "mancala-shore": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842456921",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67408896,
+    "store_name": "Mancala Shore: Offline",
+    "updated": "2026-12-18",
+    "url": "https://apps.apple.com/us/app/id6842456921",
+    "version": "1.0.4"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.mancalashore",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.mancalashore"
+   }
+  },
+  "mine-sweep-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846751544",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67376128,
+    "store_name": "Mine Sweep Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846751544",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.minesweeptable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.minesweeptable"
+   }
+  },
+  "monsoon-arcology": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840933359",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-01",
+    "size_bytes": 66941952,
+    "store_name": "Monsoon Arcology",
+    "updated": "2026-12-01",
+    "url": "https://apps.apple.com/us/app/id6840933359",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.monsoonarcology",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.monsoonarcology"
+   }
+  },
+  "nonogram-canvas": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840299854",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67044352,
+    "store_name": "Nonogram Canvas: Offline",
+    "updated": "2026-12-18",
+    "url": "https://apps.apple.com/us/app/id6840299854",
+    "version": "1.0.3"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.nonogramcanvas",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.nonogramcanvas"
+   }
+  },
+  "note-and-dissolve": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842235354",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 66896896,
+    "store_name": "Note & Dissolve",
+    "updated": "2026-12-03",
+    "url": "https://apps.apple.com/us/app/id6842235354",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.noteanddissolve",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.noteanddissolve"
+   }
+  },
+  "number-pyramid": {
+   "apple": {
+    "id": "6840300200",
+    "live": false
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.numberpyramid",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.numberpyramid"
+   }
+  },
+  "numberlink-paths": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840300222",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 69153792,
+    "store_name": "Numberlink Paths",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840300222",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.numberlinkpaths",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.numberlinkpaths"
+   }
+  },
+  "nurikabe-bay": {
+   "apple": {
+    "id": "6840300266",
+    "live": false
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.nurikabebay",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.nurikabebay"
+   }
+  },
+  "odd-bloom": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840300322",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67261440,
+    "store_name": "Odd Bloom",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840300322",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.oddbloom",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.oddbloom"
+   }
+  },
+  "one-path": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840300553",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67482624,
+    "store_name": "One Path: Graph Puzzles",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840300553",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.onepath",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.onepath"
+   }
+  },
+  "orbit-decay": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840933243",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-01",
+    "size_bytes": 66917376,
+    "store_name": "Orbit Decay: Merge Lab",
+    "updated": "2026-12-05",
+    "url": "https://apps.apple.com/us/app/id6840933243",
+    "version": "1.0.2"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.orbitdecay",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.orbitdecay"
+   }
+  },
+  "pinochle-parlor": {
+   "apple": {
+    "id": "6841287404",
+    "live": false
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.pinochleparlor",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.pinochleparlor"
+   }
+  },
+  "pipe-garden": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840300307",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67171328,
+    "store_name": "Pipe Garden: Flow Tiles",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840300307",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.pipegarden",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.pipegarden"
+   }
+  },
+  "pneuma": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842235142",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67138560,
+    "store_name": "Pneuma: Paper Kite",
+    "updated": "2026-12-05",
+    "url": "https://apps.apple.com/us/app/id6842235142",
+    "version": "1.0.2"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.pneuma",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.pneuma"
+   }
+  },
+  "pyramid-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846721044",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67523584,
+    "store_name": "Pyramid Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846721044",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.pyramidtable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.pyramidtable"
+   }
+  },
+  "quiet-camp": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840300702",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67302400,
+    "store_name": "Quiet Camp",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840300702",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.quietcamp",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.quietcamp"
+   }
+  },
+  "quiet-shot": {
+   "apple": {
+    "id": "6840300705",
+    "live": false
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.quietshot",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.quietshot"
+   }
+  },
+  "renzoku-meadow": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840300821",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67175424,
+    "store_name": "Renzoku Meadow",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840300821",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.renzokumeadow",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.renzokumeadow"
+   }
+  },
+  "ripple-rooms": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840300629",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67429376,
+    "store_name": "Ripple Rooms",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840300629",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.ripplerooms",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.ripplerooms"
+   }
+  },
+  "second-arrow": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842235097",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 66843648,
+    "store_name": "The Second Arrow",
+    "updated": "2026-12-03",
+    "url": "https://apps.apple.com/us/app/id6842235097",
+    "version": "1.0.1"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.secondarrow",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.secondarrow"
+   }
+  },
+  "shikaku-garden": {
+   "apple": {
+    "id": "6840299526",
+    "live": false
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.shikakugarden",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.shikakugarden"
+   }
+  },
+  "skyline-steps": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840300869",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67101696,
+    "store_name": "Skyline Steps",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840300869",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.skylinesteps",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.skylinesteps"
+   }
+  },
+  "sliding-tiles": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840301246",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67146752,
+    "store_name": "Sliding Tiles: Quiet Slide",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840301246",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.slidingtiles",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.slidingtiles"
+   }
+  },
+  "slowstep": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842236429",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 66745344,
+    "store_name": "Slowstep: Ink Walks",
+    "updated": "2026-12-07",
+    "url": "https://apps.apple.com/us/app/id6842236429",
+    "version": "1.0.2"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.slowstep",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.slowstep"
+   }
+  },
+  "spades-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846689756",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67437568,
+    "store_name": "Spades Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846689756",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.spadestable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.spadestable"
+   }
+  },
+  "star-atlas": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840301027",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67105792,
+    "store_name": "Star Atlas: Star Placement",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840301027",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.staratlas",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.staratlas"
+   }
+  },
+  "stillness-detective": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842236316",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 66913280,
+    "store_name": "Stillness Detective",
+    "updated": "2026-12-10",
+    "url": "https://apps.apple.com/us/app/id6842236316",
+    "version": "1.0.2"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.stillnessdetective",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.stillnessdetective"
+   }
+  },
+  "stomplands": {
+   "apple": {
+    "content_rating": "9+",
+    "id": "6840933609",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-01",
+    "size_bytes": 66786304,
+    "store_name": "Stomplands",
+    "updated": "2026-12-10",
+    "url": "https://apps.apple.com/us/app/id6840933609",
+    "version": "1.0.2"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.stomplands",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.stomplands"
+   }
+  },
+  "takuzu-lab": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840301583",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67318784,
+    "store_name": "Takuzu Lab",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840301583",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.takuzulab",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.takuzulab"
+   }
+  },
+  "tangram-atelier": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842456618",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67453952,
+    "store_name": "Tangram Atelier: Shape Puzzle",
+    "updated": "2026-12-05",
+    "url": "https://apps.apple.com/us/app/id6842456618",
+    "version": "1.0.2"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.tangramatelier",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.tangramatelier"
+   }
+  },
+  "ten-pair-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846759209",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67220480,
+    "store_name": "Ten Pair: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846759209",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.tenpairtable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.tenpairtable"
+   }
+  },
+  "thermometer-studio": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840301650",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-15",
+    "size_bytes": 67171328,
+    "store_name": "Thermometer Studio",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840301650",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.thermometerstudio",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.thermometerstudio"
+   }
+  },
+  "tripeaks-table": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6846724131",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-13",
+    "size_bytes": 67515392,
+    "store_name": "TriPeaks Table: Offline",
+    "updated": "2026-12-13",
+    "url": "https://apps.apple.com/us/app/id6846724131",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.tripeakstable",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.tripeakstable"
+   }
+  },
+  "unfollow": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840959152",
+    "ipad": true,
+    "languages": [
+     "AF",
+     "AM",
+     "AR",
+     "AZ",
+     "BE",
+     "BG",
+     "BN",
+     "CA",
+     "CS",
+     "DA",
+     "DE",
+     "EL",
+     "EN",
+     "ES",
+     "ET",
+     "EU",
+     "FA",
+     "FI",
+     "FR",
+     "GL",
+     "GU",
+     "HE",
+     "HI",
+     "HR",
+     "HU",
+     "HY",
+     "ID",
+     "IS",
+     "IT",
+     "JA",
+     "KA",
+     "KK",
+     "KM",
+     "KN",
+     "KO",
+     "KY",
+     "LO",
+     "LT",
+     "LV",
+     "MK",
+     "ML",
+     "MN",
+     "MR",
+     "MS",
+     "MY",
+     "NB",
+     "NE",
+     "NL",
+     "OR",
+     "PA",
+     "PL",
+     "PT",
+     "RM",
+     "RO",
+     "RU",
+     "SI",
+     "SK",
+     "SL",
+     "SQ",
+     "SR",
+     "SV",
+     "SW",
+     "TA",
+     "TE",
+     "TH",
+     "TR",
+     "UK",
+     "UR",
+     "VI",
+     "ZH",
+     "ZH",
+     "ZU"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-01",
+    "size_bytes": 72845312,
+    "store_name": "UNFOLLOW: Let Them Go",
+    "updated": "2026-12-12",
+    "url": "https://apps.apple.com/us/app/id6840959152",
+    "version": "1.0.2"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.unfollow",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.unfollow"
+   }
+  },
+  "vowel-garden": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840301785",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67134464,
+    "store_name": "Vowel Garden",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840301785",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.vowelgarden",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.vowelgarden"
+   }
+  },
+  "word-ladder-lane": {
+   "apple": {
+    "id": "6840301964",
+    "live": false
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.wordladderlane",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.wordladderlane"
+   }
+  },
+  "word-search-shores": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840302076",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67146752,
+    "store_name": "Word Search Shores",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840302076",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": true,
+    "package": "com.streamentry.wordsearchshores",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.wordsearchshores"
+   }
+  },
+  "word-square-studio": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6840301933",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-16",
+    "size_bytes": 67286016,
+    "store_name": "Word Square Studio",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6840301933",
+    "version": "1.0.0"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.wordsquarestudio",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.wordsquarestudio"
+   }
+  },
+  "yatzy-veranda": {
+   "apple": {
+    "content_rating": "4+",
+    "id": "6842456089",
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-03",
+    "size_bytes": 67699712,
+    "store_name": "Yatzy Veranda: Offline",
+    "updated": "2026-12-16",
+    "url": "https://apps.apple.com/us/app/id6842456089",
+    "version": "1.0.3"
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.yatzyveranda",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.yatzyveranda"
+   }
+  }
+ }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Yatzy",
+  "also_called": [],
+  "seo_title": "Yatzy Offline for Two, No Ads | Yatzy Veranda",
+  "meta_description": "Yatzy Veranda is free, offline Yatzy on a calm score card, for one player, two on one phone, or against Maren. No ads, no timer.",
+  "answer": "Yatzy Veranda is a free, offline Yatzy dice game. You can play alone, pass one phone between two players, or play against the computer opponent Maren. You roll five dice up to three times a turn, then choose a box on the score card, which shows the points each box would score. The Classic card has 13 boxes and the Nordic card has 15. There are no ads, no timer, no money and no account.",
+  "how_to_play": [
+    "Roll five dice, then tap the dice you want to keep and roll the rest. You can roll up to three times in a turn.",
+    "After any roll, tap an empty box on the card to score that roll. The grey number shows what the box would give now. Every box is filled once, and a zero is allowed.",
+    "The upper boxes score the total of one face each. When the upper total reaches 63, the upper bonus is added: 35 on the Classic card and 50 on the Nordic card.",
+    "The lower boxes score combinations. Yatzy, five dice showing the same face, scores 50 on both cards.",
+    "When every box is filled, the game ends. With two players or against Maren, the totals are compared at the end."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How does the Classic card score?",
+      "text": "Classic has 13 boxes: the six upper faces, then three of a kind and four of a kind (each scores the sum of the dice), full house 25, small straight 30, large straight 40, Yatzy 50 and chance (the sum of the dice). The upper bonus is 35 once the upper faces reach 63."
+    },
+    {
+      "heading": "How does the Nordic card score?",
+      "text": "Nordic has 15 boxes: the six upper faces, then one pair (twice the highest pair), two pairs (twice the two pairs), three of a kind (three times the face), four of a kind (four times the face), small straight 15 (1 to 5), large straight 20 (2 to 6), full house and chance (the sum of the dice), and Yatzy 50. The upper bonus is 50 once the upper faces reach 63."
+    },
+    {
+      "heading": "What is the extra-Yatzy bonus?",
+      "text": "On the Classic card, five alike after a 50 is already in the Yatzy box earns a 100 bonus. The dice must then go in the matching upper box while it is empty. After that, they count as a joker: they can go in any lower box, and an upper box only once every lower box is filled."
+    },
+    {
+      "heading": "Which Yatzy rules does this build use?",
+      "text": "Yatzy Veranda is a disclosed house variant. The Classic and Nordic cards each have their own boxes and scores, as listed above. Undo lasts until the next roll."
+    }
+  ],
+  "tips": [
+    "Three of each face makes exactly 63, so the upper bonus is reached with an average of three dice per face. Watch the upper total as you fill it.",
+    "When you roll, keep pairs and runs. A pair can become three of a kind, and four in a row can become a straight.",
+    "Use a box for zero when every other choice would waste a better box. A zero is allowed.",
+    "Tap ? at any time for the rules in three steps and a key to every mark on the card."
+  ],
+  "faq": [
+    {
+      "q": "How do two people share one phone?",
+      "a": "Set the two names, then pass the phone when a turn ends. The turn line says whose move it is."
+    },
+    {
+      "q": "Can I choose the Classic or Nordic card?",
+      "a": "Yes. Choose Classic, with 13 boxes, or Nordic, with 15 boxes, before you start a game."
+    },
+    {
+      "q": "What happens if I leave in the middle of a turn?",
+      "a": "The dice stay the same. Leave in the middle of a turn and come back to the same dice."
+    },
+    {
+      "q": "Who is Maren?",
+      "a": "Maren is the computer opponent. She uses the same dice and rules as you, with no extra dice, and takes her turns at a readable pace."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "13 boxes Classic, 15 boxes Nordic, upper bonus 35 Classic and 50 Nordic at 63, Yatzy 50, full house 25, small straight 30, large straight 40, Nordic small straight 15, large 20, one pair, two pairs, three and four of a kind formulas, extra-Yatzy 100 and joker rule, undo until next roll",
+      "file": "games/yatzy-veranda/scripts/rules.gd"
+    },
+    {
+      "claim": "house variant disclosure, Classic and Nordic bonus and extra-Yatzy wording, undo until next roll, Maren fair with the same dice and rules, no extra dice",
+      "file": "games/yatzy-veranda/README.md"
+    },
+    {
+      "claim": "how to play: roll up to three times, tap to keep, tap an empty box to score, zero allowed, upper bonus 35 at 63, Yatzy 50, extra-Yatzy joker wording",
+      "file": "games/yatzy-veranda/scripts/palette.gd"
+    },
+    {
+      "claim": "Classic and Nordic card choice in the new game sheet; two players on one phone with names; comparison of totals at the end in two-player and Maren games; Maren as the computer opponent",
+      "file": "games/yatzy-veranda/scripts/sheets.gd"
+    },
+    {
+      "claim": "two-player and Maren totals are compared at game end; undo until next roll",
+      "file": "games/yatzy-veranda/scripts/main.gd"
+    },
+    {
+      "claim": "offline, no ads, no timer, no money, no currency, no purchases, no account, no data collection, Classic 13 boxes and Nordic 15 boxes, Maren, pass one phone, names and turn line, leave and come back to the same dice, ? button rules in three steps and key",
+      "file": "games/yatzy-veranda/docs/store/en-US.json"
+    }
+  ]
+}

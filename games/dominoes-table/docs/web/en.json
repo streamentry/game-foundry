@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Dominoes",
+  "also_called": [],
+  "seo_title": "Dominoes Offline vs Computer, No Ads | Dominoes Table",
+  "meta_description": "Dominoes Table is free, offline double-six dominoes against the computer, in Draw or Block mode, to 100 points. No ads, no timer, no account.",
+  "answer": "Dominoes Table is a free dominoes game that plays fully offline, with no ads, no timer and no account. It is double-six dominoes, played one player against the computer in Draw or Block mode, with matches to 100 points. Playable tiles are lifted and lit, hints show the tile and say why, and Undo takes back your last move in the round.",
+  "how_to_play": [
+    "The set is double-six: 28 tiles. Each player is dealt 7, and the other 14 make up the boneyard.",
+    "Play a tile that shows a number matching an open end of the chain. A double leaves the same number open at that end.",
+    "In Draw mode, if you cannot play, draw from the boneyard until a tile fits. In Block mode, you pass when you cannot play.",
+    "A round ends when someone plays their last tile, or both players pass in a row. After a last tile, the winner scores the pips in the other hand. After two passes, the lower hand scores the difference. Equal hands score nothing.",
+    "The first player to reach 100 points wins the match."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Who leads each round?",
+      "text": "In odd-numbered rounds you lead with any tile. In even-numbered rounds the computer leads with its heaviest double, or with its heaviest tile if it has no double."
+    },
+    {
+      "heading": "What does Undo do?",
+      "text": "Undo takes back your last play, pass or draw, together with the computer's reply, until the round ends. The scores and the round are saved after every move."
+    }
+  ],
+  "tips": [
+    "A double leaves the same number open on its end, which helps when you want to keep that end in play.",
+    "Keep track of how many tiles of each number have been played, especially the doubles, so you know which numbers are still out there.",
+    "In Block mode, a pass costs you nothing at once, but a locked table can give the round to the player with fewer pips, so count the pips in your hand before you pass.",
+    "Hint shows the tile to play and says why, and Undo lets you change your mind on your last move."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Dominoes Table?",
+      "a": "The computer. It plays a double while it holds more than three tiles, otherwise its heaviest tile, and it never reads your tiles."
+    },
+    {
+      "q": "What is the difference between Draw and Block?",
+      "a": "Draw is the default. In Draw mode you take tiles from the boneyard until one fits. In Block mode you cannot draw, so you pass when you have nothing to play."
+    },
+    {
+      "q": "Is the game in my language?",
+      "a": "The menus, rules and hints are in 76 languages, and the game follows your device language. Menu, then Language, lets you pick one. Most of those translations are machine drafts that are still waiting for a native reviewer."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "double-six set of 28 tiles, 7 each, 14 in the boneyard, Draw and Block, first to 100, Undo, Hint, no ads, no timer, no account, offline",
+      "file": "games/dominoes-table/README.md"
+    },
+    {
+      "claim": "target 100, Draw as the default mode, Block mode, round end and scoring",
+      "file": "games/dominoes-table/scripts/rules.gd"
+    },
+    {
+      "claim": "computer plays a double while it holds more than three tiles, otherwise its heaviest tile, and never reads your tiles",
+      "file": "games/dominoes-table/scripts/ai.gd"
+    },
+    {
+      "claim": "76 in-game languages, machine drafts pending native review, device language, Menu then Language",
+      "file": "games/dominoes-table/README.md"
+    },
+    {
+      "claim": "matches to 100, Draw or Block, relaxed or sharper computer, Hint and Undo wording",
+      "file": "games/dominoes-table/docs/store/en-US.json"
+    }
+  ]
+}

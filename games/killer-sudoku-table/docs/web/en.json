@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Killer Sudoku",
+  "also_called": [],
+  "seo_title": "Killer Sudoku Offline, No Ads | Killer Sudoku Table",
+  "meta_description": "Killer Sudoku Table is free, offline Killer Sudoku with cage sums, 60 checked boards and hints that explain themselves. No ads, no timer, no account.",
+  "answer": "Killer Sudoku Table is a free Killer Sudoku game that plays fully offline, with no ads, no timer and no account. It has 60 solver-checked numbered boards in Easy, Medium and Hard, then endless new boards, plus one Today's board each day. Each dashed cage shows a sum, and with Cage sums switched on the game lists the digit sets that still fit the cage you are on.",
+  "how_to_play": [
+    "Fill every row, every column and every 3x3 box with the digits 1 to 9, using each digit once in each group.",
+    "Each dashed cage has a small sum in its corner. The digits in a cage must add up to that sum, and no digit may repeat inside one cage.",
+    "Tap a square, then a number. Tap the same number again to clear the square. Notes mode adds small pencil marks instead of a number.",
+    "A cage of one square is a given: the number in it is its total.",
+    "The board is solved when every row, column, box and cage is correct. Undo and redo step back and forward through every move."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How do cage sums narrow the digits?",
+      "text": "A cage cannot repeat a digit, so some sums allow only one set of digits. Two squares that total 3 must hold 1 and 2, and two squares that total 17 must hold 8 and 9. With Cage sums on in the menu, selecting a square lists the digit sets that still fit its cage."
+    },
+    {
+      "heading": "What does Check as I go do?",
+      "text": "It is an optional switch in the menu and is off by default. When it is on, a wrong number is marked straight away. A full board that is wrong marks the wrong numbers once, so you can find them."
+    },
+    {
+      "heading": "What do the Help and Why? buttons show?",
+      "text": "The \"?\" button opens the rules in three short steps, a key to every mark on the board, and a \"Why?\" sentence for the last hint you used."
+    }
+  ],
+  "tips": [
+    "Start with the small cages. A two-square cage that totals 3 or 17 has only one set of digits, so you know both digits as soon as you see it.",
+    "Pencil in the digits a cage can still hold, then remove any digit that already appears in the same row, column or box.",
+    "When a cage is nearly full, subtract: the last square is the cage sum minus the digits already placed in it.",
+    "Once eight digits are placed in a 3x3 box, the last digit is forced."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Killer Sudoku Table?",
+      "a": "No one. It is a single-player puzzle. You solve each board at your own pace, and there is no countdown or opponent."
+    },
+    {
+      "q": "How many boards are there?",
+      "a": "There are 60 numbered journey boards. Boards 1 to 36 are Easy, Medium and Hard, 12 each, getting harder as you go. Boards 37 to 60 alternate Medium and Hard. After board 60, the game keeps generating new boards."
+    },
+    {
+      "q": "Are the boards checked?",
+      "a": "Yes. Every journey board is checked by a solver to have exactly one solution, and it can be finished by logic alone without guessing."
+    },
+    {
+      "q": "Is the game in my language?",
+      "a": "The menus, rules and hints are in 76 languages. Most of those translations are machine drafts still waiting for a native reviewer. The digits and cage sums work the same in every language."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "9x9 grid, rows, columns, 3x3 boxes, cages, digits 1 to 9, single-square cage",
+      "file": "games/killer-sudoku-table/README.md"
+    },
+    {
+      "claim": "60 journey boards, Easy, Medium and Hard 12 each for boards 1-36, boards 37-60 alternate Medium and Hard, endless generated boards after 60",
+      "file": "games/killer-sudoku-table/README.md"
+    },
+    {
+      "claim": "every journey board checked by a solver for one solution and logic-only completion",
+      "file": "games/killer-sudoku-table/README.md"
+    },
+    {
+      "claim": "tap a square then a number, notes mode, undo and redo",
+      "file": "games/killer-sudoku-table/README.md"
+    },
+    {
+      "claim": "cage sum sets that still fit, distinct digits per cage (1 and 2 for 3; 8 and 9 for 17)",
+      "file": "games/killer-sudoku-table/scripts/rules.gd"
+    },
+    {
+      "claim": "Cage sums switch in the menu and the digit sets for the selected square",
+      "file": "games/killer-sudoku-table/scripts/main.gd"
+    },
+    {
+      "claim": "Check as I go is off by default and marks wrong numbers",
+      "file": "games/killer-sudoku-table/README.md"
+    },
+    {
+      "claim": "help sheet: rules in three steps, key to every mark, Why? for last hint",
+      "file": "games/killer-sudoku-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "Hint and Why? behaviour",
+      "file": "games/killer-sudoku-table/README.md"
+    },
+    {
+      "claim": "Today's board is the same for everyone on a local date",
+      "file": "games/killer-sudoku-table/scripts/daily.gd"
+    },
+    {
+      "claim": "no ads, no timer, no account, 60 boards, 76 languages, cage sums, Today's board",
+      "file": "games/killer-sudoku-table/docs/store/en-US.json"
+    },
+    {
+      "claim": "45 rule used by the grader (box digits sum to 45)",
+      "file": "games/killer-sudoku-table/README.md"
+    },
+    {
+      "claim": "76 languages are machine drafts pending native review",
+      "file": "games/killer-sudoku-table/i18n/README.md"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Minesweeper",
+  "also_called": [],
+  "seo_title": "Minesweeper Offline, No Guessing, No Ads | Minesweeper Table",
+  "meta_description": "Minesweeper Table is a free offline Minesweeper game where every board can be cleared by logic, with no ads, no timer by default and a Why? explanation.",
+  "answer": "Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on. Every board is checked by a solver so it can be cleared by deduction, without a lucky guess. There are three board sizes, a daily board for each size, and hints that open one square the numbers prove safe.",
+  "how_to_play": [
+    "Dig a square to open it. A number counts the mines in the eight squares around it. Open every square that holds no mine to win. Digging a mine loses the board.",
+    "Hold a square to flag a suspected mine, or switch to Flag mode to flag with single taps. Tapping a number whose flags match its count opens the other squares around it.",
+    "Your first dig is always safe and opens an area. After that, use the numbers to decide which hidden squares are safe.",
+    "Stuck? Hint opens one square that the numbers prove safe, and Why? in the ? sheet explains it in one sentence. Undo is unlimited while you play."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What happens when I dig a mine?",
+      "text": "The board is lost, and it shows the number that proved the mine in one calm sentence. You can undo one lost board once, and Retry replays the same layout."
+    },
+    {
+      "heading": "What are the board sizes?",
+      "text": "Beginner is 6 by 8 with 6 mines, Intermediate is 7 by 9 with 10 mines, and Advanced is 8 by 10 with 16 mines. The daily board uses one seed per day and level."
+    },
+    {
+      "heading": "How do the badges work?",
+      "text": "Badges are earned at 10, 25, 50, 100, 150 and 200 solved boards. Missing a day on the daily board never costs you anything."
+    }
+  ],
+  "tips": [
+    "When a number has exactly as many hidden neighbours as mines it still needs, every one of those hidden squares is a mine. Flag them, and the squares beside them may open up.",
+    "Once a number's flags match its count, opening the other neighbours is safe. Use that chord to clear a patch quickly.",
+    "Corner and edge squares touch fewer neighbours, so their numbers tell you more about the squares near them.",
+    "If you prefer one tap per action to holding a square, switch to Flag mode in the menu."
+  ],
+  "faq": [
+    {
+      "q": "Can my first dig be a mine?",
+      "a": "No. The first dig is always safe and opens an area around the square you chose."
+    },
+    {
+      "q": "Does the timer run by default?",
+      "a": "No. The timer is off unless you turn it on in the menu."
+    },
+    {
+      "q": "What does the daily board give me?",
+      "a": "Each board size has its own daily board, with one seed per day and level, so everyone with the same date gets the same layout. A missed day never costs you anything."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "no ads, offline, no account, optional timer, first tap always safe, Hint with Why?, undo rules, three sizes, daily board, badges 10 to 200, no guess",
+      "file": "games/mine-sweep-table/docs/store/en-US.json"
+    },
+    {
+      "claim": "eight neighbours, hold to flag, Flag mode, chord, undo unlimited and one undo after a loss, Retry, board sizes 6x8 6 mines, 7x9 10, 8x10 16, daily seed per level, no timer by default",
+      "file": "games/mine-sweep-table/README.md"
+    },
+    {
+      "claim": "board levels and mine counts, first dig safe, rules for flags and chord, undo after loss",
+      "file": "games/mine-sweep-table/scripts/rules.gd"
+    },
+    {
+      "claim": "generation retried until deduction rules clear it with no guess",
+      "file": "games/mine-sweep-table/scripts/solver.gd"
+    },
+    {
+      "claim": "daily board per level and a missed day never costs a streak",
+      "file": "games/mine-sweep-table/scripts/daily.gd"
+    },
+    {
+      "claim": "badges at 10, 25, 50, 100, 150 and 200",
+      "file": "games/mine-sweep-table/scripts/milestones.gd"
+    },
+    {
+      "claim": "? sheet with rules in steps, a key, and Why? for the last hint",
+      "file": "games/mine-sweep-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "Hint button: opens one certainly safe square",
+      "file": "games/mine-sweep-table/scripts/main.gd"
+    }
+  ]
+}
