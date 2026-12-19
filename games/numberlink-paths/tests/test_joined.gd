@@ -103,11 +103,7 @@ func _run() -> void:
     await process_frame
     expect(app.palette_row.get_child_count() == 5, "five chips on the five-pair board")
     var row_width: float = app.palette_row.get_combined_minimum_size().x
-    var chip_dbg := []
-    for chip_node in app.palette_row.get_children():
-        var cb := chip_node as Button
-        chip_dbg.append("'%s' min %d font %s fs %d" % [cb.text, int(cb.get_combined_minimum_size().x), cb.get_theme_font("font").get_font_name(), cb.get_theme_font_size("font_size")])
-    expect(row_width <= 343.0, "DBG pen chips fit 375 px width (min width %.1f) sep %d: %s" % [row_width, app.palette_row.get_theme_constant("separation"), " | ".join(chip_dbg)])
+    expect(row_width <= 343.0, "pen chips fit 375 px width (min width %.1f)" % row_width)
     app.queue_free()
     await process_frame
     if FileAccess.file_exists(Progress.FILE_PATH):
