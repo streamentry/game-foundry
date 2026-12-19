@@ -46,3 +46,9 @@ Real iOS/Android devices, the iPad (simulator or hardware), players aged 40+, na
 
 ## Next suggested step
 Check 1.3.0 on the iPad simulator before the next layout change; native reviewers for de, fr, es, ja, zh_CN first.
+
+## Store results (read back through the APIs, 2026-12-19 21:30 +07)
+- **App Store:** the rejected 1.1.0 version was reopened as **1.3.0** with **build 13** (from commit `0a8dcafe`, the PR #483 head) attached: name "Tangram Atelier: Shape Puzzle", 50 localizations, 7 screenshots in the 6.9-inch set (captured from the 1.3.0 build, including the help sheet), What's New set, review notes naming the guideline 4 fix. State **WAITING_FOR_REVIEW** (submitted, not approved, not live). 1.0.2 stays live. Build 12 is uploaded and unused.
+- **Google Play:** production release **1.3.0 (code 13)**, status `completed` (sent for review), 87 store listings, the same 7 screenshots (SHA-256 prefixes match `store/assets/tangram-atelier/v1/screenshots/framed-play/`). Play keeps its approved title "Tangram Atelier: Brain Puzzle". Not live until Google approves.
+- No store form changed: the game is still offline, with no ads, accounts, purchases or data collection, so the existing App Privacy, Data safety and content-rating answers still hold.
+
