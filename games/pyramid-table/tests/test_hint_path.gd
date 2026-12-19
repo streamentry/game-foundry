@@ -1,10 +1,17 @@
 extends SceneTree
 ## Hints that know the way: the real scene is played by hints alone on deals the solver wins,
 ## every hint is legal, the first hint of a won deal is sure, a stuck table gets no hint, the
-## hint line is dropped by undo, restart and a new deal, and a failed search falls back to a
-## guess that says so.
+## hint line is dropped by undo, restart and a new deal, and a failed search, or one the time cap
+## ends, falls back to a guess that says so.
+##
+## Play caps each hint search at HINT_TIME_MS of wall-clock time, so on a slow or busy machine the
+## same deal can get a sure hint or a guess. The checks of what the search finds (a)-(e) lift that
+## cap so only the node budget, which does not depend on machine speed, ends a search; (f) and (g)
+## run with the play cap and with no time at all.
 const R = preload("res://scripts/rules.gd")
 const WON_DEALS := [2, 3, 4, 5, 6, 8, 9]
+## Ten minutes: the node budget always ends a search long before this does.
+const NO_TIME_CAP_MS := 600000
 var checks := 0
 var failures := 0
 
@@ -74,7 +81,9 @@ func _run() -> void:
 	root.add_child(scene)
 	await _settle(5)
 
-	# (a)-(c) Hint-only play on deals the solver wins.
+	# (a)-(c) Hint-only play on deals the solver wins, with the search bounded by its node budget.
+	expect(scene.hint_time_ms == scene.HINT_TIME_MS, "play caps a hint search at %d ms" % scene.HINT_TIME_MS)
+	scene.hint_time_ms = NO_TIME_CAP_MS
 	var times: Array = []
 	var won_count := 0
 	var attempted := 0
@@ -93,9 +102,7 @@ func _run() -> void:
 			unsure.append(n)
 	expect(won_count >= 6, "hints alone win at least 6 of the solvable deals (won %d of %d)" % [won_count, attempted])
 	expect(illegal_total == 0, "every hint move is legal before it is played")
-	# The 300 ms cap can end a search that the solver would finish with more time. Those deals get a
-	# guess, which is reported here rather than hidden.
-	print("test_hint_path: first hint is a guess (no line within the time cap) on deals %s of the %d solvable" % [str(unsure), attempted])
+	expect(unsure.is_empty(), "the first hint is sure on every solvable deal (a guess on deals %s of the %d)" % [str(unsure), attempted])
 
 	# (c) Explicit check on deal 9: sure at the start, and no fallback phrase.
 	scene.new_deal(9)
@@ -139,7 +146,8 @@ func _run() -> void:
 	scene.new_deal(9)
 	expect(scene.hint_line.is_empty(), "a new deal clears the hint line")
 
-	# (f) Failed search: a guess that says there is no sure way out.
+	# (f) Failed search: a guess that says there is no sure way out. Play's time cap from here on.
+	scene.hint_time_ms = scene.HINT_TIME_MS
 	scene.new_deal(9)
 	scene.st = _mk({21: 5, 22: 6, 23: 12}, [30, 31, 32], [])
 	scene.undo_stack.clear()
@@ -151,7 +159,17 @@ func _run() -> void:
 	expect(scene.why_text.contains("No sure way out found from here; Undo may help."), "the guess says no sure way out was found")
 	expect(not scene.hint_move.is_empty() and R.can_move(scene.st, scene.hint_move), "the guess is a legal move")
 
-	# (g) Time per hint.
+	# (g) The time cap ends the search: with no time at all, deal 9, which the search wins in a few
+	# milliseconds, gets a guess that says so.
+	scene.hint_time_ms = 0
+	scene.new_deal(9)
+	scene.hint()
+	expect(not scene.hint_sure and scene.hint_line.is_empty(), "a search the time cap ends gives no sure hint")
+	expect(scene.why_text.contains("No sure way out found from here; Undo may help."), "the capped search's guess says no sure way out was found")
+	expect(not scene.hint_move.is_empty() and R.can_move(scene.st, scene.hint_move), "the capped search's guess is a legal move")
+	scene.hint_time_ms = scene.HINT_TIME_MS
+
+	# (h) Time per hint, from the hint-only play in (a).
 	times.sort()
 	var median_ms := 0.0
 	if not times.is_empty():
