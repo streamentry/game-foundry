@@ -249,13 +249,26 @@ class PuzzleSiteTest(unittest.TestCase):
                 self.assertNotRegex(text, r'(?:src|href)="http://')
 
     def test_no_inline_styles_or_scripts(self) -> None:
-        """The CSP allows only same-origin styles and no scripts, so inline ones would be dropped."""
+        """The CSP allows only same-origin styles and, as a script, only the Cloudflare analytics beacon,
+        so inline styles, handlers or scripts would be dropped."""
         for url in self.urls:
             text = local_path(url).read_text()
             with self.subTest(url=url):
                 self.assertNotRegex(text, r"<style|\sstyle=|\son[a-z]+=")
                 scripts = re.findall(r"<script[^>]*>", text)
                 self.assertEqual(['<script type="application/ld+json">'], scripts)
+
+    def test_website_analytics_is_disclosed(self) -> None:
+        """If the Worker's CSP lets the Cloudflare Web Analytics beacon run, the privacy policy must
+        say so, and the home page must not say that nothing is collected without naming the games."""
+        worker = (ROOT / "sites" / "puzzles" / "src" / "worker.js").read_text()
+        if "cloudflareinsights" not in worker:
+            self.skipTest("the CSP does not allow website analytics")
+        privacy = (PUBLIC / "privacy" / "index.html").read_text()
+        self.assertIn("Cloudflare Web Analytics", privacy)
+        home = (PUBLIC / "index.html").read_text()
+        self.assertNotIn("<strong>Nothing collected</strong>", home)
+        self.assertIn("Cloudflare Web Analytics", (PUBLIC / "llms.txt").read_text())
 
     def test_page_weight(self) -> None:
         for url in self.urls:

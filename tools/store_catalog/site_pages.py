@@ -70,15 +70,21 @@ def privacy() -> str:
 {crumbs([(SITE_NAME, MOUNT), ("Privacy policy", "")])}
 <article class="prose"><p class="kicker">{SITE_NAME}</p><h1>Privacy policy</h1>
 <p>Last updated {human_date(PRIVACY_UPDATED)}. This policy covers every game listed on <a href="{MOUNT}">this site</a>,
-published by {PUBLISHER_LEGAL} on the App Store and Google Play.</p>
-<h2>What we collect</h2><p>Nothing. The games play fully offline. They contain no advertising,
+published by {PUBLISHER_LEGAL} on the App Store and Google Play, and this website.</p>
+<h2>What the games collect</h2><p>Nothing. The games play fully offline. They contain no advertising,
 analytics, crash-reporting or tracking software, no account or sign-in, and they do not request
-internet access. We do not collect, store, sell or share any personal data.</p>
+internet access. Through the games we do not collect, store, sell or share any personal data.</p>
 <h2>Data kept on your device</h2><p>Games that keep your progress or settings save them in their own
 private storage on your device so you can continue where you left off. That file never leaves your
 device. Deleting the app deletes it. Some games keep nothing between launches.</p>
-<h2>Children</h2><p>The games are made for adults and are suitable for all ages. Because no data
-is collected, no data from children is collected.</p>
+<h2>This website</h2><p>This website uses Cloudflare Web Analytics to count page views and measure
+how quickly pages load. We see only totals, such as views per page, referring sites and load times,
+not individual visitors, and we use them to improve these pages. Cloudflare provides the service and
+processes that data under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.
+This website sets no cookies of its own and has no forms, accounts or ads. None of this applies to the
+games, which send no data at all.</p>
+<h2>Children</h2><p>The games are made for adults and are suitable for all ages. Because the games
+collect no data, no data from children is collected through them.</p>
 <h2>Contact</h2><p>Questions about privacy: <a href="mailto:{EMAIL}">{EMAIL}</a>.
 If this policy changes, the new version will be posted here with a new date.</p>
 </article></div></main>"""

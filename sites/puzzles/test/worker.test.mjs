@@ -76,6 +76,10 @@ test("catalog responses carry security headers", async () => {
   const response = await worker.fetch(new Request("https://runlumi.app/games/kakuro-compass/"), env);
   assert.match(response.headers.get("Content-Security-Policy"), /default-src 'none'/);
   assert.match(response.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
+  // Owner decision 2026-12-19: allow the zone's Cloudflare Web Analytics beacon and nothing else.
+  // On a proxied zone the beacon reports to /cdn-cgi/rum on this origin, hence connect-src 'self'.
+  assert.match(response.headers.get("Content-Security-Policy"), /script-src https:\/\/static\.cloudflareinsights\.com;/);
+  assert.match(response.headers.get("Content-Security-Policy"), /connect-src 'self';/);
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(response.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
   assert.match(response.headers.get("Strict-Transport-Security"), /max-age=31536000/);
