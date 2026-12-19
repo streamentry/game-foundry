@@ -130,7 +130,7 @@ Features:
 - Clear cards with optional four-colour suits
 - Larger text, High contrast, Reduce motion, and Sound and Vibration switches
 - The game saves after every card
-- Menus, rules and hints in 74 languages
+- Menus, rules and hints in 76 languages
 
 Tips:
 - Before you bid, count your sure tricks: the top spades and any ace in a side suit. Bid what the hand can take, not what you hope to take.
@@ -849,6 +849,13 @@ How to play:
 What does a Takuzu hint show? The first Hint names the row, column or area with the fewest empty squares and says to look there. Tap Hint again to see one of the squares filled in.
 
 Is there a daily puzzle? Yes. Today's board is a 4x4 puzzle chosen from your device's calendar date. Your progress on it is kept for that day, so coming back on the same day resumes it.
+
+Features:
+- Hints teach: the first press shows where to look, the second fills in one square, and the ? sheet explains why.
+- A broken rule says what broke and rings the squares involved.
+- Undo, redo and restart on every board.
+- No ads, no timer, no account. Plays offline; progress saves on this device.
+- Larger text and high contrast switches, and reduce motion.
 
 Tips:
 - If two equal symbols sit side by side, the square next to them must be the other symbol, or the line would have three in a row.
@@ -2239,6 +2246,10 @@ Features:
 - Four chapters: Shapes, Things (a house, a sailboat, a teapot, a Christmas tree and more), Creatures (a cat, a fox, a whale, a swan, a goose and more) and 60 Studies.
 - Today's study: a different abstract figure every day, with no streak to keep.
 - Hint outlines one place and never fills it. Guide lines in the Menu show where every piece goes, for a gentler game.
+- Undo takes back your last move, even Reset pieces.
+- Tap ? for the rules in three drawn steps and a key to every mark on the card.
+- Paper seals mark 1, 10, 25, 50 and all 99 figures made.
+- Menus, help and figure names in 39 languages; follows your phone or pick one in the Menu.
 - Your progress is saved on the device. Larger text, High contrast, Reduce motion, Sound and Vibration are in the Menu.
 
 Tips:

@@ -24,6 +24,12 @@ var views: Array = []
 var last: Dictionary = {}
 var reduced := false
 var card := 300.0
+## Left edge of the card: the card is a square centred in the width when the height budget makes it narrower.
+var card_x := 0.0
+## Most height the card and tray may take so the whole play screen fits without scrolling (set by main).
+var height_budget := INF
+## The card never shrinks below this share of the width; below it the page scrolls instead.
+const MIN_CARD_SHARE := 0.62
 ## Width of the layout and full extent (card plus tray) in pixels; fixed by the canvas, not by the scroll container.
 var width := 300.0
 var extent := Vector2(300.0, 300.0)
@@ -39,6 +45,8 @@ var guides := true
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	# The board is a physical layout: the card and tray stay put in every language, right-to-left included.
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	get_viewport().size_changed.connect(_fit)
 
 
@@ -91,27 +99,52 @@ func from_fraction(at: Array) -> Vector2:
 
 ## Apply the state for the current figure. `pieces` is the saved array of seven piece entries.
 func refresh(pieces: Array, selected: int, hint: int, finished: bool, fade: bool, show_guides: bool = true, hint_piece: int = -1) -> void:
+	var was_finished := _finished()
 	last = {"pieces": pieces, "selected": selected, "finished": finished, "fade": fade and not reduced, "hint_piece": hint_piece}
 	hint_slot = hint
 	guides = show_guides
-	_apply()
+	if finished != was_finished:
+		_fit()  # the tray folds away or comes back
+	else:
+		_apply()
 
 
 func _fit() -> void:
 	if figure.is_empty():
 		return
 	width = maxf(120.0, get_viewport().get_visible_rect().size.x - PAGE_SIDE - SCROLL_RESERVE)
-	card = width
 	var span := maxf(fig_span.x, fig_span.y)
+	card = width
+	# The tray's size follows the card's, so settle the pair in a few passes.
+	for _pass in 4:
+		unit = (card * (1.0 - 2.0 * MARGIN)) / span
+		tray_unit = minf(unit * TRAY_SCALE, (width - 4.0 * GAP) / 10.0)
+		if height_budget == INF:
+			break
+		card = clampf(height_budget - _tray_height(), width * MIN_CARD_SHARE, width)
 	unit = (card * (1.0 - 2.0 * MARGIN)) / span
-	origin = Vector2(card * 0.5, card * 0.5) - fig_span * unit * 0.5
 	tray_unit = minf(unit * TRAY_SCALE, (width - 4.0 * GAP) / 10.0)
+	card_x = floorf((width - card) * 0.5)
+	origin = Vector2(card_x + card * 0.5, card * 0.5) - fig_span * unit * 0.5
 	_layout_tray()
-	extent = Vector2(width, card + _tray_height())
+	# A finished figure has every piece on the card: its empty tray folds away for the win card.
+	extent = Vector2(width, card + (0.0 if _finished() else _tray_height()))
 	if not is_equal_approx(custom_minimum_size.y, extent.y):
 		custom_minimum_size = Vector2(0.0, extent.y)
 	_apply()
 	queue_redraw()
+
+
+func _finished() -> bool:
+	return bool(last.get("finished", false))
+
+
+## Sets the most height the card and tray may take; refits only when it really changes.
+func set_height_budget(h: float) -> void:
+	if absf(h - height_budget) < 1.0:
+		return
+	height_budget = h
+	_fit()
 
 
 func _tray_height() -> float:
@@ -209,7 +242,7 @@ func _draw() -> void:
 	if figure.is_empty():
 		return
 	draw_style_box(Look.box(P.CREAM, 22, Color(0, 0, 0, 0), 0, P.SHADOW, 12, Vector2(0.0, 5.0)),
-		Rect2(Vector2.ZERO, Vector2(card, card)))
+		Rect2(Vector2(card_x, 0.0), Vector2(card, card)))
 	# Classic: one solid ink silhouette. Guided: a pale card with every seam drawn.
 	for sp in figure["pieces"]:
 		var pts := _pts(sp)

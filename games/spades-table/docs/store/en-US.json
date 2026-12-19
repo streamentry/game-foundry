@@ -9,9 +9,9 @@
     "name": "Spades Table: Offline",
     "subtitle": "Card game vs computer, no ads",
     "promotional_text": "Bid your tricks, partner with the computer, and watch every ring fill as the tricks come in. No ads, no account, no timer.",
-    "description": "Offline spades for one player: you and a computer partner against two computer opponents, at your own pace.\n\nBid the tricks you expect to win, then play them out. Follow the suit led; spades are always trump. Your bid and your partner's make your team's goal, and the rings under each name fill as tricks come in, so you can see at a glance who is on track.\n\n• A Nil bid for the bold: win no tricks for 100 points\n• Bags count up in plain sight, so the 100-point penalty never surprises you\n• Every hand ends with a short scoring sheet: bid, tricks, bags and points\n• An optional hint shows the card on the table; tap ? to see why it is a good play\n• Missed a trick? Tap the last-trick button to see the four cards and who won\n• Undo your last bid or card\n• Play to 500, or a short game to 300\n• Clear cards with optional four-colour suits\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• The game saves after every card\n• Menus, rules and hints in 74 languages\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "description": "Offline spades for one player: you and a computer partner against two computer opponents, at your own pace.\n\nBid the tricks you expect to win, then play them out. Follow the suit led; spades are always trump. Your bid and your partner's make your team's goal, and the rings under each name fill as tricks come in, so you can see at a glance who is on track.\n\n• A Nil bid for the bold: win no tricks for 100 points\n• Bags count up in plain sight, so the 100-point penalty never surprises you\n• Every hand ends with a short scoring sheet: bid, tricks, bags and points\n• An optional hint shows the card on the table; tap ? to see why it is a good play\n• Missed a trick? Tap the last-trick button to see the four cards and who won\n• Undo your last bid or card\n• Play to 500, or a short game to 300\n• Clear cards with optional four-colour suits\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• The game saves after every card\n• Menus, rules and hints in 76 languages\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "spade,trick,bid,nil,partner,classic,free,solo,single player,no wifi,vs cpu,bags,hearts,cards",
-    "release_notes": "Tap the new last-trick button to see the four cards just played and who won. Menus, rules and hints now come in 74 languages; pick one in the menu.",
+    "release_notes": "Menus, rules and hints now also come in Simplified and Traditional Chinese, for 76 languages in all. Tap the last-trick button to see the four cards just played and who won.",
     "support_url": "https://runlumi.app/games/spades-table/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "review_items": {
@@ -23,7 +23,7 @@
   "google_play": {
     "title": "Spades Table: Offline",
     "short_description": "Offline spades with a computer partner. No ads, no account, Nil bids and bags.",
-    "full_description": "Offline spades for one player: you and a computer partner against two computer opponents, at your own pace.\n\nBid the tricks you expect to win, then play them out. Follow the suit led; spades are always trump. Your bid and your partner's make your team's goal, and the rings under each name fill as tricks come in, so you can see at a glance who is on track.\n\n• A Nil bid for the bold: win no tricks for 100 points\n• Bags count up in plain sight, so the 100-point penalty never surprises you\n• Every hand ends with a short scoring sheet: bid, tricks, bags and points\n• An optional hint shows the card on the table; tap ? to see why it is a good play\n• Missed a trick? Tap the last-trick button to see the four cards and who won\n• Undo your last bid or card\n• Play to 500, or a short game to 300\n• Clear cards with optional four-colour suits\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• The game saves after every card\n• Menus, rules and hints in 74 languages\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "full_description": "Offline spades for one player: you and a computer partner against two computer opponents, at your own pace.\n\nBid the tricks you expect to win, then play them out. Follow the suit led; spades are always trump. Your bid and your partner's make your team's goal, and the rings under each name fill as tricks come in, so you can see at a glance who is on track.\n\n• A Nil bid for the bold: win no tricks for 100 points\n• Bags count up in plain sight, so the 100-point penalty never surprises you\n• Every hand ends with a short scoring sheet: bid, tricks, bags and points\n• An optional hint shows the card on the table; tap ? to see why it is a good play\n• Missed a trick? Tap the last-trick button to see the four cards and who won\n• Undo your last bid or card\n• Play to 500, or a short game to 300\n• Clear cards with optional four-colour suits\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• The game saves after every card\n• Menus, rules and hints in 76 languages\n\nThere's no money, no wagers and no timer.\n\nPlays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": "https://runlumi.app/games/spades-table/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -31,8 +31,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.spadestable",
     "package_id": "com.streamentry.spadestable",
-    "version_name": "1.0.1",
-    "version_code": 2,
+    "version_name": "1.0.2",
+    "version_code": 3,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",

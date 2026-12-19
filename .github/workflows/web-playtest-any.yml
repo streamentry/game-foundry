@@ -1,0 +1,77 @@
+name: Web Playtest (Any Godot Game)
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Game directory slug under games/ (e.g., spades-table, kakuro-compass)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: "4.7.2"
+      SLUG: ${{ inputs.slug }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate slug and project.godot
+        run: |
+          set -euo pipefail
+          if [[ ! "$SLUG" =~ ^[a-z0-9-]+$ ]]; then
+            echo "ERROR: invalid slug '$SLUG'" >&2
+            exit 1
+          fi
+          test -f "games/$SLUG/project.godot"
+          test -f "games/$SLUG/export_presets.cfg"
+      - name: Download and verify pinned Godot 4.7.2 editor and web templates
+        run: |
+          set -euo pipefail
+          cd /tmp
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable"
+          curl -fsSL --retry 3 --retry-delay 3 -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          for asset in \
+            "Godot_v$GODOT_VERSION-stable_linux.x86_64.zip" \
+            "Godot_v$GODOT_VERSION-stable_export_templates.tpz"; do
+            curl -fsSL --retry 3 --retry-delay 3 -o "$asset" "$base/$asset"
+            grep -F " $asset" SHA512-SUMS.txt | sha512sum --check -
+          done
+          unzip -q "Godot_v$GODOT_VERSION-stable_linux.x86_64.zip"
+          sudo install -m 0755 "Godot_v$GODOT_VERSION-stable_linux.x86_64" /usr/local/bin/godot
+          template_dir="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable"
+          mkdir -p "$template_dir"
+          unzip -p "Godot_v$GODOT_VERSION-stable_export_templates.tpz" \
+            templates/web_nothreads_release.zip > "$template_dir/web_nothreads_release.zip"
+          unzip -p "Godot_v$GODOT_VERSION-stable_export_templates.tpz" \
+            templates/version.txt > "$template_dir/version.txt"
+          godot --version
+      - name: Import and run game headless tests
+        run: |
+          set -euo pipefail
+          bash tools/godot_import.sh "games/$SLUG" 90s
+          if [[ -f tools/run_game_tests.sh ]]; then
+            GODOT=godot bash tools/run_game_tests.sh "games/$SLUG"
+          fi
+      - name: Export single-threaded WebGL2 artifact
+        run: |
+          set -euo pipefail
+          out="build/${SLUG}-web"
+          mkdir -p "$out"
+          godot --headless --path "games/$SLUG" --export-release "Web Playtest" "$GITHUB_WORKSPACE/$out/index.html"
+          for file in index.html index.js index.wasm index.pck; do test -s "$out/$file"; done
+          printf 'Game: %s\nEngine: Godot %s\nCommit: %s\nMode: offline-only, no ads or analytics\n' \
+            "$SLUG" "$GODOT_VERSION" "$GITHUB_SHA" > "$out/BUILD.txt"
+          (cd "$out" && sha256sum index.html index.js index.wasm index.pck > SHA256SUMS.txt)
+          cp tools/web_playtest.py "$out/serve.py"
+          python3 tools/web_playtest.py --directory "$out" --smoke
+      - name: Upload downloadable WebGL2 playtest artifact (no public deployment)
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ inputs.slug }}-web-playtest
+          path: build/${{ inputs.slug }}-web/
+          if-no-files-found: error
+          retention-days: 7

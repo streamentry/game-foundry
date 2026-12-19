@@ -57,7 +57,7 @@ Default Godot UI font (no bundled font yet), regular weight.
 
 | Role | Size (px) | Weight | Notes |
 |---|---|---|---|
-| Eyebrow (`TAKUZU LAB  /  BALANCE IN EVERY LINE`) | 16 | regular | `ink_on_bg`, uppercase |
+| Header title (`Takuzu Lab`, with the round "?" button at its right) | 25 | regular | `ink_on_bg` |
 | Title | 25 | regular | `ink_on_bg` |
 | Heading / puzzle line, chapter line, badge line | 16 | regular | `ink` / `ink_muted` on `surface` |
 | Body (rules), status, footer | 16 | regular | 16 px is the floor (`tests/test_text_size.gd`) |
@@ -85,7 +85,7 @@ Default Godot UI font (no bundled font yet), regular weight.
 - **Board choice (Today / Small board / Large board):** one quiet text row, no frame and no fill. The current board is bold `ink_on_bg` text with a 3 px `ink_on_bg` underline bar; the others are regular `bg_muted` text (5.34:1). The bar and weight carry the choice, not colour.
 - **Navigation (Previous level / Next level):** quiet text row, no fill or border, `bg_muted` text. Disabled uses `nav_disabled` `#8A9BA8` (3.35:1 on `bg`, non-text 3:1 met), with no outline, so it reads as unavailable without near-invisibility.
 - **Board panel meta:** on today's board the date line ("Today's board · 30 Nov") is `ink_muted` meta text, not a headline. The chapter and badge goal share one `ink_muted` line below it (journey boards: chapter first).
-- **Help line:** the how-to-tap footnote (`bg_muted`) shows on the first journey board only.
+- **Help:** the play screen has no rule text. A round "?" button (48 px, label "Help") in the header opens the help sheet (`scripts/help_sheet.gd`): the rules in three drawn steps, a key for every mark (ring, disc, fixed clue, conflict, hint highlight, chapter pips), "Why?" for the last hint on this board, and "Saves on this device, plays offline, no timer." Close, or a tap on the dimmed area, returns focus to the "?" button.
 - **Primary:** the board tokens are the main action (no input pad), so no button is filled.
 - **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", `ink_on_bg` text, in the actions area.
 - **Panels:** cream `surface` with 16 px radius and a 1 px `#D5CBB8` border plus `shadow_size` 6 px, `shadow_color` `#0F1A22` at 35%.

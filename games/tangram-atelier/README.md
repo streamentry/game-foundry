@@ -1,6 +1,6 @@
 # Tangram Atelier
 
-Live on the App Store (1.0.2); 1.1.0 adds classic play (in review on both stores as of 2026-12-10); 1.2.0 adds Turn back, a second hint step, next-unmade navigation and chapter silhouettes. Age fit not validated.
+Live on the App Store (1.0.2); 1.1.0 adds classic play (in review on both stores as of 2026-12-10); 1.2.0 adds Turn back, a second hint step, next-unmade navigation and chapter silhouettes; 1.3.0 adds the ? help sheet, Undo, collection seals and 39 in-game languages (38 machine drafts, native review pending). Age fit not validated.
 
 A quiet offline tangram. Seven washi pieces (two large triangles, a medium triangle, two small triangles, a square and a parallelogram) make each of 99 figures in four chapters: Shapes, Things, Creatures and Studies (60 generated abstract silhouettes, one of them Today's study). Drag a piece onto the shape, tap it to turn, and it settles wherever it fits.
 

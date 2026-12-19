@@ -8,20 +8,17 @@ from __future__ import annotations
 from html import escape
 from urllib.parse import quote
 
+from site_content import ROOT
 from site_model import (BASE, EMAIL, PUBLISHER, SITE_NAME, Category, Game, human_date, megabytes,
                         related)
 
 MOUNT = "/games/"
 CHECKED_MARK = "<!--checked-->"  # wraps the snapshot date so lastmod ignores it
 
-BRAND_MARK = (
-    '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#1b2230"/>'
-    '<g fill="#f7f2e8"><rect x="6" y="6" width="5.5" height="5.5" rx="1.2"/><rect x="13.25" y="6" width="5.5" height="5.5" rx="1.2"/>'
-    '<rect x="20.5" y="6" width="5.5" height="5.5" rx="1.2"/><rect x="6" y="13.25" width="5.5" height="5.5" rx="1.2"/>'
-    '<rect x="20.5" y="13.25" width="5.5" height="5.5" rx="1.2"/><rect x="6" y="20.5" width="5.5" height="5.5" rx="1.2"/>'
-    '<rect x="13.25" y="20.5" width="5.5" height="5.5" rx="1.2"/><rect x="20.5" y="20.5" width="5.5" height="5.5" rx="1.2"/></g>'
-    '<rect x="13.25" y="13.25" width="5.5" height="5.5" rx="1.2" fill="#e0a83a"/></svg>'
-)
+# The Lumi folded-L mark, read unchanged from the brand file (Cloudjet property; see
+# sites/puzzles/theme/BRAND-NOTICE.md). The catalog site follows the Lumi brand; the games do not.
+BRAND_SVG = (ROOT / "sites" / "puzzles" / "theme" / "lumi-logo.svg").read_text(encoding="utf-8").strip()
+BRAND_MARK = BRAND_SVG.replace(' xmlns="http://www.w3.org/2000/svg"', ' aria-hidden="true" focusable="false"', 1)
 PHONE = ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="3" '
          'fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18.5h4" stroke="currentColor" stroke-width="2" '
          'stroke-linecap="round"/></svg>')
@@ -38,9 +35,9 @@ def shell(*, head: str, body: str, accent: str = "", nav: str = "") -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f2e8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14181f" media="(prefers-color-scheme: dark)">
-<link rel="preload" href="{MOUNT}fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f0e8">
+<link rel="preload" href="{MOUNT}fonts/geist-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{MOUNT}style.css">
 <link rel="icon" href="{MOUNT}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{MOUNT}logo.png">

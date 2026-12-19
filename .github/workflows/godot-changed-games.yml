@@ -1,0 +1,71 @@
+name: Godot Changed Games Matrix
+on:
+  pull_request:
+    paths:
+      - 'games/**'
+      - 'shared/foundry-kit/**'
+      - 'shared/parlor-kit/**'
+      - 'shared/review-v1/**'
+      - '.github/workflows/godot-changed-games.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      slugs: ${{ steps.changed.outputs.slugs }}
+      has_games: ${{ steps.changed.outputs.has_games }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Detect modified Godot game slugs
+        id: changed
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          base = os.environ["GITHUB_BASE_REF"]
+          diff = subprocess.check_output(
+              ["git", "diff", "--name-only", f"origin/{base}...HEAD"], text=True
+          ).splitlines()
+          slugs = sorted({
+              parts[1]
+              for line in diff
+              for parts in [line.split("/")]
+              if len(parts) >= 2 and parts[0] == "games" and parts[1] != "evergrove"
+              and (pathlib.Path("games") / parts[1] / "project.godot").exists()
+          })
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"slugs={json.dumps(slugs)}\n")
+              fh.write(f"has_games={'true' if slugs else 'false'}\n")
+          print("Changed Godot games:", slugs)
+          PY
+
+  test-game:
+    needs: detect
+    if: needs.detect.outputs.has_games == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: ${{ fromJson(needs.detect.outputs.slugs) }}
+    env:
+      GODOT_VERSION: "4.7.2"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pinned Godot 4.7.2 editor
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp
+          sudo install -m 0755 "/tmp/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          godot --version
+      - name: Run full headless test suite for ${{ matrix.slug }}
+        run: |
+          set -euo pipefail
+          bash tools/godot_import.sh "games/${{ matrix.slug }}" 90s
+          GODOT=godot bash tools/run_game_tests.sh "games/${{ matrix.slug }}"

@@ -80,6 +80,7 @@ mkdir -p "$(dirname "$marker")"
 printf "FAKE_ARTIFACT_NOT_A_PLAYER" > "$marker"
 """
 
+@unittest.skipUnless(shutil.which("bash"), "bash unavailable")
 class PreflightShellContractTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory(prefix="evergrove-preflight-mock-")

@@ -53,6 +53,51 @@ class DiscoveryContractTests(unittest.TestCase):
         errors, _ = module.check(ROOT)
         self.assertEqual(errors, [])
 
+    def test_preflight_separates_technical_gates_from_human_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "games/demo/docs/store").mkdir(parents=True)
+            meta = {
+                "apple": {
+                    "name": "Demo Game: Offline",
+                    "subtitle": "Calm Puzzle, No Ads",
+                    "description": "Play offline.",
+                    "keywords": "demo,offline,puzzle",
+                },
+                "google_play": {
+                    "title": "Demo Game: Offline",
+                    "short_description": "Calm offline puzzle with no ads.",
+                    "full_description": "Play offline with no timer.",
+                },
+            }
+            (root / "games/demo/docs/store/en-US.json").write_text(json.dumps(meta))
+            data = self.template()
+            data["player_job"] = "Play offline without ads"
+            data["distinctness"] = "Original board layout and hints"
+            data["stop_test"] = "Stop if under 300 installs in 60 days"
+            data["intents"][0]["metadata_file"] = "games/demo/docs/store/en-US.json"
+            data["web"]["canonical_url"] = "https://runlumi.app/games/demo/"
+            data["claim_trace"] = [
+                {"claim": "Offline", "build_evidence": "No internet permission", "test_evidence": "test_rules.gd"}
+            ]
+            # Preflight passes even while human evidence (measured demand, native review, etc.) is pending
+            self.assertEqual(module.validate_manifest(data, "demo", root, release=False, preflight=True), [])
+            # Full release still blocks on human/measurement evidence
+            gaps = module.evidence_gaps(data, "demo", root)
+            self.assertIn("manifest is not reviewed", gaps)
+            self.assertIn("intent[0] demand not measured", gaps)
+            # Breaking metadata fails preflight hard
+            meta["apple"]["keywords"] = "界" * 34
+            (root / "games/demo/docs/store/en-US.json").write_text(json.dumps(meta))
+            pf_errs = module.validate_manifest(data, "demo", root, release=False, preflight=True)
+            self.assertTrue(any("100 UTF-8 bytes" in e for e in pf_errs))
+
+    def test_evidence_report_runs_on_repo(self):
+        rows = module.build_evidence_report(ROOT, slug="spades-table")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["preflight_errors"], [])
+        self.assertGreater(len(rows[0]["evidence_gaps"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

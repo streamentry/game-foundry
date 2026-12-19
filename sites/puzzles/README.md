@@ -27,7 +27,8 @@ file the content cites; `site_content.py` enforces this together with the banned
 | `data/store_live.json` | Public App Store and Google Play state, refreshed by `tools/store_catalog/site_store_live.py` |
 | `data/lastmod.json` | Content hash and lastmod per URL, so the sitemap dates only move when a page changes |
 | `data/assets.json` | Source hash per generated image; an image is rebuilt only when its sources change |
-| `theme/site.css`, `theme/fonts/` | Stylesheet and WOFF2 subsets (Fraunces, Atkinson Hyperlegible; OFL) |
+| `theme/site.css`, `theme/fonts/` | Stylesheet and the Geist WOFF2 subset (OFL), built from `theme/font-sources/` |
+| `theme/lumi-logo.svg`, `theme/BRAND-NOTICE.md` | Lumi mark (header, favicon, `logo.png`) and its ownership notice |
 | `theme/indexnow-key.txt` | Public IndexNow key, served at `/games/<key>.txt` |
 | `games/<slug>/docs/web/en.json` | Per-game rules, tips, FAQ and answer (outside this folder) |
 | `src/worker.js` | Routing, security headers and cache policy |
@@ -41,10 +42,17 @@ python3 tools/store_catalog/site_store_live.py         # refresh live store stat
 python3 tools/store_catalog/site.py                    # build public/ (needs Pillow)
 python3 -m unittest tools.tests.test_puzzle_site       # check the built output
 cd sites/puzzles && npm test                           # Worker routing and header tests
-cd sites/puzzles && ../../games/evergrove/site/node_modules/.bin/wrangler deploy   # deploy (Cloudflare credentials)
-python3 tools/store_catalog/site_indexnow.py           # tell IndexNow engines what changed today
+cd sites/puzzles && npm run deploy                   # deploy, then tell IndexNow what changed (Cloudflare credentials)
 python3 tools/store_catalog/site_live_check.py         # compare the live site with public/ (network)
 ```
+
+`npm run deploy` runs `tools/store_catalog/site_indexnow.py deploy games`. Before deploying it fetches
+every sitemap page and lists the ones whose live copy differs from `public/`, plus pages the new
+sitemap drops. After `wrangler deploy` it checks that the key file is live and waits until each listed
+page serves the build. Then it sends exactly those URLs to IndexNow (Bing, Yandex, Seznam, Naver, Yep
+and others). An unchanged site sends nothing. `site_indexnow.py changed games` previews the list, and
+`site_indexnow.py submit games --all` resends every page. Google does not use IndexNow; it reads the
+sitemap.
 
 The runlumi.app Cloudflare zone, not this Worker, adds two scripts to every served page: a WebMCP
 bridge (`/.webmcp/bridge.js`, which Cloudflare also adds to the CSP so it runs) and the Cloudflare
@@ -56,6 +64,10 @@ disclosure. `site_live_check.py` removes both injected tags before comparing pag
 `qa_mode`) into `store/assets/<slug>/web/` for games without framed store shots. It runs Godot
 windowed, so run it outside a sandbox and look at every capture before committing.
 
+The site follows the Lumi brand ([RunLumi/brand.runlumi DESIGN.md](https://github.com/RunLumi/brand.runlumi/blob/main/DESIGN.md)): canonical Lumi colors, light only, Geist, white sheets with 1px borders, a floating glass header with opaque fallbacks. Category accent inks stay; they mark which shelf a game is on. The games do not follow it (see DESIGN.md).
+
+On Windows, build with `PYTHONUTF8=1`; without it Python reads content as the ANSI code page, garbles characters such as "·" and drops feature lists.
+
 `site_fonts.py` rebuilds the font subsets and needs fonttools; it only has to run when the
 character set changes.
 
@@ -63,4 +75,4 @@ character set changes.
 
 1. Write `games/<slug>/docs/web/en.json` from the content brief and run the checker.
 2. Add the slug to a category in `data/categories.json`.
-3. Refresh `store_live.json`, build, run the tests, deploy, then run `site_indexnow.py`.
+3. Refresh `store_live.json`, build, run the tests, then `npm run deploy` (it also pings IndexNow).

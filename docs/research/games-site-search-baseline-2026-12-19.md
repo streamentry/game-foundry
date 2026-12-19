@@ -23,7 +23,7 @@ answer is a rough stand-in for "is the site cited in AI answers".
 
 ## How to re-measure
 
-1. After deploy, submit the changed URLs: `python3 tools/store_catalog/site_indexnow.py` (Bing, Yandex, Seznam and other IndexNow engines).
+1. Deploy with `cd sites/puzzles && npm run deploy`, which also sends the changed URLs to IndexNow (Bing, Yandex, Seznam and other IndexNow engines).
 2. **Owner step:** add `runlumi.app` (domain property) in Google Search Console and Bing Webmaster Tools if it is not there already, and submit `https://runlumi.app/games/sitemap.xml`. Agents cannot verify domain ownership. Search Console's Performance report is the real source for impressions, clicks and average position per page and query.
 3. Re-run the six queries above, plus each game's `primary_query`, on about 2027-01-02 and 2027-01-30. Record them in a new dated file in the same format. Report "not returned" plainly; don't infer rank from one search.
 4. Count organic installs separately in App Store Connect (Source: Web Referrer and App Store Search) and Play Console (acquisition by source). Don't credit the site with installs that the store consoles cannot attribute.
