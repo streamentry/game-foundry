@@ -1,5 +1,5 @@
-## Overlay sheets: Menu, Chapters, the "?" How to play sheet and the QA-only Gallery.
-## Menu, Chapters and Gallery are built once; the help sheet is rebuilt each time it opens.
+## Overlay sheets: Menu, Chapters, the "?" How to play sheet, the language picker and the QA-only Gallery.
+## Menu, Chapters and Gallery are built once; the help and language sheets are rebuilt each time they open.
 extends RefCounted
 
 const Rules = preload("res://scripts/rules.gd")
@@ -7,6 +7,7 @@ const P = preload("res://scripts/palette.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const M = preload("res://scripts/milestones.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 var g: Control
 var roots: Dictionary = {}
@@ -21,6 +22,7 @@ var seal_marks: Dictionary = {}
 var seal_row: HBoxContainer
 var seal_label: Label
 
+## English source lines, shown through I18n.t() where they are drawn.
 const STEP_TEXTS := [
 	"Drag a piece onto the shape.",
 	"Tap a piece to turn it. Turn back and Flip appear when you need them.",
@@ -200,27 +202,43 @@ func open_gallery() -> void:
 
 ## The "?" sheet: the rules in three illustrated steps, a key to every mark, and "Why?" for the last hint.
 func open_help() -> void:
-	if roots.has("help"):
-		var old: Control = roots["help"]
-		g.sheet_layer.remove_child(old)
-		old.queue_free()
-		roots.erase("help")
+	_drop("help")
 	help_return = g.help_btn
 	roots["help"] = _sheet_root()
 	var root: Control = roots["help"]
 	root.name = "HelpSheet"
 	var body := _body("help")
-	Look.label(body, "How to play", g.f_display, 28, P.CREAM)
+	Look.label(body, I18n.t("How to play"), g.f_display, 28, P.CREAM)
 	for k in range(STEP_TEXTS.size()):
-		body.add_child(_step_row(k + 1, STEP_TEXTS[k]))
-	Look.label(body, "Key", g.f_display, 22, P.CREAM)
+		body.add_child(_step_row(k + 1, I18n.t(STEP_TEXTS[k])))
+	Look.label(body, I18n.t("Key"), g.f_display, 22, P.CREAM)
 	for row in KEY_ROWS:
-		body.add_child(_key_row(str(row[0]), str(row[1])))
-	Look.label(body, "Why?", g.f_display, 22, P.CREAM).name = "WhyTitle"
+		body.add_child(_key_row(str(row[0]), I18n.t(str(row[1]))))
+	Look.label(body, I18n.t("Why?"), g.f_display, 22, P.CREAM).name = "WhyTitle"
 	var why := Look.label(body, g.hint_reason(), g.f_ui, 18, P.CREAM)
 	why.add_to_group("help_why")
-	btn(body, "Close", _close_help, "primary")
+	btn(body, I18n.t("Close"), _close_help, "primary")
 	_show("help")
+
+
+## The language picker: "Phone setting" first, then each language with translated text, in its own name.
+## Choosing one saves it, redraws the whole screen and returns to the menu.
+func open_language() -> void:
+	_drop("language")
+	roots["language"] = _sheet_root(true)
+	var body := _body("language")
+	Look.label(body, I18n.t("Language"), g.f_display, 28, P.CREAM)
+	for code in [""] + I18n.available():
+		var choice: String = code
+		var chosen: bool = g.lang == choice
+		var b := btn(body, I18n.name_of(choice), func() -> void:
+			g.set_language(choice)
+			g.relocalize()
+			g.sheets.open_menu())
+		if chosen:
+			b.accessibility_name = I18n.t("%s, chosen") % I18n.name_of(choice)
+	btn(body, I18n.t("Back"), open_menu, "dark")
+	_show("language")
 
 
 func help_sheet() -> Control:
@@ -274,6 +292,15 @@ func _show(which: String) -> void:
 	(roots[which] as Control).visible = true
 
 
+## Removes a sheet that is rebuilt on each open.
+func _drop(which: String) -> void:
+	if roots.has(which):
+		var old: Control = roots[which]
+		g.sheet_layer.remove_child(old)
+		old.queue_free()
+		roots.erase(which)
+
+
 ## A full-screen shade with a panel. A scrollable panel holds its body in a ScrollContainer (the Menu, which can be taller than a phone).
 func _sheet_root(scrollable: bool = false) -> Control:
 	var root := Control.new()
@@ -317,9 +344,9 @@ func btn(parent: Node, text: String, cb: Callable, kind: String = "plain") -> Bu
 
 
 func _fill_menu(body: VBoxContainer) -> void:
-	Look.label(body, "Atelier settings", g.f_display, 28, P.CREAM)
+	Look.label(body, I18n.t("Atelier settings"), g.f_display, 28, P.CREAM)
 	var rm := CheckButton.new()
-	rm.text = "Reduce motion"
+	rm.text = I18n.t("Reduce motion")
 	rm.name = "ReduceMotionToggle"
 	rm.button_pressed = g.reduced_motion
 	rm.add_theme_font_override("font", g.f_ui_bold)
@@ -330,7 +357,7 @@ func _fill_menu(body: VBoxContainer) -> void:
 	rm.toggled.connect(g.set_reduced_motion)
 	body.add_child(rm)
 	var gl := CheckButton.new()
-	gl.text = "Guide lines"
+	gl.text = I18n.t("Guide lines")
 	gl.name = "GuideLinesToggle"
 	gl.button_pressed = g.guides_on
 	gl.add_theme_font_override("font", g.f_ui_bold)
@@ -342,15 +369,30 @@ func _fill_menu(body: VBoxContainer) -> void:
 	body.add_child(gl)
 	_fill_seals(body)
 	Feedback.attach_toggles(body)
-	btn(body, "How to play", open_help)
-	btn(body, "Today's study", g.goto_today, "primary")
-	btn(body, "Chapters", open_chapters)
-	btn(body, "Close", close, "dark")
+	_localize_kit(body)
+	btn(body, I18n.t("How to play"), open_help)
+	btn(body, I18n.t("Today's study"), g.goto_today, "primary")
+	btn(body, I18n.t("Chapters"), open_chapters)
+	var lang_btn := btn(body, I18n.t("Language: %s") % I18n.name_of(g.lang), open_language)
+	lang_btn.name = "LanguageRow"
+	btn(body, I18n.t("Close"), close, "dark")
+
+
+## The kit adds its sound, vibration, larger text and contrast switches from English keys: let Godot
+## translate their text, and translate what a screen reader says about them.
+func _localize_kit(v: Node) -> void:
+	var kit: Array = v.find_children("Feedback*Toggle", "BaseButton", true, false)
+	kit.append_array(v.find_children("Display*Toggle", "BaseButton", true, false))
+	for n in kit:
+		var b := n as BaseButton
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
+		b.accessibility_name = I18n.t(b.accessibility_name)
+		b.accessibility_description = I18n.t(b.accessibility_description)
 
 
 ## One seal per collection step, shown only once earned; the text says how many figures are made and the next seal.
 func _fill_seals(body: VBoxContainer) -> void:
-	Look.label(body, "Seals", g.f_display, 22, P.CREAM)
+	Look.label(body, I18n.t("Seals"), g.f_display, 22, P.CREAM)
 	seal_row = HBoxContainer.new()
 	seal_row.name = "SealRow"
 	seal_row.add_theme_constant_override("separation", 8)
@@ -361,7 +403,7 @@ func _fill_seals(body: VBoxContainer) -> void:
 		mark.font = g.f_ui_bold
 		mark.custom_minimum_size = Vector2(44, 44)
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.accessibility_name = M.NAMES[s]
+		mark.accessibility_name = I18n.t(M.NAMES[s])
 		seal_row.add_child(mark)
 		seal_marks[s] = mark
 	seal_label = Look.label(body, "", g.f_ui, 18, P.CREAM)
@@ -377,17 +419,17 @@ func _render_seals() -> void:
 	seal_row.visible = not earned.is_empty()
 	var nxt := M.next_step(count)
 	if earned.is_empty():
-		seal_label.text = "No seals yet. The first comes with your first figure."
+		seal_label.text = I18n.t("No seals yet. The first comes with your first figure.")
 	elif nxt == 0:
-		seal_label.text = "%d figures made. Every seal earned." % count
+		seal_label.text = I18n.t("%d figures made. Every seal earned.") % count
 	elif count == 1:
-		seal_label.text = "1 figure made. Next seal at %d." % nxt
+		seal_label.text = I18n.t("1 figure made. Next seal at %d.") % nxt
 	else:
-		seal_label.text = "%d figures made. Next seal at %d." % [count, nxt]
+		seal_label.text = I18n.t("%d figures made. Next seal at %d.") % [count, nxt]
 
 
 func _fill_chapters(body: VBoxContainer) -> void:
-	Look.label(body, "Chapters", g.f_display, 28, P.CREAM)
+	Look.label(body, I18n.t("Chapters"), g.f_display, 28, P.CREAM)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -397,12 +439,12 @@ func _fill_chapters(body: VBoxContainer) -> void:
 	chapter_list.add_theme_constant_override("separation", 8)
 	scroll.add_child(chapter_list)
 	# Built once; opening the sheet only rewrites the labels, so no nodes are freed during play.
-	today_btn = btn(chapter_list, "Today's study", g.goto_today, "primary")
+	today_btn = btn(chapter_list, I18n.t("Today's study"), g.goto_today, "primary")
 	for ch in P.CHAPTERS:
-		chapter_heads[ch] = Look.label(chapter_list, ch, g.f_display, 22, P.CREAM)
+		chapter_heads[ch] = Look.label(chapter_list, I18n.t(ch), g.f_display, 22, P.CREAM)
 		var holder: Container = chapter_list
 		if ch == "Studies":
-			Look.label(chapter_list, P.STUDIES_INTRO, g.f_ui, 16, P.HAZE)
+			Look.label(chapter_list, I18n.t(P.STUDIES_INTRO), g.f_ui, 16, P.HAZE)
 			var grid := GridContainer.new()
 			grid.columns = 3
 			grid.add_theme_constant_override("h_separation", 8)
@@ -414,7 +456,7 @@ func _fill_chapters(body: VBoxContainer) -> void:
 				chapter_buttons[i] = btn(holder, "", g.goto_figure.bind(i))
 				if ch != "Studies":
 					_add_chapter_thumb(i, chapter_buttons[i])
-	btn(body, "Close", close, "dark")
+	btn(body, I18n.t("Close"), close, "dark")
 
 
 ## A silhouette on the left of a chapter button. Text moves right of it, so nothing overlaps.
@@ -449,19 +491,23 @@ func _render_chapters() -> void:
 			thumb.made = done
 			thumb.queue_redraw()
 		if fig["chapter"] == "Studies":
-			b.text = "%s%s" % [str(fig["name"]).trim_prefix("Study "), " · made" if done else ""]
-			b.accessibility_name = "%s%s" % [fig["name"], ", made" if done else ""]
+			var n := str(g.study_no(fig))
+			b.text = (I18n.t("%s · made") % n) if done else n
+			var label_name: String = g.fig_name(fig)
+			b.accessibility_name = (I18n.t("%s, made") % label_name) if done else label_name
 		else:
-			b.text = "%d. %s%s" % [i + 1, fig["name"], "  ·  made" if done else ""]
+			b.text = I18n.t("%d. %s") % [i + 1, g.fig_name(fig)]
+			if done:
+				b.text = I18n.t("%s  ·  made") % b.text
 	for ch in chapter_heads:
 		var n: Vector2i = g._chapter_counts(ch)
-		(chapter_heads[ch] as Label).text = "%s  %d/%d" % [ch, n.x, n.y]
+		(chapter_heads[ch] as Label).text = I18n.t("%s  %d/%d") % [I18n.t(ch), n.x, n.y]
 	var t: int = g.todays_study()
-	today_btn.text = "Today's study · No. %s" % str(g.figures[t]["name"]).trim_prefix("Study ")
+	today_btn.text = I18n.t("Today's study · No. %s") % str(g.study_no(g.figures[t]))
 
 
 func _fill_gallery(body: VBoxContainer) -> void:
-	Look.label(body, "Figure gallery", g.f_display, 28, P.CREAM)
+	Look.label(body, I18n.t("Figure gallery"), g.f_display, 28, P.CREAM)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -482,8 +528,8 @@ func _fill_gallery(body: VBoxContainer) -> void:
 		t.custom_minimum_size = Vector2(0.0, 150.0)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.add_child(t)
-		Look.label(cell, "%d %s" % [i + 1, fig["name"]], g.f_ui_bold, 16, P.CREAM)
-	btn(body, "Close", close, "dark")
+		Look.label(cell, I18n.t("%d %s") % [i + 1, g.fig_name(fig)], g.f_ui_bold, 16, P.CREAM)
+	btn(body, I18n.t("Close"), close, "dark")
 
 
 ## QA and store captures: bring figure `i`'s thumbnail to the top of the gallery.

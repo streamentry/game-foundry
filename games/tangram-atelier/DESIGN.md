@@ -58,9 +58,16 @@ Drag: piece lifts with shadow; rotate: 45° turn tween (100 ms); snap: piece eas
 | Piece dropped where it does not fit | — | stays where dropped, selected | — |
 | Hint, first press: outline one empty place | `page` | dashed outline | same |
 | **Hint, second press: mark the piece that fits** (1.2) | `page` | dashed gold ring on that tray piece, note line | same |
+| **Undo** (1.3): back to the state before the last change (settle, lift-off, turn, flip, Reset pieces); 40 steps, in memory, cleared on a new figure | `tap` | pieces redraw in place | same |
+| **?** (1.3): open the help sheet | — | — (sheet appears at once, like Menu) | same |
 | Figure finished | `solve` | seams fade to ink, ripple pop through the seven, card pulse, confetti | instant ink, nothing else |
 
 Turn back and Flip sit in a piece row that appears only while a loose piece is selected (1.2). After a finish, **Next figure** on the summary card goes to the next figure not yet made, wrapping to the start; the plain Next and Previous keys still step one at a time (1.2). The chapter list shows each figure's silhouette, faint before it is made and solid ink after; the row text still says "made", so state is never colour-only (1.2).
+
+## Help, seals and languages (1.3)
+- **?** sits in the header beside Menu (52 px round key, accessibility name "Help"). The sheet holds the rules in three drawn steps, a key to every mark on the card (gold outline, dashed outline, dashed gold ring, guide lines, solid ink) and **Why?** for the last hint. Close returns focus to the ? key. The rules paragraph left the Menu; the play screen keeps at most 25 instruction words once the coach is done (`tests/test_text_budget.gd`).
+- **Seals** at 1, 10, 25, 50 and 99 figures made (`scripts/milestones.gd`), derived from progress, never lost. The win card adds one line on the figure that earns one; the Menu shows the row with text.
+- **Languages:** 39 (English master + 38 machine drafts, *native review pending*). Menu › Language lists "Phone setting" first; the choice saves as optional `lang` (older saves load as ""). Keys wrap their words instead of pushing a row off the screen; the scroll bar stays on the right in Arabic, Hebrew, Persian and Urdu so the board keeps its place. Chinese draws from bundled Noto Sans SC/TC subsets (`tools/make_cjk_fonts.py`); other non-Latin scripts use the device's fonts.
 
 ## Accessibility
 Snap tolerance is generous (0.45 units) and no precision drag is ever required to *rotate* (tap). Pieces have names ("Large triangle, turned 90°"). No timer. Hint never solves the whole figure.

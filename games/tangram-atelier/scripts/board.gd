@@ -39,6 +39,8 @@ var guides := true
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	# The board is a physical layout: the card and tray stay put in every language, right-to-left included.
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	get_viewport().size_changed.connect(_fit)
 
 

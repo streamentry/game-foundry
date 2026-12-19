@@ -3,7 +3,7 @@ config_version=5
 [application]
 boot_splash/bg_color=Color(0.1373, 0.1490, 0.2902, 1)
 boot_splash/show_image=false
-config/version="1.2.0"
+config/version="1.3.0"
 config/icon="res://icon.png"
 config/name="Tangram Atelier"
 run/main_scene="res://scenes/main.tscn"
@@ -19,6 +19,10 @@ environment/defaults/default_clear_color=Color(0.1373, 0.1490, 0.2902, 1)
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/strings.en.translation", "res://i18n/strings.ar.translation", "res://i18n/strings.bg.translation", "res://i18n/strings.bn.translation", "res://i18n/strings.ca.translation", "res://i18n/strings.cs.translation", "res://i18n/strings.da.translation", "res://i18n/strings.de.translation", "res://i18n/strings.el.translation", "res://i18n/strings.es.translation", "res://i18n/strings.fa.translation", "res://i18n/strings.fi.translation", "res://i18n/strings.fil.translation", "res://i18n/strings.fr.translation", "res://i18n/strings.he.translation", "res://i18n/strings.hi.translation", "res://i18n/strings.hr.translation", "res://i18n/strings.hu.translation", "res://i18n/strings.id.translation", "res://i18n/strings.it.translation", "res://i18n/strings.ja.translation", "res://i18n/strings.ko.translation", "res://i18n/strings.ms.translation", "res://i18n/strings.nb.translation", "res://i18n/strings.nl.translation", "res://i18n/strings.pl.translation", "res://i18n/strings.pt_BR.translation", "res://i18n/strings.pt_PT.translation", "res://i18n/strings.ro.translation", "res://i18n/strings.ru.translation", "res://i18n/strings.sk.translation", "res://i18n/strings.sv.translation", "res://i18n/strings.th.translation", "res://i18n/strings.tr.translation", "res://i18n/strings.uk.translation", "res://i18n/strings.ur.translation", "res://i18n/strings.vi.translation", "res://i18n/strings.zh_CN.translation", "res://i18n/strings.zh_TW.translation")
 
 [gui]
 common/drop_mouse_on_gui_input_disabled=true

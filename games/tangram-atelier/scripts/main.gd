@@ -4,6 +4,7 @@ extends Control
 const R = preload("res://scripts/rules.gd")
 const P = preload("res://scripts/palette.gd")
 const BoardView = preload("res://scripts/board.gd")
+const PieceView = preload("res://scripts/piece_view.gd")
 const SheetsView = preload("res://scripts/sheets.gd")
 const Motion = preload("res://scripts/kit/motion.gd")
 const Display = preload("res://scripts/kit/display.gd")
@@ -11,6 +12,8 @@ const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const M = preload("res://scripts/milestones.gd")
+const I18n = preload("res://scripts/i18n.gd")
+const FontChain = preload("res://scripts/font_chain.gd")
 
 const SAVE := "user://playtest_v1.json"
 const COACH_DONE := 3
@@ -38,6 +41,8 @@ var note := ""
 var undo_stack: Array = []
 ## The seal earned by the drop that finished the current figure, shown on the win card; 0 when none.
 var last_seal := 0
+## The chosen language; "" follows the phone.
+var lang := ""
 var motion := Motion.new()
 
 var f_display: Font
@@ -61,7 +66,8 @@ var win_sub: Label
 var hint_btn: Button
 var undo_btn: Button
 var help_btn: Button
-var piece_row: HBoxContainer
+var menu_btn: Button
+var piece_row: HFlowContainer
 var turn_back_btn: Button
 var flip_btn: Button
 var reset_btn: Button
@@ -75,6 +81,11 @@ func _ready() -> void:
 	motion.owner = self
 	_fonts()
 	_load()
+	# Language is applied before any control is built. Every string is translated explicitly
+	# (I18n.t), so the scene itself must not translate text a second time.
+	I18n.apply(lang)
+	_font_fallbacks()
+	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	motion.reduced_motion = reduced_motion
 	_build()
 	board.reduced = reduced_motion
@@ -88,6 +99,11 @@ func _fonts() -> void:
 	f_serif = Look.font(P.FONT_DISPLAY, 500, {"opsz": 24})
 	f_ui = Look.font(P.FONT_UI, 500)
 	f_ui_bold = Look.font(P.FONT_UI, 600)
+
+
+## Explicit fallbacks on every game font, ordered for the current language.
+func _font_fallbacks() -> void:
+	FontChain.apply(f_display, f_serif, f_ui, f_ui_bold)
 
 
 # ── persistence ─────────────────────────────────────────────────────────────
@@ -109,12 +125,24 @@ func _load() -> void:
 	if _is_int(coach) and int(coach) >= 0 and int(coach) <= COACH_DONE:
 		coach_step = int(coach)
 	reduced_motion = s.get("reduced_motion", false) == true
+	lang = _saved_lang(s.get("lang"))
 	var raw: Variant = s.get("progress")
 	if raw is Dictionary:
 		for key in raw:
 			var clean := _clean_entry(raw[key], _figure_by_id(str(key)))
 			if not clean.is_empty():
 				progress[str(key)] = clean
+
+
+## Optional key: the chosen language. "" (follow the phone) is the default; anything that is not
+## a supported or loaded locale reads as "".
+func _saved_lang(raw: Variant) -> String:
+	if not (raw is String):
+		return ""
+	var code: String = raw
+	if code == "" or code in I18n.LANGS or TranslationServer.get_loaded_locales().has(code):
+		return code
+	return ""
 
 
 func _is_int(v: Variant) -> bool:
@@ -210,7 +238,8 @@ func _poly_of(fig: Dictionary, i: int, st: Dictionary) -> PackedVector2Array:
 
 func persist() -> void:
 	save_data({"current": index, "current_id": str(figures[index]["id"]), "coach": coach_step,
-		"reduced_motion": reduced_motion, "guides": guides_on, "classic_seen": classic_seen, "progress": progress})
+		"reduced_motion": reduced_motion, "guides": guides_on, "classic_seen": classic_seen, "progress": progress,
+		"lang": lang})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -237,6 +266,27 @@ func read_data() -> Dictionary:
 	return v["state"]
 
 
+# ── language ────────────────────────────────────────────────────────────────
+## Saves and applies a language ("" follows the phone). Call relocalize() to redraw.
+func set_language(code: String) -> void:
+	lang = code
+	I18n.apply(code)
+	_font_fallbacks()
+	persist()
+
+
+## Rebuilds the screen in the current language: every control is made again from the table.
+## The game itself (figure, pieces, undo, hint) is untouched; the card and hint text are shown again.
+func relocalize() -> void:
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	_build()
+	board.load_figure(current_figure())
+	board.reduced = reduced_motion
+	_refresh()
+
+
 # ── layout ──────────────────────────────────────────────────────────────────
 func _build() -> void:
 	var bg := ColorRect.new()
@@ -248,9 +298,13 @@ func _build() -> void:
 	scroll = ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# The scroll bar stays on the right in every language, so the board keeps its place;
+	# the page inside still follows the language's own direction.
+	scroll.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	add_child(scroll)
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.layout_direction = Control.LAYOUT_DIRECTION_APPLICATION_LOCALE
 	margin.add_theme_constant_override("margin_left", 16)
 	margin.add_theme_constant_override("margin_right", 16)
 	margin.add_theme_constant_override("margin_top", 10)
@@ -295,9 +349,9 @@ func _build_header() -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	help_btn = _help_button(head)
-	var menu := btn(head, "Menu", _open_menu)
-	menu.custom_minimum_size = Vector2(96, 52)
-	menu.size_flags_horizontal = Control.SIZE_SHRINK_END
+	menu_btn = btn(head, I18n.t("Menu"), _open_menu)
+	menu_btn.custom_minimum_size = Vector2(96, 52)
+	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	name_label = Look.label(page, "", f_serif, 30, P.CREAM)
 	caption_label = Look.label(page, "", f_ui, 16, P.HAZE)
 
@@ -315,39 +369,55 @@ func _build_status() -> void:
 	win_card.add_child(box)
 	win_title = Look.label(box, "", f_serif, 24, P.NIGHT)
 	win_sub = Look.label(box, "", f_ui, 17, P.NIGHT)
-	win_next_btn = btn(box, "Next figure", next_unmade_figure, "primary")
+	win_next_btn = btn(box, I18n.t("Next figure"), next_unmade_figure, "primary")
 
 
 func _build_actions() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row := _key_row()
+	undo_btn = btn(row, I18n.t("Undo"), undo)
+	undo_btn.accessibility_name = I18n.t("Undo")
+	hint_btn = btn(row, I18n.t("Hint"), show_hint)
+	reset_btn = btn(row, I18n.t("Reset pieces"), reset_pieces)
+	piece_row = _key_row()
+	turn_back_btn = btn(piece_row, I18n.t("Turn back"), turn_back_selected)
+	flip_btn = btn(piece_row, I18n.t("Flip"), flip_selected, "primary")
+	for b in [undo_btn, hint_btn, reset_btn, turn_back_btn, flip_btn]:
+		_whole_words(b)
+
+
+## A row of keys that share the width. Each key keeps its words whole; when a language's
+## words are too long for one line, the last keys move to a second line instead of breaking.
+func _key_row() -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	page.add_child(row)
-	undo_btn = btn(row, "Undo", undo)
-	undo_btn.accessibility_name = "Undo"
-	hint_btn = btn(row, "Hint", show_hint)
-	reset_btn = btn(row, "Reset pieces", reset_pieces)
-	piece_row = HBoxContainer.new()
-	piece_row.add_theme_constant_override("separation", 8)
-	page.add_child(piece_row)
-	turn_back_btn = btn(piece_row, "Turn back", turn_back_selected)
-	flip_btn = btn(piece_row, "Flip", flip_selected, "primary")
+	return row
+
+
+func _whole_words(b: Button) -> void:
+	b.autowrap_mode = TextServer.AUTOWRAP_OFF
+	b.clip_text = false
 
 
 func _build_nav() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	page.add_child(row)
-	prev_btn = btn(row, "Previous", prev_figure)
-	btn(row, "Chapters", _open_chapters)
-	next_btn = btn(row, "Next", next_figure)
+	var row := _key_row()
+	prev_btn = btn(row, I18n.t("Previous"), prev_figure)
+	var chapters_btn := btn(row, I18n.t("Chapters"), _open_chapters)
+	next_btn = btn(row, I18n.t("Next"), next_figure)
+	for b in [prev_btn, chapters_btn, next_btn]:
+		_whole_words(b)
 
 
 ## A plain or primary key with the house look. Motion press feedback is built in.
+## `text` is already translated by the caller.
 func btn(parent: Node, text: String, cb: Callable, kind: String = "plain") -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(48, 52)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Long words in some languages wrap inside the key instead of pushing the row off the screen.
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var fill := P.GOLD if kind == "primary" else P.INDIGO_LIFT
 	var edge := P.GOLD_EDGE if kind == "primary" else P.HAZE.darkened(0.25)
 	var ink := P.INDIGO if kind == "primary" else P.CREAM
@@ -376,9 +446,9 @@ func _pressed(b: Button, cb: Callable) -> void:
 ## The round "?" in the header. Opens the help sheet; its accessibility name is Help.
 func _help_button(parent: Node) -> Button:
 	var b := Button.new()
-	b.text = "?"
-	b.accessibility_name = "Help"
-	b.tooltip_text = "Help"
+	b.text = I18n.t("?")
+	b.accessibility_name = I18n.t("Help")
+	b.tooltip_text = I18n.t("Help")
 	b.custom_minimum_size = Vector2(52, 52)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fill := P.INDIGO_LIFT
@@ -404,17 +474,29 @@ func _open_help() -> void:
 ## One plain sentence on the last hint, for "Why?" on the help sheet.
 func hint_reason() -> String:
 	if hint_slot < 0:
-		return "No hint used yet."
-	var kind := str(R.PIECE_NAMES[str(current_figure()["pieces"][hint_slot]["type"])]).to_lower()
-	var text := "The outline shows where the %s sits in one way to make this figure, in a place your pieces leave open." % kind
+		return I18n.t("No hint used yet.")
+	var kind := I18n.in_sentence(PieceView.type_name(str(current_figure()["pieces"][hint_slot]["type"])))
+	var text := I18n.t("The outline shows where the %s sits in one way to make this figure, in a place your pieces leave open.") % kind
 	if hint_piece >= 0:
-		text += " The marked piece is that %s; turn it to match." % kind
+		text += " " + I18n.t("The marked piece is that %s; turn it to match.") % kind
 	return text
 
 
 # ── state ───────────────────────────────────────────────────────────────────
 func current_figure() -> Dictionary:
 	return figures[index]
+
+
+## A figure's name in the current language. A study is "Study N", with its number kept.
+func fig_name(fig: Dictionary) -> String:
+	if fig["chapter"] == STUDIES:
+		return I18n.t("Study %d") % study_no(fig)
+	return I18n.t(str(fig["name"]))
+
+
+## The number of a study, from its name "Study N".
+func study_no(fig: Dictionary) -> int:
+	return str(fig["name"]).trim_prefix("Study ").to_int()
 
 
 func _fresh_pieces() -> Array:
@@ -805,10 +887,10 @@ func _refresh(fade: bool = false) -> void:
 	var e := entry()
 	var done := is_done()
 	board.refresh(e["pieces"], selected, hint_slot, done, fade, guides_shown(), hint_piece)
-	name_label.text = str(fig["name"])
-	caption_label.text = "%s · %d of %d" % [fig["chapter"], index + 1, figures.size()]
-	if fig["chapter"] == STUDIES and index == todays_study():
-		caption_label.text += " · Today's study"
+	name_label.text = fig_name(fig)
+	var chapter := I18n.t(str(fig["chapter"]))
+	var today: bool = fig["chapter"] == STUDIES and index == todays_study()
+	caption_label.text = I18n.t("%s · %d of %d · Today's study" if today else "%s · %d of %d") % [chapter, index + 1, figures.size()]
 	var coach_text := ""
 	if note != "":
 		coach_text = note
@@ -817,7 +899,7 @@ func _refresh(fade: bool = false) -> void:
 	elif not classic_seen and not guides_shown():
 		coach_text = P.NOTE_CLASSIC
 	coach_card.visible = coach_text != "" and not done
-	coach_label.text = coach_text
+	coach_label.text = I18n.t(coach_text)
 	win_card.visible = done
 	win_title.text = _finished_line(fig)
 	win_sub.text = _finished_detail(fig, bool(e["help"]))
@@ -834,19 +916,20 @@ func _refresh(fade: bool = false) -> void:
 
 func _finished_line(fig: Dictionary) -> String:
 	if fig["chapter"] == STUDIES:
-		return "%s is finished." % str(fig["name"])
-	return "The %s is finished." % str(fig["name"]).to_lower()
+		return I18n.t("%s is finished.") % fig_name(fig)
+	return I18n.t("The %s is finished.") % I18n.in_sentence(fig_name(fig))
 
 
 func _finished_detail(fig: Dictionary, help: bool) -> String:
-	var lines: Array = ["Made with help." if help else "Made without help."]
+	var lines: Array = [I18n.t("Made with help.") if help else I18n.t("Made without help.")]
 	var ch := _chapter_counts(str(fig["chapter"]))
+	var chapter := I18n.t(str(fig["chapter"]))
 	if ch.x == ch.y:
-		lines.append("Every figure in %s is made." % str(fig["chapter"]))
+		lines.append(I18n.t("Every figure in %s is made.") % chapter)
 	else:
-		lines.append("%s: %d of %d made." % [fig["chapter"], ch.x, ch.y])
+		lines.append(I18n.t("%s: %d of %d made.") % [chapter, ch.x, ch.y])
 	if last_seal > 0:
-		lines.append("Seal earned: %s." % M.NAMES[last_seal])
+		lines.append(I18n.t("Seal earned: %s.") % I18n.t(M.NAMES[last_seal]))
 	return "\n".join(lines)
 
 
@@ -889,11 +972,16 @@ func qa_play_moves(n: int) -> void:
 			placed += 1
 
 
+## A mode may end in "@<locale>" (for example "mid@de") to capture or test in that language.
 func qa_mode(mode: String) -> void:
+	var parts := mode.split("@")
+	if parts.size() > 1:
+		set_language(parts[1])
+		relocalize()
 	reduced_motion = true
 	motion.reduced_motion = true
 	board.reduced = true
-	match mode:
+	match parts[0]:
 		"mid":
 			qa_reset(0)
 			goto_figure(QA_MID_INDEX)
@@ -938,5 +1026,7 @@ func qa_mode(mode: String) -> void:
 			sheets.open_chapters()
 		"gallery":
 			sheets.open_gallery()
+		"language":
+			sheets.open_language()
 		_:
 			pass
