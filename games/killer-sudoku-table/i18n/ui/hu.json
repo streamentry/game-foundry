@@ -83,7 +83,7 @@
   "%s, selected": "%s, kiválasztva",
   "Start this board again": "Feladvány újrakezdése",
   "A wrong number is slashed at once when Check as I go is on.": "Ellenőrzés közben bekapcsolva a téves szám azonnal áthúzódik.",
-  "No ads, no account, no tracking. Plays offline.": "Nincs hirdetés, fiók vagy nyomkövetés. Offline is játszható.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nincs reklám, nincs fiók. Offline játszható. Névtelen használati statisztikát küld (kikapcsolható).",
   "Journey": "Út",
   "Solved %d of %d": "%d / %d megoldva",
   "More boards": "További feladványok",
@@ -119,5 +119,7 @@
   "Two Hundred": "Kétszáz",
   "Today's board is solved.": "A mai feladvány megoldva.",
   "A new board is ready today.": "Ma új feladvány vár.",
-  "%d-day streak.": "%d napos sorozat."
+  "%d-day streak.": "%d napos sorozat.",
+  "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

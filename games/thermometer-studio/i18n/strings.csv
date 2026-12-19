@@ -87,3 +87,5 @@ Column %d,Column %d
 %d too many,%d too many
 matched,matched
 Tap a bulb or tip to fill. Tap again to empty.,Tap a bulb or tip to fill. Tap again to empty.
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

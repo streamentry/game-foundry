@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "드로: 낼 패가 없으면 더미에서 뽑습니다. 블록: 뽑지 않고 넘깁니다. 바꾸면 새 게임이 시작됩니다.",
  "Sharp counts the tiles it can see. The round goes on.": "샤프는 보이는 패를 헤아립니다. 라운드는 계속됩니다.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "패를 모두 내면 상대 손에 남은 점수를 얻습니다. 막힌 라운드는 점수 차가 득점입니다. 100점을 먼저 얻으면 승리합니다.",
- "No ads, no account, no tracking. Plays offline.": "광고 없음, 계정 없음, 추적 없음. 오프라인으로 즐깁니다.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "광고 없음, 계정 없음. 오프라인으로 플레이. 익명 사용 통계를 보냅니다(끌 수 있습니다).",
  "Language": "언어",
  "View the table": "테이블 보기",
  "Tap any tile to lead.": "아무 패나 눌러 시작하세요.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "패 아래 금색 막대: 마지막으로 낸 패",
  "Gold marker above a tile: where the hint points": "패 위 금색 표시: 힌트가 가리키는 곳",
  "Face-down tiles: the computer's hand": "뒤집힌 패: 컴퓨터의 손패",
- "Pips: the total on your tiles": "점수: 내 패의 합계"
+ "Pips: the total on your tiles": "점수: 내 패의 합계",
+ "Share anonymous usage statistics": "익명 사용 통계 공유",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "앱 실행 횟수와 플레이 시간의 익명 집계를 자체 서버로 보냅니다. 끄면 전송이 멈추고 이 기기에서 삭제됩니다."
 }

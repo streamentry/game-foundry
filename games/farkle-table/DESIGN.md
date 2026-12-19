@@ -68,7 +68,10 @@ Friendly table-mate, dry and brief. "Bank 650?" not "BANK NOW!!!". Fix "You's tu
 No coins, chips, betting, wagers, jackpots, loot, timers, ads, or win-streak pressure. Rules are documented house rules (see README) — keep them.
 
 ## Key events (E2, definitions only — no analytics in the build)
-First launch (no save) · match start (`restart`) · roll · keep · bank · farkle · hot dice · Ask the table opened · match won/lost. These names are for future store-provided or consented measurement; the build sends nothing.
+
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
+First launch (no save) · match start (`restart`) · roll · keep · bank · farkle · hot dice · Ask the table opened · match won/lost. These names are for future store-provided or consented measurement; the build sends nothing. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Open validation
 Age fit not validated. Need 10–15 adults 40+ comparing against two leading Farkle apps on readability, pace and opponent fairness perception.

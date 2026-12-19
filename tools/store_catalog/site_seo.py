@@ -157,14 +157,16 @@ def llms(categories: list[Category], games: dict[str, Game], checked: str) -> st
         f"# {SITE_NAME}",
         "",
         f"> {len(games)} free puzzle, card, board and word games for iPhone, iPad and Android, published by "
-        f"{PUBLISHER} (Singapore). Every game plays fully offline, with no ads, no in-app purchases, "
-        "no account and no data collection. Each game page gives the rules the game uses, tips, "
-        "store links and answers to common questions.",
+        f"{PUBLISHER} (Singapore). Every game plays fully offline, with no ads, no in-app purchases "
+        "and no account, and sends anonymous usage statistics that players can switch off. Each game page "
+        "gives the rules the game uses, tips, store links and answers to common questions.",
         "",
         "Facts that apply to every game on this site:",
         "- Price: free. No ads, no in-app purchases, no subscriptions.",
         "- Offline: plays fully offline; no account or sign-in.",
-        f"- Privacy: no personal data collected, no analytics or tracking ({BASE}/privacy/).",
+        f"- Privacy: the games send anonymous usage statistics (opens, session length, a random install ID) to the "
+        f"publisher's own server; on by default, can be turned off in each game's Settings; no ads, no third-party "
+        f"analytics, not used for tracking, not sold or shared; raw events kept 90 days ({BASE}/privacy/).",
         "- This website (not the games) counts page views with Cloudflare Web Analytics; see the privacy policy.",
         "- Progress and settings stay on the player's device.",
         f"- Store availability checked {human_date(checked)} for the US storefronts.",

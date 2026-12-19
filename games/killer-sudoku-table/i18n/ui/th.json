@@ -83,7 +83,7 @@
   "%s, selected": "%s เลือกอยู่",
   "Start this board again": "เริ่มปริศนานี้ใหม่",
   "A wrong number is slashed at once when Check as I go is on.": "ตัวเลขผิดจะถูกขีดฆ่าทันทีเมื่อเปิดตรวจระหว่างเล่น",
-  "No ads, no account, no tracking. Plays offline.": "ไม่มีโฆษณา ไม่ต้องมีบัญชี ไม่ติดตาม เล่นออฟไลน์ได้",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ไม่มีโฆษณา ไม่ต้องมีบัญชี เล่นแบบออฟไลน์ได้ ส่งสถิติการใช้งานแบบไม่ระบุตัวตน (ปิดได้)",
   "Journey": "การเดินทาง",
   "Solved %d of %d": "แก้แล้ว %d จาก %d",
   "More boards": "ปริศนาเพิ่มเติม",
@@ -119,5 +119,7 @@
   "Two Hundred": "สองร้อย",
   "Today's board is solved.": "ปริศนาวันนี้แก้แล้ว",
   "A new board is ready today.": "วันนี้มีปริศนาใหม่พร้อมแล้ว",
-  "%d-day streak.": "ต่อเนื่อง %d วัน"
+  "%d-day streak.": "ต่อเนื่อง %d วัน",
+  "Share anonymous usage statistics": "แชร์สถิติการใช้งานแบบไม่ระบุตัวตน",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ส่งจำนวนครั้งที่เปิดแอปและเวลาเล่นแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเอง ปิดเพื่อหยุดส่งและลบข้อมูลออกจากอุปกรณ์นี้"
 }

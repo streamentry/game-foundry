@@ -66,7 +66,7 @@
   "Start over": "Počni ispočetka",
   "Previous deal": "Prethodna podjela",
   "Language: %s": "Jezik: %s",
-  "No ads, no account, no tracking. Plays offline.": "Bez oglasa, bez računa, bez praćenja. Igra se offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez oglasa, bez računa. Igra se izvanmrežno. Šalje anonimnu statistiku korištenja (možete je isključiti).",
   "Today's deal · cleared": "Dnevna podjela · riješena",
   "Today's deal": "Dnevna podjela",
   "This week: %d of 7 daily deals cleared": "Ovaj tjedan: %d od 7 dnevnih podjela riješeno",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Pušta tihe zvukove za dodire, pogreške i riješene ploče.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Daje lagano vibriranje za dodire, pogreške i riješene ploče.",
   "Makes all text a quarter larger.": "Povećava sav tekst za četvrtinu.",
-  "Uses the strongest text colours for easier reading.": "Koristi najjače boje teksta za lakše čitanje."
+  "Uses the strongest text colours for easier reading.": "Koristi najjače boje teksta za lakše čitanje.",
+  "Share anonymous usage statistics": "Dijeli anonimnu statistiku korištenja",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Šalje anonimne brojeve otvaranja aplikacije i vremena igranja na naš vlastiti poslužitelj. Isključite za prestanak slanja i brisanje s ovog uređaja."
 }

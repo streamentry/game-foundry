@@ -26,7 +26,7 @@
  "Start over": "फिर से शुरू करें",
  "Previous deal": "पिछला डील",
  "Language: %s": "भाषा: %s",
- "No ads, no account, no tracking. Plays offline.": "कोई विज्ञापन नहीं, कोई खाता नहीं, कोई ट्रैकिंग नहीं। ऑफ़लाइन खेलें।",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "कोई विज्ञापन नहीं, कोई खाता नहीं। ऑफ़लाइन खेलें। गुमनाम उपयोग आँकड़े भेजता है (आप इसे बंद कर सकते हैं)।",
  "Language": "भाषा",
  ", chosen": ", चुना गया",
  "Back": "वापस",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "केवल जीतने योग्य डील",
  "Show pairs": "जोड़ियाँ दिखाएँ",
- ", pairs with it": ", इसकी जोड़ी है"
+ ", pairs with it": ", इसकी जोड़ी है",
+ "Share anonymous usage statistics": "गुमनाम उपयोग आँकड़े साझा करें",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ऐप खुलने और खेलने के समय की गुमनाम गिनती हमारे अपने सर्वर पर भेजता है। भेजना रोकने और इस डिवाइस से हटाने के लिए इसे बंद करें।"
 }

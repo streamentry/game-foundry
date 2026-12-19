@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Yalnızca dokununca başlar. Hiçbir şey yüklenmez veya kimliğine bağlanmaz."
+      "value": "Yalnızca dokununca başlar. Bu notlar bu cihazda kalır."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "“Bana yol göster”e dokun, sonra geri gel."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Anonim kullanım istatistiklerini paylaş"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
     }
   ]
 }

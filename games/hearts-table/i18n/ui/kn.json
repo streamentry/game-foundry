@@ -69,7 +69,7 @@
  "Replay tips": "ಮರು ಆಟದ ಸಲಹೆಗಳು",
  "Language": "ಭಾಷೆ",
  "Language: %s": "ಭಾಷೆ: %s",
- "No ads, no account, no tracking. Plays offline.": "ಜಾಹೀರಾತಿಲ್ಲ, ಖಾತೆಯಿಲ್ಲ, ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಡಬಹುದು.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ಖಾತೆಯಿಲ್ಲ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಡಬಹುದು. ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಕಳುಹಿಸುತ್ತದೆ (ನೀವು ಇದನ್ನು ಆಫ್ ಮಾಡಬಹುದು).",
  "Device language": "ಸಾಧನದ ಭಾಷೆ",
  "You shot the moon": "ನೀವು ಚಂದ್ರನನ್ನು ಹೊಡೆದಿರಿ",
  "%s shot the moon": "%s ಚಂದ್ರನನ್ನು ಹೊಡೆದರು",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "ಸುಲಭ ಓದಿಗಾಗಿ ಅತಿ ಬಲವಾದ ಪಠ್ಯ ಬಣ್ಣಗಳನ್ನು ಬಳಸುತ್ತದೆ.",
  "%s, selected": "%s, ಆಯ್ಕೆಯಾಗಿದೆ",
  "Undone.": "ರದ್ದುಮಾಡಲಾಗಿದೆ.",
- "%s, place %d, %s%d points": "%s, ಸ್ಥಾನ %d, %s%d ಅಂಕ"
+ "%s, place %d, %s%d points": "%s, ಸ್ಥಾನ %d, %s%d ಅಂಕ",
+ "Share anonymous usage statistics": "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ಆ್ಯಪ್ ತೆರೆದ ಸಂಖ್ಯೆ ಮತ್ತು ಆಟದ ಸಮಯದ ಅನಾಮಧೇಯ ಎಣಿಕೆಗಳನ್ನು ನಮ್ಮದೇ ಸರ್ವರ್‌ಗೆ ಕಳುಹಿಸುತ್ತದೆ. ಕಳುಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಲು ಮತ್ತು ಈ ಸಾಧನದಿಂದ ಅಳಿಸಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ."
 }

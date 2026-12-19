@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "با کشیدن: وقتی چیزی نمی‌خورد، از انبار می‌کشید. با بستن: کشیدن نیست، پاس می‌دهید. تغییر آن بازی جدیدی آغاز می‌کند.",
  "Sharp counts the tiles it can see. The round goes on.": "تیزبین مهره‌هایی را که می‌بیند می‌شمارد. دور ادامه می‌یابد.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "هر که اول همه مهره‌هایش را تمام کند، امتیازهای مانده در دست حریف را می‌گیرد. دور بسته‌شده تفاوت را می‌دهد. اولین نفری که به ۱۰۰ برسد برنده است.",
- "No ads, no account, no tracking. Plays offline.": "بدون تبلیغ، بدون حساب کاربری، بدون ردیابی. بدون اینترنت کار می‌کند.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بدون تبلیغ، بدون حساب. آفلاین بازی می‌شود. آمار استفادهٔ ناشناس می‌فرستد (می‌توانید خاموشش کنید).",
  "Language": "زبان",
  "View the table": "دیدن میز",
  "Tap any tile to lead.": "برای شروع روی هر مهره‌ای ضربه بزنید.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "نوار طلایی زیر مهره: آخرین مهره بازی‌شده",
  "Gold marker above a tile: where the hint points": "نشان طلایی بالای مهره: جایی که نکته به آن اشاره می‌کند",
  "Face-down tiles: the computer's hand": "مهره‌های برگشته: دست رایانه",
- "Pips: the total on your tiles": "امتیاز: مجموع روی مهره‌های شما"
+ "Pips: the total on your tiles": "امتیاز: مجموع روی مهره‌های شما",
+ "Share anonymous usage statistics": "اشتراک‌گذاری آمار استفادهٔ ناشناس",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "تعداد ناشناس دفعات باز شدن برنامه و مدت بازی را به سرور خودمان می‌فرستد. برای توقف ارسال و حذف آن‌ها از این دستگاه، آن را خاموش کنید."
 }

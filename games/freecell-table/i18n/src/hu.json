@@ -66,7 +66,7 @@
   "Start over": "Újrakezdés",
   "Previous deal": "Előző osztás",
   "Language: %s": "Nyelv: %s",
-  "No ads, no account, no tracking. Plays offline.": "Nincs hirdetés, nincs fiók, nincs követés. Offline játszható.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nincs reklám, nincs fiók. Offline játszható. Névtelen használati statisztikát küld (kikapcsolható).",
   "Today's deal · cleared": "Napi osztás · megoldva",
   "Today's deal": "Napi osztás",
   "This week: %d of 7 daily deals cleared": "Ezen a héten: %d / 7 napi osztás megoldva",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Halk hangokat ad koppintásokra, hibákra és megoldott táblákra.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Enyhe rezgést ad koppintásokra, hibákra és megoldott táblákra.",
   "Makes all text a quarter larger.": "Minden szöveget egynegyeddel nagyobbá tesz.",
-  "Uses the strongest text colours for easier reading.": "A legerősebb szövegszíneket használja a könnyebb olvasásért."
+  "Uses the strongest text colours for easier reading.": "A legerősebb szövegszíneket használja a könnyebb olvasásért.",
+  "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

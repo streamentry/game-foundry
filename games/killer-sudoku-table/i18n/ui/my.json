@@ -83,7 +83,7 @@
   "%s, selected": "%s၊ ရွေးပြီး",
   "Start this board again": "ဤပုစ္ဆာကို အစကပြန်စရန်",
   "A wrong number is slashed at once when Check as I go is on.": "ဆော့ရင်းစစ်ဆေးရန် ဖွင့်ထားလျှင် မှားသော နံပါတ်ကို ချက်ချင်း မျဉ်းကြားမည်။",
-  "No ads, no account, no tracking. Plays offline.": "ကြော်ငြာမရှိ၊ အကောင့်မရှိ၊ ခြေရာခံမှုမရှိ။ အော့ဖ်လိုင်းတွင် ဆော့နိုင်သည်။",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ကြော်ငြာမရှိ၊ အကောင့်မလို။ အော့ဖ်လိုင်း ကစားနိုင်သည်။ အမည်မဖော်သော အသုံးပြုမှုစာရင်းဇယားများ ပို့သည် (ပိတ်နိုင်သည်)။",
   "Journey": "ခရီးစဉ်",
   "Solved %d of %d": "%d ခုအနက် %d ခု ဖြေပြီး",
   "More boards": "ပုစ္ဆာ နောက်ထပ်များ",
@@ -119,5 +119,7 @@
   "Two Hundred": "နှစ်ရာ",
   "Today's board is solved.": "ယနေ့ပုစ္ဆာ ဖြေပြီးပြီ။",
   "A new board is ready today.": "ယနေ့ ပုစ္ဆာအသစ် အဆင်သင့်ဖြစ်ပြီ။",
-  "%d-day streak.": "%d ရက်ဆက်တိုက်။"
+  "%d-day streak.": "%d ရက်ဆက်တိုက်။",
+  "Share anonymous usage statistics": "အမည်မဖော်သော အသုံးပြုမှုစာရင်းဇယားများ မျှဝေရန်",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "အက်ပ်ဖွင့်သည့်အကြိမ်ရေနှင့် ကစားချိန်ကို အမည်မဖော်ဘဲ ကျွန်ုပ်တို့၏ ကိုယ်ပိုင်ဆာဗာသို့ ပို့ပါသည်။ ပို့ခြင်းကို ရပ်ပြီး ဤစက်မှ ဖျက်ရန် ပိတ်ပါ။"
 }

@@ -73,7 +73,7 @@
   "Language": "Valoda",
   "Language: %s": "Valoda: %s",
   "Replay tips": "Atkārtot padomus",
-  "No ads, no account, no tracking. Plays offline.": "Bez reklāmām, konta un izsekošanas. Darbojas bezsaistē.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklāmām, bez konta. Spēlējama bezsaistē. Sūta anonīmu lietošanas statistiku (to var izslēgt).",
   "Journey": "Ceļojums",
   "1 board cleared": "1 galdiņš notīrīts",
   "%d boards cleared": "%d galdiņi notīrīti",
@@ -149,5 +149,7 @@
   "Larger text": "Lielāks teksts",
   "Makes all text a quarter larger.": "Visu tekstu palielina par ceturtdaļu.",
   "High contrast": "Augsts kontrasts",
-  "Uses the strongest text colours for easier reading.": "Izmanto spilgtākās teksta krāsas, lai lasīt būtu vieglāk."
+  "Uses the strongest text colours for easier reading.": "Izmanto spilgtākās teksta krāsas, lai lasīt būtu vieglāk.",
+  "Share anonymous usage statistics": "Kopīgot anonīmu lietošanas statistiku",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sūta uz mūsu pašu serveri anonīmus lietotnes atvēršanas reižu un spēles laika skaitus. Izslēdziet, lai pārtrauktu sūtīšanu un dzēstu tos no šīs ierīces."
 }

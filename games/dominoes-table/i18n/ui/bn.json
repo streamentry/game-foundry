@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ড্র: কিছু না মিললে স্তূপ থেকে তুলুন। ব্লক: তোলা নেই, পাস করতে হয়। বদলালে নতুন খেলা শুরু হয়।",
  "Sharp counts the tiles it can see. The round goes on.": "চতুর মোড দেখতে পাওয়া টাইলগুলো গুনে রাখে। রাউন্ড চলতে থাকে।",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "সব টাইল শেষ করলে অন্য হাতে বাকি ফোঁটাগুলো পয়েন্ট হয়। আটকে গেলে ব্যবধানের পয়েন্ট মেলে। যে আগে 100-তে পৌঁছায় সে জেতে।",
- "No ads, no account, no tracking. Plays offline.": "কোনো বিজ্ঞাপন নেই, অ্যাকাউন্ট নেই, ট্র্যাকিং নেই। অফলাইনে চলে।",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "বিজ্ঞাপন নেই, অ্যাকাউন্ট নেই। অফলাইনে খেলা যায়। বেনামী ব্যবহারের পরিসংখ্যান পাঠায় (আপনি এটি বন্ধ করতে পারেন)।",
  "Language": "ভাষা",
  "View the table": "টেবিল দেখুন",
  "Tap any tile to lead.": "শুরু করতে যেকোনো টাইল ছুঁয়ে দিন।",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "টাইলের নিচে সোনালি দাগ: সর্বশেষ খেলা টাইল",
  "Gold marker above a tile: where the hint points": "টাইলের উপরে সোনালি চিহ্ন: ইঙ্গিত যেদিকে দেখাচ্ছে",
  "Face-down tiles: the computer's hand": "উল্টো করা টাইল: কম্পিউটারের হাত",
- "Pips: the total on your tiles": "ফোঁটা: আপনার টাইলের মোট"
+ "Pips: the total on your tiles": "ফোঁটা: আপনার টাইলের মোট",
+ "Share anonymous usage statistics": "বেনামী ব্যবহারের পরিসংখ্যান শেয়ার করুন",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "অ্যাপ খোলার সংখ্যা ও খেলার সময়ের বেনামী হিসাব আমাদের নিজস্ব সার্ভারে পাঠায়। পাঠানো বন্ধ করতে এবং এই ডিভাইস থেকে মুছে ফেলতে এটি বন্ধ করুন।"
 }

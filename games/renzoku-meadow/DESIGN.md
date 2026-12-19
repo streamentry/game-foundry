@@ -286,7 +286,7 @@ variety rule could not be kept there because the ideas introduced so far fit onl
 ## Events
 
 The checklist (E2) names six events. None is sent anywhere: the game has no analytics SDK and
-makes no network calls. Measurement comes from App Store Connect and Play Console reports.
+makes no network calls. Measurement comes from App Store Connect and Play Console reports. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event | Where it happens in code |
 | --- | --- |

@@ -124,5 +124,7 @@
  "Lounging cat": "แมวนอนเล่น",
  "Swan": "หงส์",
  "Goose": "ห่าน",
- "Piece": "ชิ้นส่วน"
+ "Piece": "ชิ้นส่วน",
+ "Share anonymous usage statistics": "แชร์สถิติการใช้งานแบบไม่ระบุตัวตน",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ส่งจำนวนครั้งที่เปิดแอปและเวลาเล่นแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเอง ปิดเพื่อหยุดส่งและลบข้อมูลออกจากอุปกรณ์นี้"
 }

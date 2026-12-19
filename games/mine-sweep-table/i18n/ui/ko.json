@@ -73,7 +73,7 @@
   "Language": "언어",
   "Language: %s": "언어: %s",
   "Replay tips": "힌트 다시 보기",
-  "No ads, no account, no tracking. Plays offline.": "광고, 계정, 추적이 없습니다. 오프라인에서 플레이합니다.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "광고 없음, 계정 없음. 오프라인으로 플레이. 익명 사용 통계를 보냅니다(끌 수 있습니다).",
   "Journey": "여정",
   "1 board cleared": "퍼즐 1개 해결",
   "%d boards cleared": "퍼즐 %d개 해결",
@@ -149,5 +149,7 @@
   "Larger text": "큰 글자",
   "Makes all text a quarter larger.": "모든 글자를 4분의 1만큼 키웁니다.",
   "High contrast": "고대비",
-  "Uses the strongest text colours for easier reading.": "읽기 쉽도록 가장 진한 글자 색을 사용합니다."
+  "Uses the strongest text colours for easier reading.": "읽기 쉽도록 가장 진한 글자 색을 사용합니다.",
+  "Share anonymous usage statistics": "익명 사용 통계 공유",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "앱 실행 횟수와 플레이 시간의 익명 집계를 자체 서버로 보냅니다. 끄면 전송이 멈추고 이 기기에서 삭제됩니다."
 }

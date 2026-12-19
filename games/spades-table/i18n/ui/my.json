@@ -128,7 +128,7 @@
  "Four-colour suits": "အရောင်လေးမျိုး အမျိုးအစား",
  "Short game: first to 300": "တိုသော ဂိမ်း: ၃၀၀ အထိ",
  "Replay tips": "ပြန်ကစားရန် အကြံပြုချက်များ",
- "No ads, no account, no tracking. Plays offline.": "ကြော်ငြာမရှိ၊ အကောင့်မလို၊ ခြေရာခံခြင်းမရှိ။ အော့ဖ်လိုင်းဖြင့် ကစားနိုင်သည်။",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ကြော်ငြာမရှိ၊ အကောင့်မလို။ အော့ဖ်လိုင်း ကစားနိုင်သည်။ အမည်မဖော်သော အသုံးပြုမှုစာရင်းဇယားများ ပို့သည် (ပိတ်နိုင်သည်)။",
  "Language": "ဘာသာစကား",
  "Language: %s": "ဘာသာစကား: %s",
  "Device language": "စက်ပစ္စည်းဘာသာစကား",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "စာသားအားလုံးကို လေးပုံတစ်ပုံ ပိုကြီးစေသည်။",
  "Uses the strongest text colours for easier reading.": "ဖတ်ရလွယ်ရန် အရောင်အရှိဆုံး စာသားအရောင်များကို သုံးသည်။",
  "Plays soft sounds for taps, mistakes and solved boards.": "နှိပ်မှု၊ အမှား နှင့် ပြီးဆုံးသော လက်များအတွက် နူးညံ့သော အသံများ ဖွင့်သည်။",
- "Gives a light vibration for taps, mistakes and solved boards.": "နှိပ်မှု၊ အမှား နှင့် ပြီးဆုံးသော လက်များအတွက် ပေါ့ပါးသော တုန်ခါမှု ပေးသည်။"
+ "Gives a light vibration for taps, mistakes and solved boards.": "နှိပ်မှု၊ အမှား နှင့် ပြီးဆုံးသော လက်များအတွက် ပေါ့ပါးသော တုန်ခါမှု ပေးသည်။",
+ "Share anonymous usage statistics": "အမည်မဖော်သော အသုံးပြုမှုစာရင်းဇယားများ မျှဝေရန်",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "အက်ပ်ဖွင့်သည့်အကြိမ်ရေနှင့် ကစားချိန်ကို အမည်မဖော်ဘဲ ကျွန်ုပ်တို့၏ ကိုယ်ပိုင်ဆာဗာသို့ ပို့ပါသည်။ ပို့ခြင်းကို ရပ်ပြီး ဤစက်မှ ဖျက်ရန် ပိတ်ပါ။"
 }

@@ -10,6 +10,7 @@ const Palette = preload("res://scripts/palette.gd")
 const CellView = preload("res://scripts/cell_view.gd")
 const Gesture = preload("res://scripts/gesture.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const TITLE: String = "Right of Way"
 const CELL_PX: int = 84
@@ -259,7 +260,8 @@ func _action_row() -> Control:
 	return grid
 
 
-## Reduce motion on its own row, then the Text size control with its three sizes.
+## Reduce motion on its own row, the usage statistics switch (only with telemetry config),
+## then the Text size control with its three sizes.
 func _settings_block() -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
@@ -274,6 +276,7 @@ func _settings_block() -> Control:
 	reduce_check.button_pressed = reduce_motion
 	reduce_check.toggled.connect(_on_reduce_toggled)
 	box.add_child(reduce_check)
+	Telemetry.switch_after(reduce_check)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	var label := _label(SIZE_LABEL, 17)

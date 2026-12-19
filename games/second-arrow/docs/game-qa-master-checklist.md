@@ -333,7 +333,7 @@ Filled 2026-11-29 for `games/second-arrow/` (prototype, not release-approved). S
 | T1 | SHIP | Blocked | Device launch time not measured. |
 | T2 | SHIP | Fail | No profiler capture. |
 | T3 | SHIP | Fail | All headless tests exit 0; the 30-minute monkey test was not run. |
-| T4 | SHIP | Pass | No network calls and no SDKs in the project (grep of scripts). Airplane-mode device test still to do. |
+| T4 | SHIP | Pass | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | Every tests/test_*.gd exits 0 with no SCRIPT ERROR or ERROR lines (see the final run in the report). |
 | T6 | SHIP | Blocked | No physical iPhone or Android device available to this worker. |
 | T7 | HIT | Fail | No export measured; web preset only. |
@@ -350,10 +350,10 @@ Filled 2026-11-29 for `games/second-arrow/` (prototype, not release-approved). S
 | R1 | SHIP | Fail | Home screen shows "Research prototype. Not validated with adults aged 40+." This is deliberate for playtesting and must be removed before any store build. |
 | R2 | SHIP | Fail | Review notes not written. |
 | R3 | SHIP | Pending | Portfolio review pending; this game has its own mechanic and content. |
-| R4 | SHIP | Pending | Owner to confirm the privacy answers and that the policy URL is live. |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Pending | Owner questionnaire. |
 | R6 | SHIP | Pending | Owner declarations. |
-| E1 | HIT | Pending | No in-app analytics; store analytics not yet live. |
+| E1 | HIT | Pending | No in-app analytics; store analytics not yet live. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Fail | No event list. |
 | E3 | HIT | Fail | Retention targets not written in the decision log. |
 | Q1 | SHIP | Fail | Not run: needs someone other than the builder. |

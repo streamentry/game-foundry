@@ -124,5 +124,7 @@
  "Lounging cat": "قطة مستلقية",
  "Swan": "بجعة",
  "Goose": "إوزة",
- "Piece": "قطعة"
+ "Piece": "قطعة",
+ "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

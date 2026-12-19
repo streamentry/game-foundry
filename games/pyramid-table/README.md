@@ -1,6 +1,6 @@
 # Pyramid Table
 
-Offline Godot 4.7.2 / GDScript Pyramid solitaire with numbered deals, unlimited undo and hints that explain themselves. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript Pyramid solitaire with numbered deals, unlimited undo and hints that explain themselves. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Rules
 - 52 cards: 28 in a pyramid of seven rows (row r has r+1 cards, each overlapped by the two cards below it) and 24 in the stock. The waste pile sits beside the stock.

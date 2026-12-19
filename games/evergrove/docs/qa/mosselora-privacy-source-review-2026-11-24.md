@@ -1,5 +1,7 @@
 # Mosselora mobile privacy review — source-level
 
+> **Update 2026-12-19:** this record predates the owner's decision to ship first-party anonymous usage statistics, on by default with a Settings switch to turn them off. Its "no data collected" conclusions no longer describe a build with telemetry config. Current behaviour and store answers: [TELEMETRY.md](../TELEMETRY.md).
+
 **Reviewed:** 2026-11-24  
 **Scope:** current source at `47ad558274a37c2fd78840be6e4247c5bbecf027`  
 **Status:** source review only. No current-source mobile build exists, so this is not a final App Privacy or Google Play Data Safety declaration and is not legal advice.

@@ -49,7 +49,7 @@
   "Language: %s": "Мова: %s",
   "New game": "Нова гра",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Перемагає четвірка ваших фішок у ряд. Повне поле без четвірки — нічия.",
-  "No ads, no account, no tracking. Plays offline.": "Без реклами, облікового запису та стеження. Працює офлайн.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без облікового запису. Працює офлайн. Надсилає анонімну статистику використання (можна вимкнути).",
   "Language": "Мова",
   "Back": "Назад",
   ", chosen": ", обрано",
@@ -98,5 +98,7 @@
   "Larger text": "Більший текст",
   "Makes all text a quarter larger.": "Збільшує весь текст на чверть.",
   "High contrast": "Високий контраст",
-  "Uses the strongest text colours for easier reading.": "Використовує найяскравіші кольори тексту для кращого читання."
+  "Uses the strongest text colours for easier reading.": "Використовує найяскравіші кольори тексту для кращого читання.",
+  "Share anonymous usage statistics": "Надсилати анонімну статистику використання",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш власний сервер анонімні лічильники запусків застосунку й часу гри. Вимкніть, щоб припинити надсилання й видалити їх із цього пристрою."
 }

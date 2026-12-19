@@ -1,6 +1,6 @@
 # Star Atlas — original, independent logic playtest
 
-**Status: research prototype (Game Foundry #9, GF-005), not a mobile release or validated business opportunity.** Built with Godot **4.7.2 stable**. No backend, ad SDK, account, analytics, purchases, or timed pressure.
+**Status: research prototype (Game Foundry #9, GF-005), not a mobile release or validated business opportunity.** Built with Godot **4.7.2 stable**. No ad SDK, account, third-party analytics, purchases, or timed pressure; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Play
 

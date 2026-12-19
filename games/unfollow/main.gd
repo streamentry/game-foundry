@@ -5,6 +5,7 @@ const INK := Color("#18272e")
 const Soundscape = preload("res://soundscape.gd")
 const Playtest = preload("res://playtest.gd")
 const LocalStore = preload("res://local_store.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const PAPER := Color("#f4e8d0")
 const SAGE := Color("#b9d8aa")
 const CORAL := Color("#ff7b91")
@@ -38,6 +39,8 @@ var pace_button: Button
 var motion_button: Button
 var sound_button: Button
 var finish_button: Button
+# Usage statistics switch in the pause menu; null in builds without telemetry config.
+var stats_switch: BaseButton
 var last_positions := PackedVector2Array()
 var player_delta := Vector2.ZERO
 var street: StreetView
@@ -94,6 +97,9 @@ func _ready() -> void:
 	sound_button = make_button(Vector2(74, 816), Vector2(572, 86), "Sound: on", toggle_sound)
 	restart_button = make_button(Vector2(74, 914), Vector2(572, 86), "Walk again", restart)
 	finish_button = make_button(Vector2(74, 1010), Vector2(572, 86), "End walk", finish_walk)
+	stats_switch = Telemetry.switch_in(self)
+	if stats_switch != null:
+		place_stats_switch()
 	restart()
 	# Debug-only frame-time probe; the file is not exported to release builds.
 	if OS.is_debug_build() and not OS.get_environment("UNFOLLOW_PERF").is_empty() and ResourceLoader.exists("res://debug/perf_probe.gd"):
@@ -232,6 +238,23 @@ func make_button(pos: Vector2, dimensions: Vector2, value: String, action: Calla
 	button.pressed.connect(action)
 	add_child(button)
 	return button
+
+## Puts the usage statistics switch under Sound in the pause menu, styled like the menu
+## buttons. The six rows are tightened so the last one still ends above Let go.
+func place_stats_switch() -> void:
+	var rows: Array = [pace_button, motion_button, sound_button, stats_switch, restart_button, finish_button]
+	for i in rows.size():
+		var row: Control = rows[i]
+		row.position = Vector2(74, 620 + i * 88)
+		row.custom_minimum_size = Vector2(572, 80)
+		row.size = Vector2(572, 80)
+	stats_switch.focus_mode = Control.FOCUS_NONE
+	stats_switch.add_theme_font_size_override("font_size", 31)
+	for item in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		stats_switch.add_theme_color_override(item, PAPER)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		stats_switch.add_theme_stylebox_override(state, sound_button.get_theme_stylebox(state))
+	fitted[stats_switch] = {"base": 31, "width": 572.0}
 
 func restart() -> void:
 	if run_number > 0 and started:
@@ -495,6 +518,8 @@ func update_ui() -> void:
 	pace_button.visible = paused
 	motion_button.visible = paused
 	sound_button.visible = paused
+	if stats_switch != null:
+		stats_switch.visible = paused
 	restart_button.text = "Walk again" if ended else "Start over"
 	if ended:
 		modal_title.text = "The street goes on."
@@ -522,6 +547,8 @@ func fit_all() -> void:
 		var base: int = fitted[control].base
 		var width: float = fitted[control].width
 		var room: float = width - (40.0 if control is Button else 4.0)
+		if control is CheckButton:
+			room -= control.get_theme_icon("checked").get_width() + 4.0
 		var font: Font = control.get_theme_font("font")
 		var font_size := base
 		while font_size > int(base * 0.6) and widest_line(font, shown, font_size) > room:

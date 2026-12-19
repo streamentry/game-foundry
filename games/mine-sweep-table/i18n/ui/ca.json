@@ -73,7 +73,7 @@
   "Language": "Idioma",
   "Language: %s": "Idioma: %s",
   "Replay tips": "Torna a veure els consells",
-  "No ads, no account, no tracking. Plays offline.": "Sense anuncis, sense compte, sense seguiment. Funciona sense connexió.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sense anuncis, sense compte. Funciona sense connexió. Envia estadístiques d'ús anònimes (ho pots desactivar).",
   "Journey": "Recorregut",
   "1 board cleared": "1 tauler netejat",
   "%d boards cleared": "%d taulers netejats",
@@ -149,5 +149,7 @@
   "Larger text": "Text més gran",
   "Makes all text a quarter larger.": "Fa tot el text un quart més gran.",
   "High contrast": "Contrast alt",
-  "Uses the strongest text colours for easier reading.": "Usa els colors de text més intensos per llegir millor."
+  "Uses the strongest text colours for easier reading.": "Usa els colors de text més intensos per llegir millor.",
+  "Share anonymous usage statistics": "Comparteix estadístiques d'ús anònimes",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia recomptes anònims d'obertures de l'app i de temps de joc al nostre propi servidor. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu."
 }

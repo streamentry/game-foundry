@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Só começa ao tocar. Nada é enviado ou vinculado a você."
+      "value": "Só começa ao tocar. Estas notas ficam neste aparelho."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Toque em «Guie-me» e volte."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Compartilhar estatísticas de uso anônimas"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Envia contagens anônimas de aberturas do app e do tempo de jogo para o nosso próprio servidor. Desative para parar o envio e apagá-las deste dispositivo."
     }
   ]
 }

@@ -128,7 +128,7 @@
  "Four-colour suits": "Vierkleurige kleuren",
  "Short game: first to 300": "Kort spel: eerst naar 300",
  "Replay tips": "Speltips",
- "No ads, no account, no tracking. Plays offline.": "Geen advertenties, geen account, geen tracking. Speelt offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Geen advertenties, geen account. Speelt offline. Stuurt anonieme gebruiksstatistieken (je kunt dit uitzetten).",
  "Language": "Taal",
  "Language: %s": "Taal: %s",
  "Device language": "Taal van apparaat",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Maakt alle tekst een kwart groter.",
  "Uses the strongest text colours for easier reading.": "Gebruikt de sterkste tekstkleuren voor makkelijker lezen.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Speelt zachte geluiden bij tikken, fouten en afgeronde handen.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Geeft een lichte trilling bij tikken, fouten en afgeronde handen."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Geeft een lichte trilling bij tikken, fouten en afgeronde handen.",
+ "Share anonymous usage statistics": "Anonieme gebruiksstatistieken delen",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuurt anonieme tellingen van app-starts en speeltijd naar onze eigen server. Zet het uit om het versturen te stoppen en ze van dit apparaat te wissen."
 }

@@ -33,7 +33,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Unknown: no designer note per level |
 | H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Partial: passing shows a gold seam card over the board (0.9 s ease-out draw, tap to close); no sound or haptic; no 60 fps capture |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Partial: next garden starts at once (test_progress); size changes only at gardens 11, 21, 31, 41, 51 |
-| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | Fail: not built; no analytics by design |
+| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | Fail: not built; no analytics by design. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -149,7 +149,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | T1 | SHIP | Launch to playable < 3 s | Cold start on a mid-range device reaches the board in under 3 seconds. | Device timing. | Blocked: device timing blocked: no physical device or iOS Simulator (Godot 4.7.2 simulator library is x86_64-only) |
 | T2 | SHIP | Smooth | 60 fps during play and animation on a mid-range phone; no frame over 50 ms on input. | Profiler capture. | Blocked: no frame profile on a phone blocked: no physical device or iOS Simulator (Godot 4.7.2 simulator library is x86_64-only) |
 | T3 | SHIP | Crash-free | 0 crashes in the full test run and in a 30-minute monkey test; store target ≥ 99.5% crash-free sessions after launch. | Test logs; store vitals. | Partial: 0 crashes in the headless suite; 30-minute monkey test not run |
-| T4 | SHIP | Offline | Fully playable in airplane mode. | Device test. | Partial: no network code; airplane-mode device test blocked: no physical device or iOS Simulator (Godot 4.7.2 simulator library is x86_64-only) |
+| T4 | SHIP | Offline | Fully playable in airplane mode. | Device test. | Unknown — pending: airplane-mode device test. Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | All tests pass headless | Every `tests/test_*.gd` exits 0 with no `SCRIPT ERROR`/`ERROR:` lines. | CI or `tests_all.log`. | Pass: all tests/test_*.gd exit 0 with no SCRIPT ERROR or ERROR lines |
 | T6 | SHIP | Real device check | Launch, play, solve, background, resume on at least one real iPhone and one real Android phone. | Device notes with OS versions. | Blocked: real device check blocked: no physical device or iOS Simulator (Godot 4.7.2 simulator library is x86_64-only) |
 | T7 | HIT | Small and frugal | Download under 150 MB; no noticeable battery drain or heat in a 30-minute session. | Build size; device test. | Unknown: no export size measured |
@@ -181,7 +181,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | R1 | SHIP | Complete, not a demo (Apple 2.1) | No placeholder, "prototype", "test" or developer notes visible to players; all features work. | Text grep for "prototype", "TODO", "test", "debug" in player-facing strings; full play-through. | Pass: no player-facing text says "prototype", "test" or "TODO" (grep of scripts) |
 | R2 | SHIP | Review notes ready | App Review notes cover purpose, audience, how to play, external services, regional differences; a physical-device screen recording is attached when requested. | `review_notes.py` output; recording link. | Fail: review notes not written |
 | R3 | SHIP | Not spam (Apple 4.3) | Each app is a distinct product with its own mechanic, content and design, not a reskin; similar games are bundled rather than shipped as many near-copies. | Portfolio review before submission. | Unknown: portfolio review not done; 33 similar games in the catalog |
-| R4 | SHIP | Privacy answers true | App Privacy / Data safety match what the binary does; privacy policy URL live. | Network audit of the build. | Partial: no network code; network audit of the build not done |
+| R4 | SHIP | Privacy answers true | App Privacy / Data safety match what the binary does; privacy policy URL live. | Network audit of the build. | Unknown — pending: owner to enter the telemetry answers in both consoles. Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Ratings and audience | Age rating questionnaire answered; target audience declared; no child-directed claims unless designed for it. | Store console record. | Unknown: owner record not made |
 | R6 | SHIP | Owner declarations | Trader status, export compliance, content rights done by the account owner. | Console record. | Unknown: owner declarations pending |
 
@@ -189,7 +189,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 
 | ID | Tier | Criterion | Pass when | Verify by | Dust & Gold (MM-001) status |
 |---|---|---|---|---|---|
-| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no in-app analytics by design |
+| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no in-app analytics by design. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass (design only): event list in DESIGN.md Events; nothing is recorded in this build |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Fail: no retention targets written for this game |
 

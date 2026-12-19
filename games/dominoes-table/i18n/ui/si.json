@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ඩ්‍රෝ: කිසිවක් නොගැළපේ නම් ගොඩෙන් ගන්න. බ්ලොක්: ගැනීමක් නැත, පාස් කළ යුතුයි. වෙනස් කළ විට නව ක්‍රීඩාවක් ආරම්භ වේ.",
  "Sharp counts the tiles it can see. The round goes on.": "තියුණු පරිගණකය තමාට පෙනෙන ටයිල් ගණන් කරයි. වටය දිගටම පවතී.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "සියලු ටයිල් අවසන් කළ විට අනෙක් අතේ ඉතිරි තිත් ලකුණු වේ. අවහිර වූ වටයක වෙනස ලකුණු වේ. මුලින්ම 100 ට ළඟා වන්නා ජයගනී.",
- "No ads, no account, no tracking. Plays offline.": "දැන්වීම් නැත, ගිණුමක් නැත, ලුහුබැඳීමක් නැත. නොබැඳිව ක්‍රීඩා කළ හැක.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "දැන්වීම් නැත, ගිණුමක් නැත. නොබැඳිව ක්‍රීඩා කළ හැක. නිර්නාමික භාවිත සංඛ්‍යාලේඛන යවයි (ඔබට එය අක්‍රිය කළ හැක).",
  "Language": "භාෂාව",
  "View the table": "මේසය බලන්න",
  "Tap any tile to lead.": "ආරම්භ කිරීමට ඕනෑම ටයිල් එකක් ස්පර්ශ කරන්න.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ටයිල් යට රන්වන් තීරුව: අවසන් වරට සෙල්ලම් කළ ටයිල්",
  "Gold marker above a tile: where the hint points": "ටයිල් ඉහළ රන්වන් සලකුණ: ඉඟිය පෙන්වන තැන",
  "Face-down tiles: the computer's hand": "පෙරළා ඇති ටයිල්: පරිගණකයේ අත",
- "Pips: the total on your tiles": "තිත්: ඔබේ ටයිල්වල මුළු ගණන"
+ "Pips: the total on your tiles": "තිත්: ඔබේ ටයිල්වල මුළු ගණන",
+ "Share anonymous usage statistics": "නිර්නාමික භාවිත සංඛ්‍යාලේඛන බෙදාගන්න",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "යෙදුම විවෘත කළ වාර ගණන සහ ක්‍රීඩා කාලය නිර්නාමිකව අපගේම සේවාදායකයට යවයි. යැවීම නැවැත්වීමට සහ මෙම උපාංගයෙන් මකා දැමීමට එය අක්‍රිය කරන්න."
 }

@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ဆွဲ- ကိုက်သောအပြားမရှိလျှင် အစုမှ ဆွဲပါ။ ပိတ်ဆို့- မဆွဲဘဲ ကျော်ပါ။ ပြောင်းလျှင် ဂိမ်းသစ် စတင်မည်။",
  "Sharp counts the tiles it can see. The round goes on.": "ထက်မြက်သည့်အဆင့်သည် မြင်ရသောအပြားများကို ရေတွက်သည်။ အပတ်ဆက်သွားသည်။",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "အပြားအားလုံးချပြီးလျှင် တစ်ဖက်လက်တွင်ကျန်သောအစက်များကို မှတ်ရသည်။ ပိတ်သွားသောအပတ်တွင် ကွာခြားချက်ကို မှတ်ရသည်။ ၁၀၀ အရင်ရသူ အနိုင်ရသည်။",
- "No ads, no account, no tracking. Plays offline.": "ကြော်ငြာမရှိ၊ အကောင့်မလို၊ ခြေရာခံမှုမရှိ။ အော့ဖ်လိုင်းကစားနိုင်သည်။",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ကြော်ငြာမရှိ၊ အကောင့်မလို။ အော့ဖ်လိုင်း ကစားနိုင်သည်။ အမည်မဖော်သော အသုံးပြုမှုစာရင်းဇယားများ ပို့သည် (ပိတ်နိုင်သည်)။",
  "Language": "ဘာသာစကား",
  "View the table": "စားပွဲကြည့်ရန်",
  "Tap any tile to lead.": "အပြားတစ်ပြားပြားကို နှိပ်၍ စပါ။",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "အပြားအောက်ရှိ ရွှေဘား- နောက်ဆုံးချထားသောအပြား",
  "Gold marker above a tile: where the hint points": "အပြားအပေါ်ရှိ ရွှေအမှတ်အသား- အရိပ်အမြွက်ညွှန်ရာနေရာ",
  "Face-down tiles: the computer's hand": "မှောက်ထားသောအပြားများ- ကွန်ပျူတာ၏လက်",
- "Pips: the total on your tiles": "အစက်- သင့်အပြားပေါ်ရှိ စုစုပေါင်း"
+ "Pips: the total on your tiles": "အစက်- သင့်အပြားပေါ်ရှိ စုစုပေါင်း",
+ "Share anonymous usage statistics": "အမည်မဖော်သော အသုံးပြုမှုစာရင်းဇယားများ မျှဝေရန်",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "အက်ပ်ဖွင့်သည့်အကြိမ်ရေနှင့် ကစားချိန်ကို အမည်မဖော်ဘဲ ကျွန်ုပ်တို့၏ ကိုယ်ပိုင်ဆာဗာသို့ ပို့ပါသည်။ ပို့ခြင်းကို ရပ်ပြီး ဤစက်မှ ဖျက်ရန် ပိတ်ပါ။"
 }

@@ -253,7 +253,7 @@ func open_menu(focus_language: bool = false) -> void:
 		close_sheets()
 		host.new_game())
 	_text(v, I18n.t("Four of your discs in a row wins. A full board with no four is a draw."), 16, SOFT_INK)
-	_text(v, I18n.t("No ads, no account, no tracking. Plays offline."), 16, SOFT_INK)
+	_text(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), 16, SOFT_INK)
 	_button(v, I18n.t("Close"), _close_and_return, true)
 	if focus_language:
 		_focus_later(lang_btn)

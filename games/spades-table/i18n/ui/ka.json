@@ -128,7 +128,7 @@
  "Four-colour suits": "ოთხფერი მასტები",
  "Short game: first to 300": "მოკლე თამაში: ვინც პირველი 300-ს მიაღწევს",
  "Replay tips": "რჩევები ხელახლა სათამაშოდ",
- "No ads, no account, no tracking. Plays offline.": "რეკლამის გარეშე, ანგარიშის გარეშე, თვალთვალის გარეშე. მუშაობს ოფლაინ რეჟიმში.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "რეკლამის გარეშე, ანგარიშის გარეშე. ითამაშება ოფლაინ. აგზავნის ანონიმურ გამოყენების სტატისტიკას (შეგიძლიათ გამორთოთ).",
  "Language": "ენა",
  "Language: %s": "ენა: %s",
  "Device language": "მოწყობილობის ენა",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "ყველა ტექსტს ერთი მეოთხედით ზრდის.",
  "Uses the strongest text colours for easier reading.": "იყენებს ტექსტის ყველაზე მკვეთრ ფერებს, რომ უკეთ იკითხებოდეს.",
  "Plays soft sounds for taps, mistakes and solved boards.": "უკრავს ნაზ ხმებს შეხებებზე, შეცდომებსა და ამოხსნილ დაფებზე.",
- "Gives a light vibration for taps, mistakes and solved boards.": "უზრუნველყოფს მსუბუქ ვიბრაციას შეხებებზე, შეცდომებსა და ამოხსნილ დაფებზე."
+ "Gives a light vibration for taps, mistakes and solved boards.": "უზრუნველყოფს მსუბუქ ვიბრაციას შეხებებზე, შეცდომებსა და ამოხსნილ დაფებზე.",
+ "Share anonymous usage statistics": "ანონიმური გამოყენების სტატისტიკის გაზიარება",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "აგზავნის აპის გახსნებისა და თამაშის დროის ანონიმურ რაოდენობებს ჩვენს საკუთარ სერვერზე. გამორთეთ, რომ შეწყდეს გაგზავნა და წაიშალოს ამ მოწყობილობიდან."
 }

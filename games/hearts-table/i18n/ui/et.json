@@ -69,7 +69,7 @@
  "Replay tips": "Vihjed uuesti mängimiseks",
  "Language": "Keel",
  "Language: %s": "Keel: %s",
- "No ads, no account, no tracking. Plays offline.": "Reklaame, kontot ega jälgimist pole. Mängib võrguühenduseta.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklaamideta, kontota. Töötab võrguühenduseta. Saadab anonüümset kasutusstatistikat (saad selle välja lülitada).",
  "Device language": "Seadme keel",
  "You shot the moon": "Lasid kuu maha",
  "%s shot the moon": "%s laskis kuu maha",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Kasutab tugevamaid tekstivärve paremaks lugemiseks.",
  "%s, selected": "%s, valitud",
  "Undone.": "Tagasi võetud.",
- "%s, place %d, %s%d points": "%s, koht %d, %s%d punkti"
+ "%s, place %d, %s%d points": "%s, koht %d, %s%d punkti",
+ "Share anonymous usage statistics": "Jaga anonüümset kasutusstatistikat",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Saadab rakenduse avamiste ja mänguaja anonüümsed loendused meie oma serverisse. Lülita see välja, et saatmine lõpetada ja andmed sellest seadmest kustutada."
 }

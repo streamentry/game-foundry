@@ -65,7 +65,7 @@ Short, plain, adult. The status line holds at most 10 words ("Match the suit or 
 16 px text floor, Larger text, High contrast, Reduce motion, 44 pt targets on all buttons, four-colour suits, safe-area insets, undo inside your turn, drawn suit icons so no suit depends on a font glyph, and a "?" sheet with the rules in three illustrated steps, a key to every mark and "Why?" for the last hint (it says why that card, or the stock, is the move).
 
 ## Local events (nothing is recorded or sent)
-Saved on the device only: hand number, scores, settings, `games_played`, `games_won`, `hands_played`, `hands_won`, the current hand and its undo history. No analytics, accounts or network.
+Saved on the device only: hand number, scores, settings, `games_played`, `games_won`, `hands_played`, `hands_won`, the current hand and its undo history. No accounts; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Known limits
 - The computer reads only its own hand and the pile. It does not count cards or remember what you drew, so it is simple and beatable.

@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Վերցնելով՝ եթե ոչինչ չի համապատասխանում, վերցնում եք պաշարից։ Արգելափակմամբ՝ վերցնել չի կարելի, բաց եք թողնում։ Փոխելը նոր խաղ է սկսում։",
  "Sharp counts the tiles it can see. The round goes on.": "Սրատեսը հաշվում է այն քարերը, որոնք տեսնում է։ Փուլը շարունակվում է։",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Բոլոր քարերը առաջինը վերջացնողը ստանում է հակառակորդի ձեռքում մնացած միավորները։ Արգելափակված փուլը տալիս է տարբերությունը։ Հաղթում է նա, ով առաջինը կհասնի 100-ի։",
- "No ads, no account, no tracking. Plays offline.": "Առանց գովազդի, առանց հաշվի, առանց հետևելու։ Աշխատում է անցանց։",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Առանց գովազդի, առանց հաշվի։ Խաղացվում է անցանց։ Ուղարկում է անանուն օգտագործման վիճակագրություն (կարող եք անջատել)։",
  "Language": "Լեզու",
  "View the table": "Տեսնել սեղանը",
  "Tap any tile to lead.": "Սկսելու համար հպեք ցանկացած քարի։",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Ոսկե գիծ քարի տակ՝ վերջին խաղացվածը",
  "Gold marker above a tile: where the hint points": "Ոսկե նշան քարի վերևում՝ ուր է ցույց տալիս հուշումը",
  "Face-down tiles: the computer's hand": "Շրջված քարեր՝ համակարգչի ձեռքը",
- "Pips: the total on your tiles": "Միավորներ՝ ձեր քարերի գումարը"
+ "Pips: the total on your tiles": "Միավորներ՝ ձեր քարերի գումարը",
+ "Share anonymous usage statistics": "Կիսվել անանուն օգտագործման վիճակագրությամբ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Հավելվածի բացումների և խաղի տևողության անանուն հաշվարկներ է ուղարկում մեր սեփական սերվերին։ Անջատեք՝ ուղարկումը դադարեցնելու և այս սարքից ջնջելու համար։"
 }

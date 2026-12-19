@@ -8,7 +8,7 @@
   "apple": {
     "name": "Heat Run",
     "subtitle": "Merge jobs. Dodge Patrols.",
-    "description": "Heat Run is a merge puzzle set in a harbour town. Swipe the board and jobs slide together. Two equal jobs merge into the next one up, and bigger jobs add more Heat.\n\nAt 5 Heat a Patrol car rolls onto the board. Patrols move the opposite way to your swipe, and a Patrol that reaches a job busts it two levels. A Getaway Car that drives into a Patrol removes both. A Driver and a Planner that meet form a Crew, which clears every Patrol in its row.\n\nEvery swipe is one turn and nothing is timed. Use swipes, the arrows or the keyboard. Undo is unlimited. You can set the text to 125% or 150%, and Reduce motion turns off the tile pop. The run ends when no swipe can move anything; your best score is kept on this device.\n\nPlays offline. No ads, no account, no data collection.",
+    "description": "Heat Run is a merge puzzle set in a harbour town. Swipe the board and jobs slide together. Two equal jobs merge into the next one up, and bigger jobs add more Heat.\n\nAt 5 Heat a Patrol car rolls onto the board. Patrols move the opposite way to your swipe, and a Patrol that reaches a job busts it two levels. A Getaway Car that drives into a Patrol removes both. A Driver and a Planner that meet form a Crew, which clears every Patrol in its row.\n\nEvery swipe is one turn and nothing is timed. Use swipes, the arrows or the keyboard. Undo is unlimited. You can set the text to 125% or 150%, and Reduce motion turns off the tile pop. The run ends when no swipe can move anything; your best score is kept on this device.\n\nPlays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "merge,sliding,number,puzzle,swipe,tiles,offline,calm,logic,board",
     "support_url": null,
     "privacy_policy_url": null
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Heat Run",
     "short_description": "Swipe to merge jobs. Patrol cars walk against your swipe.",
-    "full_description": "Heat Run is a merge puzzle set in a harbour town. Swipe the board and jobs slide together. Two equal jobs merge into the next one up, and bigger jobs add more Heat.\n\nAt 5 Heat a Patrol car rolls onto the board. Patrols move the opposite way to your swipe, and a Patrol that reaches a job busts it two levels. A Getaway Car that drives into a Patrol removes both. A Driver and a Planner that meet form a Crew, which clears every Patrol in its row.\n\nEvery swipe is one turn and nothing is timed. Use swipes, the arrows or the keyboard. Undo is unlimited. You can set the text to 125% or 150%, and Reduce motion turns off the tile pop. The run ends when no swipe can move anything; your best score is kept on this device.\n\nPlays offline. No ads, no account, no data collection.",
+    "full_description": "Heat Run is a merge puzzle set in a harbour town. Swipe the board and jobs slide together. Two equal jobs merge into the next one up, and bigger jobs add more Heat.\n\nAt 5 Heat a Patrol car rolls onto the board. Patrols move the opposite way to your swipe, and a Patrol that reaches a job busts it two levels. A Getaway Car that drives into a Patrol removes both. A Driver and a Planner that meet form a Crew, which clears every Patrol in its row.\n\nEvery swipe is one turn and nothing is timed. Use swipes, the arrows or the keyboard. Undo is unlimited. You can set the text to 125% or 150%, and Reduce motion turns off the tile pop. The run ends when no swipe can move anything; your best score is kept on this device.\n\nPlays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": null,
     "privacy_policy_url": null,
     "support_email": null
@@ -29,7 +29,7 @@
     "price": "not decided",
     "territories": "not decided",
     "age_rating": "not answered — owner to complete the questionnaire",
-    "privacy_and_data_safety": "build collects no data (offline, no SDKs, no network code) — owner to confirm in console",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "automatic_release": "not requested",
     "audience_fit_45_plus": "not validated (adults 40+; no age-specific evidence yet)",
     "apple_id": null,

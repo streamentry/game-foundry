@@ -35,4 +35,4 @@ Route count = ordered legal move sequences reaching the target (`Rules.count_rou
 
 ## Events (E2, definitions only; nothing is collected)
 
-first_launch, hand_start (mode, hand id), target_solved (target index, hint level reached), both_solved, hint (level), undo, reset, daily_play, challenge_copied. No analytics SDK is present; these names exist so a future, disclosed, store-provided measure uses one vocabulary.
+first_launch, hand_start (mode, hand id), target_solved (target index, hint level reached), both_solved, hint (level), undo, reset, daily_play, challenge_copied. No analytics SDK is present; these names exist so a future, disclosed, store-provided measure uses one vocabulary. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.

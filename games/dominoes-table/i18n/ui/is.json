@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Draga: þegar ekkert passar dregurðu úr bunkanum. Loka: engin dráttur, þú sleppir. Breyting hefur nýjan leik.",
  "Sharp counts the tiles it can see. The round goes on.": "Skarpur telur þá steina sem hann sér. Umferðin heldur áfram.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Að klára alla steinana gefur doppurnar sem eftir eru í hinni hendinni. Föst umferð gefur muninn. Fyrstur í 100 vinnur.",
- "No ads, no account, no tracking. Plays offline.": "Engar auglýsingar, enginn aðgangur, engin rakning. Virkar án nets.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Engar auglýsingar, enginn aðgangur. Spilast án nettengingar. Sendir nafnlausar notkunartölur (þú getur slökkt á því).",
  "Language": "Tungumál",
  "View the table": "Skoða borðið",
  "Tap any tile to lead.": "Ýttu á hvaða stein sem er til að byrja.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Gullin rönd undir steini: sá sem var spilaður síðast",
  "Gold marker above a tile: where the hint points": "Gullið merki yfir steini: hvert ábendingin vísar",
  "Face-down tiles: the computer's hand": "Steinar á hvolfi: hönd tölvunnar",
- "Pips: the total on your tiles": "Doppur: samtala steinanna þinna"
+ "Pips: the total on your tiles": "Doppur: samtala steinanna þinna",
+ "Share anonymous usage statistics": "Deila nafnlausum notkunartölum",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendir nafnlausar talningar á opnunum forritsins og leiktíma á okkar eigin netþjón. Slökktu á þessu til að hætta sendingum og eyða þeim úr þessu tæki."
 }

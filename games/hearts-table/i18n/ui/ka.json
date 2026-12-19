@@ -69,7 +69,7 @@
  "Replay tips": "გამეორების რჩევები",
  "Language": "ენა",
  "Language: %s": "ენა: %s",
- "No ads, no account, no tracking. Plays offline.": "რეკლამის, ანგარიშისა და თვალთვალის გარეშე. ოფლაინ მუშაობს.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "რეკლამის გარეშე, ანგარიშის გარეშე. ითამაშება ოფლაინ. აგზავნის ანონიმურ გამოყენების სტატისტიკას (შეგიძლიათ გამორთოთ).",
  "Device language": "მოწყობილობის ენა",
  "You shot the moon": "თქვენ გაისროლეთ მთვარე",
  "%s shot the moon": "%s-მა გაისროლა მთვარე",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "იყენებს ყველაზე მკვეთრ ტექსტის ფერებს უკეთესი კითხვისთვის.",
  "%s, selected": "%s, არჩეულია",
  "Undone.": "გაუქმდა.",
- "%s, place %d, %s%d points": "%s, ადგილი %d, %s%d ქულა"
+ "%s, place %d, %s%d points": "%s, ადგილი %d, %s%d ქულა",
+ "Share anonymous usage statistics": "ანონიმური გამოყენების სტატისტიკის გაზიარება",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "აგზავნის აპის გახსნებისა და თამაშის დროის ანონიმურ რაოდენობებს ჩვენს საკუთარ სერვერზე. გამორთეთ, რომ შეწყდეს გაგზავნა და წაიშალოს ამ მოწყობილობიდან."
 }

@@ -320,7 +320,7 @@ func _build_ui() -> void:
     var share_button := _button("Copy this challenge", _share)
     _quiet(share_button)
     column.add_child(share_button)
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
+    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off).", 16))
 
 ## Pen chips: one per pair, each labelled with its number so colour is never the only cue.
 func _build_palette() -> void:

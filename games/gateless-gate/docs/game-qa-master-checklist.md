@@ -35,7 +35,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Partial — room 2 (The Way In) adds a return, and every pass names what worked (Copy.reflection, tests/test_reflection.gd); no tester has reached it yet. |
 | H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Pass (code) — on a pass gold light spreads once from the exit and stays (tests/test_gate_light.gd, test_scene_journey.gd); not seen on a device. |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Partial — NEXT ROOM appears after a solve; rooms differ by layout and koan. |
-| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a — no analytics by design (offline, no SDK; scripts contain no network or analytics calls). |
+| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a — no analytics by design (offline, no SDK; scripts contain no network or analytics calls). 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -71,7 +71,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|
 | D1 | SHIP | No luck-based failure in logic games | Outcome depends on reasoning, not random draws or reflexes. | Rules review. | Pass — no randomness; same presses give the same state (test_rules.gd). |
 | D2 | SHIP | No timers by default | Timers, if any, are optional and off by default. | Settings screen. | Pass — no timers; the stillness ring is the koan itself and never ends the room. |
-| D3 | HIT | Measured completion curve | ≥ 90% of players who start level 1 finish it; no single level loses > 10% of players who reach it. | Analytics funnel per level (§17). | Pending — no completion data; no analytics by design. |
+| D3 | HIT | Measured completion curve | ≥ 90% of players who start level 1 finish it; no single level loses > 10% of players who reach it. | Analytics funnel per level (§17). | Pending — no completion data; no analytics by design. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | D4 | HIT | Challenge without humiliation | Error feedback is calm and specific ("two stars touch"), never mocking or loud. | Copy review. | Pass — refusals are neutral one-line reasons; copy review by the author only. |
 
 ## 6. Game feel and animation
@@ -152,7 +152,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | T1 | SHIP | Launch to playable < 3 s | Cold start on a mid-range device reaches the board in under 3 seconds. | Device timing. | Blocked — needs a physical device timing. |
 | T2 | SHIP | Smooth | 60 fps during play and animation on a mid-range phone; no frame over 50 ms on input. | Profiler capture. | Blocked — needs a profiler on a mid-range phone. |
 | T3 | SHIP | Crash-free | 0 crashes in the full test run and in a 30-minute monkey test; store target ≥ 99.5% crash-free sessions after launch. | Test logs; store vitals. | Partial — all headless tests and screenshot run exit 0; no 30-minute monkey test. |
-| T4 | SHIP | Offline | Fully playable in airplane mode. | Device test. | Pass by design — no network calls in scripts (grep); device airplane-mode test blocked. |
+| T4 | SHIP | Offline | Fully playable in airplane mode. | Device test. | Unknown — pending: airplane-mode device test. Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | All tests pass headless | Every `tests/test_*.gd` exits 0 with no `SCRIPT ERROR`/`ERROR:` lines. | CI or `tests_all.log`. | Pass — tests/test_rules.gd, test_rooms.gd, test_progress.gd, test_scene.gd, test_contrast.gd, test_layout.gd, test_layout_play.gd, test_fold.gd exit 0. |
 | T6 | SHIP | Real device check | Launch, play, solve, background, resume on at least one real iPhone and one real Android phone. | Device notes with OS versions. | Blocked — no physical iPhone or Android phone; iOS Simulator library is x86_64-only. |
 | T7 | HIT | Small and frugal | Download under 150 MB; no noticeable battery drain or heat in a 30-minute session. | Build size; device test. | Unknown — no export size measured (Web Playtest not exported in this session). |
@@ -172,7 +172,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|
 | O1 | SHIP | Icon reads at 60 px | Recognizable at small size, no text, distinct from the other games we publish and from top competitors. | Icon contact sheet at 60 px. | Pending — no icon in this prototype. |
 | O2 | SHIP | Screenshots show real play | Real gameplay frames, not title art (Apple 2.3.3); the first screenshot sells the core promise in one look. | Screenshot set review. | Pending — no store screenshots yet; docs/screenshots are review captures, not store assets. |
-| O3 | SHIP | Honest description | Says what the game is, how it plays, and what it does not do (no ads, no account) truthfully. | Copy vs build. | Pass — copy describes the game and what it does not do (no account, ads or analytics). |
+| O3 | SHIP | Honest description | Says what the game is, how it plays, and what it does not do (no ads, no account) truthfully. | Copy vs build. | Pass — copy describes the game and what it does not do (no account, ads or analytics). 2026-12-19: the store copy now says the game sends anonymous usage statistics that can be turned off in Settings. |
 | O4 | HIT | Keyword-targeted title and subtitle | Title or subtitle contains the target search term without stuffing. | ASO sheet. | Unknown — no keyword-demand evidence. |
 | O5 | HIT | Preview video | 15–30 s video of real play, first 3 seconds show a solve. Test it: video does not always win. | Product Page Optimization test. | Fail — no preview video. |
 | O6 | HIT | Tested conversion | Icon and first screenshot A/B tested (Apple Product Page Optimization, Play store listing experiments). Game page conversion benchmarks vary widely (about 1% to 5%); beat our own baseline. | Test results. | n/a — no store experiments yet. |
@@ -184,7 +184,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | R1 | SHIP | Complete, not a demo (Apple 2.1) | No placeholder, "prototype", "test" or developer notes visible to players; all features work. | Text grep for "prototype", "TODO", "test", "debug" in player-facing strings; full play-through. | Pass — no prototype, TODO or debug text in player-facing strings (grep scripts/). |
 | R2 | SHIP | Review notes ready | App Review notes cover purpose, audience, how to play, external services, regional differences; a physical-device screen recording is attached when requested. | `review_notes.py` output; recording link. | Fail — review notes not written. |
 | R3 | SHIP | Not spam (Apple 4.3) | Each app is a distinct product with its own mechanic, content and design, not a reskin; similar games are bundled rather than shipped as many near-copies. | Portfolio review before submission. | Pending — portfolio review by the owner. |
-| R4 | SHIP | Privacy answers true | App Privacy / Data safety match what the binary does; privacy policy URL live. | Network audit of the build. | Pass for the code (no network, no SDK); owner to confirm the declaration. |
+| R4 | SHIP | Privacy answers true | App Privacy / Data safety match what the binary does; privacy policy URL live. | Network audit of the build. | Unknown — pending: owner to enter the telemetry answers in both consoles. Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Ratings and audience | Age rating questionnaire answered; target audience declared; no child-directed claims unless designed for it. | Store console record. | Pending — owner to answer the rating questionnaire. |
 | R6 | SHIP | Owner declarations | Trader status, export compliance, content rights done by the account owner. | Console record. | Pending — owner declarations. |
 
@@ -192,7 +192,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 
 | ID | Tier | Criterion | Pass when | Verify by |
 |---|---|---|---|---|
-| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a — no in-app analytics. |
+| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a — no in-app analytics. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass — event list in DESIGN.md (Events), none collected by design. |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Pending — owner to record D1/D7/D30 targets in the decision log before any data arrives. |
 

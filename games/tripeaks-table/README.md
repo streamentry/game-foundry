@@ -1,6 +1,6 @@
 # TriPeaks Table
 
-Offline Godot 4.7.2 / GDScript TriPeaks solitaire with numbered deals, unlimited undo and hints that explain themselves. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript TriPeaks solitaire with numbered deals, unlimited undo and hints that explain themselves. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Rules
 - 52 cards: 28 on three overlapping peaks (rows of 3, 6, 9 and 10), 23 in the stock and 1 pile card turned up to start (24 off the table).

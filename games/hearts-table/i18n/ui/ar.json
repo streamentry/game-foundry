@@ -69,7 +69,7 @@
  "Replay tips": "نصائح لإعادة اللعب",
  "Language": "اللغة",
  "Language: %s": "اللغة: %s",
- "No ads, no account, no tracking. Plays offline.": "بلا إعلانات، بلا حساب، بلا تتبّع. يعمل دون اتصال.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بلا إعلانات وبلا حساب. تعمل دون اتصال. ترسل إحصاءات استخدام مجهولة الهوية (يمكنك إيقافها).",
  "Device language": "لغة الجهاز",
  "You shot the moon": "أطلقت القمر",
  "%s shot the moon": "أطلق %s القمر",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "يستخدم أقوى ألوان النص لقراءة أسهل.",
  "%s, selected": "%s، محدد",
  "Undone.": "تم التراجع.",
- "%s, place %d, %s%d points": "%s، المركز %d، %s%d نقطة"
+ "%s, place %d, %s%d points": "%s، المركز %d، %s%d نقطة",
+ "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

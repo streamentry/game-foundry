@@ -69,7 +69,7 @@
  "Replay tips": "Tanácsok az újrajátszáshoz",
  "Language": "Nyelv",
  "Language: %s": "Nyelv: %s",
- "No ads, no account, no tracking. Plays offline.": "Nincs reklám, nincs fiók, nincs követés. Internet nélkül is játszható.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nincs reklám, nincs fiók. Offline játszható. Névtelen használati statisztikát küld (kikapcsolható).",
  "Device language": "Eszköz nyelve",
  "You shot the moon": "Ön lőtte a holdat",
  "%s shot the moon": "%s lőtte a holdat",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "A legerősebb szövegszíneket használja a könnyebb olvashatóságért.",
  "%s, selected": "%s, kiválasztva",
  "Undone.": "Visszavonva.",
- "%s, place %d, %s%d points": "%s, %d. hely, %s%d pont"
+ "%s, place %d, %s%d points": "%s, %d. hely, %s%d pont",
+ "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

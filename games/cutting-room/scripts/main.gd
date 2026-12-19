@@ -10,6 +10,7 @@ const StarRow = preload("res://scripts/star_row.gd")
 const TileLabels = preload("res://scripts/tile_labels.gd")
 const QaAutoplay = preload("res://scripts/qa_autoplay.gd")
 const Feel = preload("res://scripts/feel.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const TITLE: String = "Cutting Room"
 const SWIPE_MIN: float = 40.0
@@ -382,6 +383,10 @@ func _add_text_size() -> void:
 	_sync_reduce_motion_text()
 	reduce_motion_toggle.toggled.connect(_on_reduce_toggled)
 	action_flow.add_child(reduce_motion_toggle)
+	# The usage switch wraps a long label, so it takes its own line under the settings.
+	var share: BaseButton = Telemetry.switch_after(reduce_motion_toggle)
+	if share != null:
+		share.reparent(page)
 
 
 func _add_howto() -> void:
@@ -410,7 +415,7 @@ func _add_howto() -> void:
 	book.add_child(_label("= Cut to black (+5)", 16, ACCENT))
 	column.add_child(book)
 	column.add_child(_label("The wrap comes when no swipe changes the board. Then the film gets a genre, a title and a star rating. Share copies the plain text.", 16, MUTED))
-	column.add_child(_label("No timer, no account, no ads, no network. Progress stays on this device.", 16, MUTED))
+	column.add_child(_label("No timer, no account, no ads. Progress stays on this device. Sends anonymous usage statistics (you can switch this off).", 16, MUTED))
 	page.add_child(howto_panel)
 
 

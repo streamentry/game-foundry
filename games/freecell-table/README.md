@@ -1,6 +1,6 @@
 # FreeCell Table
 
-Offline Godot 4.7.2 / GDScript FreeCell solitaire with numbered deals, unlimited undo and hints that explain themselves. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript FreeCell solitaire with numbered deals, unlimited undo and hints that explain themselves. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Rules
 - 52 cards in eight columns (7,7,7,7,6,6,6,6), four free cells (one card each) and four foundations.

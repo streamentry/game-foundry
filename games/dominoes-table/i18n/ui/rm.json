@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Tirar: sch'i na va nagut, tiras ti da la pila. Bloccar: betg tirar, ti passas. Midar cumenza in nov gieu.",
  "Sharp counts the tiles it can see. The round goes on.": "Sharp cuntan las platas ch'el po vesair. Il tur cuntinuescha.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Sch'ins n'ha pli platas, survegnì ins ils punts da l'autra maun. In tur bloccà dat la differenza. Il emprim che arriva a 100 gudogna.",
- "No ads, no account, no tracking. Plays offline.": "Nagina reclama, nagin conto, nagina tracziun. Funcziunescha offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nagina reclama, nagin conto. Funcziuna offline. Trametta statisticas d'utilisaziun anonimas (ti pos deactivar quai).",
  "Language": "Lingua",
  "View the table": "Guardar la maisa",
  "Tap any tile to lead.": "Tutga ina plata per cumenzar.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Bara d'aur sut ina plata: la davosa giuada",
  "Gold marker above a tile: where the hint points": "Marca d'aur sur ina plata: nua ch'il tip mussa",
  "Face-down tiles: the computer's hand": "Platas a l'enviers: la maun dal computer",
- "Pips: the total on your tiles": "Punts: la summa da tias platas"
+ "Pips: the total on your tiles": "Punts: la summa da tias platas",
+ "Share anonymous usage statistics": "Cundivider statisticas d'utilisaziun anonimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trametta dumbraziuns anonimas da las aviertas da l'app e dal temp da gieu a noss agen server. Deactivescha per finir da trametter e per stizzar las datas da quest apparat."
 }

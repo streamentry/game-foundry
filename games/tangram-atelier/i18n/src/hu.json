@@ -124,5 +124,7 @@
  "Lounging cat": "Heverő macska",
  "Swan": "Hattyú",
  "Goose": "Liba",
- "Piece": "Darab"
+ "Piece": "Darab",
+ "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

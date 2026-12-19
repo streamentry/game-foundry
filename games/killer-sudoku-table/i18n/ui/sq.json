@@ -83,7 +83,7 @@
   "%s, selected": "%s, zgjedhur",
   "Start this board again": "Nise sërish këtë enigmë",
   "A wrong number is slashed at once when Check as I go is on.": "Kur Kontrollo ndërsa luan është aktiv, një numër i gabuar vizohet menjëherë.",
-  "No ads, no account, no tracking. Plays offline.": "Pa reklama, pa llogari, pa gjurmim. Luhet pa internet.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Pa reklama, pa llogari. Luhet pa internet. Dërgon statistika anonime të përdorimit (mund ta fikësh).",
   "Journey": "Udhëtimi",
   "Solved %d of %d": "%d nga %d të zgjidhura",
   "More boards": "Më shumë enigma",
@@ -119,5 +119,7 @@
   "Two Hundred": "Dyqind",
   "Today's board is solved.": "Enigma e sotme është zgjidhur.",
   "A new board is ready today.": "Sot është gati një enigmë e re.",
-  "%d-day streak.": "Seri %d ditore."
+  "%d-day streak.": "Seri %d ditore.",
+  "Share anonymous usage statistics": "Ndaj statistika anonime të përdorimit",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Dërgon në serverin tonë numërime anonime të hapjeve të aplikacionit dhe kohës së lojës. Fike për të ndaluar dërgimin dhe për t'i fshirë nga kjo pajisje."
 }

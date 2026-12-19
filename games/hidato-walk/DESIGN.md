@@ -352,6 +352,8 @@ and "Complete." text. Nothing flashes at any setting.
 
 ## Events (E2)
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 The game collects no analytics and sends nothing. Measurement uses App Store Connect and
 Play Console reports only. The events the checklist names, and where each one happens in code:
 

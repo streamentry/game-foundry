@@ -73,7 +73,7 @@
   "Language": "Lugha",
   "Language: %s": "Lugha: %s",
   "Replay tips": "Tazama vidokezo tena",
-  "No ads, no account, no tracking. Plays offline.": "Hakuna matangazo, akaunti wala ufuatiliaji. Inacheza nje ya mtandao.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Hakuna matangazo, hakuna akaunti. Inachezwa bila mtandao. Hutuma takwimu za matumizi bila kutambulisha (unaweza kuzima).",
   "Journey": "Safari",
   "1 board cleared": "Ubao 1 umesafishwa",
   "%d boards cleared": "Mbao %d zimesafishwa",
@@ -149,5 +149,7 @@
   "Larger text": "Maandishi makubwa",
   "Makes all text a quarter larger.": "Hufanya maandishi yote kuwa makubwa kwa robo.",
   "High contrast": "Tofauti kubwa ya rangi",
-  "Uses the strongest text colours for easier reading.": "Hutumia rangi kali zaidi za maandishi kwa usomaji rahisi."
+  "Uses the strongest text colours for easier reading.": "Hutumia rangi kali zaidi za maandishi kwa usomaji rahisi.",
+  "Share anonymous usage statistics": "Shiriki takwimu za matumizi bila kutambulisha",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Hutuma hesabu zisizotambulisha za mara programu inapofunguliwa na muda wa kucheza kwa seva yetu wenyewe. Zima ili kuacha kutuma na kuzifuta kwenye kifaa hiki."
 }

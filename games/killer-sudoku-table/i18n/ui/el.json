@@ -83,7 +83,7 @@
   "%s, selected": "%s, επιλεγμένο",
   "Start this board again": "Ξεκινήστε ξανά αυτό το παζλ",
   "A wrong number is slashed at once when Check as I go is on.": "Ένας λάθος αριθμός διαγράφεται αμέσως όταν είναι ενεργός ο Έλεγχος καθώς παίζω.",
-  "No ads, no account, no tracking. Plays offline.": "Χωρίς διαφημίσεις, λογαριασμό ή παρακολούθηση. Παίζει εκτός σύνδεσης.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Χωρίς διαφημίσεις, χωρίς λογαριασμό. Παίζεται εκτός σύνδεσης. Στέλνει ανώνυμα στατιστικά χρήσης (μπορείτε να το απενεργοποιήσετε).",
   "Journey": "Διαδρομή",
   "Solved %d of %d": "Λύθηκαν %d από %d",
   "More boards": "Περισσότερα παζλ",
@@ -119,5 +119,7 @@
   "Two Hundred": "Διακόσια",
   "Today's board is solved.": "Το παζλ της ημέρας έχει λυθεί.",
   "A new board is ready today.": "Ένα νέο παζλ είναι έτοιμο σήμερα.",
-  "%d-day streak.": "Σερί %d ημερών."
+  "%d-day streak.": "Σερί %d ημερών.",
+  "Share anonymous usage statistics": "Κοινοποίηση ανώνυμων στατιστικών χρήσης",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει ανώνυμες μετρήσεις ανοιγμάτων της εφαρμογής και χρόνου παιχνιδιού στον δικό μας διακομιστή. Απενεργοποιήστε το για να σταματήσει η αποστολή και να διαγραφούν από αυτή τη συσκευή."
 }

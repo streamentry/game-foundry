@@ -69,7 +69,7 @@
  "Replay tips": "Sfaturi de joc",
  "Language": "Limbă",
  "Language: %s": "Limbă: %s",
- "No ads, no account, no tracking. Plays offline.": "Fără reclame, fără cont, fără urmărire. Funcționează offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Fără reclame, fără cont. Se joacă offline. Trimite statistici de utilizare anonime (le poți dezactiva).",
  "Device language": "Limba dispozitivului",
  "You shot the moon": "Ați tras luna",
  "%s shot the moon": "%s a tras luna",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Folosește cele mai puternice culori de text pentru o citire mai ușoară.",
  "%s, selected": "%s, selectat",
  "Undone.": "Anulat.",
- "%s, place %d, %s%d points": "%s, locul %d, %s%d puncte"
+ "%s, place %d, %s%d points": "%s, locul %d, %s%d puncte",
+ "Share anonymous usage statistics": "Trimite statistici de utilizare anonime",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite către propriul nostru server numărări anonime ale deschiderilor aplicației și ale timpului de joc. Dezactivează pentru a opri trimiterea și a le șterge de pe acest dispozitiv."
 }

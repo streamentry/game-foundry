@@ -1,6 +1,6 @@
 # Gin Rummy Table
 
-Offline Godot 4.7.2 / GDScript Gin Rummy for one player against a simple computer opponent. Seeded hands, unlimited undo inside your own turn, hints that explain themselves. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript Gin Rummy for one player against a simple computer opponent. Seeded hands, unlimited undo inside your own turn, hints that explain themselves. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Rules as built
 - 52 cards, 10 each, one upcard starts the discard pile, 31 in the stock. Odd hand numbers start with you, even numbers with the computer. A hand number always gives the same deal.

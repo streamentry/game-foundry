@@ -87,3 +87,5 @@ FIRST LOOP  ·  %d OF 3,FIRST LOOP  ·  %d OF 3
 "Selected: row %d, column %d","Selected: row %d, column %d"
 Drawn on this square,Drawn on this square
 Not drawn on this square,Not drawn on this square
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

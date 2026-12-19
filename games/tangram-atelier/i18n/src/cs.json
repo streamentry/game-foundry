@@ -124,5 +124,7 @@
  "Lounging cat": "Ležící kočka",
  "Swan": "Labuť",
  "Goose": "Husa",
- "Piece": "Kus"
+ "Piece": "Kus",
+ "Share anonymous usage statistics": "Sdílet anonymní statistiky používání",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Odesílá anonymní počty spuštění aplikace a dobu hraní na náš vlastní server. Vypnutím odesílání zastavíte a data z tohoto zařízení smažete."
 }

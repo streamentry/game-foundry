@@ -69,7 +69,7 @@
  "Replay tips": "Советы по игре",
  "Language": "Язык",
  "Language: %s": "Язык: %s",
- "No ads, no account, no tracking. Plays offline.": "Без рекламы, без аккаунта и без слежки. Работает офлайн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без рекламы, без аккаунта. Работает офлайн. Отправляет анонимную статистику использования (можно отключить).",
  "Device language": "Язык устройства",
  "You shot the moon": "Вы сыграли луну",
  "%s shot the moon": "%s сыграл луну",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Использует самые яркие цвета текста для лучшего чтения.",
  "%s, selected": "%s, выбрано",
  "Undone.": "Отменено.",
- "%s, place %d, %s%d points": "%s, место %d, %s%d очков"
+ "%s, place %d, %s%d points": "%s, место %d, %s%d очков",
+ "Share anonymous usage statistics": "Отправлять анонимную статистику использования",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Отправляет на наш собственный сервер анонимные счётчики запусков приложения и времени игры. Выключите, чтобы прекратить отправку и удалить их с этого устройства."
 }

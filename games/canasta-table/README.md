@@ -1,6 +1,6 @@
 # Canasta Table
 
-Offline Godot 4.7.2 / GDScript Canasta for one player against a simple computer opponent. Seeded hands, unlimited undo inside your own turn, hints that show the move and say why. No network, account, ads, payments or gambling. Bundle id `com.streamentry.canastatable`. Engineering build: not a store release; see `DESIGN.md` for identity and the gates that still apply.
+Offline Godot 4.7.2 / GDScript Canasta for one player against a simple computer opponent. Seeded hands, unlimited undo inside your own turn, hints that show the move and say why. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings). Bundle id `com.streamentry.canastatable`. Engineering build: not a store release; see `DESIGN.md` for identity and the gates that still apply.
 
 ## Rules as built
 - Two 52-card decks and four jokers (108 cards). 15 cards each; one natural upcard (4 to ace) starts the discard pile. Odd hand numbers start with you, even numbers with the computer; a hand number always gives the same deal.

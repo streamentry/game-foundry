@@ -37,7 +37,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 | H4 | HIT | Unknown | Unknown — pending: needs player reactions. The first new rule is the Heatwave at move 15 (scripts/climate.gd SEASON_LENGTH) |
 | H5 | HIT | Unknown | Unknown — pending: not measured on a device. The win overlay shows in the same frame (scripts/main.gd _try_move); no sound or haptic exists |
 | H6 | HIT | N/A | Endless mode, no next board (see L1). The run continues after the win |
-| H7 | HIT | N/A | No tutorial steps; How to play is one overlay and no analytics exist (E1, E2) |
+| H7 | HIT | N/A | No tutorial steps; How to play is one overlay and no analytics exist (E1, E2) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -73,7 +73,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 |---|---|---|---|
 | D1 | SHIP | Fail | Spawns are random (scripts/rules.gd _spawn), so a board can end without any recovery. The rule targets logic games; this merge is partly random. Owner decision needed: keep and say so, or add a deterministic mode. Eased, not closed (2026-12-04): wilt and crush risks are now drawn on tiles 3 moves ahead, and the Tip avoids moves that could leave no move after the next spawn |
 | D2 | SHIP | Pass | No timers: no Timer node or timed rule in scripts/. The only timers are the debug autoplay and tests (DESIGN.md Motion) |
-| D3 | HIT | Unknown | Unknown — pending: needs player data. No analytics exist |
+| D3 | HIT | Unknown | Unknown — pending: needs player data. No analytics exist. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | D4 | HIT | Pass | Calm messages, e.g. "Nothing moves left. Try another direction." (scripts/main.gd). Owner copy review still pending |
 
 ## 6. Game feel and animation
@@ -154,7 +154,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 | T1 | SHIP | Unknown | Unknown — pending: device cold-start timing not measured |
 | T2 | SHIP | Unknown | Unknown — pending: profiler capture not made |
 | T3 | SHIP | Unknown | Unknown — pending: 30-minute monkey test not run. All headless suites exit 0 (T5) |
-| T4 | SHIP | Unknown | Unknown — pending: airplane-mode device test. No network code exists (grep for HTTP and sockets: none) |
+| T4 | SHIP | Unknown | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | All ten tests exit 0 with no SCRIPT ERROR, Parse Error or FAIL (README: last run). Import exit 0 |
 | T6 | SHIP | Unknown | Unknown — pending: needs a real iPhone and a real Android phone. Simulator run not yet done (tools/godot_ios_sim_check.sh) |
 | T7 | HIT | Unknown | Unknown — pending: build size and battery not measured |
@@ -186,7 +186,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 | R1 | SHIP | Pass | No "prototype", "test", "TODO" or "debug" in player-facing strings (grep of scripts/main.gd, climate.gd, tile_view.gd, season_icon.gd). The name is a working title and needs clearance (C2) |
 | R2 | SHIP | Unknown | Unknown — pending: review notes not written |
 | R3 | SHIP | Unknown | Unknown — pending: owner portfolio review (distinct mechanic, not a reskin) |
-| R4 | SHIP | Unknown | Unknown — pending: binary network audit. No network code in scripts/; privacy policy URL not published |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown | Unknown — pending: age questionnaire and audience declaration by the account owner |
 | R6 | SHIP | Unknown | Unknown — pending: owner declarations (trader, export, content rights) |
 
@@ -194,7 +194,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Pass | No analytics or network code (grep). Store analytics review still to do each week |
+| E1 | HIT | Pass | No third-party analytics (grep). Store analytics review still to do each week. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Fail | No events defined |
 | E3 | HIT | Fail | No retention targets written in docs/research/decision-log.md for this game |
 

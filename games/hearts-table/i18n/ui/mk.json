@@ -69,7 +69,7 @@
  "Replay tips": "Совети за повторно играње",
  "Language": "Јазик",
  "Language: %s": "Јазик: %s",
- "No ads, no account, no tracking. Plays offline.": "Без реклами, без сметка, без следење. Игра офлајн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без сметка. Се игра офлајн. Испраќа анонимна статистика за користење (можете да ја исклучите).",
  "Device language": "Јазик на уредот",
  "You shot the moon": "Вие пукавте во месечината",
  "%s shot the moon": "%s пукна во месечината",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Ги користи најсилните бои на текстот за полесно читање.",
  "%s, selected": "%s, избрано",
  "Undone.": "Вратено.",
- "%s, place %d, %s%d points": "%s, место %d, %s%d поени"
+ "%s, place %d, %s%d points": "%s, место %d, %s%d поени",
+ "Share anonymous usage statistics": "Сподели анонимна статистика за користење",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Испраќа анонимен број на отворања на апликацијата и време на играње до нашиот сопствен сервер. Исклучете за да престане испраќањето и да се избришат од овој уред."
 }

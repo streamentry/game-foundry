@@ -22,7 +22,7 @@ PUBLISHER_LEGAL = "CLOUDJET SOLUTIONS PTE. LTD."
 PUBLISHER_COUNTRY = "SG"
 EMAIL = "hi@mosselora.com"
 PRIVACY_UPDATED = dt.date(2026, 12, 19)
-TERMS_UPDATED = dt.date(2026, 12, 18)
+TERMS_UPDATED = dt.date(2026, 12, 19)
 DEFAULT_PROGRESS = "Progress is saved on your device only. Deleting the app removes it; there is no cloud backup."
 LANGUAGE_NAMES = {"EN": "English", "DE": "German", "FR": "French", "ES": "Spanish", "JA": "Japanese",
                   "IT": "Italian", "PT": "Portuguese", "NL": "Dutch", "KO": "Korean", "ZH": "Chinese"}

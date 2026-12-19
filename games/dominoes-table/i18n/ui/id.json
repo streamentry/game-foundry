@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Ambil kartu: bila tidak ada yang cocok, ambil dari tumpukan. Blokir: tanpa mengambil, Anda melewati giliran. Mengubahnya memulai permainan baru.",
  "Sharp counts the tiles it can see. The round goes on.": "Tajam menghitung kartu yang terlihat. Ronde berlanjut.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Menghabiskan semua kartu memberi titik yang tersisa di tangan lawan. Ronde buntu memberi selisihnya. Yang lebih dulu mencapai 100 menang.",
- "No ads, no account, no tracking. Plays offline.": "Tanpa iklan, tanpa akun, tanpa pelacakan. Bisa dimainkan offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tanpa iklan, tanpa akun. Bisa dimainkan offline. Mengirim statistik penggunaan anonim (bisa Anda matikan).",
  "Language": "Bahasa",
  "View the table": "Lihat meja",
  "Tap any tile to lead.": "Ketuk kartu mana saja untuk memulai.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Garis emas di bawah kartu: yang terakhir dimainkan",
  "Gold marker above a tile: where the hint points": "Penanda emas di atas kartu: yang ditunjuk petunjuk",
  "Face-down tiles: the computer's hand": "Kartu tertutup: tangan komputer",
- "Pips: the total on your tiles": "Titik: jumlah pada kartu Anda"
+ "Pips: the total on your tiles": "Titik: jumlah pada kartu Anda",
+ "Share anonymous usage statistics": "Bagikan statistik penggunaan anonim",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Mengirim hitungan anonim pembukaan aplikasi dan waktu bermain ke server kami sendiri. Matikan untuk berhenti mengirim dan menghapusnya dari perangkat ini."
 }

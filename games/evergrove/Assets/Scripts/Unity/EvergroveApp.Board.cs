@@ -108,6 +108,9 @@ namespace Evergrove.UnityClient
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                     if (localPlaytest != null) localPlaytest.Solve(Time.unscaledTime);
 #endif
+                    // Usage statistics: a no-op without build config or after the Settings switch is off.
+                    MosseloraTelemetry.Track("puzzle_complete",
+                        new System.Collections.Generic.Dictionary<string, object> { { "level", world.Round } });
                     PlayChime();
                     Haptics.Finished();
                     StartCoroutine(ScrollToDecision());

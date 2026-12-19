@@ -1,6 +1,6 @@
 # Spades Table
 
-Offline Godot 4.7.2 / GDScript partnership spades: you and a computer partner against two computer opponents. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript partnership spades: you and a computer partner against two computer opponents. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## House rules
 - Four players in two teams (you and Partner against West and East). 52 cards, 13 each. The deal rotates.

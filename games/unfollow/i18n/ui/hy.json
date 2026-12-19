@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Իրենց ճանապարհով՝ %d\nՀավաքելու ոչինչ չկա։ Կորցնելու ոչինչ չկա։",
  "A moment of your own": "Ձեր սեփական պահը",
  "Resume or end your walk.\nYour time is yours.": "Շարունակեք կամ ավարտեք քայլքը։\nԺամանակը ձերն է։",
- "Across all your walks: %d": "Ձեր բոլոր քայլքերում՝ %d"
+ "Across all your walks: %d": "Ձեր բոլոր քայլքերում՝ %d",
+ "Share anonymous usage statistics": "Կիսվել անանուն օգտագործման վիճակագրությամբ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Հավելվածի բացումների և խաղի տևողության անանուն հաշվարկներ է ուղարկում մեր սեփական սերվերին։ Անջատեք՝ ուղարկումը դադարեցնելու և այս սարքից ջնջելու համար։"
 }

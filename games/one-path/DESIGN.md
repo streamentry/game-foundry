@@ -234,7 +234,7 @@ The checklist target (L7) is about 600 minutes (10 hours at 15 minutes a day). T
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them.
+The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 | Event | Where it happens in code |
 | --- | --- |

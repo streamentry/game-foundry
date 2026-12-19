@@ -83,7 +83,7 @@
   "%s, selected": "%s, ଚୟନିତ",
   "Start this board again": "ଏହି ବୋର୍ଡ ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ",
   "A wrong number is slashed at once when Check as I go is on.": "ଯାଉ ଯାଉ ଯାଞ୍ଚ ଚାଲୁ ଥିଲେ ଭୁଲ ନମ୍ବର ତୁରନ୍ତ କଟା ହେବ।",
-  "No ads, no account, no tracking. Plays offline.": "ବିଜ୍ଞାପନ ନାହିଁ, ଆକାଉଣ୍ଟ ନାହିଁ, ଟ୍ରାକିଂ ନାହିଁ। ଅଫଲାଇନ୍ ଖେଳାଯାଏ।",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ବିଜ୍ଞାପନ ନାହିଁ, ଆକାଉଣ୍ଟ ନାହିଁ। ଅଫଲାଇନରେ ଖେଳାଯାଏ। ଅଜ୍ଞାତ ବ୍ୟବହାର ପରିସଂଖ୍ୟାନ ପଠାଏ (ଆପଣ ଏହାକୁ ବନ୍ଦ କରିପାରିବେ)।",
   "Journey": "ଯାତ୍ରା",
   "Solved %d of %d": "%d ମଧ୍ୟରୁ %d ସମାଧାନ",
   "More boards": "ଅଧିକ ବୋର୍ଡ",
@@ -119,5 +119,7 @@
   "Two Hundred": "ଦୁଇଶହ",
   "Today's board is solved.": "ଆଜିର ବୋର୍ଡ ସମାଧାନ ହୋଇଛି।",
   "A new board is ready today.": "ଆଜି ଏକ ନୂଆ ବୋର୍ଡ ପ୍ରସ୍ତୁତ।",
-  "%d-day streak.": "%d ଦିନର ଧାରା।"
+  "%d-day streak.": "%d ଦିନର ଧାରା।",
+  "Share anonymous usage statistics": "ଅଜ୍ଞାତ ବ୍ୟବହାର ପରିସଂଖ୍ୟାନ ସେୟାର କରନ୍ତୁ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ଆପ୍ ଖୋଲିବା ସଂଖ୍ୟା ଓ ଖେଳ ସମୟର ଅଜ୍ଞାତ ଗଣନା ଆମର ନିଜ ସର୍ଭରକୁ ପଠାଏ। ପଠାଇବା ବନ୍ଦ କରିବା ଓ ଏହି ଡିଭାଇସରୁ ଲିଭାଇବା ପାଇଁ ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ।"
 }

@@ -37,7 +37,7 @@ Numbers in conversation.,Numbers in conversation.
 "Each row and column uses 1–4 once. A hollow dot between squares means the numbers are next to each other, like 2 and 3. A solid dot means one number is double the other. An edge without a dot has no rule.","Each row and column uses 1–4 once. A hollow dot between squares means the numbers are next to each other, like 2 and 3. A solid dot means one number is double the other. An edge without a dot has no rule."
 Undo,Undo
 No other number in this row or column.,No other number in this row or column.
-"Already in this row or column: %s.","Already in this row or column: %s."
+Already in this row or column: %s.,Already in this row or column: %s.
 Numbers cleared. Undo brings them back.,Numbers cleared. Undo brings them back.
 Erase,Erase
 Restart,Restart
@@ -47,7 +47,7 @@ Reduce motion,Reduce motion
 Previous,Previous
 Next puzzle,Next puzzle
 Copy this challenge,Copy this challenge
-"No timer, no account, no ads or tracking. Your progress stays on this device.","No timer, no account, no ads or tracking. Your progress stays on this device."
+"No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off).","No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off)."
 below,below
 above,above
 to the right,to the right
@@ -105,3 +105,5 @@ to its right,to its right
 to its left,to its left
 above it,above it
 below it,below it
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

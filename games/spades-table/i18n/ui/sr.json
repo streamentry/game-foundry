@@ -128,7 +128,7 @@
  "Four-colour suits": "Četiri boje",
  "Short game: first to 300": "Кратка игра: до 300",
  "Replay tips": "Saveti za ponovo",
- "No ads, no account, no tracking. Plays offline.": "Bez reklama, bez naloga, bez praćenja. Radi bez interneta.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклама, без налога. Игра се ван мреже. Шаље анонимну статистику коришћења (можете је искључити).",
  "Language": "Jezik",
  "Language: %s": "Jezik: %s",
  "Device language": "Jezik uređaja",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Sav tekst je za četvrtinu veći.",
  "Uses the strongest text colours for easier reading.": "Koristi najjače boje teksta za lakše čitanje.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Pušta tihe zvukove za dodir, greške i rešene partije.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Daje blago vibriranje za dodir, greške i rešene partije."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Daje blago vibriranje za dodir, greške i rešene partije.",
+ "Share anonymous usage statistics": "Дели анонимну статистику коришћења",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Шаље на наш сопствени сервер анонимне бројеве отварања апликације и времена играња. Искључите да бисте зауставили слање и избрисали их са овог уређаја."
 }

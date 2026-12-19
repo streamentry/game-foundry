@@ -7,7 +7,7 @@
   ],
   "seo_title": "Hanafuda Offline vs Computer, No Ads | Hanafuda Garden",
   "meta_description": "Hanafuda Garden is free, offline koi-koi style hanafuda against a computer over six rounds, with clear Stop and Koi-koi keys. No ads.",
-  "answer": "Hanafuda Garden is a free, offline hanafuda card game in a koi-koi style. You play six rounds against the computer, capturing cards that share a month and scoring sets of brights, animals, ribbons and plain cards. Each card shows its month, its category as a word and a shape, so colour is never the only clue. There are no ads, no account and no data collection.",
+  "answer": "Hanafuda Garden is a free, offline hanafuda card game in a koi-koi style. You play six rounds against the computer, capturing cards that share a month and scoring sets of brights, animals, ribbons and plain cards. Each card shows its month, its category as a word and a shape, so colour is never the only clue. There are no ads and no account. The game sends anonymous usage statistics you can switch off in Settings.",
   "how_to_play": [
     "Each player is dealt 8 cards, and 8 more are laid on the table. Each card shows its month number and name, its category and a shape.",
     "On your turn, play a card from your hand. If it shares a month with a card on the table, capture the matching card. If two match, choose one. If three match, you take all three.",
@@ -71,7 +71,7 @@
       "file": "games/hanafuda-garden/scripts/main.gd"
     },
     {
-      "claim": "offline, no ads, no account, no data collection, no stakes or wagers, koi-koi style, six rounds, original card art with month number and name, category word and shape, Stop and Koi-koi explained",
+      "claim": "offline, no ads, no account, anonymous usage statistics you can switch off, no stakes or wagers, koi-koi style, six rounds, original card art with month number and name, category word and shape, Stop and Koi-koi explained",
       "file": "games/hanafuda-garden/docs/store/en-US.json"
     }
   ]

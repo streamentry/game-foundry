@@ -69,7 +69,7 @@
  "Replay tips": "Errepikapen aholkuak",
  "Language": "Hizkuntza",
  "Language: %s": "Hizkuntza: %s",
- "No ads, no account, no tracking. Plays offline.": "Iragarkirik, konturik edo jarraipenik ez. Konexiorik gabe jolasten da.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Iragarkirik ez, konturik ez. Konexiorik gabe jokatzen da. Erabilera-estatistika anonimoak bidaltzen ditu (desaktiba dezakezu).",
  "Device language": "Gailuaren hizkuntza",
  "You shot the moon": "Ilargia tiro egin duzu",
  "%s shot the moon": "%s-k ilargia tiro egin du",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Irakurtzeko errazagoa izateko, testu-kolore indartsuenak erabiltzen ditu.",
  "%s, selected": "%s, hautatuta",
  "Undone.": "Desegin da.",
- "%s, place %d, %s%d points": "%s, %d. postua, %s%d puntu"
+ "%s, place %d, %s%d points": "%s, %d. postua, %s%d puntu",
+ "Share anonymous usage statistics": "Partekatu erabilera-estatistika anonimoak",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Aplikazioa irekitzeen eta jolas-denboraren zenbaketa anonimoak gure zerbitzarira bidaltzen ditu. Desaktibatu bidaltzeari uzteko eta gailu honetatik ezabatzeko."
 }

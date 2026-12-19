@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Өз жолу менен кеткендер: %d\nЖыйнай турган эч нерсе жок. Жоготчу эч нерсе жок.",
  "A moment of your own": "Өзүңүзгө арналган учур",
  "Resume or end your walk.\nYour time is yours.": "Улантыңыз же сейилди бүтүрүңүз.\nУбакыт — сиздики.",
- "Across all your walks: %d": "Бардык сейилдериңизде: %d"
+ "Across all your walks: %d": "Бардык сейилдериңизде: %d",
+ "Share anonymous usage statistics": "Анонимдүү колдонуу статистикасын бөлүшүү",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Колдонмонун ачылыш санын жана оюн убактысын анонимдүү түрдө өз серверибизге жөнөтөт. Жөнөтүүнү токтотуп, бул түзмөктөн өчүрүү үчүн аны өчүрүңүз."
 }

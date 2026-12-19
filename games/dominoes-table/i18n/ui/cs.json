@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "S tahem: když nic nepasuje, táhnete ze zásoby. S blokem: netáhne se, vynecháte. Změna zahájí novou hru.",
  "Sharp counts the tiles it can see. The round goes on.": "Ostrý počítá kameny, které vidí. Kolo pokračuje.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Zbavení všech kamenů dá oka zbylá v druhé ruce. Zablokované kolo dá rozdíl. Vyhrává první do 100.",
- "No ads, no account, no tracking. Plays offline.": "Žádné reklamy, žádný účet, žádné sledování. Funguje offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklam, bez účtu. Hraje se offline. Odesílá anonymní statistiky používání (můžete je vypnout).",
  "Language": "Jazyk",
  "View the table": "Zobrazit stůl",
  "Tap any tile to lead.": "Klepnutím na libovolný kámen začněte.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Zlatý proužek pod kámenem: naposledy zahraný",
  "Gold marker above a tile: where the hint points": "Zlatá značka nad kamenem: kam rada ukazuje",
  "Face-down tiles: the computer's hand": "Kameny lícem dolů: ruka počítače",
- "Pips: the total on your tiles": "Oka: součet na vašich kamenech"
+ "Pips: the total on your tiles": "Oka: součet na vašich kamenech",
+ "Share anonymous usage statistics": "Sdílet anonymní statistiky používání",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Odesílá anonymní počty spuštění aplikace a dobu hraní na náš vlastní server. Vypnutím odesílání zastavíte a data z tohoto zařízení smažete."
 }

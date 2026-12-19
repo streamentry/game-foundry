@@ -124,5 +124,7 @@
  "Lounging cat": "Lepäävä kissa",
  "Swan": "Joutsen",
  "Goose": "Hanhi",
- "Piece": "Pala"
+ "Piece": "Pala",
+ "Share anonymous usage statistics": "Jaa nimettömiä käyttötilastoja",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömiä määriä sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähettäminen loppuu ja tiedot poistetaan tältä laitteelta."
 }

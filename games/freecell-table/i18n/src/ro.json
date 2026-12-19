@@ -66,7 +66,7 @@
   "Start over": "Începe din nou",
   "Previous deal": "Partida anterioară",
   "Language: %s": "Limba: %s",
-  "No ads, no account, no tracking. Plays offline.": "Fără reclame, fără cont, fără urmărire. Se joacă offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Fără reclame, fără cont. Se joacă offline. Trimite statistici de utilizare anonime (le poți dezactiva).",
   "Today's deal · cleared": "Partida zilei · terminată",
   "Today's deal": "Partida zilei",
   "This week: %d of 7 daily deals cleared": "Săptămâna aceasta: %d din 7 partide zilnice terminate",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Redă sunete discrete pentru atingeri, greșeli și table rezolvate.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Oferă o vibrație ușoară pentru atingeri, greșeli și table rezolvate.",
   "Makes all text a quarter larger.": "Mărește tot textul cu un sfert.",
-  "Uses the strongest text colours for easier reading.": "Folosește cele mai puternice culori ale textului pentru citire mai ușoară."
+  "Uses the strongest text colours for easier reading.": "Folosește cele mai puternice culori ale textului pentru citire mai ușoară.",
+  "Share anonymous usage statistics": "Trimite statistici de utilizare anonime",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite către propriul nostru server numărări anonime ale deschiderilor aplicației și ale timpului de joc. Dezactivează pentru a opri trimiterea și a le șterge de pe acest dispozitiv."
 }

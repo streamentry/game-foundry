@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Hanya bermula apabila diketuk. Tiada muat naik atau kaitan identiti."
+      "value": "Hanya bermula apabila diketuk. Nota ini kekal pada peranti ini."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Ketik “Bimbing saya”, kemudian kembali."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Kongsi statistik penggunaan tanpa nama"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Menghantar kiraan tanpa nama bagi pembukaan apl dan masa bermain ke pelayan kami sendiri. Matikan untuk berhenti menghantar dan memadamkannya daripada peranti ini."
     }
   ]
 }

@@ -66,7 +66,7 @@
   "Start over": "Comença de nou",
   "Previous deal": "Repartiment anterior",
   "Language: %s": "Idioma: %s",
-  "No ads, no account, no tracking. Plays offline.": "Sense anuncis, sense compte i sense seguiment. Funciona sense connexió.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sense anuncis, sense compte. Funciona sense connexió. Envia estadístiques d'ús anònimes (ho pots desactivar).",
   "Today's deal · cleared": "Repartiment d'avui · completat",
   "Today's deal": "Repartiment d'avui",
   "This week: %d of 7 daily deals cleared": "Aquesta setmana: %d de 7 repartiments diaris completats",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Reprodueix sons suaus en tocar, en equivocar-se i en resoldre el tauler.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Fa una lleugera vibració en tocar, en equivocar-se i en resoldre el tauler.",
   "Makes all text a quarter larger.": "Fa tot el text un quart més gran.",
-  "Uses the strongest text colours for easier reading.": "Usa els colors de text més intensos per llegir millor."
+  "Uses the strongest text colours for easier reading.": "Usa els colors de text més intensos per llegir millor.",
+  "Share anonymous usage statistics": "Comparteix estadístiques d'ús anònimes",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia recomptes anònims d'obertures de l'app i de temps de joc al nostre propi servidor. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu."
 }

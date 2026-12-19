@@ -36,7 +36,7 @@
     "price": "free",
     "territories": "owner to confirm",
     "age_rating": "4+ (all content descriptors None) / Everyone",
-    "privacy_and_data_safety": "Apple App Privacy published 2026-12-03: Data Not Collected (offline, no SDKs). Play Data safety not yet set (app not created).",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "category": "Games › Board (primary); Games › Casual (secondary) — owner to confirm",
     "automatic_release": "Apple: AFTER_APPROVAL (founder request 2026-12-03)",
     "audience_fit_40_plus": "unknown",

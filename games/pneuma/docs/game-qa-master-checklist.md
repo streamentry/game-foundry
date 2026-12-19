@@ -37,7 +37,7 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Pending: no designer note yet on the first three courses. |
 | H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Pass (2026-12-05): a clear blooms three rings from the kite, stamps CLEARED and sends a three-pulse vibration (`test_bloom.gd`, `test_wiring.gd`); felt on a device: not run. |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Pass (2026-12-05): a Next course button appears after a clear; before this run the checklist claimed one that did not exist (`test_wiring.gd`). |
-| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a: no analytics by design (offline, no SDK). |
+| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a: no analytics by design (offline, no SDK). 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -154,7 +154,7 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 | T1 | SHIP | Launch to playable < 3 s | Cold start on a mid-range device reaches the board in under 3 seconds. | Device timing. | Blocked: device timing. Blocked: no physical device or iOS Simulator (Godot 4.7.2 simulator library is x86_64-only). |
 | T2 | SHIP | Smooth | 60 fps during play and animation on a mid-range phone; no frame over 50 ms on input. | Profiler capture. | Pending: profiler not run. |
 | T3 | SHIP | Crash-free | 0 crashes in the full test run and in a 30-minute monkey test; store target ≥ 99.5% crash-free sessions after launch. | Test logs; store vitals. | Partial: headless tests exit 0 with no errors; 30-minute monkey test not run. |
-| T4 | SHIP | Offline | Fully playable in airplane mode. | Device test. | Pass by design: no network code (grep of scripts); device check blocked. |
+| T4 | SHIP | Offline | Fully playable in airplane mode. | Device test. | Unknown — pending: airplane-mode device test. Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | All tests pass headless | Every `tests/test_*.gd` exits 0 with no `SCRIPT ERROR`/`ERROR:` lines. | CI or `tests_all.log`. | Pass: all 8 test scripts exit 0 with no SCRIPT ERROR or ERROR lines (README). |
 | T6 | SHIP | Real device check | Launch, play, solve, background, resume on at least one real iPhone and one real Android phone. | Device notes with OS versions. | Blocked: no physical device or iOS Simulator. |
 | T7 | HIT | Small and frugal | Download under 150 MB; no noticeable battery drain or heat in a 30-minute session. | Build size; device test. | Pending: build size not measured; web export not run. |
@@ -186,7 +186,7 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 | R1 | SHIP | Complete, not a demo (Apple 2.1) | No placeholder, "prototype", "test" or developer notes visible to players; all features work. | Text grep for "prototype", "TODO", "test", "debug" in player-facing strings; full play-through. | Pass: `copy.gd` player text has no prototype, TODO or test wording (`test_onboarding.gd`). |
 | R2 | SHIP | Review notes ready | App Review notes cover purpose, audience, how to play, external services, regional differences; a physical-device screen recording is attached when requested. | `review_notes.py` output; recording link. | Pending: review notes not written. |
 | R3 | SHIP | Not spam (Apple 4.3) | Each app is a distinct product with its own mechanic, content and design, not a reskin; similar games are bundled rather than shipped as many near-copies. | Portfolio review before submission. | Pending: portfolio review by the owner. |
-| R4 | SHIP | Privacy answers true | App Privacy / Data safety match what the binary does; privacy policy URL live. | Network audit of the build. | Partial: no network, SDK or sensor code in the project; network audit of an exported build not run. |
+| R4 | SHIP | Privacy answers true | App Privacy / Data safety match what the binary does; privacy policy URL live. | Network audit of the build. | Unknown — pending: owner to enter the telemetry answers in both consoles. Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Ratings and audience | Age rating questionnaire answered; target audience declared; no child-directed claims unless designed for it. | Store console record. | Pending: owner declaration. |
 | R6 | SHIP | Owner declarations | Trader status, export compliance, content rights done by the account owner. | Console record. | Pending: owner declarations. |
 
@@ -194,8 +194,8 @@ Each row has a Pneuma status and the evidence that proves it. `Pass` means a tes
 
 | ID | Tier | Criterion | Pass when | Verify by Pneuma status and evidence |
 |---|---|---|---|---|---|
-| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no analytics; nothing is sent. |
-| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass (2026-12-05): event names listed in DESIGN.md; nothing is sent. |
+| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no analytics; nothing is sent. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass (2026-12-05): event names listed in DESIGN.md; nothing is sent. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Pending: retention targets not yet written in the decision log. |
 
 ## 18. Playtest evidence

@@ -73,7 +73,7 @@
   "Language": "Мова",
   "Language: %s": "Мова: %s",
   "Replay tips": "Паказаць падказкі яшчэ раз",
-  "No ads, no account, no tracking. Plays offline.": "Без рэкламы, уліковага запісу і адсочвання. Працуе без інтэрнэту.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без рэкламы, без уліковага запісу. Працуе без інтэрнэту. Адпраўляе ананімную статыстыку выкарыстання (можна выключыць).",
   "Journey": "Падарожжа",
   "1 board cleared": "Расчышчана 1 поле",
   "%d boards cleared": "Расчышчана палёў: %d",
@@ -149,5 +149,7 @@
   "Larger text": "Большы тэкст",
   "Makes all text a quarter larger.": "Робіць увесь тэкст на чвэрць большым.",
   "High contrast": "Высокі кантраст",
-  "Uses the strongest text colours for easier reading.": "Выкарыстоўвае самыя яркія колеры тэксту для лягчэйшага чытання."
+  "Uses the strongest text colours for easier reading.": "Выкарыстоўвае самыя яркія колеры тэксту для лягчэйшага чытання.",
+  "Share anonymous usage statistics": "Дзяліцца ананімнай статыстыкай выкарыстання",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Адпраўляе на наш уласны сервер ананімныя лічбы адкрыццяў праграмы і часу гульні. Выключыце, каб спыніць адпраўку і выдаліць іх з гэтай прылады."
 }

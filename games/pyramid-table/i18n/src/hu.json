@@ -26,7 +26,7 @@
  "Start over": "Újrakezdés",
  "Previous deal": "Előző osztás",
  "Language: %s": "Nyelv: %s",
- "No ads, no account, no tracking. Plays offline.": "Nincs hirdetés, nincs fiók, nincs követés. Offline játszható.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nincs reklám, nincs fiók. Offline játszható. Névtelen használati statisztikát küld (kikapcsolható).",
  "Language": "Nyelv",
  ", chosen": ", kiválasztva",
  "Back": "Vissza",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Csak megnyerhető osztások",
  "Show pairs": "Párok mutatása",
- ", pairs with it": ", ennek párja"
+ ", pairs with it": ", ennek párja",
+ "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

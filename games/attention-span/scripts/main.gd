@@ -6,6 +6,7 @@ const SafeArea = preload("res://scripts/safe_area.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const BoardView = preload("res://scripts/board_view.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const TITLE: String = "Attention Span"
 const SWIPE_MIN: float = 40.0
 const SWIPE_LENGTH: float = 140.0
@@ -34,8 +35,8 @@ const HOW_TO: String = "Slide every tile with a swipe, an arrow button, or the a
 	+ "making one clears the Doomscroll next to it for points. " \
 	+ "The run ends when no swipe changes the board. Undo is unlimited. " \
 	+ "Gentle pace (the default) gives noise 6 moves; Standard gives 4. " \
-	+ "Text size scales every label. No timer, no account, no ads, no network. " \
-	+ "Progress stays on this device."
+	+ "Text size scales every label. No timer, no account, no ads. " \
+	+ "Progress stays on this device. Sends anonymous usage statistics (you can switch this off under Reduce motion)."
 
 var state: Dictionary = {}
 var history: Array = []
@@ -321,6 +322,10 @@ func _build_ui() -> void:
 	switches.add_child(reduce_check)
 	switches.add_child(contrast_check)
 	column.add_child(switches)
+	## The usage switch wraps a long label, so it takes its own line under the row.
+	var share := Telemetry.switch_after(contrast_check)
+	if share != null:
+		share.reparent(column)
 	how_panel = _build_how_to()
 	column.add_child(how_panel)
 	_build_dialogs()

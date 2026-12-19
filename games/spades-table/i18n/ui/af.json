@@ -128,7 +128,7 @@
  "Four-colour suits": "Vierkleur-pakke",
  "Short game: first to 300": "Kort spel: eerste tot 300",
  "Replay tips": "Wenke om weer te speel",
- "No ads, no account, no tracking. Plays offline.": "Geen advertensies, geen rekening, geen naspeur nie. Speel aflyn.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Geen advertensies, geen rekening nie. Speel vanlyn. Stuur anonieme gebruikstatistieke (jy kan dit afskakel).",
  "Language": "Taal",
  "Language: %s": "Taal: %s",
  "Device language": "Toestel se taal",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Maak alle teks 'n kwart groter.",
  "Uses the strongest text colours for easier reading.": "Gebruik die sterkste tekskleure vir makliker lees.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Speel sagte klanke vir tikke, foute en opgeloste borde.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Gee 'n ligte vibrasie vir tikke, foute en opgeloste borde."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Gee 'n ligte vibrasie vir tikke, foute en opgeloste borde.",
+ "Share anonymous usage statistics": "Deel anonieme gebruikstatistieke",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuur anonieme tellings van toepassingsopeninge en speeltyd na ons eie bediener. Skakel dit af om die stuur te stop en dit van hierdie toestel te verwyder."
 }

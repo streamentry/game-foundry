@@ -128,7 +128,7 @@
  "Four-colour suits": "ਚਾਰ-ਰੰਗੀ ਸੂਟ",
  "Short game: first to 300": "ਛੋਟੀ ਖੇਡ: 300 ਤੱਕ",
  "Replay tips": "ਮੁੜ ਖੇਡਣ ਦੇ ਸੁਝਾਅ",
- "No ads, no account, no tracking. Plays offline.": "ਕੋਈ ਵਿਗਿਆਪਨ ਨਹੀਂ, ਕੋਈ ਖਾਤਾ ਨਹੀਂ, ਕੋਈ ਟਰੈਕਿੰਗ ਨਹੀਂ। ਔਫਲਾਈਨ ਖੇਡਦਾ ਹੈ।",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਕੋਈ ਖਾਤਾ ਨਹੀਂ। ਆਫ਼ਲਾਈਨ ਖੇਡੋ। ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ ਭੇਜਦਾ ਹੈ (ਤੁਸੀਂ ਇਸਨੂੰ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ)।",
  "Language": "ਭਾਸ਼ਾ",
  "Language: %s": "ਭਾਸ਼ਾ: %s",
  "Device language": "ਡਿਵਾਈਸ ਦੀ ਭਾਸ਼ਾ",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "ਸਾਰਾ ਟੈਕਸਟ ਇੱਕ ਚੌਥਾਈ ਵੱਡਾ ਕਰਦਾ ਹੈ।",
  "Uses the strongest text colours for easier reading.": "ਪੜ੍ਹਨ ਲਈ ਸਭ ਤੋਂ ਗੂੜ੍ਹੇ ਟੈਕਸਟ ਰੰਗ ਵਰਤਦਾ ਹੈ।",
  "Plays soft sounds for taps, mistakes and solved boards.": "ਟੈਪ, ਗਲਤੀਆਂ ਅਤੇ ਮੁਕੰਮਲ ਹੱਥਾਂ ਲਈ ਨਰਮ ਆਵਾਜ਼ਾਂ ਚਲਾਉਂਦਾ ਹੈ।",
- "Gives a light vibration for taps, mistakes and solved boards.": "ਟੈਪ, ਗਲਤੀਆਂ ਅਤੇ ਮੁਕੰਮਲ ਹੱਥਾਂ ਲਈ ਹਲਕੀ ਵਾਈਬ੍ਰੇਸ਼ਨ ਦਿੰਦਾ ਹੈ।"
+ "Gives a light vibration for taps, mistakes and solved boards.": "ਟੈਪ, ਗਲਤੀਆਂ ਅਤੇ ਮੁਕੰਮਲ ਹੱਥਾਂ ਲਈ ਹਲਕੀ ਵਾਈਬ੍ਰੇਸ਼ਨ ਦਿੰਦਾ ਹੈ।",
+ "Share anonymous usage statistics": "ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ ਸਾਂਝੇ ਕਰੋ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ਐਪ ਖੋਲ੍ਹਣ ਅਤੇ ਖੇਡਣ ਦੇ ਸਮੇਂ ਦੀ ਗੁਮਨਾਮ ਗਿਣਤੀ ਸਾਡੇ ਆਪਣੇ ਸਰਵਰ ਨੂੰ ਭੇਜਦਾ ਹੈ। ਭੇਜਣਾ ਰੋਕਣ ਅਤੇ ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾਉਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।"
 }

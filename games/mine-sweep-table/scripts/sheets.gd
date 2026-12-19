@@ -304,7 +304,7 @@ func open_menu(refocus: String = "") -> void:
 	_button(v, I18n.t("Replay tips"), func() -> void:
 		close_sheets()
 		host.replay_tips())
-	_text(v, I18n.t("No ads, no account, no tracking. Plays offline."), 16, Pal.SOFT_INK)
+	_text(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), 16, Pal.SOFT_INK)
 	_button(v, I18n.t("Close"), _close_and_return, true)
 	if refocus == "language":
 		_focus_later(lang_btn)

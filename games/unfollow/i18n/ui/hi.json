@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "अपने रास्ते चले गए: %d\nइकट्ठा करने को कुछ नहीं। खोने को कुछ नहीं।",
  "A moment of your own": "आपका अपना एक पल",
  "Resume or end your walk.\nYour time is yours.": "सैर जारी रखें या समाप्त करें।\nआपका समय आपका अपना है।",
- "Across all your walks: %d": "आपकी सभी सैरों में: %d"
+ "Across all your walks: %d": "आपकी सभी सैरों में: %d",
+ "Share anonymous usage statistics": "गुमनाम उपयोग आँकड़े साझा करें",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ऐप खुलने और खेलने के समय की गुमनाम गिनती हमारे अपने सर्वर पर भेजता है। भेजना रोकने और इस डिवाइस से हटाने के लिए इसे बंद करें।"
 }

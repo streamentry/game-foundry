@@ -83,7 +83,7 @@
   "%s, selected": "%s, dipilih",
   "Start this board again": "Mulakan semula teka-teki ini",
   "A wrong number is slashed at once when Check as I go is on.": "Apabila Semak semasa bermain dihidupkan, nombor yang salah dicoret serta-merta.",
-  "No ads, no account, no tracking. Plays offline.": "Tiada iklan, tiada akaun, tiada penjejakan. Dimainkan secara luar talian.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tiada iklan, tiada akaun. Boleh dimainkan luar talian. Menghantar statistik penggunaan tanpa nama (anda boleh mematikannya).",
   "Journey": "Perjalanan",
   "Solved %d of %d": "%d daripada %d diselesaikan",
   "More boards": "Lagi teka-teki",
@@ -119,5 +119,7 @@
   "Two Hundred": "Dua Ratus",
   "Today's board is solved.": "Teka-teki hari ini telah diselesaikan.",
   "A new board is ready today.": "Teka-teki baharu sedia hari ini.",
-  "%d-day streak.": "Rentetan %d hari."
+  "%d-day streak.": "Rentetan %d hari.",
+  "Share anonymous usage statistics": "Kongsi statistik penggunaan tanpa nama",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Menghantar kiraan tanpa nama bagi pembukaan apl dan masa bermain ke pelayan kami sendiri. Matikan untuk berhenti menghantar dan memadamkannya daripada peranti ini."
 }

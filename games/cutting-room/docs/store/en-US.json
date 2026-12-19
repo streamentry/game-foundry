@@ -8,7 +8,7 @@
   "apple": {
     "name": "Cutting Room",
     "subtitle": "Merge story beats into a film",
-    "description": "Slide story beats across a 4 by 4 film timeline. Two beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage. Two Montages cut to black and both leave the board.\n\nSwipe, or use the arrow buttons, to slide every beat toward one edge. Undo is unlimited. When no swipe changes the board, the film wraps into a poster with a genre, a title and a star rating. Share copies the poster as plain text.\n\nNo timer, no account, no ads, no network. Your progress and text size save on this device. Works offline.",
+    "description": "Slide story beats across a 4 by 4 film timeline. Two beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage. Two Montages cut to black and both leave the board.\n\nSwipe, or use the arrow buttons, to slide every beat toward one edge. Undo is unlimited. When no swipe changes the board, the film wraps into a poster with a genre, a title and a star rating. Share copies the poster as plain text.\n\nNo timer, no account, no ads, no network needed. Sends anonymous usage statistics, which you can turn off in Settings. Your progress and text size save on this device. Works offline.",
     "keywords": "merge,puzzle,film,story,recipe,slide,swipe,offline,logic,quiet",
     "support_url": null,
     "privacy_policy_url": null
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Cutting Room",
     "short_description": "Slide story beats together to cut a film, one swipe at a time.",
-    "full_description": "Slide story beats across a 4 by 4 film timeline. Two beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage. Two Montages cut to black and both leave the board.\n\nSwipe, or use the arrow buttons, to slide every beat toward one edge. Undo is unlimited. When no swipe changes the board, the film wraps into a poster with a genre, a title and a star rating. Share copies the poster as plain text.\n\nNo timer, no account, no ads, no network. Your progress and text size save on this device. Works offline.",
+    "full_description": "Slide story beats across a 4 by 4 film timeline. Two beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage. Two Montages cut to black and both leave the board.\n\nSwipe, or use the arrow buttons, to slide every beat toward one edge. Undo is unlimited. When no swipe changes the board, the film wraps into a poster with a genre, a title and a star rating. Share copies the poster as plain text.\n\nNo timer, no account, no ads, no network needed. Sends anonymous usage statistics, which you can turn off in Settings. Your progress and text size save on this device. Works offline.",
     "support_url": null,
     "privacy_policy_url": null,
     "support_email": null
@@ -29,7 +29,7 @@
     "price": "free",
     "territories": "all available",
     "age_rating": "owner to confirm",
-    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "automatic_release": "not requested",
     "audience_fit_45_plus": "not validated",
     "apple_id": null,

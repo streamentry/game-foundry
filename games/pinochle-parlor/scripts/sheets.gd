@@ -79,7 +79,7 @@ func menu(four: bool) -> void:
 	v.add_child(row)
 	key_button(row, "New deal", actions["restart"], false, fonts["bold"], motion)
 	key_button(row, "Replay tips", actions["tips"], false, fonts["bold"], motion)
-	Look.label(v, "No ads, no account, no tracking. Plays offline.", fonts["ui"], 16, MUTED)
+	Look.label(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", fonts["ui"], 16, MUTED)
 	key_button(v, "Close", close, false, fonts["bold"], motion)
 
 

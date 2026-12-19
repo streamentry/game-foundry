@@ -73,7 +73,7 @@
   "Language": "ਭਾਸ਼ਾ",
   "Language: %s": "ਭਾਸ਼ਾ: %s",
   "Replay tips": "ਸੰਕੇਤ ਮੁੜ ਵੇਖੋ",
-  "No ads, no account, no tracking. Plays offline.": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਕੋਈ ਖਾਤਾ ਨਹੀਂ, ਕੋਈ ਟ੍ਰੈਕਿੰਗ ਨਹੀਂ। ਔਫ਼ਲਾਈਨ ਖੇਡਿਆ ਜਾਂਦਾ ਹੈ।",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਕੋਈ ਖਾਤਾ ਨਹੀਂ। ਆਫ਼ਲਾਈਨ ਖੇਡੋ। ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ ਭੇਜਦਾ ਹੈ (ਤੁਸੀਂ ਇਸਨੂੰ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ)।",
   "Journey": "ਸਫ਼ਰ",
   "1 board cleared": "1 ਪਹੇਲੀ ਸਾਫ਼ ਹੋਈ",
   "%d boards cleared": "%d ਪਹੇਲੀਆਂ ਸਾਫ਼ ਹੋਈਆਂ",
@@ -149,5 +149,7 @@
   "Larger text": "ਵੱਡਾ ਟੈਕਸਟ",
   "Makes all text a quarter larger.": "ਸਾਰਾ ਟੈਕਸਟ ਇੱਕ ਚੌਥਾਈ ਵੱਡਾ ਕਰਦਾ ਹੈ।",
   "High contrast": "ਉੱਚਾ ਕੰਟ੍ਰਾਸਟ",
-  "Uses the strongest text colours for easier reading.": "ਆਸਾਨ ਪੜ੍ਹਨ ਲਈ ਸਭ ਤੋਂ ਗੂੜ੍ਹੇ ਟੈਕਸਟ ਰੰਗ ਵਰਤਦਾ ਹੈ।"
+  "Uses the strongest text colours for easier reading.": "ਆਸਾਨ ਪੜ੍ਹਨ ਲਈ ਸਭ ਤੋਂ ਗੂੜ੍ਹੇ ਟੈਕਸਟ ਰੰਗ ਵਰਤਦਾ ਹੈ।",
+  "Share anonymous usage statistics": "ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ ਸਾਂਝੇ ਕਰੋ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ਐਪ ਖੋਲ੍ਹਣ ਅਤੇ ਖੇਡਣ ਦੇ ਸਮੇਂ ਦੀ ਗੁਮਨਾਮ ਗਿਣਤੀ ਸਾਡੇ ਆਪਣੇ ਸਰਵਰ ਨੂੰ ਭੇਜਦਾ ਹੈ। ਭੇਜਣਾ ਰੋਕਣ ਅਤੇ ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾਉਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।"
 }

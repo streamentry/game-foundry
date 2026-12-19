@@ -69,7 +69,7 @@
  "Replay tips": "ຄຳແນະນຳຫຼິ້ນຊ້ຳ",
  "Language": "ພາສາ",
  "Language: %s": "ພາສາ: %s",
- "No ads, no account, no tracking. Plays offline.": "ບໍ່ມີໂຄສະນາ, ບໍ່ຕ້ອງມີບັນຊີ, ບໍ່ຕິດຕາມ. ຫຼິ້ນໄດ້ແບບອອບລາຍ.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ບໍ່ມີໂຄສະນາ, ບໍ່ມີບັນຊີ. ຫຼິ້ນແບບອອບລາຍໄດ້. ສົ່ງສະຖິຕິການນຳໃຊ້ແບບບໍ່ລະບຸຕົວຕົນ (ທ່ານປິດໄດ້).",
  "Device language": "ພາສາອຸປະກອນ",
  "You shot the moon": "ທ່ານຍິງດວງຈັນ",
  "%s shot the moon": "%s ຍິງດວງຈັນ",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "ໃຊ້ສີຂໍ້ຄວາມທີ່ເຂັ້ມທີ່ສຸດເພື່ອອ່ານງ່າຍ.",
  "%s, selected": "%s, ເລືອກແລ້ວ",
  "Undone.": "ຍົກເລີກແລ້ວ.",
- "%s, place %d, %s%d points": "%s, ອັນດັບ %d, %s%d ແຕ້ມ"
+ "%s, place %d, %s%d points": "%s, ອັນດັບ %d, %s%d ແຕ້ມ",
+ "Share anonymous usage statistics": "ແບ່ງປັນສະຖິຕິການນຳໃຊ້ແບບບໍ່ລະບຸຕົວຕົນ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ສົ່ງຈຳນວນການເປີດແອັບ ແລະ ເວລາຫຼິ້ນແບບບໍ່ລະບຸຕົວຕົນ ໄປຫາເຊີບເວີຂອງພວກເຮົາເອງ. ປິດມັນເພື່ອຢຸດການສົ່ງ ແລະ ລຶບອອກຈາກອຸປະກອນນີ້."
 }

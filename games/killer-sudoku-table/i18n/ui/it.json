@@ -83,7 +83,7 @@
   "%s, selected": "%s, selezionata",
   "Start this board again": "Ricomincia questo schema",
   "A wrong number is slashed at once when Check as I go is on.": "Un numero sbagliato viene barrato subito quando Controlla man mano è attivo.",
-  "No ads, no account, no tracking. Plays offline.": "Niente pubblicità, niente account, niente tracciamento. Si gioca offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Niente pubblicità, nessun account. Si gioca offline. Invia statistiche d'uso anonime (puoi disattivarle).",
   "Journey": "Percorso",
   "Solved %d of %d": "%d di %d risolti",
   "More boards": "Altri schemi",
@@ -119,5 +119,7 @@
   "Two Hundred": "Duecento",
   "Today's board is solved.": "Lo schema di oggi è risolto.",
   "A new board is ready today.": "Oggi c'è uno schema nuovo.",
-  "%d-day streak.": "Serie di %d giorni."
+  "%d-day streak.": "Serie di %d giorni.",
+  "Share anonymous usage statistics": "Condividi statistiche d'uso anonime",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Invia al nostro server conteggi anonimi delle aperture dell'app e del tempo di gioco. Disattivalo per interrompere l'invio e cancellarli da questo dispositivo."
 }

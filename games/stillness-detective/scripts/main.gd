@@ -14,6 +14,7 @@ const RoomView = preload("res://scripts/room_view.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
 const Feedback = preload("res://scripts/feedback.gd")
 const CaseFile = preload("res://scripts/case_file.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const MARGIN: int = 16
 const TOUCH_HEIGHT: float = 52.0
@@ -312,6 +313,11 @@ func _build_menu(parent: Control) -> void:
 	haptics_button = _button("")
 	haptics_button.pressed.connect(_on_haptics_pressed)
 	box.add_child(haptics_button)
+	# Usage statistics switch; builds without telemetry config add nothing.
+	var share: BaseButton = Telemetry.switch_in(box)
+	if share != null:
+		share.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		share.add_theme_color_override("font_hover_pressed_color", share.get_theme_color("font_color"))
 	var restart := _button("Restart this case")
 	restart.pressed.connect(_on_restart_pressed)
 	box.add_child(restart)

@@ -128,7 +128,7 @@
  "Four-colour suits": "چار رنگ والے سوٹ",
  "Short game: first to 300": "مختصر کھیل: پہلے 300",
  "Replay tips": "دوبارہ کھیلنے کے مشورے",
- "No ads, no account, no tracking. Plays offline.": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں، کوئی ٹریکنگ نہیں۔ آف لائن کھیلتا ہے۔",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں۔ آف لائن کھیلیں۔ گمنام استعمال کے اعداد و شمار بھیجتا ہے (آپ اسے بند کر سکتے ہیں)۔",
  "Language": "زبان",
  "Language: %s": "زبان: %s",
  "Device language": "آلہ کی زبان",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "تمام متن ایک چوتھائی بڑا کرتا ہے۔",
  "Uses the strongest text colours for easier reading.": "آسان پڑھائی کے لیے سب سے مضبوط متن رنگ استعمال کرتا ہے۔",
  "Plays soft sounds for taps, mistakes and solved boards.": "ٹیپ، غلطیوں اور مکمل ہاتھوں کے لیے نرم آوازیں بجاتا ہے۔",
- "Gives a light vibration for taps, mistakes and solved boards.": "ٹیپ، غلطیوں اور مکمل ہاتھوں کے لیے ہلکی وائبریشن دیتا ہے۔"
+ "Gives a light vibration for taps, mistakes and solved boards.": "ٹیپ، غلطیوں اور مکمل ہاتھوں کے لیے ہلکی وائبریشن دیتا ہے۔",
+ "Share anonymous usage statistics": "گمنام استعمال کے اعداد و شمار شیئر کریں",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ایپ کھلنے اور کھیلنے کے وقت کی گمنام گنتی ہمارے اپنے سرور کو بھیجتا ہے۔ بھیجنا روکنے اور اس آلے سے حذف کرنے کے لیے اسے بند کریں۔"
 }

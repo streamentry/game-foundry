@@ -83,7 +83,7 @@
   "%s, selected": "%s, valittu",
   "Start this board again": "Aloita tämä tehtävä alusta",
   "A wrong number is slashed at once when Check as I go is on.": "Kun Tarkista samalla on päällä, väärä numero yliviivataan heti.",
-  "No ads, no account, no tracking. Plays offline.": "Ei mainoksia, ei tiliä, ei seurantaa. Toimii offline-tilassa.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ei mainoksia, ei tiliä. Toimii ilman verkkoa. Lähettää nimettömiä käyttötilastoja (voit kytkeä sen pois).",
   "Journey": "Matka",
   "Solved %d of %d": "Ratkaistu %d / %d",
   "More boards": "Lisää tehtäviä",
@@ -119,5 +119,7 @@
   "Two Hundred": "Kaksisataa",
   "Today's board is solved.": "Tämän päivän tehtävä on ratkaistu.",
   "A new board is ready today.": "Uusi tehtävä on tänään valmiina.",
-  "%d-day streak.": "%d päivää putkeen."
+  "%d-day streak.": "%d päivää putkeen.",
+  "Share anonymous usage statistics": "Jaa nimettömiä käyttötilastoja",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömiä määriä sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähettäminen loppuu ja tiedot poistetaan tältä laitteelta."
 }

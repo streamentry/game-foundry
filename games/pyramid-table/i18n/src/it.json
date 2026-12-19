@@ -26,7 +26,7 @@
  "Start over": "Ricomincia",
  "Previous deal": "Mano precedente",
  "Language: %s": "Lingua: %s",
- "No ads, no account, no tracking. Plays offline.": "Niente pubblicità, niente account, niente tracciamento. Gioca offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Niente pubblicità, nessun account. Si gioca offline. Invia statistiche d'uso anonime (puoi disattivarle).",
  "Language": "Lingua",
  ", chosen": ", scelta",
  "Back": "Indietro",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Solo mani vincibili",
  "Show pairs": "Mostra coppie",
- ", pairs with it": ", fa coppia con essa"
+ ", pairs with it": ", fa coppia con essa",
+ "Share anonymous usage statistics": "Condividi statistiche d'uso anonime",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Invia al nostro server conteggi anonimi delle aperture dell'app e del tempo di gioco. Disattivalo per interrompere l'invio e cancellarli da questo dispositivo."
 }

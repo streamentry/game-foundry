@@ -240,7 +240,7 @@ func open_menu(refocus: String = "") -> void:
 	lang_btn.accessibility_name = I18n.t("Language: %s") % _language_label()
 	_button(v, I18n.t("Start this board again"), func() -> void: host.restart_board())
 	_text(v, I18n.t("A wrong number is slashed at once when Check as I go is on."), 16, P.INK_SOFT)
-	_text(v, I18n.t("No ads, no account, no tracking. Plays offline."), 16, P.INK_SOFT)
+	_text(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), 16, P.INK_SOFT)
 	_button(v, I18n.t("Close"), _close_and_return, true)
 	if refocus == "language":
 		_focus_later(lang_btn)

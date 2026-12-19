@@ -69,7 +69,7 @@
  "Replay tips": "Këshilla për ri-luajtje",
  "Language": "Gjuha",
  "Language: %s": "Gjuha: %s",
- "No ads, no account, no tracking. Plays offline.": "Pa reklama, pa llogari, pa gjurmim. Luhet pa internet.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Pa reklama, pa llogari. Luhet pa internet. Dërgon statistika anonime të përdorimit (mund ta fikësh).",
  "Device language": "Gjuha e pajisjes",
  "You shot the moon": "Ju qëlluat hënën",
  "%s shot the moon": "%s qëlloi hënën",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Përdor ngjyrat më të forta të tekstit për lexim më të lehtë.",
  "%s, selected": "%s, e zgjedhur",
  "Undone.": "U zhbë.",
- "%s, place %d, %s%d points": "%s, vendi %d, %s%d pikë"
+ "%s, place %d, %s%d points": "%s, vendi %d, %s%d pikë",
+ "Share anonymous usage statistics": "Ndaj statistika anonime të përdorimit",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Dërgon në serverin tonë numërime anonime të hapjeve të aplikacionit dhe kohës së lojës. Fike për të ndaluar dërgimin dhe për t'i fshirë nga kjo pajisje."
 }

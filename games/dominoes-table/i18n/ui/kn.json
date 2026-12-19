@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ಡ್ರಾ: ಯಾವುದೂ ಹೊಂದದಿದ್ದರೆ ರಾಶಿಯಿಂದ ತೆಗೆಯಿರಿ. ಬ್ಲಾಕ್: ತೆಗೆಯುವಂತಿಲ್ಲ, ಪಾಸ್ ಮಾಡಬೇಕು. ಬದಲಿಸಿದರೆ ಹೊಸ ಆಟ ಆರಂಭವಾಗುತ್ತದೆ.",
  "Sharp counts the tiles it can see. The round goes on.": "ಚುರುಕು ಕಂಪ್ಯೂಟರ್ ತನಗೆ ಕಾಣುವ ಟೈಲ್‌ಗಳನ್ನು ಎಣಿಸುತ್ತದೆ. ಸುತ್ತು ಮುಂದುವರಿಯುತ್ತದೆ.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "ಎಲ್ಲಾ ಟೈಲ್‌ಗಳನ್ನು ಮುಗಿಸಿದರೆ ಎದುರಾಳಿಯ ಕೈಯಲ್ಲಿ ಉಳಿದ ಚುಕ್ಕೆಗಳು ಅಂಕಗಳಾಗುತ್ತವೆ. ನಿಂತ ಸುತ್ತಿನಲ್ಲಿ ಅಂತರದ ಅಂಕ ಸಿಗುತ್ತದೆ. ಮೊದಲು 100 ತಲುಪಿದವರು ಗೆಲ್ಲುತ್ತಾರೆ.",
- "No ads, no account, no tracking. Plays offline.": "ಜಾಹೀರಾತಿಲ್ಲ, ಖಾತೆಯಿಲ್ಲ, ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಡಬಹುದು.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ಖಾತೆಯಿಲ್ಲ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಡಬಹುದು. ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಕಳುಹಿಸುತ್ತದೆ (ನೀವು ಇದನ್ನು ಆಫ್ ಮಾಡಬಹುದು).",
  "Language": "ಭಾಷೆ",
  "View the table": "ಮೇಜು ನೋಡಿ",
  "Tap any tile to lead.": "ಆರಂಭಿಸಲು ಯಾವುದೇ ಟೈಲ್ ಸ್ಪರ್ಶಿಸಿ.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ಟೈಲ್ ಕೆಳಗೆ ಚಿನ್ನದ ಪಟ್ಟಿ: ಕೊನೆಯದಾಗಿ ಆಡಿದ ಟೈಲ್",
  "Gold marker above a tile: where the hint points": "ಟೈಲ್ ಮೇಲೆ ಚಿನ್ನದ ಗುರುತು: ಸುಳಿವು ತೋರಿಸುವ ಸ್ಥಳ",
  "Face-down tiles: the computer's hand": "ಕವುಚಿದ ಟೈಲ್‌ಗಳು: ಕಂಪ್ಯೂಟರ್‌ನ ಕೈ",
- "Pips: the total on your tiles": "ಚುಕ್ಕೆಗಳು: ನಿಮ್ಮ ಟೈಲ್‌ಗಳ ಒಟ್ಟು"
+ "Pips: the total on your tiles": "ಚುಕ್ಕೆಗಳು: ನಿಮ್ಮ ಟೈಲ್‌ಗಳ ಒಟ್ಟು",
+ "Share anonymous usage statistics": "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ಆ್ಯಪ್ ತೆರೆದ ಸಂಖ್ಯೆ ಮತ್ತು ಆಟದ ಸಮಯದ ಅನಾಮಧೇಯ ಎಣಿಕೆಗಳನ್ನು ನಮ್ಮದೇ ಸರ್ವರ್‌ಗೆ ಕಳುಹಿಸುತ್ತದೆ. ಕಳುಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಲು ಮತ್ತು ಈ ಸಾಧನದಿಂದ ಅಳಿಸಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ."
 }

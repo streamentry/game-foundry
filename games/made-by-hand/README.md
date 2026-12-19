@@ -7,7 +7,7 @@ Research status: **prototype, launch-quality checks partly done, age fit not val
 
 A turn-based sliding-merge puzzle on a 4×4 board. Real tiles merge up a seven-step ladder (Sketch → Masterpiece). Every third changing move, a **Slop** tile appears. It copies a real tier 1–3 and looks like one, but it has visible tells. Merging it with a real tile creates immovable **Engagement Bait** (−20). Two Slops become a **Bloat** that slides but never merges, and a Bloat on the edge you swipe toward is ejected (+30). The corner-parking strategy of classic merge games fails because a fake can only be spotted by looking before you swipe.
 
-Offline only: no account, no network, no ads, no analytics, no timer. Progress and best score are one local JSON file.
+Offline: no account, no ads, no timer; first-party usage telemetry only (app opens, sessions, active days; switch in Settings). Progress and best score are one local JSON file.
 
 ## Run
 

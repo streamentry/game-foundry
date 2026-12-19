@@ -95,6 +95,9 @@ namespace Evergrove.UnityClient.Editor
             // signature before it can be sent to Google Play.
             if (target == BuildTarget.Android)
             {
+                // Usage statistics (default on, owner decision 2026-12-19) use UnityWebRequest; declare
+                // INTERNET explicitly instead of relying on Unity's Auto detection.
+                PlayerSettings.Android.forceInternetPermission = true;
                 PlayerSettings.SetApplicationIdentifier(
                     UnityEditor.Build.NamedBuildTarget.Android,
                     releaseCandidate ? StoreApplicationId : "com.streamentry.evergrove.playtest");
@@ -137,6 +140,10 @@ namespace Evergrove.UnityClient.Editor
             BuildReport report;
             try
             {
+                // Usage statistics config: staged only when the environment supplies an endpoint and key
+                // (TELEMETRY_ENDPOINT / TELEMETRY_KEY); otherwise the build sends nothing. Always under the
+                // stable store id, so playtest and store builds count as one app; environment differs.
+                EvergroveTelemetryBuild.Stage(releaseCandidate, StoreApplicationId);
                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = new[] { "Assets/Scenes/Evergrove.unity" },
@@ -150,6 +157,7 @@ namespace Evergrove.UnityClient.Editor
             }
             finally
             {
+                EvergroveTelemetryBuild.Restore();
                 if (stagedLocales != null) RestoreResearchLocales(localesDir, localeStagingDir, stagedLocales);
             }
             if (report == null || report.summary.result != BuildResult.Succeeded)

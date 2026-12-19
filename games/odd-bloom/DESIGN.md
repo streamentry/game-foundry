@@ -295,6 +295,8 @@ Hidden on Today's board and in Practice.
 
 ## Events
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 Odd Bloom collects no analytics: no network calls, no identifiers, no tracking. Launch, level and daily counts come from App Store Connect and Play Console reports, not from in-game events. The points where each event happens in code are:
 
 | Event | Where in code |

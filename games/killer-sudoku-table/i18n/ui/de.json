@@ -83,7 +83,7 @@
   "%s, selected": "%s, ausgewählt",
   "Start this board again": "Dieses Rätsel neu beginnen",
   "A wrong number is slashed at once when Check as I go is on.": "Eine falsche Zahl wird sofort durchgestrichen, wenn „Laufend prüfen“ an ist.",
-  "No ads, no account, no tracking. Plays offline.": "Keine Werbung, kein Konto, kein Tracking. Spielt offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Keine Werbung, kein Konto. Spielbar offline. Sendet anonyme Nutzungsstatistiken (lässt sich ausschalten).",
   "Journey": "Reise",
   "Solved %d of %d": "%d von %d gelöst",
   "More boards": "Weitere Rätsel",
@@ -119,5 +119,7 @@
   "Two Hundred": "Zweihundert",
   "Today's board is solved.": "Heutiges Rätsel ist gelöst.",
   "A new board is ready today.": "Ein neues Rätsel ist heute bereit.",
-  "%d-day streak.": "%d Tage in Folge."
+  "%d-day streak.": "%d Tage in Folge.",
+  "Share anonymous usage statistics": "Anonyme Nutzungsstatistiken teilen",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendet anonyme Zählungen von App-Starts und Spielzeit an unseren eigenen Server. Ausschalten beendet das Senden und löscht sie von diesem Gerät."
 }

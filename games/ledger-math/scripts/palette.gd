@@ -34,7 +34,7 @@ const COACH := [
 	"Each row and column must add up. Tap a number you wrote to take it back.",
 ]
 const HOW_TO := "Each row and each column is one line of arithmetic. Fill every empty square with a tray number so that every line works out as printed. Tap an empty square, then a tray number. Tap a written number to take it back. Check marks any finished line that does not balance. Hint writes one correct number and marks that the page had help. Multiplication and division come before addition and subtraction."
-const PRIVACY := "No ads, no account, no tracking. Plays offline."
+const PRIVACY := "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."
 
 
 static func fmt(n: int) -> String:

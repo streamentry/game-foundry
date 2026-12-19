@@ -124,5 +124,7 @@
  "Lounging cat": "শুয়ে থাকা বিড়াল",
  "Swan": "রাজহাঁস",
  "Goose": "ঘরোয়া হাঁস",
- "Piece": "টুকরো"
+ "Piece": "টুকরো",
+ "Share anonymous usage statistics": "বেনামী ব্যবহারের পরিসংখ্যান শেয়ার করুন",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "অ্যাপ খোলার সংখ্যা ও খেলার সময়ের বেনামী হিসাব আমাদের নিজস্ব সার্ভারে পাঠায়। পাঠানো বন্ধ করতে এবং এই ডিভাইস থেকে মুছে ফেলতে এটি বন্ধ করুন।"
 }

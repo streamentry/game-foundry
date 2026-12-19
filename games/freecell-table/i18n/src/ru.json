@@ -66,7 +66,7 @@
   "Start over": "Начать заново",
   "Previous deal": "Предыдущая партия",
   "Language: %s": "Язык: %s",
-  "No ads, no account, no tracking. Plays offline.": "Без рекламы, аккаунта и слежки. Работает офлайн.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без рекламы, без аккаунта. Работает офлайн. Отправляет анонимную статистику использования (можно отключить).",
   "Today's deal · cleared": "Партия дня · пройдена",
   "Today's deal": "Партия дня",
   "This week: %d of 7 daily deals cleared": "На этой неделе пройдено партий дня: %d из 7",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Воспроизводит тихие звуки при нажатиях, ошибках и решённых партиях.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Лёгкая вибрация при нажатиях, ошибках и решённых партиях.",
   "Makes all text a quarter larger.": "Увеличивает весь текст на четверть.",
-  "Uses the strongest text colours for easier reading.": "Использует самые контрастные цвета текста для удобного чтения."
+  "Uses the strongest text colours for easier reading.": "Использует самые контрастные цвета текста для удобного чтения.",
+  "Share anonymous usage statistics": "Отправлять анонимную статистику использования",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Отправляет на наш собственный сервер анонимные счётчики запусков приложения и времени игры. Выключите, чтобы прекратить отправку и удалить их с этого устройства."
 }

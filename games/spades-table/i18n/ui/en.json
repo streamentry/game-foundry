@@ -128,7 +128,7 @@
  "Four-colour suits": "Four-colour suits",
  "Short game: first to 300": "Short game: first to 300",
  "Replay tips": "Replay tips",
- "No ads, no account, no tracking. Plays offline.": "No ads, no account, no tracking. Plays offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).",
  "Language": "Language",
  "Language: %s": "Language: %s",
  "Device language": "Device language",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Makes all text a quarter larger.",
  "Uses the strongest text colours for easier reading.": "Uses the strongest text colours for easier reading.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Plays soft sounds for taps, mistakes and solved boards.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Gives a light vibration for taps, mistakes and solved boards."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Gives a light vibration for taps, mistakes and solved boards.",
+ "Share anonymous usage statistics": "Share anonymous usage statistics",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
 }

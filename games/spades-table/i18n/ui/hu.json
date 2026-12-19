@@ -128,7 +128,7 @@
  "Four-colour suits": "Négyszínű lapjelek",
  "Short game: first to 300": "Rövid játék: az nyer, aki elsőként éri el a 300 pontot",
  "Replay tips": "Tippek újrajátszáshoz",
- "No ads, no account, no tracking. Plays offline.": "Nincs hirdetés, nincs fiók, nincs követés. Offline játszható.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nincs reklám, nincs fiók. Offline játszható. Névtelen használati statisztikát küld (kikapcsolható).",
  "Language": "Nyelv",
  "Language: %s": "Nyelv: %s",
  "Device language": "Eszköz nyelve",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Minden szöveget egynegyeddel nagyobbá tesz.",
  "Uses the strongest text colours for easier reading.": "A legerősebb szövegszíneket használja a könnyebb olvasáshoz.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Halk hangokat játszik le érintésekre, hibákra és megoldott táblákra.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Enyhe rezgést ad érintésekre, hibákra és megoldott táblákra."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Enyhe rezgést ad érintésekre, hibákra és megoldott táblákra.",
+ "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

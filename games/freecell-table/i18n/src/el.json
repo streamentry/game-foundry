@@ -66,7 +66,7 @@
   "Start over": "Ξεκίνα από την αρχή",
   "Previous deal": "Προηγούμενη διανομή",
   "Language: %s": "Γλώσσα: %s",
-  "No ads, no account, no tracking. Plays offline.": "Χωρίς διαφημίσεις, χωρίς λογαριασμό και χωρίς παρακολούθηση. Παίζεται χωρίς σύνδεση.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Χωρίς διαφημίσεις, χωρίς λογαριασμό. Παίζεται εκτός σύνδεσης. Στέλνει ανώνυμα στατιστικά χρήσης (μπορείτε να το απενεργοποιήσετε).",
   "Today's deal · cleared": "Διανομή ημέρας · ολοκληρώθηκε",
   "Today's deal": "Διανομή ημέρας",
   "This week: %d of 7 daily deals cleared": "Αυτή την εβδομάδα: %d από 7 ημερήσιες διανομές ολοκληρώθηκαν",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Παίζει απαλούς ήχους για πατήματα, λάθη και λυμένα ταμπλό.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Δίνει ελαφριά δόνηση για πατήματα, λάθη και λυμένα ταμπλό.",
   "Makes all text a quarter larger.": "Μεγαλώνει όλο το κείμενο κατά ένα τέταρτο.",
-  "Uses the strongest text colours for easier reading.": "Χρησιμοποιεί τα πιο έντονα χρώματα κειμένου για ευκολότερη ανάγνωση."
+  "Uses the strongest text colours for easier reading.": "Χρησιμοποιεί τα πιο έντονα χρώματα κειμένου για ευκολότερη ανάγνωση.",
+  "Share anonymous usage statistics": "Κοινοποίηση ανώνυμων στατιστικών χρήσης",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει ανώνυμες μετρήσεις ανοιγμάτων της εφαρμογής και χρόνου παιχνιδιού στον δικό μας διακομιστή. Απενεργοποιήστε το για να σταματήσει η αποστολή και να διαγραφούν από αυτή τη συσκευή."
 }

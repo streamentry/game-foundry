@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "عدد من مضوا في طريقهم: %d\nلا شيء لتجمعه. لا شيء لتخسره.",
  "A moment of your own": "لحظة لنفسك",
  "Resume or end your walk.\nYour time is yours.": "تابع مشيك أو أنهِه.\nوقتك لك.",
- "Across all your walks: %d": "في كل جولاتك: %d"
+ "Across all your walks: %d": "في كل جولاتك: %d",
+ "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

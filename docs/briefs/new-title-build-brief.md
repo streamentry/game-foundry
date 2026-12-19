@@ -23,6 +23,9 @@ Read first, fully: `games/<slug>/DESIGN.md` (your spec), `docs/briefs/evergreen-
 ## Save and QA hooks
 Save path `user://playtest_v1.json`, format `{"version":1,"state":{...}}`, atomic write (tmp + rename) like the reference. Validate every loaded field; a corrupt or old save must load as a fresh game, never crash. Main exposes `read_data() -> Dictionary`, `qa_reset(seed:int)`, `qa_play_moves(n:int)`, `qa_mode(mode:String)` (`mid`, `win`, `menu` + DESIGN extras) and a `page` member.
 
+## Usage telemetry (since 2026-12-19)
+Every game ships the shared telemetry kit, on by default ([architecture.md › Usage telemetry](../architecture.md#usage-telemetry-2026-12-19)). If `scripts/telemetry/` and the `FoundryTelemetry` autoload are not already scaffolded, run `python3 tools/sync_foundry_telemetry.py <slug>` (see `shared/foundry-telemetry/README.md` for its flags); never edit the vendored files. The Menu/Settings sheet needs a "Share anonymous usage statistics" switch bound to the autoload's consent, on by default, localized like every other string. Never create or commit `telemetry.cfg`. Store copy and README must not say "no data collected", "no analytics", "no network" or "nothing leaves your device"; "no ads", "no account" and "plays offline" stay true.
+
 ## Computer opponents and the UI sweep
 The 3,000-tap sweep presses random buttons, including during the computer's turn. The computer's move is chosen by `ai.gd` synchronously (within the DESIGN budget) and then *played back* with motion; state never waits on animation, and a button pressed mid-playback either works or is disabled — never wedges. In headless tests (`DisplayServer.get_name() == "headless"`), use zero-length delays.
 

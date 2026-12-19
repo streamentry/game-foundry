@@ -73,7 +73,7 @@
   "Language": "Idioma",
   "Language: %s": "Idioma: %s",
   "Replay tips": "Repetir as pistas",
-  "No ads, no account, no tracking. Plays offline.": "Sen anuncios, sen conta, sen rastrexo. Funciona sen conexión.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sen anuncios, sen conta. Xógase sen conexión. Envía estatísticas de uso anónimas (podes desactivalo).",
   "Journey": "Viaxe",
   "1 board cleared": "1 taboleiro despexado",
   "%d boards cleared": "%d taboleiros despexados",
@@ -149,5 +149,7 @@
   "Larger text": "Texto máis grande",
   "Makes all text a quarter larger.": "Fai que todo o texto sexa un cuarto máis grande.",
   "High contrast": "Contraste alto",
-  "Uses the strongest text colours for easier reading.": "Usa as cores de texto máis fortes para ler mellor."
+  "Uses the strongest text colours for easier reading.": "Usa as cores de texto máis fortes para ler mellor.",
+  "Share anonymous usage statistics": "Compartir estatísticas de uso anónimas",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envía recontos anónimos de aperturas da app e do tempo de xogo ao noso propio servidor. Desactívao para deixar de envialos e borralos deste dispositivo."
 }

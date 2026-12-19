@@ -73,7 +73,7 @@
   "Language": "Sprache",
   "Language: %s": "Sprache: %s",
   "Replay tips": "Tipps erneut anzeigen",
-  "No ads, no account, no tracking. Plays offline.": "Keine Werbung, kein Konto, kein Tracking. Spielt offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Keine Werbung, kein Konto. Spielbar offline. Sendet anonyme Nutzungsstatistiken (lässt sich ausschalten).",
   "Journey": "Reise",
   "1 board cleared": "1 Rätsel geräumt",
   "%d boards cleared": "%d Rätsel geräumt",
@@ -149,5 +149,7 @@
   "Larger text": "Größere Schrift",
   "Makes all text a quarter larger.": "Macht alle Schrift ein Viertel größer.",
   "High contrast": "Hoher Kontrast",
-  "Uses the strongest text colours for easier reading.": "Verwendet die kräftigsten Textfarben für leichteres Lesen."
+  "Uses the strongest text colours for easier reading.": "Verwendet die kräftigsten Textfarben für leichteres Lesen.",
+  "Share anonymous usage statistics": "Anonyme Nutzungsstatistiken teilen",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendet anonyme Zählungen von App-Starts und Spielzeit an unseren eigenen Server. Ausschalten beendet das Senden und löscht sie von diesem Gerät."
 }

@@ -195,7 +195,7 @@ func open_menu() -> void:
 		host.persist()))
 	Feedback.attach_toggles(host)
 	_text(v, "Positions were composed for this game and checked by a solver. The computer's replies are fixed.", 16, SOFT_INK)
-	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
+	_text(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
 
 

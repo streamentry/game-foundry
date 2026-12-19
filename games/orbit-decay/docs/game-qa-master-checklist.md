@@ -26,7 +26,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | H4 | HIT | N/A — endless mode, no level list (L1) | games/orbit-decay/README.md |
 | H5 | HIT | N/A | no solve state in endless mode; move feedback is the spin and status line (games/orbit-decay/scripts/main.gd) |
 | H6 | HIT | N/A | endless mode; no next board |
-| H7 | HIT | N/A | no tutorial steps; no analytics by design (no network code in scripts/) |
+| H7 | HIT | N/A | no tutorial steps; no analytics by design (no network code in scripts/) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -143,7 +143,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | T1 | SHIP | Unknown — pending: not measured | no device timing |
 | T2 | SHIP | Unknown — pending: not measured | no profiler capture |
 | T3 | SHIP | Unknown — pending: 30-minute monkey test not run | games/orbit-decay/tests/all headless tests exit 0 (see README) |
-| T4 | SHIP | Unknown — pending: not measured | no network code in scripts/; airplane-mode device test not run |
+| T4 | SHIP | Unknown — pending: not measured | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | every tests/test_*.gd exits 0 with no SCRIPT ERROR, Parse Error or FAIL lines (README lists the commands) |
 | T6 | SHIP | Unknown — pending: not measured | no real-device check recorded |
 | T7 | HIT | Unknown — pending: not measured | build size not measured |
@@ -163,7 +163,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 |---|---|---|---|
 | O1 | SHIP | Unknown — pending: not measured | no 60 px icon contact sheet |
 | O2 | SHIP | Unknown — pending: not measured | store screenshots not captured (docs/screenshots holds QA layout shots, not store art) |
-| O3 | SHIP | Pass | games/orbit-decay/docs/store/en-US.json: describes the rule, no ads, no account, no data collection |
+| O3 | SHIP | Pass | games/orbit-decay/docs/store/en-US.json: describes the rule, no ads, no account, no data collection. 2026-12-19: the store copy now says the game sends anonymous usage statistics that can be turned off in Settings. |
 | O4 | HIT | Unknown — pending: not measured | no keyword sheet |
 | O5 | HIT | Unknown — pending: not measured | no preview video |
 | O6 | HIT | Unknown — pending: not measured | no product page test |
@@ -175,7 +175,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | R1 | SHIP | Pass | no 'prototype', 'debug' or 'test' text in player-facing strings (test_glyphs.gd gathers them; grep of scripts/) |
 | R2 | SHIP | Unknown — pending: not measured | review notes not written |
 | R3 | SHIP | Unknown — pending: not measured | portfolio review not run |
-| R4 | SHIP | Unknown — pending: not measured | no network audit of the build; no network code in scripts/ |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown — pending: not measured | no rating questionnaire answered |
 | R6 | SHIP | Unknown — pending: not measured | owner declarations not made |
 
@@ -183,7 +183,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown — pending: not measured | no store analytics yet; no in-app analytics |
+| E1 | HIT | Unknown — pending: not measured | no store analytics yet; no in-app analytics. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Pass | games/orbit-decay/DESIGN.md §10 lists the events; nothing is recorded or sent |
 | E3 | HIT | Fail | no retention targets in docs/research/decision-log.md |
 

@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Compra: quando nada encaixa, compra do monte. Bloqueio: sem compra, passa a vez. Alterar inicia um novo jogo.",
  "Sharp counts the tiles it can see. The round goes on.": "Atento conta as peças que consegue ver. A ronda continua.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Ficar sem peças dá os pontos que sobram na outra mão. Uma ronda bloqueada dá a diferença. Ganha quem chegar primeiro a 100.",
- "No ads, no account, no tracking. Plays offline.": "Sem anúncios, sem conta, sem rastreio. Funciona sem ligação.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sem anúncios, sem conta. Joga-se offline. Envia estatísticas de utilização anónimas (pode desativar).",
  "Language": "Idioma",
  "View the table": "Ver a mesa",
  "Tap any tile to lead.": "Toque em qualquer peça para sair.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Barra dourada sob uma peça: a última jogada",
  "Gold marker above a tile: where the hint points": "Marca dourada sobre uma peça: onde a dica aponta",
  "Face-down tiles: the computer's hand": "Peças viradas para baixo: a mão do computador",
- "Pips: the total on your tiles": "Pontos: o total das suas peças"
+ "Pips: the total on your tiles": "Pontos: o total das suas peças",
+ "Share anonymous usage statistics": "Partilhar estatísticas de utilização anónimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia contagens anónimas de aberturas da app e do tempo de jogo para o nosso próprio servidor. Desative para parar o envio e apagá-las deste dispositivo."
 }

@@ -66,7 +66,7 @@
   "Start over": "از نو شروع کنید",
   "Previous deal": "دست قبلی",
   "Language: %s": "زبان: %s",
-  "No ads, no account, no tracking. Plays offline.": "بدون تبلیغ، بدون حساب کاربری و بدون ردیابی. بدون اینترنت هم قابل بازی است.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بدون تبلیغ، بدون حساب. آفلاین بازی می‌شود. آمار استفادهٔ ناشناس می‌فرستد (می‌توانید خاموشش کنید).",
   "Today's deal · cleared": "دست امروز · تمام شد",
   "Today's deal": "دست امروز",
   "This week: %d of 7 daily deals cleared": "این هفته: %d از ۷ دست روزانه تمام شد",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "برای لمس‌ها، اشتباه‌ها و میزهای حل‌شده صداهای ملایم پخش می‌کند.",
   "Gives a light vibration for taps, mistakes and solved boards.": "برای لمس‌ها، اشتباه‌ها و میزهای حل‌شده لرزش ملایم می‌دهد.",
   "Makes all text a quarter larger.": "همه متن‌ها را یک‌چهارم بزرگ‌تر می‌کند.",
-  "Uses the strongest text colours for easier reading.": "برای خواندن آسان‌تر، پررنگ‌ترین رنگ‌های متن را به کار می‌برد."
+  "Uses the strongest text colours for easier reading.": "برای خواندن آسان‌تر، پررنگ‌ترین رنگ‌های متن را به کار می‌برد.",
+  "Share anonymous usage statistics": "اشتراک‌گذاری آمار استفادهٔ ناشناس",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "تعداد ناشناس دفعات باز شدن برنامه و مدت بازی را به سرور خودمان می‌فرستد. برای توقف ارسال و حذف آن‌ها از این دستگاه، آن را خاموش کنید."
 }

@@ -277,6 +277,8 @@ Estimates are **unmeasured**; they are a planning guess per board size: 4x4 abou
 
 ## Events
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 Measured by store reports only. The game sends no analytics events and makes no network calls
 (the web share link is text, not a request). Store measurement uses App Store Connect and Play
 Console reports.

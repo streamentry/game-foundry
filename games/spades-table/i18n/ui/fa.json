@@ -128,7 +128,7 @@
  "Four-colour suits": "خال‌های چهاررنگ",
  "Short game: first to 300": "بازی کوتاه: اولین به 300",
  "Replay tips": "نکته‌های بازی دوباره",
- "No ads, no account, no tracking. Plays offline.": "بدون تبلیغ، بدون حساب، بدون ردیابی. آفلاین بازی می‌شود.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بدون تبلیغ، بدون حساب. آفلاین بازی می‌شود. آمار استفادهٔ ناشناس می‌فرستد (می‌توانید خاموشش کنید).",
  "Language": "زبان",
  "Language: %s": "زبان: %s",
  "Device language": "زبان دستگاه",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "همه متن‌ها را یک‌چهارم بزرگ‌تر می‌کند.",
  "Uses the strongest text colours for easier reading.": "برای خواندن راحت‌تر، قوی‌ترین رنگ‌های متن را به کار می‌برد.",
  "Plays soft sounds for taps, mistakes and solved boards.": "برای لمس‌ها، اشتباه‌ها و صفحه‌های حل‌شده، صداهای ملایم پخش می‌کند.",
- "Gives a light vibration for taps, mistakes and solved boards.": "برای لمس‌ها، اشتباه‌ها و صفحه‌های حل‌شده، لرزش سبکی می‌دهد."
+ "Gives a light vibration for taps, mistakes and solved boards.": "برای لمس‌ها، اشتباه‌ها و صفحه‌های حل‌شده، لرزش سبکی می‌دهد.",
+ "Share anonymous usage statistics": "اشتراک‌گذاری آمار استفادهٔ ناشناس",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "تعداد ناشناس دفعات باز شدن برنامه و مدت بازی را به سرور خودمان می‌فرستد. برای توقف ارسال و حذف آن‌ها از این دستگاه، آن را خاموش کنید."
 }

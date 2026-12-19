@@ -128,7 +128,7 @@
  "Four-colour suits": "Дөрвөн өнгийн хувцас",
  "Short game: first to 300": "Богино тоглолт: 300 хүртэл",
  "Replay tips": "Дахин тоглох зөвлөмж",
- "No ads, no account, no tracking. Plays offline.": "Сурталчилгаагүй, бүртгэлгүй, мөрдөлтгүй. Офлайнаар тоглоно.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Зар сурталчилгаагүй, бүртгэлгүй. Офлайн тоглоно. Нэргүй ашиглалтын статистик илгээдэг (унтрааж болно).",
  "Language": "Хэл",
  "Language: %s": "Хэл: %s",
  "Device language": "Төхөөрөмжийн хэл",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Бүх бичвэрийг дөрөвний нэгээр томруулна.",
  "Uses the strongest text colours for easier reading.": "Уншихад амар байхаар хамгийн тод бичвэрийн өнгийг ашиглана.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Товшилт, алдаа, дууссан гарт зөөлөн дуу тоглуулна.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Товшилт, алдаа, дууссан гарт хөнгөн чичиргээ өгнө."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Товшилт, алдаа, дууссан гарт хөнгөн чичиргээ өгнө.",
+ "Share anonymous usage statistics": "Нэргүй ашиглалтын статистик хуваалцах",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Аппыг нээсэн тоо, тоглосон хугацааны нэргүй тооллогыг манай өөрийн сервер рүү илгээнэ. Илгээхийг зогсоож, энэ төхөөрөмжөөс устгахын тулд унтраана уу."
 }

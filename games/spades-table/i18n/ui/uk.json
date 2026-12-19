@@ -128,7 +128,7 @@
  "Four-colour suits": "Чотири кольори мастей",
  "Short game: first to 300": "Коротка гра: до 300",
  "Replay tips": "Поради для повтору",
- "No ads, no account, no tracking. Plays offline.": "Без реклами, без облікового запису, без відстеження. Працює офлайн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без облікового запису. Працює офлайн. Надсилає анонімну статистику використання (можна вимкнути).",
  "Language": "Мова",
  "Language: %s": "Мова: %s",
  "Device language": "Мова пристрою",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Збільшує весь текст на чверть.",
  "Uses the strongest text colours for easier reading.": "Використовує найсильніші кольори тексту для кращого читання.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Грає м'які звуки для дотиків, помилок і завершених роздач.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Дає легку вібрацію для дотиків, помилок і завершених роздач."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Дає легку вібрацію для дотиків, помилок і завершених роздач.",
+ "Share anonymous usage statistics": "Надсилати анонімну статистику використання",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш власний сервер анонімні лічильники запусків застосунку й часу гри. Вимкніть, щоб припинити надсилання й видалити їх із цього пристрою."
 }

@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Çekmeli: hiçbir taş uymazsa pazardan çekersiniz. Kilitli: çekmek yok, pas geçersiniz. Değiştirmek yeni oyun başlatır.",
  "Sharp counts the tiles it can see. The round goes on.": "Keskin, görebildiği taşları sayar. Tur devam eder.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Tüm taşlarını bitiren, rakibin elinde kalan sayıları puan olarak alır. Kilitlenen tur farkı puan olarak verir. İlk 100 puana ulaşan kazanır.",
- "No ads, no account, no tracking. Plays offline.": "Reklam yok, hesap yok, izleme yok. Çevrimdışı çalışır.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yok, hesap yok. Çevrimdışı oynanır. Anonim kullanım istatistikleri gönderir (kapatabilirsiniz).",
  "Language": "Dil",
  "View the table": "Masayı görüntüle",
  "Tap any tile to lead.": "Başlamak için herhangi bir taşa dokunun.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Taşın altında altın çubuk: en son oynanan",
  "Gold marker above a tile: where the hint points": "Taşın üstünde altın işaret: ipucunun gösterdiği yer",
  "Face-down tiles: the computer's hand": "Ters çevrilmiş taşlar: bilgisayarın eli",
- "Pips: the total on your tiles": "Sayılar: taşlarınızdaki toplam"
+ "Pips: the total on your tiles": "Sayılar: taşlarınızdaki toplam",
+ "Share anonymous usage statistics": "Anonim kullanım istatistiklerini paylaş",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
 }

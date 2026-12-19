@@ -23,7 +23,7 @@ Copied from `docs/game-qa-master-checklist.md` with one row per ID. Status is `P
 | H4 | HIT | N/A | No levels (see L1) |
 | H5 | HIT | Pass | A new lifetime job (tier 3 and up) shows a brass "New job" ribbon and status sentence (scripts/board_view.gd celebrate; tests/test_reward.gd, 42 checks). Not yet seen by players |
 | H6 | HIT | N/A | Endless run: New run after game over is the next step; there is no level to move on from |
-| H7 | HIT | Pass | Three-step first-run coach advancing on real actions (slide, merge, Patrol rule) in tests/test_coach.gd (29 checks); event list in DESIGN.md. No analytics in the build by design |
+| H7 | HIT | Pass | Three-step first-run coach advancing on real actions (slide, merge, Patrol rule) in tests/test_coach.gd (29 checks); event list in DESIGN.md. No analytics in the build by design. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 ## 3. Core loop and gameplay
 
 | ID | Tier | Status | Evidence |
@@ -131,7 +131,7 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 | T1 | SHIP | Unknown — pending: not measured | No device timing |
 | T2 | SHIP | Unknown — pending: not measured | No profiler capture |
 | T3 | SHIP | Unknown — pending: not measured | No 30-minute monkey test. Full headless run exits 0 with no errors (see T5) |
-| T4 | SHIP | Unknown — pending: not measured | No airplane-mode device test. Source has no network code (grep HTTPRequest: none) |
+| T4 | SHIP | Unknown — pending: not measured | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | All ten headless files exit 0 with no SCRIPT ERROR or FAIL lines, 2026-11-29 (test_rules 99, test_progress 29, test_scene 17, test_safe_area 7, test_sim 3, test_glyphs 8749, test_touch 12, test_access 38, test_autoplay 18, test_greedy_sim 74610 checks, 0 failures) |
 | T6 | SHIP | Unknown — pending: not measured | No real iPhone or Android run. tools/godot_ios_sim_check.sh heat-run not run |
 | T7 | HIT | Unknown — pending: not measured | Build size and battery not measured |
@@ -160,14 +160,14 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 | R1 | SHIP | Pass | grep of scripts/ and scenes/: no prototype, TODO, test or debug in player text; tests/test_glyphs.gd collects every visible string |
 | R2 | SHIP | Unknown — pending: not measured | Review notes not written; needed only at submission |
 | R3 | SHIP | Unknown — pending: not measured | Name clearance not done (docs/ideas/merge-grid-variants-2026-11-29.md section 1: not cleared yet); portfolio review not done |
-| R4 | SHIP | Unknown — pending: not measured | Binary network audit not run. Source has no network or SDK code |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown — pending: not measured | Age questionnaire not answered (docs/store/en-US.json age_rating) |
 | R6 | SHIP | Unknown — pending: not measured | Owner declarations not made |
 ## 17. Analytics and experiment readiness
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown — pending: not measured | No store analytics live; the build has no in-app analytics |
+| E1 | HIT | Unknown — pending: not measured | No store analytics live; the build has no in-app analytics. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Pass | DESIGN.md Event list maps nine events to code paths; nothing is collected |
 | E3 | HIT | Fail | No Heat Run retention targets in docs/research/decision-log.md |
 ## 18. Playtest evidence

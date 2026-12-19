@@ -4,6 +4,7 @@ const Rules = preload("res://scripts/rules.gd")
 const RouteTrace = preload("res://scripts/route_trace.gd")
 const JourneyStrip = preload("res://scripts/journey_strip.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const INK = Color("#19383E")
 const PAPER = Color("#E9F2EF")
 const ACCENT = Color("#A64A29")
@@ -148,6 +149,12 @@ func _ready() -> void:
 	body.add_child(size_button)
 	reduce_button = button("Reduce motion: On" if reduced_motion else "Reduce motion: Off",toggle_reduce)
 	body.add_child(reduce_button)
+	# Usage statistics switch; builds without telemetry config add nothing.
+	var stats_switch := Telemetry.switch_in(body)
+	if stats_switch != null:
+		stats_switch.add_theme_font_size_override("font_size",20)
+		for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
+			stats_switch.add_theme_color_override(state,INK)
 	share_button = button("Copy challenge",share)
 	body.add_child(share_button)
 	if boards.is_empty():

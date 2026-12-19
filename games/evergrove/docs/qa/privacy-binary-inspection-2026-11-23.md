@@ -1,5 +1,7 @@
 # Privacy and offline binary inspection, 2026-11-23
 
+> **Update 2026-12-19:** this record predates the owner's decision to ship first-party anonymous usage statistics, on by default with a Settings switch to turn them off. Its "no data collected" conclusions no longer describe a build with telemetry config. Current behaviour and store answers: [TELEMETRY.md](../TELEMETRY.md).
+
 Task: partial evidence for EG-009 (Offline/privacy binary verification, `docs/specs/02-FEATURE-BACKLOG.md`), trust boundaries in `docs/ARCHITECTURE.md`, and the source-only privacy inventory note in `docs/research/decision-log.md`.
 
 ## Scope and limits

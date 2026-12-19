@@ -8,7 +8,7 @@
   "apple": {
     "name": "Monsoon Arcology",
     "subtitle": "Endless plant-merge puzzle",
-    "description": "Grow plants on a 4 by 4 board. Swipe, press an arrow button, or use the arrow keys. Two equal plants merge into the next growth stage, from a Seed up to a Living City. Water slides with them and merges only with water.\n\nThe climate changes every 15 moves that change the board. Heatwave wilts plants in the top row unless they touch water. Monsoon turns a Down swipe into a mudslide that crushes Seeds under tall plants. Solar Bloom merges jump two stages. A forecast always shows the next season.\n\nReaching an Arcology (tier 10) is the win. You can keep growing afterwards. A swipe that moves nothing spawns nothing and does not advance the season. Undo is unlimited, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "description": "Grow plants on a 4 by 4 board. Swipe, press an arrow button, or use the arrow keys. Two equal plants merge into the next growth stage, from a Seed up to a Living City. Water slides with them and merges only with water.\n\nThe climate changes every 15 moves that change the board. Heatwave wilts plants in the top row unless they touch water. Monsoon turns a Down swipe into a mudslide that crushes Seeds under tall plants. Solar Bloom merges jump two stages. A forecast always shows the next season.\n\nReaching an Arcology (tier 10) is the win. You can keep growing afterwards. A swipe that moves nothing spawns nothing and does not advance the season. Undo is unlimited, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "merge,plants,garden,swipe,seasons,growth,sliding,offline,quiet,puzzle",
     "support_url": "https://runlumi.app/games/monsoon-arcology/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/"
@@ -16,7 +16,7 @@
   "google_play": {
     "title": "Monsoon Arcology",
     "short_description": "Grow plants by merging them while the seasons change the rules.",
-    "full_description": "Grow plants on a 4 by 4 board. Swipe, press an arrow button, or use the arrow keys. Two equal plants merge into the next growth stage, from a Seed up to a Living City. Water slides with them and merges only with water.\n\nThe climate changes every 15 moves that change the board. Heatwave wilts plants in the top row unless they touch water. Monsoon turns a Down swipe into a mudslide that crushes Seeds under tall plants. Solar Bloom merges jump two stages. A forecast always shows the next season.\n\nReaching an Arcology (tier 10) is the win. You can keep growing afterwards. A swipe that moves nothing spawns nothing and does not advance the season. Undo is unlimited, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "full_description": "Grow plants on a 4 by 4 board. Swipe, press an arrow button, or use the arrow keys. Two equal plants merge into the next growth stage, from a Seed up to a Living City. Water slides with them and merges only with water.\n\nThe climate changes every 15 moves that change the board. Heatwave wilts plants in the top row unless they touch water. Monsoon turns a Down swipe into a mudslide that crushes Seeds under tall plants. Solar Bloom merges jump two stages. A forecast always shows the next season.\n\nReaching an Arcology (tier 10) is the win. You can keep growing afterwards. A swipe that moves nothing spawns nothing and does not advance the season. Undo is unlimited, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": "https://runlumi.app/games/monsoon-arcology/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -29,7 +29,7 @@
     "price": "free",
     "territories": "not decided",
     "age_rating": "not answered; owner to complete the questionnaire",
-    "privacy_and_data_safety": "No data collected (offline, no SDKs, no network code); owner to confirm in console",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "automatic_release": "not requested",
     "audience_fit_45_plus": "age fit not validated (studio audience is adults 40+; this key name predates that change)",
     "apple_id": null,

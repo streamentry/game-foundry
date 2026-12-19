@@ -1165,7 +1165,7 @@ func _open_menu() -> void:
 		_close_sheets()
 		persist()
 		render())
-	Look.label(inner, "No ads, no account, no tracking. Plays offline.", f_ui, 16, MUTED)
+	Look.label(inner, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", f_ui, 16, MUTED)
 	_action(v, "Close", _close_sheets)
 
 

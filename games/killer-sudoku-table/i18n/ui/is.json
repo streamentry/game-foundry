@@ -83,7 +83,7 @@
   "%s, selected": "%s, valið",
   "Start this board again": "Byrja þessa þraut aftur",
   "A wrong number is slashed at once when Check as I go is on.": "Þegar Athuga jafnóðum er á er röng tala strikuð strax.",
-  "No ads, no account, no tracking. Plays offline.": "Engar auglýsingar, enginn aðgangur, ekkert eftirlit. Virkar án nettengingar.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Engar auglýsingar, enginn aðgangur. Spilast án nettengingar. Sendir nafnlausar notkunartölur (þú getur slökkt á því).",
   "Journey": "Ferðalag",
   "Solved %d of %d": "Leyst %d af %d",
   "More boards": "Fleiri þrautir",
@@ -119,5 +119,7 @@
   "Two Hundred": "Tvöhundruð",
   "Today's board is solved.": "Þraut dagsins er leyst.",
   "A new board is ready today.": "Ný þraut er tilbúin í dag.",
-  "%d-day streak.": "%d daga röð."
+  "%d-day streak.": "%d daga röð.",
+  "Share anonymous usage statistics": "Deila nafnlausum notkunartölum",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendir nafnlausar talningar á opnunum forritsins og leiktíma á okkar eigin netþjón. Slökktu á þessu til að hætta sendingum og eyða þeim úr þessu tæki."
 }

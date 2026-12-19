@@ -66,7 +66,7 @@
   "Start over": "Start forfra",
   "Previous deal": "Forrige udlægning",
   "Language: %s": "Sprog: %s",
-  "No ads, no account, no tracking. Plays offline.": "Ingen annoncer, ingen konto og ingen sporing. Spilles offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklamer, ingen konto. Kan spilles offline. Sender anonyme brugsstatistikker (du kan slå det fra).",
   "Today's deal · cleared": "Dagens udlægning · klaret",
   "Today's deal": "Dagens udlægning",
   "This week: %d of 7 daily deals cleared": "Denne uge: %d af 7 daglige udlægninger klaret",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Afspiller bløde lyde ved tryk, fejl og løste borde.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Giver en let vibration ved tryk, fejl og løste borde.",
   "Makes all text a quarter larger.": "Gør al tekst en fjerdedel større.",
-  "Uses the strongest text colours for easier reading.": "Bruger de kraftigste tekstfarver for lettere læsning."
+  "Uses the strongest text colours for easier reading.": "Bruger de kraftigste tekstfarver for lettere læsning.",
+  "Share anonymous usage statistics": "Del anonyme brugsstatistikker",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme optællinger af app-åbninger og spilletid til vores egen server. Slå det fra for at stoppe afsendelsen og slette dem fra denne enhed."
 }

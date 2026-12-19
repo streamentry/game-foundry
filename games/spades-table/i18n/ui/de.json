@@ -128,7 +128,7 @@
  "Four-colour suits": "Vierfarbige Symbole",
  "Short game: first to 300": "Kurzes Spiel: bis 300",
  "Replay tips": "Anleitung",
- "No ads, no account, no tracking. Plays offline.": "Keine Werbung, kein Konto, kein Tracking. Spielt offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Keine Werbung, kein Konto. Spielbar offline. Sendet anonyme Nutzungsstatistiken (lässt sich ausschalten).",
  "Language": "Sprache",
  "Language: %s": "Sprache: %s",
  "Device language": "Gerätesprache",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Macht allen Text ein Viertel größer.",
  "Uses the strongest text colours for easier reading.": "Nutzt die kräftigsten Textfarben für leichteres Lesen.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Spielt leise Töne bei Tippen, Fehlern und gelösten Runden.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Leichte Vibration bei Tippen, Fehlern und gelösten Runden."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Leichte Vibration bei Tippen, Fehlern und gelösten Runden.",
+ "Share anonymous usage statistics": "Anonyme Nutzungsstatistiken teilen",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendet anonyme Zählungen von App-Starts und Spielzeit an unseren eigenen Server. Ausschalten beendet das Senden und löscht sie von diesem Gerät."
 }

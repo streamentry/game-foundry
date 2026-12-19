@@ -11,6 +11,7 @@ const SafeArea = preload("res://scripts/safe_area.gd")
 const ThemeBuilder = preload("res://scripts/theme_builder.gd")
 const Copy = preload("res://scripts/copy.gd")
 const Palette = preload("res://scripts/palette.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const PAGE_MARGIN: int = 6
 const BOARD_HEIGHT: float = 80.0
@@ -333,6 +334,7 @@ func _build_menu() -> void:
 	menu_motion_button = _button("", true)
 	menu_motion_button.pressed.connect(_on_motion_pressed)
 	menu_column.add_child(menu_motion_button)
+	Telemetry.switch_after(menu_motion_button)
 	var how_button := _button("How to play", true)
 	how_button.pressed.connect(_show_how_to_play)
 	menu_column.add_child(how_button)

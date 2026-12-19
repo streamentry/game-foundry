@@ -132,30 +132,31 @@ Added smooth 1-second color transition across SVG sky gradient stops:
     commit_push(77, "circadian-sky-gradient", "Dynamic Circadian Sky Gradient", doc)
 
 def iteration_78():
-    # I78: 100% Offline & Private Garden Crest
+    # I78: Offline Garden Crest. The "Zero Telemetry" wording was retired on 2026-12-19: the games send
+    # anonymous usage statistics (switch in Settings), so the crest states only what stays true.
     html = RESEARCH_HTML.read_text(encoding="utf-8")
     if '🌿' not in html:
         html = html.replace(
             '<small>Mosselora · Offline & Private Garden</small>',
-            '<small>🌿 100% Offline · Private Garden · Zero Telemetry</small>'
+            '<small>🌿 Plays offline · No ads · No account</small>'
         )
         RESEARCH_HTML.write_text(html, encoding="utf-8")
 
-    doc = """# Iteration 78: 100% Offline & Private Garden Crest
+    doc = """# Iteration 78: Offline Garden Crest
 
 ## Problem & Friction
 Many modern mobile games breach player trust with trackers, forced ads, and data gathering, making adults 45+ skeptical.
 
 ## Game Design Solution
-Reinforced privacy commitments visibly inside the menu crest:
-1. **Zero Telemetry Seal:** Clear botanical crest declares 100% offline, privacy-first sanctuary.
+Reinforced trust commitments visibly inside the menu crest:
+1. **Offline crest:** A botanical crest states what stays true: plays offline, no ads, no account. It makes no claim that nothing is sent.
 2. **Honest Respect:** Fulfills `vision.md` and `AGENTS.md` core principles of lasting dignity.
 
 ## Verification
 - `npm test`: 10/10 passed.
 - `python3 tools/verify_evergrove_project.py`: Verified.
 """
-    commit_push(78, "offline-private-garden-crest", "100% Offline & Private Garden Crest", doc)
+    commit_push(78, "offline-private-garden-crest", "Offline Garden Crest", doc)
 
 def iteration_79():
     # I79: Bedrock Landmark Brass Rivet Glyph

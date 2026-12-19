@@ -83,7 +83,7 @@
   "%s, selected": "%s, निवडले",
   "Start this board again": "हे कोडे पुन्हा सुरू करा",
   "A wrong number is slashed at once when Check as I go is on.": "खेळताना तपासा चालू असताना चुकीचा अंक लगेच खोडला जातो.",
-  "No ads, no account, no tracking. Plays offline.": "जाहिरात नाही, खाते नाही, ट्रॅकिंग नाही. ऑफलाइन चालते.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "जाहिराती नाहीत, खाते नाही. ऑफलाइन खेळता येते. अनामिक वापर आकडेवारी पाठवते (तुम्ही हे बंद करू शकता).",
   "Journey": "प्रवास",
   "Solved %d of %d": "%d सोडवले (एकूण %d)",
   "More boards": "आणखी कोडी",
@@ -119,5 +119,7 @@
   "Two Hundred": "दोनशे",
   "Today's board is solved.": "आजचे कोडे सोडवले गेले आहे.",
   "A new board is ready today.": "आज नवीन कोडे तयार आहे.",
-  "%d-day streak.": "%d दिवसांची मालिका."
+  "%d-day streak.": "%d दिवसांची मालिका.",
+  "Share anonymous usage statistics": "अनामिक वापर आकडेवारी शेअर करा",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ॲप उघडण्याची संख्या आणि खेळण्याच्या वेळेची अनामिक मोजणी आमच्या स्वतःच्या सर्व्हरवर पाठवते. पाठवणे थांबवण्यासाठी आणि या डिव्हाइसवरून हटवण्यासाठी हे बंद करा."
 }

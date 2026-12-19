@@ -83,7 +83,7 @@
   "%s, selected": "%s, wybrane",
   "Start this board again": "Zacznij tę planszę od nowa",
   "A wrong number is slashed at once when Check as I go is on.": "Gdy Sprawdzaj na bieżąco jest włączone, błędna liczba jest od razu przekreślana.",
-  "No ads, no account, no tracking. Plays offline.": "Bez reklam, konta i śledzenia. Działa offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklam, bez konta. Działa offline. Wysyła anonimowe statystyki użycia (możesz to wyłączyć).",
   "Journey": "Podróż",
   "Solved %d of %d": "Rozwiązano %d z %d",
   "More boards": "Więcej plansz",
@@ -119,5 +119,7 @@
   "Two Hundred": "Dwieście",
   "Today's board is solved.": "Dzisiejsza plansza jest rozwiązana.",
   "A new board is ready today.": "Dziś gotowa jest nowa plansza.",
-  "%d-day streak.": "Seria %d dni."
+  "%d-day streak.": "Seria %d dni.",
+  "Share anonymous usage statistics": "Udostępniaj anonimowe statystyki użycia",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Wysyła na nasz własny serwer anonimowe liczby uruchomień aplikacji i czasu gry. Wyłącz, aby zatrzymać wysyłanie i usunąć je z tego urządzenia."
 }

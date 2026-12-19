@@ -36,7 +36,7 @@ const YOUR_MOVE := "Your move."
 const JUMP_STATUS := "Jump required."
 const NEW_GAME_CONFIRM := "Start a new game? This game will not be counted."
 const HOW_TO := "Dark moves first, from the bottom. Men step one diagonal square forward; kings step one diagonal square in any direction. Tap a piece, then a dotted square. If you can jump, you must: take an enemy piece by landing on the empty square beyond it. A multi-jump must be finished, and a man that reaches the far row is crowned and its move ends there. You win when the other side has no piece or no legal move. A draw comes after 80 plies with no capture and no man move, or when the same position with the same side to move occurs three times."
-const NO_ADS := "No ads, no account, no tracking. Plays offline."
+const NO_ADS := "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."
 
 
 static func name_of(level: int) -> String:

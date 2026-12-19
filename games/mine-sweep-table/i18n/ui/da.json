@@ -73,7 +73,7 @@
   "Language": "Sprog",
   "Language: %s": "Sprog: %s",
   "Replay tips": "Vis tips igen",
-  "No ads, no account, no tracking. Plays offline.": "Ingen reklamer, ingen konto, ingen sporing. Spiller offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklamer, ingen konto. Kan spilles offline. Sender anonyme brugsstatistikker (du kan slå det fra).",
   "Journey": "Rejse",
   "1 board cleared": "1 bræt ryddet",
   "%d boards cleared": "%d brætter ryddet",
@@ -149,5 +149,7 @@
   "Larger text": "Større tekst",
   "Makes all text a quarter larger.": "Gør al tekst en fjerdedel større.",
   "High contrast": "Høj kontrast",
-  "Uses the strongest text colours for easier reading.": "Bruger de stærkeste tekstfarver for lettere læsning."
+  "Uses the strongest text colours for easier reading.": "Bruger de stærkeste tekstfarver for lettere læsning.",
+  "Share anonymous usage statistics": "Del anonyme brugsstatistikker",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme optællinger af app-åbninger og spilletid til vores egen server. Slå det fra for at stoppe afsendelsen og slette dem fra denne enhed."
 }

@@ -226,6 +226,8 @@ New boards: `python3 tools/levelgen/nonogram-canvas.py --fresh SEED [--count 20]
 
 ## Events
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 The game collects no analytics and sends no events off the device. Measurement uses App Store Connect and Play Console reports only. The points where each checklist event happens in code:
 
 | Event | Where |

@@ -77,7 +77,7 @@
       "file": "games/yatzy-veranda/scripts/main.gd"
     },
     {
-      "claim": "offline, no ads, no timer, no money, no currency, no purchases, no account, no data collection, Classic 13 boxes and Nordic 15 boxes, Maren, pass one phone, names and turn line, leave and come back to the same dice, ? button rules in three steps and key",
+      "claim": "offline, no ads, no timer, no money, no currency, no purchases, no account, anonymous usage statistics with an off switch, Classic 13 boxes and Nordic 15 boxes, Maren, pass one phone, names and turn line, leave and come back to the same dice, ? button rules in three steps and key",
       "file": "games/yatzy-veranda/docs/store/en-US.json"
     }
   ]

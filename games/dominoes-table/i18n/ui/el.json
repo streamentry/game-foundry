@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Με τράβηγμα: όταν δεν ταιριάζει τίποτα, τραβάτε από τη στοίβα. Με μπλοκάρισμα: δεν τραβάτε, πάτε πάσο. Η αλλαγή ξεκινά νέο παιχνίδι.",
  "Sharp counts the tiles it can see. The round goes on.": "Ο Οξυδερκής μετράει τα πλακίδια που βλέπει. Ο γύρος συνεχίζεται.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Όποιος τελειώσει πρώτος τα πλακίδιά του παίρνει τους πόντους που μένουν στο χέρι του άλλου. Ένας μπλοκαρισμένος γύρος δίνει τη διαφορά. Κερδίζει όποιος φτάσει πρώτος τους 100.",
- "No ads, no account, no tracking. Plays offline.": "Χωρίς διαφημίσεις, χωρίς λογαριασμό, χωρίς παρακολούθηση. Παίζει χωρίς σύνδεση.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Χωρίς διαφημίσεις, χωρίς λογαριασμό. Παίζεται εκτός σύνδεσης. Στέλνει ανώνυμα στατιστικά χρήσης (μπορείτε να το απενεργοποιήσετε).",
  "Language": "Γλώσσα",
  "View the table": "Δείτε το τραπέζι",
  "Tap any tile to lead.": "Πατήστε οποιοδήποτε πλακίδιο για να ξεκινήσετε.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Χρυσή γραμμή κάτω από πλακίδιο: το τελευταίο που παίχτηκε",
  "Gold marker above a tile: where the hint points": "Χρυσός δείκτης πάνω από πλακίδιο: εκεί δείχνει η υπόδειξη",
  "Face-down tiles: the computer's hand": "Πλακίδια ανάποδα: το χέρι του υπολογιστή",
- "Pips: the total on your tiles": "Πόντοι: το σύνολο στα πλακίδιά σας"
+ "Pips: the total on your tiles": "Πόντοι: το σύνολο στα πλακίδιά σας",
+ "Share anonymous usage statistics": "Κοινοποίηση ανώνυμων στατιστικών χρήσης",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει ανώνυμες μετρήσεις ανοιγμάτων της εφαρμογής και χρόνου παιχνιδιού στον δικό μας διακομιστή. Απενεργοποιήστε το για να σταματήσει η αποστολή και να διαγραφούν από αυτή τη συσκευή."
 }

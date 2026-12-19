@@ -1010,7 +1010,7 @@ internal static class Program
                LocaleShippingPolicy.Resolve("ja", true) == "ja" &&
                LocaleShippingPolicy.Resolve("invalid", true) == "en",
             "old research preferences and auto-detected draft locales safely fall back");
-        Expect(GameLocalization.Keys.Count == 145, "authoritative localization keys"); // I438 adds 18 help keys
+        Expect(GameLocalization.Keys.Count == 147, "authoritative localization keys"); // I438 adds 18 help keys; 2026-12-19 adds the usage statistics switch
         Expect(GameLocalization.Normalize("zh-Hant-TW") == "zh-Hant", "traditional Chinese script");
         Expect(GameLocalization.Normalize("zh-TW") == "zh-Hant", "Taiwan defaults traditional");
         Expect(GameLocalization.Normalize("zh-HK") == "zh-Hant", "Hong Kong defaults traditional");
@@ -2118,6 +2118,7 @@ internal static class Program
             assertions += FirstTapHelpTests.Run(); // vision 20261206-0100
             assertions += MemoryShelfTruthTests.Run(); // vision 20261206-0100
             assertions += NoSeatDataTests.Run(); // vision 20261206-0100
+            assertions += TelemetryDefaultOnTests.Run(); // factory telemetry, on by default (2026-12-19), config decides
             assertions += ShelfSilhouetteTests.Run(); // vision 20261206-0100
             assertions += ShelfSpokenTests.Run(); // vision 20261206-0100
             assertions += FreshReplayTests.Run(); // vision 20261209-2031

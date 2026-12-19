@@ -15,7 +15,7 @@ Human-readable view of `en-US.json`, which is the source. Edit the JSON, then up
 - **Subtitle:** Hold to lift, let go to glide
 - **Keywords:** `kite,glide,gap,one button,offline,skill game,wind,hold,arcade`
 
-> Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account, no ads and no data collection.
+> Fly a paper kite through 60 original courses of narrowing gaps. Press and hold to lift, let go to glide and sink. Every course adds its own crosswinds and gap heights. Courses unlock as you finish them, and a lost run resumes where you left it. Settings has text size at 100, 125 or 150 percent, a Slow pace that stretches the whole flight, and reduced motion. Works offline, with no account and no ads. Sends anonymous usage statistics, which you can turn off in Settings.
 
 ## Google Play (en-US)
 
@@ -32,4 +32,4 @@ Translations: none yet. English master only; no native review has been done.
 
 - Keyword terms are drafts with no keyword-demand evidence.
 - Audience fit for adults 40+ is unknown; the listing makes no health, calm or cognitive claims.
-- Privacy: no data collected (offline, no SDKs), owner to confirm in the consoles.
+- Privacy (2026-12-19): App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs", collected, not shared, encrypted in transit; Android INTERNET permission on. The owner enters both in the consoles.

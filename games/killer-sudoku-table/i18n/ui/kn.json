@@ -83,7 +83,7 @@
   "%s, selected": "%s, ಆಯ್ಕೆಯಾಗಿದೆ",
   "Start this board again": "ಈ ಒಗಟನ್ನು ಮತ್ತೆ ಆರಂಭಿಸಿ",
   "A wrong number is slashed at once when Check as I go is on.": "ಪರಿಶೀಲಿಸುವುದು ಆನ್ ಇದ್ದಾಗ ತಪ್ಪು ಸಂಖ್ಯೆಗೆ ತಕ್ಷಣ ಗೆರೆ ಬೀಳುತ್ತದೆ.",
-  "No ads, no account, no tracking. Plays offline.": "ಜಾಹೀರಾತು ಇಲ್ಲ, ಖಾತೆ ಇಲ್ಲ, ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಡಬಹುದು.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ಖಾತೆಯಿಲ್ಲ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಡಬಹುದು. ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಕಳುಹಿಸುತ್ತದೆ (ನೀವು ಇದನ್ನು ಆಫ್ ಮಾಡಬಹುದು).",
   "Journey": "ಪ್ರಯಾಣ",
   "Solved %d of %d": "%d ರಲ್ಲಿ %d ಬಿಡಿಸಲಾಗಿದೆ",
   "More boards": "ಇನ್ನಷ್ಟು ಒಗಟುಗಳು",
@@ -119,5 +119,7 @@
   "Two Hundred": "ಇನ್ನೂರು",
   "Today's board is solved.": "ಇಂದಿನ ಒಗಟು ಬಿಡಿಸಲಾಗಿದೆ.",
   "A new board is ready today.": "ಇಂದು ಹೊಸ ಒಗಟು ಸಿದ್ಧವಾಗಿದೆ.",
-  "%d-day streak.": "%d ದಿನಗಳ ಸರಣಿ."
+  "%d-day streak.": "%d ದಿನಗಳ ಸರಣಿ.",
+  "Share anonymous usage statistics": "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ಆ್ಯಪ್ ತೆರೆದ ಸಂಖ್ಯೆ ಮತ್ತು ಆಟದ ಸಮಯದ ಅನಾಮಧೇಯ ಎಣಿಕೆಗಳನ್ನು ನಮ್ಮದೇ ಸರ್ವರ್‌ಗೆ ಕಳುಹಿಸುತ್ತದೆ. ಕಳುಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಲು ಮತ್ತು ಈ ಸಾಧನದಿಂದ ಅಳಿಸಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ."
 }

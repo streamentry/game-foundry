@@ -128,7 +128,7 @@
  "Four-colour suits": "Izuti ezimibala emine",
  "Short game: first to 300": "Umdlalo omfushane: owokuqala ukufinyelela ku-300",
  "Replay tips": "Amathiphu okudlala futhi",
- "No ads, no account, no tracking. Plays offline.": "Akukho izikhangiso, akukho akhawunti, akukho ukulandelwa. Idlala ngaphandle kwe-inthanethi.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Azikho izikhangiso, ayikho i-akhawunti. Idlalwa ngaphandle kwe-inthanethi. Ithumela izibalo zokusetshenziswa ezingaziwa (ungayivala).",
  "Language": "Ulimi",
  "Language: %s": "Ulimi: %s",
  "Device language": "Ulimi lwedivayisi",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Yenza wonke umbhalo ube mkhulu ngekota.",
  "Uses the strongest text colours for easier reading.": "Isebenzisa imibala yombhalo eqinile ukuze kube lula ukufunda.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Udlala imisindo ethambile ngokuthinta, amaphutha nezandla eziqedziwe.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Inikeza ukudlidlizela okuncane ngokuthinta, amaphutha nezandla eziqedziwe."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Inikeza ukudlidlizela okuncane ngokuthinta, amaphutha nezandla eziqedziwe.",
+ "Share anonymous usage statistics": "Yabelana ngezibalo zokusetshenziswa ezingaziwa",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Ithumela izibalo ezingaziwa zokuvulwa kohlelo lokusebenza nesikhathi sokudlala kuseva yethu. Ivale ukuze uyeke ukuthumela futhi uzisuse kule divayisi."
 }

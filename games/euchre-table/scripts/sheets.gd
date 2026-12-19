@@ -265,7 +265,7 @@ func open_menu() -> void:
 		close_sheets()
 		host.persist()
 		host.render())
-	Look.label(v, "No ads, no account, no tracking. Plays offline.", host.f_ui, 16, SOFT_INK)
+	Look.label(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", host.f_ui, 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
 
 

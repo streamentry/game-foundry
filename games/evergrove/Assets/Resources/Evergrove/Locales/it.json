@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Si avvia solo al tocco. Nulla viene caricato o collegato a te."
+      "value": "Si avvia solo al tocco. Queste note restano su questo dispositivo."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Tocca «Guidami», poi torna qui."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Condividi statistiche d'uso anonime"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Invia al nostro server conteggi anonimi delle aperture dell'app e del tempo di gioco. Disattivalo per interrompere l'invio e cancellarli da questo dispositivo."
     }
   ]
 }

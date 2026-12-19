@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ड्र: केही नमिले थुप्रोबाट उठाउनुहोस्। ब्लक: उठाउन पाइँदैन, पास गर्नुपर्छ। बदल्दा नयाँ खेल सुरु हुन्छ।",
  "Sharp counts the tiles it can see. The round goes on.": "तीक्ष्ण कम्प्युटरले आफूलाई देखिने टाइल गनेर राख्छ। राउन्ड चलिरहन्छ।",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "सबै टाइल सकिए अर्को हातमा बाँकी थोप्लाहरू अंक हुन्छन्। अड्किएको राउन्डमा फरकका अंक पाइन्छ। पहिले 100 पुग्ने जित्छ।",
- "No ads, no account, no tracking. Plays offline.": "विज्ञापन छैन, खाता छैन, ट्र्याकिङ छैन। अफलाइन चल्छ।",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "विज्ञापन छैन, खाता छैन। अफलाइन खेलिन्छ। अज्ञात प्रयोग तथ्याङ्क पठाउँछ (तपाईं यसलाई बन्द गर्न सक्नुहुन्छ)।",
  "Language": "भाषा",
  "View the table": "टेबल हेर्नुहोस्",
  "Tap any tile to lead.": "सुरु गर्न कुनै पनि टाइल छुनुहोस्।",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "टाइलमुनि सुनौलो रेखा: अन्तिममा खेलिएको टाइल",
  "Gold marker above a tile: where the hint points": "टाइलमाथि सुनौलो चिन्ह: संकेतले देखाएको ठाउँ",
  "Face-down tiles: the computer's hand": "पल्टाइएका टाइल: कम्प्युटरको हात",
- "Pips: the total on your tiles": "थोप्ला: तपाईंका टाइलको जम्मा"
+ "Pips: the total on your tiles": "थोप्ला: तपाईंका टाइलको जम्मा",
+ "Share anonymous usage statistics": "अज्ञात प्रयोग तथ्याङ्क साझा गर्नुहोस्",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "एप खोलिएको संख्या र खेल्ने समयको अज्ञात गणना हाम्रो आफ्नै सर्भरमा पठाउँछ। पठाउन रोक्न र यो उपकरणबाट मेटाउन यसलाई बन्द गर्नुहोस्।"
 }

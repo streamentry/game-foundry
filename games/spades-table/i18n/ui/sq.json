@@ -128,7 +128,7 @@
  "Four-colour suits": "Kulme me katër ngjyra",
  "Short game: first to 300": "Lojë e shkurtër: deri në 300",
  "Replay tips": "Këshilla për ri-luajtje",
- "No ads, no account, no tracking. Plays offline.": "Pa reklama, pa llogari, pa gjurmim. Luhet pa internet.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Pa reklama, pa llogari. Luhet pa internet. Dërgon statistika anonime të përdorimit (mund ta fikësh).",
  "Language": "Gjuha",
  "Language: %s": "Gjuha: %s",
  "Device language": "Gjuha e pajisjes",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "E bën të gjithë tekstin një çerek më të madh.",
  "Uses the strongest text colours for easier reading.": "Përdor ngjyrat më të forta të tekstit për lexim më të lehtë.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Luan zëra të butë për prekjet, gabimet dhe dorat e zgjidhura.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Jep dridhje të lehtë për prekjet, gabimet dhe dorat e zgjidhura."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Jep dridhje të lehtë për prekjet, gabimet dhe dorat e zgjidhura.",
+ "Share anonymous usage statistics": "Ndaj statistika anonime të përdorimit",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Dërgon në serverin tonë numërime anonime të hapjeve të aplikacionit dhe kohës së lojës. Fike për të ndaluar dërgimin dhe për t'i fshirë nga kjo pajisje."
 }

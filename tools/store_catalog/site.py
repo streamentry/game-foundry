@@ -179,7 +179,7 @@ def main(argv: list[str]) -> int:
     home_head = seo.head(
         title="Offline Puzzle, Card and Board Games, No Ads | Streamentry",
         description=f"{len(games)} free puzzle, card, board and word games for iPhone, iPad and Android. "
-                    "No ads, no timer pressure, no account and no data collection.",
+                    "No ads, no timer pressure, no account. Anonymous usage statistics you can switch off.",
         url=f"{BASE}/", image=f"{BASE}/og.jpg", image_alt=f"{SITE_NAME} game icons",
         graph=[seo.website(), org, {"@type": "CollectionPage", "@id": f"{BASE}/#page", "url": f"{BASE}/",
                                     "name": SITE_NAME, "isPartOf": {"@id": seo.SITE_ID}, "about": {"@id": seo.ORG_ID},
@@ -225,7 +225,7 @@ def main(argv: list[str]) -> int:
     about_url = f"{BASE}/about/"
     pages[about_url] = render.shell(nav="about", head=seo.head(
         title="About Streamentry Puzzles: Who Makes the Games and How We Test",
-        description="Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no data) "
+        description="Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) "
                     "and the automated tests each game passes before release.",
         url=about_url, image=f"{BASE}/og.jpg", image_alt=f"{SITE_NAME} game icons",
         graph=[{"@type": "AboutPage", "@id": f"{about_url}#page", "url": about_url, "name": f"About {SITE_NAME}",
@@ -235,7 +235,7 @@ def main(argv: list[str]) -> int:
     privacy_url, terms_url = f"{BASE}/privacy/", f"{BASE}/terms/"
     pages[privacy_url] = render.shell(head=seo.head(
         title="Privacy Policy | Streamentry Puzzles",
-        description="The games play offline and collect no data: no ads, analytics, tracking or accounts. "
+        description="What the games send (anonymous usage statistics, off in Settings) and what they never send. "
                     "This website counts page views with Cloudflare Web Analytics.",
         url=privacy_url, image=f"{BASE}/og.jpg", image_alt=SITE_NAME, large_image=False,
         graph=[{"@type": "WebPage", "@id": f"{privacy_url}#page", "url": privacy_url, "name": "Privacy policy",
@@ -244,7 +244,7 @@ def main(argv: list[str]) -> int:
     pages[terms_url] = render.shell(head=seo.head(
         title="Terms of Service | Streamentry Puzzles",
         description="Terms for the free, offline Streamentry Puzzles games: personal use, store terms, "
-                    "no data collection and how to contact us.",
+                    "your data and how to contact us.",
         url=terms_url, image=f"{BASE}/og.jpg", image_alt=SITE_NAME, large_image=False,
         graph=[{"@type": "WebPage", "@id": f"{terms_url}#page", "url": terms_url, "name": "Terms of service",
                 "isPartOf": {"@id": seo.SITE_ID}, "publisher": {"@id": seo.ORG_ID}}]),

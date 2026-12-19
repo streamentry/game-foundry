@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Chỉ bắt đầu khi bạn chạm. Không tải lên hoặc liên kết với bạn."
+      "value": "Chỉ bắt đầu khi bạn chạm. Các ghi chú này chỉ nằm trên thiết bị này."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Chạm “Dẫn tôi”, rồi quay lại."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Chia sẻ thống kê sử dụng ẩn danh"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Gửi số lần mở ứng dụng và thời gian chơi ẩn danh về máy chủ riêng của chúng tôi. Tắt đi để ngừng gửi và xóa chúng khỏi thiết bị này."
     }
   ]
 }

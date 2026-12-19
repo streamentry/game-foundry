@@ -6,7 +6,7 @@
 
 Fill 1–4 once per row and column while solving connected cages labeled with sums, products, differences, exact quotients or single values.
 
-**Controls:** Tap a colored cage cell, enter 1–4 on the large keypad, or use Undo, Erase and Restart. Each cage includes a visible arithmetic target. There are six original uniquely solvable 4×4 arithmetic-cage grids, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
+**Controls:** Tap a colored cage cell, enter 1–4 on the large keypad, or use Undo, Erase and Restart. Each cage includes a visible arithmetic target. There are six original uniquely solvable 4×4 arithmetic-cage grids, with no timer, forced hints, login, ads or third-party analytics. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
 
 **Start:** open `games/cage-hearth/project.godot` with the standard Godot 4.7.2 editor; press **F5**.
 

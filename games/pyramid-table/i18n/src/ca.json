@@ -26,7 +26,7 @@
  "Start over": "Comença de nou",
  "Previous deal": "Repartiment anterior",
  "Language: %s": "Idioma: %s",
- "No ads, no account, no tracking. Plays offline.": "Sense anuncis, sense compte i sense seguiment. Funciona sense connexió.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sense anuncis, sense compte. Funciona sense connexió. Envia estadístiques d'ús anònimes (ho pots desactivar).",
  "Language": "Idioma",
  ", chosen": ", triada",
  "Back": "Enrere",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Només guanyables",
  "Show pairs": "Mostra parelles",
- ", pairs with it": ", forma parella amb ella"
+ ", pairs with it": ", forma parella amb ella",
+ "Share anonymous usage statistics": "Comparteix estadístiques d'ús anònimes",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia recomptes anònims d'obertures de l'app i de temps de joc al nostre propi servidor. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu."
 }

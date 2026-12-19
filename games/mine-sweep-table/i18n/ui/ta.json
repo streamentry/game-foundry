@@ -73,7 +73,7 @@
   "Language": "மொழி",
   "Language: %s": "மொழி: %s",
   "Replay tips": "குறிப்புகளை மீண்டும் காட்டு",
-  "No ads, no account, no tracking. Plays offline.": "விளம்பரம் இல்லை, கணக்கு இல்லை, கண்காணிப்பு இல்லை. இணையம் இன்றி விளையாடலாம்.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "விளம்பரம் இல்லை, கணக்கு இல்லை. ஆஃப்லைனில் விளையாடலாம். அநாமதேய பயன்பாட்டுப் புள்ளிவிவரங்களை அனுப்புகிறது (நீங்கள் இதை அணைக்கலாம்).",
   "Journey": "பயணம்",
   "1 board cleared": "1 புதிர் அழிக்கப்பட்டது",
   "%d boards cleared": "%d புதிர்கள் அழிக்கப்பட்டன",
@@ -149,5 +149,7 @@
   "Larger text": "பெரிய உரை",
   "Makes all text a quarter larger.": "எல்லா உரையையும் கால் பங்கு பெரிதாக்கும்.",
   "High contrast": "அதிக மாறுபாடு",
-  "Uses the strongest text colours for easier reading.": "எளிதாகப் படிக்க வலுவான உரை வண்ணங்களைப் பயன்படுத்தும்."
+  "Uses the strongest text colours for easier reading.": "எளிதாகப் படிக்க வலுவான உரை வண்ணங்களைப் பயன்படுத்தும்.",
+  "Share anonymous usage statistics": "அநாமதேய பயன்பாட்டுப் புள்ளிவிவரங்களைப் பகிர்",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ஆப் திறக்கப்பட்ட எண்ணிக்கை மற்றும் விளையாட்டு நேரத்தின் அநாமதேய எண்ணிக்கைகளை எங்கள் சொந்த சர்வருக்கு அனுப்புகிறது. அனுப்புவதை நிறுத்தவும் இந்தச் சாதனத்திலிருந்து நீக்கவும் இதை அணைக்கவும்."
 }

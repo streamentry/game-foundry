@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Hartzea: ezer bat ez badator, pilatik hartzen duzu. Blokeoa: hartu gabe, pasa egiten duzu. Aldatzean joko berria hasten da.",
  "Sharp counts the tiles it can see. The round goes on.": "Zorrotzak ikus ditzakeen fitxak zenbatzen ditu. Txanda jarraitzen du.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Fitxa guztiak jokatzeak beste eskuan geratzen diren puntuak ematen ditu. Blokeatutako txandak aldea ematen du. 100 lehen lortzen duenak irabazten du.",
- "No ads, no account, no tracking. Plays offline.": "Iragarkirik ez, konturik ez, jarraipenik ez. Lineaz kanpo funtzionatzen du.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Iragarkirik ez, konturik ez. Konexiorik gabe jokatzen da. Erabilera-estatistika anonimoak bidaltzen ditu (desaktiba dezakezu).",
  "Language": "Hizkuntza",
  "View the table": "Ikusi mahaia",
  "Tap any tile to lead.": "Ukitu edozein fitxa hasteko.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Barra urreztatua fitxa baten azpian: azkena jokatutakoa",
  "Gold marker above a tile: where the hint points": "Marka urreztatua fitxa baten gainean: pistak seinalatzen duena",
  "Face-down tiles: the computer's hand": "Aurpegi behera dauden fitxak: ordenagailuaren eskua",
- "Pips: the total on your tiles": "Puntuak: zure fitxen guztizkoa"
+ "Pips: the total on your tiles": "Puntuak: zure fitxen guztizkoa",
+ "Share anonymous usage statistics": "Partekatu erabilera-estatistika anonimoak",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Aplikazioa irekitzeen eta jolas-denboraren zenbaketa anonimoak gure zerbitzarira bidaltzen ditu. Desaktibatu bidaltzeari uzteko eta gailu honetatik ezabatzeko."
 }

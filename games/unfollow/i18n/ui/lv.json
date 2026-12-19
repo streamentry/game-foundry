@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Savu ceļu: %d\nNav ko vākt. Nav ko zaudēt.",
  "A moment of your own": "Brīdis tikai sev",
  "Resume or end your walk.\nYour time is yours.": "Turpini vai beidz pastaigu.\nLaiks ir tavs.",
- "Across all your walks: %d": "Visās tavās pastaigās: %d"
+ "Across all your walks: %d": "Visās tavās pastaigās: %d",
+ "Share anonymous usage statistics": "Kopīgot anonīmu lietošanas statistiku",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sūta uz mūsu pašu serveri anonīmus lietotnes atvēršanas reižu un spēles laika skaitus. Izslēdziet, lai pārtrauktu sūtīšanu un dzēstu tos no šīs ierīces."
 }

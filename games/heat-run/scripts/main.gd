@@ -5,6 +5,7 @@ const Rules = preload("res://scripts/rules.gd")
 const Catalog = preload("res://scripts/catalog.gd")
 const Progress = preload("res://scripts/progress.gd")
 const BoardView = preload("res://scripts/board_view.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 ## Order used by the QA helpers and the debug autoplay when looking for a move.
 const SWIPE_ORDER: Array = ["left", "up", "right", "down"]
@@ -370,6 +371,10 @@ func _build_ui() -> void:
 	column.add_child(_controls_row())
 	column.add_child(_text_size_row())
 	column.add_child(_footer_row())
+	## The usage switch wraps a long label, so it takes its own line under the footer.
+	var share: BaseButton = Telemetry.switch_after(reduce_check)
+	if share != null:
+		share.reparent(column)
 	_build_how_panel()
 	_build_over_panel()
 	confirm = ConfirmationDialog.new()

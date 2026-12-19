@@ -69,7 +69,7 @@
  "Replay tips": "Təkrar oynama məsləhətləri",
  "Language": "Dil",
  "Language: %s": "Dil: %s",
- "No ads, no account, no tracking. Plays offline.": "Reklam yox, hesab yox, izləmə yox. Oflayn oynanır.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yoxdur, hesab yoxdur. Oflayn işləyir. Anonim istifadə statistikası göndərir (söndürə bilərsiniz).",
  "Device language": "Cihaz dili",
  "You shot the moon": "Siz ayı vurdunuz",
  "%s shot the moon": "%s ayı vurdu",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Oxumağı asanlaşdırmaq üçün ən güclü mətn rənglərini istifadə edir.",
  "%s, selected": "%s, seçilib",
  "Undone.": "Geri alındı.",
- "%s, place %d, %s%d points": "%s, yer %d, %s%d xal"
+ "%s, place %d, %s%d points": "%s, yer %d, %s%d xal",
+ "Share anonymous usage statistics": "Anonim istifadə statistikasını paylaş",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Tətbiqin açılma sayını və oyun müddətini anonim şəkildə öz serverimizə göndərir. Göndərməni dayandırmaq və bu cihazdan silmək üçün söndürün."
 }

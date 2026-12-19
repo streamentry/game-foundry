@@ -73,7 +73,7 @@
   "Language": "Dil",
   "Language: %s": "Dil: %s",
   "Replay tips": "İpuçlarını tekrar göster",
-  "No ads, no account, no tracking. Plays offline.": "Reklam, hesap ve izleme yok. Çevrimdışı oynanır.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yok, hesap yok. Çevrimdışı oynanır. Anonim kullanım istatistikleri gönderir (kapatabilirsiniz).",
   "Journey": "Yolculuk",
   "1 board cleared": "1 tahta temizlendi",
   "%d boards cleared": "%d tahta temizlendi",
@@ -149,5 +149,7 @@
   "Larger text": "Büyük yazı",
   "Makes all text a quarter larger.": "Tüm yazıyı çeyrek oranında büyütür.",
   "High contrast": "Yüksek kontrast",
-  "Uses the strongest text colours for easier reading.": "Daha kolay okuma için en güçlü yazı renklerini kullanır."
+  "Uses the strongest text colours for easier reading.": "Daha kolay okuma için en güçlü yazı renklerini kullanır.",
+  "Share anonymous usage statistics": "Anonim kullanım istatistiklerini paylaş",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
 }

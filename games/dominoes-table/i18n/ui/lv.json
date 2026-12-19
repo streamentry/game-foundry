@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Ar vilkšanu: ja nekas neder, velc no kaudzes. Bez vilkšanas: vilkt nevar, izlaid gājienu. Maiņa sāk jaunu spēli.",
  "Sharp counts the tiles it can see. The round goes on.": "Asais skaita kauliņus, ko redz. Kārta turpinās.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Atbrīvošanās no visiem kauliņiem dod otras rokas atlikušos punktus. Iesprostota kārta dod starpību. Pirmais līdz 100 uzvar.",
- "No ads, no account, no tracking. Plays offline.": "Bez reklāmām, bez konta, bez izsekošanas. Darbojas bez tīkla.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklāmām, bez konta. Spēlējama bezsaistē. Sūta anonīmu lietošanas statistiku (to var izslēgt).",
  "Language": "Valoda",
  "View the table": "Skatīt galdu",
  "Tap any tile to lead.": "Pieskaries jebkuram kauliņam, lai sāktu.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Zeltaina josla zem kauliņa: pēdējais nolikts",
  "Gold marker above a tile: where the hint points": "Zeltaina atzīme virs kauliņa: uz ko norāda mājiens",
  "Face-down tiles: the computer's hand": "Kauliņi ar seju uz leju: datora roka",
- "Pips: the total on your tiles": "Punkti: tavu kauliņu summa"
+ "Pips: the total on your tiles": "Punkti: tavu kauliņu summa",
+ "Share anonymous usage statistics": "Kopīgot anonīmu lietošanas statistiku",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sūta uz mūsu pašu serveri anonīmus lietotnes atvēršanas reižu un spēles laika skaitus. Izslēdziet, lai pārtrauktu sūtīšanu un dzēstu tos no šīs ierīces."
 }

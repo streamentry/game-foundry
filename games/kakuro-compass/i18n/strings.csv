@@ -106,3 +106,5 @@ these digits cannot reach %d.,these digits cannot reach %d.
 "%s %d in %s needs the digit %d, and this is the only square in that run where %d can go.","%s %d in %s needs the digit %d, and this is the only square in that run where %d can go."
 "%s %d in %s has the digit %d at row %d, column %d, so this square cannot be %d.","%s %d in %s has the digit %d at row %d, column %d, so this square cannot be %d."
 one of %s,one of %s
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

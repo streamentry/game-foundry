@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Tomaron o seu propio camiño: %d\nNada que recoller. Nada que perder.",
  "A moment of your own": "Un momento para ti",
  "Resume or end your walk.\nYour time is yours.": "Retoma ou remata o paseo.\nO teu tempo é teu.",
- "Across all your walks: %d": "En todos os teus paseos: %d"
+ "Across all your walks: %d": "En todos os teus paseos: %d",
+ "Share anonymous usage statistics": "Compartir estatísticas de uso anónimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envía recontos anónimos de aperturas da app e do tempo de xogo ao noso propio servidor. Desactívao para deixar de envialos e borralos deste dispositivo."
 }

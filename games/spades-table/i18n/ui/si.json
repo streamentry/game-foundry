@@ -128,7 +128,7 @@
  "Four-colour suits": "වර්ණ හතර ඇති සූට්",
  "Short game: first to 300": "කෙටි ක්‍රීඩාව: 300 ට පළමුව",
  "Replay tips": "ක්‍රීඩා ඉඟි",
- "No ads, no account, no tracking. Plays offline.": "දැන්වීම් නැත, ගිණුමක් නැත, ලුහුබැඳීමක් නැත. නොබැඳි ව ක්‍රීඩා කරයි.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "දැන්වීම් නැත, ගිණුමක් නැත. නොබැඳිව ක්‍රීඩා කළ හැක. නිර්නාමික භාවිත සංඛ්‍යාලේඛන යවයි (ඔබට එය අක්‍රිය කළ හැක).",
  "Language": "භාෂාව",
  "Language: %s": "භාෂාව: %s",
  "Device language": "උපාංග භාෂාව",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "සියලු පෙළ හතරෙන් එකක් ප්‍රමාණයෙන් විශාල කරයි.",
  "Uses the strongest text colours for easier reading.": "පහසුවෙන් කියවීමට ශක්තිමත්ම පෙළ වර්ණ භාවිතා කරයි.",
  "Plays soft sounds for taps, mistakes and solved boards.": "තට්ටු, වැරදි සහ විසඳූ පුවරු සඳහා මෘදු ශබ්ද වාදනය කරයි.",
- "Gives a light vibration for taps, mistakes and solved boards.": "තට්ටු, වැරදි සහ විසඳූ පුවරු සඳහා සැහැල්ලු කම්පනයක් ලබා දෙයි."
+ "Gives a light vibration for taps, mistakes and solved boards.": "තට්ටු, වැරදි සහ විසඳූ පුවරු සඳහා සැහැල්ලු කම්පනයක් ලබා දෙයි.",
+ "Share anonymous usage statistics": "නිර්නාමික භාවිත සංඛ්‍යාලේඛන බෙදාගන්න",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "යෙදුම විවෘත කළ වාර ගණන සහ ක්‍රීඩා කාලය නිර්නාමිකව අපගේම සේවාදායකයට යවයි. යැවීම නැවැත්වීමට සහ මෙම උපාංගයෙන් මකා දැමීමට එය අක්‍රිය කරන්න."
 }

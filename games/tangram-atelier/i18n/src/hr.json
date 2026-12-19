@@ -124,5 +124,7 @@
  "Lounging cat": "Ležeća mačka",
  "Swan": "Labud",
  "Goose": "Guska",
- "Piece": "Dio"
+ "Piece": "Dio",
+ "Share anonymous usage statistics": "Dijeli anonimnu statistiku korištenja",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Šalje anonimne brojeve otvaranja aplikacije i vremena igranja na naš vlastiti poslužitelj. Isključite za prestanak slanja i brisanje s ovog uređaja."
 }

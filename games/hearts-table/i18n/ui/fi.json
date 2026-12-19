@@ -69,7 +69,7 @@
  "Replay tips": "Toistovinkit",
  "Language": "Kieli",
  "Language: %s": "Kieli: %s",
- "No ads, no account, no tracking. Plays offline.": "Ei mainoksia, ei tiliä, ei seurantaa. Toimii ilman verkkoyhteyttä.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ei mainoksia, ei tiliä. Toimii ilman verkkoa. Lähettää nimettömiä käyttötilastoja (voit kytkeä sen pois).",
  "Device language": "Laitteen kieli",
  "You shot the moon": "Ammuit kuun",
  "%s shot the moon": "%s ampui kuun",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Käyttää vahvimpia tekstivärejä helpompaan lukemiseen.",
  "%s, selected": "%s, valittu",
  "Undone.": "Kumottu.",
- "%s, place %d, %s%d points": "%s, sija %d, %s%d pistettä"
+ "%s, place %d, %s%d points": "%s, sija %d, %s%d pistettä",
+ "Share anonymous usage statistics": "Jaa nimettömiä käyttötilastoja",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömiä määriä sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähettäminen loppuu ja tiedot poistetaan tältä laitteelta."
 }

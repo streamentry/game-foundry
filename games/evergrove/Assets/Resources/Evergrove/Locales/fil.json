@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Magsisimula lang kapag tinap. Walang ia-upload o iuugnay sa iyong pagkakakilanlan."
+      "value": "Magsisimula lang kapag tinap. Mananatili sa device na ito ang mga talang ito."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "I-tap ang “Gabayan ako”, pagkatapos bumalik."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Ibahagi ang anonymous na istatistika ng paggamit"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Nagpapadala ng anonymous na bilang ng pagbukas ng app at oras ng paglalaro sa sarili naming server. I-off ito para itigil ang pagpapadala at burahin ang mga ito sa device na ito."
     }
   ]
 }

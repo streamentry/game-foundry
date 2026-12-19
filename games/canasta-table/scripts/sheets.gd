@@ -352,7 +352,7 @@ func open_menu() -> void:
 		close_sheets()
 		host.new_game())
 	_text(v, "One hand only: play a single hand and the higher score wins. Otherwise the first to 5000 wins.", 16, SOFT_INK)
-	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
+	_text(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
 
 

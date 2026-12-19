@@ -316,7 +316,7 @@ func _build_ui() -> void:
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
     column.add_child(_button(tr("Copy this challenge"), _share, STYLE_NAV))
-    column.add_child(_label(tr("No timer, no account, no ads or tracking. Your progress stays on this device."), 16, INK_MUTED))
+    column.add_child(_label(tr("No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off)."), 16, INK_MUTED))
     dot_overlay = DotOverlay.new()
     dot_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     dot_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE

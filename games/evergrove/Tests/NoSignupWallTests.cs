@@ -7,8 +7,11 @@ using Evergrove.Core;
 
 /// <summary>
 /// Checklist 8, no sign-up wall: family features are an offer from day 3 (or at once with family activity),
-/// every family entry point is gated, no first-run path touches a network or an account, and a day-1 solo
-/// garden never needs any family state.
+/// every family entry point is gated, no first-run path needs a network or an account, and a day-1 solo
+/// garden never needs any family state. Since 2026-12-19 the game also sends anonymous usage statistics
+/// (on by default, a Settings switch turns it off): that is the only network code on a shipping path, it
+/// lives in MosseloraTelemetry.cs, talks only to the configured first-party endpoint, never blocks play and
+/// needs no account. No third-party analytics or ad SDK is in the project.
 /// </summary>
 internal static class NoSignupWallTests
 {
@@ -26,6 +29,8 @@ internal static class NoSignupWallTests
         ActivityRules();
         FamilyEntryPointsGated();
         NoNetworkOrAccountOnFirstRun();
+        TelemetryIsFirstPartyOnly();
+        NoThirdPartyAnalyticsOrAds();
         DayOneSoloNeedsNoFamily();
         return assertions;
     }
@@ -113,7 +118,8 @@ internal static class NoSignupWallTests
         Expect(CountOf(app, "OpenFamily();") >= 4, "OpenFamily callers are the known family entry points");
     }
 
-    // ---- Source audit: no network, sign-in or account on any non-dev Unity path.
+    // ---- Source audit: no network, sign-in or account on any non-dev Unity path. The one exception is the
+    // first-party usage statistics client, which may use UnityWebRequest and nothing else from this list.
 
     private static readonly string[] BannedOnFirstRun =
     {
@@ -133,10 +139,70 @@ internal static class NoSignupWallTests
             string code = ShippingCode(File.ReadAllText(file));
             scanned++;
             foreach (string word in BannedOnFirstRun)
+            {
+                if (name == TelemetryGlue && word == "UnityWebRequest") continue;
                 Expect(code.IndexOf(word, StringComparison.OrdinalIgnoreCase) < 0,
                     name + " mentions '" + word + "' on a non-dev path");
+            }
         }
         Expect(scanned > 20, "the network audit scanned the Unity sources (" + scanned + " files)");
+    }
+
+    private const string TelemetryGlue = "MosseloraTelemetry.cs";
+
+    // Usage statistics are the only shipping network use: one file, one destination from the build config,
+    // asynchronous (play never waits), no account, and nothing at all without config.
+    private static void TelemetryIsFirstPartyOnly()
+    {
+        string unity = Path.Combine(FindGameRoot(), "Assets/Scripts/Unity");
+        var users = new List<string>();
+        foreach (string file in Directory.GetFiles(unity, "*.cs", SearchOption.AllDirectories))
+        {
+            string name = Path.GetFileName(file);
+            if (name == "WorldClient.cs" || name.StartsWith("Dev", StringComparison.Ordinal)) continue;
+            if (file.Contains(Path.DirectorySeparatorChar + "Dev" + Path.DirectorySeparatorChar)) continue;
+            if (ShippingCode(File.ReadAllText(file)).IndexOf("UnityWebRequest", StringComparison.Ordinal) >= 0) users.Add(name);
+        }
+        Expect(users.Count == 1 && users[0] == TelemetryGlue, "only the usage statistics client makes requests on a shipping path");
+        string glue = ShippingCode(File.ReadAllText(Path.Combine(unity, TelemetryGlue)));
+        foreach (Match m in Regex.Matches(glue, @"new UnityWebRequest\(([^,]+),"))
+            Expect(m.Groups[1].Value.Trim() == "client.EndpointUrl", "usage statistics go only to the configured first-party endpoint");
+        Expect(!Regex.IsMatch(glue, "\"https?://"), "no third-party or hard-coded URL in the usage statistics client");
+        Expect(glue.Contains("yield return request.SendWebRequest();"), "the request is asynchronous; play never waits on it");
+        Expect(glue.Contains("if (config == null) return;"),
+            "without build config nothing is created, stored or sent");
+        string app = UnityAppSource.ReadAll();
+        Expect(app.Contains("if (MosseloraTelemetry.Available) UsageStatisticsSwitch(panel.transform);"),
+            "the Settings switch to turn usage statistics off exists");
+    }
+
+    // No analytics, attribution or ad SDK: not as a Unity package, not vendored into Assets.
+    private static readonly string[] ThirdPartySdks =
+    {
+        "com.unity.analytics", "com.unity.services.analytics", "com.unity.ads", "com.unity.services.levelplay",
+        "com.unity.purchasing", "com.google.firebase", "com.google.ads", "gameanalytics", "appsflyer", "adjust",
+        "facebook", "applovin", "ironsource", "flurry", "amplitude", "mixpanel", "segment", "sentry",
+    };
+
+    private static void NoThirdPartyAnalyticsOrAds()
+    {
+        string root = FindGameRoot();
+        string manifest = Read(root, "Packages/manifest.json").ToLowerInvariant();
+        foreach (string sdk in ThirdPartySdks)
+            Expect(!manifest.Contains(sdk), "Packages/manifest.json must not depend on " + sdk);
+        foreach (string dir in Directory.GetDirectories(Path.Combine(root, "Assets"), "*", SearchOption.AllDirectories))
+        {
+            string leaf = Path.GetFileName(dir).ToLowerInvariant();
+            foreach (string sdk in new[] { "firebase", "gameanalytics", "appsflyer", "adjust", "facebooksdk", "googlemobileads", "applovin", "ironsource" })
+                Expect(leaf != sdk && !leaf.StartsWith(sdk + "sdk", StringComparison.Ordinal), "Assets must not vendor " + sdk + ": " + dir);
+        }
+        string settings = Read(root, "ProjectSettings/UnityConnectSettings.asset");
+        foreach (string service in new[] { "UnityAnalyticsSettings", "UnityAdsSettings" })
+        {
+            int at = settings.IndexOf(service, StringComparison.Ordinal);
+            Expect(at < 0 || settings.IndexOf("m_Enabled: 0", at, StringComparison.Ordinal) == settings.IndexOf("m_Enabled:", at, StringComparison.Ordinal),
+                service + " stays disabled");
+        }
     }
 
     // Keeps only code that ships: drops development-only #if regions and // comments.

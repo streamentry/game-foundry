@@ -128,7 +128,7 @@
  "Four-colour suits": "Keturių spalvų simboliai",
  "Short game: first to 300": "Trumpas žaidimas: iki 300",
  "Replay tips": "Patarimai pakartoti",
- "No ads, no account, no tracking. Plays offline.": "Be reklamų, be paskyros, be sekimo. Veikia neprisijungus.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Jokių reklamų, jokios paskyros. Žaidžiama neprisijungus. Siunčia anoniminę naudojimo statistiką (galite išjungti).",
  "Language": "Kalba",
  "Language: %s": "Kalba: %s",
  "Device language": "Įrenginio kalba",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Visą tekstą padaro ketvirtadaliu didesnį.",
  "Uses the strongest text colours for easier reading.": "Naudoja ryškiausias teksto spalvas, kad lengviau būtų skaityti.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Tylūs garsai už bakstelėjimus, klaidas ir baigtas rankas.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Lengva vibracija už bakstelėjimus, klaidas ir baigtas rankas."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Lengva vibracija už bakstelėjimus, klaidas ir baigtas rankas.",
+ "Share anonymous usage statistics": "Bendrinti anoniminę naudojimo statistiką",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Siunčia anoniminius programos atidarymų ir žaidimo laiko skaičius į mūsų pačių serverį. Išjunkite, kad siuntimas sustotų ir duomenys būtų ištrinti iš šio įrenginio."
 }

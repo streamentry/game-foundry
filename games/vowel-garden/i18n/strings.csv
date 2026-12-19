@@ -90,4 +90,6 @@ First Frost,First Frost
 Winter Bed,Winter Bed
 "Every vowel is in, but %s is not on the word list. Change one of its vowels.","Every vowel is in, but %s is not on the word list. Change one of its vowels."
 ", not a word yet",", not a word yet"
-"You found another accepted phrase. The garden's own reads: %s.","You found another accepted phrase. The garden's own reads: %s."
+You found another accepted phrase. The garden's own reads: %s.,You found another accepted phrase. The garden's own reads: %s.
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

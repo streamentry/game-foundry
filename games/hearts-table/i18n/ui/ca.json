@@ -69,7 +69,7 @@
  "Replay tips": "Consells per repetir",
  "Language": "Idioma",
  "Language: %s": "Idioma: %s",
- "No ads, no account, no tracking. Plays offline.": "Sense anuncis, sense compte, sense seguiment. Funciona sense connexió.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sense anuncis, sense compte. Funciona sense connexió. Envia estadístiques d'ús anònimes (ho pots desactivar).",
  "Device language": "Idioma del dispositiu",
  "You shot the moon": "Has disparat la lluna",
  "%s shot the moon": "%s ha disparat la lluna",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Usa els colors de text més forts per llegir millor.",
  "%s, selected": "%s, seleccionada",
  "Undone.": "Desfet.",
- "%s, place %d, %s%d points": "%s, lloc %d, %s%d punts"
+ "%s, place %d, %s%d points": "%s, lloc %d, %s%d punts",
+ "Share anonymous usage statistics": "Comparteix estadístiques d'ús anònimes",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia recomptes anònims d'obertures de l'app i de temps de joc al nostre propi servidor. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu."
 }

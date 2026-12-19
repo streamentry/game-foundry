@@ -128,7 +128,7 @@
  "Four-colour suits": "Četru krāsu masti",
  "Short game: first to 300": "Īsa spēle: līdz 300",
  "Replay tips": "Padomi atkārtotai spēlei",
- "No ads, no account, no tracking. Plays offline.": "Bez reklāmām, bez konta, bez izsekošanas. Darbojas bezsaistē.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklāmām, bez konta. Spēlējama bezsaistē. Sūta anonīmu lietošanas statistiku (to var izslēgt).",
  "Language": "Valoda",
  "Language: %s": "Valoda: %s",
  "Device language": "Ierīces valoda",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Visu tekstu padara par ceturtdaļu lielāku.",
  "Uses the strongest text colours for easier reading.": "Izmanto spēcīgākās teksta krāsas, lai lasīt būtu vieglāk.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Atskaņo maigas skaņas pieskārieniem, kļūdām un atrisinātām rokām.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Dod vieglu vibrāciju pieskārieniem, kļūdām un atrisinātām rokām."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Dod vieglu vibrāciju pieskārieniem, kļūdām un atrisinātām rokām.",
+ "Share anonymous usage statistics": "Kopīgot anonīmu lietošanas statistiku",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sūta uz mūsu pašu serveri anonīmus lietotnes atvēršanas reižu un spēles laika skaitus. Izslēdziet, lai pārtrauktu sūtīšanu un dzēstu tos no šīs ierīces."
 }

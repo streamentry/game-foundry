@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Savo keliu: %d\nNėra ką rinkti. Nėra ko prarasti.",
  "A moment of your own": "Akimirka tik sau",
  "Resume or end your walk.\nYour time is yours.": "Tęsk arba baik pasivaikščiojimą.\nLaikas yra tavo.",
- "Across all your walks: %d": "Per visus tavo pasivaikščiojimus: %d"
+ "Across all your walks: %d": "Per visus tavo pasivaikščiojimus: %d",
+ "Share anonymous usage statistics": "Bendrinti anoniminę naudojimo statistiką",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Siunčia anoniminius programos atidarymų ir žaidimo laiko skaičius į mūsų pačių serverį. Išjunkite, kad siuntimas sustotų ir duomenys būtų ištrinti iš šio įrenginio."
 }

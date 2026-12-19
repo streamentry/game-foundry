@@ -1,6 +1,6 @@
 # Crazy Eights Table
 
-Offline Godot 4.7.2 / GDScript Crazy Eights for one player against one to three simple computer players. Seeded deals, unlimited undo inside your own turn, hints that explain themselves. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript Crazy Eights for one player against one to three simple computer players. Seeded deals, unlimited undo inside your own turn, hints that explain themselves. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Rules as built
 - 52 cards. Two players get 5 cards each, three or four players get 7. One card starts the pile (never an 8; the first non-8 from the stock is turned over). Hand 1 starts with you and the lead moves round the table. A hand number and player count always give the same deal.

@@ -69,7 +69,7 @@
  "Replay tips": "Қайта ойнау кеңестері",
  "Language": "Тіл",
  "Language: %s": "Тіл: %s",
- "No ads, no account, no tracking. Plays offline.": "Жарнамасыз, аккаунтсыз, бақылаусыз. Интернетсіз ойнайды.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Жарнамасыз, аккаунтсыз. Офлайн ойналады. Анонимді пайдалану статистикасын жібереді (өшіруге болады).",
  "Device language": "Құрылғы тілі",
  "You shot the moon": "Сіз айды аттыңыз",
  "%s shot the moon": "%s айды атты",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Оңай оқу үшін ең күшті мәтін түстерін пайдаланады.",
  "%s, selected": "%s, таңдалған",
  "Undone.": "Қайтарылды.",
- "%s, place %d, %s%d points": "%s, орын %d, %s%d ұпай"
+ "%s, place %d, %s%d points": "%s, орын %d, %s%d ұпай",
+ "Share anonymous usage statistics": "Анонимді пайдалану статистикасын бөлісу",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Қолданбаның ашылу санын және ойын уақытын анонимді түрде өз серверімізге жібереді. Жіберуді тоқтатып, осы құрылғыдан жою үшін өшіріңіз."
 }

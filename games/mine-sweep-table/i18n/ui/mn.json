@@ -73,7 +73,7 @@
   "Language": "Хэл",
   "Language: %s": "Хэл: %s",
   "Replay tips": "Зөвлөмжийг дахин харах",
-  "No ads, no account, no tracking. Plays offline.": "Реклам, данс, мөрдөлт байхгүй. Офлайнаар тоглоно.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Зар сурталчилгаагүй, бүртгэлгүй. Офлайн тоглоно. Нэргүй ашиглалтын статистик илгээдэг (унтрааж болно).",
   "Journey": "Аялал",
   "1 board cleared": "1 самбар цэвэрлэгдсэн",
   "%d boards cleared": "%d самбар цэвэрлэгдсэн",
@@ -149,5 +149,7 @@
   "Larger text": "Томруулсан бичвэр",
   "Makes all text a quarter larger.": "Бүх бичвэрийг дөрөвний нэгээр томруулна.",
   "High contrast": "Өндөр контраст",
-  "Uses the strongest text colours for easier reading.": "Уншихад амар болгох хамгийн тод бичвэрийн өнгө ашиглана."
+  "Uses the strongest text colours for easier reading.": "Уншихад амар болгох хамгийн тод бичвэрийн өнгө ашиглана.",
+  "Share anonymous usage statistics": "Нэргүй ашиглалтын статистик хуваалцах",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Аппыг нээсэн тоо, тоглосон хугацааны нэргүй тооллогыг манай өөрийн сервер рүү илгээнэ. Илгээхийг зогсоож, энэ төхөөрөмжөөс устгахын тулд унтраана уу."
 }

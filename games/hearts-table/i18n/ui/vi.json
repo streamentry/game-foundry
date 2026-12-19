@@ -69,7 +69,7 @@
  "Replay tips": "Mẹo chơi lại",
  "Language": "Ngôn ngữ",
  "Language: %s": "Ngôn ngữ: %s",
- "No ads, no account, no tracking. Plays offline.": "Không quảng cáo, không tài khoản, không theo dõi. Chơi ngoại tuyến.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Không quảng cáo, không cần tài khoản. Chơi ngoại tuyến. Gửi thống kê sử dụng ẩn danh (bạn có thể tắt).",
  "Device language": "Ngôn ngữ thiết bị",
  "You shot the moon": "Bạn đã bắn trăng",
  "%s shot the moon": "%s đã bắn trăng",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Dùng màu chữ đậm nhất để dễ đọc hơn.",
  "%s, selected": "%s, đã chọn",
  "Undone.": "Đã hoàn tác.",
- "%s, place %d, %s%d points": "%s, vị trí %d, %s%d điểm"
+ "%s, place %d, %s%d points": "%s, vị trí %d, %s%d điểm",
+ "Share anonymous usage statistics": "Chia sẻ thống kê sử dụng ẩn danh",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi ẩn danh về máy chủ riêng của chúng tôi. Tắt đi để ngừng gửi và xóa chúng khỏi thiết bị này."
 }

@@ -83,7 +83,7 @@
   "%s, selected": "%s, pasirinkta",
   "Start this board again": "Pradėti šį galvosūkį iš naujo",
   "A wrong number is slashed at once when Check as I go is on.": "Klaidingas skaičius iš karto perbraukiamas, kai įjungta Tikrinti einant.",
-  "No ads, no account, no tracking. Plays offline.": "Jokių skelbimų, paskyros ar sekimo. Veikia neprisijungus.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Jokių reklamų, jokios paskyros. Žaidžiama neprisijungus. Siunčia anoniminę naudojimo statistiką (galite išjungti).",
   "Journey": "Kelionė",
   "Solved %d of %d": "%d iš %d išspręsta",
   "More boards": "Daugiau galvosūkių",
@@ -119,5 +119,7 @@
   "Two Hundred": "Du šimtai",
   "Today's board is solved.": "Šiandienos galvosūkis išspręstas.",
   "A new board is ready today.": "Šiandien paruoštas naujas galvosūkis.",
-  "%d-day streak.": "%d dienų serija."
+  "%d-day streak.": "%d dienų serija.",
+  "Share anonymous usage statistics": "Bendrinti anoniminę naudojimo statistiką",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Siunčia anoniminius programos atidarymų ir žaidimo laiko skaičius į mūsų pačių serverį. Išjunkite, kad siuntimas sustotų ir duomenys būtų ištrinti iš šio įrenginio."
 }

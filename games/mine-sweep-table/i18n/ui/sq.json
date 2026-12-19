@@ -73,7 +73,7 @@
   "Language": "Gjuha",
   "Language: %s": "Gjuha: %s",
   "Replay tips": "Shiko sugjerimet përsëri",
-  "No ads, no account, no tracking. Plays offline.": "Pa reklama, pa llogari, pa gjurmim. Luhet pa internet.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Pa reklama, pa llogari. Luhet pa internet. Dërgon statistika anonime të përdorimit (mund ta fikësh).",
   "Journey": "Udhëtimi",
   "1 board cleared": "1 enigmë u zgjidh",
   "%d boards cleared": "%d enigma u zgjidhën",
@@ -149,5 +149,7 @@
   "Larger text": "Tekst më i madh",
   "Makes all text a quarter larger.": "Të gjithë tekstin e bën një të katërtën më të madh.",
   "High contrast": "Kontrast i lartë",
-  "Uses the strongest text colours for easier reading.": "Përdor ngjyrat më të forta të tekstit për lexim më të lehtë."
+  "Uses the strongest text colours for easier reading.": "Përdor ngjyrat më të forta të tekstit për lexim më të lehtë.",
+  "Share anonymous usage statistics": "Ndaj statistika anonime të përdorimit",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Dërgon në serverin tonë numërime anonime të hapjeve të aplikacionit dhe kohës së lojës. Fike për të ndaluar dërgimin dhe për t'i fshirë nga kjo pajisje."
 }

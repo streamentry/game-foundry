@@ -7,7 +7,7 @@
   "apple": {
     "name": "Note & Dissolve",
     "subtitle": "Name the drifting thoughts",
-    "description": "A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account.",
+    "description": "A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "recognition,labels,attention,courtyard,offline,puzzle,sessions",
     "support_url": "https://runlumi.app/games/note-and-dissolve/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
@@ -20,7 +20,7 @@
   "google_play": {
     "title": "Note & Dissolve",
     "short_description": "Name drifting thoughts as they cross the ring.",
-    "full_description": "A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account.",
+    "full_description": "A recognition game in a quiet courtyard. Thoughts drift toward a ring. Name each one with its button while it is inside the ring, hold a gold thought to grab it, swipe across a red one or select it and press Push away, and keep the centre clear. 60 original sessions open one after another as you clear them. Works offline, with no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": "https://runlumi.app/games/note-and-dissolve/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -34,7 +34,7 @@
     "apple_id": null,
     "play_app_id": null,
     "audience_fit_45_plus": "unknown",
-    "privacy": "No data collected (offline, no SDKs) — owner to confirm",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "automatic_release": "not requested"
   },
   "keyword_status": "draft terms; no keyword-demand evidence",

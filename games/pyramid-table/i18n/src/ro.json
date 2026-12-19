@@ -26,7 +26,7 @@
  "Start over": "Începe din nou",
  "Previous deal": "Partida anterioară",
  "Language: %s": "Limba: %s",
- "No ads, no account, no tracking. Plays offline.": "Fără reclame, fără cont, fără urmărire. Se joacă offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Fără reclame, fără cont. Se joacă offline. Trimite statistici de utilizare anonime (le poți dezactiva).",
  "Language": "Limbă",
  ", chosen": ", ales",
  "Back": "Înapoi",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Doar cele câștigabile",
  "Show pairs": "Arată perechile",
- ", pairs with it": ", face pereche cu ea"
+ ", pairs with it": ", face pereche cu ea",
+ "Share anonymous usage statistics": "Trimite statistici de utilizare anonime",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite către propriul nostru server numărări anonime ale deschiderilor aplicației și ale timpului de joc. Dezactivează pentru a opri trimiterea și a le șterge de pe acest dispozitiv."
 }

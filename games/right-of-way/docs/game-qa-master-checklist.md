@@ -60,7 +60,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 |---|---|---|---|
 | D1 | SHIP | Fail | Each spawn is a random draw from a seeded RNG (Scooter, E-Bike or Override), so outcomes depend partly on luck. A strict reading of D1 fails; owner decision needed |
 | D2 | SHIP | Pass | No timer in gameplay. grep: no Timer or create_timer outside the debug-only autoplay; DESIGN.md "no timer" |
-| D3 | HIT | Unknown | Unknown — pending: not measured (no analytics) |
+| D3 | HIT | Unknown | Unknown — pending: not measured (no analytics) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | D4 | HIT | Unknown | Unknown — pending: needs an independent copy review (status copy in scripts/main.gd is calm) |
 ## 6. Game feel and animation
 
@@ -133,7 +133,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | T1 | SHIP | Unknown | Unknown — pending: device timing not measured |
 | T2 | SHIP | Unknown | Unknown — pending: profiler capture not run |
 | T3 | SHIP | Unknown | Unknown — pending: 30-minute monkey test and store vitals not run. Full headless test run is clean (T5) |
-| T4 | SHIP | Unknown | Unknown — pending: airplane-mode device test not run. No network code in the source (no HTTPRequest or sockets) |
+| T4 | SHIP | Unknown | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | All 14 tests/test_*.gd exit 0 with no SCRIPT ERROR, Parse Error or FAIL lines (2026-12-05 improvement run) |
 | T6 | SHIP | Unknown | Unknown — pending: no iPhone or Android device check. tools/godot_ios_sim_check.sh right-of-way not run |
 | T7 | HIT | Unknown | Unknown — pending: build size not measured (no export run) |
@@ -162,14 +162,14 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | R1 | SHIP | Unknown | Unknown — pending: full human play-through. grep of player-facing strings finds no "prototype", "TODO", "test" or "debug" |
 | R2 | SHIP | Unknown | Unknown — pending: review notes not written |
 | R3 | SHIP | Unknown | Unknown — pending: portfolio review (distinct mechanic; similar-app count not checked here) |
-| R4 | SHIP | Unknown | Unknown — pending: build network audit not run. Source has no network code and no SDKs; privacy policy URL not published |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown | Unknown — pending: store console record |
 | R6 | SHIP | Unknown | Unknown — pending: account owner |
 ## 17. Analytics and experiment readiness
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Pass | No in-app analytics code (grep); nothing to disclose |
+| E1 | HIT | Pass | No in-app analytics code (grep); nothing to disclose. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Pass | Event list in DESIGN.md "Key events (E2)". Nothing is logged or sent |
 | E3 | HIT | Fail | No retention targets written; the decision log is outside this game folder |
 ## 18. Playtest evidence

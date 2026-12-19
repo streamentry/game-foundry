@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "بالسحب: إذا لم يناسب شيء تسحب من المخزون. بالانسداد: لا سحب، تتخطى دورك. التغيير يبدأ لعبة جديدة.",
  "Sharp counts the tiles it can see. The round goes on.": "الحاد يحصي القطع التي يراها. تستمر الجولة.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "من يُنهي قطعه أولًا يحصل على النقاط المتبقية في يد الخصم. الجولة المسدودة تمنح الفارق. يفوز من يصل أولًا إلى 100.",
- "No ads, no account, no tracking. Plays offline.": "بلا إعلانات، بلا حساب، بلا تتبع. تعمل دون اتصال.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بلا إعلانات وبلا حساب. تعمل دون اتصال. ترسل إحصاءات استخدام مجهولة الهوية (يمكنك إيقافها).",
  "Language": "اللغة",
  "View the table": "عرض الطاولة",
  "Tap any tile to lead.": "اضغط على أي قطعة لتبدأ.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "شريط ذهبي تحت قطعة: آخر قطعة لُعبت",
  "Gold marker above a tile: where the hint points": "علامة ذهبية فوق قطعة: حيث يشير التلميح",
  "Face-down tiles: the computer's hand": "قطع مقلوبة: يد الحاسوب",
- "Pips: the total on your tiles": "النقاط: مجموع قطعك"
+ "Pips: the total on your tiles": "النقاط: مجموع قطعك",
+ "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

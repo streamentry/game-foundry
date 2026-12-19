@@ -938,7 +938,7 @@ func _open_menu() -> void:
 	_button(row, "Replay tips", _replay_tips, "paper", 17)
 	if records_text() != "":
 		Look.label(inner, records_text(), f_ui, 16, SHEET_MUTED)
-	Look.label(inner, "No ads, no account, no tracking. Plays offline.", f_ui, 16, SHEET_MUTED)
+	Look.label(inner, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", f_ui, 16, SHEET_MUTED)
 	_button(v, "Close", _close_sheets, "ink")
 
 

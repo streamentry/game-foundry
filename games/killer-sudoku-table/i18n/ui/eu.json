@@ -83,7 +83,7 @@
   "%s, selected": "%s, hautatuta",
   "Start this board again": "Hasi berriro taula hau",
   "A wrong number is slashed at once when Check as I go is on.": "Egiaztatu ahala piztuta dagoenean, zenbaki oker bat berehala marratzen da.",
-  "No ads, no account, no tracking. Plays offline.": "Iragarkirik, konturik edo jarraipenik ez. Lineaz kanpo jolasten du.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Iragarkirik ez, konturik ez. Konexiorik gabe jokatzen da. Erabilera-estatistika anonimoak bidaltzen ditu (desaktiba dezakezu).",
   "Journey": "Bidaia",
   "Solved %d of %d": "%d-tik %d ebatzi dira",
   "More boards": "Taula gehiago",
@@ -119,5 +119,7 @@
   "Two Hundred": "Berrehun",
   "Today's board is solved.": "Gaurko taula ebatzita dago.",
   "A new board is ready today.": "Taula berri bat prest dago gaur.",
-  "%d-day streak.": "%d eguneko segida."
+  "%d-day streak.": "%d eguneko segida.",
+  "Share anonymous usage statistics": "Partekatu erabilera-estatistika anonimoak",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Aplikazioa irekitzeen eta jolas-denboraren zenbaketa anonimoak gure zerbitzarira bidaltzen ditu. Desaktibatu bidaltzeari uzteko eta gailu honetatik ezabatzeko."
 }

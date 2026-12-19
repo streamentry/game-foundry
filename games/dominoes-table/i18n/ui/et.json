@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Tõmbega: kui miski ei sobi, tõmbad tõmbepakist. Blokiga: tõmbamist pole, jätad vahele. Muutmine alustab uut mängu.",
  "Sharp counts the tiles it can see. The round goes on.": "Terav loeb kive, mida ta näeb. Voor jätkub.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Kõigist kividest lahtisaamine annab teise käe allesjäänud silmad. Ummistunud voor annab vahe. Esimene 100-ni võidab.",
- "No ads, no account, no tracking. Plays offline.": "Ei mingeid reklaame, kontot ega jälgimist. Töötab ilma võrguta.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklaamideta, kontota. Töötab võrguühenduseta. Saadab anonüümset kasutusstatistikat (saad selle välja lülitada).",
  "Language": "Keel",
  "View the table": "Vaata lauda",
  "Tap any tile to lead.": "Alustamiseks puuduta suvalist kivi.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Kuldne riba kivi all: viimati mängitud kivi",
  "Gold marker above a tile: where the hint points": "Kuldne märk kivi kohal: kuhu vihje osutab",
  "Face-down tiles: the computer's hand": "Tagurpidi kivid: arvuti käsi",
- "Pips: the total on your tiles": "Silmad: sinu kivide summa"
+ "Pips: the total on your tiles": "Silmad: sinu kivide summa",
+ "Share anonymous usage statistics": "Jaga anonüümset kasutusstatistikat",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Saadab rakenduse avamiste ja mänguaja anonüümsed loendused meie oma serverisse. Lülita see välja, et saatmine lõpetada ja andmed sellest seadmest kustutada."
 }

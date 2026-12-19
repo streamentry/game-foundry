@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Démarre seulement sur demande. Rien n’est envoyé ni associé à vous."
+      "value": "Démarre seulement sur demande. Ces notes restent sur cet appareil."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Touchez « Guide-moi », puis revenez."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Partager des statistiques d'utilisation anonymes"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Envoie à notre propre serveur des décomptes anonymes d'ouvertures de l'app et de temps de jeu. Désactivez pour arrêter l'envoi et les effacer de cet appareil."
     }
   ]
 }

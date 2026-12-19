@@ -73,7 +73,7 @@
   "Language": "భాష",
   "Language: %s": "భాష: %s",
   "Replay tips": "సూచనలను మళ్లీ చూడండి",
-  "No ads, no account, no tracking. Plays offline.": "ప్రకటనలు లేవు, ఖాతా లేదు, ట్రాకింగ్ లేదు. ఆఫ్‌లైన్‌లో ఆడవచ్చు.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ప్రకటనలు లేవు, ఖాతా లేదు. ఆఫ్‌లైన్‌లో ఆడవచ్చు. అనామక వినియోగ గణాంకాలను పంపుతుంది (మీరు దీన్ని ఆఫ్ చేయవచ్చు).",
   "Journey": "ప్రయాణం",
   "1 board cleared": "1 పజిల్ క్లియర్ అయింది",
   "%d boards cleared": "%d పజిల్స్ క్లియర్ అయ్యాయి",
@@ -149,5 +149,7 @@
   "Larger text": "పెద్ద అక్షరాలు",
   "Makes all text a quarter larger.": "అన్ని అక్షరాలను పావు వంతు పెద్దవిగా చేస్తుంది.",
   "High contrast": "అధిక కాంట్రాస్ట్",
-  "Uses the strongest text colours for easier reading.": "సులభంగా చదవడానికి బలమైన వచన రంగులు వాడుతుంది."
+  "Uses the strongest text colours for easier reading.": "సులభంగా చదవడానికి బలమైన వచన రంగులు వాడుతుంది.",
+  "Share anonymous usage statistics": "అనామక వినియోగ గణాంకాలను పంచుకోండి",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "యాప్ తెరిచిన సార్లు మరియు ఆడిన సమయం యొక్క అనామక లెక్కలను మా సొంత సర్వర్‌కు పంపుతుంది. పంపడం ఆపడానికి మరియు ఈ పరికరం నుండి తొలగించడానికి దీన్ని ఆఫ్ చేయండి."
 }

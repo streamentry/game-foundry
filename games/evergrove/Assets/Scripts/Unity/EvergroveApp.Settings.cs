@@ -182,6 +182,9 @@ namespace Evergrove.UnityClient
                     when.horizontalOverflow = HorizontalWrapMode.Overflow;
                 }
             }
+            // Usage statistics (owner decision 2026-12-19): on by default, one switch to turn it off. Shown
+            // only when this build carries telemetry config; without it nothing is sent and there is no switch.
+            if (MosseloraTelemetry.Available) UsageStatisticsSwitch(panel.transform);
             // An even grid: every tile half the panel wide, the odd one out centred
             // at the same width, instead of widths set by each caption (I143).
             // Round tokens (I194): the picture and its on/off tone say it; the name is
@@ -197,6 +200,23 @@ namespace Evergrove.UnityClient
         }
 
         private const int SettingToken = 76;
+
+        // "Share anonymous usage statistics": a round on/off token like the other settings (the check mark
+        // shows on), its name spoken and shown on press-and-hold, and one short line saying what it sends.
+        // Off cancels a send in flight, deletes the queue and install id from this device and stays off.
+        private void UsageStatisticsSwitch(Transform panel)
+        {
+            bool on = MosseloraTelemetry.Consent;
+            GameObject row = Row(panel, "Settings row 4");
+            IconButton(row.transform, "Usage statistics setting",
+                GameLocalization.Text("telemetry_switch"), MosseloraArt.IconSettings, () => {
+                    MosseloraTelemetry.SetConsent(!MosseloraTelemetry.Consent);
+                    Rebuild();
+                }, SettingToken, on ? MosseloraTheme.ForestAction : MosseloraTheme.QuietAction,
+                false, null, false, 0, 0, true, stateOn: on);
+            Label(panel, "Usage statistics note", GameLocalization.Text("telemetry_about"),
+                14, 0, Moss, TextAnchor.MiddleCenter);
+        }
 
         private static void EvenTiles(Transform row)
         {

@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Vlastnou cestou: %d\nNič na zbieranie. Nič na stratu.",
  "A moment of your own": "Chvíľka len pre seba",
  "Resume or end your walk.\nYour time is yours.": "Pokračuj alebo ukonči prechádzku.\nTvoj čas je tvoj.",
- "Across all your walks: %d": "Vo všetkých tvojich prechádzkach: %d"
+ "Across all your walks: %d": "Vo všetkých tvojich prechádzkach: %d",
+ "Share anonymous usage statistics": "Zdieľať anonymné štatistiky používania",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Odosiela anonymné počty spustení aplikácie a času hrania na náš vlastný server. Vypnutím odosielanie zastavíte a údaje z tohto zariadenia vymažete."
 }

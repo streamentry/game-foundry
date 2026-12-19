@@ -73,7 +73,7 @@
   "Language": "ภาษา",
   "Language: %s": "ภาษา: %s",
   "Replay tips": "ดูคำแนะนำอีกครั้ง",
-  "No ads, no account, no tracking. Plays offline.": "ไม่มีโฆษณา ไม่ต้องมีบัญชี ไม่ติดตาม เล่นออฟไลน์ได้",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ไม่มีโฆษณา ไม่ต้องมีบัญชี เล่นแบบออฟไลน์ได้ ส่งสถิติการใช้งานแบบไม่ระบุตัวตน (ปิดได้)",
   "Journey": "การเดินทาง",
   "1 board cleared": "เคลียร์กระดานแล้ว 1 กระดาน",
   "%d boards cleared": "เคลียร์กระดานแล้ว %d กระดาน",
@@ -149,5 +149,7 @@
   "Larger text": "ข้อความขนาดใหญ่",
   "Makes all text a quarter larger.": "ทำให้ข้อความทั้งหมดใหญ่ขึ้นหนึ่งในสี่",
   "High contrast": "คอนทราสต์สูง",
-  "Uses the strongest text colours for easier reading.": "ใช้สีข้อความที่เข้มที่สุดเพื่ออ่านง่ายขึ้น"
+  "Uses the strongest text colours for easier reading.": "ใช้สีข้อความที่เข้มที่สุดเพื่ออ่านง่ายขึ้น",
+  "Share anonymous usage statistics": "แชร์สถิติการใช้งานแบบไม่ระบุตัวตน",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ส่งจำนวนครั้งที่เปิดแอปและเวลาเล่นแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเอง ปิดเพื่อหยุดส่งและลบข้อมูลออกจากอุปกรณ์นี้"
 }

@@ -49,7 +49,7 @@
   "Language: %s": "Taal: %s",
   "New game": "Nieuw spel",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Vier eigen schijven op een rij winnen. Een vol bord zonder vier is gelijkspel.",
-  "No ads, no account, no tracking. Plays offline.": "Geen advertenties, geen account, geen tracking. Speelt offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Geen advertenties, geen account. Speelt offline. Stuurt anonieme gebruiksstatistieken (je kunt dit uitzetten).",
   "Language": "Taal",
   "Back": "Terug",
   ", chosen": ", gekozen",
@@ -98,5 +98,7 @@
   "Larger text": "Grotere tekst",
   "Makes all text a quarter larger.": "Maakt alle tekst een kwart groter.",
   "High contrast": "Hoog contrast",
-  "Uses the strongest text colours for easier reading.": "Gebruikt de sterkste tekstkleuren voor makkelijker lezen."
+  "Uses the strongest text colours for easier reading.": "Gebruikt de sterkste tekstkleuren voor makkelijker lezen.",
+  "Share anonymous usage statistics": "Anonieme gebruiksstatistieken delen",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuurt anonieme tellingen van app-starts en speeltijd naar onze eigen server. Zet het uit om het versturen te stoppen en ze van dit apparaat te wissen."
 }

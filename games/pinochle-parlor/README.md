@@ -1,6 +1,6 @@
 # Pinochle Parlor
 
-Independent offline Godot 4.7.2 / GDScript engineering playtest. Original UI, no network, account, ads, payments, gambling, publishing or production approval.
+Independent offline Godot 4.7.2 / GDScript engineering playtest. Original UI, no account, ads, payments, gambling, publishing or production approval.
 
 ## Play
 Two-player single-deck practice variant against a computer. A 48-card deck contains two copies of A, 10, K, Q, J, 9 in each suit. Deal 12 each, reveal trump from stock bottom. Score opening-hand melds once, then play 24 tricks. While stock remains, follow-suit is optional; winner draws first and leads next. After stock ends, follow suit and beat the lead if able; otherwise trump if possible. Trick values A=11,10=10,K=4,Q=3,J=2,9=0, last trick +10. Highest combined meld/trick points wins the deal.

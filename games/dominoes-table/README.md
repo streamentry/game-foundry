@@ -1,6 +1,6 @@
 # Dominoes Table
 
-Offline Godot 4.7.2 / GDScript dominoes for one player against a simple computer opponent. Seeded rounds, Draw (default) or Block mode, undo for your last move inside a round, hints that explain themselves. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript dominoes for one player against a simple computer opponent. Seeded rounds, Draw (default) or Block mode, undo for your last move inside a round, hints that explain themselves. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Rules as built
 - Double-six set, 28 tiles. 7 each; the other 14 are the boneyard. A round number and mode always give the same deal.

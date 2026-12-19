@@ -77,7 +77,7 @@ Stones derive from `progress["cleared"]` alone; the save format did not change f
 
 ## Event list (E2)
 
-Defined for future store-side measurement only; the build records none of these and sends nothing. First launch (first-run panel shown), session start, session clear, session fail, chapter complete, hint shown (question, then plain), tap-select used (Hold on or Push away pressed), setting changed (pace, text size, reduce motion, stronger contrast).
+Defined for future store-side measurement only; the build records none of these and sends nothing. First launch (first-run panel shown), session start, session clear, session fail, chapter complete, hint shown (question, then plain), tap-select used (Hold on or Push away pressed), setting changed (pace, text size, reduce motion, stronger contrast). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Hidden rule and hints
 

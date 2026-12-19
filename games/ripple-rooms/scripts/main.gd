@@ -324,7 +324,7 @@ func _build_ui() -> void:
     reduce_check.button_pressed = reduced_motion
     reduce_check.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_check)
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16, MUTED))
+    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off).", 16, MUTED))
 
 func _add_cell(index: int) -> void:
     var item := Button.new()

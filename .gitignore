@@ -77,3 +77,10 @@ docs/improvements/*.jpg
 # Godot Android build template (installed at export time)
 /games/*/android/
 .scratch/
+
+# Build-time telemetry config (tools/telemetry_config.py): holds the ingestion key, never commit
+games/*/telemetry.cfg
+
+# Mosselora build-time telemetry config (EvergroveTelemetryBuild): holds the ingestion key, never commit
+games/evergrove/Assets/Resources/EvergroveTelemetry.json
+games/evergrove/Assets/Resources/EvergroveTelemetry.json.meta

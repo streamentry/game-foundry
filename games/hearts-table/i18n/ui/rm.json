@@ -69,7 +69,7 @@
  "Replay tips": "Consegls per giugar anc",
  "Language": "Lingua",
  "Language: %s": "Lingua: %s",
- "No ads, no account, no tracking. Plays offline.": "Nagins anunzis, nagin conto, nagins tracs. Funcziunescha sainza internet.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nagina reclama, nagin conto. Funcziuna offline. Trametta statisticas d'utilisaziun anonimas (ti pos deactivar quai).",
  "Device language": "Lingua dal apparat",
  "You shot the moon": "Vus avais tratg la glina",
  "%s shot the moon": "%s ha tratg la glina",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Dovra las colurs da text las pli fortas per leger pli simpel.",
  "%s, selected": "%s, tschernì",
  "Undone.": "Disfatg.",
- "%s, place %d, %s%d points": "%s, plazza %d, %s%d puncts"
+ "%s, place %d, %s%d points": "%s, plazza %d, %s%d puncts",
+ "Share anonymous usage statistics": "Cundivider statisticas d'utilisaziun anonimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trametta dumbraziuns anonimas da las aviertas da l'app e dal temp da gieu a noss agen server. Deactivescha per finir da trametter e per stizzar las datas da quest apparat."
 }

@@ -73,7 +73,7 @@
   "Language": "Ulimi",
   "Language: %s": "Ulimi: %s",
   "Replay tips": "Buka amacebiso futhi",
-  "No ads, no account, no tracking. Plays offline.": "Akukho izikhangiso, i-akhawunti, noma ukulandelela. Idlala ngaphandle kwe-inthanethi.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Azikho izikhangiso, ayikho i-akhawunti. Idlalwa ngaphandle kwe-inthanethi. Ithumela izibalo zokusetshenziswa ezingaziwa (ungayivala).",
   "Journey": "Uhambo",
   "1 board cleared": "Ibhodi eli-1 lisulwe",
   "%d boards cleared": "Amabhodi %d asulwe",
@@ -149,5 +149,7 @@
   "Larger text": "Umbhalo omkhulu",
   "Makes all text a quarter larger.": "Yenza wonke umbhalo ube mkhulu ngekota.",
   "High contrast": "Ukuqhathanisa okukhulu",
-  "Uses the strongest text colours for easier reading.": "Isebenzisa imibala yombhalo eqinile ukuze kufundeke kalula."
+  "Uses the strongest text colours for easier reading.": "Isebenzisa imibala yombhalo eqinile ukuze kufundeke kalula.",
+  "Share anonymous usage statistics": "Yabelana ngezibalo zokusetshenziswa ezingaziwa",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Ithumela izibalo ezingaziwa zokuvulwa kohlelo lokusebenza nesikhathi sokudlala kuseva yethu. Ivale ukuze uyeke ukuthumela futhi uzisuse kule divayisi."
 }

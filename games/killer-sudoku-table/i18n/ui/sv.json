@@ -83,7 +83,7 @@
   "%s, selected": "%s, vald",
   "Start this board again": "Börja om det här pusslet",
   "A wrong number is slashed at once when Check as I go is on.": "En fel siffra stryks direkt när Kontrollera löpande är på.",
-  "No ads, no account, no tracking. Plays offline.": "Inga annonser, inget konto, ingen spårning. Spelas offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklam, inget konto. Spelas offline. Skickar anonym användningsstatistik (du kan stänga av det).",
   "Journey": "Resan",
   "Solved %d of %d": "%d av %d lösta",
   "More boards": "Fler pussel",
@@ -119,5 +119,7 @@
   "Two Hundred": "Tvåhundra",
   "Today's board is solved.": "Dagens pussel är löst.",
   "A new board is ready today.": "Ett nytt pussel är klart idag.",
-  "%d-day streak.": "%d dagars svit."
+  "%d-day streak.": "%d dagars svit.",
+  "Share anonymous usage statistics": "Dela anonym användningsstatistik",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Skickar anonyma räkningar av appstarter och speltid till vår egen server. Stäng av för att sluta skicka och radera dem från den här enheten."
 }

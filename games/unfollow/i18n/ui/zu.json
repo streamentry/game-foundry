@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Abahambe ngendlela yabo: %d\nAkukho okuqoqwayo. Akukho okulahlekayo.",
  "A moment of your own": "Isikhashana sakho",
  "Resume or end your walk.\nYour time is yours.": "Qhubeka noma phetha ukuhamba kwakho.\nIsikhathi sakho sesakho.",
- "Across all your walks: %d": "Kuzo zonke izihambo zakho: %d"
+ "Across all your walks: %d": "Kuzo zonke izihambo zakho: %d",
+ "Share anonymous usage statistics": "Yabelana ngezibalo zokusetshenziswa ezingaziwa",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Ithumela izibalo ezingaziwa zokuvulwa kohlelo lokusebenza nesikhathi sokudlala kuseva yethu. Ivale ukuze uyeke ukuthumela futhi uzisuse kule divayisi."
 }

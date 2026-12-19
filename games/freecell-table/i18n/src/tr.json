@@ -66,7 +66,7 @@
   "Start over": "Baştan başla",
   "Previous deal": "Önceki dağıtım",
   "Language: %s": "Dil: %s",
-  "No ads, no account, no tracking. Plays offline.": "Reklam yok, hesap yok, takip yok. Çevrimdışı oynanır.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yok, hesap yok. Çevrimdışı oynanır. Anonim kullanım istatistikleri gönderir (kapatabilirsiniz).",
   "Today's deal · cleared": "Günün dağıtımı · tamamlandı",
   "Today's deal": "Günün dağıtımı",
   "This week: %d of 7 daily deals cleared": "Bu hafta: 7 günlük dağıtımdan %d tanesi tamamlandı",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Dokunuşlar, hatalar ve tamamlanan masalar için yumuşak sesler çalar.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Dokunuşlar, hatalar ve tamamlanan masalar için hafif titreşim verir.",
   "Makes all text a quarter larger.": "Tüm metni dörtte bir oranında büyütür.",
-  "Uses the strongest text colours for easier reading.": "Daha kolay okunması için en güçlü metin renklerini kullanır."
+  "Uses the strongest text colours for easier reading.": "Daha kolay okunması için en güçlü metin renklerini kullanır.",
+  "Share anonymous usage statistics": "Anonim kullanım istatistiklerini paylaş",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
 }

@@ -49,7 +49,7 @@
   "Language: %s": "Language: %s",
   "New game": "New game",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Four of your discs in a row wins. A full board with no four is a draw.",
-  "No ads, no account, no tracking. Plays offline.": "No ads, no account, no tracking. Plays offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).",
   "Language": "Language",
   "Back": "Back",
   ", chosen": ", chosen",
@@ -98,5 +98,7 @@
   "Larger text": "Larger text",
   "Makes all text a quarter larger.": "Makes all text a quarter larger.",
   "High contrast": "High contrast",
-  "Uses the strongest text colours for easier reading.": "Uses the strongest text colours for easier reading."
+  "Uses the strongest text colours for easier reading.": "Uses the strongest text colours for easier reading.",
+  "Share anonymous usage statistics": "Share anonymous usage statistics",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
 }

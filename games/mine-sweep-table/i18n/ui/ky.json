@@ -73,7 +73,7 @@
   "Language": "Тил",
   "Language: %s": "Тил: %s",
   "Replay tips": "Кеңештерди кайра көрүү",
-  "No ads, no account, no tracking. Plays offline.": "Жарнама, аккаунт жана көзөмөл жок. Офлайнда ойнолот.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Жарнамасыз, аккаунтсуз. Офлайн ойнолот. Анонимдүү колдонуу статистикасын жөнөтөт (өчүрсөңүз болот).",
   "Journey": "Сапар",
   "1 board cleared": "1 талаа тазаланды",
   "%d boards cleared": "%d талаа тазаланды",
@@ -149,5 +149,7 @@
   "Larger text": "Чоң текст",
   "Makes all text a quarter larger.": "Бардык текстти чейрегине чоңойтот.",
   "High contrast": "Жогорку контраст",
-  "Uses the strongest text colours for easier reading.": "Окуу оңой болушу үчүн текстин эң күчтүү түстөрүн колдонот."
+  "Uses the strongest text colours for easier reading.": "Окуу оңой болушу үчүн текстин эң күчтүү түстөрүн колдонот.",
+  "Share anonymous usage statistics": "Анонимдүү колдонуу статистикасын бөлүшүү",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Колдонмонун ачылыш санын жана оюн убактысын анонимдүү түрдө өз серверибизге жөнөтөт. Жөнөтүүнү токтотуп, бул түзмөктөн өчүрүү үчүн аны өчүрүңүз."
 }

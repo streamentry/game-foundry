@@ -128,7 +128,7 @@
  "Four-colour suits": "Bốn màu chất",
  "Short game: first to 300": "Ván ngắn: đến 300 trước",
  "Replay tips": "Mẹo chơi lại",
- "No ads, no account, no tracking. Plays offline.": "Không quảng cáo, không tài khoản, không theo dõi. Chơi ngoại tuyến.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Không quảng cáo, không cần tài khoản. Chơi ngoại tuyến. Gửi thống kê sử dụng ẩn danh (bạn có thể tắt).",
  "Language": "Ngôn ngữ",
  "Language: %s": "Ngôn ngữ: %s",
  "Device language": "Ngôn ngữ thiết bị",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Làm tất cả chữ lớn hơn một phần tư.",
  "Uses the strongest text colours for easier reading.": "Dùng màu chữ đậm nhất để dễ đọc hơn.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Phát âm thanh nhẹ khi chạm, khi sai và khi hoàn thành ván.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Rung nhẹ khi chạm, khi sai và khi hoàn thành ván."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Rung nhẹ khi chạm, khi sai và khi hoàn thành ván.",
+ "Share anonymous usage statistics": "Chia sẻ thống kê sử dụng ẩn danh",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi ẩn danh về máy chủ riêng của chúng tôi. Tắt đi để ngừng gửi và xóa chúng khỏi thiết bị này."
 }

@@ -117,7 +117,7 @@ Reduce motion shows every end state at once. Nothing flashes.
 
 ## Events (design only)
 
-This build records nothing and sends nothing. If store-provided analytics are ever not enough, these are the only events worth defining, and each would need a privacy review first: first launch, garden start, sweep (value banked), garden passed, garden taken as it stands, undo, hint shown, settings changed.
+This build records nothing and sends nothing. If store-provided analytics are ever not enough, these are the only events worth defining, and each would need a privacy review first: first launch, garden start, sweep (value banked), garden passed, garden taken as it stands, undo, hint shown, settings changed. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Accessibility notes
 

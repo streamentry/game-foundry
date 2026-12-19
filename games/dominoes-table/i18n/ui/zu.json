@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Thatha: uma kungafani lutho, thatha enqwabeni. Vimba: akukho ukuthatha, uyadlula. Ukushintsha kuqala umdlalo omusha.",
  "Sharp counts the tiles it can see. The round goes on.": "Ebukhali ibala amathayela ewabonayo. Umjikelezo uyaqhubeka.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Ukuqeda onke amathayela kunikeza amachashazi asele esandleni somunye. Umjikelezo ovaliwe unikeza amaphuzu okuhlukana. Owokuqala ukufinyelela ku-100 uyawina.",
- "No ads, no account, no tracking. Plays offline.": "Azikho izikhangiso, akukho i-akhawunti, akukho ukulandelela. Idlala ungaxhumene ne-inthanethi.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Azikho izikhangiso, ayikho i-akhawunti. Idlalwa ngaphandle kwe-inthanethi. Ithumela izibalo zokusetshenziswa ezingaziwa (ungayivala).",
  "Language": "Ulimi",
  "View the table": "Buka itafula",
  "Tap any tile to lead.": "Thinta noma yiliphi ithayela ukuze uqale.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Ibha yegolide ngaphansi kwethayela: elidlalwe kokugcina",
  "Gold marker above a tile: where the hint points": "Uphawu lwegolide ngaphezu kwethayela: lapho ithiphu ikhomba khona",
  "Face-down tiles: the computer's hand": "Amathayela aguqulwe: isandla sekhompyutha",
- "Pips: the total on your tiles": "Amachashazi: isiyonke samathayela akho"
+ "Pips: the total on your tiles": "Amachashazi: isiyonke samathayela akho",
+ "Share anonymous usage statistics": "Yabelana ngezibalo zokusetshenziswa ezingaziwa",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Ithumela izibalo ezingaziwa zokuvulwa kohlelo lokusebenza nesikhathi sokudlala kuseva yethu. Ivale ukuze uyeke ukuthumela futhi uzisuse kule divayisi."
 }

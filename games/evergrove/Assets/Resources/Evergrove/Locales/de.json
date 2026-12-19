@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Nur nach Antippen aktiv. Keine Übertragung oder Zuordnung."
+      "value": "Nur nach Antippen aktiv. Die Notizen bleiben auf diesem Gerät."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Tippe auf „Führe mich“, dann komm zurück."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Anonyme Nutzungsstatistiken teilen"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Sendet anonyme Zählungen von App-Starts und Spielzeit an unseren eigenen Server. Ausschalten beendet das Senden und löscht sie von diesem Gerät."
     }
   ]
 }

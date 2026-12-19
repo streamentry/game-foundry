@@ -26,7 +26,7 @@
  "Start over": "Počni ispočetka",
  "Previous deal": "Prethodna podjela",
  "Language: %s": "Jezik: %s",
- "No ads, no account, no tracking. Plays offline.": "Bez oglasa, bez računa, bez praćenja. Igra se offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez oglasa, bez računa. Igra se izvanmrežno. Šalje anonimnu statistiku korištenja (možete je isključiti).",
  "Language": "Jezik",
  ", chosen": ", odabrano",
  "Back": "Natrag",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Samo dobitne podjele",
  "Show pairs": "Prikaži parove",
- ", pairs with it": ", čini par s njom"
+ ", pairs with it": ", čini par s njom",
+ "Share anonymous usage statistics": "Dijeli anonimnu statistiku korištenja",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Šalje anonimne brojeve otvaranja aplikacije i vremena igranja na naš vlastiti poslužitelj. Isključite za prestanak slanja i brisanje s ovog uređaja."
 }

@@ -49,7 +49,7 @@
   "Language: %s": "语言：%s",
   "New game": "新游戏",
   "Four of your discs in a row wins. A full board with no four is a draw.": "自己的四枚棋子连成一线即获胜。棋盘下满且无人连成四子则为平局。",
-  "No ads, no account, no tracking. Plays offline.": "无广告，无需账号，不追踪。可离线游玩。",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "无广告，无需账号。可离线游玩。会发送匿名使用统计（可以关闭）。",
   "Language": "语言",
   "Back": "返回",
   ", chosen": "，已选",
@@ -98,5 +98,7 @@
   "Larger text": "更大字体",
   "Makes all text a quarter larger.": "所有文字放大四分之一。",
   "High contrast": "高对比度",
-  "Uses the strongest text colours for easier reading.": "使用最深的文字颜色，便于阅读。"
+  "Uses the strongest text colours for easier reading.": "使用最深的文字颜色，便于阅读。",
+  "Share anonymous usage statistics": "共享匿名使用统计",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "向我们自己的服务器发送应用打开次数和游戏时长的匿名统计。关闭后将停止发送，并从此设备删除这些数据。"
 }

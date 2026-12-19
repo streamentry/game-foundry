@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "З даборам: калі нічога не падыходзіць, бярыце з базара. Без дабору: браць нельга, вы прапускаеце ход. Змена рэжыму пачынае новую гульню.",
  "Sharp counts the tiles it can see. The round goes on.": "Пільны лічыць костачкі, якія бачыць. Раўнд працягваецца.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Выхад з усімі костачкамі прыносіць ачкі, што засталіся ў суперніка. Заблакаваны раўнд прыносіць розніцу. Перамагае той, хто першы набярэ 100.",
- "No ads, no account, no tracking. Plays offline.": "Без рэкламы, без уліковага запісу, без сачэння. Працуе афлайн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без рэкламы, без уліковага запісу. Працуе без інтэрнэту. Адпраўляе ананімную статыстыку выкарыстання (можна выключыць).",
  "Language": "Мова",
  "View the table": "Паказаць стол",
  "Tap any tile to lead.": "Націсніце любую костачку, каб пачаць.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Залатая палоска пад костачкай: апошняя згуляная",
  "Gold marker above a tile: where the hint points": "Залатая пазнака над костачкай: сюды паказвае падказка",
  "Face-down tiles: the computer's hand": "Костачкі кашулькай уверх: рука камп’ютара",
- "Pips: the total on your tiles": "Ачкі: сума на вашых костачках"
+ "Pips: the total on your tiles": "Ачкі: сума на вашых костачках",
+ "Share anonymous usage statistics": "Дзяліцца ананімнай статыстыкай выкарыстання",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Адпраўляе на наш уласны сервер ананімныя лічбы адкрыццяў праграмы і часу гульні. Выключыце, каб спыніць адпраўку і выдаліць іх з гэтай прылады."
 }

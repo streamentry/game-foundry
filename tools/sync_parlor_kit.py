@@ -10,6 +10,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sync_foundry_telemetry  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "shared" / "parlor-kit"
 VERSION = "parlor-kit v1 (2026-12-01)"
@@ -49,7 +52,9 @@ def main(argv: list[str]) -> int:
             else:
                 out.write_text(want)
         if not check:
-            print(f"synced {slug}")
+            # Every game ships factory telemetry (AGENTS.md): a new game gets it with its kit.
+            sync_foundry_telemetry.wire(slug)
+            print(f"synced {slug} (kit and telemetry)")
     return 1 if (check and drift) else 0
 
 

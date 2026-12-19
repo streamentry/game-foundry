@@ -66,7 +66,7 @@
   "Start over": "Bắt đầu lại",
   "Previous deal": "Ván trước",
   "Language: %s": "Ngôn ngữ: %s",
-  "No ads, no account, no tracking. Plays offline.": "Không quảng cáo, không tài khoản, không theo dõi. Chơi được khi ngoại tuyến.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Không quảng cáo, không cần tài khoản. Chơi ngoại tuyến. Gửi thống kê sử dụng ẩn danh (bạn có thể tắt).",
   "Today's deal · cleared": "Ván hôm nay · đã hoàn thành",
   "Today's deal": "Ván hôm nay",
   "This week: %d of 7 daily deals cleared": "Tuần này: đã hoàn thành %d trên 7 ván hằng ngày",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Phát âm thanh nhẹ khi chạm, khi mắc lỗi và khi hoàn thành bàn chơi.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Rung nhẹ khi chạm, khi mắc lỗi và khi hoàn thành bàn chơi.",
   "Makes all text a quarter larger.": "Tăng cỡ toàn bộ chữ thêm một phần tư.",
-  "Uses the strongest text colours for easier reading.": "Dùng màu chữ đậm nhất để dễ đọc hơn."
+  "Uses the strongest text colours for easier reading.": "Dùng màu chữ đậm nhất để dễ đọc hơn.",
+  "Share anonymous usage statistics": "Chia sẻ thống kê sử dụng ẩn danh",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi ẩn danh về máy chủ riêng của chúng tôi. Tắt đi để ngừng gửi và xóa chúng khỏi thiết bị này."
 }

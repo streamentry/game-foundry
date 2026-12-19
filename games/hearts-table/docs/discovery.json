@@ -63,8 +63,8 @@
   ],
   "claim_trace": [
     {
-      "claim": "Plays offline, no ads, no account, no data collection",
-      "build_evidence": "Godot build with no network, ads or analytics SDKs (games/hearts-table/project.godot, export_presets.cfg)",
+      "claim": "Plays offline, no ads, no account, anonymous usage statistics that can be turned off",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry only (games/hearts-table/project.godot, export_presets.cfg)",
       "test_evidence": "tools/run_game_tests.sh games/hearts-table"
     },
     {
@@ -90,6 +90,6 @@
     "min_cohort": null,
     "organic_installs_60d": 300,
     "review_date": "2027-02-28",
-    "attribution_limitations": "Store consoles report search vs browse only per platform; no in-app analytics; small numbers"
+    "attribution_limitations": "Store consoles report search vs browse only per platform; in-app first-party telemetry counts opens and sessions only, not search source; small numbers"
   }
 }

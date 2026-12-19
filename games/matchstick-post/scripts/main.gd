@@ -3,6 +3,7 @@ extends Control
 const Rules = preload("res://scripts/rules.gd")
 const Board = preload("res://scripts/board.gd")
 const PuzzleNames = preload("res://scripts/puzzle_names.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const SAVE = "user://matchstick_post_v1.cfg"
 const INK = Color("#443529")
 var puzzles: Array = []
@@ -140,6 +141,12 @@ func build() -> void:
 	motion_button=button("",toggle_motion)
 	row4.add_child(motion_button)
 	apply_motion_label()
+	# Usage statistics switch on its own row under the display buttons (only with telemetry config).
+	var stats := Telemetry.switch_in(body)
+	if stats != null:
+		stats.add_theme_font_size_override("font_size",18)
+		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+			stats.add_theme_color_override(state,INK)
 	body.add_child(label("Only digit sticks move. Operators stay fixed. No timer.",16))
 	apply_text()
 

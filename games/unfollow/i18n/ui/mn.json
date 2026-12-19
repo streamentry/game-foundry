@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Өөрсдийн замаар явсан: %d\nЦуглуулах зүйл алга. Алдах зүйл алга.",
  "A moment of your own": "Өөртөө зориулсан мөч",
  "Resume or end your walk.\nYour time is yours.": "Үргэлжлүүлэх эсвэл алхалтаа дуусгах.\nЦаг таных.",
- "Across all your walks: %d": "Таны бүх алхалтад: %d"
+ "Across all your walks: %d": "Таны бүх алхалтад: %d",
+ "Share anonymous usage statistics": "Нэргүй ашиглалтын статистик хуваалцах",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Аппыг нээсэн тоо, тоглосон хугацааны нэргүй тооллогыг манай өөрийн сервер рүү илгээнэ. Илгээхийг зогсоож, энэ төхөөрөмжөөс устгахын тулд унтраана уу."
 }

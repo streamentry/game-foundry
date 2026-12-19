@@ -26,7 +26,7 @@
  "Start over": "Почати заново",
  "Previous deal": "Попередня роздача",
  "Language: %s": "Мова: %s",
- "No ads, no account, no tracking. Plays offline.": "Без реклами, без облікового запису, без відстеження. Працює офлайн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без облікового запису. Працює офлайн. Надсилає анонімну статистику використання (можна вимкнути).",
  "Language": "Мова",
  ", chosen": ", вибрано",
  "Back": "Назад",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Лише вигравані роздачі",
  "Show pairs": "Показувати пари",
- ", pairs with it": ", пара до неї"
+ ", pairs with it": ", пара до неї",
+ "Share anonymous usage statistics": "Надсилати анонімну статистику використання",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш власний сервер анонімні лічильники запусків застосунку й часу гри. Вимкніть, щоб припинити надсилання й видалити їх із цього пристрою."
 }

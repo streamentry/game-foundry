@@ -1897,3 +1897,11 @@ Stop rollout on any interrupted turn, duplicate request, lost state or inaccessi
 - 2026-12-19 — **Tangram Atelier 1.3.0 submitted:** iOS 1.3.0 (13) WAITING_FOR_REVIEW (resubmitted after the guideline 4 iPad rejection); Play 1.3.0 (13) Changes in review. Not approved or live.
 - 2026-12-19 — **ASO daily (third run): Takuzu Lab 1.0.3 — "?" help sheet, calmer play screen (98 → 58 words) and the new name "Takuzu Lab: Binary Puzzle".** Its unsubmitted iOS build 10 predated the 2026-12-13 polish, so it needs a rebuild. Ranks #26 for "takuzu" in a top 10 of ≤ 195 ratings; 24 of 75 rival 1–3★ reviews cite ads. The category is too small to reach 1,000 MAU alone; best move available tonight. 31/31 tests. See docs/research/aso-daily/20261219c.md.
 - 2026-12-19 — **Takuzu Lab 1.0.3 (11) submitted to both stores.** Built from main 59c63467 (PR #486, 8/8 checks). iOS WAITING_FOR_REVIEW as "Takuzu Lab: Binary Puzzle" (submission 5e9f4e82; 1.0.0 stays live); Play production code 11 committed with the new en-US title. Not approved or live yet. `asc_listing_text.py` now skips categories when the master has none.
+
+## 2026-12-14 — Opt-in factory telemetry built, not enabled
+
+**Decision:** build the client (Godot kit, Mosselora C# port) so the owner can choose with real code in hand; ship it off and compiled out. **Unknown:** whether any title should collect usage data at all, given every store answer says it does not. **Stop rule:** no game vendors it and no store build defines it until the owner reconciles the declarations in [the decision record](../decisions/2026-12-14-factory-telemetry-opt-in.md).
+
+## 2026-12-19 — Factory telemetry on by default in every game
+
+**Decision (owner):** every game, existing and new, ships the first-party telemetry client, on by default with a "Share anonymous usage statistics" switch in Settings; agents wire it automatically. Supersedes the 2026-12-14 opt-in entry. **Evidence needed:** opens, sessions and active days per game from the factory service, which the launch measurement plan lacked. **Stop rule:** if the store reviews or the owner's legal review reject the disclosure, switch the release builds dark (no config) until the text is fixed. Record: [decision](../decisions/2026-12-19-factory-telemetry-default-on.md).

@@ -83,7 +83,7 @@
   "%s, selected": "%s, ਚੁਣਿਆ ਗਿਆ",
   "Start this board again": "ਇਹ ਪਹੇਲੀ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ",
   "A wrong number is slashed at once when Check as I go is on.": "ਜਾਂਦੇ ਹੋਏ ਜਾਂਚੋ ਚਾਲੂ ਹੋਣ 'ਤੇ ਗ਼ਲਤ ਅੰਕ ਤੁਰੰਤ ਕੱਟਿਆ ਜਾਂਦਾ ਹੈ।",
-  "No ads, no account, no tracking. Plays offline.": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਕੋਈ ਖਾਤਾ ਨਹੀਂ, ਕੋਈ ਟ੍ਰੈਕਿੰਗ ਨਹੀਂ। ਔਫ਼ਲਾਈਨ ਖੇਡਿਆ ਜਾਂਦਾ ਹੈ।",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਕੋਈ ਖਾਤਾ ਨਹੀਂ। ਆਫ਼ਲਾਈਨ ਖੇਡੋ। ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ ਭੇਜਦਾ ਹੈ (ਤੁਸੀਂ ਇਸਨੂੰ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ)।",
   "Journey": "ਸਫ਼ਰ",
   "Solved %d of %d": "%d ਵਿੱਚੋਂ %d ਹੱਲ ਹੋਈਆਂ",
   "More boards": "ਹੋਰ ਪਹੇਲੀਆਂ",
@@ -119,5 +119,7 @@
   "Two Hundred": "ਦੋ ਸੌ",
   "Today's board is solved.": "ਅੱਜ ਦੀ ਪਹੇਲੀ ਹੱਲ ਹੋ ਗਈ ਹੈ।",
   "A new board is ready today.": "ਅੱਜ ਨਵੀਂ ਪਹੇਲੀ ਤਿਆਰ ਹੈ।",
-  "%d-day streak.": "%d ਦਿਨਾਂ ਦੀ ਲੜੀ।"
+  "%d-day streak.": "%d ਦਿਨਾਂ ਦੀ ਲੜੀ।",
+  "Share anonymous usage statistics": "ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ ਸਾਂਝੇ ਕਰੋ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ਐਪ ਖੋਲ੍ਹਣ ਅਤੇ ਖੇਡਣ ਦੇ ਸਮੇਂ ਦੀ ਗੁਮਨਾਮ ਗਿਣਤੀ ਸਾਡੇ ਆਪਣੇ ਸਰਵਰ ਨੂੰ ਭੇਜਦਾ ਹੈ। ਭੇਜਣਾ ਰੋਕਣ ਅਤੇ ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾਉਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।"
 }

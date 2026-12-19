@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "摸牌式：没有牌可出时，从牌堆摸牌。堵牌式：不能摸牌，只能跳过。更改后会开始新游戏。",
  "Sharp counts the tiles it can see. The round goes on.": "敏锐会记住它能看到的牌。本轮继续。",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "出完所有的牌，可得到对方手中剩余的点数。堵死的一轮，得分为双方点数之差。先到 100 分者获胜。",
- "No ads, no account, no tracking. Plays offline.": "无广告，无需账号，无追踪。可离线游玩。",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "无广告，无需账号。可离线游玩。会发送匿名使用统计（可以关闭）。",
  "Language": "语言",
  "View the table": "查看牌桌",
  "Tap any tile to lead.": "点任意一张牌开局。",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "牌下的金色横条：最后打出的牌",
  "Gold marker above a tile: where the hint points": "牌上方的金色标记：提示所指的位置",
  "Face-down tiles: the computer's hand": "背面朝上的牌：电脑的手牌",
- "Pips: the total on your tiles": "点数：你手中牌的总和"
+ "Pips: the total on your tiles": "点数：你手中牌的总和",
+ "Share anonymous usage statistics": "共享匿名使用统计",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "向我们自己的服务器发送应用打开次数和游戏时长的匿名统计。关闭后将停止发送，并从此设备删除这些数据。"
 }

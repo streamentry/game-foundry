@@ -92,7 +92,7 @@ namespace Evergrove.UnityClient
             {
                 Button(content, "Playtest consent", GameLocalization.Text("record"),
                     StartParticipantView, 48);
-                Label(content, "No tracking by default",
+                Label(content, "Playtest notes stay on device",
                     GameLocalization.Text("privacy"),
                     12, 43, Moss, TextAnchor.MiddleCenter);
             }
@@ -123,7 +123,7 @@ namespace Evergrove.UnityClient
             else if (!returnDiary.Consented)
             {
                 Label(content, "Consent",
-                    "Records only the local dates this app is opened on this device. Nothing is uploaded. Delete any time.",
+                    "Records only the local dates this app is opened on this device. The dates are never uploaded. Delete any time.",
                     12, 43, Moss, TextAnchor.MiddleCenter);
                 Button(content, "Agree and record dates", "Agree and record dates",
                     () => {

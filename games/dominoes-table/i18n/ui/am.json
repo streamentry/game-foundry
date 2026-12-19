@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ውሰድ፦ ምንም ካልመጠነ ከክምሩ ይውሰዱ። ዝጋ፦ መውሰድ የለም፣ ማለፍ ብቻ። ሲቀይሩ አዲስ ጨዋታ ይጀምራል።",
  "Sharp counts the tiles it can see. The round goes on.": "ብልሁ ኮምፒውተር የሚያያቸውን ሰቅሎች ይቆጥራል። ዙሩ ይቀጥላል።",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "ሁሉንም ሰቅሎች ሲጨርሱ በሌላኛው እጅ የቀሩት ነጥቦች ውጤት ይሆናሉ። በተዘጋ ዙር ልዩነቱ ውጤት ይሆናል። መጀመሪያ 100 የደረሰ ያሸንፋል።",
- "No ads, no account, no tracking. Plays offline.": "ማስታወቂያ የለም፣ መለያ የለም፣ ክትትል የለም። ያለ በይነመረብ ይሠራል።",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ማስታወቂያ የለም፣ መለያ የለም። ያለ በይነመረብ ይሠራል። ስም-አልባ የአጠቃቀም ስታቲስቲክስ ይልካል (ማጥፋት ይችላሉ)።",
  "Language": "ቋንቋ",
  "View the table": "ጠረጴዛውን ይመልከቱ",
  "Tap any tile to lead.": "ለመጀመር ማንኛውንም ሰቅል ይንኩ።",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ከሰቅል በታች የወርቅ መስመር፦ በመጨረሻ የተጫወተው ሰቅል",
  "Gold marker above a tile: where the hint points": "ከሰቅል በላይ የወርቅ ምልክት፦ ፍንጩ የሚያመለክትበት",
  "Face-down tiles: the computer's hand": "የተደፉ ሰቅሎች፦ የኮምፒውተሩ እጅ",
- "Pips: the total on your tiles": "ነጥቦች፦ በሰቅሎችዎ ላይ ያለው ድምር"
+ "Pips: the total on your tiles": "ነጥቦች፦ በሰቅሎችዎ ላይ ያለው ድምር",
+ "Share anonymous usage statistics": "ስም-አልባ የአጠቃቀም ስታቲስቲክስ አጋራ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "የመተግበሪያ መክፈቻዎችን እና የጨዋታ ጊዜን ስም-አልባ ቆጠራዎች ወደ የራሳችን አገልጋይ ይልካል። መላክን ለማቆም እና ከዚህ መሣሪያ ለመሰረዝ ያጥፉት።"
 }

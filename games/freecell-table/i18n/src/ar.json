@@ -66,7 +66,7 @@
   "Start over": "ابدأ من جديد",
   "Previous deal": "التوزيعة السابقة",
   "Language: %s": "اللغة: %s",
-  "No ads, no account, no tracking. Plays offline.": "بلا إعلانات، وبلا حساب، وبلا تتبّع. يعمل دون اتصال.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بلا إعلانات وبلا حساب. تعمل دون اتصال. ترسل إحصاءات استخدام مجهولة الهوية (يمكنك إيقافها).",
   "Today's deal · cleared": "توزيعة اليوم · مكتملة",
   "Today's deal": "توزيعة اليوم",
   "This week: %d of 7 daily deals cleared": "هذا الأسبوع: %d من 7 توزيعات يومية مكتملة",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "يشغّل أصواتاً خافتة عند النقر والأخطاء وعند حل اللوحة.",
   "Gives a light vibration for taps, mistakes and solved boards.": "يصدر اهتزازاً خفيفاً عند النقر والأخطاء وعند حل اللوحة.",
   "Makes all text a quarter larger.": "يكبّر كل النصوص بمقدار الربع.",
-  "Uses the strongest text colours for easier reading.": "يستخدم ألوان النص الأقوى لقراءة أسهل."
+  "Uses the strongest text colours for easier reading.": "يستخدم ألوان النص الأقوى لقراءة أسهل.",
+  "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

@@ -69,7 +69,7 @@
  "Replay tips": "Replay tips",
  "Language": "Language",
  "Language: %s": "Language: %s",
- "No ads, no account, no tracking. Plays offline.": "No ads, no account, no tracking. Plays offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).",
  "Device language": "Device language",
  "You shot the moon": "You shot the moon",
  "%s shot the moon": "%s shot the moon",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Uses the strongest text colours for easier reading.",
  "%s, selected": "%s, selected",
  "Undone.": "Undone.",
- "%s, place %d, %s%d points": "%s, place %d, %s%d points"
+ "%s, place %d, %s%d points": "%s, place %d, %s%d points",
+ "Share anonymous usage statistics": "Share anonymous usage statistics",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
 }

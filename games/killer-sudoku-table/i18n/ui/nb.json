@@ -83,7 +83,7 @@
   "%s, selected": "%s, valgt",
   "Start this board again": "Start dette brettet på nytt",
   "A wrong number is slashed at once when Check as I go is on.": "Et feil tall blir streket over med en gang når Sjekk underveis er på.",
-  "No ads, no account, no tracking. Plays offline.": "Ingen annonser, ingen konto, ingen sporing. Spilles offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklame, ingen konto. Kan spilles uten nett. Sender anonym bruksstatistikk (du kan slå det av).",
   "Journey": "Reise",
   "Solved %d of %d": "%d av %d løst",
   "More boards": "Flere brett",
@@ -119,5 +119,7 @@
   "Two Hundred": "To hundre",
   "Today's board is solved.": "Dagens brett er løst.",
   "A new board is ready today.": "Et nytt brett er klart i dag.",
-  "%d-day streak.": "%d dagers rekke."
+  "%d-day streak.": "%d dagers rekke.",
+  "Share anonymous usage statistics": "Del anonym bruksstatistikk",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme tellinger av appåpninger og spilletid til vår egen server. Slå av for å stoppe sendingen og slette dem fra denne enheten."
 }

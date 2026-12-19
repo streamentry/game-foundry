@@ -69,7 +69,7 @@
  "Replay tips": "Συμβουλές για επανάληψη",
  "Language": "Γλώσσα",
  "Language: %s": "Γλώσσα: %s",
- "No ads, no account, no tracking. Plays offline.": "Χωρίς διαφημίσεις, χωρίς λογαριασμό, χωρίς παρακολούθηση. Παίζει εκτός σύνδεσης.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Χωρίς διαφημίσεις, χωρίς λογαριασμό. Παίζεται εκτός σύνδεσης. Στέλνει ανώνυμα στατιστικά χρήσης (μπορείτε να το απενεργοποιήσετε).",
  "Device language": "Γλώσσα συσκευής",
  "You shot the moon": "Πυροβολήσατε το φεγγάρι",
  "%s shot the moon": "Ο %s πυροβόλησε το φεγγάρι",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Χρησιμοποιεί τα πιο έντονα χρώματα κειμένου για ευκολότερη ανάγνωση.",
  "%s, selected": "%s, επιλεγμένο",
  "Undone.": "Αναιρέθηκε.",
- "%s, place %d, %s%d points": "%s, θέση %d, %s%d πόντοι"
+ "%s, place %d, %s%d points": "%s, θέση %d, %s%d πόντοι",
+ "Share anonymous usage statistics": "Κοινοποίηση ανώνυμων στατιστικών χρήσης",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει ανώνυμες μετρήσεις ανοιγμάτων της εφαρμογής και χρόνου παιχνιδιού στον δικό μας διακομιστή. Απενεργοποιήστε το για να σταματήσει η αποστολή και να διαγραφούν από αυτή τη συσκευή."
 }

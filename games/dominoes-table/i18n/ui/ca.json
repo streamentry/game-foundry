@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Robatori: si res no encaixa, robes del pou. Tancat: sense robar, passes. Canviar-ho inicia una partida nova.",
  "Sharp counts the tiles it can see. The round goes on.": "Llest compta les fitxes que pot veure. La ronda continua.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Quedar-se sense fitxes dona els punts que queden a l'altra mà. Una ronda tancada dona la diferència. Guanya qui arribi primer a 100.",
- "No ads, no account, no tracking. Plays offline.": "Sense anuncis, sense compte, sense seguiment. Funciona sense connexió.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sense anuncis, sense compte. Funciona sense connexió. Envia estadístiques d'ús anònimes (ho pots desactivar).",
  "Language": "Idioma",
  "View the table": "Mira la taula",
  "Tap any tile to lead.": "Toca qualsevol fitxa per sortir.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Barra daurada sota una fitxa: l'última jugada",
  "Gold marker above a tile: where the hint points": "Marca daurada sobre una fitxa: on assenyala la pista",
  "Face-down tiles: the computer's hand": "Fitxes de cara avall: la mà de l'ordinador",
- "Pips: the total on your tiles": "Punts: el total de les teves fitxes"
+ "Pips: the total on your tiles": "Punts: el total de les teves fitxes",
+ "Share anonymous usage statistics": "Comparteix estadístiques d'ús anònimes",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia recomptes anònims d'obertures de l'app i de temps de joc al nostre propi servidor. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu."
 }

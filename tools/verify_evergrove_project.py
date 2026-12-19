@@ -127,7 +127,7 @@ localization_source = (game / "Assets" / "Scripts" / "Core" / "GameLocalization.
 ids_block = re.search(r"private static readonly string\[\] Ids = \{([\s\S]*?)\};", localization_source)
 assert ids_block, "canonical translation IDs not found"
 keys = re.findall(r'"([^"]+)"', ids_block.group(1))
-assert len(keys) == 145 and len(keys) == len(set(keys)), "canonical locale key set drifted"
+assert len(keys) == 147 and len(keys) == len(set(keys)), "canonical locale key set drifted"
 bundle_dir = game / "Assets" / "Resources" / "Evergrove" / "Locales"
 supported = {
     "zh-Hans", "zh-Hant", "es", "pt-BR", "fr", "de", "ja", "ko", "ar",
@@ -167,6 +167,44 @@ assert "GardenTransfer.Export(world" in ui and "GardenTransfer.TryImport(" in ui
 assert "GUIUtility.systemCopyBuffer" in ui and "Confirm garden restore" in ui
 assert "Cancel garden restore" in ui and "SaveWorld(); // same persistence path" in ui
 print(f"Evergrove language assets: English source + {len(supported)} complete offline catalogs, {len(keys)} keys each")
+
+# Privacy truth since the owner decision of 2026-12-19: no account wall, no ads, no third-party
+# analytics or ad SDK; anonymous usage statistics only through the first-party client, on by default
+# with a Settings switch to turn them off, and nothing at all in a build without telemetry config.
+unity_connect = (game / "ProjectSettings" / "UnityConnectSettings.asset").read_text()
+for service in ("UnityAnalyticsSettings", "UnityAdsSettings", "UnityPurchasingSettings"):
+    block = unity_connect.split(service + ":", 1)[1].split("\n  ", 2)[0:2]
+    assert "m_Enabled: 0" in block[0] + block[1], service + " must stay disabled"
+manifest_text = (game / "Packages" / "manifest.json").read_text().lower()
+for sdk in ("com.unity.analytics", "com.unity.services.analytics", "com.unity.ads", "com.unity.purchasing",
+            "firebase", "gameanalytics", "appsflyer", "adjust", "facebook", "applovin", "ironsource",
+            "amplitude", "mixpanel", "sentry"):
+    assert sdk not in manifest_text, "third-party analytics/ads/purchase SDK in the manifest: " + sdk
+network_users = []
+for path in sorted(unity_dir.rglob("*.cs")):
+    if path.name == "WorldClient.cs" or path.name.startswith("Dev") or "/Dev/" in str(path):
+        continue
+    if "UnityWebRequest" in path.read_text(encoding="utf-8"):
+        network_users.append(path.name)
+assert network_users == ["MosseloraTelemetry.cs"], ("only the usage statistics client may make requests", network_users)
+glue = (unity_dir / "MosseloraTelemetry.cs").read_text()
+assert "#if EVERGROVE_TELEMETRY" not in glue and "#if EVERGROVE_TELEMETRY" not in ui, "telemetry is no longer define-gated"
+assert re.findall(r"new UnityWebRequest\(([^,]+),", glue) == ["client.EndpointUrl"], "telemetry goes only to the configured endpoint"
+assert not re.search(r'"https?://', glue), "no hard-coded URL in the usage statistics client"
+assert "if (config == null) return;" in glue, "a build without telemetry config creates and sends nothing"
+assert "if (MosseloraTelemetry.Available) UsageStatisticsSwitch(panel.transform);" in ui, "Settings switch missing"
+assert 'GameLocalization.Text("telemetry_switch")' in ui and "telemetry_switch" in keys and "telemetry_about" in keys
+for forbidden in ("sign in", "sign-in", "login", "log in", "create account"):
+    assert forbidden not in ui.lower(), "no account wall on any screen: " + forbidden
+build_step = (game / "Assets" / "Editor" / "EvergroveTelemetryBuild.cs").read_text()
+assert "extraScriptingDefines" not in editor, "the build passes no telemetry define"
+assert "EvergroveTelemetryBuild.Restore();" in editor.split("finally", 2)[-1], "staged telemetry config is deleted in finally"
+assert '"TELEMETRY_" + name' in build_step and '"EVERGROVE_TELEMETRY_" + name' in build_step
+assert "PlayerSettings.Android.forceInternetPermission = true;" in editor
+assert "ForceInternetPermission: 1" in (game / "ProjectSettings" / "ProjectSettings.asset").read_text(), (
+    "Android must declare INTERNET for usage statistics"
+)
+print("Evergrove privacy truth: no account wall, no ads or third-party SDKs, first-party usage statistics with a Settings switch: OK")
 
 # BLD-007 release-candidate source guard: every research/dev-only identifier in
 # Assets/ must sit inside an approved research guard (its #else branch does not count).

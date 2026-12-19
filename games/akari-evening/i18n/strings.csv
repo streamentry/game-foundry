@@ -56,7 +56,7 @@ cross note,cross note
 "All open squares lit, and no lamps see each other.","All open squares lit, and no lamps see each other."
 Two lamps see each other. Put a wall or move one lamp.,Two lamps see each other. Put a wall or move one lamp.
 A numbered wall has more bulbs than allowed.,A numbered wall has more bulbs than allowed.
-"lamp in conflict","lamp, in conflict"
+lamp in conflict,"lamp, in conflict"
 Challenge text prepared where clipboard access allows.,Challenge text prepared where clipboard access allows.
 : play puzzle %d,: play puzzle %d
 This lamp does not belong here. Tap it to change it.,This lamp does not belong here. Tap it to change it.
@@ -85,3 +85,5 @@ hint,hint
 "Look at the wall marked %d in row %d, column %d: it still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square needs a lamp.","Look at the wall marked %d in row %d, column %d: it still needs %d lamp(s), and only %d open square(s) beside it can take one. The highlighted square needs a lamp."
 "Look at the wall marked %d in row %d, column %d: it already has its %d lamp(s), so the highlighted square stays dark.","Look at the wall marked %d in row %d, column %d: it already has its %d lamp(s), so the highlighted square stays dark."
 "A cross note marks row %d, column %d as dark.","A cross note marks row %d, column %d as dark."
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

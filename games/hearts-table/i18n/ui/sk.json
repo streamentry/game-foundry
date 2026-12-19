@@ -69,7 +69,7 @@
  "Replay tips": "Tipy na hranie",
  "Language": "Jazyk",
  "Language: %s": "Jazyk: %s",
- "No ads, no account, no tracking. Plays offline.": "Bez reklám, bez účtu, bez sledovania. Hrá sa offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklám, bez účtu. Hrá sa offline. Odosiela anonymné štatistiky používania (môžete ich vypnúť).",
  "Device language": "Jazyk zariadenia",
  "You shot the moon": "Vystrelili ste mesiac",
  "%s shot the moon": "%s vystrelil mesiac",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Používa najsilnejšie farby textu pre ľahšie čítanie.",
  "%s, selected": "%s, vybrané",
  "Undone.": "Vrátené späť.",
- "%s, place %d, %s%d points": "%s, miesto %d, %s%d bodov"
+ "%s, place %d, %s%d points": "%s, miesto %d, %s%d bodov",
+ "Share anonymous usage statistics": "Zdieľať anonymné štatistiky používania",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Odosiela anonymné počty spustení aplikácie a času hrania na náš vlastný server. Vypnutím odosielanie zastavíte a údaje z tohto zariadenia vymažete."
 }

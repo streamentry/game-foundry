@@ -5,7 +5,7 @@
   "also_called": [],
   "seo_title": "Tap Puzzle Offline, 60 Stages, No Ads | The Second Arrow",
   "meta_description": "The Second Arrow is an offline tap puzzle with 60 stages. Tap each Second Arrow before it reaches the centre of the ridge. No ads, no account.",
-  "answer": "The Second Arrow is an offline tap puzzle with 60 stages, no account, no ads and no network. First Arrows always land, and you tap each Second Arrow before it reaches the centre of the ridge. Steadiness starts full and goes down when an arrow reaches the centre or a First Arrow lands. Each stage ends when every wave is cleared.",
+  "answer": "The Second Arrow is an offline tap puzzle with 60 stages, no account and no ads. It sends anonymous usage statistics you can switch off in Settings. First Arrows always land, and you tap each Second Arrow before it reaches the centre of the ridge. Steadiness starts full and goes down when an arrow reaches the centre or a First Arrow lands. Each stage ends when every wave is cleared.",
   "how_to_play": [
     "During a First Arrow's countdown, press ABSORB or DODGE, or press neither. The First Arrow lands either way.",
     "Tap a Second Arrow on the ridge to clear it, or press DISSOLVE NEAREST to clear the one closest to the centre.",
@@ -53,7 +53,7 @@
   ],
   "sources": [
     {
-      "claim": "offline, no account, no ads, no network, 60 stages, First Arrows always land, Second Arrows tapped before the centre, Steadiness, Slow or Normal pace, text size up to 150 percent, reduce motion",
+      "claim": "offline, no account, no ads, anonymous usage statistics with an off switch, 60 stages, First Arrows always land, Second Arrows tapped before the centre, Steadiness, Slow or Normal pace, text size up to 150 percent, reduce motion",
       "file": "games/second-arrow/docs/store/en-US.json"
     },
     {

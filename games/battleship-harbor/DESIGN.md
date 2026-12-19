@@ -231,6 +231,8 @@ Every ten journey boards form a chapter, named in `scripts/chapters.gd` (15 name
 
 ## Events
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 The game collects no analytics and sends no in-game events. Measurement uses App Store Connect and Play Console reports (installs, crashes, and retention as those consoles report them). The points where each checklist event would be recorded, if an event system is added later, are:
 
 | Event | Where in code |

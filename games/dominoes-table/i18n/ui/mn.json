@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Авдаг: юу ч таарахгүй бол нөөцөөс авна. Хаалттай: авахгүй, алгасна. Өөрчлөхөд шинэ тоглоом эхэлнэ.",
  "Sharp counts the tiles it can see. The round goes on.": "Сэргэг нь харж буй чулуугаа тоолдог. Тойрог үргэлжилнэ.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Бүх чулуугаа түрүүлж дуусгасан нь өрсөлдөгчийн гарт үлдсэн оноог авна. Хаагдсан тойрог зөрүүг өгнө. 100 онооонд түрүүлж хүрсэн нь ялна.",
- "No ads, no account, no tracking. Plays offline.": "Сурталчилгаагүй, бүртгэлгүй, хяналтгүй. Офлайн ажиллана.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Зар сурталчилгаагүй, бүртгэлгүй. Офлайн тоглоно. Нэргүй ашиглалтын статистик илгээдэг (унтрааж болно).",
  "Language": "Хэл",
  "View the table": "Ширээг харах",
  "Tap any tile to lead.": "Эхлэхийн тулд дурын чулууг дарна уу.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Чулууны доорх алтан зураас: хамгийн сүүлд тоглосон",
  "Gold marker above a tile: where the hint points": "Чулууны дээрх алтан тэмдэг: зөвлөгөө заасан газар",
  "Face-down tiles: the computer's hand": "Нүүрээрээ доош чулуунууд: компьютерийн гар",
- "Pips: the total on your tiles": "Оноо: таны чулуунууд дээрх нийлбэр"
+ "Pips: the total on your tiles": "Оноо: таны чулуунууд дээрх нийлбэр",
+ "Share anonymous usage statistics": "Нэргүй ашиглалтын статистик хуваалцах",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Аппыг нээсэн тоо, тоглосон хугацааны нэргүй тооллогыг манай өөрийн сервер рүү илгээнэ. Илгээхийг зогсоож, энэ төхөөрөмжөөс устгахын тулд унтраана уу."
 }

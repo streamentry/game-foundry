@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Húzós: ha semmi sem illik, húz a kupacból. Blokkos: nincs húzás, passzol. A módosítás új játékot indít.",
  "Sharp counts the tiles it can see. The round goes on.": "Az Éles megszámolja a látható köveket. A forduló folytatódik.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Ha elfogy az összes köve, megkapja a másik kézben maradt pontokat. Elakadt fordulóban a különbség jár. Az nyer, aki előbb éri el a 100-at.",
- "No ads, no account, no tracking. Plays offline.": "Nincs reklám, nincs fiók, nincs követés. Hálózat nélkül működik.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nincs reklám, nincs fiók. Offline játszható. Névtelen használati statisztikát küld (kikapcsolható).",
  "Language": "Nyelv",
  "View the table": "Asztal megtekintése",
  "Tap any tile to lead.": "Kezdéshez koppintson bármelyik kőre.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Aranycsík a kő alatt: a legutóbb kijátszott",
  "Gold marker above a tile: where the hint points": "Aranyjelölés a kő felett: amerre a tipp mutat",
  "Face-down tiles: the computer's hand": "Lefordított kövek: a gép keze",
- "Pips: the total on your tiles": "Pontok: a köveinek összege"
+ "Pips: the total on your tiles": "Pontok: a köveinek összege",
+ "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

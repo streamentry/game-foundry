@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "הלכו בדרכם: %d\nאין מה לאסוף. אין מה לאבד.",
  "A moment of your own": "רגע משלך",
  "Resume or end your walk.\nYour time is yours.": "המשך או סיים את ההליכה.\nהזמן שלך.",
- "Across all your walks: %d": "בכל ההליכות שלך: %d"
+ "Across all your walks: %d": "בכל ההליכות שלך: %d",
+ "Share anonymous usage statistics": "שיתוף נתוני שימוש אנונימיים",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "שולח לשרת שלנו ספירות אנונימיות של פתיחות האפליקציה וזמן המשחק. כיבוי מפסיק את השליחה ומוחק אותן מהמכשיר הזה."
 }

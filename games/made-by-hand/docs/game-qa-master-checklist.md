@@ -33,7 +33,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | H4 | HIT | N/A | Endless mode (L1). |
 | H5 | HIT | Unknown — pending: needs adults 40+ | A merge that makes a new tier on this board frames the tile and says "First Mixtape on this board."; a lifetime first says "New in your gallery" (`tests/test_moments.gd`, `tests/test_gallery.gd`). Whether it feels like a win is untested. |
 | H6 | HIT | N/A | Endless mode: the run ends at game over, not at a win. New board is one tap on the game-over panel. |
-| H7 | HIT | N/A | No tutorial steps to log. The How to play panel is opened by one button; no analytics exist. |
+| H7 | HIT | N/A | No tutorial steps to log. The How to play panel is opened by one button; no analytics exist. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 
 ## 3. Core loop and gameplay
 
@@ -150,7 +150,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | T1 | SHIP | Unknown — pending: not measured on a device | Cold start not timed. |
 | T2 | SHIP | Unknown — pending: no profiler capture | Not profiled. |
 | T3 | SHIP | Unknown — pending: 30-minute monkey test not run | All 10 headless suites exit 0 with no error lines (`T5`). No monkey test. |
-| T4 | SHIP | Unknown — pending: airplane-mode device test | No network or SDK calls in `scripts/` (checked with grep for HTTP, analytics and shell calls). Device test not run. |
+| T4 | SHIP | Unknown — pending: airplane-mode device test | Plays offline by design: no gameplay step needs a connection. Since 2026-12-19 the shared first-party telemetry sender queues usage events on the device and sends them later over HTTPS; play never waits on it. Airplane-mode device test not run. |
 | T5 | SHIP | Pass | Headless run on Godot 4.7.2 after import: every `tests/test_*.gd` exits 0 with no `SCRIPT ERROR`, `Parse Error`, `ERROR:` or `FAIL` line. |
 | T6 | SHIP | Unknown — pending: no real device or simulator run | Not run. |
 | T7 | HIT | Unknown — pending: no export | Build size not measured. |
@@ -182,7 +182,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | R1 | SHIP | Pass | Player-facing strings (`COPY`, `HOW_TO`, tile labels) have no "prototype", "TODO" or developer notes. QA hooks run only through `qa_*` methods and the debug-only autoplay. |
 | R2 | SHIP | Unknown — pending: review notes not written | `review_notes.py` not run. Submission not authorized. |
 | R3 | SHIP | Unknown — pending: portfolio review | Distinct mechanic, but the 33-game portfolio needs review before submission (checklist note on Apple 4.3). |
-| R4 | SHIP | Unknown — pending: privacy policy URL and network audit | No network code found. Privacy URL is null in `docs/store/en-US.json`. |
+| R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Unknown — pending: owner questionnaire | Age rating not answered (`release_decisions.age_rating`). |
 | R6 | SHIP | Unknown — pending: account owner | Trader status and export compliance belong to the account owner. |
 
@@ -190,7 +190,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown — pending: no store analytics yet | No in-app analytics ship. |
+| E1 | HIT | Unknown — pending: no store analytics yet | No in-app analytics ship. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
 | E2 | HIT | Fail | No event list in `DESIGN.md`. |
 | E3 | HIT | Unknown — pending: targets not written | Retention targets must be written in `docs/research/decision-log.md` before launch. |
 

@@ -73,7 +73,7 @@
   "Language": "Kalba",
   "Language: %s": "Kalba: %s",
   "Replay tips": "Peržiūrėti patarimus",
-  "No ads, no account, no tracking. Plays offline.": "Be reklamų, paskyros ir sekimo. Veikia neprisijungus.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Jokių reklamų, jokios paskyros. Žaidžiama neprisijungus. Siunčia anoniminę naudojimo statistiką (galite išjungti).",
   "Journey": "Kelionė",
   "1 board cleared": "Išvalyta 1 lenta",
   "%d boards cleared": "Išvalyta lentų: %d",
@@ -149,5 +149,7 @@
   "Larger text": "Didesnis tekstas",
   "Makes all text a quarter larger.": "Visą tekstą padaro ketvirtadaliu didesnį.",
   "High contrast": "Didelis kontrastas",
-  "Uses the strongest text colours for easier reading.": "Naudoja ryškiausias teksto spalvas, kad būtų lengviau skaityti."
+  "Uses the strongest text colours for easier reading.": "Naudoja ryškiausias teksto spalvas, kad būtų lengviau skaityti.",
+  "Share anonymous usage statistics": "Bendrinti anoniminę naudojimo statistiką",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Siunčia anoniminius programos atidarymų ir žaidimo laiko skaičius į mūsų pačių serverį. Išjunkite, kad siuntimas sustotų ir duomenys būtų ištrinti iš šio įrenginio."
 }

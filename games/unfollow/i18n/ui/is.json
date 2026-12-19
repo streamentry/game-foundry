@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Eigin leið: %d\nEkkert að safna. Ekkert að tapa.",
  "A moment of your own": "Stund fyrir þig",
  "Resume or end your walk.\nYour time is yours.": "Haltu áfram eða ljúktu göngu.\nTíminn er þinn.",
- "Across all your walks: %d": "Í öllum göngunum þínum: %d"
+ "Across all your walks: %d": "Í öllum göngunum þínum: %d",
+ "Share anonymous usage statistics": "Deila nafnlausum notkunartölum",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendir nafnlausar talningar á opnunum forritsins og leiktíma á okkar eigin netþjón. Slökktu á þessu til að hætta sendingum og eyða þeim úr þessu tæki."
 }

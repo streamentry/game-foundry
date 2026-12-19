@@ -507,7 +507,7 @@
 | Runtime LLM NPC dialogue, unlimited chat memory, infinite generated stories | Expensive, inconsistent, difficult to localize and moderate; no evidence it beats truthful authored memory. |
 | Full 3D free-roam village, dozens of NPCs, elaborate crafting/inventory or relationship meters | Large art/content/UX burden that dilutes the short puzzle→place loop. |
 | Multiplayer villages, guilds, trading, social economy, creator marketplace/UGC | Network effects, moderation, cloud costs and cold-start risks without demonstrated player need. |
-| Mandatory cloud account, backend-dependent core gameplay, always-on analytics | Breaks offline/privacy positioning and increases support burden. |
+| Mandatory cloud account, backend-dependent core gameplay, always-on analytics | Breaks offline/privacy positioning and increases support burden. (2026-12-19: first-party anonymous usage statistics, on by default with an off switch in Settings, are now decided by the owner; third-party analytics SDKs and analytics that cannot be turned off stay rejected. See [TELEMETRY.md](../TELEMETRY.md).) |
 | Forced ads, battle pass, loot boxes, subscriptions, hint currencies, lives/energy | Adds friction or coercion to the calm/respect promise. |
 | Daily streak loss, mandatory notifications, real-time crop waiting, expiring rewards | Artificial retention; penalizes absence and invites repetitive chores. |
 | Unsupervised procedural puzzle shipping | Mathematical validity and human fun are not interchangeable; require solver + human approval. |

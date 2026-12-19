@@ -4,6 +4,7 @@ const Rules = preload("res://rules.gd")
 const Progress = preload("res://progress.gd")
 const SafeArea = preload("res://safe_area.gd")
 const TwinRings = preload("res://twin_rings.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const PAPER = Color("#f4f0e6")
 const INK = Color("#193b3e")
 const ACCENT = Color("#a64b26")
@@ -150,6 +151,12 @@ func _ready() -> void:
 	motion_button = button("", toggle_motion)
 	body.add_child(motion_button)
 	apply_motion()
+	# Usage statistics switch; builds without telemetry config add nothing.
+	var stats_switch := Telemetry.switch_in(body)
+	if stats_switch != null:
+		stats_switch.add_theme_font_size_override("font_size", 20)
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			stats_switch.add_theme_color_override(state, INK)
 	share_button = button("Copy both challenges", share)
 	body.add_child(share_button)
 	body.add_child(label("Use all four cards once for each goal. Only positive whole-number steps. No clock.", 17))

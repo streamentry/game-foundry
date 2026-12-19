@@ -73,7 +73,7 @@
   "Language": "Tungumál",
   "Language: %s": "Tungumál: %s",
   "Replay tips": "Sýna ábendingar aftur",
-  "No ads, no account, no tracking. Plays offline.": "Engar auglýsingar, enginn aðgangur, engin rakning. Spilast án nettengingar.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Engar auglýsingar, enginn aðgangur. Spilast án nettengingar. Sendir nafnlausar notkunartölur (þú getur slökkt á því).",
   "Journey": "Ferðalag",
   "1 board cleared": "1 borð hreinsað",
   "%d boards cleared": "%d borð hreinsuð",
@@ -149,5 +149,7 @@
   "Larger text": "Stærri texti",
   "Makes all text a quarter larger.": "Gerir allan texta fjórðungi stærri.",
   "High contrast": "Mikil birtuskil",
-  "Uses the strongest text colours for easier reading.": "Notar sterkustu textalitina til að auðvelda lestur."
+  "Uses the strongest text colours for easier reading.": "Notar sterkustu textalitina til að auðvelda lestur.",
+  "Share anonymous usage statistics": "Deila nafnlausum notkunartölum",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendir nafnlausar talningar á opnunum forritsins og leiktíma á okkar eigin netþjón. Slökktu á þessu til að hætta sendingum og eyða þeim úr þessu tæki."
 }

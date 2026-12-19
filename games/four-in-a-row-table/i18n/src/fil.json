@@ -49,7 +49,7 @@
   "Language: %s": "Wika: %s",
   "New game": "Bagong laro",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Nananalo kapag apat ng piyesa mo ang magkakasunod. Tabla kapag puno ang talaan nang walang apat.",
-  "No ads, no account, no tracking. Plays offline.": "Walang ads, walang account, walang tracking. Maaaring laruin offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Walang ads, walang account. Nalalaro offline. Nagpapadala ng anonymous na istatistika ng paggamit (puwede mo itong i-off).",
   "Language": "Wika",
   "Back": "Bumalik",
   ", chosen": ", napili",
@@ -98,5 +98,7 @@
   "Larger text": "Mas malaking teksto",
   "Makes all text a quarter larger.": "Pinalalaki ng isang-kapat ang lahat ng teksto.",
   "High contrast": "Mataas na kontrast",
-  "Uses the strongest text colours for easier reading.": "Gumagamit ng pinakamatapang na kulay ng teksto para mas madaling basahin."
+  "Uses the strongest text colours for easier reading.": "Gumagamit ng pinakamatapang na kulay ng teksto para mas madaling basahin.",
+  "Share anonymous usage statistics": "Ibahagi ang anonymous na istatistika ng paggamit",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Nagpapadala ng anonymous na bilang ng pagbukas ng app at oras ng paglalaro sa sarili naming server. I-off ito para itigil ang pagpapadala at burahin ang mga ito sa device na ito."
 }

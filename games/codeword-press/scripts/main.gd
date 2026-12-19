@@ -1027,7 +1027,7 @@ func _open_menu() -> void:
 		b.accessibility_name = "Press %d, %s" % [i + 1, "printed" if filed else "not printed yet"]
 		b.pressed.connect(level.bind(i))
 		g.add_child(b)
-	Look.label(inner, "No ads, no account, no tracking. Plays offline.", f_ui, 16, DIM_TEXT)
+	Look.label(inner, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", f_ui, 16, DIM_TEXT)
 	_action(v, "Close", _close_sheets)
 
 

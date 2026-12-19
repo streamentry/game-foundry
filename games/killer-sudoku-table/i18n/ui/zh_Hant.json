@@ -83,7 +83,7 @@
   "%s, selected": "%s，已選取",
   "Start this board again": "重新開始這一題",
   "A wrong number is slashed at once when Check as I go is on.": "開啟「邊玩邊檢查」時，錯誤數字會立即畫線。",
-  "No ads, no account, no tracking. Plays offline.": "無廣告、無帳號、無追蹤。可離線遊玩。",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "無廣告，不需帳號。可離線遊玩。會傳送匿名使用統計（可以關閉）。",
   "Journey": "旅程",
   "Solved %d of %d": "已解開 %d / %d",
   "More boards": "更多謎題",
@@ -119,5 +119,7 @@
   "Two Hundred": "兩百",
   "Today's board is solved.": "今日謎題已解開。",
   "A new board is ready today.": "今天有新謎題。",
-  "%d-day streak.": "已連續 %d 天。"
+  "%d-day streak.": "已連續 %d 天。",
+  "Share anonymous usage statistics": "分享匿名使用統計",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "向我們自己的伺服器傳送 App 開啟次數與遊戲時間的匿名統計。關閉後將停止傳送，並從此裝置刪除這些資料。"
 }

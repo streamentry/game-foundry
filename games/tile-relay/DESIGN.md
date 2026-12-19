@@ -33,7 +33,7 @@ Every tween ends at its rest value (`tests/test_route_trace.gd`). Reduce motion 
 `user://tile_relay_v1.cfg`, section `state`, version 1. Keys: `practice`, `large`, `completed` (original); `reduced_motion`, `board_mode`, `board_index`, `grid`, `history` (added 2026-12-11). The current board and its undo history are saved after every removal and undo and restored on launch ("Welcome back. Board 05 is as you left it.") when `Rules.valid_resume` accepts them; a daily board is resumed only on the same UTC day. A cleared board is not resumed. Old saves without the new keys load unchanged (`tests/test_resume.gd`). Writes go to a temp file then rename.
 
 ## Events to measure later (E2) — proposed, not in the build
-first_launch, board_start (mode, board), pair_removed, dead_end_shown, undo, hint, board_clear, challenge_copied, daily_play. The build has no analytics, network or tracking; any measurement needs a separate privacy decision.
+first_launch, board_start (mode, board), pair_removed, dead_end_shown, undo, hint, board_clear, challenge_copied, daily_play. The build has no analytics, network or tracking; any measurement needs a separate privacy decision. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Quality gates (headless)
 `test_rules` (24 boards, 192 removals), `test_scene`, `test_resume`, `test_route_trace`, `test_journey`, `test_contrast`, `test_text_size`, `test_safe_area`, `test_undo_fuzz` (1,000 seeded moves and undos plus double taps; G4, F2), and `tests/check_content.py`. Tests that write `user://` delete the save first and last.

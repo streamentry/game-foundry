@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "עם משיכה: כשאין התאמה, מושכים מהערימה. עם חסימה: אין משיכה, מדלגים. שינוי מתחיל משחק חדש.",
  "Sharp counts the tiles it can see. The round goes on.": "החד סופר את האבנים שהוא רואה. הסיבוב נמשך.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "מי שמסיים ראשון את כל האבנים מקבל את הנקודות שנשארו ביד של היריב. סיבוב חסום מזכה בהפרש. הראשון שמגיע ל־100 מנצח.",
- "No ads, no account, no tracking. Plays offline.": "בלי פרסומות, בלי חשבון, בלי מעקב. עובד גם בלי חיבור לאינטרנט.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "בלי פרסומות, בלי חשבון. פועל בלי חיבור. שולח נתוני שימוש אנונימיים (אפשר לכבות).",
  "Language": "שפה",
  "View the table": "צפייה בשולחן",
  "Tap any tile to lead.": "הקישו על כל אבן כדי להתחיל.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "פס זהוב מתחת לאבן: האחרונה ששוחקה",
  "Gold marker above a tile: where the hint points": "סמן זהוב מעל אבן: לשם הרמז מצביע",
  "Face-down tiles: the computer's hand": "אבנים הפוכות: היד של המחשב",
- "Pips: the total on your tiles": "נקודות: הסכום על האבנים שלכם"
+ "Pips: the total on your tiles": "נקודות: הסכום על האבנים שלכם",
+ "Share anonymous usage statistics": "שיתוף נתוני שימוש אנונימיים",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "שולח לשרת שלנו ספירות אנונימיות של פתיחות האפליקציה וזמן המשחק. כיבוי מפסיק את השליחה ומוחק אותן מהמכשיר הזה."
 }

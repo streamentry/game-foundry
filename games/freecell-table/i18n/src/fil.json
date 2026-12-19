@@ -66,7 +66,7 @@
   "Start over": "Magsimula muli",
   "Previous deal": "Nakaraang deal",
   "Language: %s": "Wika: %s",
-  "No ads, no account, no tracking. Plays offline.": "Walang ad, walang account, walang tracking. Puwedeng laruin offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Walang ads, walang account. Nalalaro offline. Nagpapadala ng anonymous na istatistika ng paggamit (puwede mo itong i-off).",
   "Today's deal · cleared": "Deal ngayong araw · tapos na",
   "Today's deal": "Deal ngayong araw",
   "This week: %d of 7 daily deals cleared": "Ngayong linggo: %d sa 7 deal ng araw ang natapos",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Naglalaro ng mahinang tunog sa pag-tap, mga pagkakamali at natapos na mesa.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Nagbibigay ng magaan na vibration sa pag-tap, mga pagkakamali at natapos na mesa.",
   "Makes all text a quarter larger.": "Ginagawang mas malaki ng isang-kapat ang lahat ng teksto.",
-  "Uses the strongest text colours for easier reading.": "Gumagamit ng pinakamatitibay na kulay ng teksto para mas madaling basahin."
+  "Uses the strongest text colours for easier reading.": "Gumagamit ng pinakamatitibay na kulay ng teksto para mas madaling basahin.",
+  "Share anonymous usage statistics": "Ibahagi ang anonymous na istatistika ng paggamit",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Nagpapadala ng anonymous na bilang ng pagbukas ng app at oras ng paglalaro sa sarili naming server. I-off ito para itigil ang pagpapadala at burahin ang mga ito sa device na ito."
 }

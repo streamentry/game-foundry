@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Omaette teel: %d\nPole midagi koguda. Pole midagi kaotada.",
  "A moment of your own": "Hetk ainult enda jaoks",
  "Resume or end your walk.\nYour time is yours.": "Jätka või lõpeta jalutuskäik.\nSu aeg on sinu.",
- "Across all your walks: %d": "Kõigil sinu jalutuskäikudel: %d"
+ "Across all your walks: %d": "Kõigil sinu jalutuskäikudel: %d",
+ "Share anonymous usage statistics": "Jaga anonüümset kasutusstatistikat",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Saadab rakenduse avamiste ja mänguaja anonüümsed loendused meie oma serverisse. Lülita see välja, et saatmine lõpetada ja andmed sellest seadmest kustutada."
 }

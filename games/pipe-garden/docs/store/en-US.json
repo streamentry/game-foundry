@@ -8,7 +8,7 @@
   "apple": {
     "name": "Pipe Garden: Flow Tiles",
     "subtitle": "Rotate pipes to connect",
-    "description": "Rotate the pipe tiles on boards from 3×3 to 5×5 until they form a single continuous, leak-free route from one end to the other.\n\nTap a tile to rotate it. Curves and end pieces have four positions and straight pieces have two.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "description": "Rotate the pipe tiles on boards from 3×3 to 5×5 until they form a single continuous, leak-free route from one end to the other.\n\nTap a tile to rotate it. Curves and end pieces have four positions and straight pieces have two.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "plumbing,pipes,rotate,connect,flow,water,spatial,tiles,logic,puzzle",
     "release_notes": "Version 1.0.2: pipe ends that lead nowhere now show a small cap, so you can see where water would spill. A short three-step guide helps on the first board. Solving shows how many turns you took and how few the neatest route needs, and each board keeps your best. The finishing glow follows the water along your route, and Undo after the last turn now undoes the finish too.",
     "support_url": "https://runlumi.app/games/pipe-garden/",
@@ -17,7 +17,7 @@
   "google_play": {
     "title": "Pipe Garden",
     "short_description": "Turn the pipe tiles until water can run end to end.",
-    "full_description": "Rotate the pipe tiles on boards from 3×3 to 5×5 until they form a single continuous, leak-free route from one end to the other.\n\nTap a tile to rotate it. Curves and end pieces have four positions and straight pieces have two.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection.",
+    "full_description": "Rotate the pipe tiles on boards from 3×3 to 5×5 until they form a single continuous, leak-free route from one end to the other.\n\nTap a tile to rotate it. Curves and end pieces have four positions and straight pieces have two.\n\n100 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": "https://runlumi.app/games/pipe-garden/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -30,7 +30,7 @@
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
-    "privacy_and_data_safety": "No data collected (offline, no SDKs) — owner to confirm in console",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "automatic_release": "requested",
     "audience_fit_45_plus": "unknown",
     "apple_id": "6840300307",

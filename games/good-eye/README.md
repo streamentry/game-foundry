@@ -11,7 +11,7 @@
 
 Level shapes start as triangles and grow to twelve irregular sides. Rectangles and long, thin shapes appear along the way. Targets tighten in steps from 4.0 to 1.5 points.
 
-A web build accepts `?seed=12345` in its URL to open the same challenge in practice mode. The Share button prepares a seeded link **only when the Web export is hosted**; a local file, copied localhost address, or downloaded GitHub Actions artifact does not automatically provide a public shareable site. Clipboard access depends on host browser permissions. No analytics, account, ads, purchases or backend are included.
+A web build accepts `?seed=12345` in its URL to open the same challenge in practice mode. The Share button prepares a seeded link **only when the Web export is hosted**; a local file, copied localhost address, or downloaded GitHub Actions artifact does not automatically provide a public shareable site. Clipboard access depends on host browser permissions. No analytics, account, ads, purchases or backend are included. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Test
 

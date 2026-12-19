@@ -69,7 +69,7 @@
  "Replay tips": "Парады для паўтору",
  "Language": "Мова",
  "Language: %s": "Мова: %s",
- "No ads, no account, no tracking. Plays offline.": "Без рэкламы, без уліковага запісу, без адсочвання. Гуляе офлайн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без рэкламы, без уліковага запісу. Працуе без інтэрнэту. Адпраўляе ананімную статыстыку выкарыстання (можна выключыць).",
  "Device language": "Мова прылады",
  "You shot the moon": "Вы адстралялі месяц",
  "%s shot the moon": "%s адстраліў месяц",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Выкарыстоўвае самыя моцныя колеры тэксту для лепшай чытэльнасці.",
  "%s, selected": "%s, выбрана",
  "Undone.": "Адменена.",
- "%s, place %d, %s%d points": "%s, месца %d, %s%d ачкоў"
+ "%s, place %d, %s%d points": "%s, месца %d, %s%d ачкоў",
+ "Share anonymous usage statistics": "Дзяліцца ананімнай статыстыкай выкарыстання",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Адпраўляе на наш уласны сервер ананімныя лічбы адкрыццяў праграмы і часу гульні. Выключыце, каб спыніць адпраўку і выдаліць іх з гэтай прылады."
 }

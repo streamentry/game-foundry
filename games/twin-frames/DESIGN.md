@@ -2,7 +2,7 @@
 
 ## Positioning
 
-A calm, precise puzzle for a player who likes a familiar swipe-to-merge loop and wants one new rule to think about. Two photographic frames of light: swipe to move both, tap a matching coordinate to expose a stronger image. Offline, no timer, no account, no ads, no analytics.
+A calm, precise puzzle for a player who likes a familiar swipe-to-merge loop and wants one new rule to think about. Two photographic frames of light: swipe to move both, tap a matching coordinate to expose a stronger image. Offline, no timer, no account, no ads, no analytics. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 Audience: adults aged 40 and older (age band not yet measured; no 40+ player has tested it).
 
@@ -112,7 +112,9 @@ Quiet "glass" set from Kenney's CC0 packs, built by `tools/store_catalog/sfx.py`
 
 ## Event list (E2, proposed; nothing is sent anywhere)
 
-The game is offline and records no analytics. If measurement is ever approved, these are the events the build already distinguishes: `game_start`, `slide`, `slide_blocked`, `expose`, `expose_refused`, `undo`, `suggest_named`, `suggest_played`, `tier_first_this_game`, `tier_first_ever`, `game_over`, `new_game`, `setting_changed`.
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
+The game is offline and records no analytics. If measurement is ever approved, these are the events the build already distinguishes: `game_start`, `slide`, `slide_blocked`, `expose`, `expose_refused`, `undo`, `suggest_named`, `suggest_played`, `tier_first_this_game`, `tier_first_ever`, `game_over`, `new_game`, `setting_changed`. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Puzzle feedback
 

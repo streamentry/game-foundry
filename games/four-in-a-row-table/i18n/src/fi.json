@@ -49,7 +49,7 @@
   "Language: %s": "Kieli: %s",
   "New game": "Uusi peli",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Neljä omaa nappulaa peräkkäin voittaa. Täysi lauta ilman neljää on tasapeli.",
-  "No ads, no account, no tracking. Plays offline.": "Ei mainoksia, tiliä eikä seurantaa. Toimii offline-tilassa.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ei mainoksia, ei tiliä. Toimii ilman verkkoa. Lähettää nimettömiä käyttötilastoja (voit kytkeä sen pois).",
   "Language": "Kieli",
   "Back": "Takaisin",
   ", chosen": ", valittu",
@@ -98,5 +98,7 @@
   "Larger text": "Suurempi teksti",
   "Makes all text a quarter larger.": "Tekee kaikesta tekstistä neljänneksen suuremman.",
   "High contrast": "Suuri kontrasti",
-  "Uses the strongest text colours for easier reading.": "Käyttää vahvimpia tekstin värejä helpompaan lukemiseen."
+  "Uses the strongest text colours for easier reading.": "Käyttää vahvimpia tekstin värejä helpompaan lukemiseen.",
+  "Share anonymous usage statistics": "Jaa nimettömiä käyttötilastoja",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömiä määriä sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähettäminen loppuu ja tiedot poistetaan tältä laitteelta."
 }

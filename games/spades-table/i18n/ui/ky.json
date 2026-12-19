@@ -128,7 +128,7 @@
  "Four-colour suits": "Төрт түстүү масть",
  "Short game: first to 300": "Кыска оюн: 300гө биринчи жеткен",
  "Replay tips": "Кайра ойноо кеңештери",
- "No ads, no account, no tracking. Plays offline.": "Жарнамасыз, аккаунтсуз, көзөмөлсүз. Оффлайнда ойнойт.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Жарнамасыз, аккаунтсуз. Офлайн ойнолот. Анонимдүү колдонуу статистикасын жөнөтөт (өчүрсөңүз болот).",
  "Language": "Тил",
  "Language: %s": "Тил: %s",
  "Device language": "Түзмөктүн тили",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Бардык текстти төрттөн бирге чоңойтот.",
  "Uses the strongest text colours for easier reading.": "Окуунун оңой болушу үчүн эң күчтүү текст түстөрүн колдонот.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Басууларга, каталарга жана чечилген тактайларга жумшак үндөрдү ойнотот.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Басууларга, каталарга жана чечилген тактайларга жеңил титирөө берет."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Басууларга, каталарга жана чечилген тактайларга жеңил титирөө берет.",
+ "Share anonymous usage statistics": "Анонимдүү колдонуу статистикасын бөлүшүү",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Колдонмонун ачылыш санын жана оюн убактысын анонимдүү түрдө өз серверибизге жөнөтөт. Жөнөтүүнү токтотуп, бул түзмөктөн өчүрүү үчүн аны өчүрүңүз."
 }

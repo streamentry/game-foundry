@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Z vlečenjem: če nič ne ustreza, vlečete iz zaloge. Z blokado: brez vlečenja, preskočite. Sprememba začne novo igro.",
  "Sharp counts the tiles it can see. The round goes on.": "Ostri šteje kamne, ki jih vidi. Krog se nadaljuje.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Znebitev vseh kamnov prinese pike, ki ostanejo v drugi roki. Blokiran krog prinese razliko. Zmaga prvi do 100.",
- "No ads, no account, no tracking. Plays offline.": "Brez oglasov, brez računa, brez sledenja. Deluje brez povezave.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Brez oglasov, brez računa. Igra se brez povezave. Pošilja anonimno statistiko uporabe (lahko jo izklopite).",
  "Language": "Jezik",
  "View the table": "Poglej mizo",
  "Tap any tile to lead.": "Za začetek tapnite poljuben kamen.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Zlat trak pod kamnom: nazadnje odigran",
  "Gold marker above a tile: where the hint points": "Zlata oznaka nad kamnom: kam kaže namig",
  "Face-down tiles: the computer's hand": "Kamni z licem navzdol: računalnikova roka",
- "Pips: the total on your tiles": "Pike: vsota na vaših kamnih"
+ "Pips: the total on your tiles": "Pike: vsota na vaših kamnih",
+ "Share anonymous usage statistics": "Deli anonimno statistiko uporabe",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Na naš lastni strežnik pošilja anonimna števila odprtij aplikacije in časa igranja. Izklopite, da ustavite pošiljanje in jih izbrišete iz te naprave."
 }

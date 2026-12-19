@@ -83,7 +83,7 @@
   "%s, selected": "%s, seçilib",
   "Start this board again": "Bu məsələni yenidən başlat",
   "A wrong number is slashed at once when Check as I go is on.": "Gedişdə yoxla açıq olduqda səhv rəqəm dərhal üstü xətlənir.",
-  "No ads, no account, no tracking. Plays offline.": "Reklam, hesab və izləmə yoxdur. Oflayn oynanır.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yoxdur, hesab yoxdur. Oflayn işləyir. Anonim istifadə statistikası göndərir (söndürə bilərsiniz).",
   "Journey": "Səyahət",
   "Solved %d of %d": "%d / %d həll olundu",
   "More boards": "Daha çox məsələ",
@@ -119,5 +119,7 @@
   "Two Hundred": "İki yüz",
   "Today's board is solved.": "Bu günün məsələsi həll olunub.",
   "A new board is ready today.": "Bu gün yeni məsələ hazırdır.",
-  "%d-day streak.": "%d günlük ardıcıl."
+  "%d-day streak.": "%d günlük ardıcıl.",
+  "Share anonymous usage statistics": "Anonim istifadə statistikasını paylaş",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Tətbiqin açılma sayını və oyun müddətini anonim şəkildə öz serverimizə göndərir. Göndərməni dayandırmaq və bu cihazdan silmək üçün söndürün."
 }

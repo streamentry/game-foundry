@@ -83,7 +83,7 @@
   "%s, selected": "%s, 선택됨",
   "Start this board again": "이 퍼즐 다시 시작",
   "A wrong number is slashed at once when Check as I go is on.": "진행하면서 확인이 켜져 있으면 틀린 숫자는 바로 빗금이 쳐집니다.",
-  "No ads, no account, no tracking. Plays offline.": "광고, 계정, 추적이 없습니다. 오프라인에서 플레이합니다.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "광고 없음, 계정 없음. 오프라인으로 플레이. 익명 사용 통계를 보냅니다(끌 수 있습니다).",
   "Journey": "여정",
   "Solved %d of %d": "%d개 풀었음 (총 %d개)",
   "More boards": "더 많은 퍼즐",
@@ -119,5 +119,7 @@
   "Two Hundred": "이백",
   "Today's board is solved.": "오늘의 퍼즐을 풀었습니다.",
   "A new board is ready today.": "오늘 새 퍼즐이 준비되었습니다.",
-  "%d-day streak.": "%d일 연속."
+  "%d-day streak.": "%d일 연속.",
+  "Share anonymous usage statistics": "익명 사용 통계 공유",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "앱 실행 횟수와 플레이 시간의 익명 집계를 자체 서버로 보냅니다. 끄면 전송이 멈추고 이 기기에서 삭제됩니다."
 }

@@ -1,6 +1,6 @@
 # Orbit Decay (GF-107): turn-based orbital merge prototype
 
-Game Foundry prototype, Godot 4.7.2, portrait 414 x 896. Research status: **prototype, age fit not validated, demand unknown**. Draft store listing, not submitted. No analytics, no account, no network. Nothing is timed.
+Game Foundry prototype, Godot 4.7.2, portrait 414 x 896. Research status: **prototype, age fit not validated, demand unknown**. Draft store listing, not submitted. No account; first-party usage telemetry only (app opens, sessions, active days; switch in Settings). Nothing is timed.
 
 ## What it is
 

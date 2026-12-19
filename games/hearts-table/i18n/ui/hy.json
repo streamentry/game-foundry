@@ -69,7 +69,7 @@
  "Replay tips": "Կրկին խաղալու խորհուրդներ",
  "Language": "Լեզու",
  "Language: %s": "Լեզու՝ %s",
- "No ads, no account, no tracking. Plays offline.": "Առանց գովազդի, հաշվի և հետևման։ Աշխատում է անցանց։",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Առանց գովազդի, առանց հաշվի։ Խաղացվում է անցանց։ Ուղարկում է անանուն օգտագործման վիճակագրություն (կարող եք անջատել)։",
  "Device language": "Սարքի լեզու",
  "You shot the moon": "Դուք կրակեցիք լուսնի վրա",
  "%s shot the moon": "%s-ն կրակեց լուսնի վրա",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Օգտագործում է ամենաուժեղ տեքստային գույները՝ ավելի հեշտ ընթերցանության համար։",
  "%s, selected": "%s, ընտրված",
  "Undone.": "Հետարկված է։",
- "%s, place %d, %s%d points": "%s, տեղ՝ %d, %s%d միավոր"
+ "%s, place %d, %s%d points": "%s, տեղ՝ %d, %s%d միավոր",
+ "Share anonymous usage statistics": "Կիսվել անանուն օգտագործման վիճակագրությամբ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Հավելվածի բացումների և խաղի տևողության անանուն հաշվարկներ է ուղարկում մեր սեփական սերվերին։ Անջատեք՝ ուղարկումը դադարեցնելու և այս սարքից ջնջելու համար։"
 }

@@ -124,5 +124,7 @@
  "Lounging cat": "趴著的貓",
  "Swan": "天鵝",
  "Goose": "鵝",
- "Piece": "拼塊"
+ "Piece": "拼塊",
+ "Share anonymous usage statistics": "分享匿名使用統計",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "向我們自己的伺服器傳送 App 開啟次數與遊戲時間的匿名統計。關閉後將停止傳送，並從此裝置刪除這些資料。"
 }

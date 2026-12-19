@@ -229,7 +229,7 @@ All 63 scenes: full-solution share 0.54% (1300 of 241920 placements); scenes wit
 - No device runs, no player sessions, no accessibility review with adults 40+. The age-fit claim is unvalidated.
 - **Intention cap not met:** hold back the insult solves 36 of 63 (57%) and patience 32 (51%); the 50% goal is open.
 - The difficulty ramp is measured by enumeration only.
-- No sound, no haptics, no solve visual beyond text, no icon, no daily scene, no milestones, no analytics.
+- No sound, no haptics, no solve visual beyond text, no icon, no daily scene, no milestones, no gameplay analytics (first-party usage telemetry since 2026-12-19, switch in Settings).
 - No duplicate or symmetry check between scenes.
 - Not translated: English only.
 - No VoiceOver or TalkBack pass. No notch-device check. No export or build-size measurement beyond the web preset.

@@ -69,7 +69,7 @@
  "Replay tips": "Amathiphu okudlala futhi",
  "Language": "Ulimi",
  "Language: %s": "Ulimi: %s",
- "No ads, no account, no tracking. Plays offline.": "Akukho izikhangiso, akukho akhawunti, akukho ukulandelwa. Idlala ngaphandle kwe-inthanethi.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Azikho izikhangiso, ayikho i-akhawunti. Idlalwa ngaphandle kwe-inthanethi. Ithumela izibalo zokusetshenziswa ezingaziwa (ungayivala).",
  "Device language": "Ulimi lwedivayisi",
  "You shot the moon": "Udubule inyanga",
  "%s shot the moon": "%s udubule inyanga",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Isebenzisa imibala yombhalo eqinile ukuze kube lula ukufunda.",
  "%s, selected": "%s, okukhethiwe",
  "Undone.": "Kuhlehliswe.",
- "%s, place %d, %s%d points": "%s, isikhundla %d, %s%d amaphuzu"
+ "%s, place %d, %s%d points": "%s, isikhundla %d, %s%d amaphuzu",
+ "Share anonymous usage statistics": "Yabelana ngezibalo zokusetshenziswa ezingaziwa",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Ithumela izibalo ezingaziwa zokuvulwa kohlelo lokusebenza nesikhathi sokudlala kuseva yethu. Ivale ukuze uyeke ukuthumela futhi uzisuse kule divayisi."
 }

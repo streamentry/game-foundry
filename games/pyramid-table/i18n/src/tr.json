@@ -26,7 +26,7 @@
  "Start over": "Baştan başla",
  "Previous deal": "Önceki dağıtım",
  "Language: %s": "Dil: %s",
- "No ads, no account, no tracking. Plays offline.": "Reklam yok, hesap yok, takip yok. Çevrimdışı oynanır.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yok, hesap yok. Çevrimdışı oynanır. Anonim kullanım istatistikleri gönderir (kapatabilirsiniz).",
  "Language": "Dil",
  ", chosen": ", seçildi",
  "Back": "Geri",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Yalnızca kazanılabilir",
  "Show pairs": "Çiftleri göster",
- ", pairs with it": ", onunla eşleşir"
+ ", pairs with it": ", onunla eşleşir",
+ "Share anonymous usage statistics": "Anonim kullanım istatistiklerini paylaş",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
 }

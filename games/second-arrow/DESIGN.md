@@ -86,7 +86,7 @@ Seeds vary the timing and load within stated ranges: First Arrow gaps (close pai
 
 ## Planned events (not built)
 
-The game has no analytics and the brief forbids them in this prototype. If measurement is approved later, the minimal event list is: first_open, stage_start, stage_win (stage, pace, tier), stage_loss (stage, pace), settings_change (key only), badge_earned. None is implemented; no data leaves the device.
+The game has no analytics and the brief forbids them in this prototype. If measurement is approved later, the minimal event list is: first_open, stage_start, stage_win (stage, pace, tier), stage_loss (stage, pace), settings_change (key only), badge_earned. None is implemented; no data leaves the device. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Stage plan (L3, L6)
 

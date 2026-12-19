@@ -49,7 +49,7 @@
   "Language: %s": "Jazyk: %s",
   "New game": "Nová hra",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Čtyři vaše žetony v řadě vyhrávají. Plná deska bez čtyř v řadě je remíza.",
-  "No ads, no account, no tracking. Plays offline.": "Bez reklam, bez účtu, bez sledování. Hraje offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklam, bez účtu. Hraje se offline. Odesílá anonymní statistiky používání (můžete je vypnout).",
   "Language": "Jazyk",
   "Back": "Zpět",
   ", chosen": ", vybráno",
@@ -98,5 +98,7 @@
   "Larger text": "Větší text",
   "Makes all text a quarter larger.": "Zvětší veškerý text o čtvrtinu.",
   "High contrast": "Vysoký kontrast",
-  "Uses the strongest text colours for easier reading.": "Používá nejsilnější barvy textu pro snazší čtení."
+  "Uses the strongest text colours for easier reading.": "Používá nejsilnější barvy textu pro snazší čtení.",
+  "Share anonymous usage statistics": "Sdílet anonymní statistiky používání",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Odesílá anonymní počty spuštění aplikace a dobu hraní na náš vlastní server. Vypnutím odesílání zastavíte a data z tohoto zařízení smažete."
 }

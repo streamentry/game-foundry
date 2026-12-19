@@ -83,7 +83,7 @@
   "%s, selected": "%s, ఎంచుకోబడింది",
   "Start this board again": "ఈ పజిల్‌ను మళ్లీ ప్రారంభించు",
   "A wrong number is slashed at once when Check as I go is on.": "ఆడుతూ తనిఖీ ఆన్‌లో ఉంటే తప్పు సంఖ్య వెంటనే గీత గీయబడుతుంది.",
-  "No ads, no account, no tracking. Plays offline.": "ప్రకటనలు లేవు, ఖాతా లేదు, ట్రాకింగ్ లేదు. ఆఫ్‌లైన్‌లో ఆడవచ్చు.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ప్రకటనలు లేవు, ఖాతా లేదు. ఆఫ్‌లైన్‌లో ఆడవచ్చు. అనామక వినియోగ గణాంకాలను పంపుతుంది (మీరు దీన్ని ఆఫ్ చేయవచ్చు).",
   "Journey": "ప్రయాణం",
   "Solved %d of %d": "%d లో %d పరిష్కరించారు",
   "More boards": "మరిన్ని పజిల్స్",
@@ -119,5 +119,7 @@
   "Two Hundred": "రెండు వందలు",
   "Today's board is solved.": "ఈరోజు పజిల్ పరిష్కరించబడింది.",
   "A new board is ready today.": "ఈరోజు కొత్త పజిల్ సిద్ధంగా ఉంది.",
-  "%d-day streak.": "%d రోజుల వరుస."
+  "%d-day streak.": "%d రోజుల వరుస.",
+  "Share anonymous usage statistics": "అనామక వినియోగ గణాంకాలను పంచుకోండి",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "యాప్ తెరిచిన సార్లు మరియు ఆడిన సమయం యొక్క అనామక లెక్కలను మా సొంత సర్వర్‌కు పంపుతుంది. పంపడం ఆపడానికి మరియు ఈ పరికరం నుండి తొలగించడానికి దీన్ని ఆఫ్ చేయండి."
 }

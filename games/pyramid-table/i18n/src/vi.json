@@ -26,7 +26,7 @@
  "Start over": "Bắt đầu lại",
  "Previous deal": "Ván trước",
  "Language: %s": "Ngôn ngữ: %s",
- "No ads, no account, no tracking. Plays offline.": "Không quảng cáo, không tài khoản, không theo dõi. Chơi được khi ngoại tuyến.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Không quảng cáo, không cần tài khoản. Chơi ngoại tuyến. Gửi thống kê sử dụng ẩn danh (bạn có thể tắt).",
  "Language": "Ngôn ngữ",
  ", chosen": ", đã chọn",
  "Back": "Quay lại",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Chỉ ván thắng được",
  "Show pairs": "Hiện cặp",
- ", pairs with it": ", ghép cặp với nó"
+ ", pairs with it": ", ghép cặp với nó",
+ "Share anonymous usage statistics": "Chia sẻ thống kê sử dụng ẩn danh",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi ẩn danh về máy chủ riêng của chúng tôi. Tắt đi để ngừng gửi và xóa chúng khỏi thiết bị này."
 }

@@ -1,6 +1,7 @@
 extends Control
 
 const Rules = preload("res://scripts/rules.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const SAVE = "user://box_forecast_v1.cfg"
 const PAPER = Color("#fff2d8")
 const INK = Color("#183f40")
@@ -141,6 +142,7 @@ func _ready() -> void:
 	body.add_child(text_size)
 	reduce_button = button("Reduce motion: off", toggle_motion)
 	body.add_child(reduce_button)
+	Telemetry.switch_after(reduce_button)
 	body.add_child(button("Copy challenge for a friend", share))
 	if puzzles.is_empty():
 		status.text = "No puzzles found."

@@ -14,6 +14,7 @@ const Ui = preload("res://scripts/ui_kit.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
 const BoardScript = preload("res://scripts/board.gd")
 const OverlayFit = preload("res://scripts/overlay_fit.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const SIDE_MARGIN: int = 16
 const TOP_MARGIN: int = 12
@@ -312,6 +313,7 @@ func _build_menu_page() -> void:
     contrast_button = Ui.button("", BODY, BUTTON_H)
     contrast_button.pressed.connect(_on_contrast_pressed)
     inner.add_child(contrast_button)
+    _add_share_switch(inner)
     restart_button = Ui.button("Restart this walk", BODY, BUTTON_H)
     restart_button.pressed.connect(_on_restart_requested)
     inner.add_child(restart_button)
@@ -338,6 +340,17 @@ func _build_menu_page() -> void:
     var help := Ui.button("How to play", BODY, BUTTON_H)
     help.pressed.connect(_show_overlay)
     inner.add_child(help)
+
+
+## Usage statistics switch after High contrast. Builds without telemetry config add nothing.
+func _add_share_switch(parent: VBoxContainer) -> void:
+    var share: BaseButton = Telemetry.switch_in(parent)
+    if share == null:
+        return
+    share.add_theme_font_size_override("font_size", BODY)
+    Ui.track(share, BODY, BUTTON_H)
+    # The theme styles Button inks only; keep an on switch readable while hovered.
+    share.add_theme_color_override("font_hover_pressed_color", share.get_theme_color("font_color"))
 
 
 func _build_gallery_page() -> void:

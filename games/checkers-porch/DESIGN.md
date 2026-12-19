@@ -85,7 +85,7 @@ Haint-blue field, a quarter of the board at an angle (barn red / cream squares),
 - `neighbour_changed`: you pick a different neighbour for the next game.
 - `setting_changed`: Reduce motion or Jumps are required is changed.
 
-These names define what a future privacy-respecting measurement would count. The app collects and sends nothing; store-provided analytics are the only source.
+These names define what a future privacy-respecting measurement would count. The app collects and sends nothing; store-provided analytics are the only source. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Not doing
 No online play, ads, coins, timers, streaks, leaderboards. Never use the names of other checkers apps.

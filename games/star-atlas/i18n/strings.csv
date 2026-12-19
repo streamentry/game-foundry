@@ -83,7 +83,7 @@ clashing,clashing
 THE ATLAS,THE ATLAS
 Close,Close
 Atlas,Atlas
-"Chapter %d · %s","Chapter %d · %s"
+Chapter %d · %s,Chapter %d · %s
 %d of %d mapped,%d of %d mapped
 "Round %d, mapped","Round %d, mapped"
 "Round %d, locked","Round %d, locked"
@@ -98,3 +98,5 @@ Region %s has only one square left that can hold a star.,Region %s has only one 
 "Every square left in row %d touches this one, so it cannot hold a star.","Every square left in row %d touches this one, so it cannot hold a star."
 "Region %s can only take its star in column %d, so no other square of column %d can.","Region %s can only take its star in column %d, so no other square of column %d can."
 "Region %s can only take its star in row %d, so no other square of row %d can.","Region %s can only take its star in row %d, so no other square of row %d can."
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

@@ -240,6 +240,7 @@ No app is greenlit on ratings, Google Trends, or a developer's gut feeling alone
 - Respect creators' copyright, trademarks and assets; reimplement generic mechanics with original design and content.
 - Respect [App Review Guidelines 4.3](https://developer.apple.com/app-store/review/guidelines/): do not submit spammy, near-identical clones.
 - No ads, tracking SDK or purchases until legally and technically reviewed and instrumented. No secrets in git.
+- Since 2026-12-19 every game sends first-party anonymous usage statistics (`shared/foundry-telemetry`, on by default, Settings switch; see [docs/architecture.md](docs/architecture.md#usage-telemetry-2026-12-19)). It is not a third-party or tracking SDK. Never claim "no data collected" in a game, store listing or site.
 - Do not assume an open-source engine gives you a working iOS signing environment; native exports need a Mac, Xcode, provisioning, and plugin verification.
 
 ## License

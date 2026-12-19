@@ -66,7 +66,7 @@
   "Start over": "Почати заново",
   "Previous deal": "Попередня роздача",
   "Language: %s": "Мова: %s",
-  "No ads, no account, no tracking. Plays offline.": "Без реклами, без облікового запису, без відстеження. Працює офлайн.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без облікового запису. Працює офлайн. Надсилає анонімну статистику використання (можна вимкнути).",
   "Today's deal · cleared": "Роздача дня · пройдено",
   "Today's deal": "Роздача дня",
   "This week: %d of 7 daily deals cleared": "Цього тижня пройдено роздач дня: %d із 7",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Відтворює м'які звуки для торкань, помилок і розв'язаних полів.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Легка вібрація для торкань, помилок і розв'язаних полів.",
   "Makes all text a quarter larger.": "Збільшує весь текст на чверть.",
-  "Uses the strongest text colours for easier reading.": "Використовує найконтрастніші кольори тексту для зручнішого читання."
+  "Uses the strongest text colours for easier reading.": "Використовує найконтрастніші кольори тексту для зручнішого читання.",
+  "Share anonymous usage statistics": "Надсилати анонімну статистику використання",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш власний сервер анонімні лічильники запусків застосунку й часу гри. Вимкніть, щоб припинити надсилання й видалити їх із цього пристрою."
 }

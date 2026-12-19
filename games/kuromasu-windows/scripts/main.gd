@@ -322,7 +322,7 @@ func _build_ui() -> void:
     reduce_toggle.toggled.connect(set_reduced_motion)
     column.add_child(reduce_toggle)
     column.add_child(_button(tr("Copy this challenge"), _share, false, true))
-    column.add_child(_label(tr("No timer, no account, no ads or tracking. Your progress stays on this device."), 16))
+    column.add_child(_label(tr("No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off)."), 16))
 
 ## Cell side for an n-column board: fills the viewport width between the page gutters,
 ## clamped to CELL_MIN..CELL_SIDE. At 414 px and up this equals the old fixed sizes.

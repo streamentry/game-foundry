@@ -94,6 +94,8 @@ Rooms combine kinds (for example the Turning Key needs SIT and PUT DOWN). `tests
 
 ## Events (none collected)
 
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 No analytics by design. If store analytics ever need a mapping, the moments are: first launch, room start, room
 pass, hint shown, undo, restart. Nothing in the build records or sends them.
 - Settings are one tap from the game screen (Menu): pace, text size, reduce motion.

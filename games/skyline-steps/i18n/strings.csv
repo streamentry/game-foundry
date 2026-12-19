@@ -113,6 +113,8 @@ matched,matched
 not matched yet,not matched yet
 "Clue: %s visible from the %s of %s %d, %s","Clue: %s visible from the %s of %s %d, %s"
 No clue from the %s of %s %d,No clue from the %s of %s %d
-"%s %d has %s %ds. Each height appears once in a %s.","%s %d has %s %ds. Each height appears once in a %s."
+%s %d has %s %ds. Each height appears once in a %s.,%s %d has %s %ds. Each height appears once in a %s.
 "%s %d shows %s from the %s, but its clue says %d.","%s %d shows %s from the %s, but its clue says %d."
 Blank edge clues are unused.,Blank edge clues are unused.
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

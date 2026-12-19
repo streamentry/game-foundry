@@ -6,7 +6,7 @@
 
 Fill tower heights 1–4 without repeating any height in a row or column. Perimeter numbers count how many buildings are visible from that direction.
 
-**Controls:** Select a square and enter 1–4; outside edge clues are displayed around the grid. Undo, Erase and Restart are always available. There are one hundred original uniquely solvable 4×4 visibility puzzles in ten themed chapters, with no timer, forced hints, login, analytics, ads or network backend. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
+**Controls:** Select a square and enter 1–4; outside edge clues are displayed around the grid. Undo, Erase and Restart are always available. There are one hundred original uniquely solvable 4×4 visibility puzzles in ten themed chapters, with no timer, forced hints, login, ads or third-party analytics. Solve a level to unlock the next; local versioned JSON stores the current level and entries.
 
 **Start:** open `games/skyline-steps/project.godot` with the standard Godot 4.7.2 editor; press **F5**.
 

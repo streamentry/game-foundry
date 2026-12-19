@@ -73,7 +73,7 @@
   "Language": "ພາສາ",
   "Language: %s": "ພາສາ: %s",
   "Replay tips": "ເບິ່ງຄຳແນະນຳອີກຄັ້ງ",
-  "No ads, no account, no tracking. Plays offline.": "ບໍ່ມີໂຄສະນາ ບໍ່ມີບັນຊີ ບໍ່ມີການຕິດຕາມ. ຫຼິ້ນແບບອອບລາຍໄດ້.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ບໍ່ມີໂຄສະນາ, ບໍ່ມີບັນຊີ. ຫຼິ້ນແບບອອບລາຍໄດ້. ສົ່ງສະຖິຕິການນຳໃຊ້ແບບບໍ່ລະບຸຕົວຕົນ (ທ່ານປິດໄດ້).",
   "Journey": "ການເດີນທາງ",
   "1 board cleared": "ສຳເລັດ 1 ກະດານ",
   "%d boards cleared": "ສຳເລັດ %d ກະດານ",
@@ -149,5 +149,7 @@
   "Larger text": "ຕົວອັກສອນໃຫຍ່ຂຶ້ນ",
   "Makes all text a quarter larger.": "ເຮັດໃຫ້ຕົວອັກສອນທັງໝົດໃຫຍ່ຂຶ້ນໜຶ່ງສ່ວນສີ່.",
   "High contrast": "ຄອນທຣາສຕ໌ສູງ",
-  "Uses the strongest text colours for easier reading.": "ໃຊ້ສີຂໍ້ຄວາມທີ່ເຂັ້ມທີ່ສຸດເພື່ອອ່ານງ່າຍຂຶ້ນ."
+  "Uses the strongest text colours for easier reading.": "ໃຊ້ສີຂໍ້ຄວາມທີ່ເຂັ້ມທີ່ສຸດເພື່ອອ່ານງ່າຍຂຶ້ນ.",
+  "Share anonymous usage statistics": "ແບ່ງປັນສະຖິຕິການນຳໃຊ້ແບບບໍ່ລະບຸຕົວຕົນ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ສົ່ງຈຳນວນການເປີດແອັບ ແລະ ເວລາຫຼິ້ນແບບບໍ່ລະບຸຕົວຕົນ ໄປຫາເຊີບເວີຂອງພວກເຮົາເອງ. ປິດມັນເພື່ອຢຸດການສົ່ງ ແລະ ລຶບອອກຈາກອຸປະກອນນີ້."
 }

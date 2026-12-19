@@ -69,7 +69,7 @@
     },
     {
       "claim": "Plays offline. No ads, no account and no tracking.",
-      "build_evidence": "No network, ads or analytics code; Apple App Privacy: Data Not Collected (2026-12-03)",
+      "build_evidence": "No ads or third-party analytics code; first-party usage telemetry since 2026-12-19 (App Privacy to update from Data Not Collected to Data Not Linked to You: Usage Data, Device ID)",
       "test_evidence": "not separately tested"
     },
     {

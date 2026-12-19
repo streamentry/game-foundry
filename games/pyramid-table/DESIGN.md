@@ -38,7 +38,7 @@ At 1, 10, 25, 50, 100, 250 and 500 deals won, the cleared sheet shows a scallope
 In-game text in 39 languages (`scripts/i18n.gd`, `i18n/src/*.json`, 98 keys, built by `tools/build_strings.py`). 58 keys reuse FreeCell Table's wording; the other 40 are new machine drafts. All 38 translations are **native review pending**. Menu › Language picks one, or follows the phone (saved as the optional `lang` key; old saves load). Fonts: Fraunces and Nunito, then a bundled Greek subset of Lato (`scripts/font_chain.gd`; Nunito has no Greek, and the device fallback drew Greek with broken spacing), then system CJK families. Arabic, Persian, Hebrew and Urdu lay the page out right to left; the table itself (pips beside the waste) stays left to right. Gates: `tests/test_locale.gd` (every language on the play, menu, language, help and win screens at 375×667 and 414×896) and `tests/test_font_cover.gd`.
 
 ## Events (E2)
-Defined, not recorded: the game has no analytics and sends nothing. If store-provided analytics ever need a reason, the events would be first launch, deal start, deal cleared, deal abandoned (new deal with moves made), hint, undo. None is logged on the device.
+Defined, not recorded: the game has no analytics and sends nothing. If store-provided analytics ever need a reason, the events would be first launch, deal start, deal cleared, deal abandoned (new deal with moves made), hint, undo. None is logged on the device. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
 ## Visual system
 | Token | Hex | Use |

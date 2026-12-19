@@ -1,0 +1,8 @@
+; Test harness only. The kit itself is the *.gd files in this folder; games vendor them
+; with tools/sync_foundry_telemetry.py. Run: tools/run_game_tests.sh shared/foundry-telemetry
+config_version=5
+
+[application]
+
+config/name="Foundry Telemetry Kit Tests"
+config/features=PackedStringArray("4.7")

@@ -4,6 +4,7 @@ const SafeArea = preload("res://scripts/safe_area.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Progress = preload("res://scripts/progress.gd")
 const BoardView = preload("res://scripts/board_view.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const SPIN_SECONDS: float = 0.16
 const MARK_SECONDS: float = 0.6
@@ -34,7 +35,7 @@ const HOW_LINES: Array = [
 	"Tier names: 1 CubeSat, 2 MicroSat, 3 Relay, 4 Telescope, 5 Station, 6 Depot, 7 Lunar Gate, 8 Deep Gate.",
 	"Controls: swipe across the board (40 px or more), the four buttons, or arrow keys and W A S D. Left and Right orbit; Up thrusts out; Down thrusts in.",
 	"Suggest names the move that merges most right now. It never moves for you.",
-	"Tap any ring cell to read what it holds. Text size (100%, 125% or 150%), Reduce motion and High contrast sit under the buttons. Nothing here is timed, and nothing is sent anywhere.",
+	"Tap any ring cell to read what it holds. Text size (100%, 125% or 150%), Reduce motion and High contrast sit under the buttons. Nothing here is timed. The game sends anonymous usage statistics; the switch for it sits there too.",
 ]
 const MSG_NEW: String = "New orbit. Two launches are in place."
 const MSG_REFUSED: String = "That direction changes nothing. Try an orbit or a thrust."
@@ -226,6 +227,12 @@ func _build_controls(column: VBoxContainer) -> void:
 	_update_size_button()
 	column.add_child(_row([how_button, size_button], 1))
 	column.add_child(_row([reduce_check, contrast_check], 1))
+	# Usage statistics switch on a full-width row of its own: its label is too long for half a row.
+	var share := Telemetry.switch_in(column)
+	if share != null:
+		share.custom_minimum_size.y = 48.0
+		share.add_theme_color_override("font_color", INK)
+		_size_node(share, 16)
 
 
 func _label(value: String, base_px: int, color: Color) -> Label:

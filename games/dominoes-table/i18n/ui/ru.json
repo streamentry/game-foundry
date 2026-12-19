@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "С добором: если ничего не подходит, берите из базара. Без добора: брать нельзя, вы пропускаете ход. Смена режима начинает новую игру.",
  "Sharp counts the tiles it can see. The round goes on.": "Зоркий считает костяшки, которые видит. Раунд продолжается.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Выход со всеми костяшками приносит очки, оставшиеся у соперника. Заблокированный раунд приносит разницу. Побеждает первый, кто наберёт 100.",
- "No ads, no account, no tracking. Plays offline.": "Без рекламы, без аккаунта, без слежки. Работает офлайн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без рекламы, без аккаунта. Работает офлайн. Отправляет анонимную статистику использования (можно отключить).",
  "Language": "Язык",
  "View the table": "Показать стол",
  "Tap any tile to lead.": "Нажмите любую костяшку, чтобы начать.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Золотая полоса под костяшкой: последняя сыгранная",
  "Gold marker above a tile: where the hint points": "Золотая метка над костяшкой: сюда указывает совет",
  "Face-down tiles: the computer's hand": "Костяшки рубашкой вверх: рука компьютера",
- "Pips: the total on your tiles": "Очки: сумма на ваших костяшках"
+ "Pips: the total on your tiles": "Очки: сумма на ваших костяшках",
+ "Share anonymous usage statistics": "Отправлять анонимную статистику использования",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Отправляет на наш собственный сервер анонимные счётчики запусков приложения и времени игры. Выключите, чтобы прекратить отправку и удалить их с этого устройства."
 }

@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "තමන්ගේම මගින් ගිය අය: %d\nරැස් කිරීමට කිසිවක් නැත. නැති වීමට කිසිවක් නැත.",
  "A moment of your own": "ඔබට ම ආවේණික මොහොතක්",
  "Resume or end your walk.\nYour time is yours.": "ඇවිදීම නැවත ආරම්භ කරන්න හෝ අවසන් කරන්න.\nඔබේ කාලය ඔබටමයි.",
- "Across all your walks: %d": "ඔබගේ සියලු ඇවිදීම්වල: %d"
+ "Across all your walks: %d": "ඔබගේ සියලු ඇවිදීම්වල: %d",
+ "Share anonymous usage statistics": "නිර්නාමික භාවිත සංඛ්‍යාලේඛන බෙදාගන්න",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "යෙදුම විවෘත කළ වාර ගණන සහ ක්‍රීඩා කාලය නිර්නාමිකව අපගේම සේවාදායකයට යවයි. යැවීම නැවැත්වීමට සහ මෙම උපාංගයෙන් මකා දැමීමට එය අක්‍රිය කරන්න."
 }

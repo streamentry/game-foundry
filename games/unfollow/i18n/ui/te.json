@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "తమ దారిన వెళ్లినవారు: %d\nసేకరించడానికి ఏమీ లేదు. కోల్పోవడానికి ఏమీ లేదు.",
  "A moment of your own": "మీకంటూ ఒక క్షణం",
  "Resume or end your walk.\nYour time is yours.": "నడకను కొనసాగించు లేదా ముగించు.\nమీ సమయం మీదే.",
- "Across all your walks: %d": "మీ అన్ని నడకల్లో: %d"
+ "Across all your walks: %d": "మీ అన్ని నడకల్లో: %d",
+ "Share anonymous usage statistics": "అనామక వినియోగ గణాంకాలను పంచుకోండి",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "యాప్ తెరిచిన సార్లు మరియు ఆడిన సమయం యొక్క అనామక లెక్కలను మా సొంత సర్వర్‌కు పంపుతుంది. పంపడం ఆపడానికి మరియు ఈ పరికరం నుండి తొలగించడానికి దీన్ని ఆఫ్ చేయండి."
 }

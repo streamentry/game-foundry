@@ -128,7 +128,7 @@
  "Four-colour suits": "Төрт түсті мастьтар",
  "Short game: first to 300": "Қысқа ойын: 300-ге бірінші жеткен",
  "Replay tips": "Қайта ойнау кеңестері",
- "No ads, no account, no tracking. Plays offline.": "Жарнамасыз, аккаунтсыз, бақылаусыз. Офлайн ойналады.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Жарнамасыз, аккаунтсыз. Офлайн ойналады. Анонимді пайдалану статистикасын жібереді (өшіруге болады).",
  "Language": "Тіл",
  "Language: %s": "Тіл: %s",
  "Device language": "Құрылғы тілі",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Барлық мәтінді төрттен бірге үлкейтеді.",
  "Uses the strongest text colours for easier reading.": "Оқу оңай болуы үшін ең қанық мәтін түстерін қолданады.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Басуларға, қателерге және шешілген тақталарға жұмсақ дыбыстар шығарады.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Басуларға, қателерге және шешілген тақталарға жеңіл діріл береді."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Басуларға, қателерге және шешілген тақталарға жеңіл діріл береді.",
+ "Share anonymous usage statistics": "Анонимді пайдалану статистикасын бөлісу",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Қолданбаның ашылу санын және ойын уақытын анонимді түрде өз серверімізге жібереді. Жіберуді тоқтатып, осы құрылғыдан жою үшін өшіріңіз."
 }

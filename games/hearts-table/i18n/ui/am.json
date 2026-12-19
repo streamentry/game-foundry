@@ -69,7 +69,7 @@
  "Replay tips": "ለድጋሚ ጨዋታ ምክሮች",
  "Language": "ቋንቋ",
  "Language: %s": "ቋንቋ፦ %s",
- "No ads, no account, no tracking. Plays offline.": "ማስታወቂያ የለም፣ መለያ የለም፣ መከታተል የለም። ከመስመር ውጭ ይጫወታል።",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ማስታወቂያ የለም፣ መለያ የለም። ያለ በይነመረብ ይሠራል። ስም-አልባ የአጠቃቀም ስታቲስቲክስ ይልካል (ማጥፋት ይችላሉ)።",
  "Device language": "የመሣሪያ ቋንቋ",
  "You shot the moon": "ጨረቃ ተኩሰዋል",
  "%s shot the moon": "%s ጨረቃ ተኩሷል",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "ለማንበብ ቀላል እንዲሆን ጠንካራውን የጽሑፍ ቀለም ይጠቀማል።",
  "%s, selected": "%s፣ ተመርጧል",
  "Undone.": "ተቀልብሷል።",
- "%s, place %d, %s%d points": "%s፣ ቦታ %d፣ %s%d ነጥቦች"
+ "%s, place %d, %s%d points": "%s፣ ቦታ %d፣ %s%d ነጥቦች",
+ "Share anonymous usage statistics": "ስም-አልባ የአጠቃቀም ስታቲስቲክስ አጋራ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "የመተግበሪያ መክፈቻዎችን እና የጨዋታ ጊዜን ስም-አልባ ቆጠራዎች ወደ የራሳችን አገልጋይ ይልካል። መላክን ለማቆም እና ከዚህ መሣሪያ ለመሰረዝ ያጥፉት።"
 }

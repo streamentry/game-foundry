@@ -75,6 +75,9 @@ Gracious host. "Koi-koi — the round continues." "You stop with 5 points." No g
 - Records are counted once, when the sixth round ends. The match summary and Menu show "Gardens won N of M · Best total · Best round"; a single calm line marks the 1st, 5th, 10th, 25th and 50th garden won. No streaks; nothing is lost by a missed day or a loss.
 
 ## Event list (E2 — definitions only; no analytics in the build)
+
+Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+
 `first_launch`, `round_start` (round 1–6), `first_capture`, `decision_shown` (points), `stop` / `koikoi`, `suggest_used`, `round_end` (who scored, points), `match_end` (won/lost/tie, totals), `menu_sets_opened`, `round_resumed`. Any future measurement needs the studio privacy review first.
 
 ## QA modes

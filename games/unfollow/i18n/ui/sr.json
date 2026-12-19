@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Својим путем: %d\nНема шта да се сакупи. Нема шта да се изгуби.",
  "A moment of your own": "Тренутак за себе",
  "Resume or end your walk.\nYour time is yours.": "Наставите или завршите шетњу.\nВаше време је ваше.",
- "Across all your walks: %d": "У свим вашим шетњама: %d"
+ "Across all your walks: %d": "У свим вашим шетњама: %d",
+ "Share anonymous usage statistics": "Дели анонимну статистику коришћења",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Шаље на наш сопствени сервер анонимне бројеве отварања апликације и времена играња. Искључите да бисте зауставили слање и избрисали их са овог уређаја."
 }

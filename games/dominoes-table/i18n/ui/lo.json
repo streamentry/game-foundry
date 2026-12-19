@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ຈັບ: ເມື່ອບໍ່ມີໂຕທີ່ວາງໄດ້ ໃຫ້ຈັບຈາກກອງ. ບລັອກ: ບໍ່ຈັບ ແຕ່ຂ້າມຕາ. ການປ່ຽນໂໝດຈະເລີ່ມເກມໃໝ່.",
  "Sharp counts the tiles it can see. The round goes on.": "ລະດັບຄົມຈະນັບໂຕທີ່ມັນເຫັນ. ຮອບຍັງສືບຕໍ່.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "ວາງໂຕໝົດມືຈະໄດ້ແຕ້ມທີ່ເຫຼືອໃນມືອີກຝ່າຍ. ຮອບທີ່ຕັນນັບຕາມຜົນຕ່າງ. ຜູ້ໃດເຖິງ 100 ກ່ອນເປັນຜູ້ຊະນະ.",
- "No ads, no account, no tracking. Plays offline.": "ບໍ່ມີໂຄສະນາ, ບໍ່ຕ້ອງມີບັນຊີ, ບໍ່ຕິດຕາມ. ຫຼິ້ນອອບໄລນ໌ໄດ້.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ບໍ່ມີໂຄສະນາ, ບໍ່ມີບັນຊີ. ຫຼິ້ນແບບອອບລາຍໄດ້. ສົ່ງສະຖິຕິການນຳໃຊ້ແບບບໍ່ລະບຸຕົວຕົນ (ທ່ານປິດໄດ້).",
  "Language": "ພາສາ",
  "View the table": "ເບິ່ງໂຕະ",
  "Tap any tile to lead.": "ແຕະໂຕໃດກໍໄດ້ເພື່ອເລີ່ມ.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ແຖບທອງໃຕ້ໂຕ: ໂຕທີ່ວາງຫຼ້າສຸດ",
  "Gold marker above a tile: where the hint points": "ເຄື່ອງໝາຍທອງຢູ່ເໜືອໂຕ: ບ່ອນທີ່ຄຳໃບ້ຊີ້",
  "Face-down tiles: the computer's hand": "ໂຕທີ່ຄວ່ຳໜ້າ: ມືຂອງຄອມພິວເຕີ",
- "Pips: the total on your tiles": "ແຕ້ມ: ຜົນລວມຢູ່ເທິງໂຕຂອງທ່ານ"
+ "Pips: the total on your tiles": "ແຕ້ມ: ຜົນລວມຢູ່ເທິງໂຕຂອງທ່ານ",
+ "Share anonymous usage statistics": "ແບ່ງປັນສະຖິຕິການນຳໃຊ້ແບບບໍ່ລະບຸຕົວຕົນ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ສົ່ງຈຳນວນການເປີດແອັບ ແລະ ເວລາຫຼິ້ນແບບບໍ່ລະບຸຕົວຕົນ ໄປຫາເຊີບເວີຂອງພວກເຮົາເອງ. ປິດມັນເພື່ອຢຸດການສົ່ງ ແລະ ລຶບອອກຈາກອຸປະກອນນີ້."
 }

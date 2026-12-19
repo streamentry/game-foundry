@@ -129,7 +129,7 @@ func open_menu(animate: bool = true) -> void:
 	_caps(inner, "How to play")
 	Look.label(inner, P.HOW_TO, f_ui, 17, P.CHALK)
 	table.btn(inner, "Replay tips", replay_tips, "plain", false, 17)
-	Look.label(inner, "No ads, no account, no tracking. Plays offline.", f_ui, 16, P.CHALK)
+	Look.label(inner, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", f_ui, 16, P.CHALK)
 	table.btn(v, "Close", close_all, "plain", false, 18)
 
 

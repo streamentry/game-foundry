@@ -73,7 +73,7 @@
   "Language": "Լեզու",
   "Language: %s": "Լեզու՝ %s",
   "Replay tips": "Կրկնել խորհուրդները",
-  "No ads, no account, no tracking. Plays offline.": "Առանց գովազդի, հաշվի և հետևման։ Աշխատում է անցանց։",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Առանց գովազդի, առանց հաշվի։ Խաղացվում է անցանց։ Ուղարկում է անանուն օգտագործման վիճակագրություն (կարող եք անջատել)։",
   "Journey": "Ճանապարհորդություն",
   "1 board cleared": "Մաքրված է 1 դաշտ",
   "%d boards cleared": "Մաքրված է %d դաշտ",
@@ -149,5 +149,7 @@
   "Larger text": "Մեծ տեքստ",
   "Makes all text a quarter larger.": "Մեծացնում է բոլոր տեքստը մեկ քառորդով։",
   "High contrast": "Բարձր կոնտրաստ",
-  "Uses the strongest text colours for easier reading.": "Օգտագործում է ամենաուժեղ տեքստի գույները՝ ավելի հեշտ ընթերցանության համար։"
+  "Uses the strongest text colours for easier reading.": "Օգտագործում է ամենաուժեղ տեքստի գույները՝ ավելի հեշտ ընթերցանության համար։",
+  "Share anonymous usage statistics": "Կիսվել անանուն օգտագործման վիճակագրությամբ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Հավելվածի բացումների և խաղի տևողության անանուն հաշվարկներ է ուղարկում մեր սեփական սերվերին։ Անջատեք՝ ուղարկումը դադարեցնելու և այս սարքից ջնջելու համար։"
 }

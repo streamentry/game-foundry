@@ -69,7 +69,7 @@
  "Replay tips": "ପୁନଃ ଖେଳ ସୂଚନା",
  "Language": "ଭାଷା",
  "Language: %s": "ଭାଷା: %s",
- "No ads, no account, no tracking. Plays offline.": "ବିଜ୍ଞାପନ ନାହିଁ, ଆକାଉଣ୍ଟ ନାହିଁ, ଟ୍ରାକିଙ୍ଗ ନାହିଁ। ଅଫଲାଇନ୍ ଖେଳେ।",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ବିଜ୍ଞାପନ ନାହିଁ, ଆକାଉଣ୍ଟ ନାହିଁ। ଅଫଲାଇନରେ ଖେଳାଯାଏ। ଅଜ୍ଞାତ ବ୍ୟବହାର ପରିସଂଖ୍ୟାନ ପଠାଏ (ଆପଣ ଏହାକୁ ବନ୍ଦ କରିପାରିବେ)।",
  "Device language": "ଡିଭାଇସ୍ ଭାଷା",
  "You shot the moon": "ଆପଣ ଚନ୍ଦ୍ର ଶୁଟ୍ କଲେ",
  "%s shot the moon": "%s ଚନ୍ଦ୍ର ଶୁଟ୍ କଲେ",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "ସହଜରେ ପଢ଼ିବା ପାଇଁ ସବୁଠାରୁ ଗାଢ଼ ଲେଖା ରଙ୍ଗ ବ୍ୟବହାର କରେ।",
  "%s, selected": "%s, ବାଛାଯାଇଛି",
  "Undone.": "ପୂର୍ବବତ୍ କରାଯାଇଛି।",
- "%s, place %d, %s%d points": "%s, ସ୍ଥାନ %d, %s%d ପଏଣ୍ଟ"
+ "%s, place %d, %s%d points": "%s, ସ୍ଥାନ %d, %s%d ପଏଣ୍ଟ",
+ "Share anonymous usage statistics": "ଅଜ୍ଞାତ ବ୍ୟବହାର ପରିସଂଖ୍ୟାନ ସେୟାର କରନ୍ତୁ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ଆପ୍ ଖୋଲିବା ସଂଖ୍ୟା ଓ ଖେଳ ସମୟର ଅଜ୍ଞାତ ଗଣନା ଆମର ନିଜ ସର୍ଭରକୁ ପଠାଏ। ପଠାଇବା ବନ୍ଦ କରିବା ଓ ଏହି ଡିଭାଇସରୁ ଲିଭାଇବା ପାଇଁ ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ।"
 }

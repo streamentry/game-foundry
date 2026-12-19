@@ -2,7 +2,7 @@
 
 Store name from 1.0.1: "Minesweeper Table: Offline"; in-game header "Minesweeper". The slug, bundle ID and save file keep the old name.
 
-Offline Godot 4.7.2 / GDScript mine-clearing logic game for one player. First tap always safe, boards that need no guessing, unlimited undo, hints that explain themselves. No network, account, ads, payments or gambling.
+Offline Godot 4.7.2 / GDScript mine-clearing logic game for one player. First tap always safe, boards that need no guessing, unlimited undo, hints that explain themselves. No account, ads, payments or gambling; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 
 ## Rules as built
 - Dig squares to open them. A number counts the mines in the eight squares around it. Open every square without a mine to win. Digging a mine loses the board.

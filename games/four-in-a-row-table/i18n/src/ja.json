@@ -49,7 +49,7 @@
   "Language: %s": "言語：%s",
   "New game": "新しい対局",
   "Four of your discs in a row wins. A full board with no four is a draw.": "自分の駒が四つ並べば勝ちです。四つ並ばずに盤面が埋まれば引き分けです。",
-  "No ads, no account, no tracking. Plays offline.": "広告なし、アカウントなし、追跡なし。オフラインで遊べます。",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "広告なし、アカウント不要。オフラインで遊べます。匿名の利用統計を送信します（オフにできます）。",
   "Language": "言語",
   "Back": "戻る",
   ", chosen": "、選択中",
@@ -98,5 +98,7 @@
   "Larger text": "文字を大きく",
   "Makes all text a quarter larger.": "すべての文字を4分の1大きくします。",
   "High contrast": "ハイコントラスト",
-  "Uses the strongest text colours for easier reading.": "読みやすいように、最も濃い文字色を使います。"
+  "Uses the strongest text colours for easier reading.": "読みやすいように、最も濃い文字色を使います。",
+  "Share anonymous usage statistics": "匿名の利用統計を送信する",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "アプリの起動回数とプレイ時間の匿名の集計を当社のサーバーに送信します。オフにすると送信を停止し、この端末から削除します。"
 }

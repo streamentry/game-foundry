@@ -128,7 +128,7 @@
  "Four-colour suits": "ನಾಲ್ಕು ಬಣ್ಣದ ಸೂಟ್‌ಗಳು",
  "Short game: first to 300": "ಚಿಕ್ಕ ಆಟ: 300 ಮೊದಲು ತಲುಪಿದವರು",
  "Replay tips": "ಮರು ಆಟಕ್ಕೆ ಸಲಹೆಗಳು",
- "No ads, no account, no tracking. Plays offline.": "ಜಾಹೀರಾತು ಇಲ್ಲ, ಖಾತೆ ಇಲ್ಲ, ಟ್ರ್ಯಾಕಿಂಗ್ ಇಲ್ಲ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಡಬಹುದು.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ಜಾಹೀರಾತುಗಳಿಲ್ಲ, ಖಾತೆಯಿಲ್ಲ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಆಡಬಹುದು. ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಕಳುಹಿಸುತ್ತದೆ (ನೀವು ಇದನ್ನು ಆಫ್ ಮಾಡಬಹುದು).",
  "Language": "ಭಾಷೆ",
  "Language: %s": "ಭಾಷೆ: %s",
  "Device language": "ಸಾಧನದ ಭಾಷೆ",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "ಎಲ್ಲಾ ಪಠ್ಯವನ್ನು ಕಾಲು ಭಾಗದಷ್ಟು ದೊಡ್ಡದು ಮಾಡುತ್ತದೆ.",
  "Uses the strongest text colours for easier reading.": "ಸುಲಭ ಓದಿಗೆ ಅತಿ ಗಾಢ ಪಠ್ಯ ಬಣ್ಣಗಳನ್ನು ಬಳಸುತ್ತದೆ.",
  "Plays soft sounds for taps, mistakes and solved boards.": "ಟ್ಯಾಪ್, ತಪ್ಪುಗಳು ಮತ್ತು ಪರಿಹರಿಸಿದ ಬೋರ್ಡ್‌ಗಳಿಗೆ ಮೃದುವಾದ ಶಬ್ದಗಳನ್ನು ಪ್ಲೇ ಮಾಡುತ್ತದೆ.",
- "Gives a light vibration for taps, mistakes and solved boards.": "ಟ್ಯಾಪ್, ತಪ್ಪುಗಳು ಮತ್ತು ಪರಿಹರಿಸಿದ ಬೋರ್ಡ್‌ಗಳಿಗೆ ಹಗುರ ಕಂಪನ ನೀಡುತ್ತದೆ."
+ "Gives a light vibration for taps, mistakes and solved boards.": "ಟ್ಯಾಪ್, ತಪ್ಪುಗಳು ಮತ್ತು ಪರಿಹರಿಸಿದ ಬೋರ್ಡ್‌ಗಳಿಗೆ ಹಗುರ ಕಂಪನ ನೀಡುತ್ತದೆ.",
+ "Share anonymous usage statistics": "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ಆ್ಯಪ್ ತೆರೆದ ಸಂಖ್ಯೆ ಮತ್ತು ಆಟದ ಸಮಯದ ಅನಾಮಧೇಯ ಎಣಿಕೆಗಳನ್ನು ನಮ್ಮದೇ ಸರ್ವರ್‌ಗೆ ಕಳುಹಿಸುತ್ತದೆ. ಕಳುಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಲು ಮತ್ತು ಈ ಸಾಧನದಿಂದ ಅಳಿಸಲು ಇದನ್ನು ಆಫ್ ಮಾಡಿ."
 }

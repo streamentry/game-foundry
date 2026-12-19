@@ -49,7 +49,7 @@
   "Language: %s": "زبان: %s",
   "New game": "نیا کھیل",
   "Four of your discs in a row wins. A full board with no four is a draw.": "آپ کے چار مہرے لگاتار ہوں تو جیت۔ چار کے بغیر بھرا بورڈ برابری ہے۔",
-  "No ads, no account, no tracking. Plays offline.": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں، کوئی ٹریکنگ نہیں۔ آف لائن چلتا ہے۔",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں۔ آف لائن کھیلیں۔ گمنام استعمال کے اعداد و شمار بھیجتا ہے (آپ اسے بند کر سکتے ہیں)۔",
   "Language": "زبان",
   "Back": "واپس",
   ", chosen": "، منتخب",
@@ -98,5 +98,7 @@
   "Larger text": "بڑا متن",
   "Makes all text a quarter larger.": "سارا متن ایک چوتھائی بڑا کرتا ہے۔",
   "High contrast": "زیادہ کنٹراسٹ",
-  "Uses the strongest text colours for easier reading.": "پڑھنے میں آسانی کے لیے گہرے ترین متن کے رنگ استعمال کرتا ہے۔"
+  "Uses the strongest text colours for easier reading.": "پڑھنے میں آسانی کے لیے گہرے ترین متن کے رنگ استعمال کرتا ہے۔",
+  "Share anonymous usage statistics": "گمنام استعمال کے اعداد و شمار شیئر کریں",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ایپ کھلنے اور کھیلنے کے وقت کی گمنام گنتی ہمارے اپنے سرور کو بھیجتا ہے۔ بھیجنا روکنے اور اس آلے سے حذف کرنے کے لیے اسے بند کریں۔"
 }

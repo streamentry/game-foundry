@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Алумен: ештеңе келмесе, қордан аласыз. Бұғатпен: алуға болмайды, жүрісті өткізесіз. Ауыстыру жаңа ойынды бастайды.",
  "Sharp counts the tiles it can see. The round goes on.": "Сергек көре алатын тастарды санайды. Раунд жалғасады.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Барлық тастарын бірінші түгестірген қарсыластың қолында қалған ұпайды алады. Бұғатталған раунд айырмашылықты береді. 100 ұпайға бірінші жеткен жеңеді.",
- "No ads, no account, no tracking. Plays offline.": "Жарнамасыз, тіркелгісіз, бақылаусыз. Интернетсіз жұмыс істейді.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Жарнамасыз, аккаунтсыз. Офлайн ойналады. Анонимді пайдалану статистикасын жібереді (өшіруге болады).",
  "Language": "Тіл",
  "View the table": "Үстелді көру",
  "Tap any tile to lead.": "Бастау үшін кез келген тасқа түртіңіз.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Тастың астындағы алтын жолақ: соңғы жүрілген",
  "Gold marker above a tile: where the hint points": "Тастың үстіндегі алтын белгі: кеңес көрсеткен жер",
  "Face-down tiles: the computer's hand": "Беті төмен қараған тастар: компьютердің қолы",
- "Pips: the total on your tiles": "Ұпай: тастарыңыздағы жиынтық"
+ "Pips: the total on your tiles": "Ұпай: тастарыңыздағы жиынтық",
+ "Share anonymous usage statistics": "Анонимді пайдалану статистикасын бөлісу",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Қолданбаның ашылу санын және ойын уақытын анонимді түрде өз серверімізге жібереді. Жіберуді тоқтатып, осы құрылғыдан жою үшін өшіріңіз."
 }

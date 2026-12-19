@@ -128,7 +128,7 @@
  "Four-colour suits": "Semi a quattro colori",
  "Short game: first to 300": "Partita breve: primo a 300",
  "Replay tips": "Suggerimenti per giocare ancora",
- "No ads, no account, no tracking. Plays offline.": "Niente pubblicità, niente account, niente tracciamento. Gioca offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Niente pubblicità, nessun account. Si gioca offline. Invia statistiche d'uso anonime (puoi disattivarle).",
  "Language": "Lingua",
  "Language: %s": "Lingua: %s",
  "Device language": "Lingua del dispositivo",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Ingrandisce tutto il testo di un quarto.",
  "Uses the strongest text colours for easier reading.": "Usa i colori del testo più forti per leggere più facilmente.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Riproduce suoni delicati per tocchi, errori e schemi risolti.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Dà una leggera vibrazione per tocchi, errori e schemi risolti."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Dà una leggera vibrazione per tocchi, errori e schemi risolti.",
+ "Share anonymous usage statistics": "Condividi statistiche d'uso anonime",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Invia al nostro server conteggi anonimi delle aperture dell'app e del tempo di gioco. Disattivalo per interrompere l'invio e cancellarli da questo dispositivo."
 }

@@ -110,7 +110,7 @@ Captured by `tools/qa_capture.gd` into `docs/screenshots/`: 20 PNGs at 100% and 
 - Undo is unlimited. Restart asks for confirmation.
 - "How to play" lists every reaction in plain words.
 - Reduce motion toggle.
-- No timers that can end a game, no accounts, no ads, no network.
+- No timers that can end a game, no accounts, no ads; first-party usage telemetry only (app opens, sessions, active days; switch in Settings).
 - Every visible button and every board cell has an accessible name, updated on each render, e.g. "Row 2, column 3: Fire, tier 1" or "Row 1, column 1: empty". Steam and Sapling say how many moves are left.
 
 ## Rule decisions (spec ambiguities)
