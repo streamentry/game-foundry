@@ -26,6 +26,10 @@ Reuse semantic tokens (surface, ink, accent, warning, spacing, corner radius, mo
 A per-game spec must include:
 `positioning`, `three adjectives`, `type scale`, `colors (hex)`, `contrast`, `spacing`, `motion`, `sound/haptics`, `puzzle feedback`, `icon brief`, `screenshots`, `accessibility`.
 
+### Catalog site vs games
+
+The public catalog site (runlumi.app/games, `sites/puzzles/`) is Lumi's own site, so its look follows the Lumi brand ([RunLumi/brand.runlumi DESIGN.md](https://github.com/RunLumi/brand.runlumi/blob/main/DESIGN.md)). **That brand applies to the site only.** Games, their icons, store art and screenshots keep their own identity from their `DESIGN.md`; never put the Lumi mark, palette or type into a game.
+
 ### Reference lab — Takuzu
 
 This is an engineering demo, **not** the brand for the eventual Takuzu product.

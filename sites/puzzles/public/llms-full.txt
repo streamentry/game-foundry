@@ -130,7 +130,7 @@ Features:
 - Clear cards with optional four-colour suits
 - Larger text, High contrast, Reduce motion, and Sound and Vibration switches
 - The game saves after every card
-- Menus, rules and hints in 74 languages
+- Menus, rules and hints in 76 languages
 
 Tips:
 - Before you bid, count your sure tricks: the top spades and any ace in a side suit. Bid what the hand can take, not what you hope to take.
