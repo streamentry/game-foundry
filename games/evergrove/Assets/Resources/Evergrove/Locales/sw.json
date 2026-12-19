@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Huanza ukigusa tu. Hakuna kupakia au kuhusisha na utambulisho."
+      "value": "Huanza ukigusa tu. Maelezo haya hubaki kwenye kifaa hiki."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Gusa “Niongoze”, kisha urudi."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Shiriki takwimu za matumizi bila kutambulisha"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Hutuma hesabu zisizotambulisha za mara programu inapofunguliwa na muda wa kucheza kwa seva yetu wenyewe. Zima ili kuacha kutuma na kuzifuta kwenye kifaa hiki."
     }
   ]
 }

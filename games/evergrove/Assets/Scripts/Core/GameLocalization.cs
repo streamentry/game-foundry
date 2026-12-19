@@ -106,7 +106,8 @@ namespace Evergrove.Core
             "garden_save","saved",
             "help","help_title","help_turn","help_join","help_reach","help_key",
             "help_rooted","help_open","help_clue","help_tap","help_water",
-            "help_spring","help_garden","help_why","why_edge","why_neighbour","why_join","help_none"
+            "help_spring","help_garden","help_why","why_edge","why_neighbour","why_join","help_none",
+            "telemetry_switch","telemetry_about"
         };
 
         private static readonly string[] English = {
@@ -135,7 +136,7 @@ namespace Evergrove.Core
             "Gentle chime: ON (tap to mute)",
             "Gentle chime: OFF (tap to enable)",
             "Start an optional private playtest",
-            "Only starts when you tap. Nothing is uploaded or linked to you.",
+            "Only starts when you tap. These notes stay on this device.",
             "Copy my local playtest notes",
             "Copied to clipboard.",
             "Stop and erase local notes",
@@ -254,7 +255,11 @@ namespace Evergrove.Core
             "Any other turn spills water off the edge.",
             "Any other turn leaves a neighbour dry.",
             "It joins the water already running.",
-            "Tap Guide me, then come back."
+            "Tap Guide me, then come back.",
+            // Settings switch for usage statistics (default on, owner decision 2026-12-19); same text as
+            // shared/foundry-telemetry/telemetry.gd so every game says the same thing.
+            "Share anonymous usage statistics",
+            "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
         };
 
         private static readonly Dictionary<string, int> Index = CreateIndex();

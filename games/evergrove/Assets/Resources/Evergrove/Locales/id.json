@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Dimulai hanya jika diketuk. Tidak diunggah atau dikaitkan dengan identitas."
+      "value": "Dimulai hanya jika diketuk. Catatan ini tetap di perangkat ini."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Ketuk “Tuntun saya”, lalu kembali."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Bagikan statistik penggunaan anonim"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Mengirim hitungan anonim pembukaan aplikasi dan waktu bermain ke server kami sendiri. Matikan untuk berhenti mengirim dan menghapusnya dari perangkat ini."
     }
   ]
 }

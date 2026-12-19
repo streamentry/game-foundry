@@ -35,7 +35,7 @@ The separate [37-feature product specifications](docs/specs/README.md) are **pro
 4. Run `dotnet run --project games/evergrove/Tests/Evergrove.Core.Tests.csproj --configuration Release` and `python3 tools/verify_evergrove_project.py`.
 5. Unity import/compile and physical mobile QA are **separate** gates. When not executed, explicitly say **not run** even if C# CI is green.
 6. Update the relevant handbook chapter in `docs/` and the existing test/decision log in the same PR. Prefer precise diffs to duplicative megadocs.
-7. Avoid external sends, tracking, monetization, backend deployment, new third-party assets and app-store publishing without explicit scope and evidence.
+7. Keep the first-party factory telemetry (mandatory per the [repository AGENTS.md](../../AGENTS.md), owner decision 2026-12-19): anonymous usage statistics, on by default in builds with config, with the "Share anonymous usage statistics" switch in Settings; see [docs/TELEMETRY.md](docs/TELEMETRY.md). Send only its allowlisted coarse events, never garden content, names, dates, text, hardware or advertising ids. Avoid tracking, any other external send, third-party analytics, attribution, crash or ad SDKs, monetization, backend deployment, new third-party assets and app-store publishing without explicit scope and evidence.
 
 ## Never claim
 

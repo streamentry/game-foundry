@@ -103,7 +103,7 @@
     },
     {
       "key": "privacy",
-      "value": "Tylko po dotknięciu. Nic nie jest przesyłane ani wiązane z Tobą."
+      "value": "Tylko po dotknięciu. Te notatki zostają na tym urządzeniu."
     },
     {
       "key": "copy",
@@ -580,6 +580,14 @@
     {
       "key": "help_none",
       "value": "Dotknij „Poprowadź mnie” i wróć."
+    },
+    {
+      "key": "telemetry_switch",
+      "value": "Udostępniaj anonimowe statystyki użycia"
+    },
+    {
+      "key": "telemetry_about",
+      "value": "Wysyła na nasz własny serwer anonimowe liczby uruchomień aplikacji i czasu gry. Wyłącz, aby zatrzymać wysyłanie i usunąć je z tego urządzenia."
     }
   ]
 }

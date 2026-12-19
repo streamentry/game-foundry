@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Evergrove.Core
 {
-    /// <summary>Where the consent flag, install id and unsent queue live between launches.</summary>
+    /// <summary>Where the player's choice, install id and unsent queue live between launches.</summary>
     public interface ITelemetryStore
     {
         /// <summary>The saved JSON text, or null when nothing is stored.</summary>
@@ -27,6 +27,9 @@ namespace Evergrove.Core
         public string Os = "";
         public string Device = "";
         public string Locale = "";
+        /// <summary>"default_on" (owner decision 2026-12-19): on at first launch, the Settings switch turns it
+        /// off and the choice is kept. "opt_in": off until SetConsent(true).</summary>
+        public string Policy = TelemetryClient.DefaultOn;
     }
 
     /// <summary>One prepared request body, between PrepareBatch and FinishFlight.</summary>
@@ -48,15 +51,19 @@ namespace Evergrove.Core
     }
 
     /// <summary>
-    /// Opt-in usage telemetry for the factory service. Pure C#: no UnityEngine, no network, so every
+    /// First-party usage telemetry for the factory service. Pure C#: no UnityEngine, no network, so every
     /// rule is tested with .NET 8 and the Unity layer only supplies storage, a clock and HTTP.
     ///
-    /// Contract (telemetry repo, sdk/NATIVE.md): off until SetConsent(true); a missing or invalid
-    /// config is a silent no-op; random install, session and event UUIDs and no hardware, advertising,
-    /// IP or user-agent data; allowlisted event names and property keys with bounded values; queue
-    /// bounded to 500 events and 256 KiB, events older than 7 days pruned, event ids stable across
-    /// retries; the game never waits (callers PrepareBatch, then Seal and send asynchronously);
-    /// SetConsent(false) clears the queue and install id and ignores in-flight responses.
+    /// Contract (telemetry repo, sdk/NATIVE.md; same rules as shared/foundry-telemetry/telemetry_core.gd):
+    /// policy "default_on" (the default, owner decision 2026-12-19) starts on at the first launch of a
+    /// configured build with a new random install id and first_open; SetConsent(false) from the Settings
+    /// switch clears the queue and install id, records the opt-out (kept across launches) and ignores
+    /// in-flight responses; SetConsent(true) starts again with a new install id. Policy "opt_in" is off
+    /// until SetConsent(true). A missing or invalid config is a silent no-op that stores nothing. Random
+    /// install, session and event UUIDs and no hardware, advertising, IP or user-agent data; allowlisted
+    /// event names and property keys with bounded values; queue bounded to 500 events and 256 KiB, events
+    /// older than 7 days pruned, event ids stable across retries; the game never waits (callers
+    /// PrepareBatch, then Seal and send asynchronously).
     /// </summary>
     public sealed class TelemetryClient
     {
@@ -67,11 +74,14 @@ namespace Evergrove.Core
         public const int MaxBatch = 25;
         public const int MaxProps = 8;
         public const string SdkVersion = "csharp-1.0.0";
+        public const string DefaultOn = "default_on";
+        public const string OptIn = "opt_in";
         private const int SendDelayMs = 3000;
         private const int SendJitterMs = 2000;
 
         private static readonly string[] Platforms = { "ios", "android", "macos", "windows", "linux", "web", "other" };
         private static readonly string[] Environments = { "production", "development", "staging" };
+        private static readonly string[] Policies = { DefaultOn, OptIn };
 
         /// <summary>Property keys a game may send. Money and transaction keys are left out on purpose.</summary>
         public static readonly string[] AllowedProps =
@@ -98,6 +108,7 @@ namespace Evergrove.Core
         private readonly bool configured;
 
         private bool consent;
+        private bool optedOut;
         private string installId = "";
         private List<TelemetryEvent> queue = new List<TelemetryEvent>();
         private string sessionId = "";
@@ -122,12 +133,15 @@ namespace Evergrove.Core
             newNonce = nonce ?? DefaultNonce;
             foreach (string name in DefaultEvents) allowed.Add(name);
             configured = ConfigOk();
-            if (configured) Load();
+            // First launch (or an unreadable file) under the default-on policy: turn on, no prompt.
+            if (configured && !Load() && cfg.Policy == DefaultOn) TurnOn();
         }
 
         /// <summary>True when build-time configuration is present and valid. False: everything is a no-op.</summary>
         public bool Available { get { return configured; } }
         public bool Consent { get { return configured && consent; } }
+        /// <summary>True when the player switched telemetry off. Stored, so it outlives restarts.</summary>
+        public bool OptedOut { get { return configured && optedOut; } }
         public int Pending { get { return queue.Count; } }
         public int Generation { get { return generation; } }
         public string EndpointUrl { get { return cfg.Endpoint.TrimEnd('/') + "/v1/ingest"; } }
@@ -146,15 +160,13 @@ namespace Evergrove.Core
             if (on)
             {
                 if (Consent) return;
-                consent = true;
-                installId = newUuid();
-                queue = new List<TelemetryEvent>();
-                Enqueue("first_open", new List<KeyValuePair<string, object>>());
+                TurnOn();
             }
             else
             {
                 generation++;
                 consent = false;
+                optedOut = true; // remember the choice; no id and no events stay on disk
                 installId = "";
                 queue = new List<TelemetryEvent>();
                 sessionId = "";
@@ -305,12 +317,22 @@ namespace Evergrove.Core
 
         // ---- internals -------------------------------------------------------------------------
 
+        private void TurnOn()
+        {
+            consent = true;
+            optedOut = false;
+            installId = newUuid();
+            queue = new List<TelemetryEvent>();
+            Enqueue("first_open", new List<KeyValuePair<string, object>>());
+        }
+
         private bool ConfigOk()
         {
             if (cfg.Endpoint == null || !cfg.Endpoint.StartsWith("https://", StringComparison.Ordinal) || cfg.Endpoint.Length < 12) return false;
             if (!TelemetryEnvelope.ValidCredentials(cfg.Key, cfg.Kid)) return false;
             if (!AppOk(cfg.App)) return false;
-            return Array.IndexOf(Environments, cfg.Environment) >= 0 && Array.IndexOf(Platforms, cfg.Platform) >= 0;
+            return Array.IndexOf(Environments, cfg.Environment) >= 0 && Array.IndexOf(Platforms, cfg.Platform) >= 0 &&
+                   Array.IndexOf(Policies, cfg.Policy) >= 0;
         }
 
         private static bool AppOk(string app)
@@ -470,23 +492,34 @@ namespace Evergrove.Core
             if (store == null) return;
             var sb = new StringBuilder();
             sb.Append("{\"schema\":1,\"consent\":").Append(consent ? "true" : "false");
+            sb.Append(",\"opted_out\":").Append(!consent && optedOut ? "true" : "false");
             sb.Append(",\"install_id\":");
             TelemetryJson.WriteString(sb, consent ? installId : "");
             sb.Append(",\"queue\":").Append(consent ? QueueJson(queue) : "[]").Append('}');
             store.Save(sb.ToString());
         }
 
-        private void Load()
+        /// <summary>
+        /// Restores the saved state. True when the file records a choice (on with a valid install id, or
+        /// an opt-out); false for a first launch or an unreadable file, where the policy decides.
+        /// </summary>
+        private bool Load()
         {
             string text;
             try { text = store == null ? null : store.Load(); }
-            catch (Exception) { return; }
+            catch (Exception) { return false; }
             var root = TelemetryJson.Parse(text) as Dictionary<string, object>;
-            if (root == null) return;
+            if (root == null) return false;
             object c;
             object id;
-            if (!root.TryGetValue("consent", out c) || !(c is bool) || !(bool)c) return;
-            if (!root.TryGetValue("install_id", out id) || !IsUuid(id as string)) return;
+            object off;
+            if (root.TryGetValue("opted_out", out off) && off is bool && (bool)off)
+            {
+                optedOut = true;
+                return true;
+            }
+            if (!root.TryGetValue("consent", out c) || !(c is bool) || !(bool)c) return false;
+            if (!root.TryGetValue("install_id", out id) || !IsUuid(id as string)) return false;
             consent = true;
             installId = (string)id;
             object raw;
@@ -498,6 +531,7 @@ namespace Evergrove.Core
                     if (e != null) queue.Add(e);
                 }
             Prune(now());
+            return true;
         }
 
         private TelemetryEvent ReadEvent(Dictionary<string, object> d)

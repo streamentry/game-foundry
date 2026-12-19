@@ -1,0 +1,76 @@
+"""Guard: every game ships factory telemetry with an off switch (AGENTS.md, owner decision 2026-12-19).
+
+Fails when a Godot game lacks the vendored kit, the FoundryTelemetry autoload, the native export settings,
+the switch strings or the Settings switch itself, and when Mosselora loses its client or switch. Fix a
+failing Godot game with `python3 tools/sync_foundry_telemetry.py <slug>` plus a switch_after()/switch_in()
+call in its settings UI.
+"""
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import sync_foundry_telemetry as sync  # noqa: E402
+
+# Third-party analytics, attribution and ad SDKs. The factory client is the only telemetry allowed.
+THIRD_PARTY = re.compile(r"\b(firebase|google-analytics|googleanalytics|gameanalytics|appsflyer|adjust\.sdk|"
+                         r"api\.amplitude|mixpanel|segment\.io|unityads|admob|applovin|ironsource|facebook-sdk|"
+                         r"sentry\.io|crashlytics)\b", re.I)
+
+
+class GodotGamesTests(unittest.TestCase):
+    def test_every_godot_game_is_wired_with_a_switch(self):
+        slugs = sync.all_slugs()
+        self.assertGreater(len(slugs), 80, "the game list looks wrong")
+        broken = {slug: found for slug in slugs if (found := sync.problems(slug))}
+        self.assertEqual(broken, {}, "run tools/sync_foundry_telemetry.py and add the Settings switch")
+
+    def test_web_presets_never_ship_the_key(self):
+        for presets in sorted((ROOT / "games").glob("*/export_presets.cfg")):
+            for _start, _end, body in sync.preset_sections(presets.read_text()):
+                if 'platform="Web"' in body:
+                    self.assertNotIn("telemetry.cfg", body, presets.parent.name)
+
+    def test_no_third_party_analytics_sdks_in_game_code(self):
+        hits = []
+        for path in sorted((ROOT / "games").rglob("*")):
+            if path.suffix not in {".gd", ".cs", ".cfg", ".godot", ".json", ".gradle", ".xml"} or not path.is_file():
+                continue
+            if {"Library", "node_modules", ".godot", "docs", "research", "i18n", "Locales", "Tests", "tests"} & set(path.parts):
+                continue
+            if THIRD_PARTY.search(path.read_text(encoding="utf-8", errors="replace")):
+                hits.append(str(path.relative_to(ROOT)))
+        self.assertEqual(hits, [])
+
+    def test_config_files_with_keys_are_never_tracked(self):
+        tracked = subprocess.run(["git", "ls-files", "games/*/telemetry.cfg", "games/*/Assets/Resources/EvergroveTelemetry.json"],
+                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual(tracked, [])
+
+
+class MosseloraTests(unittest.TestCase):
+    GAME = ROOT / "games" / "evergrove"
+
+    def code(self) -> str:
+        return "\n".join(p.read_text(encoding="utf-8") for p in sorted((self.GAME / "Assets").rglob("*.cs")))
+
+    def test_client_is_compiled_into_default_builds(self):
+        code = self.code()
+        self.assertIn("/v1/ingest", code, "Mosselora's first-party telemetry client is missing")
+        self.assertNotRegex(code, r"#if\s+EVERGROVE_TELEMETRY", "config decides, not a scripting define")
+
+    def test_settings_switch_exists(self):
+        # Settings reads the switch label by key; every locale file must translate it.
+        code = self.code()
+        self.assertIn('GameLocalization.Text("telemetry_switch")', code)
+        self.assertIn("Share anonymous usage statistics", code)  # English default lives in the C# table
+        locales = sorted((self.GAME / "Assets" / "Resources" / "Evergrove" / "Locales").glob("*.json"))
+        self.assertGreater(len(locales), 20)
+        missing = [p.name for p in locales if '"telemetry_switch"' not in p.read_text(encoding="utf-8")]
+        self.assertEqual(missing, [], "the switch label needs a translation in every locale")
+
+if __name__ == "__main__":
+    unittest.main()

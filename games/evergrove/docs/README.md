@@ -22,7 +22,7 @@
 | [Player experience and content](PLAYER_EXPERIENCE.md) | First-use, screens, inclusive interaction, narrative and 30-locale status | Design, writing, accessibility |
 | [Validation and distribution](VALIDATION.md) | Experiments, metrics, confounds, falsification, ASO/distribution | Founder, product research |
 | [Build and QA runbook](BUILD_AND_QA.md) | Commands, exact acceptance checks, release gates, rollback | Engineers, QA, release |
-| [Opt-in telemetry (compiled out by default)](TELEMETRY.md) | How the factory telemetry client stays off, what it sends, what must happen before a store build may use it | Founder, engineers, release |
+| [Usage telemetry (on by default, Settings switch)](TELEMETRY.md) | Owner decision 2026-12-19: how a build with config sends anonymous usage statistics, the off switch, what it sends, store answers | Founder, engineers, release |
 | [Decisions, risks and open questions](DECISIONS_AND_RISKS.md) | Trade-offs, strongest objections, explicit unknowns, prioritized action | Everyone |
 | [Tóm tắt chiến lược (Tiếng Việt)](TOM_TAT.vi.md) | Bản tóm tắt tiếng Việt có thể đưa cho team | Founder, collaborators |
 

@@ -1,4 +1,3 @@
-#if EVERGROVE_TELEMETRY
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,15 +12,17 @@ using UnityEngine.Networking;
 namespace Evergrove.UnityClient
 {
     /// <summary>
-    /// Opt-in usage telemetry for the factory service (https://telemetry.runlumi.app). The whole file is
-    /// compiled only when a build defines EVERGROVE_TELEMETRY, which Assets/Editor/EvergroveTelemetryBuild.cs
-    /// does only when the build environment supplies an endpoint and ingestion key. A default build, and
-    /// every store build today, contains no lifecycle hook, no UnityWebRequest call and no config from this
-    /// file. (The pure Core/Telemetry*.cs classes are always compiled but nothing in a default build calls them.)
+    /// First-party usage telemetry for the factory service (https://telemetry.runlumi.app), on by default
+    /// (owner decision 2026-12-19). Compiled into every build; the build-time config decides. Only when
+    /// Assets/Resources/EvergroveTelemetry.json is present and valid (Assets/Editor/EvergroveTelemetryBuild.cs
+    /// writes it for a build whose environment supplies an endpoint and ingestion key, and deletes it after)
+    /// does this create anything. Without it nothing is created, stored or sent and the Settings switch is
+    /// hidden, so development builds and forks stay dark.
     ///
-    /// Even in a telemetry build nothing is stored or sent until SetConsent(true) is called from an explicit
-    /// player choice (no such screen exists yet: it needs founder approval, localized copy and an updated
-    /// privacy policy, see docs/specs/proposals/measurement-decision-2026-11-24.md). The rules live in the
+    /// With config, the first launch turns on with no prompt: a random install id and first_open, then
+    /// session_start, session_end, active_day, telemetry_queue_loss and the allowlisted coarse events. The
+    /// "Share anonymous usage statistics" switch in Settings turns it off: the send in flight is cancelled,
+    /// the queue and install id are wiped and the opt-out is stored so it stays off. The rules live in the
     /// pure, tested TelemetryClient; this class only supplies storage, HTTP and app lifecycle.
     /// </summary>
     public sealed class MosseloraTelemetry : MonoBehaviour
@@ -45,7 +46,9 @@ namespace Evergrove.UnityClient
             public string endpoint;
             public string key;
             public string kid;
+            public string app;
             public string environment;
+            public string policy;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -58,25 +61,36 @@ namespace Evergrove.UnityClient
             DontDestroyOnLoad(host);
             instance = host.AddComponent<MosseloraTelemetry>();
             instance.store = new FileStore(Path.Combine(Application.persistentDataPath, StateFileName));
+            // Under the default-on policy the constructor turns on at first launch (first_open is queued).
             instance.client = new TelemetryClient(config, instance.store);
             if (!instance.client.Available) { Destroy(host); instance = null; return; }
+            instance.store.WipeTemp();
             if (instance.client.Consent) instance.client.Foreground();
             instance.StartCoroutine(instance.Pump());
         }
 
-        /// <summary>True when the build carries valid telemetry config.</summary>
+        /// <summary>True when the build carries valid telemetry config. False: no switch, nothing sent.</summary>
         public static bool Available { get { return instance != null && instance.client.Available; } }
 
+        /// <summary>The state of the Settings switch.</summary>
         public static bool Consent { get { return instance != null && instance.client.Consent; } }
 
-        /// <summary>Call only from an explicit player choice. False wipes the queue, install id and local file.</summary>
+        /// <summary>
+        /// The Settings switch. Off cancels the send in flight, wipes the queue and install id and stores the
+        /// opt-out so it stays off across launches. On again starts with a new install id and first_open.
+        /// </summary>
         public static void SetConsent(bool on)
         {
             if (instance == null) return;
-            if (!on && instance.activeRequest != null) instance.activeRequest.Abort();
-            instance.client.SetConsent(on);
-            if (on) instance.client.Foreground();
-            else instance.store.Delete();
+            if (on)
+            {
+                instance.client.SetConsent(true);
+                instance.client.Foreground();
+                return;
+            }
+            if (instance.activeRequest != null) instance.activeRequest.Abort(); // its late outcome is ignored
+            instance.client.SetConsent(false); // rewrites the file with the opt-out only: no id, no events
+            instance.store.WipeTemp();
         }
 
         /// <summary>Coarse allowlisted events only (see TelemetryClient.DefaultEvents), numeric level or step.</summary>
@@ -132,6 +146,7 @@ namespace Evergrove.UnityClient
                 sending = false;
                 yield break;
             }
+            // The only destination is the endpoint from the build-time config (our own server).
             using (var request = new UnityWebRequest(client.EndpointUrl, UnityWebRequest.kHttpVerbPOST))
             {
                 request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
@@ -162,9 +177,12 @@ namespace Evergrove.UnityClient
                 Endpoint = file.endpoint,
                 Key = file.key,
                 Kid = string.IsNullOrEmpty(file.kid) ? "v1" : file.kid,
-                App = (Application.identifier ?? "").ToLowerInvariant(),
+                // The stable store id (com.streamentry.evergrove), written by the build step, so playtest
+                // and store builds report as one app; environment tells them apart.
+                App = (string.IsNullOrEmpty(file.app) ? Application.identifier ?? "" : file.app).ToLowerInvariant(),
                 Environment = Application.isEditor || Debug.isDebugBuild ? "development"
                     : (string.IsNullOrEmpty(file.environment) ? "production" : file.environment),
+                Policy = string.IsNullOrEmpty(file.policy) ? TelemetryClient.DefaultOn : file.policy,
                 Platform = PlatformName(),
                 Version = Application.version ?? "",
                 Os = OsMajorMinor(SystemInfo.operatingSystem),
@@ -198,7 +216,10 @@ namespace Evergrove.UnityClient
             return m.Success ? m.Value : "unknown";
         }
 
-        /// <summary>One small JSON file in the app's private data folder, replaced atomically.</summary>
+        /// <summary>
+        /// One small JSON file in the app's private data folder, replaced atomically. After an opt-out it
+        /// holds only the choice (no id, no events), so the switch stays off across launches.
+        /// </summary>
         private sealed class FileStore : ITelemetryStore
         {
             private readonly string path;
@@ -222,16 +243,12 @@ namespace Evergrove.UnityClient
                 catch (Exception) { /* best effort: telemetry must never break the game */ }
             }
 
-            public void Delete()
+            /// <summary>Deletes a leftover temp file (an interrupted write may hold old events).</summary>
+            public void WipeTemp()
             {
-                try
-                {
-                    if (File.Exists(path)) File.Delete(path);
-                    if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp");
-                }
+                try { if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp"); }
                 catch (Exception) { }
             }
         }
     }
 }
-#endif

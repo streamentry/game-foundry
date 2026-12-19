@@ -112,6 +112,7 @@ Required fault-injection plan:
 - Export occurs **only** by deliberate player copy action. Consent can be withdrawn/discarded; do not quietly add background collection.
 - For validation, a researcher separately asks for voluntary D1/D7 follow-up with consent and records raw denominators. A local counter is not an analytics cohort.
 - Before release inspect build dependencies and actual traffic; prepare accurate Apple App Privacy and Google Play Data Safety disclosures. Do not equate "no analytics SDK" with "zero traffic" until measured.
+- 2026-12-19 (owner decision): a build with telemetry config sends first-party anonymous usage statistics, on by default, with a Settings switch to turn them off; production play still works with airplane mode on (statistics wait and send later). Declare them: Apple "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID)", no tracking; Play "App activity: App interactions; Device or other IDs", collected, not shared, encrypted in transit. See [TELEMETRY.md](../TELEMETRY.md).
 
 ## Performance and rendering
 

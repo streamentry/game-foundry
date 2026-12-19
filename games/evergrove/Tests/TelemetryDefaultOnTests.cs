@@ -5,12 +5,15 @@ using System.Text;
 using Evergrove.Core;
 
 /// <summary>
-/// Opt-in usage telemetry for the factory service (OFF by default, compiled out unless the build defines
-/// EVERGROVE_TELEMETRY). Covers the managed AES-GCM (NIST, OpenSSL and the cross-SDK wire vector), the
-/// consent, allowlist, queue, retry and opt-out contract, and source audits that keep the default player
-/// build free of any telemetry code or config. Does not prove Unity Mono/IL2CPP, a device, or the live endpoint.
+/// Usage telemetry for the factory service, ON by default (owner decision 2026-12-19) and compiled into every
+/// build: the build-time config decides. Covers the managed AES-GCM (NIST, OpenSSL and the cross-SDK wire
+/// vector); the default-on first launch, the Settings switch's opt-out (kept across launches) and opt-in
+/// again with a new install id; darkness without config; the opt_in policy; allowlist, queue, retry and
+/// wipe rules; and source audits (no define needed, first-party endpoint only, switch in Settings, build
+/// step). Was TelemetryOptInTests (opt-in, compiled out) before 2026-12-19. Does not prove Unity Mono/IL2CPP,
+/// a device, or the live endpoint.
 /// </summary>
-internal static class TelemetryOptInTests
+internal static class TelemetryDefaultOnTests
 {
     private const string Key = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"; // test-only key from the SDK wire vector
     private const long Start = 1797163200000L; // 2026-12-13T12:00:00Z
@@ -69,7 +72,9 @@ internal static class TelemetryOptInTests
     {
         ManagedGcm();
         UnconfiguredIsSilent();
-        OffByDefault();
+        DefaultOnFirstLaunch();
+        OptOutStaysOffAcrossLaunches();
+        OptInPolicyStaysOff();
         LifecycleEvents();
         Allowlists();
         EnvelopeAndServerRules();
@@ -83,7 +88,7 @@ internal static class TelemetryOptInTests
         BatchLimits();
         DefaultHooksAreRandomV4();
         SourceAudits();
-        Console.WriteLine("Telemetry opt-in tests passed.");
+        Console.WriteLine("Telemetry default-on tests passed.");
         return assertions;
     }
 
@@ -101,6 +106,11 @@ internal static class TelemetryOptInTests
         var sb = new StringBuilder();
         foreach (byte x in b) sb.Append(x.ToString("x2"));
         return sb.ToString();
+    }
+
+    private static TelemetryConfig OptInConfig()
+    {
+        return Config(c => c.Policy = TelemetryClient.OptIn);
     }
 
     private static TelemetryConfig Config(Action<TelemetryConfig> tweak = null)
@@ -217,6 +227,7 @@ internal static class TelemetryOptInTests
         {
             c => c.Endpoint = "", c => c.Endpoint = "http://insecure.example.test", c => c.Key = "", c => c.Key = "short",
             c => c.App = "", c => c.App = "Has Capitals", c => c.Platform = "plan9", c => c.Environment = "prod", c => c.Kid = "bad kid!",
+            c => c.Policy = "always", c => c.Policy = "",
         };
         foreach (Action<TelemetryConfig> breaker in breakers)
         {
@@ -227,16 +238,77 @@ internal static class TelemetryOptInTests
             Expect(!t.Available && !t.Consent && !t.Track("level_complete"), "invalid config is a silent no-op");
             Expect(store.Saves == 0 && t.PrepareBatch() == null, "nothing stored or sent without config");
         }
+        // Dev builds and forks have no config: even a leftover state file from a configured build is ignored.
+        var leftover = new MemoryStore { Text = "{\"schema\":1,\"consent\":true,\"install_id\":\"00000001-0000-4000-8000-000000000001\",\"queue\":[]}" };
+        TelemetryClient dark = Make(Config(c => c.Endpoint = ""), leftover);
+        dark.Foreground();
+        Expect(!dark.Consent && dark.InstallIdForPrivacy == "" && dark.Pending == 0 && leftover.Saves == 0,
+            "without config a saved state is neither used nor rewritten");
         var empty = new TelemetryClient(null, null);
         empty.SetConsent(true);
         Expect(!empty.Available && !empty.Consent, "null config is silent");
     }
 
-    private static void OffByDefault()
+    // Owner decision 2026-12-19: a configured build is on at first launch, with no prompt.
+    private static void DefaultOnFirstLaunch()
+    {
+        Expect(new TelemetryConfig().Policy == TelemetryClient.DefaultOn, "default_on is the default policy");
+        var store = new MemoryStore();
+        TelemetryClient t = Make(Config(), store);
+        Expect(t.Available && t.Consent && !t.OptedOut, "first launch of a configured build is on without any prompt");
+        Expect(IsV4(t.InstallIdForPrivacy), "first launch creates a random install id");
+        Expect(string.Join(",", Names(store.Text)) == "first_open", "first launch queues first_open and nothing else");
+        t.Foreground();
+        Expect(string.Join(",", Names(store.Text)) == "first_open,session_start", "the session starts at once");
+        string install = t.InstallIdForPrivacy;
+        TelemetryClient again = Make(Config(), store, Start + 60000);
+        Expect(again.Consent && again.InstallIdForPrivacy == install, "a restart keeps the same install id");
+        Expect(Names(store.Text).FindAll(n => n == "first_open").Count == 1, "first_open is sent once per install, not per launch");
+        // A state file from before the decision (consent off, no recorded opt-out) is a first launch too,
+        // as in shared/foundry-telemetry/telemetry_core.gd. Store builds never shipped that file.
+        TelemetryClient legacy = Make(Config(), new MemoryStore { Text = "{\"schema\":1,\"consent\":false,\"install_id\":\"\",\"queue\":[]}" });
+        Expect(legacy.Consent && legacy.Pending == 1, "a file without a recorded choice starts on");
+    }
+
+    // The Settings switch: off wipes the queue and install id and stays off; on again is a new install.
+    private static void OptOutStaysOffAcrossLaunches()
     {
         var store = new MemoryStore();
         TelemetryClient t = Make(Config(), store);
-        Expect(t.Available && !t.Consent, "configured but consent is off");
+        t.Foreground();
+        t.Track("level_complete", new Dictionary<string, object> { { "level", 2 } });
+        string oldInstall = t.InstallIdForPrivacy;
+        t.SetConsent(false);
+        var saved = (Dictionary<string, object>)TelemetryJson.Parse(store.Text);
+        Expect((bool)saved["opted_out"] && !(bool)saved["consent"], "the opt-out is stored");
+        Expect((string)saved["install_id"] == "" && ((List<object>)saved["queue"]).Count == 0 && !store.Text.Contains(oldInstall),
+            "the file keeps only the choice: no install id, no events");
+        for (int launch = 1; launch <= 3; launch++)
+        {
+            TelemetryClient next = Make(Config(), store, Start + launch * Day);
+            next.Foreground(); next.Heartbeat(); next.Background();
+            Expect(!next.Consent && next.OptedOut && next.Pending == 0 && next.InstallIdForPrivacy == "",
+                "still off at launch " + launch);
+            Expect(!next.Track("level_complete") && next.PrepareBatch() == null && next.NextDelayMs() == -1,
+                "nothing tracked, queued or sent after the opt-out, launch " + launch);
+        }
+        Expect(!store.Text.Contains("first_open") && !store.Text.Contains("session_start"), "no event reaches the disk while off");
+        TelemetryClient back = Make(Config(), store, Start + 5 * Day);
+        back.SetConsent(true);
+        Expect(back.Consent && !back.OptedOut && IsV4(back.InstallIdForPrivacy) && back.InstallIdForPrivacy != oldInstall,
+            "switching on again creates a new install id");
+        Expect(string.Join(",", Names(store.Text)) == "first_open", "switching on again queues first_open");
+        Expect(!(bool)((Dictionary<string, object>)TelemetryJson.Parse(store.Text))["opted_out"], "the opt-out marker is cleared");
+        TelemetryClient after = Make(Config(), store, Start + 6 * Day);
+        Expect(after.Consent && after.InstallIdForPrivacy == back.InstallIdForPrivacy, "on again survives a restart");
+    }
+
+    // The opt_in policy is kept for parity with the Godot kit; Mosselora's build step writes default_on.
+    private static void OptInPolicyStaysOff()
+    {
+        var store = new MemoryStore();
+        TelemetryClient t = Make(OptInConfig(), store);
+        Expect(t.Available && !t.Consent, "opt_in: configured but consent is off");
         t.Foreground(); t.Heartbeat(); t.Background();
         Expect(!t.Track("level_complete", new Dictionary<string, object> { { "level", 3 } }), "track refused before consent");
         Expect(store.Saves == 0 && t.Pending == 0 && t.NextDelayMs() == -1 && t.PrepareBatch() == null, "nothing written, scheduled or sent before consent");
@@ -444,6 +516,7 @@ internal static class TelemetryOptInTests
         Expect(!t.Consent && t.Pending == 0 && t.InstallIdForPrivacy == "", "opt-out clears queue and install id");
         var saved = (Dictionary<string, object>)TelemetryJson.Parse(store.Text);
         Expect((bool)saved["consent"] == false && (string)saved["install_id"] == "" && ((List<object>)saved["queue"]).Count == 0, "persisted state holds no ids or events");
+        Expect((bool)saved["opted_out"] && t.OptedOut, "persisted state records the opt-out");
         Expect(!store.Text.Contains(oldInstall), "old install id gone from disk");
         t.FinishFlight(inAir, 429, "30");
         Expect(t.NextDelayMs() == -1 && t.PrepareBatch() == null, "in-flight response after opt-out ignored");
@@ -486,9 +559,11 @@ internal static class TelemetryOptInTests
         string tampered = savedBefore.Replace("\"queue\":[", "\"queue\":[{\"id\":\"not-a-uuid\",\"name\":\"x y\"},\"garbage\",");
         TelemetryClient c = Make(Config(), new MemoryStore { Text = tampered }, Start + 60000);
         Expect(c.Pending == 3, "invalid persisted events are discarded");
-        Expect(!Make(Config(), new MemoryStore { Text = "{not json" }).Consent, "corrupt file means no consent");
-        Expect(!Make(Config(), new MemoryStore { Text = "{\"consent\":true,\"install_id\":\"nope\",\"queue\":[]}" }).Consent, "corrupt install id means no consent");
-        Expect(Make(Config(), new MemoryStore()).Available, "fresh install starts disabled but available");
+        Expect(!Make(OptInConfig(), new MemoryStore { Text = "{not json" }).Consent, "opt_in: corrupt file means no consent");
+        Expect(!Make(OptInConfig(), new MemoryStore { Text = "{\"consent\":true,\"install_id\":\"nope\",\"queue\":[]}" }).Consent, "opt_in: corrupt install id means no consent");
+        Expect(Make(OptInConfig(), new MemoryStore()).Available && !Make(OptInConfig(), new MemoryStore()).Consent, "opt_in: fresh install starts disabled but available");
+        TelemetryClient corrupt = Make(Config(), new MemoryStore { Text = "{\"consent\":true,\"install_id\":\"nope\",\"queue\":[{\"id\":\"x\"}]}" });
+        Expect(corrupt.Consent && IsV4(corrupt.InstallIdForPrivacy) && corrupt.Pending == 1, "default_on: a corrupt file starts fresh with a new id and only first_open");
     }
 
     private static void BatchLimits()
@@ -526,41 +601,81 @@ internal static class TelemetryOptInTests
         Expect(batch == null || t.Seal(batch).Length > 0, "default nonce hook seals");
     }
 
-    // ---- source audits: nothing ships unless the build opts in --------------------------------------
+    // ---- source audits: compiled in, config decides, first-party only, switch in Settings -----------
 
     private static void SourceAudits()
     {
         string game = FindGameRoot();
         string glue = Path.Combine(game, "Assets", "Scripts", "Unity", "MosseloraTelemetry.cs");
         Expect(File.Exists(glue), "Unity telemetry glue exists");
-        string[] lines = File.ReadAllText(glue).Replace("\r", "").Split('\n');
-        var meaningful = new List<string>();
-        foreach (string line in lines) if (line.Trim().Length > 0) meaningful.Add(line.Trim());
-        Expect(meaningful[0] == "#if EVERGROVE_TELEMETRY" && meaningful[meaningful.Count - 1] == "#endif",
-            "the glue file is entirely inside #if EVERGROVE_TELEMETRY, so default builds have no telemetry hook, request or config");
-        int depth = 0;
-        for (int i = 0; i < meaningful.Count; i++)
-        {
-            if (meaningful[i].StartsWith("#if", StringComparison.Ordinal)) depth++;
-            if (meaningful[i].StartsWith("#endif", StringComparison.Ordinal)) depth--;
-            Expect(depth > 0 || i == meaningful.Count - 1, "no code outside the telemetry define (line " + i + ")");
-        }
+        string glueCode = File.ReadAllText(glue);
 
-        // No other Unity script may reference the glue except inside the same define.
-        foreach (string file in Directory.GetFiles(Path.Combine(game, "Assets", "Scripts", "Unity"), "*.cs", SearchOption.AllDirectories))
-        {
-            if (file == glue) continue;
-            string[] other = File.ReadAllText(file).Replace("\r", "").Split('\n');
-            bool inside = false;
-            foreach (string raw in other)
+        // No define is needed any more: the glue and its callers compile into every build.
+        foreach (string file in Directory.GetFiles(Path.Combine(game, "Assets"), "*.cs", SearchOption.AllDirectories))
+            foreach (string raw in File.ReadAllText(file).Replace("\r", "").Split('\n'))
             {
                 string line = raw.Trim();
-                if (line.StartsWith("#if EVERGROVE_TELEMETRY", StringComparison.Ordinal)) inside = true;
-                else if (line.StartsWith("#endif", StringComparison.Ordinal)) inside = false;
-                if (!inside && line.IndexOf("MosseloraTelemetry", StringComparison.Ordinal) >= 0 && !line.StartsWith("//", StringComparison.Ordinal))
-                    Expect(false, Path.GetFileName(file) + " reaches telemetry outside #if EVERGROVE_TELEMETRY");
+                Expect(!(line.StartsWith("#if", StringComparison.Ordinal) && line.Contains("EVERGROVE_TELEMETRY")),
+                    Path.GetFileName(file) + " still gates telemetry behind a define");
             }
+        string settings = File.ReadAllText(Path.Combine(game, "ProjectSettings", "ProjectSettings.asset"));
+        Expect(settings.IndexOf("EVERGROVE_TELEMETRY", StringComparison.Ordinal) < 0, "no telemetry define in ProjectSettings");
+
+        // Config decides: without the resource nothing is created, stored or sent.
+        int noConfig = glueCode.IndexOf("if (config == null) return;", StringComparison.Ordinal);
+        int created = glueCode.IndexOf("new GameObject(", StringComparison.Ordinal);
+        Expect(noConfig > 0 && created > noConfig, "the glue returns before creating anything when there is no config");
+        Expect(glueCode.Contains("if (!instance.client.Available) { Destroy(host); instance = null; return; }"),
+            "invalid config destroys the component");
+        Expect(glueCode.Contains("Resources.Load<TextAsset>(ConfigResource)") && glueCode.Contains("\"EvergroveTelemetry\""),
+            "config comes only from the build-time EvergroveTelemetry resource");
+
+        // First-party only: every request goes to the configured endpoint, nowhere else.
+        int requests = 0;
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(glueCode, @"new UnityWebRequest\(([^,]+),"))
+        {
+            requests++;
+            Expect(m.Groups[1].Value.Trim() == "client.EndpointUrl", "the only request target is the configured endpoint");
         }
+        Expect(requests == 1, "the glue makes one kind of request");
+        Expect(!System.Text.RegularExpressions.Regex.IsMatch(glueCode, "\"https?://"), "no URL is hard-coded in the glue");
+
+        // The switch's opt-out keeps the marker on disk and cancels the send in flight.
+        Expect(!glueCode.Contains("store.Delete()"), "opt-out must not delete the file that records the opt-out");
+        Expect(glueCode.Contains("instance.activeRequest.Abort()") && glueCode.Contains("instance.client.SetConsent(false)"),
+            "opt-out cancels the request in flight and wipes through the client");
+
+        // The Settings switch: next to the other settings, hidden without config, localized.
+        string app = UnityAppSource.ReadAll();
+        Expect(app.Contains("if (MosseloraTelemetry.Available) UsageStatisticsSwitch(panel.transform);"),
+            "the usage statistics switch sits in the settings panel, only when telemetry is available");
+        Expect(app.Contains("GameLocalization.Text(\"telemetry_switch\")") && app.Contains("GameLocalization.Text(\"telemetry_about\")"),
+            "the switch label and description are localized");
+        Expect(app.Contains("MosseloraTelemetry.SetConsent(!MosseloraTelemetry.Consent)") && app.Contains("stateOn: on"),
+            "the switch toggles consent and shows its state");
+        Expect(GameLocalization.Source("telemetry_switch") == "Share anonymous usage statistics", "switch label text");
+        Expect(GameLocalization.Source("telemetry_about").StartsWith("Sends anonymous counts of app opens and play time to our own server.", StringComparison.Ordinal),
+            "switch description says what is sent and where");
+        Expect(app.Contains("MosseloraTelemetry.Track(\"puzzle_complete\""), "the coarse puzzle_complete event is tracked");
+
+        // Build step: no define plumbing; stages config with the stable id and deletes it in finally.
+        string build = File.ReadAllText(Path.Combine(game, "Assets", "Editor", "EvergroveBuild.cs"));
+        Expect(!build.Contains("extraScriptingDefines"), "the build no longer passes a telemetry define");
+        int stage = build.IndexOf("EvergroveTelemetryBuild.Stage(releaseCandidate, StoreApplicationId);", StringComparison.Ordinal);
+        int tryAt = build.IndexOf("            try\n            {", StringComparison.Ordinal);
+        int fin = stage < 0 ? -1 : build.IndexOf("            finally\n            {", stage, StringComparison.Ordinal);
+        int restore = build.IndexOf("EvergroveTelemetryBuild.Restore();", StringComparison.Ordinal);
+        Expect(tryAt > 0 && stage > tryAt && fin > stage && restore > fin, "config is staged inside try and deleted in finally");
+        Expect(build.Contains("PlayerSettings.Android.forceInternetPermission = true;"), "Android declares INTERNET for usage statistics");
+        Expect(settings.Contains("ForceInternetPermission: 1"), "ProjectSettings requires the INTERNET permission");
+        string step = File.ReadAllText(Path.Combine(game, "Assets", "Editor", "EvergroveTelemetryBuild.cs"));
+        Expect(step.Contains("\"TELEMETRY_\" + name") && step.Contains("\"EVERGROVE_TELEMETRY_\" + name"),
+            "the build step reads TELEMETRY_* with the EVERGROVE_TELEMETRY_* fallback");
+        Expect(step.Contains("releaseCandidate ? \"production\" : \"development\""), "release candidates report production");
+        Expect(step.Contains("\\\"policy\\\":\\\"default_on\\\""), "the staged config is default-on");
+        foreach (string raw in step.Replace("\r", "").Split('\n'))
+            if (raw.Contains("Debug.Log"))
+                Expect(!System.Text.RegularExpressions.Regex.IsMatch(raw, @"\+\s*key\b"), "the build step never logs the key");
 
         // The pure core stays pure: no engine, no network, no hardware or advertising identifiers.
         foreach (string name in new[] { "TelemetryClient.cs", "TelemetryGcm.cs", "TelemetryEnvelope.cs", "TelemetryJson.cs" })
@@ -569,13 +684,10 @@ internal static class TelemetryOptInTests
             foreach (string banned in new[] { "UnityEngine", "System.Net", "UnityWebRequest", "deviceUniqueIdentifier", "advertisingIdentifier", "SystemInfo", "PlayerPrefs", "NetworkInterface", "IPAddress" })
                 Expect(code.IndexOf(banned, StringComparison.OrdinalIgnoreCase) < 0 || IsOnlyComment(code, banned), name + " must not use " + banned);
         }
-        string glueCode = File.ReadAllText(glue);
         foreach (string banned in new[] { "deviceUniqueIdentifier", "advertisingIdentifier", "SystemInfo.deviceModel", "SystemInfo.deviceName", "UnityEngine.Analytics", "Application.RequestAdvertisingIdentifierAsync" })
             Expect(glueCode.IndexOf(banned, StringComparison.Ordinal) < 0, "glue must not read " + banned);
 
-        // Default projects carry neither the define nor any key, endpoint or generated config.
-        string settings = File.ReadAllText(Path.Combine(game, "ProjectSettings", "ProjectSettings.asset"));
-        Expect(settings.IndexOf("EVERGROVE_TELEMETRY", StringComparison.Ordinal) < 0, "the telemetry define is not set in ProjectSettings");
+        // No key, endpoint or generated config is checked in.
         Expect(!File.Exists(Path.Combine(game, "Assets", "Resources", "EvergroveTelemetry.json")), "no generated telemetry config is checked in");
         Expect(!File.Exists(Path.Combine(game, "Assets", "Resources", "EvergroveTelemetry.json.meta")), "no generated telemetry config meta is checked in");
         string gitignore = File.ReadAllText(Path.Combine(game, "..", "..", ".gitignore"));

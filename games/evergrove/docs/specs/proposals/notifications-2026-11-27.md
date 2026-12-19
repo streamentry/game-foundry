@@ -19,7 +19,7 @@ Engagement we want: a calm daily ritual the player *chooses*, and family moments
 6. **Warm, specific, short, from someone.** In a neighbour's voice, naming the actual thing. Never "we miss you", "don't lose", "hurry", "only today", "streak", "come back", counts of days away.
 7. **Backs off by itself.** A note is queued only when the game closes, so at most one is ever waiting. If it goes unopened, nothing more is sent until the player opens the game again: one note, then silence. (A guard also stops scheduling after three unopened in a row, should a future version queue more than one.)
 8. **Opens where it points.** Tapping it opens the game at what it mentioned (the letterbox, the basket, the thing).
-9. **Nothing leaves the device.** Local notifications only: no server, no account, no tracking, no analytics, no third-party SDK.
+9. **Nothing leaves the device.** Local notifications only: no server, no account, no tracking, no analytics, no third-party SDK. (2026-12-19: this rule is about the notes. The game as a whole now sends anonymous usage statistics, on by default with an off switch in Settings; notes and their content are never part of them. See [TELEMETRY.md](../../TELEMETRY.md).)
 10. **One switch, in Settings, in plain sight.** Easy to turn off; the hour is easy to change.
 
 ## 3. What may be said (checklist 57)

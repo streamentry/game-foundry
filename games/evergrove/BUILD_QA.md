@@ -38,7 +38,7 @@ The Unity 6.3 uGUI core package pin was corrected from `2.6.0` (Unity 6.6 core l
 - [ ] Undo a solved board and reconsider one choice. Avoid irreversible accidental erasure.
 - [ ] No missing font, input package, UI sprite, scene import, shader errors or clipped controls at 320–430px logical widths.
 - [ ] Test Android back behavior, iOS safe areas, OS text scaling, keyboard focus, VoiceOver/TalkBack and older device frame time.
-- [ ] Run a privacy review: all data local, no analytics or network requests without informed opt-in.
+- [ ] Run a privacy review: game data stays local; the only network requests are the first-party anonymous usage statistics (on by default since 2026-12-19, off switch in Settings, none at all without telemetry config); no third-party analytics or ad SDK. See [docs/TELEMETRY.md](docs/TELEMETRY.md).
 - [ ] Save actual screenshots, Unity build logs and device findings as evidence. Mark a test complete only after someone has performed it.
 
 ## Evidence and safety checklist from Deep Research audit
