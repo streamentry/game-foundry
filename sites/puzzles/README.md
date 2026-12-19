@@ -45,6 +45,10 @@ cd sites/puzzles && ../../games/evergrove/site/node_modules/.bin/wrangler deploy
 python3 tools/store_catalog/site_indexnow.py           # tell IndexNow engines what changed today
 ```
 
+`site_capture.py` captures real-build screenshots (first screen, plus extra states where a game has
+`qa_mode`) into `store/assets/<slug>/web/` for games without framed store shots. It runs Godot
+windowed, so run it outside a sandbox and look at every capture before committing.
+
 `site_fonts.py` rebuilds the font subsets and needs fonttools; it only has to run when the
 character set changes.
 

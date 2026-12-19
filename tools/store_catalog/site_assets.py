@@ -8,7 +8,8 @@ The old site served each 1024 px store icon (up to 1.7 MB) at 72 px. This writes
 - og.jpg, <category>/og.jpg   icon collages for the home and category pages
 
 Screenshot sources, in order: store/assets/<slug>/v1/screenshots/framed (captions from
-tools/brand/shots.json), then raw captures in $STORE_OUT/<slug>/shots/apple. Outputs are committed, so CI needs no
+tools/brand/shots.json), raw store captures in $STORE_OUT/<slug>/shots/apple, then real-build
+captures in store/assets/<slug>/web (tools/store_catalog/site_capture.py). Outputs are committed, so CI needs no
 Pillow. Each output is rebuilt only when the hash of its sources and text changes
 (sites/puzzles/data/assets.json), so a fresh clone or an mtime change rebuilds nothing and a
 reordered or removed source is always picked up. When a game's screenshot sources are not on
@@ -85,8 +86,20 @@ def icons(slug: str) -> None:
         _record(webp, key)
 
 
+WEB_CAPTIONS = {"launch": "the first screen on a fresh install", "mid": "a puzzle in progress",
+                "solved": "a solved puzzle"}
+
+
+def _web_captures(slug: str) -> list[tuple[Path, str]]:
+    """Real-build captures from tools/store_catalog/site_capture.py, for games with no store shots here."""
+    folder = ROOT / "store" / "assets" / slug / "web"
+    files = sorted(folder.glob("*.png")) if folder.is_dir() else []
+    return [(path, WEB_CAPTIONS.get(path.stem.split("-", 1)[-1], "")) for path in files[:MAX_SHOTS]]
+
+
 def _shot_sources(slug: str) -> list[tuple[Path, str]] | None:
-    """Framed store shots with captions, else raw captures; None when neither can be read here."""
+    """Framed store shots with captions, else the store's raw captures, else committed web
+    captures; None when only the (unmounted) store drive could have them."""
     captions = {}
     data = json.loads(SHOTS_JSON.read_text()) if SHOTS_JSON.is_file() else {}
     for mode, caption in data.get(slug, []):
@@ -99,10 +112,14 @@ def _shot_sources(slug: str) -> list[tuple[Path, str]] | None:
             mode = path.stem.split("-", 1)[-1]
             out.append((path, captions.get(mode, "")))
         return out
-    if not STORE_OUT.is_dir():
-        return None
     raw = STORE_OUT / slug / "shots" / "apple"
-    return [(path, "") for path in sorted(raw.glob("*.png"))[:MAX_SHOTS]] if raw.is_dir() else []
+    raw_files = sorted(raw.glob("*.png"))[:MAX_SHOTS] if raw.is_dir() else []
+    if raw_files:
+        return [(path, "") for path in raw_files]
+    web = _web_captures(slug)
+    if web:
+        return web
+    return None if not STORE_OUT.is_dir() else []
 
 
 def _kept_shots(out_dir: Path, name: str) -> tuple[Shot, ...]:
