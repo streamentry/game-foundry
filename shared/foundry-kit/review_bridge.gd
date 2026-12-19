@@ -23,10 +23,11 @@ func load_state() -> bool:
 		_disabled = not ok
 		return ok
 	var raw := FileAccess.get_file_as_string(_storage_path)
-	var parsed: Variant = JSON.parse_string(raw)
-	if typeof(parsed) != TYPE_DICTIONARY:
+	var parser := JSON.new()
+	if parser.parse(raw) != OK or typeof(parser.data) != TYPE_DICTIONARY:
 		_disabled = true
 		return false
+	var parsed: Dictionary = parser.data
 	# JSON numbers parse as floats in GDScript; coerce exact integers safely.
 	var normalized: Dictionary = {}
 	for k in parsed.keys():
