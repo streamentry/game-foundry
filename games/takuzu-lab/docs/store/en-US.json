@@ -6,18 +6,19 @@
   "status": "draft — not release approved",
   "source_locale": "en-US",
   "apple": {
-    "name": "Takuzu Lab",
-    "subtitle": "Daily binary puzzles",
-    "description": "Play 120 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, or the daily 4×4 puzzle. Rows and columns must balance, avoid three identical numbers in a row, and avoid duplicate completed lines. Use hints, undo, redo, and restart. Progress saves locally.",
-    "keywords": "binary,binairo,logic,number puzzle,daily,grid",
+    "name": "Takuzu Lab: Binary Puzzle",
+    "subtitle": "Binairo Logic, Offline, No Ads",
+    "description": "Binary logic puzzles with one solution each: fill every square with a ring or a disc. Each row and column holds as many of each, never three the same in a row, and no two finished lines match.\n\nPlay 120 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, plus a new 4×4 board every day and endless practice boards. Every board is checked by a solver to have exactly one solution, so you never have to guess.\n\n• Hints teach: the first press shows where to look, the second fills in one square, and the ? sheet explains why.\n• A broken rule says what broke and rings the squares involved.\n• Undo, redo and restart on every board.\n• No ads, no timer, no account. Plays offline; progress saves on this device.\n• Larger text and high contrast switches, and reduce motion.\n\nIn-game text is in English.",
+    "keywords": "sudoku,zero one,daily,number,grid,untimed,calm,large text,high contrast,brain,one solution",
     "support_url": "https://runlumi.app/games/takuzu-lab/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
-    "release_notes": "A broken rule now says what broke, for example \"Row 2 has three 1s in a row\", and rings the squares involved.\nHints name two more deductions: when every way to finish a line agrees on a square, and when a finished line rules a match out.\nContinue journey opens your first unsolved board, and Next level stands out after a solve.\nTen small marks show your progress through each chapter."
+    "release_notes": "A new ? button opens the rules in three steps, a key to every mark on the board and the reason behind your last hint.\nThe play screen is calmer: the rules moved into the ? sheet.\nSaving is safer, and the game opens quietly.",
+    "promotional_text": "New: a ? sheet with the rules, a key to every mark and the reason behind your last hint. Every board has one solution. No ads, no timer."
   },
   "google_play": {
-    "title": "Takuzu Lab",
-    "short_description": "Solve binary grids with hints and local progress.",
-    "full_description": "Play 120 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, or the daily 4×4 puzzle. Rows and columns must balance, avoid three identical numbers in a row, and avoid duplicate completed lines. Use hints, undo, redo, and restart. Progress saves locally.",
+    "title": "Takuzu Lab: Binary Puzzle",
+    "short_description": "Binary logic puzzles with one solution each. No ads, no timer, offline.",
+    "full_description": "Binary logic puzzles with one solution each: fill every square with a ring or a disc. Each row and column holds as many of each, never three the same in a row, and no two finished lines match.\n\nPlay 120 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, plus a new 4×4 board every day and endless practice boards. Every board is checked by a solver to have exactly one solution, so you never have to guess.\n\n• Hints teach: the first press shows where to look, the second fills in one square, and the ? sheet explains why.\n• A broken rule says what broke and rings the squares involved.\n• Undo, redo and restart on every board.\n• No ads, no timer, no account. Plays offline; progress saves on this device.\n• Larger text and high contrast switches, and reduce motion.\n\nIn-game text is in English.",
     "support_url": "https://runlumi.app/games/takuzu-lab/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -25,8 +26,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.takuzulab",
     "package_id": "com.streamentry.takuzulab",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.3",
+    "version_code": 11,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
