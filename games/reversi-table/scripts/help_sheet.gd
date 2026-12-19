@@ -1,0 +1,139 @@
+extends RefCounted
+## Content of the "?" help sheet. sheets.gd opens it as a card and calls fill(): how to play in
+## three drawn steps, a key for every mark the board can show, and the "Why?" sentence for the
+## last hint. The art is drawn with the board's own disc views, so each icon matches the board.
+## Static only; holds no state.
+
+const P = preload("res://scripts/palette.gd")
+const Look = preload("res://scripts/kit/skin.gd")
+const DiscView = preload("res://scripts/disc.gd")
+
+const NO_HINT := "No hint used in this game yet."
+const STEP_ART := Vector2(96, 40)
+const KEY_ART := Vector2(40, 40)
+const SQUARE := 24.0
+const STEPS := ["Tap a dotted cell to place a disc.", "Discs you trap between yours turn over.", "No move? The game passes and says so."]
+## Key rows: icon kind, accessible icon name, and the line beside it. One row per mark.
+const KEYS := [
+	["dot", "Legal move icon", "Legal move: you can place a disc here"],
+	["last", "Last move icon", "Last move"],
+	["hint", "Hint icon", "Hint: the best move for now"],
+	["arrow", "Flip arrow icon", "Flip: a disc turns over this way"],
+	["corner", "Corner icon", "Corner: the strongest squares"],
+	["pass", "Pass banner icon", "Pass: the other side has no move"],
+	["ink", "Ink disc icon", "Ink disc, which moves first"],
+	["bone", "Bone disc icon", "Bone disc"],
+]
+
+
+## Fills `inner` (the scrolling body of the sheet) with the whole help content. `why` is the last
+## hint's sentence; an empty string shows the no-hint line.
+static func fill(inner: VBoxContainer, g: Control, why: String) -> void:
+	Look.label(inner, "How to play", g.f_display, 30, P.BONE)
+	for k in STEPS.size():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		inner.add_child(row)
+		var art := _art(STEP_ART, "Step %d illustration" % (k + 1))
+		row.add_child(art)
+		_step_pieces(art, k)
+		art.draw.connect(_draw_step.bind(art, k))
+		Look.label(row, STEPS[k], g.f_ui, 17, P.BONE)
+	_caps(inner, g, "On the board")
+	for key in KEYS:
+		inner.add_child(_key_row(g, key))
+	_caps(inner, g, "Why?")
+	var line := Look.label(inner, why if why != "" else NO_HINT, g.f_ui, 17, P.BONE)
+	line.name = "WhyLabel"
+
+static func _caps(inner: VBoxContainer, g: Control, text: String) -> void:
+	var l := Look.label(inner, text, g.f_ui_bold, 16, P.LAMP)
+	l.uppercase = true
+
+
+## A fixed-size, non-interactive art box. It keeps its height when its row grows.
+static func _art(box: Vector2, art_name: String) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = box
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.accessibility_name = art_name
+	return c
+
+
+## One key row: the icon, then its line. The row carries the line as its accessible name.
+static func _key_row(g: Control, key: Array) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.accessibility_name = String(key[2])
+	var icon := _art(KEY_ART, String(key[1]))
+	row.add_child(icon)
+	_key_art(icon, String(key[0]))
+	Look.label(row, String(key[2]), g.f_ui, 17, P.BONE)
+	return row
+
+static func _disc(parent: Control, rect: Rect2, value: int, legal: bool = false, last: bool = false,
+		hint: bool = false, corner: Vector2 = Vector2.ZERO) -> DiscView:
+	var d := DiscView.new()
+	d.position = rect.position
+	d.size = rect.size
+	d.value = value
+	d.set_marks(legal, last, hint)
+	d.corner = corner
+	parent.add_child(d)
+	return d
+
+
+## Step 1: a dotted cell to place into. Step 2 adds a trapped bone disc between two ink discs.
+## Step 3 is the pass banner.
+static func _step_pieces(art: Control, step: int) -> void:
+	if step == 0:
+		_disc(art, Rect2(4, 8, SQUARE, SQUARE), 0, true)
+		_disc(art, Rect2(36, 8, SQUARE, SQUARE), 1)
+	elif step == 1:
+		_disc(art, Rect2(4, 8, SQUARE, SQUARE), 1)
+		_disc(art, Rect2(36, 8, SQUARE, SQUARE), -1)
+		_disc(art, Rect2(68, 8, SQUARE, SQUARE), 1)
+
+static func _draw_step(art: Control, step: int) -> void:
+	if step == 1:
+		art.draw_line(Vector2(30, 20), Vector2(34, 20), P.PERSIMMON, 2.0)
+		art.draw_colored_polygon(PackedVector2Array([Vector2(35, 20), Vector2(30, 16), Vector2(30, 24)]), P.PERSIMMON)
+	if step == 2:
+		var r := Rect2(4, 8, 88, 24)
+		art.draw_rect(r, P.WALNUT_DEEP)
+		art.draw_rect(r, P.LAMP, false, 2.0)
+		for k in 3:
+			art.draw_line(Vector2(16 + k * 20, 20), Vector2(30 + k * 20, 20), P.SMOKE, 2.0)
+
+
+## The key icons, drawn with the same disc and mark views the board uses.
+static func _key_art(icon: Control, kind: String) -> void:
+	var whole := Rect2(Vector2.ZERO, KEY_ART)
+	match kind:
+		"dot":
+			_disc(icon, whole, 0, true)
+		"last":
+			_disc(icon, whole, 1, false, true)
+		"hint":
+			_disc(icon, whole, 0, false, false, true)
+		"arrow":
+			icon.draw.connect(_draw_arrow.bind(icon))
+		"corner":
+			_disc(icon, whole, 0, false, false, false, Vector2(1, 1))
+		"pass":
+			icon.draw.connect(_draw_pass.bind(icon))
+		"ink":
+			_disc(icon, whole, 1)
+		"bone":
+			_disc(icon, whole, -1)
+
+static func _draw_arrow(icon: Control) -> void:
+	icon.draw_line(Vector2(6, 20), Vector2(26, 20), P.PERSIMMON, 3.0)
+	icon.draw_colored_polygon(PackedVector2Array([Vector2(34, 20), Vector2(24, 13), Vector2(24, 27)]), P.PERSIMMON)
+
+static func _draw_pass(icon: Control) -> void:
+	var r := Rect2(2, 10, 36, 20)
+	icon.draw_rect(r, P.WALNUT_DEEP)
+	icon.draw_rect(r, P.LAMP, false, 2.0)
+	icon.draw_line(Vector2(8, 20), Vector2(30, 20), P.BONE, 2.0)

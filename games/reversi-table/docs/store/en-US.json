@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "game_slug": "reversi-table",
+  "source_commit": "pending",
+  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Reversi Table",
+    "subtitle": "Offline Reversi, No Ads",
+    "promotional_text": "Flip discs against one of three neighbours or a friend on the same phone. Passes are shown, not silent. No ads, no account.",
+    "description": "Reversi on a walnut table, for one or two players: a celadon felt board, bone and ink discs that flip with a soft click, and a computer opponent you can follow move by move.\n\nThe board is 8 x 8 and starts with four discs in the centre. Ink moves first. A legal move places a disc so that one or more of the other side's discs are trapped between it and one of yours; those discs turn over. Legal cells are marked with a dot.\n\nThis game uses the four-disc start, and passes are allowed. If you have no legal move, the board shows a \"No move — passes\" banner and the status line says who passed. The game never skips a move silently.\n\n• Two players on one phone: Ink and Bone take turns tapping the same board\n• Or play one of three neighbours: Iris (gentle), Marek (steady) and Odile (sharp)\n• Every computer move replays disc by disc, so you can see what it flipped\n• Hint shows a good move as a ring with the flips drawn as arrows, and a plain-language reason under \"Why?\"\n• Undo takes back your move and the reply, as far as your last turn\n• Save and resume: a game in progress is kept on the device\n• A help sheet with the rules, a key for every mark on the board, and \"Why?\" for the last hint\n• Larger text, High contrast and Reduce motion options\n• No timer. The game waits for you.\n\nPlays fully offline, with no ads and no account. Anonymous usage statistics are on by default; you can switch them off in Menu.",
+    "keywords": "discs,flip,two players,board game,classic,strategy,computer,hint,undo,corners,airplane,wifi",
+    "release_notes": "First version: two players on one phone, three computer neighbours, hints with a reason, undo, save and resume, and larger text, high contrast and reduce motion options.",
+    "support_url": "https://runlumi.app/games/reversi-table/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "review_items": {
+      "purpose": "Reversi Table is an original, offline implementation of the four-disc-start disc-flipping game for adults who know the game and want a calm, readable board with no ads, purchases or timers. Play one of three computer opponents (Iris, Marek, Odile) or two players on one phone.",
+      "setup": "No account, login, sample file or configuration. Launch the app and a game against Iris starts at once; a short three-step guide shows how to move. Tap a dotted cell to place a disc. Undo, Hint and New game are on screen; the Menu changes opponent (including Two players · one phone), text size, contrast and motion. Progress is saved on the device only.",
+      "material": "not applicable. The rules are a traditional public-domain game; all art, names and copy are original to this app."
+    }
+  },
+  "google_play": {
+    "title": "Reversi Table: Offline",
+    "short_description": "Classic disc flipping for two on one phone or the computer. Offline, no ads.",
+    "full_description": "Reversi on a walnut table, for one or two players: a celadon felt board, bone and ink discs that flip with a soft click, and a computer opponent you can follow move by move.\n\nThe board is 8 x 8 and starts with four discs in the centre. Ink moves first. A legal move places a disc so that one or more of the other side's discs are trapped between it and one of yours; those discs turn over. Legal cells are marked with a dot.\n\nThis game uses the four-disc start, and passes are allowed. If you have no legal move, the board shows a \"No move — passes\" banner and the status line says who passed. The game never skips a move silently.\n\n• Two players on one phone: Ink and Bone take turns tapping the same board\n• Or play one of three neighbours: Iris (gentle), Marek (steady) and Odile (sharp)\n• Every computer move replays disc by disc, so you can see what it flipped\n• Hint shows a good move as a ring with the flips drawn as arrows, and a plain-language reason under \"Why?\"\n• Undo takes back your move and the reply, as far as your last turn\n• Save and resume: a game in progress is kept on the device\n• A help sheet with the rules, a key for every mark on the board, and \"Why?\" for the last hint\n• Larger text, High contrast and Reduce motion options\n• No timer. The game waits for you.\n\nPlays fully offline, with no ads and no account. Anonymous usage statistics are on by default; you can switch them off in Menu.",
+    "support_url": "https://runlumi.app/games/reversi-table/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.reversitable",
+    "package_id": "com.streamentry.reversitable",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "not decided",
+    "age_rating": "not yet answered",
+    "privacy_and_data_safety": "Anonymous usage statistics are on by default and can be switched off in Menu. Owner to confirm the disclosure against the final build before any store form is answered. No ads, no account.",
+    "category": "Games › Board (primary), Games › Strategy (secondary)",
+    "automatic_release": "not decided",
+    "audience_fit_40_plus": "unknown",
+    "store_record_note": "No store record created. Not submitted to any store.",
+    "apple_id": "not created",
+    "play_app_id": "not created"
+  },
+  "keyword_status": "IR-023 keyword screen only: no keyword volume measured; search hypotheses from the App Store desk screen 2026-12-20 in DESIGN.md.",
+  "english_review": "not yet reviewed by the account owner"
+}
