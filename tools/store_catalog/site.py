@@ -76,18 +76,20 @@ def clean_public(slugs: list[str], category_keys: list[str], indexnow_file: str)
 
 def brand_files() -> None:
     from PIL import Image, ImageDraw
-    write(PUBLIC / "favicon.svg", render.BRAND_MARK.replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"'))
+    write(PUBLIC / "favicon.svg", render.BRAND_SVG + "\n")
     logo = PUBLIC / "logo.png"
     if not logo.exists():
-        size, unit = 512, 512 / 32
+        # The Lumi folded-L mark on a transparent square: the two straight-edged shapes of
+        # lumi-logo.svg (500-unit view box, offset 91.5/51.5), drawn at 512 px.
+        size, unit = 512, 512 / 500
         image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle((0, 0, size - 1, size - 1), radius=int(8 * unit), fill=(27, 34, 48))
-        for row in range(3):
-            for col in range(3):
-                x, y = (6 + col * 7.25) * unit, (6 + row * 7.25) * unit
-                fill = (224, 168, 58) if (row, col) == (1, 1) else (247, 242, 232)
-                draw.rounded_rectangle((x, y, x + 5.5 * unit, y + 5.5 * unit), radius=int(1.2 * unit), fill=fill)
+        shapes = (
+            ((1, 158, 221), [(99.4558, 0), (99.3257, 298.302), (0, 396.782), (0, 98.4801), (99.3907, 0)]),
+            ((1, 98, 164), [(126.71, 298.302), (316.45, 298.302), (217.385, 396.717), (28.2949, 396.717), (126.775, 298.237)]),
+        )
+        for fill, points in shapes:
+            draw.polygon([((x + 91.5) * unit, (y + 51.5) * unit) for x, y in points], fill=fill)
         image.save(logo, optimize=True)
 
 

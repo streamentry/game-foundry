@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "status": "template_no_sessions_recorded_yet",
+  "notes": "Record real physical-device playtests with adults aged 40-49, 50-64, and 65+. Keep age bands separate; never fabricate sessions.",
+  "sessions": []
+}

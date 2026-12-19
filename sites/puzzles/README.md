@@ -27,7 +27,8 @@ file the content cites; `site_content.py` enforces this together with the banned
 | `data/store_live.json` | Public App Store and Google Play state, refreshed by `tools/store_catalog/site_store_live.py` |
 | `data/lastmod.json` | Content hash and lastmod per URL, so the sitemap dates only move when a page changes |
 | `data/assets.json` | Source hash per generated image; an image is rebuilt only when its sources change |
-| `theme/site.css`, `theme/fonts/` | Stylesheet and WOFF2 subsets (Fraunces, Atkinson Hyperlegible; OFL) |
+| `theme/site.css`, `theme/fonts/` | Stylesheet and the Geist WOFF2 subset (OFL), built from `theme/font-sources/` |
+| `theme/lumi-logo.svg`, `theme/BRAND-NOTICE.md` | Lumi mark (header, favicon, `logo.png`) and its ownership notice |
 | `theme/indexnow-key.txt` | Public IndexNow key, served at `/games/<key>.txt` |
 | `games/<slug>/docs/web/en.json` | Per-game rules, tips, FAQ and answer (outside this folder) |
 | `src/worker.js` | Routing, security headers and cache policy |
@@ -62,6 +63,10 @@ disclosure. `site_live_check.py` removes both injected tags before comparing pag
 `site_capture.py` captures real-build screenshots (first screen, plus extra states where a game has
 `qa_mode`) into `store/assets/<slug>/web/` for games without framed store shots. It runs Godot
 windowed, so run it outside a sandbox and look at every capture before committing.
+
+The site follows the Lumi brand ([RunLumi/brand.runlumi DESIGN.md](https://github.com/RunLumi/brand.runlumi/blob/main/DESIGN.md)): canonical Lumi colors, light only, Geist, white sheets with 1px borders, a floating glass header with opaque fallbacks. Category accent inks stay; they mark which shelf a game is on. The games do not follow it (see DESIGN.md).
+
+On Windows, build with `PYTHONUTF8=1`; without it Python reads content as the ANSI code page, garbles characters such as "·" and drops feature lists.
 
 `site_fonts.py` rebuilds the font subsets and needs fonttools; it only has to run when the
 character set changes.

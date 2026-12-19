@@ -3,8 +3,8 @@ extends SceneTree
 ##   1. the string table is well formed: each shipped language translates every key in
 ##      i18n/ui/en.json with the same placeholders, in the same order; every language the
 ##      picker offers has a table. REQUIRE_MIN_LANGS is the enforced floor: 31 (English plus 30; more than 30 languages).
-##      The picker may list fewer when a table is held back (see i18n/pending/README.md);
-##      74 ship today.
+##      The picker offers every language that has a table;
+##      76 ship today.
 ##   2. switching language through the game's own picker path (set_language) works for
 ##      each one, and the menu, the play screen, the bid pad, the help sheet, the last
 ##      trick, the hand end and the win sheet all show translated text: no English string

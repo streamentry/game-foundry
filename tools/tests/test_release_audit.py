@@ -1,0 +1,63 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "store_catalog"))
+
+import release_audit  # noqa: E402
+import release_status  # noqa: E402
+
+
+class ReleaseAuditTests(unittest.TestCase):
+    def test_find_stranded_valid_build(self):
+        builds = [
+            {"attributes": {"version": "9", "processingState": "VALID"}},
+            {"attributes": {"version": "10", "processingState": "PROCESSING"}},
+            {"attributes": {"version": "4", "processingState": "VALID"}},
+        ]
+        self.assertEqual(release_status.find_stranded_valid_build("4", builds), "9")
+        self.assertIsNone(release_status.find_stranded_valid_build("9", builds))
+
+    def test_audit_detects_duplicates_stale_rejected_and_stranded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "store").mkdir(parents=True)
+            (root / "sites/puzzles/data").mkdir(parents=True)
+            (root / "store/release-status.csv").write_text(
+                "game,platform,store_id,version,build,state,release_setting,next_step,checked\n"
+                "Alpha,iOS,Apple ID 1111111111,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Build 9 uploaded not submitted,2026-12-01\n"
+                "Alpha,iOS,Apple ID 1111111111,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Build 9 uploaded not submitted,2026-12-05\n"
+                "Beta,iOS,Apple ID 2222222222,1.1.0,10,REJECTED,AFTER_APPROVAL,Read Resolution Center,2026-12-12\n",
+                encoding="utf-8",
+            )
+            (root / "sites/puzzles/data/store_live.json").write_text(
+                json.dumps({
+                    "checked": "2026-12-19",
+                    "games": {
+                        "alpha": {
+                            "apple": {"id": "1111111111", "live": True, "version": "1.0.0", "rating_count": 0},
+                            "play": {"live": False, "package": "com.example.alpha"},
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+            rep = release_audit.audit(root)
+            self.assertEqual(rep["ios_live_count"], 1)
+            self.assertEqual(rep["ios_zero_rating_count"], 1)
+            self.assertEqual(len(rep["duplicate_entries"]), 1)
+            self.assertEqual(len(rep["stale_live_rows"]), 1)
+            self.assertEqual(len(rep["rejected_rows"]), 1)
+            self.assertEqual(len(rep["stranded_build_notes"]), 1)
+
+    def test_audit_runs_on_repository(self):
+        rep = release_audit.audit(ROOT)
+        self.assertGreaterEqual(rep["ios_live_count"], 1)
+        self.assertGreaterEqual(rep["csv_rows"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
