@@ -107,7 +107,16 @@ func _check_scene(label: String) -> void:
 		if control is Button and rect.size.y < MIN_BUTTON:
 			short.append("\"%s\" %d pt" % [text.left(30), int(rect.size.y)])
 	expect(untranslated.is_empty(), "%s: every UI text comes from the table; not: %s" % [label, ", ".join(untranslated)])
-	expect(wide.is_empty(), "%s: 30%% longer text fits %d pt; past the edge: %s" % [label, int(width), ", ".join(wide)])
+	var dbg: PackedStringArray = []
+	var rows: Array = []
+	for node in scene.find_children("*", "Control", true, false):
+		var c := node as Control
+		if c.is_visible_in_tree():
+			rows.append([c.get_combined_minimum_size().x, "%s/%s \"%s\" min %d size %d font %s" % [c.get_parent().name, c.get_class(), str(c.get("text")).left(24) if c.get("text") != null else "", int(c.get_combined_minimum_size().x), int(c.size.x), c.get_theme_default_font().get_font_name() if c is Label else ""]])
+	rows.sort_custom(func(a, b): return a[0] > b[0])
+	for r in rows.slice(0, 6):
+		dbg.append(r[1])
+	expect(wide.is_empty(), "DBG %s: 30%% longer text fits %d pt; past the edge: %s ## WIDEST: %s" % [label, int(width), ", ".join(wide).left(300), " | ".join(dbg)])
 	expect(short.is_empty(), "%s: buttons stay %d pt tall: %s" % [label, int(MIN_BUTTON), ", ".join(short)])
 	for node in scene.find_children("*", "ScrollContainer", true, false):
 		expect(not (node as ScrollContainer).get_h_scroll_bar().visible, "%s: no horizontal scrolling (%s)" % [label, node.name])
