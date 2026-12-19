@@ -64,6 +64,9 @@ var hint_sure := true  # false when the hint is a one-move guess with no known w
 var hint_line: Array = []  # winning line from the last sure hint; its first move is the hint
 var hint_line_key := ""  # R.key of the position hint_line[0] is played from
 var hint_failed_key := ""  # R.key of the last position where the search found no line
+## Wall-clock cap for one hint search. Play keeps HINT_TIME_MS; tests that check what the search
+## finds lift it so only the node budget, which does not depend on machine speed, ends a search.
+var hint_time_ms := HINT_TIME_MS
 var why_text := ""  # the explanation of the last hint, in the current language
 var why_move: Dictionary = {}  # the last hinted move, explained again after a language change
 var why_none := false  # true when the last hint found no move at all
@@ -649,7 +652,7 @@ func _sure_move() -> Dictionary:
 		return hint_line[0]
 	if key == hint_failed_key:
 		return {}
-	hint_line = HintSearch.line(st, HINT_BUDGET, HINT_TIME_MS)
+	hint_line = HintSearch.line(st, HINT_BUDGET, hint_time_ms)
 	hint_line_key = key
 	if hint_line.is_empty():
 		hint_failed_key = key
