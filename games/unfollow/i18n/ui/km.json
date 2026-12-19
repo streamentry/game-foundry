@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "មនុស្ស %d នាក់បានទៅតាមផ្លូវរបស់ខ្លួន។\nគ្មានអ្វីត្រូវប្រមូល គ្មានអ្វីត្រូវបាត់បង់។",
  "A moment of your own": "ពេលវេលារបស់ខ្លួនឯង",
  "Resume or end your walk.\nYour time is yours.": "បន្ត ឬបញ្ចប់ការដើររបស់អ្នក។\nពេលវេលានេះជារបស់អ្នក។",
- "Across all your walks: %d": "ក្នុងការដើរទាំងអស់របស់អ្នក: %d"
+ "Across all your walks: %d": "ក្នុងការដើរទាំងអស់របស់អ្នក: %d",
+ "Share anonymous usage statistics": "ចែករំលែកស្ថិតិប្រើប្រាស់អនាមិក",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ផ្ញើចំនួនអនាមិកនៃការបើកកម្មវិធី និងរយៈពេលលេង ទៅម៉ាស៊ីនមេរបស់យើងផ្ទាល់។ បិទវា ដើម្បីឈប់ផ្ញើ និងលុបវាចេញពីឧបករណ៍នេះ។"
 }

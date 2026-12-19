@@ -128,7 +128,7 @@
  "Four-colour suits": "Apat na kulay na suit",
  "Short game: first to 300": "Maikling laro: unang makakarating sa 300",
  "Replay tips": "Mga tip sa paglalaro ulit",
- "No ads, no account, no tracking. Plays offline.": "Walang ad, walang account, walang tracking. Naglalaro nang offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Walang ads, walang account. Nalalaro offline. Nagpapadala ng anonymous na istatistika ng paggamit (puwede mo itong i-off).",
  "Language": "Wika",
  "Language: %s": "Wika: %s",
  "Device language": "Wika ng device",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Ginagawang isang-kapat na mas malaki ang lahat ng teksto.",
  "Uses the strongest text colours for easier reading.": "Gumagamit ng pinakamatapang na kulay ng teksto para mas madaling basahin.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Nagpapatugtog ng mahinang tunog para sa tap, pagkakamali, at natapos na board.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Nagbibigay ng banayad na vibration para sa tap, pagkakamali, at natapos na board."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Nagbibigay ng banayad na vibration para sa tap, pagkakamali, at natapos na board.",
+ "Share anonymous usage statistics": "Ibahagi ang anonymous na istatistika ng paggamit",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Nagpapadala ng anonymous na bilang ng pagbukas ng app at oras ng paglalaro sa sarili naming server. I-off ito para itigil ang pagpapadala at burahin ang mga ito sa device na ito."
 }

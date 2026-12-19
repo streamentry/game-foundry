@@ -272,7 +272,7 @@ func open_menu() -> void:
 	var lang_btn := _button(v, _language_label(), open_languages)
 	lang_btn.name = "LanguageButton"
 	lang_btn.accessibility_name = I18n.t("Language: %s") % _language_label()
-	var ads := Look.label(v, I18n.t("No ads, no account, no tracking. Plays offline."), host.f_ui, 16, SOFT_INK)
+	var ads := Look.label(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), host.f_ui, 16, SOFT_INK)
 	ads.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_button(v, I18n.t("Close"), _close_and_return, true)
 

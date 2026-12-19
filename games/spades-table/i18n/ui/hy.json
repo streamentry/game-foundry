@@ -128,7 +128,7 @@
  "Four-colour suits": "Չորս գույնի նշաններ",
  "Short game: first to 300": "Կարճ խաղ՝ մինչև 300",
  "Replay tips": "Խորհուրդներ կրկնելու համար",
- "No ads, no account, no tracking. Plays offline.": "Առանց գովազդի, առանց հաշվի, առանց հետևման։ Աշխատում է առանց ինտերնետի։",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Առանց գովազդի, առանց հաշվի։ Խաղացվում է անցանց։ Ուղարկում է անանուն օգտագործման վիճակագրություն (կարող եք անջատել)։",
  "Language": "Լեզու",
  "Language: %s": "Լեզու՝ %s",
  "Device language": "Սարքի լեզուն",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Մեծացնում է բոլոր տեքստը մեկ քառորդով։",
  "Uses the strongest text colours for easier reading.": "Օգտագործում է տեքստի ամենաուժեղ գույները՝ ավելի հեշտ ընթերցելու համար։",
  "Plays soft sounds for taps, mistakes and solved boards.": "Թեթև ձայներ է նվագում հպումների, սխալների և լուծված տախտակների համար։",
- "Gives a light vibration for taps, mistakes and solved boards.": "Թեթև թրթռոց է տալիս հպումների, սխալների և լուծված տախտակների համար։"
+ "Gives a light vibration for taps, mistakes and solved boards.": "Թեթև թրթռոց է տալիս հպումների, սխալների և լուծված տախտակների համար։",
+ "Share anonymous usage statistics": "Կիսվել անանուն օգտագործման վիճակագրությամբ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Հավելվածի բացումների և խաղի տևողության անանուն հաշվարկներ է ուղարկում մեր սեփական սերվերին։ Անջատեք՝ ուղարկումը դադարեցնելու և այս սարքից ջնջելու համար։"
 }

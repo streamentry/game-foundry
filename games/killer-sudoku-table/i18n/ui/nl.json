@@ -83,7 +83,7 @@
   "%s, selected": "%s, geselecteerd",
   "Start this board again": "Deze puzzel opnieuw beginnen",
   "A wrong number is slashed at once when Check as I go is on.": "Met Controleren tijdens spelen aan wordt een fout getal meteen doorgestreept.",
-  "No ads, no account, no tracking. Plays offline.": "Geen advertenties, geen account, geen tracking. Speelt offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Geen advertenties, geen account. Speelt offline. Stuurt anonieme gebruiksstatistieken (je kunt dit uitzetten).",
   "Journey": "Reis",
   "Solved %d of %d": "%d van %d opgelost",
   "More boards": "Meer puzzels",
@@ -119,5 +119,7 @@
   "Two Hundred": "Tweehonderd",
   "Today's board is solved.": "De puzzel van vandaag is opgelost.",
   "A new board is ready today.": "Vandaag staat er een nieuwe puzzel klaar.",
-  "%d-day streak.": "Reeks van %d dagen."
+  "%d-day streak.": "Reeks van %d dagen.",
+  "Share anonymous usage statistics": "Anonieme gebruiksstatistieken delen",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuurt anonieme tellingen van app-starts en speeltijd naar onze eigen server. Zet het uit om het versturen te stoppen en ze van dit apparaat te wissen."
 }

@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Ambil: jika tiada yang sepadan, ambil dari longgokan. Sekat: tanpa mengambil, anda melangkau giliran. Menukarnya memulakan permainan baharu.",
  "Sharp counts the tiles it can see. The round goes on.": "Tajam mengira jubin yang kelihatan. Pusingan diteruskan.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Menghabiskan semua jubin memberi titik yang tinggal di tangan lawan. Pusingan buntu memberi bezanya. Siapa dahulu mencapai 100 menang.",
- "No ads, no account, no tracking. Plays offline.": "Tiada iklan, tiada akaun, tiada penjejakan. Boleh dimainkan luar talian.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tiada iklan, tiada akaun. Boleh dimainkan luar talian. Menghantar statistik penggunaan tanpa nama (anda boleh mematikannya).",
  "Language": "Bahasa",
  "View the table": "Lihat meja",
  "Tap any tile to lead.": "Ketik mana-mana jubin untuk bermula.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Palang emas di bawah jubin: yang terakhir dimainkan",
  "Gold marker above a tile: where the hint points": "Penanda emas di atas jubin: yang ditunjuk oleh petunjuk",
  "Face-down tiles: the computer's hand": "Jubin telungkup: tangan komputer",
- "Pips: the total on your tiles": "Titik: jumlah pada jubin anda"
+ "Pips: the total on your tiles": "Titik: jumlah pada jubin anda",
+ "Share anonymous usage statistics": "Kongsi statistik penggunaan tanpa nama",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Menghantar kiraan tanpa nama bagi pembukaan apl dan masa bermain ke pelayan kami sendiri. Matikan untuk berhenti menghantar dan memadamkannya daripada peranti ini."
 }

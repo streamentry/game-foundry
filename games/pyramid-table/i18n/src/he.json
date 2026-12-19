@@ -26,7 +26,7 @@
  "Start over": "התחלה מחדש",
  "Previous deal": "החלוקה הקודמת",
  "Language: %s": "שפה: %s",
- "No ads, no account, no tracking. Plays offline.": "בלי פרסומות, בלי חשבון, בלי מעקב. ניתן לשחק במצב לא מקוון.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "בלי פרסומות, בלי חשבון. פועל בלי חיבור. שולח נתוני שימוש אנונימיים (אפשר לכבות).",
  "Language": "שפה",
  ", chosen": ", נבחר",
  "Back": "חזרה",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "רק חלוקות ניתנות לניצחון",
  "Show pairs": "הצג זוגות",
- ", pairs with it": ", מתאים לו כזוג"
+ ", pairs with it": ", מתאים לו כזוג",
+ "Share anonymous usage statistics": "שיתוף נתוני שימוש אנונימיים",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "שולח לשרת שלנו ספירות אנונימיות של פתיחות האפליקציה וזמן המשחק. כיבוי מפסיק את השליחה ומוחק אותן מהמכשיר הזה."
 }

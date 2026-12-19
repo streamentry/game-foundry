@@ -83,7 +83,7 @@
   "%s, selected": "%s, okukhethiwe",
   "Start this board again": "Qala leli bhodi futhi",
   "A wrong number is slashed at once when Check as I go is on.": "Uma i-Hlola njengoba uhamba ivuliwe, inombolo engalungile ishaywa masinyane.",
-  "No ads, no account, no tracking. Plays offline.": "Akukho izikhangiso, akukho akhawunti, akukho ukulandelela. Idlala ngaphandle kwe-inthanethi.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Azikho izikhangiso, ayikho i-akhawunti. Idlalwa ngaphandle kwe-inthanethi. Ithumela izibalo zokusetshenziswa ezingaziwa (ungayivala).",
   "Journey": "Uhambo",
   "Solved %d of %d": "Oxaziwe okungu-%d kwabangu-%d",
   "More boards": "Amanye amabhodi",
@@ -119,5 +119,7 @@
   "Two Hundred": "Amakhulu amabili",
   "Today's board is solved.": "Ibhodi lanamuhla lixazululiwe.",
   "A new board is ready today.": "Ibhodi elisha lilungele namuhla.",
-  "%d-day streak.": "Ukulandelana kwezinsuku ezingu-%d."
+  "%d-day streak.": "Ukulandelana kwezinsuku ezingu-%d.",
+  "Share anonymous usage statistics": "Yabelana ngezibalo zokusetshenziswa ezingaziwa",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Ithumela izibalo ezingaziwa zokuvulwa kohlelo lokusebenza nesikhathi sokudlala kuseva yethu. Ivale ukuze uyeke ukuthumela futhi uzisuse kule divayisi."
 }

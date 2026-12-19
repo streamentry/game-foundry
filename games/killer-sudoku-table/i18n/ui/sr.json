@@ -83,7 +83,7 @@
   "%s, selected": "%s, изабрано",
   "Start this board again": "Почни ову загонетку испочетка",
   "A wrong number is slashed at once when Check as I go is on.": "Кад је Провери у ходу укључено, погрешан број се одмах прецрта.",
-  "No ads, no account, no tracking. Plays offline.": "Без огласа, без налога, без праћења. Ради ван мреже.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклама, без налога. Игра се ван мреже. Шаље анонимну статистику коришћења (можете је искључити).",
   "Journey": "Путовање",
   "Solved %d of %d": "Решено %d од %d",
   "More boards": "Још загонетки",
@@ -119,5 +119,7 @@
   "Two Hundred": "Двеста",
   "Today's board is solved.": "Данашња загонетка је решена.",
   "A new board is ready today.": "Нова загонетка је данас спремна.",
-  "%d-day streak.": "%d дана заредом."
+  "%d-day streak.": "%d дана заредом.",
+  "Share anonymous usage statistics": "Дели анонимну статистику коришћења",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Шаље на наш сопствени сервер анонимне бројеве отварања апликације и времена играња. Искључите да бисте зауставили слање и избрисали их са овог уређаја."
 }

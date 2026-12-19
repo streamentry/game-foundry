@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Rút: khi không có quân hợp, bạn rút từ kho. Chặn: không rút, bạn bỏ lượt. Đổi chế độ sẽ bắt đầu trận mới.",
  "Sharp counts the tiles it can see. The round goes on.": "Sắc sảo đếm các quân nó nhìn thấy. Ván vẫn tiếp tục.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Hết quân sẽ được số chấm còn lại trên tay đối thủ. Ván bị chặn được tính theo chênh lệch. Ai đạt 100 điểm trước sẽ thắng.",
- "No ads, no account, no tracking. Plays offline.": "Không quảng cáo, không tài khoản, không theo dõi. Chơi ngoại tuyến.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Không quảng cáo, không cần tài khoản. Chơi ngoại tuyến. Gửi thống kê sử dụng ẩn danh (bạn có thể tắt).",
  "Language": "Ngôn ngữ",
  "View the table": "Xem bàn chơi",
  "Tap any tile to lead.": "Chạm vào quân bất kỳ để đi đầu.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Thanh vàng dưới quân: quân vừa đánh",
  "Gold marker above a tile: where the hint points": "Dấu vàng phía trên quân: nơi gợi ý chỉ tới",
  "Face-down tiles: the computer's hand": "Quân úp mặt: bài trên tay máy",
- "Pips: the total on your tiles": "Số chấm: tổng trên các quân của bạn"
+ "Pips: the total on your tiles": "Số chấm: tổng trên các quân của bạn",
+ "Share anonymous usage statistics": "Chia sẻ thống kê sử dụng ẩn danh",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi ẩn danh về máy chủ riêng của chúng tôi. Tắt đi để ngừng gửi và xóa chúng khỏi thiết bị này."
 }

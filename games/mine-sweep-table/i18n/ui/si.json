@@ -73,7 +73,7 @@
   "Language": "භාෂාව",
   "Language: %s": "භාෂාව: %s",
   "Replay tips": "ඉඟි නැවත බලන්න",
-  "No ads, no account, no tracking. Plays offline.": "දැන්වීම් නැත, ගිණුමක් නැත, ලුහුබැඳීමක් නැත. නොබැඳි ව ක්‍රීඩා කළ හැක.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "දැන්වීම් නැත, ගිණුමක් නැත. නොබැඳිව ක්‍රීඩා කළ හැක. නිර්නාමික භාවිත සංඛ්‍යාලේඛන යවයි (ඔබට එය අක්‍රිය කළ හැක).",
   "Journey": "ගමන",
   "1 board cleared": "පුවරු 1ක් පිරිසිදු කළා",
   "%d boards cleared": "පුවරු %dක් පිරිසිදු කළා",
@@ -149,5 +149,7 @@
   "Larger text": "විශාල පෙළ",
   "Makes all text a quarter larger.": "සියලු පෙළ හතරෙන් එකකින් විශාල කරයි.",
   "High contrast": "ඉහළ වෙනස්කම",
-  "Uses the strongest text colours for easier reading.": "කියවීම පහසු කිරීමට තද පෙළ වර්ණ භාවිත කරයි."
+  "Uses the strongest text colours for easier reading.": "කියවීම පහසු කිරීමට තද පෙළ වර්ණ භාවිත කරයි.",
+  "Share anonymous usage statistics": "නිර්නාමික භාවිත සංඛ්‍යාලේඛන බෙදාගන්න",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "යෙදුම විවෘත කළ වාර ගණන සහ ක්‍රීඩා කාලය නිර්නාමිකව අපගේම සේවාදායකයට යවයි. යැවීම නැවැත්වීමට සහ මෙම උපාංගයෙන් මකා දැමීමට එය අක්‍රිය කරන්න."
 }

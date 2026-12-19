@@ -83,7 +83,7 @@
   "%s, selected": "%s, selectat",
   "Start this board again": "Începe din nou această tablă",
   "A wrong number is slashed at once when Check as I go is on.": "Când Verifică pe parcurs este activat, un număr greșit este tăiat imediat.",
-  "No ads, no account, no tracking. Plays offline.": "Fără reclame, fără cont, fără urmărire. Funcționează offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Fără reclame, fără cont. Se joacă offline. Trimite statistici de utilizare anonime (le poți dezactiva).",
   "Journey": "Traseu",
   "Solved %d of %d": "Rezolvate %d din %d",
   "More boards": "Mai multe table",
@@ -119,5 +119,7 @@
   "Two Hundred": "Două sute",
   "Today's board is solved.": "Tabla de azi este rezolvată.",
   "A new board is ready today.": "Azi este gata o tablă nouă.",
-  "%d-day streak.": "Serie de %d zile."
+  "%d-day streak.": "Serie de %d zile.",
+  "Share anonymous usage statistics": "Trimite statistici de utilizare anonime",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite către propriul nostru server numărări anonime ale deschiderilor aplicației și ale timpului de joc. Dezactivează pentru a opri trimiterea și a le șterge de pe acest dispozitiv."
 }

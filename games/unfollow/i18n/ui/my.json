@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "လူ %d ယောက် ကိုယ့်လမ်းကိုယ် သွားကြပြီ။\nစုဆောင်းစရာ မရှိ။ ဆုံးရှုံးစရာ မရှိ။",
  "A moment of your own": "ကိုယ်ပိုင်အချိန်တစ်ခဏ",
  "Resume or end your walk.\nYour time is yours.": "ဆက်လျှောက်ပါ သို့မဟုတ် ရပ်ပါ။\nသင့်အချိန် သင့်ဟာပါ။",
- "Across all your walks: %d": "သင့်လမ်းလျှောက်မှုအားလုံးတွင်: %d"
+ "Across all your walks: %d": "သင့်လမ်းလျှောက်မှုအားလုံးတွင်: %d",
+ "Share anonymous usage statistics": "အမည်မဖော်သော အသုံးပြုမှုစာရင်းဇယားများ မျှဝေရန်",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "အက်ပ်ဖွင့်သည့်အကြိမ်ရေနှင့် ကစားချိန်ကို အမည်မဖော်ဘဲ ကျွန်ုပ်တို့၏ ကိုယ်ပိုင်ဆာဗာသို့ ပို့ပါသည်။ ပို့ခြင်းကို ရပ်ပြီး ဤစက်မှ ဖျက်ရန် ပိတ်ပါ။"
 }

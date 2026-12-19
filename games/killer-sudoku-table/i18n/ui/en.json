@@ -83,7 +83,7 @@
   "%s, selected": "%s, selected",
   "Start this board again": "Start this board again",
   "A wrong number is slashed at once when Check as I go is on.": "A wrong number is slashed at once when Check as I go is on.",
-  "No ads, no account, no tracking. Plays offline.": "No ads, no account, no tracking. Plays offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).",
   "Journey": "Journey",
   "Solved %d of %d": "Solved %d of %d",
   "More boards": "More boards",
@@ -119,5 +119,7 @@
   "Two Hundred": "Two Hundred",
   "Today's board is solved.": "Today's board is solved.",
   "A new board is ready today.": "A new board is ready today.",
-  "%d-day streak.": "%d-day streak."
+  "%d-day streak.": "%d-day streak.",
+  "Share anonymous usage statistics": "Share anonymous usage statistics",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
 }

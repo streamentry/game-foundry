@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "%d người đã đi con đường riêng.\nKhông có gì để nhặt. Không có gì để mất.",
  "A moment of your own": "Khoảnh khắc của riêng bạn",
  "Resume or end your walk.\nYour time is yours.": "Tiếp tục hoặc kết thúc.\nThời gian này là của bạn.",
- "Across all your walks: %d": "Qua mọi lần đi bộ: %d"
+ "Across all your walks: %d": "Qua mọi lần đi bộ: %d",
+ "Share anonymous usage statistics": "Chia sẻ thống kê sử dụng ẩn danh",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi ẩn danh về máy chủ riêng của chúng tôi. Tắt đi để ngừng gửi và xóa chúng khỏi thiết bị này."
 }

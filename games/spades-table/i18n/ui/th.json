@@ -128,7 +128,7 @@
  "Four-colour suits": "ชุดสี่สี",
  "Short game: first to 300": "เกมสั้น: ถึง 300 ก่อน",
  "Replay tips": "เคล็ดลับเล่นซ้ำ",
- "No ads, no account, no tracking. Plays offline.": "ไม่มีโฆษณา ไม่ต้องมีบัญชี ไม่มีการติดตาม เล่นออฟไลน์ได้",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ไม่มีโฆษณา ไม่ต้องมีบัญชี เล่นแบบออฟไลน์ได้ ส่งสถิติการใช้งานแบบไม่ระบุตัวตน (ปิดได้)",
  "Language": "ภาษา",
  "Language: %s": "ภาษา: %s",
  "Device language": "ภาษาของอุปกรณ์",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "ทำให้ข้อความทั้งหมดใหญ่ขึ้นหนึ่งในสี่",
  "Uses the strongest text colours for easier reading.": "ใช้สีข้อความที่เข้มที่สุดเพื่ออ่านง่ายขึ้น",
  "Plays soft sounds for taps, mistakes and solved boards.": "เล่นเสียงเบาๆ เมื่อแตะ ทำผิด และจบมือที่เล่นสำเร็จ",
- "Gives a light vibration for taps, mistakes and solved boards.": "สั่นเบาๆ เมื่อแตะ ทำผิด และจบมือที่เล่นสำเร็จ"
+ "Gives a light vibration for taps, mistakes and solved boards.": "สั่นเบาๆ เมื่อแตะ ทำผิด และจบมือที่เล่นสำเร็จ",
+ "Share anonymous usage statistics": "แชร์สถิติการใช้งานแบบไม่ระบุตัวตน",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ส่งจำนวนครั้งที่เปิดแอปและเวลาเล่นแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเอง ปิดเพื่อหยุดส่งและลบข้อมูลออกจากอุปกรณ์นี้"
 }

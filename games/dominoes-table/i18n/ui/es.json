@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Robo: cuando nada encaja, robas del pozo. Cerrado: sin robar, pasas. Cambiarlo inicia una partida nueva.",
  "Sharp counts the tiles it can see. The round goes on.": "Agudo cuenta las fichas que puede ver. La ronda continúa.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Quedarte sin fichas suma los puntos que quedan en la otra mano. Una ronda cerrada suma la diferencia. Gana quien llegue primero a 100.",
- "No ads, no account, no tracking. Plays offline.": "Sin anuncios, sin cuenta, sin seguimiento. Funciona sin conexión.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sin anuncios, sin cuenta. Se juega sin conexión. Envía estadísticas de uso anónimas (puedes desactivarlo).",
  "Language": "Idioma",
  "View the table": "Ver la mesa",
  "Tap any tile to lead.": "Toca cualquier ficha para salir.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Barra dorada bajo una ficha: la última jugada",
  "Gold marker above a tile: where the hint points": "Marca dorada sobre una ficha: lo que señala la pista",
  "Face-down tiles: the computer's hand": "Fichas boca abajo: la mano del ordenador",
- "Pips: the total on your tiles": "Puntos: el total de tus fichas"
+ "Pips: the total on your tiles": "Puntos: el total de tus fichas",
+ "Share anonymous usage statistics": "Compartir estadísticas de uso anónimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envía recuentos anónimos de aperturas de la app y tiempo de juego a nuestro propio servidor. Desactívalo para dejar de enviarlos y borrarlos de este dispositivo."
 }

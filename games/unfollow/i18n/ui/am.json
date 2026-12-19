@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "%d ሰዎች የራሳቸውን መንገድ ሄዱ።\nምንም የሚሰበሰብ የለም። ምንም የሚጠፋ የለም።",
  "A moment of your own": "የራስዎ ጊዜ",
  "Resume or end your walk.\nYour time is yours.": "ቀጥል ወይም ጉዞዎን ጨርስ።\nጊዜዎ የእርስዎ ነው።",
- "Across all your walks: %d": "በሁሉም ጉዞዎችዎ: %d"
+ "Across all your walks: %d": "በሁሉም ጉዞዎችዎ: %d",
+ "Share anonymous usage statistics": "ስም-አልባ የአጠቃቀም ስታቲስቲክስ አጋራ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "የመተግበሪያ መክፈቻዎችን እና የጨዋታ ጊዜን ስም-አልባ ቆጠራዎች ወደ የራሳችን አገልጋይ ይልካል። መላክን ለማቆም እና ከዚህ መሣሪያ ለመሰረዝ ያጥፉት።"
 }

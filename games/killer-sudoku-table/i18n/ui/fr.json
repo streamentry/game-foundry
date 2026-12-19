@@ -83,7 +83,7 @@
   "%s, selected": "%s, sélectionné",
   "Start this board again": "Recommencer cette grille",
   "A wrong number is slashed at once when Check as I go is on.": "Un chiffre faux est barré immédiatement lorsque « Vérifier au fil du jeu » est activé.",
-  "No ads, no account, no tracking. Plays offline.": "Sans publicité, sans compte, sans suivi. Joue hors ligne.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sans publicité, sans compte. Se joue hors ligne. Envoie des statistiques d'utilisation anonymes (désactivables).",
   "Journey": "Parcours",
   "Solved %d of %d": "%d sur %d résolues",
   "More boards": "Autres grilles",
@@ -119,5 +119,7 @@
   "Two Hundred": "Deux cents",
   "Today's board is solved.": "La grille du jour est résolue.",
   "A new board is ready today.": "Une nouvelle grille est prête aujourd’hui.",
-  "%d-day streak.": "Série de %d jours."
+  "%d-day streak.": "Série de %d jours.",
+  "Share anonymous usage statistics": "Partager des statistiques d'utilisation anonymes",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envoie à notre propre serveur des décomptes anonymes d'ouvertures de l'app et de temps de jeu. Désactivez pour arrêter l'envoi et les effacer de cet appareil."
 }

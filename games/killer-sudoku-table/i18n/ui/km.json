@@ -83,7 +83,7 @@
   "%s, selected": "%s, បានជ្រើស",
   "Start this board again": "ចាប់ផ្តើមក្ដារនេះឡើងវិញ",
   "A wrong number is slashed at once when Check as I go is on.": "នៅពេលពិនិត្យពេលលេងបើក លេខខុសនឹងត្រូវគូសចេញភ្លាមៗ។",
-  "No ads, no account, no tracking. Plays offline.": "គ្មានការផ្សាយពាណិជ្ជកម្ម គ្មានគណនី គ្មានការតាមដាន។ លេងបានក្រៅបណ្តាញ។",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "គ្មានពាណិជ្ជកម្ម គ្មានគណនី។ លេងបានដោយគ្មានអ៊ីនធឺណិត។ ផ្ញើស្ថិតិប្រើប្រាស់អនាមិក (អ្នកអាចបិទវាបាន)។",
   "Journey": "ដំណើរ",
   "Solved %d of %d": "បានដោះស្រាយ %d នៃ %d",
   "More boards": "ក្ដារច្រើនទៀត",
@@ -119,5 +119,7 @@
   "Two Hundred": "ពីររយ",
   "Today's board is solved.": "ក្ដារថ្ងៃនេះបានដោះស្រាយហើយ។",
   "A new board is ready today.": "ក្ដារថ្មីរួចរាល់សម្រាប់ថ្ងៃនេះ។",
-  "%d-day streak.": "%d ថ្ងៃជាប់គ្នា។"
+  "%d-day streak.": "%d ថ្ងៃជាប់គ្នា។",
+  "Share anonymous usage statistics": "ចែករំលែកស្ថិតិប្រើប្រាស់អនាមិក",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ផ្ញើចំនួនអនាមិកនៃការបើកកម្មវិធី និងរយៈពេលលេង ទៅម៉ាស៊ីនមេរបស់យើងផ្ទាល់។ បិទវា ដើម្បីឈប់ផ្ញើ និងលុបវាចេញពីឧបករណ៍នេះ។"
 }

@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ડ્રો: કંઈ ન બેસે તો ઢગલામાંથી ઉપાડો. બ્લોક: ઉપાડવાનું નથી, પાસ કરવું પડે. બદલવાથી નવી રમત શરૂ થાય છે.",
  "Sharp counts the tiles it can see. The round goes on.": "તેજ કમ્પ્યુટર પોતાને દેખાતી ટાઇલ ગણે છે. રાઉન્ડ ચાલુ રહે છે.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "બધી ટાઇલ પૂરી કરવાથી સામેના હાથમાં બાકી ટપકાં પોઇન્ટ બને છે. અટકેલા રાઉન્ડમાં તફાવતના પોઇન્ટ મળે છે. જે પહેલા 100 પર પહોંચે તે જીતે છે.",
- "No ads, no account, no tracking. Plays offline.": "કોઈ જાહેરાત નહીં, ખાતું નહીં, ટ્રેકિંગ નહીં. ઑફલાઇન ચાલે છે.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "કોઈ જાહેરાત નહીં, કોઈ એકાઉન્ટ નહીં. ઑફલાઇન રમાય છે. અનામી ઉપયોગના આંકડા મોકલે છે (તમે તેને બંધ કરી શકો છો).",
  "Language": "ભાષા",
  "View the table": "ટેબલ જુઓ",
  "Tap any tile to lead.": "શરૂ કરવા કોઈપણ ટાઇલને અડો.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ટાઇલ નીચે સોનેરી પટ્ટી: છેલ્લે રમાયેલી ટાઇલ",
  "Gold marker above a tile: where the hint points": "ટાઇલ ઉપર સોનેરી નિશાન: સૂચન અહીં બતાવે છે",
  "Face-down tiles: the computer's hand": "ઊંધી ટાઇલ: કમ્પ્યુટરનો હાથ",
- "Pips: the total on your tiles": "ટપકાં: તમારી ટાઇલ પરનો કુલ સરવાળો"
+ "Pips: the total on your tiles": "ટપકાં: તમારી ટાઇલ પરનો કુલ સરવાળો",
+ "Share anonymous usage statistics": "અનામી ઉપયોગના આંકડા શેર કરો",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "એપ ખોલવાની ગણતરી અને રમવાના સમયના અનામી આંકડા અમારા પોતાના સર્વર પર મોકલે છે. મોકલવાનું બંધ કરવા અને આ ઉપકરણમાંથી કાઢી નાખવા માટે તેને બંધ કરો."
 }

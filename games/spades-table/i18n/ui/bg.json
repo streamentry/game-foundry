@@ -128,7 +128,7 @@
  "Four-colour suits": "Четирицветни бои",
  "Short game: first to 300": "Кратка игра: до 300",
  "Replay tips": "Съвети за повторна игра",
- "No ads, no account, no tracking. Plays offline.": "Без реклами, без акаунт, без проследяване. Играе офлайн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без акаунт. Работи офлайн. Изпраща анонимна статистика за използването (можете да я изключите).",
  "Language": "Език",
  "Language: %s": "Език: %s",
  "Device language": "Език на устройството",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Увеличава целия текст с една четвърт.",
  "Uses the strongest text colours for easier reading.": "Използва най-силните цветове на текста за по-лесно четене.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Пуска меки звуци при докосвания, грешки и решени дъски.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Дава лека вибрация при докосвания, грешки и решени дъски."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Дава лека вибрация при докосвания, грешки и решени дъски.",
+ "Share anonymous usage statistics": "Споделяне на анонимна статистика за използването",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Изпраща анонимен брой отваряния на приложението и време за игра до нашия собствен сървър. Изключете, за да спрете изпращането и да ги изтриете от това устройство."
 }

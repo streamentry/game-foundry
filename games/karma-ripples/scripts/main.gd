@@ -13,6 +13,7 @@ const UiDialogs = preload("res://scripts/ui_dialogs.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
 const BoardView = preload("res://scripts/board_view.gd")
 const Palette = preload("res://scripts/palette.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const GUTTER: int = 16
 const SEPARATION: int = 8
@@ -286,6 +287,7 @@ func _build_overlays() -> void:
 	settings_buttons["motion"] = UiDialogs.button("", _on_motion_pressed)
 	for key in ["pace", "text", "motion"]:
 		settings["body"].add_child(settings_buttons[key])
+	Telemetry.switch_after(settings_buttons["motion"])
 	settings["footer"].add_child(UiDialogs.button("Close", _close.bind("settings"), true))
 	_add_overlay("settings", settings)
 

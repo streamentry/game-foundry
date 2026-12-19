@@ -128,7 +128,7 @@
  "Four-colour suits": "Dört renkli takım",
  "Short game: first to 300": "Kısa oyun: ilk 300'e ulaşan",
  "Replay tips": "Tekrar oynama ipuçları",
- "No ads, no account, no tracking. Plays offline.": "Reklam yok, hesap yok, izleme yok. Çevrimdışı oynanır.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yok, hesap yok. Çevrimdışı oynanır. Anonim kullanım istatistikleri gönderir (kapatabilirsiniz).",
  "Language": "Dil",
  "Language: %s": "Dil: %s",
  "Device language": "Cihaz dili",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Tüm yazıları çeyrek oranında büyütür.",
  "Uses the strongest text colours for easier reading.": "Daha kolay okuma için en güçlü yazı renklerini kullanır.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Dokunuşlar, hatalar ve çözülen eller için hafif sesler çalar.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Dokunuşlar, hatalar ve çözülen eller için hafif titreşim verir."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Dokunuşlar, hatalar ve çözülen eller için hafif titreşim verir.",
+ "Share anonymous usage statistics": "Anonim kullanım istatistiklerini paylaş",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
 }

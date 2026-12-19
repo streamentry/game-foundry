@@ -66,7 +66,7 @@
   "Start over": "Start på nytt",
   "Previous deal": "Forrige parti",
   "Language: %s": "Språk: %s",
-  "No ads, no account, no tracking. Plays offline.": "Ingen annonser, ingen konto, ingen sporing. Kan spilles offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklame, ingen konto. Kan spilles uten nett. Sender anonym bruksstatistikk (du kan slå det av).",
   "Today's deal · cleared": "Dagens parti · fullført",
   "Today's deal": "Dagens parti",
   "This week: %d of 7 daily deals cleared": "Denne uken: %d av 7 daglige parti fullført",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Spiller myke lyder for trykk, feil og løste brett.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Gir lett vibrasjon for trykk, feil og løste brett.",
   "Makes all text a quarter larger.": "Gjør all tekst en fjerdedel større.",
-  "Uses the strongest text colours for easier reading.": "Bruker de sterkeste tekstfargene for enklere lesing."
+  "Uses the strongest text colours for easier reading.": "Bruker de sterkeste tekstfargene for enklere lesing.",
+  "Share anonymous usage statistics": "Del anonym bruksstatistikk",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme tellinger av appåpninger og spilletid til vår egen server. Slå av for å stoppe sendingen og slette dem fra denne enheten."
 }

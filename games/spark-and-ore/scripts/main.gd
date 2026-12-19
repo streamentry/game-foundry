@@ -11,6 +11,7 @@ const Hint=preload("res://scripts/hint.gd")
 const ForgeBook=preload("res://scripts/forge_book.gd")
 const ForgePanel=preload("res://scripts/forge_book_panel.gd")
 const EmberRing=preload("res://scripts/ember_ring.gd")
+const Telemetry=preload("res://scripts/telemetry/telemetry.gd")
 
 const TITLE:String="Spark & Ore"
 const SETTINGS_PATH:String="user://spark-and-ore_settings.json"
@@ -569,6 +570,7 @@ func _build_actions(column:VBoxContainer)->void:
 	box.add_child(settings_row)
 	hc_check=_check(HC_TEXT,high_contrast,_apply_high_contrast)
 	box.add_child(hc_check)
+	Telemetry.switch_after(hc_check)  # usage statistics switch; adds nothing without telemetry config
 	display_panel.add_child(box)
 	column.add_child(display_panel)
 

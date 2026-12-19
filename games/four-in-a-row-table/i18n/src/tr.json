@@ -49,7 +49,7 @@
   "Language: %s": "Dil: %s",
   "New game": "Yeni oyun",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Dört diskini sıraya dizen kazanır. Dört sıra olmadan dolan tahta berabere biter.",
-  "No ads, no account, no tracking. Plays offline.": "Reklam yok, hesap yok, izleme yok. Çevrimdışı oynanır.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yok, hesap yok. Çevrimdışı oynanır. Anonim kullanım istatistikleri gönderir (kapatabilirsiniz).",
   "Language": "Dil",
   "Back": "Geri",
   ", chosen": ", seçildi",
@@ -98,5 +98,7 @@
   "Larger text": "Daha büyük yazı",
   "Makes all text a quarter larger.": "Tüm yazıları dörtte bir oranında büyütür.",
   "High contrast": "Yüksek kontrast",
-  "Uses the strongest text colours for easier reading.": "Okumayı kolaylaştırmak için en güçlü yazı renklerini kullanır."
+  "Uses the strongest text colours for easier reading.": "Okumayı kolaylaştırmak için en güçlü yazı renklerini kullanır.",
+  "Share anonymous usage statistics": "Anonim kullanım istatistiklerini paylaş",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
 }

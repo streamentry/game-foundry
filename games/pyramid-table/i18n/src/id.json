@@ -26,7 +26,7 @@
  "Start over": "Mulai ulang",
  "Previous deal": "Pembagian sebelumnya",
  "Language: %s": "Bahasa: %s",
- "No ads, no account, no tracking. Plays offline.": "Tanpa iklan, tanpa akun, tanpa pelacakan. Bisa dimainkan offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tanpa iklan, tanpa akun. Bisa dimainkan offline. Mengirim statistik penggunaan anonim (bisa Anda matikan).",
  "Language": "Bahasa",
  ", chosen": ", dipilih",
  "Back": "Kembali",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Hanya pembagian menang",
  "Show pairs": "Tampilkan pasangan",
- ", pairs with it": ", pasangannya"
+ ", pairs with it": ", pasangannya",
+ "Share anonymous usage statistics": "Bagikan statistik penggunaan anonim",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Mengirim hitungan anonim pembukaan aplikasi dan waktu bermain ke server kami sendiri. Matikan untuk berhenti mengirim dan menghapusnya dari perangkat ini."
 }

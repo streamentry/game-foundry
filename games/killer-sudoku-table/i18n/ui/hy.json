@@ -83,7 +83,7 @@
   "%s, selected": "%s, ընտրված",
   "Start this board again": "Սկսել այս խաղը նորից",
   "A wrong number is slashed at once when Check as I go is on.": "Երբ «Ստուգել խաղի ընթացքում» միացված է, սխալ թիվը անմիջապես գծվում է։",
-  "No ads, no account, no tracking. Plays offline.": "Առանց գովազդի, հաշվի և հետևման։ Աշխատում է անցանց։",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Առանց գովազդի, առանց հաշվի։ Խաղացվում է անցանց։ Ուղարկում է անանուն օգտագործման վիճակագրություն (կարող եք անջատել)։",
   "Journey": "Ճանապարհորդություն",
   "Solved %d of %d": "Լուծված է %d-ը %d-ից",
   "More boards": "Ավելի շատ խաղեր",
@@ -119,5 +119,7 @@
   "Two Hundred": "Երկու հարյուր",
   "Today's board is solved.": "Այսօրվա խաղը լուծված է։",
   "A new board is ready today.": "Այսօր նոր խաղ է պատրաստ։",
-  "%d-day streak.": "%d օր շարունակ։"
+  "%d-day streak.": "%d օր շարունակ։",
+  "Share anonymous usage statistics": "Կիսվել անանուն օգտագործման վիճակագրությամբ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Հավելվածի բացումների և խաղի տևողության անանուն հաշվարկներ է ուղարկում մեր սեփական սերվերին։ Անջատեք՝ ուղարկումը դադարեցնելու և այս սարքից ջնջելու համար։"
 }

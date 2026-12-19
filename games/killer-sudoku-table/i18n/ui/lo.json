@@ -83,7 +83,7 @@
   "%s, selected": "%s, ເລືອກແລ້ວ",
   "Start this board again": "ເລີ່ມກະດານນີ້ໃໝ່",
   "A wrong number is slashed at once when Check as I go is on.": "ເມື່ອເປີດກວດຂະນະຫຼິ້ນ ເລກທີ່ຜິດຈະຖືກຂີດທັບທັນທີ.",
-  "No ads, no account, no tracking. Plays offline.": "ບໍ່ມີໂຄສະນາ ບໍ່ມີບັນຊີ ບໍ່ມີການຕິດຕາມ. ຫຼິ້ນແບບອອບລາຍໄດ້.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ບໍ່ມີໂຄສະນາ, ບໍ່ມີບັນຊີ. ຫຼິ້ນແບບອອບລາຍໄດ້. ສົ່ງສະຖິຕິການນຳໃຊ້ແບບບໍ່ລະບຸຕົວຕົນ (ທ່ານປິດໄດ້).",
   "Journey": "ການເດີນທາງ",
   "Solved %d of %d": "ແກ້ແລ້ວ %d ຈາກ %d",
   "More boards": "ກະດານເພີ່ມເຕີມ",
@@ -119,5 +119,7 @@
   "Two Hundred": "ສອງຮ້ອຍ",
   "Today's board is solved.": "ກະດານມື້ນີ້ແກ້ແລ້ວ.",
   "A new board is ready today.": "ມີກະດານໃໝ່ພ້ອມມື້ນີ້.",
-  "%d-day streak.": "ຕິດຕໍ່ກັນ %d ມື້."
+  "%d-day streak.": "ຕິດຕໍ່ກັນ %d ມື້.",
+  "Share anonymous usage statistics": "ແບ່ງປັນສະຖິຕິການນຳໃຊ້ແບບບໍ່ລະບຸຕົວຕົນ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ສົ່ງຈຳນວນການເປີດແອັບ ແລະ ເວລາຫຼິ້ນແບບບໍ່ລະບຸຕົວຕົນ ໄປຫາເຊີບເວີຂອງພວກເຮົາເອງ. ປິດມັນເພື່ອຢຸດການສົ່ງ ແລະ ລຶບອອກຈາກອຸປະກອນນີ້."
 }

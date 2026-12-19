@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ドロー：出せる牌がなければ山札から引きます。ブロック：引かずにパスします。変更すると新しいゲームが始まります。",
  "Sharp counts the tiles it can see. The round goes on.": "シャープは見えている牌を数えます。ラウンドは続きます。",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "手札をすべて出すと、相手の手に残った点数が得点になります。行き詰まりでは差が得点です。100点先取で勝利。",
- "No ads, no account, no tracking. Plays offline.": "広告なし、アカウント不要、追跡なし。オフラインで遊べます。",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "広告なし、アカウント不要。オフラインで遊べます。匿名の利用統計を送信します（オフにできます）。",
  "Language": "言語",
  "View the table": "卓を見る",
  "Tap any tile to lead.": "好きな牌をタップして始めます。",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "牌の下の金色の線：最後に出した牌",
  "Gold marker above a tile: where the hint points": "牌の上の金色の印：ヒントが指す場所",
  "Face-down tiles: the computer's hand": "伏せた牌：コンピューターの手札",
- "Pips: the total on your tiles": "点数：手札の合計"
+ "Pips: the total on your tiles": "点数：手札の合計",
+ "Share anonymous usage statistics": "匿名の利用統計を送信する",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "アプリの起動回数とプレイ時間の匿名の集計を当社のサーバーに送信します。オフにすると送信を停止し、この端末から削除します。"
 }

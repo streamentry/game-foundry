@@ -83,7 +83,7 @@
   "%s, selected": "%s, தேர்ந்தெடுக்கப்பட்டது",
   "Start this board again": "இந்தப் புதிரை மீண்டும் தொடங்கு",
   "A wrong number is slashed at once when Check as I go is on.": "போகும்போது சரிபார் இயக்கத்தில் இருக்கும்போது தவறான எண் உடனே கோடிடப்படும்.",
-  "No ads, no account, no tracking. Plays offline.": "விளம்பரம் இல்லை, கணக்கு இல்லை, கண்காணிப்பு இல்லை. இணையம் இன்றி விளையாடலாம்.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "விளம்பரம் இல்லை, கணக்கு இல்லை. ஆஃப்லைனில் விளையாடலாம். அநாமதேய பயன்பாட்டுப் புள்ளிவிவரங்களை அனுப்புகிறது (நீங்கள் இதை அணைக்கலாம்).",
   "Journey": "பயணம்",
   "Solved %d of %d": "%d / %d தீர்க்கப்பட்டன",
   "More boards": "மேலும் புதிர்கள்",
@@ -119,5 +119,7 @@
   "Two Hundred": "இருநூறு",
   "Today's board is solved.": "இன்றைய புதிர் தீர்க்கப்பட்டது.",
   "A new board is ready today.": "இன்று புதிய புதிர் தயார்.",
-  "%d-day streak.": "%d நாள் தொடர்ச்சி."
+  "%d-day streak.": "%d நாள் தொடர்ச்சி.",
+  "Share anonymous usage statistics": "அநாமதேய பயன்பாட்டுப் புள்ளிவிவரங்களைப் பகிர்",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ஆப் திறக்கப்பட்ட எண்ணிக்கை மற்றும் விளையாட்டு நேரத்தின் அநாமதேய எண்ணிக்கைகளை எங்கள் சொந்த சர்வருக்கு அனுப்புகிறது. அனுப்புவதை நிறுத்தவும் இந்தச் சாதனத்திலிருந்து நீக்கவும் இதை அணைக்கவும்."
 }

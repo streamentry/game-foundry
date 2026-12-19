@@ -69,7 +69,7 @@
  "Replay tips": "Petua semula",
  "Language": "Bahasa",
  "Language: %s": "Bahasa: %s",
- "No ads, no account, no tracking. Plays offline.": "Tiada iklan, tiada akaun, tiada penjejakan. Boleh dimainkan luar talian.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tiada iklan, tiada akaun. Boleh dimainkan luar talian. Menghantar statistik penggunaan tanpa nama (anda boleh mematikannya).",
  "Device language": "Bahasa peranti",
  "You shot the moon": "Anda menembak bulan",
  "%s shot the moon": "%s menembak bulan",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Menggunakan warna teks paling kuat untuk bacaan yang lebih mudah.",
  "%s, selected": "%s, dipilih",
  "Undone.": "Telah dibuat asal.",
- "%s, place %d, %s%d points": "%s, tempat %d, %s%d mata"
+ "%s, place %d, %s%d points": "%s, tempat %d, %s%d mata",
+ "Share anonymous usage statistics": "Kongsi statistik penggunaan tanpa nama",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Menghantar kiraan tanpa nama bagi pembukaan apl dan masa bermain ke pelayan kami sendiri. Matikan untuk berhenti menghantar dan memadamkannya daripada peranti ini."
 }

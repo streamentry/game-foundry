@@ -69,7 +69,7 @@
  "Replay tips": "គន្លឹះលេងម្ដងទៀត",
  "Language": "ភាសា",
  "Language: %s": "ភាសា៖ %s",
- "No ads, no account, no tracking. Plays offline.": "គ្មានពាណិជ្ជកម្ម គ្មានគណនី គ្មានការតាមដាន។ លេងក្រៅបណ្ដាញបាន។",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "គ្មានពាណិជ្ជកម្ម គ្មានគណនី។ លេងបានដោយគ្មានអ៊ីនធឺណិត។ ផ្ញើស្ថិតិប្រើប្រាស់អនាមិក (អ្នកអាចបិទវាបាន)។",
  "Device language": "ភាសាឧបករណ៍",
  "You shot the moon": "អ្នកបានបាញ់ព្រះច័ន្ទ",
  "%s shot the moon": "%s បានបាញ់ព្រះច័ន្ទ",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "ប្រើពណ៌អក្សរខ្លាំងបំផុត ដើម្បីអានងាយជាង។",
  "%s, selected": "%s, បានជ្រើស",
  "Undone.": "បានមិនធ្វើវិញ។",
- "%s, place %d, %s%d points": "%s, កន្លែង %d, %s%d ពិន្ទុ"
+ "%s, place %d, %s%d points": "%s, កន្លែង %d, %s%d ពិន្ទុ",
+ "Share anonymous usage statistics": "ចែករំលែកស្ថិតិប្រើប្រាស់អនាមិក",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ផ្ញើចំនួនអនាមិកនៃការបើកកម្មវិធី និងរយៈពេលលេង ទៅម៉ាស៊ីនមេរបស់យើងផ្ទាល់។ បិទវា ដើម្បីឈប់ផ្ញើ និងលុបវាចេញពីឧបករណ៍នេះ។"
 }

@@ -83,7 +83,7 @@
   "%s, selected": "%s, выбрано",
   "Start this board again": "Начать эту головоломку заново",
   "A wrong number is slashed at once when Check as I go is on.": "Когда «Проверять по ходу» включено, неверное число сразу зачёркивается.",
-  "No ads, no account, no tracking. Plays offline.": "Без рекламы, аккаунта и отслеживания. Работает офлайн.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без рекламы, без аккаунта. Работает офлайн. Отправляет анонимную статистику использования (можно отключить).",
   "Journey": "Путешествие",
   "Solved %d of %d": "Решено %d из %d",
   "More boards": "Ещё головоломки",
@@ -119,5 +119,7 @@
   "Two Hundred": "Двести",
   "Today's board is solved.": "Головоломка дня решена.",
   "A new board is ready today.": "Сегодня готова новая головоломка.",
-  "%d-day streak.": "Серия %d дн. подряд."
+  "%d-day streak.": "Серия %d дн. подряд.",
+  "Share anonymous usage statistics": "Отправлять анонимную статистику использования",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Отправляет на наш собственный сервер анонимные счётчики запусков приложения и времени игры. Выключите, чтобы прекратить отправку и удалить их с этого устройства."
 }

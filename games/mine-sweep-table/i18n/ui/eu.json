@@ -73,7 +73,7 @@
   "Language": "Hizkuntza",
   "Language: %s": "Hizkuntza: %s",
   "Replay tips": "Aholkuak berriro erakutsi",
-  "No ads, no account, no tracking. Plays offline.": "Iragarkirik, konturik edo jarraipenik ez. Lineaz kanpo jolasten du.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Iragarkirik ez, konturik ez. Konexiorik gabe jokatzen da. Erabilera-estatistika anonimoak bidaltzen ditu (desaktiba dezakezu).",
   "Journey": "Bidaia",
   "1 board cleared": "Taula 1 garbituta",
   "%d boards cleared": "%d taula garbituta",
@@ -149,5 +149,7 @@
   "Larger text": "Testu handiagoa",
   "Makes all text a quarter larger.": "Testu guztia laurdena handiagoa egiten du.",
   "High contrast": "Kontraste altua",
-  "Uses the strongest text colours for easier reading.": "Testu-kolore indartsuenak erabiltzen ditu irakurtzea errazteko."
+  "Uses the strongest text colours for easier reading.": "Testu-kolore indartsuenak erabiltzen ditu irakurtzea errazteko.",
+  "Share anonymous usage statistics": "Partekatu erabilera-estatistika anonimoak",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Aplikazioa irekitzeen eta jolas-denboraren zenbaketa anonimoak gure zerbitzarira bidaltzen ditu. Desaktibatu bidaltzeari uzteko eta gailu honetatik ezabatzeko."
 }

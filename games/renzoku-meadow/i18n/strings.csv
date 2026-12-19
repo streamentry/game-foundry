@@ -47,13 +47,13 @@ TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 %d of %d numbers entered,%d of %d numbers entered
 "Row %d, column %d.","Row %d, column %d."
-"Bar %s: differ by one.","Bar %s: differ by one."
-"No bar %s: not by one.","No bar %s: not by one."
-"to the left","to the left"
-"to the right","to the right"
+Bar %s: differ by one.,Bar %s: differ by one.
+No bar %s: not by one.,No bar %s: not by one.
+to the left,to the left
+to the right,to the right
 above,above
-"%s and %s","%s and %s"
-"%s or %s","%s or %s"
+%s and %s,%s and %s
+%s or %s,%s or %s
 "%s, %s","%s, %s"
 "Row %d column %d, %s%s%s","Row %d column %d, %s%s%s"
 empty,empty
@@ -96,3 +96,5 @@ Fill 1 to 4 in every row and column. A gold bar between two squares means their 
 "Tap a square, then choose its digit.","Tap a square, then choose its digit."
 ", gold bars to ",", gold bars to "
 left,left
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

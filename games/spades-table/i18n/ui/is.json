@@ -128,7 +128,7 @@
  "Four-colour suits": "Fjórlitir",
  "Short game: first to 300": "Stuttur leikur: fyrst í 300",
  "Replay tips": "Ráð til að spila aftur",
- "No ads, no account, no tracking. Plays offline.": "Engar auglýsingar, enginn aðgangur, engin rakning. Spilast án nettengingar.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Engar auglýsingar, enginn aðgangur. Spilast án nettengingar. Sendir nafnlausar notkunartölur (þú getur slökkt á því).",
  "Language": "Tungumál",
  "Language: %s": "Tungumál: %s",
  "Device language": "Tungumál tækis",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Gerir allan texta fjórðungi stærri.",
  "Uses the strongest text colours for easier reading.": "Notar sterkustu textalitina til að auðvelda lestur.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Spilar mjúk hljóð fyrir snertingar, mistök og leyst borð.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Gefur létta titring fyrir snertingar, mistök og leyst borð."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Gefur létta titring fyrir snertingar, mistök og leyst borð.",
+ "Share anonymous usage statistics": "Deila nafnlausum notkunartölum",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendir nafnlausar talningar á opnunum forritsins og leiktíma á okkar eigin netþjón. Slökktu á þessu til að hætta sendingum og eyða þeim úr þessu tæki."
 }

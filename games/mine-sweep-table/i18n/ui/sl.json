@@ -73,7 +73,7 @@
   "Language": "Jezik",
   "Language: %s": "Jezik: %s",
   "Replay tips": "Ponovno pokaži nasvete",
-  "No ads, no account, no tracking. Plays offline.": "Brez oglasov, računa in sledenja. Deluje brez povezave.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Brez oglasov, brez računa. Igra se brez povezave. Pošilja anonimno statistiko uporabe (lahko jo izklopite).",
   "Journey": "Pot",
   "1 board cleared": "1 uganka počiščena",
   "%d boards cleared": "%d ugank počiščenih",
@@ -149,5 +149,7 @@
   "Larger text": "Večje besedilo",
   "Makes all text a quarter larger.": "Vse besedilo je za četrtino večje.",
   "High contrast": "Visok kontrast",
-  "Uses the strongest text colours for easier reading.": "Uporablja najmočnejše barve besedila za lažje branje."
+  "Uses the strongest text colours for easier reading.": "Uporablja najmočnejše barve besedila za lažje branje.",
+  "Share anonymous usage statistics": "Deli anonimno statistiko uporabe",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Na naš lastni strežnik pošilja anonimna števila odprtij aplikacije in časa igranja. Izklopite, da ustavite pošiljanje in jih izbrišete iz te naprave."
 }

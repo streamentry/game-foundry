@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Su traukimu: kai niekas netinka, trauki iš krūvos. Be traukimo: traukti negalima, praleidi. Pakeitimas pradeda naują žaidimą.",
  "Sharp counts the tiles it can see. The round goes on.": "Aštrus skaičiuoja matomus kauliukus. Raundas tęsiasi.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Atsikratęs visų kauliukų gauni kitos rankos likusius taškus. Užblokuotas raundas duoda skirtumą. Pirmas iki 100 laimi.",
- "No ads, no account, no tracking. Plays offline.": "Jokių reklamų, paskyros ar sekimo. Veikia be tinklo.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Jokių reklamų, jokios paskyros. Žaidžiama neprisijungus. Siunčia anoniminę naudojimo statistiką (galite išjungti).",
  "Language": "Kalba",
  "View the table": "Žiūrėti stalą",
  "Tap any tile to lead.": "Palieski bet kurį kauliuką, kad pradėtum.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Auksinė juosta po kauliuku: paskutinis padėtas",
  "Gold marker above a tile: where the hint points": "Auksinė žymė virš kauliuko: kur rodo užuomina",
  "Face-down tiles: the computer's hand": "Kauliukai nugarėle į viršų: kompiuterio ranka",
- "Pips: the total on your tiles": "Taškai: tavo kauliukų suma"
+ "Pips: the total on your tiles": "Taškai: tavo kauliukų suma",
+ "Share anonymous usage statistics": "Bendrinti anoniminę naudojimo statistiką",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Siunčia anoniminius programos atidarymų ir žaidimo laiko skaičius į mūsų pačių serverį. Išjunkite, kad siuntimas sustotų ir duomenys būtų ištrinti iš šio įrenginio."
 }

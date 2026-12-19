@@ -73,7 +73,7 @@
   "Language": "Мова",
   "Language: %s": "Мова: %s",
   "Replay tips": "Переглянути підказки",
-  "No ads, no account, no tracking. Plays offline.": "Без реклами, облікового запису та відстеження. Працює офлайн.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без облікового запису. Працює офлайн. Надсилає анонімну статистику використання (можна вимкнути).",
   "Journey": "Подорож",
   "1 board cleared": "1 поле очищено",
   "%d boards cleared": "Очищено полів: %d",
@@ -149,5 +149,7 @@
   "Larger text": "Більший текст",
   "Makes all text a quarter larger.": "Робить увесь текст на чверть більшим.",
   "High contrast": "Висока контрастність",
-  "Uses the strongest text colours for easier reading.": "Використовує найяскравіші кольори тексту для легшого читання."
+  "Uses the strongest text colours for easier reading.": "Використовує найяскравіші кольори тексту для легшого читання.",
+  "Share anonymous usage statistics": "Надсилати анонімну статистику використання",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш власний сервер анонімні лічильники запусків застосунку й часу гри. Вимкніть, щоб припинити надсилання й видалити їх із цього пристрою."
 }

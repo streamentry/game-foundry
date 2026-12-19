@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "%d tao ang tumahak sa sarili nilang daan.\nWalang kokolektahin. Walang mawawala.",
  "A moment of your own": "Sandali para sa sarili mo",
  "Resume or end your walk.\nYour time is yours.": "Ituloy o tapusin ang lakad mo.\nIkaw ang may hawak ng oras mo.",
- "Across all your walks: %d": "Sa lahat ng lakad mo: %d"
+ "Across all your walks: %d": "Sa lahat ng lakad mo: %d",
+ "Share anonymous usage statistics": "Ibahagi ang anonymous na istatistika ng paggamit",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Nagpapadala ng anonymous na bilang ng pagbukas ng app at oras ng paglalaro sa sarili naming server. I-off ito para itigil ang pagpapadala at burahin ang mga ito sa device na ito."
 }

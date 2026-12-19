@@ -73,7 +73,7 @@
   "Language": "ቋንቋ",
   "Language: %s": "ቋንቋ፦ %s",
   "Replay tips": "ፍንጮችን እንደገና አሳይ",
-  "No ads, no account, no tracking. Plays offline.": "ማስታወቂያ የለም፣ መለያ የለም፣ መከታተል የለም። ከመስመር ውጪ ይጫወታል።",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ማስታወቂያ የለም፣ መለያ የለም። ያለ በይነመረብ ይሠራል። ስም-አልባ የአጠቃቀም ስታቲስቲክስ ይልካል (ማጥፋት ይችላሉ)።",
   "Journey": "ጉዞ",
   "1 board cleared": "1 ሰሌዳ ተጸድቷል",
   "%d boards cleared": "%d ሰሌዳዎች ተጸድተዋል",
@@ -149,5 +149,7 @@
   "Larger text": "ትልቅ ጽሑፍ",
   "Makes all text a quarter larger.": "ሁሉንም ጽሑፍ በሩብ ያሰፋል።",
   "High contrast": "ከፍተኛ ንፅፅር",
-  "Uses the strongest text colours for easier reading.": "ለቀላል ንባብ ጠንካራ የጽሑፍ ቀለሞችን ይጠቀማል።"
+  "Uses the strongest text colours for easier reading.": "ለቀላል ንባብ ጠንካራ የጽሑፍ ቀለሞችን ይጠቀማል።",
+  "Share anonymous usage statistics": "ስም-አልባ የአጠቃቀም ስታቲስቲክስ አጋራ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "የመተግበሪያ መክፈቻዎችን እና የጨዋታ ጊዜን ስም-አልባ ቆጠራዎች ወደ የራሳችን አገልጋይ ይልካል። መላክን ለማቆም እና ከዚህ መሣሪያ ለመሰረዝ ያጥፉት።"
 }

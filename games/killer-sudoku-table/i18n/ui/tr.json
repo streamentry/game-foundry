@@ -83,7 +83,7 @@
   "%s, selected": "%s, seçili",
   "Start this board again": "Bu tahtayı baştan başlat",
   "A wrong number is slashed at once when Check as I go is on.": "Oynarken kontrol et açıkken yanlış sayı hemen üstü çizilir.",
-  "No ads, no account, no tracking. Plays offline.": "Reklam, hesap ve izleme yok. Çevrimdışı oynanır.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklam yok, hesap yok. Çevrimdışı oynanır. Anonim kullanım istatistikleri gönderir (kapatabilirsiniz).",
   "Journey": "Yolculuk",
   "Solved %d of %d": "%d / %d çözüldü",
   "More boards": "Daha fazla tahta",
@@ -119,5 +119,7 @@
   "Two Hundred": "İki yüz",
   "Today's board is solved.": "Bugünün tahtası çözüldü.",
   "A new board is ready today.": "Bugün yeni bir tahta hazır.",
-  "%d-day streak.": "%d günlük seri."
+  "%d-day streak.": "%d günlük seri.",
+  "Share anonymous usage statistics": "Anonim kullanım istatistiklerini paylaş",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
 }

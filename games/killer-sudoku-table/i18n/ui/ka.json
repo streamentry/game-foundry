@@ -83,7 +83,7 @@
   "%s, selected": "%s, არჩეულია",
   "Start this board again": "ამ თამაშის თავიდან დაწყება",
   "A wrong number is slashed at once when Check as I go is on.": "როცა „შემოწმება თამაშის დროს“ ჩართულია, არასწორი რიცხვი მაშინვე გადახაზება.",
-  "No ads, no account, no tracking. Plays offline.": "რეკლამის, ანგარიშის და თვალყურის დევნების გარეშე. მუშაობს ოფლაინ.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "რეკლამის გარეშე, ანგარიშის გარეშე. ითამაშება ოფლაინ. აგზავნის ანონიმურ გამოყენების სტატისტიკას (შეგიძლიათ გამორთოთ).",
   "Journey": "მოგზაურობა",
   "Solved %d of %d": "ამოხსნილია %d %d-დან",
   "More boards": "მეტი თამაში",
@@ -119,5 +119,7 @@
   "Two Hundred": "ორასი",
   "Today's board is solved.": "დღევანდელი თამაში ამოხსნილია.",
   "A new board is ready today.": "დღეს ახალი თამაში მზადაა.",
-  "%d-day streak.": "%d დღის თანმიმდევრობა."
+  "%d-day streak.": "%d დღის თანმიმდევრობა.",
+  "Share anonymous usage statistics": "ანონიმური გამოყენების სტატისტიკის გაზიარება",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "აგზავნის აპის გახსნებისა და თამაშის დროის ანონიმურ რაოდენობებს ჩვენს საკუთარ სერვერზე. გამორთეთ, რომ შეწყდეს გაგზავნა და წაიშალოს ამ მოწყობილობიდან."
 }

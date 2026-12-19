@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Pioche : si rien ne convient, vous piochez. Bloqué : pas de pioche, vous passez. Changer ce choix lance une nouvelle partie.",
  "Sharp counts the tiles it can see. The round goes on.": "Affûté compte les tuiles qu'il peut voir. La manche continue.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Poser toutes vos tuiles rapporte les points restant dans l'autre main. Une manche bloquée rapporte l'écart. Le premier à 100 gagne.",
- "No ads, no account, no tracking. Plays offline.": "Sans publicité, sans compte, sans suivi. Fonctionne hors ligne.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sans publicité, sans compte. Se joue hors ligne. Envoie des statistiques d'utilisation anonymes (désactivables).",
  "Language": "Langue",
  "View the table": "Voir la table",
  "Tap any tile to lead.": "Touchez une tuile pour ouvrir.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Barre dorée sous une tuile : la dernière jouée",
  "Gold marker above a tile: where the hint points": "Repère doré au-dessus d'une tuile : ce que l'indice désigne",
  "Face-down tiles: the computer's hand": "Tuiles face cachée : la main de l'ordinateur",
- "Pips: the total on your tiles": "Points : le total de vos tuiles"
+ "Pips: the total on your tiles": "Points : le total de vos tuiles",
+ "Share anonymous usage statistics": "Partager des statistiques d'utilisation anonymes",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envoie à notre propre serveur des décomptes anonymes d'ouvertures de l'app et de temps de jeu. Désactivez pour arrêter l'envoi et les effacer de cet appareil."
 }

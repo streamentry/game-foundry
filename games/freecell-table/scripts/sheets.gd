@@ -307,7 +307,7 @@ func open_menu(focus_language: bool = false) -> void:
 		open_language())
 	if focus_language:
 		_focus_later(lang_btn)
-	Look.label(v, I18n.t("No ads, no account, no tracking. Plays offline."), host.f_ui, 16, SOFT_INK)
+	Look.label(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), host.f_ui, 16, SOFT_INK)
 	_button(v, I18n.t("Close"), _close_and_return, true)
 	_no_widen(v)
 

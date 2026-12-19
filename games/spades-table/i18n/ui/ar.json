@@ -128,7 +128,7 @@
  "Four-colour suits": "أربعة ألوان للأنواع",
  "Short game: first to 300": "لعبة قصيرة: أول من يصل إلى 300",
  "Replay tips": "نصائح لإعادة اللعب",
- "No ads, no account, no tracking. Plays offline.": "بلا إعلانات، بلا حساب، بلا تتبّع. يعمل دون اتصال.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بلا إعلانات وبلا حساب. تعمل دون اتصال. ترسل إحصاءات استخدام مجهولة الهوية (يمكنك إيقافها).",
  "Language": "اللغة",
  "Language: %s": "اللغة: %s",
  "Device language": "لغة الجهاز",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "يجعل كل النص أكبر بربع.",
  "Uses the strongest text colours for easier reading.": "يستخدم أقوى ألوان النص لقراءة أسهل.",
  "Plays soft sounds for taps, mistakes and solved boards.": "يشغّل أصواتًا خفيفة عند النقر والأخطاء والألواح المحلولة.",
- "Gives a light vibration for taps, mistakes and solved boards.": "يمنح اهتزازًا خفيفًا عند النقر والأخطاء والألواح المحلولة."
+ "Gives a light vibration for taps, mistakes and solved boards.": "يمنح اهتزازًا خفيفًا عند النقر والأخطاء والألواح المحلولة.",
+ "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

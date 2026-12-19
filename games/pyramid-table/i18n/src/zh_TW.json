@@ -26,7 +26,7 @@
  "Start over": "重新開始",
  "Previous deal": "上一局",
  "Language: %s": "語言：%s",
- "No ads, no account, no tracking. Plays offline.": "無廣告，無需帳號，不追蹤。可離線遊玩。",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "無廣告，不需帳號。可離線遊玩。會傳送匿名使用統計（可以關閉）。",
  "Language": "語言",
  ", chosen": "，已選取",
  "Back": "返回",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "只玩能贏的局",
  "Show pairs": "顯示配對",
- ", pairs with it": "，可與其配對"
+ ", pairs with it": "，可與其配對",
+ "Share anonymous usage statistics": "分享匿名使用統計",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "向我們自己的伺服器傳送 App 開啟次數與遊戲時間的匿名統計。關閉後將停止傳送，並從此裝置刪除這些資料。"
 }

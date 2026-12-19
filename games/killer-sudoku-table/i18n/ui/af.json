@@ -83,7 +83,7 @@
   "%s, selected": "%s, gekies",
   "Start this board again": "Begin hierdie bord weer",
   "A wrong number is slashed at once when Check as I go is on.": "'n Verkeerde nommer word dadelik deurgestreep as Kontroleer soos ek gaan aan is.",
-  "No ads, no account, no tracking. Plays offline.": "Geen advertensies, geen rekening, geen naspeuring nie. Speel vanlyn.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Geen advertensies, geen rekening nie. Speel vanlyn. Stuur anonieme gebruikstatistieke (jy kan dit afskakel).",
   "Journey": "Reis",
   "Solved %d of %d": "%d van %d opgelos",
   "More boards": "Meer borde",
@@ -119,5 +119,7 @@
   "Two Hundred": "Tweehonderd",
   "Today's board is solved.": "Vandag se bord is opgelos.",
   "A new board is ready today.": "'n Nuwe bord is vandag gereed.",
-  "%d-day streak.": "%d-dae reeks."
+  "%d-day streak.": "%d-dae reeks.",
+  "Share anonymous usage statistics": "Deel anonieme gebruikstatistieke",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuur anonieme tellings van toepassingsopeninge en speeltyd na ons eie bediener. Skakel dit af om die stuur te stop en dit van hierdie toestel te verwyder."
 }

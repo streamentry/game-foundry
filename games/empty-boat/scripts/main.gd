@@ -11,6 +11,7 @@ const Palette = preload("res://scripts/palette.gd")
 const Copy = preload("res://scripts/copy.gd")
 const Ui = preload("res://scripts/ui.gd")
 const RiverView = preload("res://scripts/river_view.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
 
 const SAVE_EVERY: float = 2.0
@@ -286,6 +287,7 @@ func _build_settings() -> Control:
 	motion_button = _button("")
 	motion_button.pressed.connect(_toggle_motion)
 	box.add_child(motion_button)
+	Telemetry.switch_after(motion_button)
 	var back := _button("Back to menu")
 	back.pressed.connect(_show.bind("menu"))
 	box.add_child(back)

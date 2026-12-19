@@ -69,7 +69,7 @@
  "Replay tips": "Patarimai pakartoti",
  "Language": "Kalba",
  "Language: %s": "Kalba: %s",
- "No ads, no account, no tracking. Plays offline.": "Jokių reklamų, paskyros ar sekimo. Veikia be interneto.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Jokių reklamų, jokios paskyros. Žaidžiama neprisijungus. Siunčia anoniminę naudojimo statistiką (galite išjungti).",
  "Device language": "Įrenginio kalba",
  "You shot the moon": "Jūs pataikėte į mėnulį",
  "%s shot the moon": "%s pataikė į mėnulį",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Naudoja ryškiausias teksto spalvas, kad būtų lengviau skaityti.",
  "%s, selected": "%s, pasirinkta",
  "Undone.": "Atšaukta.",
- "%s, place %d, %s%d points": "%s, vieta %d, %s%d taškai"
+ "%s, place %d, %s%d points": "%s, vieta %d, %s%d taškai",
+ "Share anonymous usage statistics": "Bendrinti anoniminę naudojimo statistiką",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Siunčia anoniminius programos atidarymų ir žaidimo laiko skaičius į mūsų pačių serverį. Išjunkite, kad siuntimas sustotų ir duomenys būtų ištrinti iš šio įrenginio."
 }

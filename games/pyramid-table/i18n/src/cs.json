@@ -26,7 +26,7 @@
  "Start over": "Začít znovu",
  "Previous deal": "Předchozí rozdání",
  "Language: %s": "Jazyk: %s",
- "No ads, no account, no tracking. Plays offline.": "Bez reklam, bez účtu a bez sledování. Hraje se offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklam, bez účtu. Hraje se offline. Odesílá anonymní statistiky používání (můžete je vypnout).",
  "Language": "Jazyk",
  ", chosen": ", vybrána",
  "Back": "Zpět",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Jen vyhratelná rozdání",
  "Show pairs": "Ukázat páry",
- ", pairs with it": ", tvoří s ní pár"
+ ", pairs with it": ", tvoří s ní pár",
+ "Share anonymous usage statistics": "Sdílet anonymní statistiky používání",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Odesílá anonymní počty spuštění aplikace a dobu hraní na náš vlastní server. Vypnutím odesílání zastavíte a data z tohoto zařízení smažete."
 }

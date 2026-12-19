@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Eigener Weg gewählt: %d\nNichts zu sammeln. Nichts zu verlieren.",
  "A moment of your own": "Ein Moment für dich",
  "Resume or end your walk.\nYour time is yours.": "Weiter oder Gang beenden.\nDeine Zeit gehört dir.",
- "Across all your walks: %d": "Über alle deine Spaziergänge: %d"
+ "Across all your walks: %d": "Über alle deine Spaziergänge: %d",
+ "Share anonymous usage statistics": "Anonyme Nutzungsstatistiken teilen",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendet anonyme Zählungen von App-Starts und Spielzeit an unseren eigenen Server. Ausschalten beendet das Senden und löscht sie von diesem Gerät."
 }

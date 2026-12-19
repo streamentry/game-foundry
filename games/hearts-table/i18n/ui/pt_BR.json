@@ -69,7 +69,7 @@
  "Replay tips": "Dicas para repetir",
  "Language": "Idioma",
  "Language: %s": "Idioma: %s",
- "No ads, no account, no tracking. Plays offline.": "Sem anúncios, sem conta, sem rastreamento. Funciona offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sem anúncios, sem conta. Funciona offline. Envia estatísticas de uso anônimas (você pode desativar).",
  "Device language": "Idioma do dispositivo",
  "You shot the moon": "Você atirou na lua",
  "%s shot the moon": "%s atirou na lua",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Usa as cores de texto mais fortes para facilitar a leitura.",
  "%s, selected": "%s, selecionado",
  "Undone.": "Desfeito.",
- "%s, place %d, %s%d points": "%s, posição %d, %s%d pontos"
+ "%s, place %d, %s%d points": "%s, posição %d, %s%d pontos",
+ "Share anonymous usage statistics": "Compartilhar estatísticas de uso anônimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia contagens anônimas de aberturas do app e do tempo de jogo para o nosso próprio servidor. Desative para parar o envio e apagá-las deste dispositivo."
 }

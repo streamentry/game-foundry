@@ -26,7 +26,7 @@
  "Start over": "Magsimula muli",
  "Previous deal": "Nakaraang deal",
  "Language: %s": "Wika: %s",
- "No ads, no account, no tracking. Plays offline.": "Walang ad, walang account, walang tracking. Puwedeng laruin offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Walang ads, walang account. Nalalaro offline. Nagpapadala ng anonymous na istatistika ng paggamit (puwede mo itong i-off).",
  "Language": "Wika",
  ", chosen": ", napili",
  "Back": "Bumalik",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Panalong deal lang",
  "Show pairs": "Ipakita ang pares",
- ", pairs with it": ", pares nito"
+ ", pairs with it": ", pares nito",
+ "Share anonymous usage statistics": "Ibahagi ang anonymous na istatistika ng paggamit",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Nagpapadala ng anonymous na bilang ng pagbukas ng app at oras ng paglalaro sa sarili naming server. I-off ito para itigil ang pagpapadala at burahin ang mga ito sa device na ito."
 }

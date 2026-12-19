@@ -128,7 +128,7 @@
  "Four-colour suits": "Lau koloreko paloak",
  "Short game: first to 300": "Partida laburra: lehena 300era",
  "Replay tips": "Errepikapen aholkuak",
- "No ads, no account, no tracking. Plays offline.": "Iragarkirik, konturik edo jarraipenik ez. Konexiorik gabe jolasten da.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Iragarkirik ez, konturik ez. Konexiorik gabe jokatzen da. Erabilera-estatistika anonimoak bidaltzen ditu (desaktiba dezakezu).",
  "Language": "Hizkuntza",
  "Language: %s": "Hizkuntza: %s",
  "Device language": "Gailuaren hizkuntza",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Testu guztia laurdena handiagoa egiten du.",
  "Uses the strongest text colours for easier reading.": "Irakurtzeko errazagoa izateko, testu-kolore indartsuenak erabiltzen ditu.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Ukituentzat, akatsentzat eta amaitutako taulentzat soinu leunak erreproduzitzen ditu.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Ukituentzat, akatsentzat eta amaitutako taulentzat bibrazio arin bat ematen du."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Ukituentzat, akatsentzat eta amaitutako taulentzat bibrazio arin bat ematen du.",
+ "Share anonymous usage statistics": "Partekatu erabilera-estatistika anonimoak",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Aplikazioa irekitzeen eta jolas-denboraren zenbaketa anonimoak gure zerbitzarira bidaltzen ditu. Desaktibatu bidaltzeari uzteko eta gailu honetatik ezabatzeko."
 }

@@ -40,7 +40,7 @@
     },
     {
       "q": "Does Slowstep use my phone's sensors?",
-      "a": "No. Each step is a tap. The app asks for no GPS, pedometer, motion or microphone access, makes no network calls and has no accounts."
+      "a": "No. Each step is a tap. The app asks for no GPS, pedometer, motion or microphone access, has no accounts and sends only anonymous usage statistics, which you can switch off in the Menu."
     },
     {
       "q": "Can I change the pace or the text size?",
@@ -53,7 +53,7 @@
       "file": "games/slowstep/docs/store/en-US.json"
     },
     {
-      "claim": "length choice locks once started, each step paints next piece from blank paper, grey wash and blot for loose or rushed steps, leaving the app leaves a blot, New walk, seal with walk number, Gallery keeps last 60 walks, delete asks and cannot be undone, six landscapes, painting keeps fixed share of screen so Step does not move, no GPS pedometer motion or microphone, no network, no accounts, hints only after repeated heavy walks",
+      "claim": "length choice locks once started, each step paints next piece from blank paper, grey wash and blot for loose or rushed steps, leaving the app leaves a blot, New walk, seal with walk number, Gallery keeps last 60 walks, delete asks and cannot be undone, six landscapes, painting keeps fixed share of screen so Step does not move, no GPS pedometer motion or microphone, anonymous usage statistics with an off switch, no accounts, hints only after repeated heavy walks",
       "file": "games/slowstep/README.md"
     },
     {

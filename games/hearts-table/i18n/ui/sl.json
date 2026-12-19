@@ -69,7 +69,7 @@
  "Replay tips": "Nasveti za ponovitev",
  "Language": "Jezik",
  "Language: %s": "Jezik: %s",
- "No ads, no account, no tracking. Plays offline.": "Brez oglasov, brez računa, brez sledenja. Igra brez povezave.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Brez oglasov, brez računa. Igra se brez povezave. Pošilja anonimno statistiko uporabe (lahko jo izklopite).",
  "Device language": "Jezik naprave",
  "You shot the moon": "Ustrelili ste luno",
  "%s shot the moon": "%s je ustrelil luno",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Uporabi najmočnejše barve besedila za lažje branje.",
  "%s, selected": "%s, izbrano",
  "Undone.": "Razveljavljeno.",
- "%s, place %d, %s%d points": "%s, mesto %d, %s%d točk"
+ "%s, place %d, %s%d points": "%s, mesto %d, %s%d točk",
+ "Share anonymous usage statistics": "Deli anonimno statistiko uporabe",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Na naš lastni strežnik pošilja anonimna števila odprtij aplikacije in časa igranja. Izklopite, da ustavite pošiljanje in jih izbrišete iz te naprave."
 }

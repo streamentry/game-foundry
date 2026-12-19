@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "S vučenjem: kad ništa ne pašuje, vučete iz hrpe. S blokadom: bez vučenja, preskačete. Promjena počinje novu igru.",
  "Sharp counts the tiles it can see. The round goes on.": "Oštro broji pločice koje vidi. Runda se nastavlja.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Rješavanje svih pločica donosi točkice preostale u drugoj ruci. Blokirana runda donosi razliku. Pobjeđuje prvi do 100.",
- "No ads, no account, no tracking. Plays offline.": "Bez oglasa, bez računa, bez praćenja. Radi bez mreže.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez oglasa, bez računa. Igra se izvanmrežno. Šalje anonimnu statistiku korištenja (možete je isključiti).",
  "Language": "Jezik",
  "View the table": "Pogledaj stol",
  "Tap any tile to lead.": "Za početak dodirnite bilo koju pločicu.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Zlatna traka ispod pločice: posljednja odigrana",
  "Gold marker above a tile: where the hint points": "Zlatna oznaka iznad pločice: na što savjet upućuje",
  "Face-down tiles: the computer's hand": "Pločice licem prema dolje: ruka računala",
- "Pips: the total on your tiles": "Točkice: zbroj na vašim pločicama"
+ "Pips: the total on your tiles": "Točkice: zbroj na vašim pločicama",
+ "Share anonymous usage statistics": "Dijeli anonimnu statistiku korištenja",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Šalje anonimne brojeve otvaranja aplikacije i vremena igranja na naš vlastiti poslužitelj. Isključite za prestanak slanja i brisanje s ovog uređaja."
 }

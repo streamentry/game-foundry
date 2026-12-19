@@ -69,7 +69,7 @@
  "Replay tips": "Speltips",
  "Language": "Taal",
  "Language: %s": "Taal: %s",
- "No ads, no account, no tracking. Plays offline.": "Geen advertenties, geen account, geen volgen. Speelt offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Geen advertenties, geen account. Speelt offline. Stuurt anonieme gebruiksstatistieken (je kunt dit uitzetten).",
  "Device language": "Taal van apparaat",
  "You shot the moon": "U schoot de maan",
  "%s shot the moon": "%s schoot de maan",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Gebruikt de sterkste tekstkleuren voor beter leesbaarheid.",
  "%s, selected": "%s, geselecteerd",
  "Undone.": "Ongedaan gemaakt.",
- "%s, place %d, %s%d points": "%s, plaats %d, %s%d punten"
+ "%s, place %d, %s%d points": "%s, plaats %d, %s%d punten",
+ "Share anonymous usage statistics": "Anonieme gebruiksstatistieken delen",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuurt anonieme tellingen van app-starts en speeltijd naar onze eigen server. Zet het uit om het versturen te stoppen en ze van dit apparaat te wissen."
 }

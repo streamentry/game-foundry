@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Ziehen: Wenn nichts passt, ziehst du aus dem Vorrat. Blockiert: kein Ziehen, du passt. Eine Änderung startet ein neues Spiel.",
  "Sharp counts the tiles it can see. The round goes on.": "Scharf zählt die Steine, die es sehen kann. Die Runde geht weiter.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Wer alle Steine los ist, erhält die Augen, die in der anderen Hand übrig sind. Eine blockierte Runde zählt die Differenz. Wer zuerst 100 erreicht, gewinnt.",
- "No ads, no account, no tracking. Plays offline.": "Keine Werbung, kein Konto, kein Tracking. Spielt offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Keine Werbung, kein Konto. Spielbar offline. Sendet anonyme Nutzungsstatistiken (lässt sich ausschalten).",
  "Language": "Sprache",
  "View the table": "Tisch ansehen",
  "Tap any tile to lead.": "Tippe zum Anspielen auf einen beliebigen Stein.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Goldener Balken unter einem Stein: der zuletzt gespielte",
  "Gold marker above a tile: where the hint points": "Goldene Markierung über einem Stein: worauf der Tipp zeigt",
  "Face-down tiles: the computer's hand": "Verdeckte Steine: die Hand des Computers",
- "Pips: the total on your tiles": "Augen: die Summe auf deinen Steinen"
+ "Pips: the total on your tiles": "Augen: die Summe auf deinen Steinen",
+ "Share anonymous usage statistics": "Anonyme Nutzungsstatistiken teilen",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendet anonyme Zählungen von App-Starts und Spielzeit an unseren eigenen Server. Ausschalten beendet das Senden und löscht sie von diesem Gerät."
 }

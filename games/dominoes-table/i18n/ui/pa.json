@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ਡਰਾਅ: ਕੁਝ ਨਾ ਬੈਠੇ ਤਾਂ ਢੇਰ ਵਿੱਚੋਂ ਚੁੱਕੋ। ਬਲਾਕ: ਚੁੱਕਣਾ ਨਹੀਂ, ਪਾਸ ਕਰਨਾ ਪੈਂਦਾ ਹੈ। ਬਦਲਣ ਨਾਲ ਨਵੀਂ ਖੇਡ ਸ਼ੁਰੂ ਹੁੰਦੀ ਹੈ।",
  "Sharp counts the tiles it can see. The round goes on.": "ਤੇਜ਼ ਕੰਪਿਊਟਰ ਉਹ ਟਾਈਲਾਂ ਗਿਣਦਾ ਹੈ ਜੋ ਉਸਨੂੰ ਦਿਸਦੀਆਂ ਹਨ। ਗੇੜ ਜਾਰੀ ਰਹਿੰਦਾ ਹੈ।",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "ਸਾਰੀਆਂ ਟਾਈਲਾਂ ਖ਼ਤਮ ਕਰਨ ਨਾਲ ਦੂਜੇ ਹੱਥ ਦੇ ਬਚੇ ਬਿੰਦੂ ਅੰਕ ਬਣਦੇ ਹਨ। ਰੁਕੇ ਗੇੜ ਵਿੱਚ ਫ਼ਰਕ ਦੇ ਅੰਕ ਮਿਲਦੇ ਹਨ। ਜੋ ਪਹਿਲਾਂ 100 ਤੱਕ ਪਹੁੰਚੇ, ਉਹ ਜਿੱਤਦਾ ਹੈ।",
- "No ads, no account, no tracking. Plays offline.": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਕੋਈ ਖਾਤਾ ਨਹੀਂ, ਕੋਈ ਟਰੈਕਿੰਗ ਨਹੀਂ। ਔਫ਼ਲਾਈਨ ਚੱਲਦੀ ਹੈ।",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ, ਕੋਈ ਖਾਤਾ ਨਹੀਂ। ਆਫ਼ਲਾਈਨ ਖੇਡੋ। ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ ਭੇਜਦਾ ਹੈ (ਤੁਸੀਂ ਇਸਨੂੰ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ)।",
  "Language": "ਭਾਸ਼ਾ",
  "View the table": "ਮੇਜ਼ ਵੇਖੋ",
  "Tap any tile to lead.": "ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਕੋਈ ਵੀ ਟਾਈਲ ਛੂਹੋ।",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ਟਾਈਲ ਹੇਠਾਂ ਸੁਨਹਿਰੀ ਪੱਟੀ: ਆਖ਼ਰੀ ਖੇਡੀ ਟਾਈਲ",
  "Gold marker above a tile: where the hint points": "ਟਾਈਲ ਉੱਪਰ ਸੁਨਹਿਰਾ ਨਿਸ਼ਾਨ: ਸੰਕੇਤ ਇੱਥੇ ਇਸ਼ਾਰਾ ਕਰਦਾ ਹੈ",
  "Face-down tiles: the computer's hand": "ਪੁੱਠੀਆਂ ਟਾਈਲਾਂ: ਕੰਪਿਊਟਰ ਦਾ ਹੱਥ",
- "Pips: the total on your tiles": "ਬਿੰਦੂ: ਤੁਹਾਡੀਆਂ ਟਾਈਲਾਂ ਦਾ ਕੁੱਲ ਜੋੜ"
+ "Pips: the total on your tiles": "ਬਿੰਦੂ: ਤੁਹਾਡੀਆਂ ਟਾਈਲਾਂ ਦਾ ਕੁੱਲ ਜੋੜ",
+ "Share anonymous usage statistics": "ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ ਸਾਂਝੇ ਕਰੋ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ਐਪ ਖੋਲ੍ਹਣ ਅਤੇ ਖੇਡਣ ਦੇ ਸਮੇਂ ਦੀ ਗੁਮਨਾਮ ਗਿਣਤੀ ਸਾਡੇ ਆਪਣੇ ਸਰਵਰ ਨੂੰ ਭੇਜਦਾ ਹੈ। ਭੇਜਣਾ ਰੋਕਣ ਅਤੇ ਇਸ ਡਿਵਾਈਸ ਤੋਂ ਮਿਟਾਉਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।"
 }

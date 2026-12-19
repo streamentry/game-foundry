@@ -83,7 +83,7 @@
   "%s, selected": "%s, абрана",
   "Start this board again": "Пачаць гэтую галаваломку зноў",
   "A wrong number is slashed at once when Check as I go is on.": "Калі «Правяраць па ходзе» ўключана, няправільная лічба адразу закрэсліваецца.",
-  "No ads, no account, no tracking. Plays offline.": "Без рэкламы, без уліковага запісу, без адсочвання. Працуе без інтэрнэту.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без рэкламы, без уліковага запісу. Працуе без інтэрнэту. Адпраўляе ананімную статыстыку выкарыстання (можна выключыць).",
   "Journey": "Падарожжа",
   "Solved %d of %d": "Разгадана %d з %d",
   "More boards": "Больш галаваломак",
@@ -119,5 +119,7 @@
   "Two Hundred": "Дзвесце",
   "Today's board is solved.": "Галаваломка на сёння разгадана.",
   "A new board is ready today.": "Новая галаваломка сёння гатовая.",
-  "%d-day streak.": "%d дзён запар."
+  "%d-day streak.": "%d дзён запар.",
+  "Share anonymous usage statistics": "Дзяліцца ананімнай статыстыкай выкарыстання",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Адпраўляе на наш уласны сервер ананімныя лічбы адкрыццяў праграмы і часу гульні. Выключыце, каб спыніць адпраўку і выдаліць іх з гэтай прылады."
 }

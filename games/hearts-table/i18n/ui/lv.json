@@ -69,7 +69,7 @@
  "Replay tips": "Padomi atkārtotai spēlei",
  "Language": "Valoda",
  "Language: %s": "Valoda: %s",
- "No ads, no account, no tracking. Plays offline.": "Bez reklāmām, bez konta un izsekošanas. Darbojas bezsaistē.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklāmām, bez konta. Spēlējama bezsaistē. Sūta anonīmu lietošanas statistiku (to var izslēgt).",
  "Device language": "Ierīces valoda",
  "You shot the moon": "Jūs šāvāt uz mēnesi",
  "%s shot the moon": "%s šāva uz mēnesi",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Izmanto spēcīgākās teksta krāsas, lai būtu vieglāk lasīt.",
  "%s, selected": "%s, atlasīts",
  "Undone.": "Atsaukts.",
- "%s, place %d, %s%d points": "%s, vieta %d, %s%d punkti"
+ "%s, place %d, %s%d points": "%s, vieta %d, %s%d punkti",
+ "Share anonymous usage statistics": "Kopīgot anonīmu lietošanas statistiku",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sūta uz mūsu pašu serveri anonīmus lietotnes atvēršanas reižu un spēles laika skaitus. Izslēdziet, lai pārtrauktu sūtīšanu un dzēstu tos no šīs ierīces."
 }

@@ -128,7 +128,7 @@
  "Four-colour suits": "നാല് നിറ സ്യൂട്ടുകൾ",
  "Short game: first to 300": "ചെറിയ കളി: 300 വരെ",
  "Replay tips": "വീണ്ടും കളിക്കാനുള്ള നുറുങ്ങുകൾ",
- "No ads, no account, no tracking. Plays offline.": "പരസ്യങ്ങളില്ല, അക്കൗണ്ടില്ല, ട്രാക്കിംഗില്ല. ഓഫ്‌ലൈനായി കളിക്കാം.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "പരസ്യങ്ങളില്ല, അക്കൗണ്ടില്ല. ഓഫ്‌ലൈനായി കളിക്കാം. അജ്ഞാത ഉപയോഗ സ്ഥിതിവിവരക്കണക്കുകൾ അയയ്ക്കുന്നു (നിങ്ങൾക്ക് ഇത് ഓഫാക്കാം).",
  "Language": "ഭാഷ",
  "Language: %s": "ഭാഷ: %s",
  "Device language": "ഉപകരണത്തിന്റെ ഭാഷ",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "എല്ലാ വാചകവും കാൽ ഭാഗം വലുതാക്കുന്നു.",
  "Uses the strongest text colours for easier reading.": "വായിക്കാൻ എളുപ്പമാക്കാൻ ഏറ്റവും ശക്തമായ വാചക നിറങ്ങൾ ഉപയോഗിക്കുന്നു.",
  "Plays soft sounds for taps, mistakes and solved boards.": "ടാപ്പുകൾ, തെറ്റുകൾ, പൂർത്തിയായ കൈകൾ എന്നിവയ്ക്ക് മൃദുവായ ശബ്ദങ്ങൾ.",
- "Gives a light vibration for taps, mistakes and solved boards.": "ടാപ്പുകൾ, തെറ്റുകൾ, പൂർത്തിയായ കൈകൾ എന്നിവയ്ക്ക് നേരിയ വൈബ്രേഷൻ."
+ "Gives a light vibration for taps, mistakes and solved boards.": "ടാപ്പുകൾ, തെറ്റുകൾ, പൂർത്തിയായ കൈകൾ എന്നിവയ്ക്ക് നേരിയ വൈബ്രേഷൻ.",
+ "Share anonymous usage statistics": "അജ്ഞാത ഉപയോഗ സ്ഥിതിവിവരക്കണക്കുകൾ പങ്കിടുക",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ആപ്പ് തുറന്നതിന്റെയും കളിച്ച സമയത്തിന്റെയും അജ്ഞാത എണ്ണങ്ങൾ ഞങ്ങളുടെ സ്വന്തം സെർവറിലേക്ക് അയയ്ക്കുന്നു. അയയ്ക്കുന്നത് നിർത്താനും ഈ ഉപകരണത്തിൽ നിന്ന് മായ്ക്കാനും ഇത് ഓഫാക്കുക."
 }

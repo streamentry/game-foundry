@@ -83,7 +83,7 @@
   "%s, selected": "%s, atlasīts",
   "Start this board again": "Sākt šo galdiņu no jauna",
   "A wrong number is slashed at once when Check as I go is on.": "Ja ieslēgts “Pārbaudīt, spēlējot”, nepareizs cipars uzreiz tiek svītrots.",
-  "No ads, no account, no tracking. Plays offline.": "Bez reklāmām, konta un izsekošanas. Darbojas bezsaistē.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklāmām, bez konta. Spēlējama bezsaistē. Sūta anonīmu lietošanas statistiku (to var izslēgt).",
   "Journey": "Ceļojums",
   "Solved %d of %d": "Atrisināts %d no %d",
   "More boards": "Vairāk galdiņu",
@@ -119,5 +119,7 @@
   "Two Hundred": "Divi simti",
   "Today's board is solved.": "Šodienas galdiņš ir atrisināts.",
   "A new board is ready today.": "Šodien gatavs jauns galdiņš.",
-  "%d-day streak.": "%d dienu sērija."
+  "%d-day streak.": "%d dienu sērija.",
+  "Share anonymous usage statistics": "Kopīgot anonīmu lietošanas statistiku",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sūta uz mūsu pašu serveri anonīmus lietotnes atvēršanas reižu un spēles laika skaitus. Izslēdziet, lai pārtrauktu sūtīšanu un dzēstu tos no šīs ierīces."
 }

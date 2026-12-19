@@ -69,7 +69,7 @@
  "Replay tips": "دوبارہ کھیلنے کے مشورے",
  "Language": "زبان",
  "Language: %s": "زبان: %s",
- "No ads, no account, no tracking. Plays offline.": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں، کوئی ٹریکنگ نہیں۔ آف لائن کھیلتا ہے۔",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں۔ آف لائن کھیلیں۔ گمنام استعمال کے اعداد و شمار بھیجتا ہے (آپ اسے بند کر سکتے ہیں)۔",
  "Device language": "آلہ کی زبان",
  "You shot the moon": "آپ نے چاند پر فائر کیا",
  "%s shot the moon": "%s نے چاند پر فائر کیا",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "آسان پڑھائی کے لیے سب سے مضبوط متن رنگ استعمال کرتا ہے۔",
  "%s, selected": "%s، منتخب",
  "Undone.": "واپس کر دیا گیا۔",
- "%s, place %d, %s%d points": "%s، جگہ %d، %s%d پوائنٹس"
+ "%s, place %d, %s%d points": "%s، جگہ %d، %s%d پوائنٹس",
+ "Share anonymous usage statistics": "گمنام استعمال کے اعداد و شمار شیئر کریں",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ایپ کھلنے اور کھیلنے کے وقت کی گمنام گنتی ہمارے اپنے سرور کو بھیجتا ہے۔ بھیجنا روکنے اور اس آلے سے حذف کرنے کے لیے اسے بند کریں۔"
 }

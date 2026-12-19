@@ -309,7 +309,7 @@ func open_menu(refocus: String = "") -> void:
 	var lang_btn := _button(v, _language_label(), open_languages)
 	lang_btn.name = "LanguageButton"
 	lang_btn.accessibility_name = I18n.t("Language: %s") % _language_label()
-	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
+	_text(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
 	if refocus == "language":
 		_focus_later(lang_btn)

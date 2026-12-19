@@ -83,7 +83,7 @@
   "%s, selected": "%s, seleccionado",
   "Start this board again": "Comezar este taboleiro de novo",
   "A wrong number is slashed at once when Check as I go is on.": "Cando Comprobar ao avanzar está activado, un número incorrecto risca ao instante.",
-  "No ads, no account, no tracking. Plays offline.": "Sen anuncios, sen conta, sen rastrexo. Funciona sen conexión.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sen anuncios, sen conta. Xógase sen conexión. Envía estatísticas de uso anónimas (podes desactivalo).",
   "Journey": "Viaxe",
   "Solved %d of %d": "Resoltos %d de %d",
   "More boards": "Máis taboleiros",
@@ -119,5 +119,7 @@
   "Two Hundred": "Douscentos",
   "Today's board is solved.": "O taboleiro de hoxe está resolto.",
   "A new board is ready today.": "Hoxe hai un taboleiro novo.",
-  "%d-day streak.": "Racha de %d días."
+  "%d-day streak.": "Racha de %d días.",
+  "Share anonymous usage statistics": "Compartir estatísticas de uso anónimas",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envía recontos anónimos de aperturas da app e do tempo de xogo ao noso propio servidor. Desactívao para deixar de envialos e borralos deste dispositivo."
 }

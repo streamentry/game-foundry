@@ -73,7 +73,7 @@
   "Language": "Lingua",
   "Language: %s": "Lingua: %s",
   "Replay tips": "Mussar puspè ils cussegls",
-  "No ads, no account, no tracking. Plays offline.": "Nagins reclams, nagin conto, nagina tracziada. Va offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nagina reclama, nagin conto. Funcziuna offline. Trametta statisticas d'utilisaziun anonimas (ti pos deactivar quai).",
   "Journey": "Viadi",
   "1 board cleared": "1 puzzle nettegià",
   "%d boards cleared": "%d puzzles nettegiads",
@@ -149,5 +149,7 @@
   "Larger text": "Text pli grond",
   "Makes all text a quarter larger.": "Fa tut il text in quart pli grond.",
   "High contrast": "Cuntrast auta",
-  "Uses the strongest text colours for easier reading.": "Dovra ils colurs da text ils pli fermes per leger pli facilmain."
+  "Uses the strongest text colours for easier reading.": "Dovra ils colurs da text ils pli fermes per leger pli facilmain.",
+  "Share anonymous usage statistics": "Cundivider statisticas d'utilisaziun anonimas",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trametta dumbraziuns anonimas da las aviertas da l'app e dal temp da gieu a noss agen server. Deactivescha per finir da trametter e per stizzar las datas da quest apparat."
 }

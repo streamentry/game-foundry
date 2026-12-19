@@ -105,3 +105,5 @@ Goes to the newest board you have opened up.,Goes to the newest board you have o
 Any of 1 to 4 fits here.,Any of 1 to 4 fits here.
 This square can be %s.,This square can be %s.
 %s or %s,%s or %s
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

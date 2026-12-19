@@ -2,6 +2,7 @@ extends Control
 
 const Rules = preload("res://scripts/rules.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const SAVE = "user://phrasebridge-progress-v1.json"
 const INK = Color("#202E36")
 const PAPER = Color("#F6F0E4")
@@ -227,7 +228,18 @@ func _build() -> void:
 	var settings := _row(body)
 	motion_button = _button(settings, "", _toggle_motion)
 	text_button = _button(settings, "", _toggle_text)
+	_share_switch(body)
 	_apply_text_size()
+
+## The usage statistics switch, under the motion and text buttons (only with telemetry config).
+func _share_switch(parent: Container) -> void:
+	var b := Telemetry.switch_in(parent) as Button
+	if b == null:
+		return
+	b.add_theme_font_size_override("font_size", 18)
+	b.set_meta("base_font", 18)
+	_paint(b, PAPER, INK, EDGE)
+	b.add_theme_color_override("font_hover_pressed_color", INK)
 
 func _link_label(parent: Container) -> Label:
 	var l := _label(parent, "│", 16, TEAL)

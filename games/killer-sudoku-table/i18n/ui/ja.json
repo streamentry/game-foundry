@@ -83,7 +83,7 @@
   "%s, selected": "%s、選択中",
   "Start this board again": "このボードを最初からやり直す",
   "A wrong number is slashed at once when Check as I go is on.": "「入れながらチェック」がオンのとき、間違った数字はすぐに斜線になります。",
-  "No ads, no account, no tracking. Plays offline.": "広告なし、アカウントなし、追跡なし。オフラインで遊べます。",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "広告なし、アカウント不要。オフラインで遊べます。匿名の利用統計を送信します（オフにできます）。",
   "Journey": "ジャーニー",
   "Solved %d of %d": "%d / %d 解決",
   "More boards": "その他のボード",
@@ -119,5 +119,7 @@
   "Two Hundred": "200 ボード",
   "Today's board is solved.": "今日のボードは解けています。",
   "A new board is ready today.": "今日の新しいボードの準備ができました。",
-  "%d-day streak.": "%d 日連続。"
+  "%d-day streak.": "%d 日連続。",
+  "Share anonymous usage statistics": "匿名の利用統計を送信する",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "アプリの起動回数とプレイ時間の匿名の集計を当社のサーバーに送信します。オフにすると送信を停止し、この端末から削除します。"
 }

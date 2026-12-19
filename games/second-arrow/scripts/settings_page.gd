@@ -5,6 +5,7 @@ extends "res://scripts/page.gd"
 ## It never changes the rules.
 
 const Progress = preload("res://scripts/progress.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 var _pace_button: Button
 var _size_buttons: Dictionary = {}
@@ -25,6 +26,11 @@ func build() -> void:
 	add_row(row)
 	_motion_button = add_button("", _toggle_motion, "")
 	_contrast_button = add_button("", _toggle_contrast, "")
+	# Usage statistics switch; null and nothing added in builds without telemetry config.
+	var share: BaseButton = Telemetry.switch_in(column)
+	if share != null:
+		share.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.move_child(share, _contrast_button.get_index() + 1)
 	add_text("A saved run keeps the pace it started with. Changes apply right away.", "small")
 	add_button("Back", func() -> void: app.open("play"), "Back to the stage you were playing")
 

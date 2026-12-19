@@ -128,7 +128,7 @@
  "Four-colour suits": "ពណ៌បួនប្រភេទ",
  "Short game: first to 300": "ហ្គេមខ្លី៖ ដល់ 300 មុនគេ",
  "Replay tips": "គន្លឹះសម្រាប់លេងម្តងទៀត",
- "No ads, no account, no tracking. Plays offline.": "គ្មានការផ្សាយពាណិជ្ជកម្ម គ្មានគណនី គ្មានការតាមដាន។ លេងបានក្រៅបណ្តាញ។",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "គ្មានពាណិជ្ជកម្ម គ្មានគណនី។ លេងបានដោយគ្មានអ៊ីនធឺណិត។ ផ្ញើស្ថិតិប្រើប្រាស់អនាមិក (អ្នកអាចបិទវាបាន)។",
  "Language": "ភាសា",
  "Language: %s": "ភាសា៖ %s",
  "Device language": "ភាសាឧបករណ៍",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "ធ្វើឱ្យអក្សរទាំងអស់ធំជាងមួយភាគបួន។",
  "Uses the strongest text colours for easier reading.": "ប្រើពណ៌អក្សរដែលខ្លាំងបំផុត ដើម្បីអានឱ្យងាយ។",
  "Plays soft sounds for taps, mistakes and solved boards.": "លេងសំឡេងទន់ពេលចុច ពេលធ្វើខុស និងពេលក្តារចប់។",
- "Gives a light vibration for taps, mistakes and solved boards.": "ផ្តល់ការញ័រស្រាលពេលចុច ពេលធ្វើខុស និងពេលក្តារចប់។"
+ "Gives a light vibration for taps, mistakes and solved boards.": "ផ្តល់ការញ័រស្រាលពេលចុច ពេលធ្វើខុស និងពេលក្តារចប់។",
+ "Share anonymous usage statistics": "ចែករំលែកស្ថិតិប្រើប្រាស់អនាមិក",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ផ្ញើចំនួនអនាមិកនៃការបើកកម្មវិធី និងរយៈពេលលេង ទៅម៉ាស៊ីនមេរបស់យើងផ្ទាល់។ បិទវា ដើម្បីឈប់ផ្ញើ និងលុបវាចេញពីឧបករណ៍នេះ។"
 }

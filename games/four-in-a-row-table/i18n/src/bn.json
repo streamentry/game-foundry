@@ -49,7 +49,7 @@
   "Language: %s": "ভাষা: %s",
   "New game": "নতুন খেলা",
   "Four of your discs in a row wins. A full board with no four is a draw.": "এক সারিতে নিজের চারটি গুটি থাকলে জয়। চার ছাড়া পূর্ণ বোর্ড ড্র।",
-  "No ads, no account, no tracking. Plays offline.": "বিজ্ঞাপন নেই, অ্যাকাউন্ট নেই, ট্র্যাকিং নেই। অফলাইনে চলে।",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "বিজ্ঞাপন নেই, অ্যাকাউন্ট নেই। অফলাইনে খেলা যায়। বেনামী ব্যবহারের পরিসংখ্যান পাঠায় (আপনি এটি বন্ধ করতে পারেন)।",
   "Language": "ভাষা",
   "Back": "ফিরে যান",
   ", chosen": ", বেছে নেওয়া হয়েছে",
@@ -98,5 +98,7 @@
   "Larger text": "বড় লেখা",
   "Makes all text a quarter larger.": "সব লেখা এক-চতুর্থাংশ বড় করে।",
   "High contrast": "উচ্চ কনট্রাস্ট",
-  "Uses the strongest text colours for easier reading.": "পড়া সহজ করতে সবচেয়ে গাঢ় লেখার রং ব্যবহার করে।"
+  "Uses the strongest text colours for easier reading.": "পড়া সহজ করতে সবচেয়ে গাঢ় লেখার রং ব্যবহার করে।",
+  "Share anonymous usage statistics": "বেনামী ব্যবহারের পরিসংখ্যান শেয়ার করুন",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "অ্যাপ খোলার সংখ্যা ও খেলার সময়ের বেনামী হিসাব আমাদের নিজস্ব সার্ভারে পাঠায়। পাঠানো বন্ধ করতে এবং এই ডিভাইস থেকে মুছে ফেলতে এটি বন্ধ করুন।"
 }

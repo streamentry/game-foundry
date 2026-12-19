@@ -83,7 +83,7 @@
   "%s, selected": "%s, сонгогдсон",
   "Start this board again": "Энэ тоглоомыг дахин эхлүүлэх",
   "A wrong number is slashed at once when Check as I go is on.": "Явахдаа шалгах асаалттай үед буруу дугаар тэр даруй зураастай болно.",
-  "No ads, no account, no tracking. Plays offline.": "Реклам, данс, мөрдөлт байхгүй. Офлайнаар тоглоно.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Зар сурталчилгаагүй, бүртгэлгүй. Офлайн тоглоно. Нэргүй ашиглалтын статистик илгээдэг (унтрааж болно).",
   "Journey": "Аялал",
   "Solved %d of %d": "%d / %d шийдэгдсэн",
   "More boards": "Илүү тоглоом",
@@ -119,5 +119,7 @@
   "Two Hundred": "Хоёр зуу",
   "Today's board is solved.": "Өнөөдрийн тоглоом шийдэгдсэн.",
   "A new board is ready today.": "Өнөөдөр шинэ тоглоом бэлэн боллоо.",
-  "%d-day streak.": "%d өдрийн дараалал."
+  "%d-day streak.": "%d өдрийн дараалал.",
+  "Share anonymous usage statistics": "Нэргүй ашиглалтын статистик хуваалцах",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Аппыг нээсэн тоо, тоглосон хугацааны нэргүй тооллогыг манай өөрийн сервер рүү илгээнэ. Илгээхийг зогсоож, энэ төхөөрөмжөөс устгахын тулд унтраана уу."
 }

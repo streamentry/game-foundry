@@ -13,6 +13,7 @@ const RingView = preload("res://scripts/ring_view.gd")
 const Palette = preload("res://scripts/palette.gd")
 const Copy = preload("res://scripts/copy.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const SAVE_INTERVAL: float = 2.0
 const PORTRAIT_RESERVE: float = 392.0
@@ -338,6 +339,7 @@ func _build_menu() -> void:
 	inner.add_child(menu_pace)
 	inner.add_child(menu_text)
 	inner.add_child(menu_motion)
+	Telemetry.switch_after(menu_motion)
 	inner.add_child(_wide_button("how_to", Copy.LABEL_HOW_TO, _show_how_to))
 	menu_restart = _wide_button("restart", Copy.LABEL_RESTART, _on_restart_pressed)
 	inner.add_child(menu_restart)

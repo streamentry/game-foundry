@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "აღებით: თუ არაფერი ერგება, იღებთ მარაგიდან. დაბლოკვით: აღება არ შეიძლება, გამოტოვებთ. შეცვლა ახალ თამაშს იწყებს.",
  "Sharp counts the tiles it can see. The round goes on.": "მახვილი ითვლის ქვებს, რომლებსაც ხედავს. რაუნდი გრძელდება.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "ყველა ქვის პირველად გათავება იძლევა მოწინააღმდეგის ხელში დარჩენილ ქულებს. დაბლოკილი რაუნდი იძლევა სხვაობას. იგებს ის, ვინც პირველი მიაღწევს 100-ს.",
- "No ads, no account, no tracking. Plays offline.": "რეკლამის გარეშე, ანგარიშის გარეშე, თვალთვალის გარეშე. მუშაობს ოფლაინში.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "რეკლამის გარეშე, ანგარიშის გარეშე. ითამაშება ოფლაინ. აგზავნის ანონიმურ გამოყენების სტატისტიკას (შეგიძლიათ გამორთოთ).",
  "Language": "ენა",
  "View the table": "მაგიდის ნახვა",
  "Tap any tile to lead.": "დასაწყებად შეეხეთ ნებისმიერ ქვას.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ოქროსფერი ზოლი ქვის ქვეშ: ბოლოს ნათამაშები",
  "Gold marker above a tile: where the hint points": "ოქროსფერი ნიშანი ქვის ზემოთ: აქ მიუთითებს მინიშნება",
  "Face-down tiles: the computer's hand": "პირქვე ქვები: კომპიუტერის ხელი",
- "Pips: the total on your tiles": "ქულები: ჯამი თქვენს ქვებზე"
+ "Pips: the total on your tiles": "ქულები: ჯამი თქვენს ქვებზე",
+ "Share anonymous usage statistics": "ანონიმური გამოყენების სტატისტიკის გაზიარება",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "აგზავნის აპის გახსნებისა და თამაშის დროის ანონიმურ რაოდენობებს ჩვენს საკუთარ სერვერზე. გამორთეთ, რომ შეწყდეს გაგზავნა და წაიშალოს ამ მოწყობილობიდან."
 }

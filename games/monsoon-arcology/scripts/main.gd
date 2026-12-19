@@ -9,6 +9,7 @@ const SeasonIcon = preload("res://scripts/season_icon.gd")
 const Hint = preload("res://scripts/hint.gd")
 const Journal = preload("res://scripts/journal.gd")
 const Bloom = preload("res://scripts/bloom.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const TITLE: String = "Monsoon Arcology"
 const SWIPE_MIN: float = 40.0
@@ -532,6 +533,7 @@ func _build_actions() -> Control:
 	settings_box.add_child(reduce_check)
 	contrast_check = _check("High contrast", bool(progress["high_contrast"]), _on_contrast_toggled)
 	settings_box.add_child(contrast_check)
+	Telemetry.switch_after(contrast_check)
 	var percent: int = roundi(text_scale * 100.0)
 	text_button = _button("Text %d%%" % percent, _cycle_text_size)
 	text_button.accessibility_name = "Text size %d percent. Tap to change." % percent

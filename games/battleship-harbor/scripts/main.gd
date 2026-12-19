@@ -341,7 +341,7 @@ func _build_ui() -> void:
     reduce_toggle.button_pressed = reduced_motion
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
-    column.add_child(_label("No timer, no account, no ads or tracking. Your progress stays on this device.", 16))
+    column.add_child(_label("No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off).", 16))
 
 ## Cell side in px, fitted to the viewport width: the grid has grid.columns columns (cells plus
 ## the clue column) and must fit between the page margins and the chart plate's padding.

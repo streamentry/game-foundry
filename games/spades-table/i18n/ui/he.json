@@ -128,7 +128,7 @@
  "Four-colour suits": "סמלי ארבעה צבעים",
  "Short game: first to 300": "משחק קצר: עד 300 ראשון",
  "Replay tips": "טיפים לשיחוק",
- "No ads, no account, no tracking. Plays offline.": "בלי פרסומות, בלי חשבון, בלי מעקב. משחקים גם לא מקוונים.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "בלי פרסומות, בלי חשבון. פועל בלי חיבור. שולח נתוני שימוש אנונימיים (אפשר לכבות).",
  "Language": "שפה",
  "Language: %s": "שפה: %s",
  "Device language": "שפת המכשיר",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "מגדיל את כל הטקסט ברבע.",
  "Uses the strongest text colours for easier reading.": "משתמש בצבעי הטקסט החזקים ביותר לקריאה קלה יותר.",
  "Plays soft sounds for taps, mistakes and solved boards.": "מנגן צלילים עדינים לנגיעות, לטעויות וללוחות שנפתרו.",
- "Gives a light vibration for taps, mistakes and solved boards.": "מפעיל רטט קל לנגיעות, לטעויות וללוחות שנפתרו."
+ "Gives a light vibration for taps, mistakes and solved boards.": "מפעיל רטט קל לנגיעות, לטעויות וללוחות שנפתרו.",
+ "Share anonymous usage statistics": "שיתוף נתוני שימוש אנונימיים",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "שולח לשרת שלנו ספירות אנונימיות של פתיחות האפליקציה וזמן המשחק. כיבוי מפסיק את השליחה ומוחק אותן מהמכשיר הזה."
 }

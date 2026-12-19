@@ -73,7 +73,7 @@
   "Language": "Idioma",
   "Language: %s": "Idioma: %s",
   "Replay tips": "Rever as dicas",
-  "No ads, no account, no tracking. Plays offline.": "Sem anúncios, sem conta, sem rastreio. Funciona offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sem anúncios, sem conta. Joga-se offline. Envia estatísticas de utilização anónimas (pode desativar).",
   "Journey": "Jornada",
   "1 board cleared": "1 tabuleiro limpo",
   "%d boards cleared": "%d tabuleiros limpos",
@@ -149,5 +149,7 @@
   "Larger text": "Texto maior",
   "Makes all text a quarter larger.": "Aumenta todo o texto em um quarto.",
   "High contrast": "Alto contraste",
-  "Uses the strongest text colours for easier reading.": "Usa as cores de texto mais fortes para ler melhor."
+  "Uses the strongest text colours for easier reading.": "Usa as cores de texto mais fortes para ler melhor.",
+  "Share anonymous usage statistics": "Partilhar estatísticas de utilização anónimas",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia contagens anónimas de aberturas da app e do tempo de jogo para o nosso próprio servidor. Desative para parar o envio e apagá-las deste dispositivo."
 }

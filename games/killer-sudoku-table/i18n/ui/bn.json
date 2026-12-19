@@ -83,7 +83,7 @@
   "%s, selected": "%s, নির্বাচিত",
   "Start this board again": "এই ধাঁধাটি আবার শুরু করুন",
   "A wrong number is slashed at once when Check as I go is on.": "চলতে যাচাই চালু থাকলে ভুল সংখ্যা সঙ্গে সঙ্গে কাটা হয়।",
-  "No ads, no account, no tracking. Plays offline.": "কোনো বিজ্ঞাপন নেই, কোনো অ্যাকাউন্ট নেই, কোনো ট্র্যাকিং নেই। অফলাইনে চলে।",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "বিজ্ঞাপন নেই, অ্যাকাউন্ট নেই। অফলাইনে খেলা যায়। বেনামী ব্যবহারের পরিসংখ্যান পাঠায় (আপনি এটি বন্ধ করতে পারেন)।",
   "Journey": "যাত্রা",
   "Solved %d of %d": "%d-এর মধ্যে %d সমাধান হয়েছে",
   "More boards": "আরও ধাঁধা",
@@ -119,5 +119,7 @@
   "Two Hundred": "দুইশো",
   "Today's board is solved.": "আজকের ধাঁধা সমাধান হয়েছে।",
   "A new board is ready today.": "আজ একটি নতুন ধাঁধা প্রস্তুত।",
-  "%d-day streak.": "%d দিনের ধারাবাহিকতা।"
+  "%d-day streak.": "%d দিনের ধারাবাহিকতা।",
+  "Share anonymous usage statistics": "বেনামী ব্যবহারের পরিসংখ্যান শেয়ার করুন",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "অ্যাপ খোলার সংখ্যা ও খেলার সময়ের বেনামী হিসাব আমাদের নিজস্ব সার্ভারে পাঠায়। পাঠানো বন্ধ করতে এবং এই ডিভাইস থেকে মুছে ফেলতে এটি বন্ধ করুন।"
 }

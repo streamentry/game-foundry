@@ -49,7 +49,7 @@
   "Language: %s": "Språk: %s",
   "New game": "Nytt spill",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Fire av brikkene dine på rad vinner. Et fullt brett uten fire er uavgjort.",
-  "No ads, no account, no tracking. Plays offline.": "Ingen annonser, ingen konto og ingen sporing. Spilles offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklame, ingen konto. Kan spilles uten nett. Sender anonym bruksstatistikk (du kan slå det av).",
   "Language": "Språk",
   "Back": "Tilbake",
   ", chosen": ", valgt",
@@ -98,5 +98,7 @@
   "Larger text": "Større tekst",
   "Makes all text a quarter larger.": "Gjør all tekst en fjerdedel større.",
   "High contrast": "Høy kontrast",
-  "Uses the strongest text colours for easier reading.": "Bruker de sterkeste tekstfargene for lettere lesing."
+  "Uses the strongest text colours for easier reading.": "Bruker de sterkeste tekstfargene for lettere lesing.",
+  "Share anonymous usage statistics": "Del anonym bruksstatistikk",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme tellinger av appåpninger og spilletid til vår egen server. Slå av for å stoppe sendingen og slette dem fra denne enheten."
 }

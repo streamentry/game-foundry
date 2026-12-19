@@ -73,7 +73,7 @@
   "Language": "Keel",
   "Language: %s": "Keel: %s",
   "Replay tips": "Vaata vihjed uuesti",
-  "No ads, no account, no tracking. Plays offline.": "Ilma reklaamide, konto ja jälgimiseta. Mängib offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklaamideta, kontota. Töötab võrguühenduseta. Saadab anonüümset kasutusstatistikat (saad selle välja lülitada).",
   "Journey": "Teekond",
   "1 board cleared": "1 laud puhastatud",
   "%d boards cleared": "%d lauda puhastatud",
@@ -149,5 +149,7 @@
   "Larger text": "Suurem tekst",
   "Makes all text a quarter larger.": "Muudab kogu teksti veerandi võrra suuremaks.",
   "High contrast": "Kõrge kontrast",
-  "Uses the strongest text colours for easier reading.": "Kasutab lugemise hõlbustamiseks kõige tugevamaid tekstivärve."
+  "Uses the strongest text colours for easier reading.": "Kasutab lugemise hõlbustamiseks kõige tugevamaid tekstivärve.",
+  "Share anonymous usage statistics": "Jaga anonüümset kasutusstatistikat",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Saadab rakenduse avamiste ja mänguaja anonüümsed loendused meie oma serverisse. Lülita see välja, et saatmine lõpetada ja andmed sellest seadmest kustutada."
 }

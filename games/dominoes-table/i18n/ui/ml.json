@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "ഡ്രോ: ഒന്നും ചേരുന്നില്ലെങ്കിൽ കൂനയിൽ നിന്ന് എടുക്കുക. ബ്ലോക്ക്: എടുക്കാനാവില്ല, പാസ് ചെയ്യണം. മാറ്റിയാൽ പുതിയ കളി തുടങ്ങും.",
  "Sharp counts the tiles it can see. The round goes on.": "മൂർച്ചയുള്ള കമ്പ്യൂട്ടർ തനിക്ക് കാണാവുന്ന ടൈലുകൾ എണ്ണിവയ്ക്കും. റൗണ്ട് തുടരും.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "എല്ലാ ടൈലുകളും തീർത്താൽ എതിരാളിയുടെ കയ്യിൽ ബാക്കിയുള്ള പുള്ളികൾ പോയിന്റാകും. നിലച്ച റൗണ്ടിൽ വ്യത്യാസം പോയിന്റാകും. ആദ്യം 100 എത്തുന്നയാൾ ജയിക്കും.",
- "No ads, no account, no tracking. Plays offline.": "പരസ്യമില്ല, അക്കൗണ്ടില്ല, ട്രാക്കിങ്ങില്ല. ഓഫ്‌ലൈനായി കളിക്കാം.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "പരസ്യങ്ങളില്ല, അക്കൗണ്ടില്ല. ഓഫ്‌ലൈനായി കളിക്കാം. അജ്ഞാത ഉപയോഗ സ്ഥിതിവിവരക്കണക്കുകൾ അയയ്ക്കുന്നു (നിങ്ങൾക്ക് ഇത് ഓഫാക്കാം).",
  "Language": "ഭാഷ",
  "View the table": "മേശ കാണുക",
  "Tap any tile to lead.": "തുടങ്ങാൻ ഏതെങ്കിലും ടൈലിൽ തൊടുക.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ടൈലിനു താഴെ സ്വർണ്ണ വര: ഏറ്റവുമൊടുവിൽ കളിച്ച ടൈൽ",
  "Gold marker above a tile: where the hint points": "ടൈലിനു മുകളിൽ സ്വർണ്ണ അടയാളം: സൂചന ചൂണ്ടുന്ന സ്ഥലം",
  "Face-down tiles: the computer's hand": "കമിഴ്ത്തിയ ടൈലുകൾ: കമ്പ്യൂട്ടറിന്റെ കൈ",
- "Pips: the total on your tiles": "പുള്ളികൾ: നിങ്ങളുടെ ടൈലുകളിലെ ആകെ"
+ "Pips: the total on your tiles": "പുള്ളികൾ: നിങ്ങളുടെ ടൈലുകളിലെ ആകെ",
+ "Share anonymous usage statistics": "അജ്ഞാത ഉപയോഗ സ്ഥിതിവിവരക്കണക്കുകൾ പങ്കിടുക",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ആപ്പ് തുറന്നതിന്റെയും കളിച്ച സമയത്തിന്റെയും അജ്ഞാത എണ്ണങ്ങൾ ഞങ്ങളുടെ സ്വന്തം സെർവറിലേക്ക് അയയ്ക്കുന്നു. അയയ്ക്കുന്നത് നിർത്താനും ഈ ഉപകരണത്തിൽ നിന്ന് മായ്ക്കാനും ഇത് ഓഫാക്കുക."
 }

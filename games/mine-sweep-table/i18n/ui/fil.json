@@ -73,7 +73,7 @@
   "Language": "Wika",
   "Language: %s": "Wika: %s",
   "Replay tips": "Ulitin ang mga tip",
-  "No ads, no account, no tracking. Plays offline.": "Walang ad, walang account, walang tracking. Gumagana offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Walang ads, walang account. Nalalaro offline. Nagpapadala ng anonymous na istatistika ng paggamit (puwede mo itong i-off).",
   "Journey": "Paglalakbay",
   "1 board cleared": "1 board ang nalinis",
   "%d boards cleared": "%d board ang nalinis",
@@ -149,5 +149,7 @@
   "Larger text": "Mas malaking teksto",
   "Makes all text a quarter larger.": "Ginagawang mas malaki ng isang kapat ang lahat ng teksto.",
   "High contrast": "Mataas na contrast",
-  "Uses the strongest text colours for easier reading.": "Gumagamit ng pinakamatapang na kulay ng teksto para madaling mabasa."
+  "Uses the strongest text colours for easier reading.": "Gumagamit ng pinakamatapang na kulay ng teksto para madaling mabasa.",
+  "Share anonymous usage statistics": "Ibahagi ang anonymous na istatistika ng paggamit",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Nagpapadala ng anonymous na bilang ng pagbukas ng app at oras ng paglalaro sa sarili naming server. I-off ito para itigil ang pagpapadala at burahin ang mga ito sa device na ito."
 }

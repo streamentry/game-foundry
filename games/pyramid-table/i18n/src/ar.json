@@ -26,7 +26,7 @@
  "Start over": "ابدأ من جديد",
  "Previous deal": "التوزيعة السابقة",
  "Language: %s": "اللغة: %s",
- "No ads, no account, no tracking. Plays offline.": "بلا إعلانات، وبلا حساب، وبلا تتبّع. يعمل دون اتصال.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بلا إعلانات وبلا حساب. تعمل دون اتصال. ترسل إحصاءات استخدام مجهولة الهوية (يمكنك إيقافها).",
  "Language": "اللغة",
  ", chosen": ", المختارة",
  "Back": "رجوع",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "التوزيعات الرابحة فقط",
  "Show pairs": "إظهار الأزواج",
- ", pairs with it": "، يشكّل زوجاً معها"
+ ", pairs with it": "، يشكّل زوجاً معها",
+ "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

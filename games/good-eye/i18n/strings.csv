@@ -78,7 +78,7 @@ Inside the target of %.1f points,Inside the target of %.1f points
 %.1f points outside the target of %.1f,%.1f points outside the target of %.1f
 Round %d: %.1f / %.1f,Round %d: %.1f / %.1f
 "This split is outside the target. The level stays open, so you can retry or move on.","This split is outside the target. The level stays open, so you can retry or move on."
-"Outside the target of %.1f points. Retry the shape to move on.","Outside the target of %.1f points. Retry the shape to move on."
+Outside the target of %.1f points. Retry the shape to move on.,Outside the target of %.1f points. Retry the shape to move on.
 Keep the line crossing the shape.,Keep the line crossing the shape.
 Almost even. Cut when you're ready.,Almost even. Cut when you're ready.
 A side is larger. Try Move + to bring it closer to half.,A side is larger. Try Move + to bring it closer to half.
@@ -119,3 +119,5 @@ Dawn Again,Dawn Again
 "Level %d, current","Level %d, current"
 "Level %d, open","Level %d, open"
 "Level %d, locked","Level %d, locked"
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

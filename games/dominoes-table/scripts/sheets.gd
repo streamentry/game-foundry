@@ -324,7 +324,7 @@ func open_menu(refocus: String = "") -> void:
 	_level_button(levels, "Sharp", "sharp")
 	_text(v, "Sharp counts the tiles it can see. The round goes on.", 16, SOFT_INK)
 	_text(v, "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.", 16, SOFT_INK)
-	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
+	_text(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", 16, SOFT_INK)
 	_heading(v, "Language", 20)
 	var lang_btn := _button(v, _language_label(), open_languages)
 	lang_btn.name = "LanguageButton"

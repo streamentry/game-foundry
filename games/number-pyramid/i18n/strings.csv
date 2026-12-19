@@ -91,8 +91,8 @@ The printed %d on the %s: your stones make %d.,The printed %d on the %s: your st
 "Stone %d, %d clue, does not match, your stones make %d","Stone %d, %d clue, does not match, your stones make %d"
 Skip tips,Skip tips
 Tap an empty bottom stone.,Tap an empty bottom stone.
-"Tap a number 1–9 to carve it.","Tap a number 1–9 to carve it."
-"Make every outlined clue match its sum.","Make every outlined clue match its sum."
+Tap a number 1–9 to carve it.,Tap a number 1–9 to carve it.
+Make every outlined clue match its sum.,Make every outlined clue match its sum.
 Step %d of 3: %s,Step %d of 3: %s
 SET IN STONE  •  Board %d  •  %s,SET IN STONE  •  Board %d  •  %s
 SET IN STONE  •  Today's board,SET IN STONE  •  Today's board
@@ -100,3 +100,5 @@ Next: %s,Next: %s
 Tap a number to fill in the selected bottom stone.,Tap a number to fill in the selected bottom stone.
 All ten sums match every printed clue.,All ten sums match every printed clue.
 Bottom %d/4. Every higher number is the sum of two below.,Bottom %d/4. Every higher number is the sum of two below.
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

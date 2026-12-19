@@ -66,7 +66,7 @@
   "Start over": "Mula semula",
   "Previous deal": "Agihan sebelumnya",
   "Language: %s": "Bahasa: %s",
-  "No ads, no account, no tracking. Plays offline.": "Tiada iklan, akaun atau penjejakan. Boleh dimainkan luar talian.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tiada iklan, tiada akaun. Boleh dimainkan luar talian. Menghantar statistik penggunaan tanpa nama (anda boleh mematikannya).",
   "Today's deal · cleared": "Agihan hari ini · selesai",
   "Today's deal": "Agihan hari ini",
   "This week: %d of 7 daily deals cleared": "Minggu ini: %d daripada 7 agihan harian selesai",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Memainkan bunyi lembut untuk ketikan, kesilapan dan papan yang selesai.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Memberikan getaran ringan untuk ketikan, kesilapan dan papan yang selesai.",
   "Makes all text a quarter larger.": "Menjadikan semua teks lebih besar seperempat.",
-  "Uses the strongest text colours for easier reading.": "Menggunakan warna teks paling kuat untuk bacaan yang lebih mudah."
+  "Uses the strongest text colours for easier reading.": "Menggunakan warna teks paling kuat untuk bacaan yang lebih mudah.",
+  "Share anonymous usage statistics": "Kongsi statistik penggunaan tanpa nama",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Menghantar kiraan tanpa nama bagi pembukaan apl dan masa bermain ke pelayan kami sendiri. Matikan untuk berhenti menghantar dan memadamkannya daripada peranti ini."
 }

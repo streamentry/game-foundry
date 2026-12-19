@@ -83,7 +83,7 @@
   "%s, selected": "%s, imechaguliwa",
   "Start this board again": "Anza upya ubao huu",
   "A wrong number is slashed at once when Check as I go is on.": "Nambari isiyo sahihi hukatwa mara moja ikiwa Angalia unapoendelea imewashwa.",
-  "No ads, no account, no tracking. Plays offline.": "Hakuna matangazo, akaunti wala ufuatiliaji. Inacheza nje ya mtandao.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Hakuna matangazo, hakuna akaunti. Inachezwa bila mtandao. Hutuma takwimu za matumizi bila kutambulisha (unaweza kuzima).",
   "Journey": "Safari",
   "Solved %d of %d": "Yametatuliwa %d kati ya %d",
   "More boards": "Mafumbo zaidi",
@@ -119,5 +119,7 @@
   "Two Hundred": "Mia mbili",
   "Today's board is solved.": "Fumbo la leo limetatuliwa.",
   "A new board is ready today.": "Fumbo jipya liko tayari leo.",
-  "%d-day streak.": "Mfululizo wa siku %d."
+  "%d-day streak.": "Mfululizo wa siku %d.",
+  "Share anonymous usage statistics": "Shiriki takwimu za matumizi bila kutambulisha",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Hutuma hesabu zisizotambulisha za mara programu inapofunguliwa na muda wa kucheza kwa seva yetu wenyewe. Zima ili kuacha kutuma na kuzifuta kwenye kifaa hiki."
 }

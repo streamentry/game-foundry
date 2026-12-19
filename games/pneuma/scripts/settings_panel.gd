@@ -3,6 +3,7 @@ extends VBoxContainer
 
 const Copy = preload("res://scripts/copy.gd")
 const Progress = preload("res://scripts/progress.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 signal text_scale_chosen(percent: int)
 signal pace_chosen(pace: String)
@@ -51,6 +52,10 @@ func _init() -> void:
 	haptics_button = _choice_button("", _on_haptics)
 	haptics_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(haptics_button)
+	# A CheckButton: the buttons above show On or Off only through the text refresh() writes.
+	var share := Telemetry.switch_in(self)
+	if share != null:
+		share.custom_minimum_size = Vector2(0.0, 56.0)
 	add_child(_caption(Copy.SETTINGS_NOTE))
 	add_child(_caption(Copy.VIBRATION_NOTE))
 	add_child(_caption(Copy.NO_SOUND_NOTE))

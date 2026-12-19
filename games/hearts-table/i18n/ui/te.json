@@ -69,7 +69,7 @@
  "Replay tips": "మళ్ళీ ఆడే చిట్కాలు",
  "Language": "భాష",
  "Language: %s": "భాష: %s",
- "No ads, no account, no tracking. Plays offline.": "ప్రకటనలు లేవు, ఖాతా లేదు, ట్రాకింగ్ లేదు. ఆఫ్‌లైన్‌లో ఆడవచ్చు.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ప్రకటనలు లేవు, ఖాతా లేదు. ఆఫ్‌లైన్‌లో ఆడవచ్చు. అనామక వినియోగ గణాంకాలను పంపుతుంది (మీరు దీన్ని ఆఫ్ చేయవచ్చు).",
  "Device language": "పరికర భాష",
  "You shot the moon": "మీరు చంద్రుడిని కాల్చారు",
  "%s shot the moon": "%s చంద్రుడిని కాల్చారు",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "చదవడానికి సులభంగా బలమైన వచన రంగులను ఉపయోగిస్తుంది.",
  "%s, selected": "%s, ఎంచుకోబడింది",
  "Undone.": "రద్దు చేయబడింది.",
- "%s, place %d, %s%d points": "%s, స్థానం %d, %s%d పాయింట్లు"
+ "%s, place %d, %s%d points": "%s, స్థానం %d, %s%d పాయింట్లు",
+ "Share anonymous usage statistics": "అనామక వినియోగ గణాంకాలను పంచుకోండి",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "యాప్ తెరిచిన సార్లు మరియు ఆడిన సమయం యొక్క అనామక లెక్కలను మా సొంత సర్వర్‌కు పంపుతుంది. పంపడం ఆపడానికి మరియు ఈ పరికరం నుండి తొలగించడానికి దీన్ని ఆఫ్ చేయండి."
 }

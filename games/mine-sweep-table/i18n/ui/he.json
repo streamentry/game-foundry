@@ -73,7 +73,7 @@
   "Language": "שפה",
   "Language: %s": "שפה: %s",
   "Replay tips": "הצגת הטיפים שוב",
-  "No ads, no account, no tracking. Plays offline.": "בלי פרסומות, בלי חשבון, בלי מעקב. פועל אופליין.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "בלי פרסומות, בלי חשבון. פועל בלי חיבור. שולח נתוני שימוש אנונימיים (אפשר לכבות).",
   "Journey": "מסע",
   "1 board cleared": "לוח אחד נוקה",
   "%d boards cleared": "%d לוחות נוקו",
@@ -149,5 +149,7 @@
   "Larger text": "טקסט גדול",
   "Makes all text a quarter larger.": "מגדיל את כל הטקסט ברבע.",
   "High contrast": "ניגודיות גבוהה",
-  "Uses the strongest text colours for easier reading.": "משתמש בצבעי הטקסט החזקים ביותר לקריאה קלה יותר."
+  "Uses the strongest text colours for easier reading.": "משתמש בצבעי הטקסט החזקים ביותר לקריאה קלה יותר.",
+  "Share anonymous usage statistics": "שיתוף נתוני שימוש אנונימיים",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "שולח לשרת שלנו ספירות אנונימיות של פתיחות האפליקציה וזמן המשחק. כיבוי מפסיק את השליחה ומוחק אותן מהמכשיר הזה."
 }

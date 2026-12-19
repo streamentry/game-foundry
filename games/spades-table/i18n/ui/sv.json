@@ -128,7 +128,7 @@
  "Four-colour suits": "Fyrfärgade färger",
  "Short game: first to 300": "Kort spel: först till 300",
  "Replay tips": "Tips för omspel",
- "No ads, no account, no tracking. Plays offline.": "Inga annonser, inget konto, ingen spårning. Spelas offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklam, inget konto. Spelas offline. Skickar anonym användningsstatistik (du kan stänga av det).",
  "Language": "Språk",
  "Language: %s": "Språk: %s",
  "Device language": "Enhetens språk",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Gör all text en fjärdedel större.",
  "Uses the strongest text colours for easier reading.": "Använder starkaste textfärgerna för lättare läsning.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Spelar mjuka ljud för tryck, misstag och lösta händer.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Ger lätt vibration för tryck, misstag och klara händer."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Ger lätt vibration för tryck, misstag och klara händer.",
+ "Share anonymous usage statistics": "Dela anonym användningsstatistik",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Skickar anonyma räkningar av appstarter och speltid till vår egen server. Stäng av för att sluta skicka och radera dem från den här enheten."
 }

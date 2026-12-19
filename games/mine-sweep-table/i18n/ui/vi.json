@@ -73,7 +73,7 @@
   "Language": "Ngôn ngữ",
   "Language: %s": "Ngôn ngữ: %s",
   "Replay tips": "Xem lại gợi ý",
-  "No ads, no account, no tracking. Plays offline.": "Không quảng cáo, không tài khoản, không theo dõi. Chơi được ngoại tuyến.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Không quảng cáo, không cần tài khoản. Chơi ngoại tuyến. Gửi thống kê sử dụng ẩn danh (bạn có thể tắt).",
   "Journey": "Hành trình",
   "1 board cleared": "Đã giải 1 câu đố",
   "%d boards cleared": "Đã giải %d câu đố",
@@ -149,5 +149,7 @@
   "Larger text": "Chữ lớn hơn",
   "Makes all text a quarter larger.": "Làm mọi chữ lớn hơn một phần tư.",
   "High contrast": "Độ tương phản cao",
-  "Uses the strongest text colours for easier reading.": "Dùng màu chữ đậm nhất để dễ đọc hơn."
+  "Uses the strongest text colours for easier reading.": "Dùng màu chữ đậm nhất để dễ đọc hơn.",
+  "Share anonymous usage statistics": "Chia sẻ thống kê sử dụng ẩn danh",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi ẩn danh về máy chủ riêng của chúng tôi. Tắt đi để ngừng gửi và xóa chúng khỏi thiết bị này."
 }

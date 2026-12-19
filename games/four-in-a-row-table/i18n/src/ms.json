@@ -49,7 +49,7 @@
   "Language: %s": "Bahasa: %s",
   "New game": "Permainan baharu",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Empat kepingan anda berturut-turut menang. Papan penuh tanpa empat berturut-turut ialah seri.",
-  "No ads, no account, no tracking. Plays offline.": "Tiada iklan, tiada akaun, tiada penjejakan. Boleh dimainkan luar talian.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tiada iklan, tiada akaun. Boleh dimainkan luar talian. Menghantar statistik penggunaan tanpa nama (anda boleh mematikannya).",
   "Language": "Bahasa",
   "Back": "Kembali",
   ", chosen": ", dipilih",
@@ -98,5 +98,7 @@
   "Larger text": "Teks lebih besar",
   "Makes all text a quarter larger.": "Menjadikan semua teks seperempat lebih besar.",
   "High contrast": "Kontras tinggi",
-  "Uses the strongest text colours for easier reading.": "Guna warna teks paling kuat supaya lebih mudah dibaca."
+  "Uses the strongest text colours for easier reading.": "Guna warna teks paling kuat supaya lebih mudah dibaca.",
+  "Share anonymous usage statistics": "Kongsi statistik penggunaan tanpa nama",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Menghantar kiraan tanpa nama bagi pembukaan apl dan masa bermain ke pelayan kami sendiri. Matikan untuk berhenti menghantar dan memadamkannya daripada peranti ini."
 }

@@ -12,6 +12,7 @@ const BoardView = preload("res://scripts/board_view.gd")
 const Events = preload("res://scripts/events.gd")
 const Hint = preload("res://scripts/hint.gd")
 const Records = preload("res://scripts/records.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const TITLE: String = "Stomplands"
 const GUTTER: float = 16.0
@@ -390,6 +391,8 @@ func _build_settings() -> void:
 	reduce_toggle.button_pressed = reduce_motion
 	reduce_toggle.toggled.connect(_on_reduce_toggled)
 	content.add_child(reduce_toggle)
+	# Usage statistics switch in the same look; builds without telemetry config add nothing.
+	Telemetry.switch_after(reduce_toggle)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)

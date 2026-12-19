@@ -69,7 +69,7 @@
  "Replay tips": "Tips til at spille igen",
  "Language": "Sprog",
  "Language: %s": "Sprog: %s",
- "No ads, no account, no tracking. Plays offline.": "Ingen annoncer, ingen konto, ingen sporing. Spiller offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklamer, ingen konto. Kan spilles offline. Sender anonyme brugsstatistikker (du kan slå det fra).",
  "Device language": "Enhedens sprog",
  "You shot the moon": "Du skød månen",
  "%s shot the moon": "%s skød månen",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Bruger de stærkeste tekstfarver for lettere læsning.",
  "%s, selected": "%s, valgt",
  "Undone.": "Fortrudt.",
- "%s, place %d, %s%d points": "%s, plads %d, %s%d point"
+ "%s, place %d, %s%d points": "%s, plads %d, %s%d point",
+ "Share anonymous usage statistics": "Del anonyme brugsstatistikker",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme optællinger af app-åbninger og spilletid til vores egen server. Slå det fra for at stoppe afsendelsen og slette dem fra denne enhed."
 }

@@ -14,6 +14,7 @@ const Copy = preload("res://scripts/copy.gd")
 const Builder = preload("res://scripts/ui_builder.gd")
 const Board = preload("res://scripts/courtyard_board.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const SAVE_EVERY: float = 2.0
 const MARGIN: float = 8.0
@@ -764,9 +765,13 @@ func _build_settings(column: VBoxContainer) -> void:
     contrast_button.pressed.connect(_on_contrast_pressed)
     column.add_child(contrast_button)
     column.add_child(Builder.text("Darker outlines and button colours. Every label reaches at least 7:1 contrast."))
+    # A CheckButton, not a copy of the toggles above: they show state only through their "[x]" text.
+    var share := Telemetry.switch_in(column)
+    if share != null:
+        share.custom_minimum_size.y = Builder.MIN_TARGET
     settings_note = Builder.text("")
     column.add_child(settings_note)
-    column.add_child(Builder.text("Progress and settings are saved on this device only. Nothing is sent anywhere."))
+    column.add_child(Builder.text("Progress and settings are saved on this device only. The game sends anonymous usage statistics (you can switch this off above)."))
     var back := Builder.button("Back to play", "", "Back to play")
     back.pressed.connect(_show_page.bind("play"))
     column.add_child(back)

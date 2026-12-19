@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "எடுப்பு: எதுவும் பொருந்தாவிட்டால் குவியலில் இருந்து எடுங்கள். தடுப்பு: எடுக்க முடியாது, தவிர்க்க வேண்டும். மாற்றினால் புதிய ஆட்டம் தொடங்கும்.",
  "Sharp counts the tiles it can see. The round goes on.": "கூர்மையான கணினி தனக்குத் தெரியும் டைல்களை எண்ணிக்கொள்ளும். சுற்று தொடர்கிறது.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "எல்லா டைல்களையும் முடித்தால் மற்றவரின் கையில் மீதமுள்ள புள்ளிகள் மதிப்பெண்ணாகும். முடங்கிய சுற்றில் வித்தியாசம் மதிப்பெண்ணாகும். முதலில் 100 ஐ எட்டுபவர் வெல்வார்.",
- "No ads, no account, no tracking. Plays offline.": "விளம்பரம் இல்லை, கணக்கு இல்லை, கண்காணிப்பு இல்லை. இணையமின்றி இயங்கும்.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "விளம்பரம் இல்லை, கணக்கு இல்லை. ஆஃப்லைனில் விளையாடலாம். அநாமதேய பயன்பாட்டுப் புள்ளிவிவரங்களை அனுப்புகிறது (நீங்கள் இதை அணைக்கலாம்).",
  "Language": "மொழி",
  "View the table": "மேசையைப் பார்",
  "Tap any tile to lead.": "தொடங்க ஏதேனும் ஒரு டைலைத் தொடுங்கள்.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "டைலின் கீழ் தங்கக் கோடு: கடைசியாக விளையாடிய டைல்",
  "Gold marker above a tile: where the hint points": "டைலின் மேல் தங்கக் குறி: குறிப்பு காட்டும் இடம்",
  "Face-down tiles: the computer's hand": "கவிழ்த்த டைல்கள்: கணினியின் கை",
- "Pips: the total on your tiles": "புள்ளிகள்: உங்கள் டைல்களின் மொத்தம்"
+ "Pips: the total on your tiles": "புள்ளிகள்: உங்கள் டைல்களின் மொத்தம்",
+ "Share anonymous usage statistics": "அநாமதேய பயன்பாட்டுப் புள்ளிவிவரங்களைப் பகிர்",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ஆப் திறக்கப்பட்ட எண்ணிக்கை மற்றும் விளையாட்டு நேரத்தின் அநாமதேய எண்ணிக்கைகளை எங்கள் சொந்த சர்வருக்கு அனுப்புகிறது. அனுப்புவதை நிறுத்தவும் இந்தச் சாதனத்திலிருந்து நீக்கவும் இதை அணைக்கவும்."
 }

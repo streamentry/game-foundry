@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Lur atgna via: %d\nNagut da cumpigliar. Nagut da perder.",
  "A moment of your own": "In mument per tai",
  "Resume or end your walk.\nYour time is yours.": "Cuntinuescha u finescha la passegiada.\nL'urari è tes.",
- "Across all your walks: %d": "En tut tias spassegiadas: %d"
+ "Across all your walks: %d": "En tut tias spassegiadas: %d",
+ "Share anonymous usage statistics": "Cundivider statisticas d'utilisaziun anonimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trametta dumbraziuns anonimas da las aviertas da l'app e dal temp da gieu a noss agen server. Deactivescha per finir da trametter e per stizzar las datas da quest apparat."
 }

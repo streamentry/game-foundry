@@ -73,7 +73,7 @@
   "Language": "Language",
   "Language: %s": "Language: %s",
   "Replay tips": "Replay tips",
-  "No ads, no account, no tracking. Plays offline.": "No ads, no account, no tracking. Plays offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).",
   "Journey": "Journey",
   "1 board cleared": "1 board cleared",
   "%d boards cleared": "%d boards cleared",
@@ -149,5 +149,7 @@
   "Larger text": "Larger text",
   "Makes all text a quarter larger.": "Makes all text a quarter larger.",
   "High contrast": "High contrast",
-  "Uses the strongest text colours for easier reading.": "Uses the strongest text colours for easier reading."
+  "Uses the strongest text colours for easier reading.": "Uses the strongest text colours for easier reading.",
+  "Share anonymous usage statistics": "Share anonymous usage statistics",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
 }

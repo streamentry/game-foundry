@@ -73,7 +73,7 @@
   "Language": "Јазик",
   "Language: %s": "Јазик: %s",
   "Replay tips": "Повтори совети",
-  "No ads, no account, no tracking. Plays offline.": "Без реклами, без сметка, без следење. Игра офлајн.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без сметка. Се игра офлајн. Испраќа анонимна статистика за користење (можете да ја исклучите).",
   "Journey": "Патување",
   "1 board cleared": "1 задача е исчистена",
   "%d boards cleared": "%d задачи се исчистени",
@@ -149,5 +149,7 @@
   "Larger text": "Поголем текст",
   "Makes all text a quarter larger.": "Сиот текст е за една четвртина поголем.",
   "High contrast": "Висок контраст",
-  "Uses the strongest text colours for easier reading.": "Ги користи најјаките бои на текстот за полесно читање."
+  "Uses the strongest text colours for easier reading.": "Ги користи најјаките бои на текстот за полесно читање.",
+  "Share anonymous usage statistics": "Сподели анонимна статистика за користење",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Испраќа анонимен број на отворања на апликацијата и време на играње до нашиот сопствен сервер. Исклучете за да престане испраќањето и да се избришат од овој уред."
 }

@@ -49,7 +49,7 @@
   "Language: %s": "Lingua: %s",
   "New game": "Nuova partita",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Vince chi allinea quattro delle proprie pedine. Un tabellone pieno senza quattro è pareggio.",
-  "No ads, no account, no tracking. Plays offline.": "Niente pubblicità, niente account, niente tracciamento. Gioca offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Niente pubblicità, nessun account. Si gioca offline. Invia statistiche d'uso anonime (puoi disattivarle).",
   "Language": "Lingua",
   "Back": "Indietro",
   ", chosen": ", scelta",
@@ -98,5 +98,7 @@
   "Larger text": "Testo più grande",
   "Makes all text a quarter larger.": "Ingrandisce tutto il testo di un quarto.",
   "High contrast": "Alto contrasto",
-  "Uses the strongest text colours for easier reading.": "Usa i colori del testo più forti per leggere meglio."
+  "Uses the strongest text colours for easier reading.": "Usa i colori del testo più forti per leggere meglio.",
+  "Share anonymous usage statistics": "Condividi statistiche d'uso anonime",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Invia al nostro server conteggi anonimi delle aperture dell'app e del tempo di gioco. Disattivalo per interrompere l'invio e cancellarli da questo dispositivo."
 }

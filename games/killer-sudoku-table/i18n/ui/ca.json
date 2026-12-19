@@ -83,7 +83,7 @@
   "%s, selected": "%s, seleccionat",
   "Start this board again": "Torna a començar aquest tauler",
   "A wrong number is slashed at once when Check as I go is on.": "Amb Comprova mentre avances activat, un número incorrecte es ratlla a l'instant.",
-  "No ads, no account, no tracking. Plays offline.": "Sense anuncis, sense compte, sense seguiment. Funciona sense connexió.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sense anuncis, sense compte. Funciona sense connexió. Envia estadístiques d'ús anònimes (ho pots desactivar).",
   "Journey": "Recorregut",
   "Solved %d of %d": "%d de %d resolts",
   "More boards": "Més taulers",
@@ -119,5 +119,7 @@
   "Two Hundred": "Dos-cents",
   "Today's board is solved.": "El tauler d'avui està resolt.",
   "A new board is ready today.": "Avui hi ha un tauler nou.",
-  "%d-day streak.": "Ratxa de %d dies."
+  "%d-day streak.": "Ratxa de %d dies.",
+  "Share anonymous usage statistics": "Comparteix estadístiques d'ús anònimes",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia recomptes anònims d'obertures de l'app i de temps de joc al nostre propi servidor. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu."
 }

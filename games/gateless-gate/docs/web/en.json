@@ -5,7 +5,7 @@
   "also_called": [],
   "seo_title": "Koan Puzzle Offline, 24 Rooms, No Ads | Gateless Gate",
   "meta_description": "Gateless Gate is an offline koan puzzle with 24 original rooms. Each room is a paradox where the obvious move keeps the way shut. No ads, no account.",
-  "answer": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads, no account and no analytics. Each room is a small paradox where the obvious move keeps the way shut. You move on a 5 by 5 board with arrow buttons or taps, rooms unlock in order, and a hint is available when a room has beaten you for a while.",
+  "answer": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account. Sends anonymous usage statistics you can switch off in Settings. Each room is a small paradox where the obvious move keeps the way shut. You move on a 5 by 5 board with arrow buttons or taps, rooms unlock in order, and a hint is available when a room has beaten you for a while.",
   "how_to_play": [
     "Move with the arrow buttons, UP, DOWN, LEFT and RIGHT, or tap a square to step one square toward it. A refused press says why, and the figure does not move.",
     "SIT, PUT DOWN and WAIT are the other buttons. PUT DOWN sets down whatever your hands hold, and stepping onto a thing picks it up.",
@@ -49,7 +49,7 @@
   ],
   "sources": [
     {
-      "claim": "offline, no ads, no account, no analytics, 24 original rooms, rooms unlock in order, arrow buttons and tap, SIT, PUT DOWN, WAIT, progress and room saved on device, hint",
+      "claim": "offline, no ads, no account, anonymous usage statistics with an off switch, 24 original rooms, rooms unlock in order, arrow buttons and tap, SIT, PUT DOWN, WAIT, progress and room saved on device, hint",
       "file": "games/gateless-gate/docs/store/en-US.json"
     },
     {

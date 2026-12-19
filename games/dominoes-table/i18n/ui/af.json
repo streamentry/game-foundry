@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Trek: as niks pas nie, trek uit die stapel. Blok: geen trek nie, jy slaan oor. As jy dit verander, begin 'n nuwe spel.",
  "Sharp counts the tiles it can see. The round goes on.": "Skerp tel die stene wat hy kan sien. Die rondte gaan voort.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Wanneer al jou stene uit is, kry jy die kolle wat in die ander hand oor is. 'n Geblokkeerde rondte tel die verskil. Die eerste tot 100 wen.",
- "No ads, no account, no tracking. Plays offline.": "Geen advertensies, geen rekening, geen naspoor nie. Speel vanlyn.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Geen advertensies, geen rekening nie. Speel vanlyn. Stuur anonieme gebruikstatistieke (jy kan dit afskakel).",
  "Language": "Taal",
  "View the table": "Bekyk die tafel",
  "Tap any tile to lead.": "Tik op enige steen om te lei.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Goue balk onder 'n steen: die laaste een gespeel",
  "Gold marker above a tile: where the hint points": "Goue merker bokant 'n steen: waarheen die wenk wys",
  "Face-down tiles: the computer's hand": "Stene met die gesig na onder: die rekenaar se hand",
- "Pips: the total on your tiles": "Kolle: die totaal op jou stene"
+ "Pips: the total on your tiles": "Kolle: die totaal op jou stene",
+ "Share anonymous usage statistics": "Deel anonieme gebruikstatistieke",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuur anonieme tellings van toepassingsopeninge en speeltyd na ons eie bediener. Skakel dit af om die stuur te stop en dit van hierdie toestel te verwyder."
 }

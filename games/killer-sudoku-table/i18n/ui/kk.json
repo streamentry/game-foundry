@@ -83,7 +83,7 @@
   "%s, selected": "%s, таңдалған",
   "Start this board again": "Бұл жұмбақты қайта бастау",
   "A wrong number is slashed at once when Check as I go is on.": "Жүріп тексеру қосулы болғанда қате сан бірден сызылады.",
-  "No ads, no account, no tracking. Plays offline.": "Жарнама, аккаунт және бақылау жоқ. Офлайн ойнайды.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Жарнамасыз, аккаунтсыз. Офлайн ойналады. Анонимді пайдалану статистикасын жібереді (өшіруге болады).",
   "Journey": "Сапар",
   "Solved %d of %d": "%d/%d шешілді",
   "More boards": "Басқа жұмбақтар",
@@ -119,5 +119,7 @@
   "Two Hundred": "Екі жүз",
   "Today's board is solved.": "Бүгінгі жұмбақ шешілді.",
   "A new board is ready today.": "Бүгін жаңа жұмбақ дайын.",
-  "%d-day streak.": "%d күндік қатар."
+  "%d-day streak.": "%d күндік қатар.",
+  "Share anonymous usage statistics": "Анонимді пайдалану статистикасын бөлісу",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Қолданбаның ашылу санын және ойын уақытын анонимді түрде өз серверімізге жібереді. Жіберуді тоқтатып, осы құрылғыдан жою үшін өшіріңіз."
 }

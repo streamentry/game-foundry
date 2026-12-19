@@ -306,7 +306,7 @@ func open_menu() -> void:
 		close_sheets()
 		host.new_game())
 	_text(v, "Gin scores 25 and the other hand's deadwood. An undercut scores 25 and the difference. First to 100 wins.", 16, SOFT_INK)
-	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
+	_text(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
 
 

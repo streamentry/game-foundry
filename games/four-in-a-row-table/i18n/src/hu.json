@@ -49,7 +49,7 @@
   "Language: %s": "Nyelv: %s",
   "New game": "Új játék",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Négy egy sorban lévő korongod nyer. A teli tábla négy nélkül döntetlen.",
-  "No ads, no account, no tracking. Plays offline.": "Nincs hirdetés, fiók vagy követés. Offline játszható.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nincs reklám, nincs fiók. Offline játszható. Névtelen használati statisztikát küld (kikapcsolható).",
   "Language": "Nyelv",
   "Back": "Vissza",
   ", chosen": ", kiválasztva",
@@ -98,5 +98,7 @@
   "Larger text": "Nagyobb szöveg",
   "Makes all text a quarter larger.": "Minden szöveget negyedével nagyobbá tesz.",
   "High contrast": "Erős kontraszt",
-  "Uses the strongest text colours for easier reading.": "A legerősebb szövegszíneket használja a könnyebb olvashatósághoz."
+  "Uses the strongest text colours for easier reading.": "A legerősebb szövegszíneket használja a könnyebb olvashatósághoz.",
+  "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

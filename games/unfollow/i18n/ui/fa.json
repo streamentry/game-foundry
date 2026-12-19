@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "کسانی که راه خود را رفتند: %d\nچیزی برای جمع کردن نیست. چیزی برای از دست دادن نیست.",
  "A moment of your own": "لحظه‌ای برای خودت",
  "Resume or end your walk.\nYour time is yours.": "ادامه بده یا قدم‌زدنت را تمام کن.\nوقتت مال خودت است.",
- "Across all your walks: %d": "در همهٔ قدم‌زدن‌هایت: %d"
+ "Across all your walks: %d": "در همهٔ قدم‌زدن‌هایت: %d",
+ "Share anonymous usage statistics": "اشتراک‌گذاری آمار استفادهٔ ناشناس",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "تعداد ناشناس دفعات باز شدن برنامه و مدت بازی را به سرور خودمان می‌فرستد. برای توقف ارسال و حذف آن‌ها از این دستگاه، آن را خاموش کنید."
 }

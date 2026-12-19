@@ -83,7 +83,7 @@
   "%s, selected": "%s، محدد",
   "Start this board again": "ابدأ هذا اللغز من جديد",
   "A wrong number is slashed at once when Check as I go is on.": "يُشطب الرقم الخاطئ فورًا عند تفعيل «تحقّق أثناء اللعب».",
-  "No ads, no account, no tracking. Plays offline.": "بلا إعلانات ولا حساب ولا تتبّع. يعمل بلا إنترنت.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بلا إعلانات وبلا حساب. تعمل دون اتصال. ترسل إحصاءات استخدام مجهولة الهوية (يمكنك إيقافها).",
   "Journey": "الرحلة",
   "Solved %d of %d": "تم حل %d من %d",
   "More boards": "ألغاز أخرى",
@@ -119,5 +119,7 @@
   "Two Hundred": "مئتان",
   "Today's board is solved.": "تم حل لغز اليوم.",
   "A new board is ready today.": "لغز جديد جاهز اليوم.",
-  "%d-day streak.": "سلسلة من %d يومًا."
+  "%d-day streak.": "سلسلة من %d يومًا.",
+  "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

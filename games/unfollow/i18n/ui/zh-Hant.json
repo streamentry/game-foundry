@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "%d人各自走上了自己的路。\n沒有可以收集的東西，也沒有可以失去的東西。",
  "A moment of your own": "屬於自己的片刻",
  "Resume or end your walk.\nYour time is yours.": "繼續或結束散步。\n時間屬於你。",
- "Across all your walks: %d": "你開始散步以來：%d人"
+ "Across all your walks: %d": "你開始散步以來：%d人",
+ "Share anonymous usage statistics": "Share anonymous usage statistics",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
 }

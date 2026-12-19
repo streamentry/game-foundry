@@ -66,7 +66,7 @@
   "Start over": "Aloita alusta",
   "Previous deal": "Edellinen jako",
   "Language: %s": "Kieli: %s",
-  "No ads, no account, no tracking. Plays offline.": "Ei mainoksia, ei tiliä, ei seurantaa. Toimii offline-tilassa.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ei mainoksia, ei tiliä. Toimii ilman verkkoa. Lähettää nimettömiä käyttötilastoja (voit kytkeä sen pois).",
   "Today's deal · cleared": "Päivän jako · ratkaistu",
   "Today's deal": "Päivän jako",
   "This week: %d of 7 daily deals cleared": "Tällä viikolla: %d / 7 päivän jakoa ratkaistu",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Toistaa pehmeitä ääniä napautuksille, virheille ja ratkaistuille pöydille.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Antaa kevyen värinän napautuksille, virheille ja ratkaistuille pöydille.",
   "Makes all text a quarter larger.": "Suurentaa kaiken tekstin neljänneksen.",
-  "Uses the strongest text colours for easier reading.": "Käyttää vahvimpia tekstivärejä helpomman lukemisen takia."
+  "Uses the strongest text colours for easier reading.": "Käyttää vahvimpia tekstivärejä helpomman lukemisen takia.",
+  "Share anonymous usage statistics": "Jaa nimettömiä käyttötilastoja",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömiä määriä sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähettäminen loppuu ja tiedot poistetaan tältä laitteelta."
 }

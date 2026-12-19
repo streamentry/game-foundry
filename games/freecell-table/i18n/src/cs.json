@@ -66,7 +66,7 @@
   "Start over": "Začít znovu",
   "Previous deal": "Předchozí rozdání",
   "Language: %s": "Jazyk: %s",
-  "No ads, no account, no tracking. Plays offline.": "Bez reklam, bez účtu a bez sledování. Hraje se offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklam, bez účtu. Hraje se offline. Odesílá anonymní statistiky používání (můžete je vypnout).",
   "Today's deal · cleared": "Dnešní rozdání · splněno",
   "Today's deal": "Dnešní rozdání",
   "This week: %d of 7 daily deals cleared": "Tento týden: splněno %d ze 7 denních rozdání",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Přehrává tiché zvuky při klepnutí, chybě a vyřešeném stole.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Jemně vibruje při klepnutí, chybě a vyřešeném stole.",
   "Makes all text a quarter larger.": "Zvětší veškerý text o čtvrtinu.",
-  "Uses the strongest text colours for easier reading.": "Používá nejsytější barvy textu pro snazší čtení."
+  "Uses the strongest text colours for easier reading.": "Používá nejsytější barvy textu pro snazší čtení.",
+  "Share anonymous usage statistics": "Sdílet anonymní statistiky používání",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Odesílá anonymní počty spuštění aplikace a dobu hraní na náš vlastní server. Vypnutím odesílání zastavíte a data z tohoto zařízení smažete."
 }

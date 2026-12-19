@@ -83,7 +83,7 @@
   "%s, selected": "%s, избрано",
   "Start this board again": "Започни тази таблица отначало",
   "A wrong number is slashed at once when Check as I go is on.": "Грешното число се зачертава веднага, когато Проверявай е включено.",
-  "No ads, no account, no tracking. Plays offline.": "Без реклами, без профил, без проследяване. Работи офлайн.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без акаунт. Работи офлайн. Изпраща анонимна статистика за използването (можете да я изключите).",
   "Journey": "Път",
   "Solved %d of %d": "Решени %d от %d",
   "More boards": "Още таблици",
@@ -119,5 +119,7 @@
   "Two Hundred": "Двеста",
   "Today's board is solved.": "Днешната таблица е решена.",
   "A new board is ready today.": "Днес има нова таблица.",
-  "%d-day streak.": "Серия от %d дни."
+  "%d-day streak.": "Серия от %d дни.",
+  "Share anonymous usage statistics": "Споделяне на анонимна статистика за използването",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Изпраща анонимен брой отваряния на приложението и време за игра до нашия собствен сървър. Изключете, за да спрете изпращането и да ги изтриете от това устройство."
 }

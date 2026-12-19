@@ -5,7 +5,7 @@
   "also_called": [],
   "seo_title": "Paper Kite Flying Game Offline, No Ads | Pneuma",
   "meta_description": "Pneuma is an offline kite game with 60 original courses. Hold to lift the paper kite, let go to glide, and fly through narrowing gaps. No ads.",
-  "answer": "Pneuma is a free, offline kite flying game with 60 original courses, no ads, no account and no data collection. You fly a paper kite through gaps between poles with one control: press and hold to lift, and let go to glide and sink. Each course narrows its gaps, crosswinds begin at course 16, and courses unlock as you finish them.",
+  "answer": "Pneuma is a free, offline kite flying game with 60 original courses, no ads and no account. It sends anonymous usage statistics you can switch off in Settings. You fly a paper kite through gaps between poles with one control: press and hold to lift, and let go to glide and sink. Each course narrows its gaps, crosswinds begin at course 16, and courses unlock as you finish them.",
   "how_to_play": [
     "Press and hold anywhere on the board, or the large HOLD button, to lift the kite. Let go to glide and sink. Space does the same on a keyboard.",
     "Fly through each gap without touching the ground, the ceiling or a gap edge. The next gap is outlined thicker.",
@@ -49,7 +49,7 @@
   ],
   "sources": [
     {
-      "claim": "offline, no account, no ads, no data collection, 60 original courses, hold to lift, let go to glide, courses unlock as finished, lost run resumes, text size 100/125/150, Slow pace stretches whole flight, reduce motion",
+      "claim": "offline, no account, no ads, anonymous usage statistics with an off switch, 60 original courses, hold to lift, let go to glide, courses unlock as finished, lost run resumes, text size 100/125/150, Slow pace stretches whole flight, reduce motion",
       "file": "games/pneuma/docs/store/en-US.json"
     },
     {

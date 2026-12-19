@@ -69,7 +69,7 @@
  "Replay tips": "Дахин тоглох зөвлөмж",
  "Language": "Хэл",
  "Language: %s": "Хэл: %s",
- "No ads, no account, no tracking. Plays offline.": "Реклам, бүртгэл, мөшгөлт байхгүй. Офлайнаар тоглоно.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Зар сурталчилгаагүй, бүртгэлгүй. Офлайн тоглоно. Нэргүй ашиглалтын статистик илгээдэг (унтрааж болно).",
  "Device language": "Төхөөрөмжийн хэл",
  "You shot the moon": "Та сарыг буудсан",
  "%s shot the moon": "%s сарыг буудсан",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Илүү хялбар унших зорилгоор хамгийн тод бичвэрийн өнгийг ашиглана.",
  "%s, selected": "%s, сонгогдсон",
  "Undone.": "Буцаагдсан.",
- "%s, place %d, %s%d points": "%s, байр %d, %s%d оноо"
+ "%s, place %d, %s%d points": "%s, байр %d, %s%d оноо",
+ "Share anonymous usage statistics": "Нэргүй ашиглалтын статистик хуваалцах",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Аппыг нээсэн тоо, тоглосон хугацааны нэргүй тооллогыг манай өөрийн сервер рүү илгээнэ. Илгээхийг зогсоож, энэ төхөөрөмжөөс устгахын тулд унтраана уу."
 }

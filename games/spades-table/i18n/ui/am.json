@@ -128,7 +128,7 @@
  "Four-colour suits": "ባለአራት ቀለም ምልክቶች",
  "Short game: first to 300": "አጭር ጨዋታ፦ እስከ 300 የደረሰ",
  "Replay tips": "ለድጋሚ ጨዋታ ምክሮች",
- "No ads, no account, no tracking. Plays offline.": "ማስታወቂያ የለም፣ መለያ የለም፣ መከታተል የለም። ከመስመር ውጭ ይጫወታል።",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ማስታወቂያ የለም፣ መለያ የለም። ያለ በይነመረብ ይሠራል። ስም-አልባ የአጠቃቀም ስታቲስቲክስ ይልካል (ማጥፋት ይችላሉ)።",
  "Language": "ቋንቋ",
  "Language: %s": "ቋንቋ፦ %s",
  "Device language": "የመሣሪያ ቋንቋ",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "ሁሉንም ጽሑፍ በአራተኛ ይጨምራል።",
  "Uses the strongest text colours for easier reading.": "ለማንበብ ቀላል እንዲሆን ጠንካራውን የጽሑፍ ቀለም ይጠቀማል።",
  "Plays soft sounds for taps, mistakes and solved boards.": "ለመታ፣ ለስህተቶች እና ለተፈቱ ሰሌዳዎች ለስላሳ ድምፆችን ይጫወታል።",
- "Gives a light vibration for taps, mistakes and solved boards.": "ለመታ፣ ለስህተቶች እና ለተፈቱ ሰሌዳዎች ቀላል ንዝረት ይሰጣል።"
+ "Gives a light vibration for taps, mistakes and solved boards.": "ለመታ፣ ለስህተቶች እና ለተፈቱ ሰሌዳዎች ቀላል ንዝረት ይሰጣል።",
+ "Share anonymous usage statistics": "ስም-አልባ የአጠቃቀም ስታቲስቲክስ አጋራ",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "የመተግበሪያ መክፈቻዎችን እና የጨዋታ ጊዜን ስም-አልባ ቆጠራዎች ወደ የራሳችን አገልጋይ ይልካል። መላክን ለማቆም እና ከዚህ መሣሪያ ለመሰረዝ ያጥፉት።"
 }

@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Omia teitään: %d\nEi mitään kerättävää. Ei mitään menetettävää.",
  "A moment of your own": "Hetki omaa aikaa",
  "Resume or end your walk.\nYour time is yours.": "Jatka tai lopeta kävely.\nAika on sinun.",
- "Across all your walks: %d": "Kaikilla kävelyilläsi: %d"
+ "Across all your walks: %d": "Kaikilla kävelyilläsi: %d",
+ "Share anonymous usage statistics": "Jaa nimettömiä käyttötilastoja",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömiä määriä sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähettäminen loppuu ja tiedot poistetaan tältä laitteelta."
 }

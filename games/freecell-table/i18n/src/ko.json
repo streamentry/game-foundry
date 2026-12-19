@@ -66,7 +66,7 @@
   "Start over": "처음부터 다시",
   "Previous deal": "이전 판",
   "Language: %s": "언어: %s",
-  "No ads, no account, no tracking. Plays offline.": "광고, 계정, 추적이 없어요. 오프라인에서 플레이할 수 있어요.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "광고 없음, 계정 없음. 오프라인으로 플레이. 익명 사용 통계를 보냅니다(끌 수 있습니다).",
   "Today's deal · cleared": "오늘의 판 · 완료",
   "Today's deal": "오늘의 판",
   "This week: %d of 7 daily deals cleared": "이번 주: 오늘의 판 7개 중 %d개 완료",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "터치, 실수, 완성한 판에 부드러운 소리를 내요.",
   "Gives a light vibration for taps, mistakes and solved boards.": "터치, 실수, 완성한 판에 가벼운 진동을 줘요.",
   "Makes all text a quarter larger.": "모든 글자를 4분의 1 크게 해요.",
-  "Uses the strongest text colours for easier reading.": "읽기 쉽도록 가장 진한 글자색을 써요."
+  "Uses the strongest text colours for easier reading.": "읽기 쉽도록 가장 진한 글자색을 써요.",
+  "Share anonymous usage statistics": "익명 사용 통계 공유",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "앱 실행 횟수와 플레이 시간의 익명 집계를 자체 서버로 보냅니다. 끄면 전송이 멈추고 이 기기에서 삭제됩니다."
 }

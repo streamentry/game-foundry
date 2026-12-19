@@ -128,7 +128,7 @@
  "Four-colour suits": "Quatre colors als pals",
  "Short game: first to 300": "Partida curta: fins a 300",
  "Replay tips": "Consells per repetir",
- "No ads, no account, no tracking. Plays offline.": "Sense anuncis, sense compte, sense seguiment. Funciona sense connexió.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sense anuncis, sense compte. Funciona sense connexió. Envia estadístiques d'ús anònimes (ho pots desactivar).",
  "Language": "Idioma",
  "Language: %s": "Idioma: %s",
  "Device language": "Idioma del dispositiu",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Fa tot el text un quart més gran.",
  "Uses the strongest text colours for easier reading.": "Usa els colors de text més forts per llegir millor.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Reprodueix sons suaus per als tocs, els errors i els taulers resolts.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Dona una vibració lleu per als tocs, els errors i els taulers resolts."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Dona una vibració lleu per als tocs, els errors i els taulers resolts.",
+ "Share anonymous usage statistics": "Comparteix estadístiques d'ús anònimes",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia recomptes anònims d'obertures de l'app i de temps de joc al nostre propi servidor. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu."
 }

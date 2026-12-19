@@ -83,7 +83,7 @@
   "%s, selected": "%s, seleccionado",
   "Start this board again": "Empezar este tablero de nuevo",
   "A wrong number is slashed at once when Check as I go is on.": "Con Revisar al jugar activado, un número incorrecto se tacha al momento.",
-  "No ads, no account, no tracking. Plays offline.": "Sin anuncios, sin cuenta, sin rastreo. Funciona sin conexión.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sin anuncios, sin cuenta. Se juega sin conexión. Envía estadísticas de uso anónimas (puedes desactivarlo).",
   "Journey": "Viaje",
   "Solved %d of %d": "Resueltos %d de %d",
   "More boards": "Más tableros",
@@ -119,5 +119,7 @@
   "Two Hundred": "Doscientos",
   "Today's board is solved.": "El tablero de hoy está resuelto.",
   "A new board is ready today.": "Hay un tablero nuevo hoy.",
-  "%d-day streak.": "Racha de %d días."
+  "%d-day streak.": "Racha de %d días.",
+  "Share anonymous usage statistics": "Compartir estadísticas de uso anónimas",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envía conteos anónimos de aperturas de la app y tiempo de juego a nuestro propio servidor. Desactívalo para dejar de enviarlos y borrarlos de este dispositivo."
 }

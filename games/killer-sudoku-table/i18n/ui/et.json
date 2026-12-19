@@ -83,7 +83,7 @@
   "%s, selected": "%s, valitud",
   "Start this board again": "Alusta seda mõistatust uuesti",
   "A wrong number is slashed at once when Check as I go is on.": "Vale number kriipsutatakse kohe läbi, kui Kontrolli kohe on sees.",
-  "No ads, no account, no tracking. Plays offline.": "Reklaame, kontot ega jälgimist pole. Mängib võrguühenduseta.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklaamideta, kontota. Töötab võrguühenduseta. Saadab anonüümset kasutusstatistikat (saad selle välja lülitada).",
   "Journey": "Teekond",
   "Solved %d of %d": "%d / %d lahendatud",
   "More boards": "Rohkem mõistatusi",
@@ -119,5 +119,7 @@
   "Two Hundred": "Kakssada",
   "Today's board is solved.": "Tänane mõistatus on lahendatud.",
   "A new board is ready today.": "Täna on valmis uus mõistatus.",
-  "%d-day streak.": "%d-päevane seeria."
+  "%d-day streak.": "%d-päevane seeria.",
+  "Share anonymous usage statistics": "Jaga anonüümset kasutusstatistikat",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Saadab rakenduse avamiste ja mänguaja anonüümsed loendused meie oma serverisse. Lülita see välja, et saatmine lõpetada ja andmed sellest seadmest kustutada."
 }

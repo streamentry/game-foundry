@@ -6,6 +6,7 @@ const Copy = preload("res://scripts/copy.gd")
 const Palettes = preload("res://scripts/palettes.gd")
 const Rules = preload("res://scripts/dust_rules.gd")
 const UiKit = preload("res://scripts/ui_kit.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const PACE_NAMES: Array = ["Slow", "Normal"]
 
@@ -50,7 +51,11 @@ func build(owner: Node) -> void:
 	palette_button.pressed.connect(host.cycle_palette)
 	add_child(palette_button)
 	add_child(UiKit.label("Restart takes two taps. Reduce motion turns off the fading animation; ageing and dust are shown at once. Palettes unlock from points banked.", false, true))
-	add_child(UiKit.label("There are no sound effects in this build. Progress is saved on this device only; there is no account and no network use.", false, true))
+	add_child(UiKit.label("There are no sound effects in this build. Progress is saved on this device only, and there is no account. The game sends anonymous usage statistics (you can switch this off below).", false, true))
+	# The switch copies the settings buttons' look but sits under the line that points to it.
+	var share := Telemetry.switch_after(palette_button)
+	if share != null:
+		move_child(share, -1)
 
 
 func refresh() -> void:

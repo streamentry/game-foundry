@@ -66,7 +66,7 @@
   "Start over": "重新開始",
   "Previous deal": "上一局",
   "Language: %s": "語言：%s",
-  "No ads, no account, no tracking. Plays offline.": "無廣告，無需帳號，不追蹤。可離線遊玩。",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "無廣告，不需帳號。可離線遊玩。會傳送匿名使用統計（可以關閉）。",
   "Today's deal · cleared": "今日一局 · 已完成",
   "Today's deal": "今日一局",
   "This week: %d of 7 daily deals cleared": "本週：已完成 7 局每日一局中的 %d 局",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "點選、出錯和完成牌局時播放輕柔的聲音。",
   "Gives a light vibration for taps, mistakes and solved boards.": "點選、出錯和完成牌局時輕微震動。",
   "Makes all text a quarter larger.": "所有文字放大四分之一。",
-  "Uses the strongest text colours for easier reading.": "使用對比最強的文字顏色，方便閱讀。"
+  "Uses the strongest text colours for easier reading.": "使用對比最強的文字顏色，方便閱讀。",
+  "Share anonymous usage statistics": "分享匿名使用統計",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "向我們自己的伺服器傳送 App 開啟次數與遊戲時間的匿名統計。關閉後將停止傳送，並從此裝置刪除這些資料。"
 }

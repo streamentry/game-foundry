@@ -66,7 +66,7 @@
   "Start over": "دوبارہ شروع کریں",
   "Previous deal": "پچھلی تقسیم",
   "Language: %s": "زبان: %s",
-  "No ads, no account, no tracking. Plays offline.": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں، کوئی ٹریکنگ نہیں۔ آف لائن کھیلا جاتا ہے۔",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں۔ آف لائن کھیلیں۔ گمنام استعمال کے اعداد و شمار بھیجتا ہے (آپ اسے بند کر سکتے ہیں)۔",
   "Today's deal · cleared": "آج کی تقسیم · مکمل",
   "Today's deal": "آج کی تقسیم",
   "This week: %d of 7 daily deals cleared": "اس ہفتے: 7 میں سے %d روزانہ تقسیمیں مکمل",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "ٹیپ، غلطیوں اور مکمل میز کے لیے ہلکی آوازیں چلاتا ہے۔",
   "Gives a light vibration for taps, mistakes and solved boards.": "ٹیپ، غلطیوں اور مکمل میز کے لیے ہلکی وائبریشن دیتا ہے۔",
   "Makes all text a quarter larger.": "تمام متن کو ایک چوتھائی بڑا کرتا ہے۔",
-  "Uses the strongest text colours for easier reading.": "آسانی سے پڑھنے کے لیے گہرے ترین متنی رنگ استعمال کرتا ہے۔"
+  "Uses the strongest text colours for easier reading.": "آسانی سے پڑھنے کے لیے گہرے ترین متنی رنگ استعمال کرتا ہے۔",
+  "Share anonymous usage statistics": "گمنام استعمال کے اعداد و شمار شیئر کریں",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ایپ کھلنے اور کھیلنے کے وقت کی گمنام گنتی ہمارے اپنے سرور کو بھیجتا ہے۔ بھیجنا روکنے اور اس آلے سے حذف کرنے کے لیے اسے بند کریں۔"
 }

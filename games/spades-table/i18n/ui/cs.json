@@ -128,7 +128,7 @@
  "Four-colour suits": "Čtyři barvy",
  "Short game: first to 300": "Krátká hra: do 300",
  "Replay tips": "Tipy k opakování",
- "No ads, no account, no tracking. Plays offline.": "Bez reklam, bez účtu, bez sledování. Hraje offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Bez reklam, bez účtu. Hraje se offline. Odesílá anonymní statistiky používání (můžete je vypnout).",
  "Language": "Jazyk",
  "Language: %s": "Jazyk: %s",
  "Device language": "Jazyk zařízení",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Zvětší veškerý text o čtvrtinu.",
  "Uses the strongest text colours for easier reading.": "Používá nejsilnější barvy textu pro snazší čtení.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Přehrává jemné zvuky při klepnutí, chybách a vyřešených hrách.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Při klepnutí, chybách a vyřešených hrách jemně vibruje."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Při klepnutí, chybách a vyřešených hrách jemně vibruje.",
+ "Share anonymous usage statistics": "Sdílet anonymní statistiky používání",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Odesílá anonymní počty spuštění aplikace a dobu hraní na náš vlastní server. Vypnutím odesílání zastavíte a data z tohoto zařízení smažete."
 }

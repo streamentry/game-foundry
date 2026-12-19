@@ -98,3 +98,5 @@ First step: tap a word card. It changes one letter of START.,First step: tap a w
 "Good. Keep climbing, one letter per step, until you reach GOAL.","Good. Keep climbing, one letter per step, until you reach GOAL."
 "Stuck? Undo steps back one rung, and Hint shows where to look.","Stuck? Undo steps back one rung, and Hint shows where to look."
 Tap a word card to take the next step.,Tap a word card to take the next step.
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

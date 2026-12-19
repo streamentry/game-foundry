@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "Власним шляхом: %d\nНемає що збирати. Нічого втрачати.",
  "A moment of your own": "Мить для себе",
  "Resume or end your walk.\nYour time is yours.": "Продовжіть або завершіть прогулянку.\nЧас ваш.",
- "Across all your walks: %d": "За всі ваші прогулянки: %d"
+ "Across all your walks: %d": "За всі ваші прогулянки: %d",
+ "Share anonymous usage statistics": "Надсилати анонімну статистику використання",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш власний сервер анонімні лічильники запусків застосунку й часу гри. Вимкніть, щоб припинити надсилання й видалити їх із цього пристрою."
 }

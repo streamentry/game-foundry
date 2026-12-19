@@ -128,7 +128,7 @@
  "Four-colour suits": "Colurs da quatter sorts",
  "Short game: first to 300": "Partida curta: fin 300",
  "Replay tips": "Consegls per giugar anc",
- "No ads, no account, no tracking. Plays offline.": "Nagins annunzis, nagin conto, nagina sporgida. Funcziunescha offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nagina reclama, nagin conto. Funcziuna offline. Trametta statisticas d'utilisaziun anonimas (ti pos deactivar quai).",
  "Language": "Lingua",
  "Language: %s": "Lingua: %s",
  "Device language": "Lingua dal apparat",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Fa tut il text in quart pli grond.",
  "Uses the strongest text colours for easier reading.": "Dovra las colurs da text las pli fortas per leger pli simpel.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Sonda sunns discrets per tutgadas, errurs e mauns finidas.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Dat ina vibraziun leschta per tutgadas, errurs e mauns finidas."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Dat ina vibraziun leschta per tutgadas, errurs e mauns finidas.",
+ "Share anonymous usage statistics": "Cundivider statisticas d'utilisaziun anonimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trametta dumbraziuns anonimas da las aviertas da l'app e dal temp da gieu a noss agen server. Deactivescha per finir da trametter e per stizzar las datas da quest apparat."
 }

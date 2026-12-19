@@ -2,6 +2,7 @@ extends Control
 
 const Rules = preload("res://scripts/rules.gd")
 const SafeArea = preload("res://scripts/safe_area.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const INK = Color("#253d46")
 const PAPER = Color("#f8f0df")
 const BRICK = Color("#9a452b")
@@ -170,11 +171,24 @@ func build_ui() -> void:
 	calm_button = make_button("", toggle_calm)
 	body.add_child(calm_button)
 	update_calm_text()
+	add_stats_switch()
 	share_button = make_button("Copy challenge for a friend", share_challenge)
 	body.add_child(share_button)
 	var foot := make_label("Think first. Tap when ready. No timer, no pressure.", 16)
 	body.add_child(foot)
 	apply_text_size()
+
+# The usage statistics switch, right under Calm motion and in its frame (only with telemetry config).
+# A CheckButton, because a toggled copy of Calm motion would show its state only as a tint.
+func add_stats_switch() -> void:
+	var b := Telemetry.switch_in(body)
+	if b == null:
+		return
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(state, calm_button.get_theme_stylebox(state))
+	for item in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(item, INK)
+	b.add_theme_font_size_override("font_size", 21)
 
 func open_puzzle(new_index: int) -> void:
 	index = posmod(new_index, puzzles.size())

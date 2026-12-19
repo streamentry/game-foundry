@@ -69,7 +69,7 @@
  "Replay tips": "Ráð til að spila aftur",
  "Language": "Tungumál",
  "Language: %s": "Tungumál: %s",
- "No ads, no account, no tracking. Plays offline.": "Engar auglýsingar, enginn aðgangur, engin rakning. Virkar án nettengingar.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Engar auglýsingar, enginn aðgangur. Spilast án nettengingar. Sendir nafnlausar notkunartölur (þú getur slökkt á því).",
  "Device language": "Tungumál tækis",
  "You shot the moon": "Þú skaust tunglið",
  "%s shot the moon": "%s skaut tunglið",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "Notar sterkustu textalitina til að auðvelda lestur.",
  "%s, selected": "%s, valið",
  "Undone.": "Afturkallað.",
- "%s, place %d, %s%d points": "%s, sæti %d, %s%d stig"
+ "%s, place %d, %s%d points": "%s, sæti %d, %s%d stig",
+ "Share anonymous usage statistics": "Deila nafnlausum notkunartölum",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendir nafnlausar talningar á opnunum forritsins og leiktíma á okkar eigin netþjón. Slökktu á þessu til að hætta sendingum og eyða þeim úr þessu tæki."
 }

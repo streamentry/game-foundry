@@ -73,7 +73,7 @@
   "Language": "اللغة",
   "Language: %s": "اللغة: %s",
   "Replay tips": "إعادة عرض التلميحات",
-  "No ads, no account, no tracking. Plays offline.": "بلا إعلانات ولا حساب ولا تتبّع. يعمل بلا إنترنت.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بلا إعلانات وبلا حساب. تعمل دون اتصال. ترسل إحصاءات استخدام مجهولة الهوية (يمكنك إيقافها).",
   "Journey": "الرحلة",
   "1 board cleared": "تم تنظيف لوحة واحدة",
   "%d boards cleared": "تم تنظيف %d لوحات",
@@ -149,5 +149,7 @@
   "Larger text": "نص أكبر",
   "Makes all text a quarter larger.": "يجعل كل النص أكبر بربع حجمه.",
   "High contrast": "تباين عالٍ",
-  "Uses the strongest text colours for easier reading.": "يستخدم أقوى ألوان النص لتسهيل القراءة."
+  "Uses the strongest text colours for easier reading.": "يستخدم أقوى ألوان النص لتسهيل القراءة.",
+  "Share anonymous usage statistics": "مشاركة إحصاءات استخدام مجهولة الهوية",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل أعدادًا مجهولة الهوية لمرات فتح التطبيق ومدة اللعب إلى خادمنا الخاص. أوقفه لإيقاف الإرسال وحذفها من هذا الجهاز."
 }

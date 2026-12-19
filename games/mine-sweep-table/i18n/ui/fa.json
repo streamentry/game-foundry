@@ -73,7 +73,7 @@
   "Language": "زبان",
   "Language: %s": "زبان: %s",
   "Replay tips": "مرور راهنمایی‌ها",
-  "No ads, no account, no tracking. Plays offline.": "بدون تبلیغ، بدون حساب، بدون ردیابی. آفلاین کار می‌کند.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بدون تبلیغ، بدون حساب. آفلاین بازی می‌شود. آمار استفادهٔ ناشناس می‌فرستد (می‌توانید خاموشش کنید).",
   "Journey": "سفر",
   "1 board cleared": "1 جدول پاک شد",
   "%d boards cleared": "%d جدول پاک شد",
@@ -149,5 +149,7 @@
   "Larger text": "متن بزرگ‌تر",
   "Makes all text a quarter larger.": "همه متن‌ها یک‌چهارم بزرگ‌تر می‌شوند.",
   "High contrast": "کنتراست بالا",
-  "Uses the strongest text colours for easier reading.": "برای خواندن راحت‌تر، پررنگ‌ترین رنگ‌های متن را به کار می‌برد."
+  "Uses the strongest text colours for easier reading.": "برای خواندن راحت‌تر، پررنگ‌ترین رنگ‌های متن را به کار می‌برد.",
+  "Share anonymous usage statistics": "اشتراک‌گذاری آمار استفادهٔ ناشناس",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "تعداد ناشناس دفعات باز شدن برنامه و مدت بازی را به سرور خودمان می‌فرستد. برای توقف ارسال و حذف آن‌ها از این دستگاه، آن را خاموش کنید."
 }

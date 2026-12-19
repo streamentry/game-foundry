@@ -865,7 +865,7 @@ func _open_menu() -> void:
 	_pill(row, "Daily note", daily, false)
 	_pill(row, "Restart note", restart_note, false)
 	_pill(v, "Replay tips", replay_tips, false)
-	Look.label(v, "No ads, no account, no tracking. Plays offline.", f_ui, 16, MUTED)
+	Look.label(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", f_ui, 16, MUTED)
 	_pill(v, "Close", _close_sheets, false)
 
 

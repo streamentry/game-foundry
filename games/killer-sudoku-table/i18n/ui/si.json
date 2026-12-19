@@ -83,7 +83,7 @@
   "%s, selected": "%s, තෝරා ඇත",
   "Start this board again": "මෙම පුවරුව නැවත ආරම්භ කරන්න",
   "A wrong number is slashed at once when Check as I go is on.": "ඉදිරියට යද්දී පරීක්ෂා කරන්න ක්‍රියාත්මක විට වැරදි අංකය වහාම ඉරක් ඇඳේ.",
-  "No ads, no account, no tracking. Plays offline.": "දැන්වීම් නැත, ගිණුමක් නැත, ලුහුබැඳීමක් නැත. නොබැඳි ව ක්‍රීඩා කළ හැක.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "දැන්වීම් නැත, ගිණුමක් නැත. නොබැඳිව ක්‍රීඩා කළ හැක. නිර්නාමික භාවිත සංඛ්‍යාලේඛන යවයි (ඔබට එය අක්‍රිය කළ හැක).",
   "Journey": "ගමන",
   "Solved %d of %d": "%d න් %d විසඳා ඇත",
   "More boards": "තව ප්‍රහේලිකා",
@@ -119,5 +119,7 @@
   "Two Hundred": "දෙසීය",
   "Today's board is solved.": "අදේ ප්‍රහේලිකාව විසඳා ඇත.",
   "A new board is ready today.": "අද නව ප්‍රහේලිකාවක් සූදානම්.",
-  "%d-day streak.": "දින %d ක අඛණ්ඩ ක්‍රියාව."
+  "%d-day streak.": "දින %d ක අඛණ්ඩ ක්‍රියාව.",
+  "Share anonymous usage statistics": "නිර්නාමික භාවිත සංඛ්‍යාලේඛන බෙදාගන්න",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "යෙදුම විවෘත කළ වාර ගණන සහ ක්‍රීඩා කාලය නිර්නාමිකව අපගේම සේවාදායකයට යවයි. යැවීම නැවැත්වීමට සහ මෙම උපාංගයෙන් මකා දැමීමට එය අක්‍රිය කරන්න."
 }

@@ -26,7 +26,7 @@
  "Start over": "دوبارہ شروع کریں",
  "Previous deal": "پچھلی تقسیم",
  "Language: %s": "زبان: %s",
- "No ads, no account, no tracking. Plays offline.": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں، کوئی ٹریکنگ نہیں۔ آف لائن کھیلا جاتا ہے۔",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں۔ آف لائن کھیلیں۔ گمنام استعمال کے اعداد و شمار بھیجتا ہے (آپ اسے بند کر سکتے ہیں)۔",
  "Language": "زبان",
  ", chosen": "، منتخب",
  "Back": "واپس",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "صرف جیتنے والی تقسیم",
  "Show pairs": "جوڑے دکھائیں",
- ", pairs with it": "، اس کے ساتھ جوڑا بنتا ہے"
+ ", pairs with it": "، اس کے ساتھ جوڑا بنتا ہے",
+ "Share anonymous usage statistics": "گمنام استعمال کے اعداد و شمار شیئر کریں",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ایپ کھلنے اور کھیلنے کے وقت کی گمنام گنتی ہمارے اپنے سرور کو بھیجتا ہے۔ بھیجنا روکنے اور اس آلے سے حذف کرنے کے لیے اسے بند کریں۔"
 }

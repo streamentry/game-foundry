@@ -128,7 +128,7 @@
  "Four-colour suits": "Nelja värvi mastid",
  "Short game: first to 300": "Lühike mäng: esimene 300-ni",
  "Replay tips": "Vihjed uuesti mängimiseks",
- "No ads, no account, no tracking. Plays offline.": "Reklaame, kontot ega jälgimist pole. Mängib võrguühenduseta.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Reklaamideta, kontota. Töötab võrguühenduseta. Saadab anonüümset kasutusstatistikat (saad selle välja lülitada).",
  "Language": "Keel",
  "Language: %s": "Keel: %s",
  "Device language": "Seadme keel",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Suurendab kogu teksti veerandi võrra.",
  "Uses the strongest text colours for easier reading.": "Kasutab tugevamaid tekstivärve paremaks lugemiseks.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Mängib puudutuste, vigade ja lahendatud laudade jaoks pehmeid helisid.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Annab puudutuste, vigade ja lahendatud laudade jaoks kerge vibratsiooni."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Annab puudutuste, vigade ja lahendatud laudade jaoks kerge vibratsiooni.",
+ "Share anonymous usage statistics": "Jaga anonüümset kasutusstatistikat",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Saadab rakenduse avamiste ja mänguaja anonüümsed loendused meie oma serverisse. Lülita see välja, et saatmine lõpetada ja andmed sellest seadmest kustutada."
 }

@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Dragning: passar inget drar du från högen. Blockerat: ingen dragning, du passar. Ändrar du det startar ett nytt spel.",
  "Sharp counts the tiles it can see. The round goes on.": "Skarp räknar de brickor den kan se. Rundan fortsätter.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Att bli av med alla brickor ger de prickar som finns kvar i den andra handen. En blockerad runda ger skillnaden. Först till 100 vinner.",
- "No ads, no account, no tracking. Plays offline.": "Inga annonser, inget konto, ingen spårning. Fungerar offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ingen reklam, inget konto. Spelas offline. Skickar anonym användningsstatistik (du kan stänga av det).",
  "Language": "Språk",
  "View the table": "Se bordet",
  "Tap any tile to lead.": "Tryck på valfri bricka för att börja.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Guldlist under en bricka: den senast spelade",
  "Gold marker above a tile: where the hint points": "Guldmarkering ovanför en bricka: dit tipset pekar",
  "Face-down tiles: the computer's hand": "Nedvända brickor: datorns hand",
- "Pips: the total on your tiles": "Prickar: summan på dina brickor"
+ "Pips: the total on your tiles": "Prickar: summan på dina brickor",
+ "Share anonymous usage statistics": "Dela anonym användningsstatistik",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Skickar anonyma räkningar av appstarter och speltid till vår egen server. Stäng av för att sluta skicka och radera dem från den här enheten."
 }

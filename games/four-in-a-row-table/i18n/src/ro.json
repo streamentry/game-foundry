@@ -49,7 +49,7 @@
   "Language: %s": "Limba: %s",
   "New game": "Joc nou",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Patru piese ale tale aliniate câștigă. Tabla plină fără patru este egalitate.",
-  "No ads, no account, no tracking. Plays offline.": "Fără reclame, fără cont și fără urmărire. Funcționează offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Fără reclame, fără cont. Se joacă offline. Trimite statistici de utilizare anonime (le poți dezactiva).",
   "Language": "Limba",
   "Back": "Înapoi",
   ", chosen": ", ales",
@@ -98,5 +98,7 @@
   "Larger text": "Text mai mare",
   "Makes all text a quarter larger.": "Mărește tot textul cu un sfert.",
   "High contrast": "Contrast ridicat",
-  "Uses the strongest text colours for easier reading.": "Folosește cele mai puternice culori ale textului pentru o citire mai ușoară."
+  "Uses the strongest text colours for easier reading.": "Folosește cele mai puternice culori ale textului pentru o citire mai ușoară.",
+  "Share anonymous usage statistics": "Trimite statistici de utilizare anonime",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite către propriul nostru server numărări anonime ale deschiderilor aplicației și ale timpului de joc. Dezactivează pentru a opri trimiterea și a le șterge de pe acest dispozitiv."
 }

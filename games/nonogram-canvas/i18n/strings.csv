@@ -100,8 +100,8 @@ Step 1 of 3: Tap a square to fill it.,Step 1 of 3: Tap a square to fill it.
 Step 2 of 3: Tap a filled square again to cross it out as empty.,Step 2 of 3: Tap a filled square again to cross it out as empty.
 Step 3 of 3: Make every row and column match its numbers.,Step 3 of 3: Make every row and column match its numbers.
 "%s, done","%s, done"
-"Column %d clue %s","Column %d clue %s"
-"Row %d clue %s","Row %d clue %s"
+Column %d clue %s,Column %d clue %s
+Row %d clue %s,Row %d clue %s
 Help,Help
 How to play,How to play
 Key,Key
@@ -121,3 +121,5 @@ This square is part of the picture: its row and column clues need it filled.,Thi
 "Every way to fit the clue %s into %s agrees on %d %s %s, so they are certain.","Every way to fit the clue %s into %s agrees on %d %s %s, so they are certain."
 "Every way to fit the clue %s into %s around your marks agrees on %d %s %s, so they are certain.","Every way to fit the clue %s into %s around your marks agrees on %d %s %s, so they are certain."
 "No line forces a square yet, so the hint uses %s, the line with the fewest open squares.","No line forces a square yet, so the hint uses %s, the line with the fewest open squares."
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

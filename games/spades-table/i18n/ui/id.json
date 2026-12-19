@@ -128,7 +128,7 @@
  "Four-colour suits": "Jenis empat warna",
  "Short game: first to 300": "Permainan singkat: pertama ke 300",
  "Replay tips": "Tips main ulang",
- "No ads, no account, no tracking. Plays offline.": "Tanpa iklan, tanpa akun, tanpa pelacakan. Bisa dimainkan offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tanpa iklan, tanpa akun. Bisa dimainkan offline. Mengirim statistik penggunaan anonim (bisa Anda matikan).",
  "Language": "Bahasa",
  "Language: %s": "Bahasa: %s",
  "Device language": "Bahasa perangkat",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Membuat semua teks seperempat lebih besar.",
  "Uses the strongest text colours for easier reading.": "Menggunakan warna teks terkuat agar lebih mudah dibaca.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Memutar suara lembut untuk ketukan, kesalahan, dan papan yang selesai.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Memberi getaran ringan untuk ketukan, kesalahan, dan papan yang selesai."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Memberi getaran ringan untuk ketukan, kesalahan, dan papan yang selesai.",
+ "Share anonymous usage statistics": "Bagikan statistik penggunaan anonim",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Mengirim hitungan anonim pembukaan aplikasi dan waktu bermain ke server kami sendiri. Matikan untuk berhenti mengirim dan menghapusnya dari perangkat ini."
 }

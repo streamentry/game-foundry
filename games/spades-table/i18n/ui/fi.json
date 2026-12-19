@@ -128,7 +128,7 @@
  "Four-colour suits": "Neljän värin maat",
  "Short game: first to 300": "Lyhyt peli: ensimmäinen 300:aan",
  "Replay tips": "Toistovinkit",
- "No ads, no account, no tracking. Plays offline.": "Ei mainoksia, ei tiliä, ei seurantaa. Toimii ilman verkkoyhteyttä.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Ei mainoksia, ei tiliä. Toimii ilman verkkoa. Lähettää nimettömiä käyttötilastoja (voit kytkeä sen pois).",
  "Language": "Kieli",
  "Language: %s": "Kieli: %s",
  "Device language": "Laitteen kieli",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Suurentaa kaiken tekstin neljänneksen verran.",
  "Uses the strongest text colours for easier reading.": "Käyttää vahvimpia tekstivärejä helpompaan lukemiseen.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Toistaa pehmeitä ääniä napautuksille, virheille ja ratkaistuille pöydille.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Antaa kevyen värinän napautuksille, virheille ja ratkaistuille pöydille."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Antaa kevyen värinän napautuksille, virheille ja ratkaistuille pöydille.",
+ "Share anonymous usage statistics": "Jaa nimettömiä käyttötilastoja",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömiä määriä sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähettäminen loppuu ja tiedot poistetaan tältä laitteelta."
 }

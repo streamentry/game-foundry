@@ -73,7 +73,7 @@
   "Language": "Nyelv",
   "Language: %s": "Nyelv: %s",
   "Replay tips": "Tippek újranézése",
-  "No ads, no account, no tracking. Plays offline.": "Nincs hirdetés, fiók vagy nyomkövetés. Offline is játszható.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Nincs reklám, nincs fiók. Offline játszható. Névtelen használati statisztikát küld (kikapcsolható).",
   "Journey": "Út",
   "1 board cleared": "1 feladvány megoldva",
   "%d boards cleared": "%d feladvány megoldva",
@@ -149,5 +149,7 @@
   "Larger text": "Nagyobb szöveg",
   "Makes all text a quarter larger.": "Minden szöveget negyedével nagyobbá tesz.",
   "High contrast": "Nagy kontraszt",
-  "Uses the strongest text colours for easier reading.": "A legerősebb szövegszíneket használja az olvashatóságért."
+  "Uses the strongest text colours for easier reading.": "A legerősebb szövegszíneket használja az olvashatóságért.",
+  "Share anonymous usage statistics": "Névtelen használati statisztikák megosztása",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelen számlálást küld az alkalmazás megnyitásairól és a játékidőről a saját szerverünkre. Kikapcsolva leáll a küldés, és az adatok törlődnek erről az eszközről."
 }

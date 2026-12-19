@@ -26,7 +26,7 @@
  "Start over": "처음부터 다시",
  "Previous deal": "이전 판",
  "Language: %s": "언어: %s",
- "No ads, no account, no tracking. Plays offline.": "광고, 계정, 추적이 없어요. 오프라인에서 플레이할 수 있어요.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "광고 없음, 계정 없음. 오프라인으로 플레이. 익명 사용 통계를 보냅니다(끌 수 있습니다).",
  "Language": "언어",
  ", chosen": ", 선택됨",
  "Back": "뒤로",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "이길 수 있는 판만",
  "Show pairs": "짝 표시",
- ", pairs with it": ", 짝이 됩니다"
+ ", pairs with it": ", 짝이 됩니다",
+ "Share anonymous usage statistics": "익명 사용 통계 공유",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "앱 실행 횟수와 플레이 시간의 익명 집계를 자체 서버로 보냅니다. 끄면 전송이 멈추고 이 기기에서 삭제됩니다."
 }

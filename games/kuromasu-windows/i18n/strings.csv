@@ -44,7 +44,7 @@ Previous,Previous
 Next puzzle,Next puzzle
 Reduce motion,Reduce motion
 Copy this challenge,Copy this challenge
-"No timer, no account, no ads or tracking. Your progress stays on this device.","No timer, no account, no ads or tracking. Your progress stays on this device."
+"No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off).","No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off)."
 BLACK,BLACK
 WHITE,WHITE
 unmarked,unmarked
@@ -93,3 +93,5 @@ Midnight Pane,Midnight Pane
 "Look at the %d in row %d, column %d: 1 square in its row and column is still open. Tap Hint again to see it.","Look at the %d in row %d, column %d: 1 square in its row and column is still open. Tap Hint again to see it."
 done,done
 %d of %d windows lit,%d of %d windows lit
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

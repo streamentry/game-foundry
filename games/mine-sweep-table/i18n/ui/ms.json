@@ -73,7 +73,7 @@
   "Language": "Bahasa",
   "Language: %s": "Bahasa: %s",
   "Replay tips": "Tunjuk semula tip",
-  "No ads, no account, no tracking. Plays offline.": "Tiada iklan, tiada akaun, tiada penjejakan. Dimainkan secara luar talian.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tiada iklan, tiada akaun. Boleh dimainkan luar talian. Menghantar statistik penggunaan tanpa nama (anda boleh mematikannya).",
   "Journey": "Perjalanan",
   "1 board cleared": "1 teka-teki dibersihkan",
   "%d boards cleared": "%d teka-teki dibersihkan",
@@ -149,5 +149,7 @@
   "Larger text": "Teks lebih besar",
   "Makes all text a quarter larger.": "Menjadikan semua teks lebih besar satu perempat.",
   "High contrast": "Kontras tinggi",
-  "Uses the strongest text colours for easier reading.": "Menggunakan warna teks yang paling kuat untuk memudahkan bacaan."
+  "Uses the strongest text colours for easier reading.": "Menggunakan warna teks yang paling kuat untuk memudahkan bacaan.",
+  "Share anonymous usage statistics": "Kongsi statistik penggunaan tanpa nama",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Menghantar kiraan tanpa nama bagi pembukaan apl dan masa bermain ke pelayan kami sendiri. Matikan untuk berhenti menghantar dan memadamkannya daripada peranti ini."
 }

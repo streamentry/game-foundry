@@ -13,6 +13,7 @@ const TileView = preload("res://scripts/tile_view.gd")
 const Moments = preload("res://scripts/moments.gd")
 const Gallery = preload("res://scripts/gallery.gd")
 const Lesson = preload("res://scripts/lesson.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 
 const PULSE_FROM: float = 0.92
 const PULSE_SEC: float = 0.16
@@ -439,6 +440,7 @@ func _fill_column() -> void:
 	column.add_child(_action_row())
 	column.add_child(_tell_row())
 	column.add_child(_motion_row())
+	_share_switch()
 	status_label = Ui.label(_status, 17)
 	status_label.custom_minimum_size = Vector2(0, roundi(2.0 * 17.0 * Ui.text_scale * 1.3))
 	column.add_child(status_label)
@@ -575,6 +577,17 @@ func _motion_row() -> Control:
 	high_contrast_toggle = _switch("High contrast", set_high_contrast)
 	row.add_child(high_contrast_toggle)
 	return row
+
+
+## Row C: the usage statistics switch, on its own row because its label is long.
+## Added only in builds with telemetry config.
+func _share_switch() -> void:
+	var item := Telemetry.switch_in(column) as CheckButton
+	if item == null:
+		return
+	item.custom_minimum_size = Vector2(0, 52)
+	Ui.control_font(item, 17)
+	Ui.frame_toggle(item)
 
 
 func _switch(title: String, cb: Callable) -> CheckButton:

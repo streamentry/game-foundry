@@ -128,7 +128,7 @@
  "Four-colour suits": "Знаци во четири бои",
  "Short game: first to 300": "Кратка игра: до 300",
  "Replay tips": "Совети за повторно играње",
- "No ads, no account, no tracking. Plays offline.": "Без реклами, без сметка, без следење. Игра офлајн.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без сметка. Се игра офлајн. Испраќа анонимна статистика за користење (можете да ја исклучите).",
  "Language": "Јазик",
  "Language: %s": "Јазик: %s",
  "Device language": "Јазик на уредот",
@@ -150,5 +150,7 @@
  "Makes all text a quarter larger.": "Го прави целиот текст за една четвртина поголем.",
  "Uses the strongest text colours for easier reading.": "Ги користи најјаките бои на текстот за полесно читање.",
  "Plays soft sounds for taps, mistakes and solved boards.": "Пушти меки звуци за допири, грешки и завршени раки.",
- "Gives a light vibration for taps, mistakes and solved boards.": "Дава лесна вибрација за допири, грешки и завршени раки."
+ "Gives a light vibration for taps, mistakes and solved boards.": "Дава лесна вибрација за допири, грешки и завршени раки.",
+ "Share anonymous usage statistics": "Сподели анонимна статистика за користење",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Испраќа анонимен број на отворања на апликацијата и време на играње до нашиот сопствен сервер. Исклучете за да престане испраќањето и да се избришат од овој уред."
 }

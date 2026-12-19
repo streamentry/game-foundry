@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "డ్రా: ఏదీ సరిపోకపోతే కుప్ప నుండి తీయండి. బ్లాక్: తీయడం లేదు, పాస్ చేయాలి. మార్చితే కొత్త ఆట మొదలవుతుంది.",
  "Sharp counts the tiles it can see. The round goes on.": "చురుకైన కంప్యూటర్ తనకు కనిపించే టైల్స్‌ను లెక్కిస్తుంది. రౌండ్ కొనసాగుతుంది.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "అన్ని టైల్స్ అయిపోతే ఎదుటి చేతిలో మిగిలిన చుక్కలు పాయింట్లు అవుతాయి. ఆగిన రౌండ్‌లో తేడా పాయింట్లు వస్తాయి. ముందుగా 100 చేరిన వారు గెలుస్తారు.",
- "No ads, no account, no tracking. Plays offline.": "ప్రకటనలు లేవు, ఖాతా లేదు, ట్రాకింగ్ లేదు. ఆఫ్‌లైన్‌లో నడుస్తుంది.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ప్రకటనలు లేవు, ఖాతా లేదు. ఆఫ్‌లైన్‌లో ఆడవచ్చు. అనామక వినియోగ గణాంకాలను పంపుతుంది (మీరు దీన్ని ఆఫ్ చేయవచ్చు).",
  "Language": "భాష",
  "View the table": "టేబుల్ చూడండి",
  "Tap any tile to lead.": "మొదలుపెట్టడానికి ఏదైనా టైల్ తాకండి.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "టైల్ కింద బంగారు గీత: చివరగా ఆడిన టైల్",
  "Gold marker above a tile: where the hint points": "టైల్ పైన బంగారు గుర్తు: సూచన చూపే చోటు",
  "Face-down tiles: the computer's hand": "బోర్లించిన టైల్స్: కంప్యూటర్ చేయి",
- "Pips: the total on your tiles": "చుక్కలు: మీ టైల్స్ మొత్తం"
+ "Pips: the total on your tiles": "చుక్కలు: మీ టైల్స్ మొత్తం",
+ "Share anonymous usage statistics": "అనామక వినియోగ గణాంకాలను పంచుకోండి",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "యాప్ తెరిచిన సార్లు మరియు ఆడిన సమయం యొక్క అనామక లెక్కలను మా సొంత సర్వర్‌కు పంపుతుంది. పంపడం ఆపడానికి మరియు ఈ పరికరం నుండి తొలగించడానికి దీన్ని ఆఫ్ చేయండి."
 }

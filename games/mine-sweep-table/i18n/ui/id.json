@@ -73,7 +73,7 @@
   "Language": "Bahasa",
   "Language: %s": "Bahasa: %s",
   "Replay tips": "Putar ulang tips",
-  "No ads, no account, no tracking. Plays offline.": "Tanpa iklan, tanpa akun, tanpa pelacakan. Bisa dimainkan luring.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Tanpa iklan, tanpa akun. Bisa dimainkan offline. Mengirim statistik penggunaan anonim (bisa Anda matikan).",
   "Journey": "Perjalanan",
   "1 board cleared": "1 papan selesai",
   "%d boards cleared": "%d papan selesai",
@@ -149,5 +149,7 @@
   "Larger text": "Teks lebih besar",
   "Makes all text a quarter larger.": "Membuat semua teks seperempat lebih besar.",
   "High contrast": "Kontras tinggi",
-  "Uses the strongest text colours for easier reading.": "Memakai warna teks paling kuat agar lebih mudah dibaca."
+  "Uses the strongest text colours for easier reading.": "Memakai warna teks paling kuat agar lebih mudah dibaca.",
+  "Share anonymous usage statistics": "Bagikan statistik penggunaan anonim",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Mengirim hitungan anonim pembukaan aplikasi dan waktu bermain ke server kami sendiri. Matikan untuk berhenti mengirim dan menghapusnya dari perangkat ini."
 }

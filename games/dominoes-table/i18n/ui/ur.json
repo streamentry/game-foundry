@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "کھینچ کر: کچھ میل نہ کھائے تو ذخیرے سے کھینچتے ہیں۔ بلاک کے ساتھ: کھینچنا نہیں، پاس کرتے ہیں۔ بدلنے سے نیا کھیل شروع ہوتا ہے۔",
  "Sharp counts the tiles it can see. The round goes on.": "تیز وہ ٹائلیں گنتا ہے جو اسے نظر آتی ہیں۔ راؤنڈ جاری رہتا ہے۔",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "جو پہلے اپنی تمام ٹائلیں ختم کرے اسے مخالف کے ہاتھ میں بچے نقطے ملتے ہیں۔ بلاک راؤنڈ فرق دیتا ہے۔ جو پہلے 100 تک پہنچے وہ جیتتا ہے۔",
- "No ads, no account, no tracking. Plays offline.": "اشتہارات نہیں، اکاؤنٹ نہیں، ٹریکنگ نہیں۔ آف لائن چلتا ہے۔",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں۔ آف لائن کھیلیں۔ گمنام استعمال کے اعداد و شمار بھیجتا ہے (آپ اسے بند کر سکتے ہیں)۔",
  "Language": "زبان",
  "View the table": "میز دیکھیں",
  "Tap any tile to lead.": "شروع کرنے کے لیے کسی بھی ٹائل پر ٹیپ کریں۔",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "ٹائل کے نیچے سنہری پٹی: آخری کھیلی گئی",
  "Gold marker above a tile: where the hint points": "ٹائل کے اوپر سنہری نشان: جہاں اشارہ بتا رہا ہے",
  "Face-down tiles: the computer's hand": "الٹی ٹائلیں: کمپیوٹر کا ہاتھ",
- "Pips: the total on your tiles": "نقطے: آپ کی ٹائلوں پر مجموعہ"
+ "Pips: the total on your tiles": "نقطے: آپ کی ٹائلوں پر مجموعہ",
+ "Share anonymous usage statistics": "گمنام استعمال کے اعداد و شمار شیئر کریں",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ایپ کھلنے اور کھیلنے کے وقت کی گمنام گنتی ہمارے اپنے سرور کو بھیجتا ہے۔ بھیجنا روکنے اور اس آلے سے حذف کرنے کے لیے اسے بند کریں۔"
 }

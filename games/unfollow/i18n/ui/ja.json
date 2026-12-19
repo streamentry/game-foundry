@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "%d人がそれぞれの道へ行きました。\n集めるものはなく、失うものもない。",
  "A moment of your own": "自分だけの時間",
  "Resume or end your walk.\nYour time is yours.": "再開するか、散歩を終えるか。\n時間はあなたのものです。",
- "Across all your walks: %d": "これまでの散歩で: %d人"
+ "Across all your walks: %d": "これまでの散歩で: %d人",
+ "Share anonymous usage statistics": "匿名の利用統計を送信する",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "アプリの起動回数とプレイ時間の匿名の集計を当社のサーバーに送信します。オフにすると送信を停止し、この端末から削除します。"
 }

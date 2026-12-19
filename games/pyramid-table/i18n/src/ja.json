@@ -26,7 +26,7 @@
  "Start over": "最初からやり直す",
  "Previous deal": "前の配札",
  "Language: %s": "言語: %s",
- "No ads, no account, no tracking. Plays offline.": "広告なし、アカウントなし、追跡なし。オフラインで遊べます。",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "広告なし、アカウント不要。オフラインで遊べます。匿名の利用統計を送信します（オフにできます）。",
  "Language": "言語",
  ", chosen": "、選択中",
  "Back": "戻る",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "勝てる配札のみ",
  "Show pairs": "ペアを表示",
- ", pairs with it": "、ペアになります"
+ ", pairs with it": "、ペアになります",
+ "Share anonymous usage statistics": "匿名の利用統計を送信する",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "アプリの起動回数とプレイ時間の匿名の集計を当社のサーバーに送信します。オフにすると送信を停止し、この端末から削除します。"
 }

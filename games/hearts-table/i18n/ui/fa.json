@@ -69,7 +69,7 @@
  "Replay tips": "نکته‌های بازی دوباره",
  "Language": "زبان",
  "Language: %s": "زبان: %s",
- "No ads, no account, no tracking. Plays offline.": "بدون تبلیغ، بدون حساب، بدون ردیابی. آفلاین بازی می‌شود.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "بدون تبلیغ، بدون حساب. آفلاین بازی می‌شود. آمار استفادهٔ ناشناس می‌فرستد (می‌توانید خاموشش کنید).",
  "Device language": "زبان دستگاه",
  "You shot the moon": "شما ماه را زدید",
  "%s shot the moon": "%s ماه را زد",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "برای خواندن راحت‌تر، قوی‌ترین رنگ‌های متن را به کار می‌برد.",
  "%s, selected": "%s، انتخاب شده",
  "Undone.": "بازگردانده شد.",
- "%s, place %d, %s%d points": "%s، جایگاه %d، %s%d امتیاز"
+ "%s, place %d, %s%d points": "%s، جایگاه %d، %s%d امتیاز",
+ "Share anonymous usage statistics": "اشتراک‌گذاری آمار استفادهٔ ناشناس",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "تعداد ناشناس دفعات باز شدن برنامه و مدت بازی را به سرور خودمان می‌فرستد. برای توقف ارسال و حذف آن‌ها از این دستگاه، آن را خاموش کنید."
 }

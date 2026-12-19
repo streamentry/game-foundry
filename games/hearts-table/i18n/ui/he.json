@@ -69,7 +69,7 @@
  "Replay tips": "טיפים לשחק שוב",
  "Language": "שפה",
  "Language: %s": "שפה: %s",
- "No ads, no account, no tracking. Plays offline.": "בלי פרסומות, בלי חשבון, בלי מעקב. משחקים גם בלי אינטרנט.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "בלי פרסומות, בלי חשבון. פועל בלי חיבור. שולח נתוני שימוש אנונימיים (אפשר לכבות).",
  "Device language": "שפת המכשיר",
  "You shot the moon": "כבשתם את הירח",
  "%s shot the moon": "%s כבש את הירח",
@@ -146,5 +146,7 @@
  "Uses the strongest text colours for easier reading.": "משתמש בצבעי הטקסט החזקים ביותר לקריאה קלה יותר.",
  "%s, selected": "%s, נבחר",
  "Undone.": "בוטל.",
- "%s, place %d, %s%d points": "%s, מקום %d, %s%d נקודות"
+ "%s, place %d, %s%d points": "%s, מקום %d, %s%d נקודות",
+ "Share anonymous usage statistics": "שיתוף נתוני שימוש אנונימיים",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "שולח לשרת שלנו ספירות אנונימיות של פתיחות האפליקציה וזמן המשחק. כיבוי מפסיק את השליחה ומוחק אותן מהמכשיר הזה."
 }

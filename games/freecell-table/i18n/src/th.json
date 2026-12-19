@@ -66,7 +66,7 @@
   "Start over": "เริ่มใหม่",
   "Previous deal": "การแจกก่อนหน้า",
   "Language: %s": "ภาษา: %s",
-  "No ads, no account, no tracking. Plays offline.": "ไม่มีโฆษณา ไม่ต้องใช้บัญชี ไม่มีการติดตาม เล่นได้โดยไม่ต้องเชื่อมต่ออินเทอร์เน็ต",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ไม่มีโฆษณา ไม่ต้องมีบัญชี เล่นแบบออฟไลน์ได้ ส่งสถิติการใช้งานแบบไม่ระบุตัวตน (ปิดได้)",
   "Today's deal · cleared": "การแจกวันนี้ · ผ่านแล้ว",
   "Today's deal": "การแจกวันนี้",
   "This week: %d of 7 daily deals cleared": "สัปดาห์นี้: ผ่านการแจกประจำวันแล้ว %d จาก 7 ครั้ง",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "เล่นเสียงเบาเมื่อแตะ เมื่อทำผิด และเมื่อจบกระดาน",
   "Gives a light vibration for taps, mistakes and solved boards.": "สั่นเบาๆ เมื่อแตะ เมื่อทำผิด และเมื่อจบกระดาน",
   "Makes all text a quarter larger.": "ทำให้ตัวอักษรทั้งหมดใหญ่ขึ้นหนึ่งในสี่",
-  "Uses the strongest text colours for easier reading.": "ใช้สีตัวอักษรที่เข้มที่สุดเพื่อให้อ่านง่ายขึ้น"
+  "Uses the strongest text colours for easier reading.": "ใช้สีตัวอักษรที่เข้มที่สุดเพื่อให้อ่านง่ายขึ้น",
+  "Share anonymous usage statistics": "แชร์สถิติการใช้งานแบบไม่ระบุตัวตน",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ส่งจำนวนครั้งที่เปิดแอปและเวลาเล่นแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเอง ปิดเพื่อหยุดส่งและลบข้อมูลออกจากอุปกรณ์นี้"
 }

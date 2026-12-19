@@ -49,7 +49,7 @@
   "Language: %s": "Γλώσσα: %s",
   "New game": "Νέο παιχνίδι",
   "Four of your discs in a row wins. A full board with no four is a draw.": "Τέσσερις δίσκοι σας στη σειρά κερδίζουν. Γεμάτο ταμπλό χωρίς τέσσερις είναι ισοπαλία.",
-  "No ads, no account, no tracking. Plays offline.": "Χωρίς διαφημίσεις, λογαριασμό ή παρακολούθηση. Παίζει εκτός σύνδεσης.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Χωρίς διαφημίσεις, χωρίς λογαριασμό. Παίζεται εκτός σύνδεσης. Στέλνει ανώνυμα στατιστικά χρήσης (μπορείτε να το απενεργοποιήσετε).",
   "Language": "Γλώσσα",
   "Back": "Πίσω",
   ", chosen": ", επιλεγμένο",
@@ -98,5 +98,7 @@
   "Larger text": "Μεγαλύτερο κείμενο",
   "Makes all text a quarter larger.": "Μεγαλώνει όλο το κείμενο κατά ένα τέταρτο.",
   "High contrast": "Υψηλή αντίθεση",
-  "Uses the strongest text colours for easier reading.": "Χρησιμοποιεί τα πιο έντονα χρώματα κειμένου για ευκολότερη ανάγνωση."
+  "Uses the strongest text colours for easier reading.": "Χρησιμοποιεί τα πιο έντονα χρώματα κειμένου για ευκολότερη ανάγνωση.",
+  "Share anonymous usage statistics": "Κοινοποίηση ανώνυμων στατιστικών χρήσης",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει ανώνυμες μετρήσεις ανοιγμάτων της εφαρμογής και χρόνου παιχνιδιού στον δικό μας διακομιστή. Απενεργοποιήστε το για να σταματήσει η αποστολή και να διαγραφούν από αυτή τη συσκευή."
 }

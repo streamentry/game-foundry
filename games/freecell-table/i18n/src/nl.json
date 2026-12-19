@@ -66,7 +66,7 @@
   "Start over": "Opnieuw beginnen",
   "Previous deal": "Vorig spel",
   "Language: %s": "Taal: %s",
-  "No ads, no account, no tracking. Plays offline.": "Geen advertenties, geen account, geen tracking. Speelt offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Geen advertenties, geen account. Speelt offline. Stuurt anonieme gebruiksstatistieken (je kunt dit uitzetten).",
   "Today's deal · cleared": "Dagspel · gehaald",
   "Today's deal": "Dagspel",
   "This week: %d of 7 daily deals cleared": "Deze week: %d van de 7 dagspellen gehaald",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Speelt zachte geluiden af bij tikken, fouten en opgeloste borden.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Geeft een lichte trilling bij tikken, fouten en opgeloste borden.",
   "Makes all text a quarter larger.": "Maakt alle tekst een kwart groter.",
-  "Uses the strongest text colours for easier reading.": "Gebruikt de sterkste tekstkleuren voor makkelijker lezen."
+  "Uses the strongest text colours for easier reading.": "Gebruikt de sterkste tekstkleuren voor makkelijker lezen.",
+  "Share anonymous usage statistics": "Anonieme gebruiksstatistieken delen",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuurt anonieme tellingen van app-starts en speeltijd naar onze eigen server. Zet het uit om het versturen te stoppen en ze van dit apparaat te wissen."
 }

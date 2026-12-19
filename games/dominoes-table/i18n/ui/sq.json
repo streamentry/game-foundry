@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Me tërheqje: kur asgjë nuk përshtatet, tërhiqni nga grumbulli. Me bllokim: pa tërheqje, kaloni. Ndryshimi nis lojë të re.",
  "Sharp counts the tiles it can see. The round goes on.": "I mprehti numëron pllakat që sheh. Raundi vazhdon.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Të mbetesh pa pllaka jep pikat që mbeten në dorën tjetër. Raundi i bllokuar jep diferencën. Fiton i pari deri në 100.",
- "No ads, no account, no tracking. Plays offline.": "Pa reklama, pa llogari, pa ndjekje. Punon pa internet.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Pa reklama, pa llogari. Luhet pa internet. Dërgon statistika anonime të përdorimit (mund ta fikësh).",
  "Language": "Gjuha",
  "View the table": "Shiko tavolinën",
  "Tap any tile to lead.": "Prekni çfarëdo pllake për të filluar.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Shirit i artë nën pllakë: e fundit e luajtur",
  "Gold marker above a tile: where the hint points": "Shenjë e artë mbi pllakë: ku tregon sugjerimi",
  "Face-down tiles: the computer's hand": "Pllaka me fytyrën poshtë: dora e kompjuterit",
- "Pips: the total on your tiles": "Pika: shuma e pllakave tuaja"
+ "Pips: the total on your tiles": "Pika: shuma e pllakave tuaja",
+ "Share anonymous usage statistics": "Ndaj statistika anonime të përdorimit",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Dërgon në serverin tonë numërime anonime të hapjeve të aplikacionit dhe kohës së lojës. Fike për të ndaluar dërgimin dhe për t'i fshirë nga kjo pajisje."
 }

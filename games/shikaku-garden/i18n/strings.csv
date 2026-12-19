@@ -92,7 +92,7 @@ only one %d-square rectangle can ever hold it.,only one %d-square rectangle can 
 "%d squares can only make a straight strip, one square wide.","%d squares can only make a straight strip, one square wide."
 Garden map,Garden map
 Choose any unlocked garden in this chapter.,Choose any unlocked garden in this chapter.
-"Finish a garden to open the next one. Browsing does not change your place.","Finish a garden to open the next one. Browsing does not change your place."
+Finish a garden to open the next one. Browsing does not change your place.,Finish a garden to open the next one. Browsing does not change your place.
 Previous chapter,Previous chapter
 Next chapter,Next chapter
 Close,Close
@@ -104,3 +104,5 @@ Locked,Locked
 Shikaku Garden: can you split garden %d into boxes that match their numbers?,Shikaku Garden: can you split garden %d into boxes that match their numbers?
 Challenge text is ready. Your phone may ask before it copies.,Challenge text is ready. Your phone may ask before it copies.
 That area has no number yet. Stretch it to cover one.,That area has no number yet. Stretch it to cover one.
+Share anonymous usage statistics,Share anonymous usage statistics
+Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.

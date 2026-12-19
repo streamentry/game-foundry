@@ -49,7 +49,7 @@
   "Language: %s": "언어: %s",
   "New game": "새 게임",
   "Four of your discs in a row wins. A full board with no four is a draw.": "내 말이 네 개 이어지면 이겨요. 네 개가 이어지지 않은 채 판이 다 차면 무승부예요.",
-  "No ads, no account, no tracking. Plays offline.": "광고 없음, 계정 없음, 추적 없음. 오프라인에서 플레이돼요.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "광고 없음, 계정 없음. 오프라인으로 플레이. 익명 사용 통계를 보냅니다(끌 수 있습니다).",
   "Language": "언어",
   "Back": "뒤로",
   ", chosen": ", 선택됨",
@@ -98,5 +98,7 @@
   "Larger text": "큰 글씨",
   "Makes all text a quarter larger.": "모든 글씨를 4분의 1만큼 키워요.",
   "High contrast": "고대비",
-  "Uses the strongest text colours for easier reading.": "읽기 쉽도록 가장 진한 글자색을 써요."
+  "Uses the strongest text colours for easier reading.": "읽기 쉽도록 가장 진한 글자색을 써요.",
+  "Share anonymous usage statistics": "익명 사용 통계 공유",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "앱 실행 횟수와 플레이 시간의 익명 집계를 자체 서버로 보냅니다. 끄면 전송이 멈추고 이 기기에서 삭제됩니다."
 }

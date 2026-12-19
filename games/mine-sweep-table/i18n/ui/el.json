@@ -73,7 +73,7 @@
   "Language": "Γλώσσα",
   "Language: %s": "Γλώσσα: %s",
   "Replay tips": "Επανάληψη υποδείξεων",
-  "No ads, no account, no tracking. Plays offline.": "Χωρίς διαφημίσεις, λογαριασμό ή παρακολούθηση. Παίζει εκτός σύνδεσης.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Χωρίς διαφημίσεις, χωρίς λογαριασμό. Παίζεται εκτός σύνδεσης. Στέλνει ανώνυμα στατιστικά χρήσης (μπορείτε να το απενεργοποιήσετε).",
   "Journey": "Διαδρομή",
   "1 board cleared": "1 παζλ λύθηκε",
   "%d boards cleared": "%d παζλ λύθηκαν",
@@ -149,5 +149,7 @@
   "Larger text": "Μεγαλύτερο κείμενο",
   "Makes all text a quarter larger.": "Μεγαλώνει όλο το κείμενο κατά ένα τέταρτο.",
   "High contrast": "Υψηλή αντίθεση",
-  "Uses the strongest text colours for easier reading.": "Χρησιμοποιεί τα πιο έντονα χρώματα κειμένου για ευκολότερη ανάγνωση."
+  "Uses the strongest text colours for easier reading.": "Χρησιμοποιεί τα πιο έντονα χρώματα κειμένου για ευκολότερη ανάγνωση.",
+  "Share anonymous usage statistics": "Κοινοποίηση ανώνυμων στατιστικών χρήσης",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει ανώνυμες μετρήσεις ανοιγμάτων της εφαρμογής και χρόνου παιχνιδιού στον δικό μας διακομιστή. Απενεργοποιήστε το για να σταματήσει η αποστολή και να διαγραφούν από αυτή τη συσκευή."
 }

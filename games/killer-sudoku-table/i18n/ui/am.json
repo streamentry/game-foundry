@@ -83,7 +83,7 @@
   "%s, selected": "%s፣ ተመርጧል",
   "Start this board again": "ይህን ሰሌዳ እንደገና ጀምር",
   "A wrong number is slashed at once when Check as I go is on.": "በሂደት ፈትሽ በርቶ ሳለ የተሳሳተ ቁጥር ወዲያው ይሰመራል።",
-  "No ads, no account, no tracking. Plays offline.": "ማስታወቂያ የለም፣ መለያ የለም፣ መከታተል የለም። ከመስመር ውጪ ይጫወታል።",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "ማስታወቂያ የለም፣ መለያ የለም። ያለ በይነመረብ ይሠራል። ስም-አልባ የአጠቃቀም ስታቲስቲክስ ይልካል (ማጥፋት ይችላሉ)።",
   "Journey": "ጉዞ",
   "Solved %d of %d": "ከ%d ውስጥ %d ተፈትተዋል",
   "More boards": "ተጨማሪ ሰሌዳዎች",
@@ -119,5 +119,7 @@
   "Two Hundred": "ሁለት መቶ",
   "Today's board is solved.": "የዛሬው ሰሌዳ ተፈትቷል።",
   "A new board is ready today.": "ዛሬ አዲስ ሰሌዳ ዝግጁ ነው።",
-  "%d-day streak.": "የ%d ቀን ተከታታይ።"
+  "%d-day streak.": "የ%d ቀን ተከታታይ።",
+  "Share anonymous usage statistics": "ስም-አልባ የአጠቃቀም ስታቲስቲክስ አጋራ",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "የመተግበሪያ መክፈቻዎችን እና የጨዋታ ጊዜን ስም-አልባ ቆጠራዎች ወደ የራሳችን አገልጋይ ይልካል። መላክን ለማቆም እና ከዚህ መሣሪያ ለመሰረዝ ያጥፉት።"
 }

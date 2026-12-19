@@ -26,7 +26,7 @@
  "Start over": "Recomeçar",
  "Previous deal": "Partida anterior",
  "Language: %s": "Idioma: %s",
- "No ads, no account, no tracking. Plays offline.": "Sem anúncios, sem conta, sem rastreamento. Funciona offline.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Sem anúncios, sem conta. Funciona offline. Envia estatísticas de uso anônimas (você pode desativar).",
  "Language": "Idioma",
  ", chosen": ", escolhida",
  "Back": "Voltar",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Só jogos ganháveis",
  "Show pairs": "Mostrar pares",
- ", pairs with it": ", forma par com ela"
+ ", pairs with it": ", forma par com ela",
+ "Share anonymous usage statistics": "Compartilhar estatísticas de uso anônimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia contagens anônimas de aberturas do app e do tempo de jogo para o nosso próprio servidor. Desative para parar o envio e apagá-las deste dispositivo."
 }

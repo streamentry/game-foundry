@@ -26,7 +26,7 @@
  "Start over": "Започни отначало",
  "Previous deal": "Предишно раздаване",
  "Language: %s": "Език: %s",
- "No ads, no account, no tracking. Plays offline.": "Без реклами, без акаунт и без проследяване. Работи без интернет.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без акаунт. Работи офлайн. Изпраща анонимна статистика за използването (можете да я изключите).",
  "Language": "Език",
  ", chosen": ", избрана",
  "Back": "Назад",
@@ -96,5 +96,7 @@
  "= 13": "= 13",
  "Only winnable deals": "Само печеливши",
  "Show pairs": "Показвай двойки",
- ", pairs with it": ", прави двойка с нея"
+ ", pairs with it": ", прави двойка с нея",
+ "Share anonymous usage statistics": "Споделяне на анонимна статистика за използването",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Изпраща анонимен брой отваряния на приложението и време за игра до нашия собствен сървър. Изключете, за да спрете изпращането и да ги изтриете от това устройство."
 }

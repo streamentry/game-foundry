@@ -32,5 +32,7 @@
  "%d people went their own way.\nNothing to collect. Nothing to lose.": "På egen vei: %d\nIngenting å samle. Ingenting å tape.",
  "A moment of your own": "Et øyeblikk for deg selv",
  "Resume or end your walk.\nYour time is yours.": "Fortsett eller avslutt turen.\nTiden er din egen.",
- "Across all your walks: %d": "På alle turene dine: %d"
+ "Across all your walks: %d": "På alle turene dine: %d",
+ "Share anonymous usage statistics": "Share anonymous usage statistics",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
 }

@@ -94,7 +94,7 @@
  "Draw: when nothing fits, draw from the boneyard. Block: no drawing, you pass. Changing it starts a new game.": "Со влечење: кога ништо не одговара, влечете од купот. Со блокада: без влечење, прескокнувате. Промената започнува нова игра.",
  "Sharp counts the tiles it can see. The round goes on.": "Острото ги брои плочките што ги гледа. Рундата продолжува.",
  "Out with all your tiles scores the pips left in the other hand. A blocked round scores the difference. First to 100 wins.": "Ослободувањето од сите плочки носи точки што останале во другата рака. Блокирана рунда носи разлика. Победува првиот до 100.",
- "No ads, no account, no tracking. Plays offline.": "Без реклами, без сметка, без следење. Работи без мрежа.",
+ "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Без реклами, без сметка. Се игра офлајн. Испраќа анонимна статистика за користење (можете да ја исклучите).",
  "Language": "Јазик",
  "View the table": "Погледни ја масата",
  "Tap any tile to lead.": "Допрете која било плочка за да започнете.",
@@ -129,5 +129,7 @@
  "Gold bar under a tile: the last one played": "Златна лента под плочка: последно одиграната",
  "Gold marker above a tile: where the hint points": "Златна ознака над плочка: накај каде покажува советот",
  "Face-down tiles: the computer's hand": "Плочки со лицето надолу: раката на компјутерот",
- "Pips: the total on your tiles": "Точки: збирот на вашите плочки"
+ "Pips: the total on your tiles": "Точки: збирот на вашите плочки",
+ "Share anonymous usage statistics": "Сподели анонимна статистика за користење",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Испраќа анонимен број на отворања на апликацијата и време на играње до нашиот сопствен сервер. Исклучете за да престане испраќањето и да се избришат од овој уред."
 }

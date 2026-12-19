@@ -270,7 +270,7 @@ func open_menu() -> void:
 	_button(pick, "Previous deal", func() -> void:
 		close_sheets()
 		host.new_deal(maxi(1, host.deal_no - 1)))
-	Look.label(v, "No ads, no account, no tracking. Plays offline.", host.f_ui, 16, SOFT_INK)
+	Look.label(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", host.f_ui, 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
 
 

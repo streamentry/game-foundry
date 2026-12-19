@@ -66,7 +66,7 @@
   "Start over": "Ricomincia",
   "Previous deal": "Mano precedente",
   "Language: %s": "Lingua: %s",
-  "No ads, no account, no tracking. Plays offline.": "Niente pubblicità, niente account, niente tracciamento. Gioca offline.",
+  "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).": "Niente pubblicità, nessun account. Si gioca offline. Invia statistiche d'uso anonime (puoi disattivarle).",
   "Today's deal · cleared": "Mano di oggi · completata",
   "Today's deal": "Mano di oggi",
   "This week: %d of 7 daily deals cleared": "Questa settimana: %d mani del giorno completate su 7",
@@ -108,5 +108,7 @@
   "Plays soft sounds for taps, mistakes and solved boards.": "Riproduce suoni leggeri per tocchi, errori e tavoli risolti.",
   "Gives a light vibration for taps, mistakes and solved boards.": "Dà una leggera vibrazione per tocchi, errori e tavoli risolti.",
   "Makes all text a quarter larger.": "Ingrandisce tutto il testo di un quarto.",
-  "Uses the strongest text colours for easier reading.": "Usa i colori di testo più forti per leggere più facilmente."
+  "Uses the strongest text colours for easier reading.": "Usa i colori di testo più forti per leggere più facilmente.",
+  "Share anonymous usage statistics": "Condividi statistiche d'uso anonime",
+  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Invia al nostro server conteggi anonimi delle aperture dell'app e del tempo di gioco. Disattivalo per interrompere l'invio e cancellarli da questo dispositivo."
 }
