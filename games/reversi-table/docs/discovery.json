@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "game_slug": "reversi-table",
+  "stage": "draft",
+  "player_job": "Play Reversi offline against a fair computer or face to face on one phone, with passes shown clearly and no ads, timers or account.",
+  "distinctness": "Our only disc-flipping territory game; differs from Four in a Row Table (drop and connect) and Checkers Porch (jumping). Original walnut-and-felt art, named neighbours Iris, Marek and Odile; no competitor names, art or trade dress.",
+  "stop_test": "If 28 days after release the app is not in the top 50 for 'reversi offline' in the iTunes Search API and App Store Search impressions stay under 100 (owner-read analytics), stop investing in this intent.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "reversi offline",
+      "secondary_queries": [
+        "reversi two player",
+        "reversi no ads",
+        "reversi"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "iTunes Search API https://itunes.apple.com/search?term=reversi+offline&country=us&entity=software&limit=10 ; customer-review RSS https://itunes.apple.com/us/rss/customerreviews/id=427735154/sortBy=mostRecent/json",
+        "observed_on": "2026-12-20",
+        "metric": "top 8 results by rating count: 0, 0, 0, 2196, 4, 0, 875, 4; no volume figure available",
+        "value": null,
+        "coverage": "US App Store, English, one observation; Play Store not yet observed",
+        "competitor_audit": "Leader 'Reversi.' (Optime Software, 2,196 ratings, 4.56, v1.40) and 'Reversi - Classic Game' (OutOfTheBit, 875 ratings, 4.59, v7.40). Of 28 recent 1-3 star reviews of the leader (feed window 2015-2024): ads and forced video ads (about 12), perceived cheating or extra computer moves (about 6), skipped turns without explanation, no offline play (2020), clipboard-access warning (2022), 'this is Othello not Reversi' rules confusion, tablet full-screen. Newest results are 0-4 rating newcomers, so the field is not defended by recent updates. Strongest free alternative: the leader itself; no paid leader observed.",
+        "gap": "Passes shown with a banner and reason, every computer move replayed disc by disc (no apparent cheating), variant named on the result card, no ads, plays offline, three fixed-strength neighbours."
+      },
+      "metadata_file": "games/reversi-table/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays fully offline with no account",
+      "build_evidence": "no network calls except the optional usage-statistics switch",
+      "test_evidence": "tests/test_scene.gd (not yet run)"
+    },
+    {
+      "claim": "Passes are shown with a banner and reason",
+      "build_evidence": "DESIGN.md Core loop; qa_mode('pass')",
+      "test_evidence": "tests/test_rules.gd next_side checks (not yet run)"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": "Search-API rank is not install data; no demand volume observed."
+  }
+}
