@@ -46,3 +46,9 @@ Real iOS/Android devices, the iPad (simulator or hardware), players aged 40+, na
 
 ## Next suggested step
 Check 1.3.0 on the iPad simulator before the next layout change; native reviewers for de, fr, es, ja, zh_CN first.
+
+## Store (2026-12-19)
+- Builds from 0a8dcafe (all 38 CI checks green; merged as 05057c27): iOS 1.3.0 (13) IPA, Android 1.3.0 (13) AAB, signed by `build_all.sh`. Build 12 was uploaded to App Store Connect before a CI-only fix and was not submitted.
+- **iOS:** the rejected 1.1.0 version became 1.3.0 with build 13 attached; name "Tangram Atelier: Shape Puzzle", en-US text, 49 localized listings, 7 new 6.9-inch screenshots and review notes (explaining the guideline 4 fix) set through the API. Resubmitted in App Store Connect (Update Review, then Resubmit to App Review). State read back by API: **WAITING_FOR_REVIEW**. An empty draft submission created by `asc_submit.py` could not be cancelled by API; it holds no items.
+- **Google Play:** AAB 13 committed to production with the en-US listing, graphics, 7 screenshots and release notes (`play_publish.py`), then 86 localized listings (`i18n_store.py play`). Publishing overview: **Changes in review** (managed publishing off). Play keeps its approved title "Tangram Atelier: Brain Puzzle".
+- Not approved or live on either store yet. `asc_media.py` now also edits a REJECTED version.
