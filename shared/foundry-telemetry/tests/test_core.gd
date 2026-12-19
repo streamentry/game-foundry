@@ -1,6 +1,7 @@
 extends SceneTree
-## Contract tests for telemetry_core.gd (opt-in, allowlists, bounded queue, retry, opt-out) with a fake
-## clock, store and server. The fake server decrypts the real envelope and applies the factory
+## Contract tests for telemetry_core.gd (default-on and opt-in policies, allowlists, bounded queue,
+## retry, opt-out) with a fake clock, store and server. Most cases run the opt-in policy so each step
+## starts from a known empty state; _default_on_policy covers what players get by default. The fake server decrypts the real envelope and applies the factory
 ## service's own validation rules, so a wire or schema drift fails here.
 
 const Core := preload("../telemetry_core.gd")
@@ -31,6 +32,7 @@ var _n := 0
 
 func _initialize() -> void:
 	_unconfigured_is_silent()
+	_default_on_policy()
 	_off_by_default()
 	_lifecycle_events()
 	_allowlists()
@@ -56,7 +58,8 @@ func _expect(ok: bool, what: String) -> void:
 
 func _cfg(extra: Dictionary = {}) -> Dictionary:
 	var c := {"endpoint": "https://telemetry.example.test", "key": KEY, "kid": "v1", "app": "com.example.testgame",
-		"environment": "production", "platform": "android", "version": "1.2.3", "os": "14", "device": "mobile", "locale": "en-US"}
+		"environment": "production", "platform": "android", "version": "1.2.3", "os": "14", "device": "mobile", "locale": "en-US",
+		"policy": "opt_in"}
 	c.merge(extra, true)
 	return c
 
@@ -120,6 +123,7 @@ func _unconfigured_is_silent() -> void:
 	var bad_configs := [
 		{"endpoint": ""}, {"endpoint": "http://insecure.example.test"}, {"key": ""}, {"key": "short"},
 		{"app": ""}, {"app": "Has Capitals"}, {"platform": "plan9"}, {"environment": "prod"}, {"kid": "bad kid!"},
+		{"policy": "always"},
 	]
 	for extra in bad_configs:
 		var r := _new(extra)
@@ -133,6 +137,46 @@ func _unconfigured_is_silent() -> void:
 	var missing := Core.new({}, FakeStore.new())
 	missing.set_consent(true)
 	_expect(not missing.available() and not missing.consent(), "empty config is silent")
+	var r2 := _new({"key": "", "policy": "default_on"})
+	_expect(not r2[0].consent() and r2[1].saves == 0, "default-on without a key stores nothing (forks and dev builds stay dark)")
+
+
+## The owner's policy (2026-12-19): a configured build sends from first launch without a prompt; the
+## Settings switch turns it off for good, wiping the id and queue; turning it back on starts a new id.
+func _default_on_policy() -> void:
+	var plain := _cfg()
+	plain.erase("policy")
+	var by_default := Core.new(plain, FakeStore.new())
+	_expect(by_default.consent(), "no policy in the config means default-on")
+	var store := FakeStore.new()
+	var a: RefCounted = _new({"policy": "default_on"}, store)[0]
+	_expect(a.consent() and not a.opted_out(), "first launch starts enabled with no prompt")
+	_expect(_names(a) == ["first_open"] and store.saves > 0, "first launch queues first_open and saves it")
+	var install: String = a.install_id_for_privacy()
+	a.foreground()
+	var b: RefCounted = _new({"policy": "default_on"}, store, START + MIN)[0]
+	_expect(b.consent() and b.install_id_for_privacy() == install, "restart keeps the same install id")
+	_expect(_names(b).count("first_open") == 1, "restart does not queue a second first_open")
+	b.set_consent(false)
+	_expect(not b.consent() and b.opted_out() and b.pending() == 0, "switch off: disabled, queue empty")
+	_expect(store.data.get("opted_out") == true and store.data.get("install_id") == "" and (store.data.get("queue") as Array).is_empty(),
+		"switch off: only the choice stays on disk")
+	_expect(not JSON.stringify(store.data).contains(install), "switch off: install id gone from disk")
+	var saves_before := store.saves
+	var c: RefCounted = _new({"policy": "default_on"}, store, START + 2 * MIN)[0]
+	_expect(not c.consent() and c.opted_out() and c.pending() == 0, "opt-out survives a restart; default-on does not override it")
+	c.foreground()
+	_expect(not c.track("level_complete", {"level": 1}) and store.saves == saves_before, "after opt-out nothing is queued or written")
+	_expect(c.build_request().is_empty(), "after opt-out nothing is sent")
+	c.set_consent(true)
+	_expect(c.consent() and not c.opted_out() and c.install_id_for_privacy() != install, "turning it back on starts a new install id")
+	_expect(_names(c) == ["first_open"], "turning it back on queues first_open for the new id")
+	store.data = {"consent": true, "install_id": "nope"}
+	var d: RefCounted = _new({"policy": "default_on"}, store)[0]
+	_expect(d.consent() and d.install_id_for_privacy() != "nope", "unreadable state under default-on starts a fresh install id")
+	store.data = {"opted_out": "yes"}
+	var e: RefCounted = _new({"policy": "default_on"}, store)[0]
+	_expect(e.consent(), "only a real boolean opt-out counts")
 
 
 func _off_by_default() -> void:
@@ -369,6 +413,7 @@ func _opt_out_clears_everything() -> void:
 	_expect(not core.consent() and core.pending() == 0 and core.install_id_for_privacy() == "", "opt-out clears queue and install id")
 	_expect(store.data.get("consent") == false and store.data.get("install_id") == "" and (store.data.get("queue") as Array).is_empty(),
 		"persisted state holds no ids or events after opt-out")
+	_expect(store.data.get("opted_out") == true and core.opted_out(), "the opt-out itself is remembered")
 	_expect(not JSON.stringify(store.data).contains(old_install), "old install id is gone from disk")
 	core.finish_flight(req["batch"], 429, "30") # late response from before the opt-out
 	_expect(core.next_delay_ms() == -1 and core.build_request().is_empty(), "in-flight response after opt-out is ignored")

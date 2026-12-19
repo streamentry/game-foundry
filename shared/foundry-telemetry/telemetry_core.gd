@@ -1,14 +1,18 @@
 extends RefCounted
-## Opt-in usage telemetry core for the factory service. No nodes, no network, no engine singletons
+## Usage telemetry core for the factory service. No nodes, no network, no engine singletons
 ## beyond Time/Crypto defaults, so every rule is testable headless with injected hooks.
 ##
 ## Contract (telemetry repo sdk/NATIVE.md):
-##  - Off until set_consent(true). Missing or invalid config makes every method a silent no-op.
+##  - Consent policy "default_on" (the default, owner decision 2026-12-19): a configured build starts
+##    enabled on first launch; set_consent(false) from the Settings switch turns it off and the choice
+##    is kept across launches. Policy "opt_in": off until set_consent(true).
+##  - Missing or invalid config makes every method a silent no-op that stores nothing.
 ##  - Random install, session and event UUIDs. No hardware, advertising, IP or user-agent data.
 ##  - Allowlisted event names and property keys, bounded values, no user content.
 ##  - Bounded queue (500 events, 256 KiB), events older than 7 days pruned, stable event ids on retry.
 ##  - Game logic never waits: callers ask prepare_batch(), seal it on a worker thread and send it.
-##  - set_consent(false) clears the queue and the install id and ignores in-flight responses.
+##  - set_consent(false) clears the queue and the install id, records the opt-out and ignores
+##    in-flight responses.
 
 const Wire := preload("telemetry_wire.gd")
 
@@ -25,6 +29,8 @@ const SCHEMA := 1
 
 const PLATFORMS := ["ios", "android", "macos", "windows", "linux", "web", "other"]
 const ENVIRONMENTS := ["production", "development", "staging"]
+const POLICIES := ["default_on", "opt_in"]
+const DEFAULT_POLICY := "default_on"
 
 ## Property keys a game may send. Money and transaction keys of the service allowlist are left out
 ## on purpose: these games have no purchases or ads, and a monetisation field is a policy decision.
@@ -64,7 +70,7 @@ var _code_re := RegEx.new()
 var _rng := RandomNumberGenerator.new()
 
 
-## cfg: endpoint, key, kid, app, environment, platform, version, os, device, locale (strings).
+## cfg: endpoint, key, kid, app, environment, platform, version, os, device, locale, policy (strings).
 ## store: any object with load_state() -> Dictionary and save_state(Dictionary).
 ## hooks (all optional): now_ms, uuid, rand (0..1), nonce (12 bytes) as Callables.
 func _init(cfg: Dictionary, store: Object, hooks: Dictionary = {}) -> void:
@@ -79,8 +85,8 @@ func _init(cfg: Dictionary, store: Object, hooks: Dictionary = {}) -> void:
 	for n in DEFAULT_EVENTS:
 		_allowed[n] = true
 	_configured = _config_ok()
-	if _configured:
-		_load()
+	if _configured and not _load() and _cfg["policy"] == "default_on":
+		_turn_on() # first launch (or unreadable file) under the default-on policy
 
 
 # ---- public API ------------------------------------------------------------------------------
@@ -92,6 +98,11 @@ func available() -> bool:
 
 func consent() -> bool:
 	return _configured and bool(_state.get("consent", false))
+
+
+## True when the player turned telemetry off. The choice is stored and outlives restarts.
+func opted_out() -> bool:
+	return _configured and bool(_state.get("opted_out", false))
 
 
 ## Adds game-specific event names to the allowlist (must match [A-Za-z0-9][A-Za-z0-9_.-]{0,63}).
@@ -107,13 +118,11 @@ func set_consent(on: bool) -> void:
 	if on:
 		if consent():
 			return
-		_state = _fresh_state()
-		_state["consent"] = true
-		_state["install_id"] = str(_uuid.call())
-		_enqueue("first_open", {})
+		_turn_on()
 	else:
 		_generation += 1
 		_state = _fresh_state()
+		_state["opted_out"] = true # remember the choice; no id and no events stay on disk
 		_session = ""
 		_active = false
 		_active_day = ""
@@ -292,21 +301,36 @@ func _config_ok() -> bool:
 	if not PLATFORMS.has(str(_cfg.get("platform", "other"))):
 		return false
 	_cfg["platform"] = str(_cfg.get("platform", "other"))
+	if not POLICIES.has(str(_cfg.get("policy", DEFAULT_POLICY))):
+		return false
+	_cfg["policy"] = str(_cfg.get("policy", DEFAULT_POLICY))
 	return true
 
 
 func _fresh_state() -> Dictionary:
-	return {"schema": SCHEMA, "consent": false, "install_id": "", "queue": []}
+	return {"schema": SCHEMA, "consent": false, "opted_out": false, "install_id": "", "queue": []}
 
 
-func _load() -> void:
+func _turn_on() -> void:
+	_state = _fresh_state()
+	_state["consent"] = true
+	_state["install_id"] = str(_uuid.call())
+	_enqueue("first_open", {})
+
+
+## Restores the saved state. Returns true when the file records a choice (on with a valid install id,
+## or an opt-out); false for a first launch or an unreadable file, where the policy decides.
+func _load() -> bool:
 	_state = _fresh_state()
 	var saved: Variant = _store.load_state() if _store != null else {}
 	if not (saved is Dictionary):
-		return
+		return false
 	var s: Dictionary = saved
-	if s.get("consent", false) != true or not _is_uuid(str(s.get("install_id", ""))):
-		return
+	if _is_true(s.get("opted_out")):
+		_state["opted_out"] = true
+		return true
+	if not _is_true(s.get("consent")) or not _is_uuid(str(s.get("install_id", ""))):
+		return false
 	_state["consent"] = true
 	_state["install_id"] = str(s["install_id"])
 	var now := int(_now.call())
@@ -319,6 +343,7 @@ func _load() -> void:
 					"name": e["name"], "occurred_at": int(e["occurred_at"]), "props": _clean_props(e.get("props", {}))})
 	_state["queue"] = queue
 	_prune(now)
+	return true
 
 
 func _event_ok(e: Variant) -> bool:
@@ -418,6 +443,10 @@ func _full_match(pattern: String, text: String) -> bool:
 	var re := RegEx.new()
 	re.compile(pattern)
 	return re.search(text) != null
+
+
+func _is_true(v: Variant) -> bool:
+	return typeof(v) == TYPE_BOOL and v
 
 
 func _is_uuid(text: String) -> bool:

@@ -1,17 +1,20 @@
 extends Node
-## Opt-in usage telemetry for a Godot game: one child node that owns the HTTP request, timers and
-## app lifecycle hooks around telemetry_core.gd. Read README.md before using it in a shipped game.
+## Usage telemetry for a Godot game, run as the autoload "FoundryTelemetry" that
+## tools/sync_foundry_telemetry.py registers. It owns the HTTP request, timers, app lifecycle hooks
+## and the Settings switch around telemetry_core.gd. See README.md.
 ##
-## Usage (only after the owner has reconciled the store privacy declarations):
-##   var telemetry := preload("res://scripts/telemetry/telemetry.gd").new()
-##   add_child(telemetry)
-##   if telemetry.available():                    # false when no build-time config: nothing runs
-##       settings_toggle.button_pressed = telemetry.consent()
-##   telemetry.set_consent(true)                  # only from an explicit player choice
-##   telemetry.track("level_complete", {"level": 12})
+## On by default (owner decision 2026-12-19): a build with config starts sending coarse usage events
+## on first launch, with no prompt. The "Share anonymous usage statistics" switch turns it off; that
+## wipes the queue and install id, cancels a send in flight and stays off across launches. Without
+## build-time config (res://telemetry.cfg, never committed) available() is false, no switch is shown
+## and nothing is stored or sent.
 ##
-## Off by default: nothing is stored or sent until set_consent(true). Without build-time config
-## (res://telemetry.cfg, never committed) available() is false and every call does nothing.
+## The switch appears by itself right after the parlor-kit "High contrast" switch
+## (DisplayHighContrastToggle) wherever a game builds its display settings. A game without those
+## switches calls one of:
+##   Telemetry.switch_after(existing_toggle)   # copies the look of a toggle the game already shows
+##   Telemetry.switch_in(container)            # plain CheckButton at the end of a container
+## with `const Telemetry := preload("res://scripts/telemetry/telemetry.gd")`.
 
 const Core := preload("telemetry_core.gd")
 const Store := preload("telemetry_store.gd")
@@ -19,6 +22,15 @@ const Store := preload("telemetry_store.gd")
 const CONFIG_PATH := "res://telemetry.cfg"
 const HEARTBEAT_SECONDS := 60.0
 const REQUEST_TIMEOUT_SECONDS := 10.0
+const AUTOLOAD_PATH := "/root/FoundryTelemetry"
+
+## Player-facing text. Each game's string table translates these keys (tools/sync_foundry_telemetry.py
+## merges i18n/strings.json into it); Godot's auto-translation shows the player's language.
+const SWITCH_LABEL := "Share anonymous usage statistics"
+const SWITCH_DESCRIPTION := "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
+const SWITCH_NAME := "TelemetryShareToggle"
+## The parlor-kit display switch the telemetry switch follows (shared/parlor-kit/display.gd).
+const ANCHOR_NAME := "DisplayHighContrastToggle"
 
 var core: RefCounted = null
 var _store: RefCounted = null
@@ -49,6 +61,7 @@ func _ready() -> void:
 	_heartbeat_timer.wait_time = HEARTBEAT_SECONDS
 	_heartbeat_timer.timeout.connect(_on_heartbeat)
 	add_child(_heartbeat_timer)
+	get_tree().node_added.connect(_on_node_added)
 	if core.consent():
 		_enter_foreground()
 
@@ -73,10 +86,11 @@ func set_consent(on: bool) -> void:
 		_flush_timer.stop()
 		_heartbeat_timer.stop()
 		if not _flight.is_empty():
-			_http.cancel_request()
+			_http.cancel_request() # the late response is never applied
 		_flight = {}
-		core.set_consent(false)
-		_store.wipe()
+		core.set_consent(false) # rewrites the file with the opt-out only: no id, no events
+		_store.wipe_temp()
+	_sync_switches()
 
 
 func track(event_name: String, props: Dictionary = {}) -> void:
@@ -96,6 +110,121 @@ func pending() -> int:
 ## For an explicit privacy action only (for example "show my telemetry id"). Never log it.
 func install_id_for_privacy() -> String:
 	return core.install_id_for_privacy() if core != null else ""
+
+
+# ---- Settings switch -------------------------------------------------------------------------
+
+## The running autoload, or null (not registered, or a test without it).
+static func instance() -> Node:
+	var loop := Engine.get_main_loop()
+	if loop is SceneTree:
+		return (loop as SceneTree).root.get_node_or_null(AUTOLOAD_PATH)
+	return null
+
+
+## Adds the switch right after `anchor`, copying its look. Returns null without config.
+static func switch_after(anchor: BaseButton) -> BaseButton:
+	var t := instance()
+	return t.attach_switch(anchor) if t != null else null
+
+
+## Adds a plain switch at the end of `parent`. Returns null without config.
+static func switch_in(parent: Node) -> BaseButton:
+	var t := instance()
+	return t.add_switch(parent) if t != null else null
+
+
+func attach_switch(anchor: BaseButton) -> BaseButton:
+	if not available() or not is_instance_valid(anchor) or anchor.get_parent() == null:
+		return null
+	var parent := anchor.get_parent()
+	var existing := parent.get_node_or_null(SWITCH_NAME) as BaseButton
+	if existing != null:
+		return existing
+	var button: BaseButton
+	if anchor is CheckButton or anchor is CheckBox:
+		button = anchor.duplicate(0) as BaseButton
+		for connection in button.toggled.get_connections():
+			button.toggled.disconnect(connection["callable"])
+		for connection in button.pressed.get_connections():
+			button.pressed.disconnect(connection["callable"])
+	else:
+		# A plain button shows its state only in its own text or colour. The switch label is
+		# fixed, so it gets a real switch that shows on/off, dressed in the anchor's look.
+		button = CheckButton.new()
+		_copy_look(anchor, button)
+	_dress(button)
+	if parent is BoxContainer and not (parent as BoxContainer).vertical and button is Button:
+		# In a row a wrapping label has no width to wrap into and grows very tall: keep one line.
+		(button as Button).autowrap_mode = TextServer.AUTOWRAP_OFF
+	parent.add_child(button)
+	parent.move_child(button, anchor.get_index() + 1)
+	return button
+
+
+func add_switch(parent: Node) -> BaseButton:
+	if not available() or not is_instance_valid(parent):
+		return null
+	var existing := parent.get_node_or_null(SWITCH_NAME) as BaseButton
+	if existing != null:
+		return existing
+	var button := CheckButton.new()
+	_dress(button)
+	parent.add_child(button)
+	return button
+
+
+const _LOOK_COLORS := [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color",
+	&"font_focus_color", &"font_outline_color"]
+const _LOOK_BOXES := [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]
+
+
+static func _copy_look(from: Control, to: Control) -> void:
+	if from.has_theme_font_override(&"font"):
+		to.add_theme_font_override(&"font", from.get_theme_font(&"font"))
+	if from.has_theme_font_size_override(&"font_size"):
+		to.add_theme_font_size_override(&"font_size", from.get_theme_font_size(&"font_size"))
+	for item in _LOOK_COLORS:
+		if from.has_theme_color_override(item):
+			to.add_theme_color_override(item, from.get_theme_color(item))
+	for item in _LOOK_BOXES:
+		if from.has_theme_stylebox_override(item):
+			to.add_theme_stylebox_override(item, from.get_theme_stylebox(item))
+	to.theme = from.theme
+	to.size_flags_horizontal = from.size_flags_horizontal
+	to.custom_minimum_size = from.custom_minimum_size
+	to.focus_mode = from.focus_mode
+
+
+func _dress(button: BaseButton) -> void:
+	button.name = SWITCH_NAME
+	button.toggle_mode = true
+	button.text = SWITCH_LABEL
+	if button is Button:
+		# The label is longer than most settings labels: wrap it instead of widening the column.
+		(button as Button).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		(button as Button).clip_text = false
+	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44.0)
+	button.accessibility_name = SWITCH_LABEL
+	button.accessibility_description = SWITCH_DESCRIPTION
+	button.tooltip_text = ""
+	button.set_pressed_no_signal(consent())
+	button.add_to_group(SWITCH_NAME)
+	button.toggled.connect(set_consent)
+
+
+func _sync_switches() -> void:
+	if not is_inside_tree():
+		return
+	for node in get_tree().get_nodes_in_group(SWITCH_NAME):
+		(node as BaseButton).set_pressed_no_signal(consent())
+
+
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton and node.name == ANCHOR_NAME:
+		(func() -> void:
+			if is_instance_valid(node) and node.is_inside_tree():
+				attach_switch(node as BaseButton)).call_deferred()
 
 
 # ---- config ----------------------------------------------------------------------------------

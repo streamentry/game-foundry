@@ -1,7 +1,8 @@
 extends RefCounted
-## Local state for telemetry: consent flag, random install id and the unsent queue, as one small
-## JSON file in user://. Writes go to a temp file first so an app kill never leaves half a file.
-## Nothing here is sent anywhere by itself.
+## Local state for telemetry: the player's choice, random install id and the unsent queue, as one
+## small JSON file in user://. After an opt-out the file holds only the choice (no id, no events).
+## Writes go to a temp file first so an app kill never leaves half a file. Nothing here is sent
+## anywhere by itself.
 
 var path := "user://foundry_telemetry.json"
 
@@ -27,7 +28,14 @@ func save_state(state: Dictionary) -> void:
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
 
 
-## Deletes everything telemetry has stored on this device.
+## Deletes a leftover temp file (an interrupted write may hold old events).
+func wipe_temp() -> void:
+	var tmp := path + ".tmp"
+	if FileAccess.file_exists(tmp):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+
+
+## Deletes everything telemetry has stored on this device, including the opt-out choice.
 func wipe() -> void:
 	for p in [path, path + ".tmp"]:
 		if FileAccess.file_exists(p):
