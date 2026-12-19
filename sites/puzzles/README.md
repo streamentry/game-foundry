@@ -41,7 +41,7 @@ python3 tools/store_catalog/site_store_live.py         # refresh live store stat
 python3 tools/store_catalog/site.py                    # build public/ (needs Pillow)
 python3 -m unittest tools.tests.test_puzzle_site       # check the built output
 cd sites/puzzles && npm test                           # Worker routing and header tests
-cd sites/puzzles && npx wrangler deploy                # deploy (Cloudflare credentials)
+cd sites/puzzles && ../../games/evergrove/site/node_modules/.bin/wrangler deploy   # deploy (Cloudflare credentials)
 python3 tools/store_catalog/site_indexnow.py           # tell IndexNow engines what changed today
 ```
 
