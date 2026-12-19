@@ -363,6 +363,10 @@
    "See who is winning the trick"
   ],
   [
+   "last",
+   "Missed a trick? See it again"
+  ],
+  [
    "hand",
    "Every hand scored line by line"
   ],
