@@ -87,10 +87,10 @@ Defined for later, store-provided measurement only; the game records nothing and
 `tests/test_undo_stress.gd`: 1,557 seeded random actions over 33 hands and 5 games, 566 undos and 188 save → relaunch comparisons of the full state, double taps and corrupt saves. `tests/test_hint_legal.gd`: 200 seeded hands; every hint is legal and every reason is ≤ 16 words, ends with a full stop and has no exclamation mark.
 
 ## Languages
-- 74 in-game languages: English (master) and 73 machine drafts, all `native review pending` until a reviewer signs them off. No language is claimed as reviewed. Simplified and Traditional Chinese drafts exist in `i18n/pending/` but do not ship until bundled Noto Sans SC/TC subsets can be built (see that folder's README).
+- 76 in-game languages: English (master) and 75 machine drafts, all `native review pending` until a reviewer signs them off. No language is claimed as reviewed.
 - Every player-visible string (coach, status, hint reasons, help, menu, sheets, seat and card names, accessibility names) goes through `i18n/ui/*.json` → `tools/i18n_build.py` → `i18n/strings.csv` (152 strings). Placeholders keep the English order. Suit glyphs, digits and the title "Spades Table" stay as drawn.
 - Menu → Language lists "Device language" first, then each language by its own name. The choice is saved as an optional `lang` key (old saves load with the device language) and switching rebuilds the screen in place, offline.
-- Fonts: Alegreya and Manrope draw Latin; a bundled Lato Bold subset (OFL) draws extended Latin, Vietnamese, Greek and Cyrillic. Other scripts use device fonts, checked on macOS only. Arabic, Hebrew, Persian and Urdu run right to left; the card table keeps its physical seats.
+- Fonts: Alegreya and Manrope draw Latin; a bundled Lato Bold subset (OFL) draws extended Latin, Vietnamese, Greek and Cyrillic. Bundled Noto Sans SC/TC subsets (SIL OFL, `fonts/OFL-NotoSansCJK.txt`, about 140 KB each, cut by `tools/make_cjk_fonts.py`) draw Chinese, because iOS gives Godot no readable Chinese font. Other scripts use device fonts, checked on macOS only. Arabic, Hebrew, Persian and Urdu run right to left; the card table keeps its physical seats.
 - Gate: `tests/test_locales.gd` checks every shipped language on the play screen, bid pad, help, menu, last trick, hand end and win sheet at 375×667 and 414×896 with Larger text off and on, and requires more than 30 languages.
 
 ## Not doing
