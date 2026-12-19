@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Merge puzzle",
+  "also_called": [],
+  "seo_title": "Plant Merge Puzzle Offline, No Ads | Monsoon Arcology",
+  "meta_description": "Monsoon Arcology is a free, offline merge puzzle on a 4 by 4 board. The climate changes the rules every 15 moves. No timer, no ads, no account.",
+  "answer": "Monsoon Arcology is a free merge puzzle that plays fully offline, with no ads, no timer and no account. Plants grow from a Seed toward an Arcology on a 4 by 4 board. The climate changes the rules every 15 moves: Heatwave, Monsoon and Solar Bloom each reward a different habit, and a forecast always shows the next season.",
+  "how_to_play": [
+    "Swipe the board, press an arrow button, or use the arrow keys or W, A, S and D. Every plant and Water tile slides toward the edge you choose.",
+    "Two equal plants that meet in a line merge into the next growth stage, from a Seed up to a Living City. Water merges only with Water.",
+    "Each season lasts 15 moves that change the board. The forecast shows the next season and how many moves are left before it starts.",
+    "Reach an Arcology (tier 10) to win, then keep growing if you like. Undo is unlimited, and a swipe that moves nothing spawns nothing."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does each season do?",
+      "text": "Temperate uses the standard merges. Heatwave wilts each plant in the top row one stage unless it touches Water, and a Seed in the top row dies; plants of tier 7 and higher are not affected. Monsoon turns a Down swipe into a mudslide: the board slides twice, and each Seed directly below a plant of tier 3 or more is crushed. Solar Bloom makes two equal plants merge two stages up."
+    },
+    {
+      "heading": "How is a merge scored?",
+      "text": "A merge scores 2 to the power of the new stage's tier, so a merge into tier 3 scores 8. Two Water tiles merge into one Water tile and score 4."
+    }
+  ],
+  "tips": [
+    "Before a Heatwave, move a Water tile next to the plants in the top row. A plant that touches Water does not wilt.",
+    "In a Monsoon, check the Seeds before a Down swipe. A Seed directly below a plant of tier 3 or more will be crushed, so pick a different swipe while one sits in that spot.",
+    "In Solar Bloom, two equal plants merge two stages up. Two Sprouts become a Sapling in one swipe.",
+    "Keep at least one swipe that still moves. The game ends only when no swipe changes the board.",
+    "The Tip button suggests one swipe without spawning anything, and Undo takes back any move."
+  ],
+  "faq": [
+    {
+      "q": "What counts as the win?",
+      "a": "Reaching an Arcology, tier 10, sets the win. You can keep playing after that to grow the board further."
+    },
+    {
+      "q": "How do I see the next season?",
+      "a": "The forecast line names the next season and how many moves are left until it starts, so you can plan a swipe or two ahead."
+    },
+    {
+      "q": "What is the Journal?",
+      "a": "The Journal lists the plant stages you have grown and shows how many of them you have reached. The first time you grow a stage, the game announces it and records it there."
+    },
+    {
+      "q": "Can I change the text size?",
+      "a": "Yes. The Text button cycles between 100, 125 and 150 percent, and the choice is saved on this device."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "4 by 4 board, 15 moves per season, tier 10 Arcology win, no ads, account, timer, offline, Living City, Seed, Water merges, Solar Bloom jump, swipes that move nothing",
+      "file": "games/monsoon-arcology/docs/store/en-US.json"
+    },
+    {
+      "claim": "merge rules, Water merge scores 4, score is 2 to the power of the new tier, Heatwave wilt (tier 7 safe, Seed dies), Monsoon crush (tier 3, board slides twice), Solar jump, win tier, game over when no swipe moves",
+      "file": "games/monsoon-arcology/scripts/rules.gd"
+    },
+    {
+      "claim": "season order, 15-move season length, forecast line, Monsoon Water spawn share",
+      "file": "games/monsoon-arcology/scripts/climate.gd"
+    },
+    {
+      "claim": "Tip suggests one swipe and spawns nothing",
+      "file": "games/monsoon-arcology/scripts/hint.gd"
+    },
+    {
+      "claim": "stage names Seed, Sprout, Sapling",
+      "file": "games/monsoon-arcology/scripts/tile_view.gd"
+    },
+    {
+      "claim": "Undo, Tip, Journal, Text button, forecast label, first-growth announcement, W A S D and arrow keys",
+      "file": "games/monsoon-arcology/scripts/main.gd"
+    },
+    {
+      "claim": "text size 100, 125, 150 percent saved on the device; Living City at tier 11",
+      "file": "games/monsoon-arcology/README.md"
+    }
+  ]
+}

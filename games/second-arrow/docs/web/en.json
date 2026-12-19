@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Tap reaction puzzle",
+  "also_called": [],
+  "seo_title": "Tap Puzzle Offline, 60 Stages, No Ads | The Second Arrow",
+  "meta_description": "The Second Arrow is an offline tap puzzle with 60 stages. Tap each Second Arrow before it reaches the centre of the ridge. No ads, no account.",
+  "answer": "The Second Arrow is an offline tap puzzle with 60 stages, no account, no ads and no network. First Arrows always land, and you tap each Second Arrow before it reaches the centre of the ridge. Steadiness starts full and goes down when an arrow reaches the centre or a First Arrow lands. Each stage ends when every wave is cleared.",
+  "how_to_play": [
+    "During a First Arrow's countdown, press ABSORB or DODGE, or press neither. The First Arrow lands either way.",
+    "Tap a Second Arrow on the ridge to clear it, or press DISSOLVE NEAREST to clear the one closest to the centre.",
+    "Start runs the clock, and Pause stops it. Nothing moves while the game is paused. The first Start opens How to play, and Got it begins the run.",
+    "Clear every wave to finish a stage. The Steadiness arc in the centre and the number in the status line show how much is left, and the run ends at zero."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What lowers Steadiness?",
+      "text": "An arrow reaching the centre lowers Steadiness, and so does a First Arrow landing. Steadiness recovers slowly over time. A won stage shows one of three result lines: Still, Settled or Steady."
+    },
+    {
+      "heading": "How many stages and waves are there?",
+      "text": "There are 60 stages. Stage 1 starts with 6 waves, and the count rises by one every five stages to 17 waves at stage 60. Stage 1 is open at the start, and each win opens the next stage."
+    },
+    {
+      "heading": "What do the pace settings change?",
+      "text": "Slow pace drifts the arrows more slowly and leaves longer gaps between waves than Normal. Both paces use the same stages."
+    }
+  ],
+  "tips": [
+    "Pause when several arrows are close together. Nothing moves while the game is paused, so you can read the ridge before you tap.",
+    "If an arrow is about to reach the centre and you cannot reach it, DISSOLVE NEAREST clears the one closest to the centre.",
+    "Choose Slow pace if you want more time between waves. It keeps the same stages and drifts the arrows more slowly.",
+    "Leaving a stage saves it, and the app opens on that stage next time.",
+    "A hint appears after two losses of the same stage at the same pace, and a plainer hint follows after four."
+  ],
+  "faq": [
+    {
+      "q": "Is there a score?",
+      "a": "No. The Second Arrow has no score, streak or rank. A won stage shows one of three result lines: Still, Settled or Steady."
+    },
+    {
+      "q": "What is the First Arrow?",
+      "a": "The First Arrow is the arrow at the top of the screen with a countdown. It always lands, and ABSORB or DODGE is your choice during its countdown."
+    },
+    {
+      "q": "Can I choose a stage?",
+      "a": "Yes. Choose a stage from the Menu. Stage 1 is open at the start, and each win opens the next one."
+    },
+    {
+      "q": "Can I reduce motion?",
+      "a": "Yes. Reduce motion draws and taps the arrows on straight approach lines, without curves or sway. It does not change the rules."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no account, no ads, no network, 60 stages, First Arrows always land, Second Arrows tapped before the centre, Steadiness, Slow or Normal pace, text size up to 150 percent, reduce motion",
+      "file": "games/second-arrow/docs/store/en-US.json"
+    },
+    {
+      "claim": "stage count 60, waves 6 at stage 1 rising to 17 by stage 60, stage 1 open, win opens next, pace drift and gaps, Steadiness starts full and falls on centre arrival or landing, regen per second, Pause stops clock, ABSORB DODGE DISSOLVE NEAREST, Restart this stage, Choose a stage, leaving a stage saves it, hints after two and four losses, Reduce motion straight approach lines",
+      "file": "games/second-arrow/README.md"
+    },
+    {
+      "claim": "steadiness starts at maximum, regen per second, slow and normal drift speed, slow gap scale 1.5",
+      "file": "games/second-arrow/scripts/second_arrow_rules.gd"
+    },
+    {
+      "claim": "waves formula 6 plus one per five stages",
+      "file": "games/second-arrow/scripts/stages.gd"
+    },
+    {
+      "claim": "first arrow lands either way, rule line, result lines Still Settled Steady, no score streak or rank, hint text",
+      "file": "games/second-arrow/scripts/copy.gd"
+    }
+  ]
+}

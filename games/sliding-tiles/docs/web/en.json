@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "category": "shape-and-picture-puzzles",
+  "game_type": "Sliding Puzzle",
+  "also_called": [
+    "Eight puzzle"
+  ],
+  "seo_title": "Sliding Puzzle Offline: 180 Boards, No Timer | Sliding Tiles",
+  "meta_description": "Sliding Tiles is a free, offline sliding tile puzzle with 180 original boards, Undo and Restart, and no timer. Slide the numbers into order, one move at a time.",
+  "answer": "Sliding Tiles is a free, offline sliding puzzle for one player. It has 180 original 3×3 boards, each with a verified shortest solution, and the next board unlocks once you solve the current one. Undo and Restart are always available, there is no timer, and no ads.",
+  "how_to_play": [
+    "The board holds eight numbered tiles and one empty square. The goal is to read 1 to 8 in order, with the empty square last in the bottom right corner.",
+    "Tap a tile that sits next to the empty square to slide it into the gap. Only tiles beside the gap can move.",
+    "Each board starts from a scramble whose shortest solution runs from 6 to 26 moves. Solve it to unlock the next board.",
+    "Undo steps back one slide at a time, and Restart returns the board to its starting arrangement."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Is every board solvable?",
+      "text": "Yes. Every start is an original reversible arrangement with a verified shortest solution. The game contains no hidden or impossible scrambles."
+    },
+    {
+      "heading": "What does the IN ORDER stamp show?",
+      "text": "When a board is solved, an IN ORDER stamp appears with your move count and the fewest moves you have made on that board. The game also notes whether you found the shortest route."
+    }
+  ],
+  "tips": [
+    "Work from the outside in. Set the top row and the left column first, and leave the last two tiles of the bottom row for the end.",
+    "Watch the count of tiles already home. The board shows how many are in place, so you can see progress even when a slide looks like a step back.",
+    "Hint names the next tile to slide on the first press, without changing the board. Press Hint again to make that slide, so Undo still works afterwards.",
+    "Today's board is one shared board for each local date. It is kept apart from your journey, so solving it never unlocks or skips a journey board."
+  ],
+  "faq": [
+    {
+      "q": "How many boards are there?",
+      "a": "180 original boards, arranged in eighteen themed chapters of ten. Shortest solutions run from 6 to 26 moves, and each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "No. There is no timer and no countdown. The game keeps your move count and the fewest moves you have made on each board, and you can always undo or restart."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "180 original boards, shortest solutions 6 to 26 moves, no hidden or impossible scrambles, reversible starts",
+      "file": "games/sliding-tiles/scripts/level_factory.gd"
+    },
+    {
+      "claim": "goal 1 to 8 with blank last; blank adjacency rules; tiles-home count",
+      "file": "games/sliding-tiles/scripts/rules.gd"
+    },
+    {
+      "claim": "chapters of ten boards, chapter names",
+      "file": "games/sliding-tiles/scripts/chapters.gd"
+    },
+    {
+      "claim": "two-press Hint: first press names the next tile without changing the board, second press slides it",
+      "file": "games/sliding-tiles/scripts/main.gd"
+    },
+    {
+      "claim": "Restart returns to the starting arrangement; Undo steps back one slide",
+      "file": "games/sliding-tiles/scripts/main.gd"
+    },
+    {
+      "claim": "Today's board per local date, separate from the journey",
+      "file": "games/sliding-tiles/scripts/daily.gd"
+    },
+    {
+      "claim": "IN ORDER stamp, move count, best for each board, shortest-route note, no timer, offline, no ads",
+      "file": "games/sliding-tiles/docs/store/en-US.json"
+    },
+    {
+      "claim": "best move count kept per board on this device",
+      "file": "games/sliding-tiles/scripts/best_moves.gd"
+    },
+    {
+      "claim": "two-press hint and Today's board description",
+      "file": "games/sliding-tiles/README.md"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Conversation story game",
+  "also_called": [],
+  "seo_title": "Tea Stall Story Game Offline, No Ads | The Difficult Guest",
+  "meta_description": "The Difficult Guest is an offline story game at a late-night tea stall. Choose replies, pour tea and see who opens up. Three nights, no ads, no account.",
+  "answer": "The Difficult Guest is a free, offline conversation story game set at a late-night tea stall, with no ads and no account. Guests come one at a time, and each visit is a short conversation with four replies to choose from at every beat. There are three nights, fifteen original guests and eighteen visits, and regulars remember how their last visit ended.",
+  "how_to_play": [
+    "A guest comes to the stall and says a line. Tap one of the four replies under it. The order of the replies changes from beat to beat, so judge each reply by its words.",
+    "Pour tea is always in the header. It takes no turn, so you can use it to pause and read the guest.",
+    "A visit ends when the guest opens up, walks out, or leaves after 10 beats. Press Next guest when a visit ends.",
+    "When a night ends, press Start night to go on. The Ledger in the Menu lists tonight's visits: who opened up, who walked out or left, and what the regulars remember."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What do the three endings mean?",
+      "text": "A visit ends as Opened up when the conversation reaches the guest's threshold. It ends as Walked out when the conversation goes too far the other way. It ends as Left after 10 beats if neither has happened. The Ledger counts each ending for the night."
+    },
+    {
+      "heading": "Do the guests come back?",
+      "text": "Yes. Corin returns from night 1 to night 2, Harlan from night 1 to night 3, and Bea from night 2 to night 3. A returning guest's opening line changes after a walk-out or an opening, so they remember the last visit."
+    }
+  ],
+  "tips": [
+    "Judge a reply by its words, not its place in the list. The order changes from beat to beat.",
+    "Pour tea before a reply you are unsure about. The tea takes no turn, and it cushions the next sharp reply, so that reply does not move the guest. The beat still counts.",
+    "If a visit stops moving, hints appear in three steps. The first is a question, the next is a clue about what to watch, and the last states the pattern plainly.",
+    "Check the Ledger between visits to see how the night is going before you start the next night.",
+    "Progress saves after every reply, so you can close the app and continue the same conversation from the Menu."
+  ],
+  "faq": [
+    {
+      "q": "How many guests and nights are there?",
+      "a": "Three nights and fifteen original guests, with 18 visits in all. Night 1 is the easy hour, night 2 brings strangers, and night 3 brings the regulars."
+    },
+    {
+      "q": "Is there a time limit?",
+      "a": "No visit has a countdown. The only limit is 10 beats per visit. The menu sets the typing pace to Slow or Normal."
+    },
+    {
+      "q": "Can I stop in the middle of a visit?",
+      "a": "Yes. The game saves after every reply, and Continue in the Menu picks up the same conversation."
+    },
+    {
+      "q": "Can I make the text bigger or reduce motion?",
+      "a": "Yes. The Menu has a text size setting and a Reduce motion switch. Reduce motion turns off the lantern glow and the pointer glide after a reply."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no ads, no account, free to play, three nights, fifteen guests, regulars remember last visit, Next guest, Start night, Ledger, Continue, Pour tea header",
+      "file": "games/difficult-guest/docs/store/en-US.json"
+    },
+    {
+      "claim": "18 visits, nights 1 easy hour, 2 strangers, 3 regulars, returning regulars Corin, Harlan and Bea, opening lines change after walk-out or opening, 10 beats per visit, reduce motion turns off lantern glow and pointer glide, text size, typing pace, Ledger, Continue",
+      "file": "games/difficult-guest/README.md"
+    },
+    {
+      "claim": "four replies per beat (two listening, two witty)",
+      "file": "games/difficult-guest/scripts/guests_night1.gd"
+    },
+    {
+      "claim": "MAX_BEATS 10, outcomes Opened up, Walked out and Left, Pour tea takes no turn and cushions the next reply, reply order fixed per beat, hint stages by streak, Continue, Next guest and Start night labels",
+      "file": "games/difficult-guest/scripts/guest_rules.gd"
+    },
+    {
+      "claim": "how to play text: four replies, Pour tea in the header takes no turn, Ledger, Next guest",
+      "file": "games/difficult-guest/scripts/copy.gd"
+    },
+    {
+      "claim": "Typing pace Slow and Normal, text size, Reduce motion, Ledger of the night, How to play, Continue menu labels",
+      "file": "games/difficult-guest/scripts/main.gd"
+    },
+    {
+      "claim": "tea notes and calm buffer",
+      "file": "games/difficult-guest/scripts/guests.gd"
+    }
+  ]
+}

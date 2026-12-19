@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "category": "shape-and-picture-puzzles",
+  "game_type": "Pipe Puzzle",
+  "also_called": [],
+  "seo_title": "Pipe Puzzle Offline: 100 Boards, No Timer | Pipe Garden",
+  "meta_description": "Pipe Garden is a free, offline pipe puzzle with 100 original boards from 3×3 to 5×5. Turn each pipe until the water runs end to end. No timer, no ads.",
+  "answer": "Pipe Garden is a free, offline pipe puzzle for one player. Rotate the pipe tiles on 100 original boards, from 3×3 to 5×5, until one leak-free network joins the two end pieces. Undo and Restart are always available, there is no timer, and each board unlocks the next once it is solved.",
+  "how_to_play": [
+    "Each board is a square grid of pipe tiles. Two end pieces mark where the water starts and where it must arrive.",
+    "Tap a tile to turn it to its next position. Curved and end pieces have four positions, and straight pieces have two.",
+    "Turn the pipes until every tile joins one network that runs from one end piece to the other, with no pipe pointing off the edge of the board.",
+    "Undo and Restart are always available. A solved board shows the water route, and the next board opens."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What makes a pipe leak?",
+      "text": "A pipe leaks when one of its openings points off the edge of the board, or toward a neighbour whose opening does not line up with it. Pipe ends that lead nowhere show a small cap, so you can see where water would spill."
+    },
+    {
+      "heading": "Does each board have one answer?",
+      "text": "Yes. Every board is generated and checked to have exactly one solution, so a layout that looks finished but leaves a loose tile is not solved."
+    }
+  ],
+  "tips": [
+    "Start at one end piece and work outward. Each tile you set narrows the choices for the tiles beside it.",
+    "Check the outside edge first. A pipe may not point off the board, so an opening aimed at the edge rules out the positions that would face it.",
+    "Look for the straight pieces. A straight pipe has only two positions, so it is quicker to set than a curve or an end piece.",
+    "The first board has a short three-step guide, and it appears only there."
+  ],
+  "faq": [
+    {
+      "q": "How many boards are there?",
+      "a": "100 original boards. Board 1 is 3×3, boards 2 to 11 are 4×4, and boards 12 to 100 are 5×5. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "No. There is no timer and no countdown. You can undo any turn and restart a board at any time."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "100 original boards, 3×3 to 5×5, one solution per board, breathers, generated and verified",
+      "file": "games/pipe-garden/scripts/level_factory.gd"
+    },
+    {
+      "claim": "board sizes per level in the fixture data",
+      "file": "games/pipe-garden/scripts/level_data.gd"
+    },
+    {
+      "claim": "two end pieces, straight pieces have two orientations, curves and ends have four, completion requires one network with no leaks",
+      "file": "games/pipe-garden/scripts/rules.gd"
+    },
+    {
+      "claim": "leaks drawn as a cap; water route shown; three-step guide; Undo after the last turn",
+      "file": "games/pipe-garden/docs/store/en-US.json"
+    },
+    {
+      "claim": "100 original pipe layouts, 3×3 to 5×5, Undo, Restart, no timer, offline, saves on device",
+      "file": "games/pipe-garden/README.md"
+    },
+    {
+      "claim": "three-step coach on the first board",
+      "file": "games/pipe-garden/scripts/coach.gd"
+    },
+    {
+      "claim": "pipe ends drawn as capped stubs where water would spill",
+      "file": "games/pipe-garden/scripts/pipe_tile.gd"
+    },
+    {
+      "claim": "three-step first-board coach (LAST_STEP 2)",
+      "file": "games/pipe-garden/scripts/coach.gd"
+    }
+  ]
+}

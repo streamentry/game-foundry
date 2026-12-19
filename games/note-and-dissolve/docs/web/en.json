@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Sorting puzzle game",
+  "also_called": [],
+  "seo_title": "Sorting Puzzle Offline, No Ads | Note & Dissolve",
+  "meta_description": "Note & Dissolve is an offline sorting puzzle set in a quiet courtyard. Name drifting thoughts with five buttons and keep the centre clear.",
+  "answer": "Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads. Thoughts drift toward a ring, and you press the matching name button while each one is inside it. The five name buttons are Wanting, Planning, Anger, Worry and Remembering. There are 60 sessions in six chapters, and each one opens after the last is cleared.",
+  "how_to_play": [
+    "Thoughts drift in from the edge of the courtyard toward the ring in the middle. Press the matching name button while the thought is inside the ring. Each button shows its name and a shape.",
+    "Hold a gold thought until the ring around it fills to grab it, or tap it and press Hold on.",
+    "To strike a red thought, swipe across it, or tap it and press Push away.",
+    "Thoughts that reach the centre add to the clutter count, and five ends the session. A session clears only when every thought has left the courtyard and none reached the centre."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What happens when a session fails?",
+      "text": "When the clutter count reaches five, the session ends. A session with thoughts left in the centre does not clear. Start again replays the same session."
+    },
+    {
+      "heading": "How are the sessions arranged?",
+      "text": "There are 60 sessions in six named chapters. They open in order as each one is cleared, and a finished chapter sets a stone on the courtyard rim. Each session uses 2 to 5 name labels, with bursts of 1 to 3 thoughts."
+    },
+    {
+      "heading": "Which thoughts can be grabbed or struck?",
+      "text": "Gold thoughts can be grabbed and red thoughts can be struck. Remembering thoughts can only be named, and any other thought that cannot be grabbed or struck says so on screen."
+    }
+  ],
+  "tips": [
+    "Name a thought while it is inside the ring. A name pressed when nothing with that name is in the ring is refused, and the message says so.",
+    "Match the buttons by shape as well as by word. Each button shows a shape next to its name.",
+    "A drag across the courtyard is not a hold. Keep still on a gold thought to grab it.",
+    "Keep the Remembering button in mind, since those thoughts can only be named.",
+    "Hints appear after two failed sessions, and a plainer hint follows after three."
+  ],
+  "faq": [
+    {
+      "q": "How many sessions are there?",
+      "a": "60 sessions in six named chapters. Each opens after the last is cleared, and any cleared session can be replayed from the list."
+    },
+    {
+      "q": "What does Pace change?",
+      "a": "Pace sets how fast the thoughts drift. Slow is the default and is gentler, and Normal drifts faster."
+    },
+    {
+      "q": "Can I make the text bigger or reduce motion?",
+      "a": "Yes. Settings has text size at 100, 125 or 150 percent, reduce motion and stronger contrast."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no account, no ads, 60 sessions, ring, name buttons, gold thoughts grabbed, red struck, Remembering can only be named, five names",
+      "file": "games/note-and-dissolve/docs/store/en-US.json"
+    },
+    {
+      "claim": "five name labels Wanting, Planning, Anger, Worry, Remembering; 60 sessions in six named chapters; 2 to 5 labels and bursts of 1 to 3; stone on the rim; Pace Slow default and gentler; text size 100/125/150; reduce motion; stronger contrast; Start again replays same session; hints after two and three failures",
+      "file": "games/note-and-dissolve/README.md"
+    },
+    {
+      "claim": "clutter limit five ends the session, Normal drift speed factor 1.7, hint thresholds 2 and 3",
+      "file": "games/note-and-dissolve/scripts/note_rules.gd"
+    },
+    {
+      "claim": "help text: name button with shape, gold hold, red swipe or Push away, clutter, clear condition, Start again, Menu holds Sessions and Settings; not-in-ring, not-a-hold and cannot-be-grabbed messages; chapter stone message",
+      "file": "games/note-and-dissolve/scripts/copy.gd"
+    },
+    {
+      "claim": "session content generation, labels and bursts",
+      "file": "games/note-and-dissolve/scripts/sessions.gd"
+    }
+  ]
+}

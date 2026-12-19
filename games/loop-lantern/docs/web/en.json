@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Slitherlink",
+  "also_called": [
+    "Loop the Loop"
+  ],
+  "seo_title": "Slitherlink Offline, 100 Loop Puzzles, No Ads | Loop Lantern",
+  "meta_description": "Loop Lantern is a free offline Slitherlink game with 100 original boards from 3×3 to 7×7, no ads, no timer and hints that explain each step.",
+  "answer": "Loop Lantern is a free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original boards from 3×3 to 7×7 squares, and each board has exactly one loop. Each number counts how many sides of its square the loop uses. Draw one closed loop that never branches or crosses itself.",
+  "how_to_play": [
+    "Tap a square to select it, then press Top, Right, Bottom or Left to draw or remove that side of the square.",
+    "Each numbered square tells you how many of its four sides the loop uses. A square with no number has no clue.",
+    "Draw one single closed loop along the grid lines. It must never branch, never cross itself and never leave a loose end.",
+    "The board is solved when every number matches and the drawn sides form one closed loop. Hint shows where to look first, then draws one side."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does a numbered square mean?",
+      "text": "The number is the count of that square's sides the loop uses. A square shows open when fewer sides are drawn than its number, done when exactly that many are drawn, and over when there are too many."
+    },
+    {
+      "heading": "Why can a loop not branch?",
+      "text": "Every grid corner on the loop uses exactly two sides, so the loop never splits or stops. A corner with three drawn sides is a branch, and the board reports it as a conflict until you tap that side to remove it."
+    }
+  ],
+  "tips": [
+    "Start with the 0s. A 0 rules out all four of its sides, so the neighbouring squares can be decided from that.",
+    "When a square with a 3 already has one side ruled out, the other three sides must be drawn.",
+    "A closed loop cannot end at a corner, so a corner with only one drawn side needs a second one.",
+    "Press Hint once to read the reason for the next move, and again to draw that side yourself."
+  ],
+  "faq": [
+    {
+      "q": "How many puzzles are there, and how big are they?",
+      "a": "There are 100 original boards, from 3×3 to 7×7 squares, arranged in chapters of ten. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Does Hint solve the board for me?",
+      "a": "No. The first press points to a clue and explains the next move in a sentence. The next press draws one side, and the rest is yours to work out."
+    },
+    {
+      "q": "Does Loop Lantern have a timer?",
+      "a": "No. There is no timer and no countdown. Undo, Restart and Next are always available."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "100 original boards, unlocking on completion, Undo and Restart, no timer, offline, four large edge buttons",
+      "file": "games/loop-lantern/docs/store/en-US.json"
+    },
+    {
+      "claim": "100 boards, 3x3 to 7x7, exactly one loop per board, Undo Restart and Next, the one-loop rule",
+      "file": "games/loop-lantern/README.md"
+    },
+    {
+      "claim": "100 fixtures",
+      "file": "games/loop-lantern/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/loop-lantern/scripts/chapters.gd"
+    },
+    {
+      "claim": "grid size 3 to 7, clue counts selected sides, degree exactly two, one connected loop, branches verdict, conflict",
+      "file": "games/loop-lantern/scripts/rules.gd"
+    },
+    {
+      "claim": "clue states none, open, done, over",
+      "file": "games/loop-lantern/scripts/clue_marks.gd"
+    },
+    {
+      "claim": "Hint first press names the clue and reason; second press draws one side; a 0 rules out its sides via solver steps",
+      "file": "games/loop-lantern/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button wording: first press shows where to look, press again to draw one side",
+      "file": "games/loop-lantern/scripts/main.gd"
+    }
+  ]
+}

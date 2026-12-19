@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "TriPeaks Solitaire",
+  "also_called": [
+    "Tri Peaks"
+  ],
+  "seo_title": "TriPeaks Solitaire Offline, No Ads | TriPeaks Table",
+  "meta_description": "TriPeaks Table is free, offline TriPeaks solitaire with numbered deals, undo and a hint that shows why. No ads, no timer.",
+  "answer": "TriPeaks Table is a free, offline TriPeaks solitaire game for one player. You clear the 28 cards of three overlapping peaks by playing open cards one rank higher or lower than the pile card, with Ace and King as neighbours. When nothing fits, you turn a card from the stock. Numbered deals, unlimited undo and a hint are included. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "Clear all 28 cards from the three peaks. Only the bottom row starts face up, and a card turns face up when both cards on top of it are gone.",
+    "One card starts the pile. Tap an open card that is exactly one rank higher or lower than the pile card. Suit does not matter.",
+    "Ace and King are neighbours, so a King can be followed by an Ace. A run does not continue past the Ace, so King, Ace, 2 is not a run.",
+    "When nothing fits, tap the stock to turn the next card onto the pile. That costs a move and ends your run.",
+    "You win when all 28 peak cards are cleared. You are stuck when the stock is empty and no open card fits."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What is the run counter?",
+      "text": "The run counter counts the peak cards played in a row since the stock was last turned. Ten pips under the peaks fill as the run grows. It is a display only: there is no score beyond the cards left and the moves used."
+    },
+    {
+      "heading": "Are the numbered deals winnable?",
+      "text": "Deals are numbered, and a deal number always gives the same layout. No claim is made that every number is solvable. A test of the built-in solver on a sample of deals found that most can be cleared and a few cannot."
+    },
+    {
+      "heading": "What does Hint do?",
+      "text": "Hint runs a bounded search. If it finds a line that clears the table, it lights the first card or the stock move of that line. Otherwise it lights the open card that turns the most cards face up. The Why? sheet explains the last hint in one sentence."
+    },
+    {
+      "heading": "Which TriPeaks rules does this build use?",
+      "text": "TriPeaks Table deals 52 cards: 28 on the three peaks, 23 in the stock, and one card to start the pile. Suit does not matter, and the only wrap is Ace and King."
+    }
+  ],
+  "tips": [
+    "Work from the bottom row up. Each card you clear there may turn a card above it face up.",
+    "Play several cards in a row before you turn the stock. Each turn of the stock ends the run, so a longer run keeps the run counter growing.",
+    "Keep the stock for when nothing fits. It is the only way to get a new pile card, and it costs a move.",
+    "If you are unsure, press Hint to light a card, then tap ? and Why? to read the reason."
+  ],
+  "faq": [
+    {
+      "q": "Is every deal winnable?",
+      "a": "No. A few deals cannot be cleared, and no claim is made that every numbered deal is solvable."
+    },
+    {
+      "q": "Can I play a numbered deal again?",
+      "a": "Yes. A deal number always gives the same layout, so the same deal comes back when you open it again."
+    },
+    {
+      "q": "Does the run counter add points?",
+      "a": "No. The run counter is a display only. The game keeps no score beyond the cards left and the moves used."
+    },
+    {
+      "q": "How far back can I undo?",
+      "a": "As far back as you like. Undo steps back over each move, one at a time."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "52 cards, 28 on three peaks, 23 in the stock and one pile card, bottom row starts face up, card turns when both cards on top are gone, one rank higher or lower, Ace and King neighbours with no wrap past the Ace, stock turn costs a move and ends the run, numbered deals with the same layout, no claim every number is solvable, run counter, hint search and Why",
+      "file": "games/tripeaks-table/README.md"
+    },
+    {
+      "claim": "card values, ranks, positions, peak layout, stock start 23, pile and run rules",
+      "file": "games/tripeaks-table/scripts/rules.gd"
+    },
+    {
+      "claim": "help sheet steps: 28 cards from three peaks, one higher or lower than the pile card, stock turns a new pile card; face-down card key; run pips key",
+      "file": "games/tripeaks-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "offline, no ads, no timer, no wagers, no account, numbered deals, undo as far back as you like, hint lights a card and Why, run counter with no pressure, some deals cannot be cleared",
+      "file": "games/tripeaks-table/docs/store/en-US.json"
+    }
+  ]
+}

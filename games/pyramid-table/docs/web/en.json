@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Pyramid Solitaire",
+  "also_called": [],
+  "seo_title": "Pyramid Solitaire Offline, No Ads | Pyramid Table",
+  "meta_description": "Pyramid Table is free, offline Pyramid solitaire: pairs that add to 13, numbered deals, undo and hints. No ads, no timer.",
+  "answer": "Pyramid Table is a free, offline Pyramid solitaire game for one player. You clear a pyramid of 28 cards by removing free pairs that add up to 13, and a King is removed alone. You can go through the stock three times in all, with unlimited undo and a hint for the next move of a winning line. By default it plays only deals the built-in solver can win. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "Clear the pyramid of 28 cards. A pyramid card is free when no card overlaps it, and the top card of the waste is also in play.",
+    "Tap two free cards that add up to 13 to remove them. Ace is 1, the number cards count their number, jack is 11 and queen is 12.",
+    "A King is 13, so tap a free King to remove it on its own with one tap.",
+    "Tap the stock to turn one card onto the waste. When the stock is empty, tap its slot to turn the waste over again. You can go through the stock three times in all.",
+    "You win when all 28 pyramid cards are removed. If no pair, no King and no pass is left, the deal is stuck, and you can undo or start the next deal."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What are numbered and winnable deals?",
+      "text": "Deals are numbered, and a deal number always gives the same layout. With Only winnable deals on, which is the default, every deal comes from deals the built-in solver has won. Switch it off to play every numbered deal, and then some deals cannot be cleared."
+    },
+    {
+      "heading": "How do the stock passes count?",
+      "text": "The stock can be turned through three times in all. Three pips show the passes left. Each time the waste is turned back over, one pass is used up."
+    },
+    {
+      "heading": "Which pyramid rules does this build use?",
+      "text": "Pyramid Table uses a 52-card deck: 28 cards in a pyramid of seven rows, and 24 in the stock. Values are Ace 1, 2 to 10 at face value, Jack 11, Queen 12 and King 13. Only pairs that add to 13 and single Kings can be removed."
+    }
+  ],
+  "tips": [
+    "Work up from the bottom of the pyramid. A card is free only after the two cards below it are gone, so clearing low cards opens the rest.",
+    "Turn the stock only when the pyramid has no pair to clear, so you do not spend a pass early.",
+    "Before you pair two cards, check whether either one is the only partner for a card still in the pyramid.",
+    "After you pick a card, soft outlines show the free cards that make 13 with it. You can turn this off in the menu."
+  ],
+  "faq": [
+    {
+      "q": "Is every deal winnable?",
+      "a": "With Only winnable deals on, which is the default, every deal has a winning line that the built-in solver has found. With it off, some deals cannot be cleared."
+    },
+    {
+      "q": "Can I play a numbered deal again?",
+      "a": "Yes. A deal number always gives the same layout, so the same deal comes back when you open it again."
+    },
+    {
+      "q": "What do the seals mark?",
+      "a": "Calm seals mark your first, 10th, 25th, 50th and 100th deals won."
+    },
+    {
+      "q": "Is the game in my language?",
+      "a": "Game text is in 39 languages, and English is the reference. Every language other than English is a machine translation that a native speaker has not yet checked."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "52 cards, 28 in a pyramid of seven rows, 24 in stock, free card rules, pairs that add to 13, King alone, stock turned one at a time, three passes in all, stuck deal offers undo and next deal, numbered deals with the same layout, winnable deals default on",
+      "file": "games/pyramid-table/README.md"
+    },
+    {
+      "claim": "card values, pyramid indexing, passes start at three and one is used on each recycle",
+      "file": "games/pyramid-table/scripts/rules.gd"
+    },
+    {
+      "claim": "help steps: pairs to 13, King alone, stock three times; menu switches Only winnable deals, Show pairs, Reduce motion, Four-colour suits",
+      "file": "games/pyramid-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "offline, no ads, no timer, no wagers, no account, 39 languages with machine translations pending native review, winnable deal default, next move hint, seals at first, 10th, 25th, 50th and 100th deals",
+      "file": "games/pyramid-table/docs/store/en-US.json"
+    }
+  ]
+}

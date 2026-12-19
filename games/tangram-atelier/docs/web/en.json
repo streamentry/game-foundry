@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "shape-and-picture-puzzles",
+  "game_type": "Tangram",
+  "also_called": [
+    "Seven-piece puzzle"
+  ],
+  "seo_title": "Tangram Offline: 99 Figures, No Ads | Tangram Atelier",
+  "meta_description": "Tangram Atelier is a calm offline tangram with 99 figures and no timer. After the first two, shapes are solid silhouettes, so any fitting arrangement counts.",
+  "answer": "Tangram Atelier is a free, offline tangram puzzle game for one player. Seven pieces fill 99 silhouettes in four chapters, from classic shapes to animals and abstract studies. Any arrangement that covers a shape counts, there is no timer and no ads, and every figure is an original arrangement.",
+  "how_to_play": [
+    "Seven pieces make each figure: two large triangles, a medium triangle, two small triangles, a square and a parallelogram.",
+    "Drag a piece onto the shape. It settles with a soft click wherever it fits inside the outline. Drag a placed piece to lift it off again.",
+    "Tap a piece to turn it by 45 degrees. Turn back turns the selected piece the other way, and Flip mirrors the parallelogram.",
+    "Cover the whole shape with every piece. Any arrangement that fills the outline finishes the figure. Guide lines in the Menu show where each piece goes."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Does a figure have only one solution?",
+      "text": "No. Any arrangement that fills the silhouette counts, not only the one the figure was designed from. The first two figures keep their seams drawn, so you can learn how the pieces fit before the outline turns solid."
+    },
+    {
+      "heading": "What does Hint show?",
+      "text": "Hint outlines one empty place in the figure and never fills it. Press Hint again to see which piece fits that place. Either press marks the figure as made with help."
+    }
+  ],
+  "tips": [
+    "Start with the two large triangles. They cover the most area, so placing them early leaves smaller gaps for the rest.",
+    "Keep the square and the parallelogram for corners and slanted edges, where their right angles and slopes give the outline its shape.",
+    "Today's study gives you one abstract figure each day from the Studies chapter. It changes at local midnight, and there is no streak to keep."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Tangram Atelier?",
+      "a": "No one. It is a single-player puzzle. You drag the seven pieces into the outline yourself, and no computer opponent or lobby is involved."
+    },
+    {
+      "q": "How many figures are there?",
+      "a": "99 figures in four chapters: 12 Shapes, 13 Things, 14 Creatures and 60 Studies. Studies are generated abstract silhouettes, and one of them is Today's study."
+    },
+    {
+      "q": "Is there a timer or a score?",
+      "a": "No. There is no timer, no score and no currency. Figures you have made are marked in the chapter list, and Reset pieces returns every piece to the tray."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "99 figures, four chapters, 60 Studies, no timer, no ads, offline, original arrangements",
+      "file": "games/tangram-atelier/docs/store/en-US.json"
+    },
+    {
+      "claim": "99 figure entries; per-chapter counts 12 Shapes, 13 Things, 14 Creatures, 60 Studies",
+      "file": "games/tangram-atelier/scripts/figures.gd"
+    },
+    {
+      "claim": "seven pieces, 45-degree turns, Turn back, Flip on the parallelogram, Hint behaviour, Guide lines, Today's study, no timer",
+      "file": "games/tangram-atelier/scripts/palette.gd"
+    },
+    {
+      "claim": "first two figures keep guide lines (GUIDED_FIGURES 2); Today's study once per local day",
+      "file": "games/tangram-atelier/scripts/main.gd"
+    },
+    {
+      "claim": "classic play: solid silhouette after the first two figures; any filling arrangement finishes; Hint marks made with help; Reset pieces; single player",
+      "file": "games/tangram-atelier/README.md"
+    },
+    {
+      "claim": "fit and validation of pieces, pieces can be moved again, nothing blocks",
+      "file": "games/tangram-atelier/scripts/rules.gd"
+    }
+  ]
+}

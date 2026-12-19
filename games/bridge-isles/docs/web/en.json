@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Hashi (Bridges)",
+  "also_called": [
+    "Hashi",
+    "Hashiwokakero"
+  ],
+  "seo_title": "Hashi Offline, 180 Bridge Puzzles, No Ads | Bridge Isles",
+  "meta_description": "Bridge Isles is a free offline Hashi (Bridges) game with 180 original boards, no ads, no timer and a hint that adds one bridge at a time.",
+  "answer": "Bridge Isles is a free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account. It has 180 original boards. Connect numbered islands with straight bridges so each island has exactly its number, no bridges cross and every island joins one network. Each board unlocks the next once it is solved.",
+  "how_to_play": [
+    "Each island shows a number. A bridge can only run straight between two islands that line up with each other, with no island in the way.",
+    "Tap one island and then another to cycle the bridge between them: none, one bridge, two bridges, then none again.",
+    "Every island must have exactly as many bridges as its number. No two bridges may cross, and all islands must be joined into one connected network.",
+    "Stuck? Press Hint once to see where to look, and again to add one bridge. Undo and Restart work on every board."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does an island's number mean?",
+      "text": "The number is the exact count of bridges that must touch that island. A double bridge counts as two. An island with too many bridges is flagged as over, and an island with the right count is marked done."
+    },
+    {
+      "heading": "Can bridges cross each other?",
+      "text": "No. A bridge cannot cross another bridge. Bridges that meet at the same island share that island and do not count as crossing."
+    }
+  ],
+  "tips": [
+    "Start with islands whose number equals the bridges they could still take. Every possible bridge to such an island must be used.",
+    "Look at the islands along the edges and in the corners first. They have fewer routes, so their numbers are easier to pin down.",
+    "Near the end, check that no group of islands has been cut off from the rest, since every island must join one network.",
+    "Use the large island-letter controls as an alternative to tapping precisely on the board."
+  ],
+  "faq": [
+    {
+      "q": "How many puzzles are there?",
+      "a": "There are 180 original boards. Each board unlocks the next once solved, and Today's board is one shared board a day that does not change your place in the journey."
+    },
+    {
+      "q": "Does Hint show the full solution?",
+      "a": "No. A hint takes one counting step and never reveals the full solution, so you still work out the bridges yourself."
+    },
+    {
+      "q": "Does Bridge Isles have a timer?",
+      "a": "No. There is no timer and no countdown, and Undo and Restart work on every board."
+    },
+    {
+      "q": "Can I tap islands without precise aiming?",
+      "a": "Yes. Large island-letter controls let you choose islands without tapping precisely on the board."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "180 original boards, unlocking on completion, Undo and Restart, no timer, offline, island-letter controls",
+      "file": "games/bridge-isles/docs/store/en-US.json"
+    },
+    {
+      "claim": "180 boards count; zero, one or two bridges; no crossings; connectivity; hint never reveals full solution",
+      "file": "games/bridge-isles/README.md"
+    },
+    {
+      "claim": "180 fixtures; chapters of ten boards",
+      "file": "games/bridge-isles/scripts/level_factory.gd"
+    },
+    {
+      "claim": "bridge rules: visible aligned islands, 0 to 2 bridges, no crossing, connected; degrees count each bridge; done and over states; one-step hint",
+      "file": "games/bridge-isles/scripts/rules.gd"
+    },
+    {
+      "claim": "Hint press flow: first press shows where to look, second press adds one bridge",
+      "file": "games/bridge-isles/scripts/main.gd"
+    },
+    {
+      "claim": "Today's board is shared and does not move the journey",
+      "file": "games/bridge-isles/scripts/daily_board.gd"
+    },
+    {
+      "claim": "tap cycle 0 to 1 to 2 bridges, sea and island visual language",
+      "file": "games/bridge-isles/DESIGN.md"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Math crossword",
+  "also_called": [],
+  "seo_title": "Math Crossword Offline, No Ads | Ledger",
+  "meta_description": "Free offline math crossword with calm pages from Gentle to Tough, a new Today's page each day and hints that explain one step. No ads, no timer.",
+  "answer": "Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account. Each line of the grid is a short equation with blanks, and you fill the blanks from a tray of numbers until every line balances. It has Gentle, Standard and Tough practice pages, plus a new Today's page each local day.",
+  "how_to_play": [
+    "Each line of the grid that carries numbers is one equation, with blanks to fill. Every number in the tray is used exactly once.",
+    "Tap an empty square, then a number from the tray. The next empty square on the same line is picked for you.",
+    "Tap a written number to take it back to the tray.",
+    "Multiplication and division come before addition and subtraction, as usual. Wherever division is used, it is exact.",
+    "A line that balances gets a green underline and a tick. The page is solved when every line balances."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Which operations does each page use?",
+      "text": "Gentle pages use addition and subtraction with small numbers, up to 20 on a 5 by 5 grid. Standard pages add multiplication up to 50, still on a 5 by 5 grid. Tough pages use all four operations on a 7 by 7 grid, with results up to 99. Every page has exactly one answer."
+    },
+    {
+      "heading": "What does Hint do?",
+      "text": "Each Hint takes one step and says why. It returns a wrong number to the tray, or names a line where the tray forces one number, or writes in one correct number and says which row it is in. Check marks any finished line that does not balance."
+    }
+  ],
+  "tips": [
+    "Look for a line with only one blank. Often only one tray number will balance it, and that is the number to try first.",
+    "Before placing a number, test it on the line that already has the most numbers filled in. A wrong number is easiest to catch there.",
+    "Remember the order of operations. 2 + 3 × 4 is 14, not 20, so work out the multiplication inside each line first.",
+    "If a line stalls, press Hint once to see the next step and its reason, then carry on yourself."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Ledger?",
+      "a": "No one. It is a single-player puzzle. You fill each page at your own pace, with no countdown and no opponent."
+    },
+    {
+      "q": "How many blanks does a page have?",
+      "a": "Gentle pages have 4 blanks, Standard pages have 6 and Tough pages have 10. The grid is 5 by 5 on Gentle and Standard, and 7 by 7 on Tough."
+    },
+    {
+      "q": "Does every page have one answer?",
+      "a": "Yes. Each page has a unique solution, so there is only one set of tray numbers that balances every line."
+    },
+    {
+      "q": "Is there a new puzzle every day?",
+      "a": "Yes. Today's page is a new math crossword on each local day. It is Gentle on your very first day and Standard after that."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "tray numbers used once, pick next empty square on the line, tap to take back, green underline and tick, solved when every line balances, order of operations, exact division, Check, Undo, no timer, no ads, offline",
+      "file": "games/ledger-math/docs/store/en-US.json"
+    },
+    {
+      "claim": "difficulty table: Gentle 5x5 with + and − up to 20 and 4 blanks; Standard 5x5 with + − × up to 50 and 6 blanks; Tough 7x7 with all four operations up to 99 and 10 blanks; unique solution; Today's page Gentle on first day then Standard",
+      "file": "games/ledger-math/README.md"
+    },
+    {
+      "claim": "Hint returns a wrong number, names a forced line, or writes one answer with its row",
+      "file": "games/ledger-math/scripts/hints.gd"
+    },
+    {
+      "claim": "ribbons at 10, 25, 50, 100 and 250 balanced pages",
+      "file": "games/ledger-math/scripts/book.gd"
+    },
+    {
+      "claim": "Check button and finished-line check",
+      "file": "games/ledger-math/scripts/main.gd"
+    }
+  ]
+}

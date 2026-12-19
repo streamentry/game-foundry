@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Chess Puzzles",
+  "also_called": [],
+  "seo_title": "Chess Puzzles, 60 Offline, No Ads | Chess Puzzles Table",
+  "meta_description": "Chess Puzzles Table is a free offline chess puzzle game with 60 mate-in-one, mate-in-two and fork puzzles, no ads, no timer and hints that explain.",
+  "answer": "Chess Puzzles Table is a free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material. Tap a piece, then tap the square you want it to go to. A wrong move gets one plain sentence about why, and you can retry or undo. It plays with no ads, no timer and no account.",
+  "how_to_play": [
+    "Read the goal shown for the puzzle: mate in one, mate in two, or win material with a fork.",
+    "Tap one of your pieces, then tap the square you want it to move to.",
+    "A wrong move is shown with one plain sentence about why. You can retry the position or undo the move.",
+    "Hint shows the piece to move first and explains the idea in one sentence. The Why? sheet explains the last hint you used."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Which chess rules do the puzzles use?",
+      "text": "Standard chess rules apply to every move, including castling and en passant. When a pawn promotes during play, it always becomes a queen."
+    },
+    {
+      "heading": "What does a fork puzzle ask for?",
+      "text": "A fork puzzle asks you to find the sequence that wins material by attacking two pieces at once. Each puzzle is checked by a solver before it is included."
+    }
+  ],
+  "tips": [
+    "For a mate in one, look at checks first. A check that leaves the king nowhere to go is the mate.",
+    "Before you hunt for a mate, check which squares next to the enemy king are safe. Taking those squares away often points to the key move.",
+    "For a fork, look for a knight move that lands on a square attacking two pieces at once.",
+    "Use Undo to take back a wrong move and try another piece without starting the puzzle again."
+  ],
+  "faq": [
+    {
+      "q": "How many puzzles are there, and what kinds?",
+      "a": "There are 60 original puzzles in three kinds: mate in one, mate in two and forks. Each puzzle is listed by its kind in the puzzle list."
+    },
+    {
+      "q": "Does Chess Puzzles Table have a timer?",
+      "a": "No. There is no timer and no countdown on any puzzle, and you can take as long as you need."
+    },
+    {
+      "q": "What does the Why? sheet show?",
+      "a": "It shows the reason behind the last hint you used. Before any hint is used, it reads No hint used yet."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "60 puzzles, mate in one, mate in two and forks, solver-checked, tap piece then square, wrong move sentence, retry and undo, Hint shows piece first, no timer, offline",
+      "file": "games/chess-puzzles-table/docs/store/en-US.json"
+    },
+    {
+      "claim": "60 original puzzles: mate in one, mate in two, forks; standard chess rules including castling, en passant and promotion; promotion in play always queen",
+      "file": "games/chess-puzzles-table/README.md"
+    },
+    {
+      "claim": "puzzle groups: mate in one, mate in two and forks; goals Mate in one, Mate in two, Win material; list of 60 puzzles",
+      "file": "games/chess-puzzles-table/scripts/puzzles.gd"
+    },
+    {
+      "claim": "legal moves, check and mate, mate and material solvers",
+      "file": "games/chess-puzzles-table/scripts/rules.gd"
+    },
+    {
+      "claim": "? help sheet with Why? for the last hint",
+      "file": "games/chess-puzzles-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "Hint button and the hint flow",
+      "file": "games/chess-puzzles-table/scripts/main.gd"
+    }
+  ]
+}

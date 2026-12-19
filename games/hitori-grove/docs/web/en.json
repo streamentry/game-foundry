@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Hitori",
+  "also_called": [],
+  "seo_title": "Hitori Offline: Shade the Repeats, No Ads | Hitori Grove",
+  "meta_description": "Hitori Grove is a free offline Hitori puzzle with 84 original boards, no ads, no timer and hints that point to the row before they shade a square.",
+  "answer": "Hitori Grove is a free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account. It has 84 original boards from 4×4 to 7×7, grouped into themed chapters of ten rounds. Shade squares so that no number repeats in any row or column among the white squares, shaded squares never touch along an edge, and the white squares stay connected.",
+  "how_to_play": [
+    "Tap a numbered square to shade it. Tap again to keep a note, and again to return it to unmarked. A kept note counts as white, so it is a reminder and not a shade.",
+    "Among the white squares, no number may appear twice in the same row or the same column.",
+    "Two shaded squares may never share an edge. Squares that meet only at a corner are allowed.",
+    "All white squares must form one connected group, joined edge to edge. The board is solved when all three rules hold."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does a repeated number mean?",
+      "text": "If a number appears twice in one row or column, at least one of those copies must be shaded. A shaded copy can never touch another shaded square, so the neighbours of a shaded square always stay white."
+    },
+    {
+      "heading": "What does Hint do?",
+      "text": "The first press names a row or column to look at and says why. Press Hint again to shade one square. Undo takes back a hint shade like any other mark."
+    },
+    {
+      "heading": "Is there a timer or a score?",
+      "text": "No. There is no timer, no countdown and no score penalty. Each chapter's boards open in order as you solve them."
+    }
+  ],
+  "tips": [
+    "Start with a number that appears twice in one row or column. Ask which copy must be shaded so that the other squares can stay white.",
+    "Once you shade a square, mark its four edge neighbours as white. That single step often decides the squares around it.",
+    "Watch for white squares walled in by shaded squares. A cut-off white square breaks the one-group rule, so shade elsewhere to keep it connected.",
+    "If you are stuck, use Hint once to see where to look, then check the row or column yourself before pressing it again."
+  ],
+  "faq": [
+    {
+      "q": "What does a kept note do?",
+      "a": "A kept note marks a square you want to keep white. It counts as unshaded, so it must still obey the no-repeat rule. A note does not count as a win."
+    },
+    {
+      "q": "How many boards are in Hitori Grove?",
+      "a": "84 original boards, from 4×4 to 7×7, arranged in themed chapters of ten rounds. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Does the game tell me when a rule is broken?",
+      "a": "Yes. A status line under the board names the first rule that is broken, such as two shaded squares sharing an edge. The board is complete when all the rules hold together."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "84 original boards, 4x4 to 7x7, unlock after solve, no timer, offline, notes and Undo/Restart",
+      "file": "games/hitori-grove/docs/store/en-US.json"
+    },
+    {
+      "claim": "84 boards, 4x4 to 7x7, shade cycle Shade to keep note to unmarked, unique solutions, no score penalty",
+      "file": "games/hitori-grove/README.md"
+    },
+    {
+      "claim": "rules: no repeated white numbers in row or column, no shaded edge neighbours, connected whites, keep note counts as unshaded and is not victory, status messages",
+      "file": "games/hitori-grove/scripts/rules.gd"
+    },
+    {
+      "claim": "COUNT 84 boards and sizes read from the level",
+      "file": "games/hitori-grove/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten rounds",
+      "file": "games/hitori-grove/scripts/chapters.gd"
+    },
+    {
+      "claim": "Hint: first press shows where to look, second press shades one square, Undo after hints",
+      "file": "games/hitori-grove/scripts/main.gd"
+    },
+    {
+      "claim": "hint explanation text about a repeated number and a square to shade",
+      "file": "games/hitori-grove/scripts/hints.gd"
+    }
+  ]
+}

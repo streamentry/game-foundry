@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Takuzu",
+  "also_called": [
+    "Binairo"
+  ],
+  "seo_title": "Takuzu Offline, 120 Boards, No Ads | Takuzu Lab",
+  "meta_description": "Takuzu Lab is free, offline Takuzu with 120 fixed boards, a daily 4x4 puzzle and hints that point first. No ads, no timer and no account.",
+  "answer": "Takuzu Lab is a free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account. Fill the grid with rings (0) and discs (1) so that every row and column holds equal numbers of each, with no three identical symbols side by side and no two finished lines the same. It has 120 fixed boards and a daily 4x4 puzzle.",
+  "how_to_play": [
+    "Fill every empty square with a ring (0) or a disc (1). Each tap cycles a square from blank to ring, to disc, and back to blank.",
+    "Every row and every column must hold the same number of rings and discs.",
+    "No three identical symbols may sit side by side in a row or in a column.",
+    "No two finished rows may be identical, and no two finished columns may be identical.",
+    "The board is solved when every rule holds. Hint, Undo, Redo and Restart are there whenever you need them."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does a Takuzu hint show?",
+      "text": "The first Hint names the row, column or area with the fewest empty squares and says to look there. Tap Hint again to see one of the squares filled in."
+    },
+    {
+      "heading": "Is there a daily puzzle?",
+      "text": "Yes. Today's board is a 4x4 puzzle chosen from your device's calendar date. Your progress on it is kept for that day, so coming back on the same day resumes it."
+    }
+  ],
+  "tips": [
+    "If two equal symbols sit side by side, the square next to them must be the other symbol, or the line would have three in a row.",
+    "When a row already holds half its squares as rings, the rest of the row must be discs, and the same is true for columns.",
+    "Two finished rows cannot match, so a nearly full row is often forced by the rows you have already completed.",
+    "Use Hint to find the least-filled line first, then Undo to step back a single move if an entry turns out to be wrong."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Takuzu Lab?",
+      "a": "No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent."
+    },
+    {
+      "q": "How many boards are there, and what sizes are they?",
+      "a": "There are 120 fixed boards. The first twelve are 4x4 and the rest are 6x6, arranged in chapters of ten. There is also a daily 4x4 puzzle."
+    },
+    {
+      "q": "Does every board have exactly one solution?",
+      "a": "Yes. Each fixed level is checked by an exhaustive solver to have exactly one solution, so every board has a single correct answer."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "rows and columns balanced, no three identical side by side, no duplicate finished lines, Hint, Undo, Redo, Restart, offline, no timer, no ads, 120 fixed boards, first twelve 4x4 and the rest 6x6, daily 4x4",
+      "file": "games/takuzu-lab/docs/store/en-US.json"
+    },
+    {
+      "claim": "balance by half, no triples, duplicate finished line check for rows and columns",
+      "file": "games/takuzu-lab/scripts/binary_rules.gd"
+    },
+    {
+      "claim": "120 levels, 12 at 4x4 and 108 at 6x6 in the level table",
+      "file": "games/takuzu-lab/scripts/level_data.gd"
+    },
+    {
+      "claim": "COUNT 120 and supported sizes 4 and 6",
+      "file": "games/takuzu-lab/scripts/puzzle_factory.gd"
+    },
+    {
+      "claim": "tap cycle blank, ring (0), disc (1)",
+      "file": "games/takuzu-lab/scripts/main.gd"
+    },
+    {
+      "claim": "Hint names the line with fewest empty squares, tap again to see one",
+      "file": "games/takuzu-lab/scripts/hints.gd"
+    },
+    {
+      "claim": "daily 4x4 puzzle keyed to the calendar date, progress kept per day",
+      "file": "games/takuzu-lab/scripts/daily.gd"
+    },
+    {
+      "claim": "chapters of ten levels",
+      "file": "games/takuzu-lab/scripts/chapters.gd"
+    },
+    {
+      "claim": "each level checked by an exhaustive solver to have exactly one solution",
+      "file": "games/takuzu-lab/README.md"
+    }
+  ]
+}

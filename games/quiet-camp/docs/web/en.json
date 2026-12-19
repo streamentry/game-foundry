@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Tents and Trees",
+  "also_called": [],
+  "seo_title": "Tents and Trees Offline, No Ads | Quiet Camp",
+  "meta_description": "Quiet Camp is a free offline Tents and Trees puzzle with 110 original 5×5 to 7×7 boards, no ads, no timer and grass marks for empty squares.",
+  "answer": "Quiet Camp is a free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account. It has 110 original boards from 5×5 to 7×7. Place exactly one tent beside each fixed pine tree, keep tents from touching, even diagonally, and match the tent count for every row and column.",
+  "how_to_play": [
+    "Each fixed pine tree needs exactly one tent beside it, up, down, left or right. Diagonal neighbours do not count.",
+    "Tents may not touch one another, not even diagonally.",
+    "The numbers along the top give the tents in each column, and the numbers at the right give the tents in each row. Both totals must match.",
+    "Tap a blank square to cycle through tent, grass mark and blank. Trees cannot be edited.",
+    "The board is solved when every tree has its own tent and every row and column total is correct."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Can one tent serve two trees?",
+      "text": "A tent may sit beside more than one tree, as long as the trees can still be paired with tents one to one. The game checks the pairing itself, so one tent never counts for two trees."
+    },
+    {
+      "heading": "What does a grass mark do?",
+      "text": "A grass mark is a note for a square you know is empty. It is not a tent and it does not change any row or column total. Undo removes it like any other mark."
+    }
+  ],
+  "tips": [
+    "Start with a row or column whose tent total equals the number of open squares left in it. Every open square in that line must then hold a tent.",
+    "A tree on an edge or in a corner has fewer neighbours, so its tent has fewer places to go and is often the quickest to settle.",
+    "Each tent rules out the eight squares around it for other tents. Use that to spot the squares that can only be grass.",
+    "When a row or column already has all its tents, the grass button marks every empty square in those lines at once. Undo removes the marks if you change your mind."
+  ],
+  "faq": [
+    {
+      "q": "Is there only one answer for each board?",
+      "a": "Yes. Each of the 110 boards has one solution. The game checks your tents against the rules and the trees, not against a stored picture."
+    },
+    {
+      "q": "How are the boards grouped?",
+      "a": "The 110 boards come in chapters of ten, and each board unlocks the next once it is solved. Boards are 5×5, 6×6 or 7×7."
+    },
+    {
+      "q": "What is Today's board?",
+      "a": "Today's board is the same board for everyone on a given day. Playing it does not change your progress through the chapters."
+    },
+    {
+      "q": "What does Hint do?",
+      "a": "The first press shows where to look. The next press places one tent, and Undo takes that tent back."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "110 original uniquely solvable boards, 5x5 to 7x7, tent and grass marks, trees fixed, no timer, Undo and Restart, offline",
+      "file": "games/quiet-camp/docs/store/en-US.json"
+    },
+    {
+      "claim": "tent beside each tree up down left right, no touching including diagonals, row and column counts, tap cycle tent to grass to blank, one solution, the game does not compare to a pre-scripted image",
+      "file": "games/quiet-camp/README.md"
+    },
+    {
+      "claim": "one-to-one tree and tent matching, no touching, row and column totals, grass marks not tents",
+      "file": "games/quiet-camp/scripts/tent_rules.gd"
+    },
+    {
+      "claim": "COUNT 110 boards",
+      "file": "games/quiet-camp/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/quiet-camp/scripts/chapters.gd"
+    },
+    {
+      "claim": "hint order: mistakes first, then trees whose only open square is the tent, then lines whose open squares must hold tents",
+      "file": "games/quiet-camp/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint and grass button text, Today's board plays the same board as everyone and does not change progress",
+      "file": "games/quiet-camp/scripts/main.gd"
+    }
+  ]
+}

@@ -1,88 +1,111 @@
 # Streamentry Puzzles
 
-> Calm, offline logic, word and card puzzle games published by CLOUDJET SOLUTIONS PTE. LTD. The games play fully offline with no ads, no accounts and no data collection. Each game page explains its rules, features and how to get help.
+> 76 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases, no account and no data collection. Each game page gives the rules the game uses, tips, store links and answers to common questions.
 
-Home: https://runlumi.app/games/
-Privacy policy (last updated 2026-11-30): https://runlumi.app/games/privacy/
-Terms of service (last updated 2026-12-18): https://runlumi.app/games/terms/
-Contact: hi@mosselora.com
+Facts that apply to every game on this site:
+- Price: free. No ads, no in-app purchases, no subscriptions.
+- Offline: plays fully offline; no account or sign-in.
+- Privacy: no personal data collected, no analytics or tracking (https://runlumi.app/games/privacy/).
+- Progress and settings stay on the player's device.
+- Store availability checked 19 December 2026 for the US storefronts.
+- Contact: hi@mosselora.com
 
-Availability differs by store and region. Check each game page and its store listing before relying on a feature.
+About the publisher and how the games are tested: https://runlumi.app/games/about/
+Full text of every game page: https://runlumi.app/games/llms-full.txt
 
-## Games
-- [Acrostic Notes](https://runlumi.app/games/acrostic-notes/): Reveal a hidden note. A gentle word puzzle with a secret to uncover.
-- [Akari Evening](https://runlumi.app/games/akari-evening/): Light every open cell. Place lamps on boards from 4×4 to 7×7 so that every open cell is lit, no two lamps shine on each other, and each numbered wall touches.
-- [Backgammon Table](https://runlumi.app/games/backgammon-table/): Backgammon, no ads or timer. Play classic backgammon against the computer, offline, with no ads, no timer and no account.
-- [Battleship Harbor](https://runlumi.app/games/battleship-harbor/): Find the hidden fleet. Find a small fleet on a 5×5 chart: one ship three cells long, one two cells long and one single-cell ship.
-- [Bridge Isles](https://runlumi.app/games/bridge-isles/): Link islands with bridges. Connect numbered islands with zero, one or two straight bridges so that each island ends up with exactly its number, no bridges.
-- [Cage Hearth](https://runlumi.app/games/cage-hearth/): Arithmetic cage puzzles. Fill a 4×4 grid with 1 to 4 so that no digit repeats in any row or column.
-- [Canasta Table](https://runlumi.app/games/canasta-table/): Canasta, no ads or timer. Play classic two-player Canasta against the computer, offline, with no ads, no timer and no account.
-- [Checkers Porch](https://runlumi.app/games/checkers-porch/): 2 Players, Offline, No Ads. American checkers on a painted porch for one or two players: a well-used board, a fair neighbour or a friend across the table, and.
-- [Chess Puzzles Table](https://runlumi.app/games/chess-puzzles-table/): Chess puzzles, no ads or timer. Solve sixty offline chess puzzles at your own pace, with no ads, no timer and no account.
-- [Codeword Press](https://runlumi.app/games/codeword-press/): Crack the cipher crossword. A cipher crossword in a calm, night-time print shop.
-- [Crazy Eights Table](https://runlumi.app/games/crazy-eights-table/): Crazy 8s Card Game, No Ads. Play classic Crazy Eights (Crazy 8s) against one to three computer players, offline, with no ads, no timer and no account.
-- [Cribbage Table](https://runlumi.app/games/cribbage-table/): Card game vs computer, no ads. Offline cribbage: classic six-card play at an unhurried pace, against a patient computer that never rushes you.
-- [Daily Fill-In](https://runlumi.app/games/daily-fill-in/): Calm word-fit crosswords. A calm newspaper-style fill-in crossword.
-- [Daily Logic Mystery](https://runlumi.app/games/daily-logic-mystery/): Gentle logic-grid cases. Small, gentle mysteries solved by careful reasoning: a tea room's missing reservation, a forgotten parcel, the morning ferry.
-- [Dominoes Table](https://runlumi.app/games/dominoes-table/): Dominoes, no ads or timer. Play classic dominoes against the computer, offline, with no ads, no timer and no account.
-- [Dust & Gold](https://runlumi.app/games/dust-and-gold/): Tend a garden that ages. Tend a small garden of tiles.
-- [Empty Boat](https://runlumi.app/games/empty-boat/): Steer a boat down the river. Steer a small boat down a river, one stretch at a time.
-- [Euchre Table](https://runlumi.app/games/euchre-table/): Card game vs computer, no ads. Offline euchre for one player: you and a computer partner against two computer opponents, at your own pace.
-- [Farkle Table](https://runlumi.app/games/farkle-table/): Honest dice, no casino. Farkle the way it's played at a friend's kitchen table: six ivory dice on green felt, clear scores and an honest opponent.
-- [Four in a Row Table](https://runlumi.app/games/four-in-a-row-table/): Four in a Row, no ads. Drop a disc, line up four before the computer does.
-- [FreeCell Table](https://runlumi.app/games/freecell-table/): Solitaire, Daily Deal, No Ads. Offline FreeCell, the classic solitaire where planning ahead decides the game.
-- [Futoshiki Terrace](https://runlumi.app/games/futoshiki-terrace/): Inequality number puzzles. Fill a 4×4 grid with the numbers 1 to 4 so each appears once in every row and column, while every greater-than or less-than sign.
-- [Gin Rummy Table](https://runlumi.app/games/gin-rummy-table/): Gin Rummy, no ads, no timer. Offline Gin Rummy for one player against the computer, at your own pace.
-- [Good Eye](https://runlumi.app/games/good-eye/): Shape splitting puzzle. Play 200 original levels in order, with shapes growing from 3 sides to 12.
-- [Hanafuda Garden](https://runlumi.app/games/hanafuda-garden/): Flower cards, gently taught. A calm Japanese-inspired flower-card game in a koi-koi style.
-- [Hearts Table](https://runlumi.app/games/hearts-table/): Card game vs computer, no ads. Offline Hearts for one player: you against three computer players, at your own pace.
-- [Hidato Walk](https://runlumi.app/games/hidato-walk/): Number path puzzles. Place the numbers from 1 up to each board's last number on grids from 4×4 to 6×6, each exactly once, so that every consecutive pair.
-- [Hitori Grove](https://runlumi.app/games/hitori-grove/): Shade the repeated numbers. Shade squares so that no number appears more than once in any row or column among the unshaded squares.
-- [Kakuro Compass](https://runlumi.app/games/kakuro-compass/): Clear crossing clues. Fill each Kakuro run with digits 1–9 so its total matches the clue; do not repeat a digit within a run.
-- [Killer Sudoku Table](https://runlumi.app/games/killer-sudoku-table/): Killer Sudoku, no ads or timer. Play Killer Sudoku offline, with no ads, no timer and no account.
-- [Kropki Pairs](https://runlumi.app/games/kropki-pairs/): Dot-clue number puzzles. Fill a 4×4 grid with 1 to 4 so each digit appears once in every row and column.
-- [Kuromasu Windows](https://runlumi.app/games/kuromasu-windows/): Count what you can see. Shade some squares black so that black squares never share an edge and all white squares stay connected.
-- [Ledger Math Crossword](https://runlumi.app/games/ledger-math/): Calm Number Games for Adults. Math Crossword Puzzle: Ledger is a calm, ad-free math crossword.
-- [Loop Lantern](https://runlumi.app/games/loop-lantern/): Draw one closed loop. Draw one closed loop along the grid lines that never branches or crosses itself.
-- [Mancala Shore](https://runlumi.app/games/mancala-shore/): 2 Player Board Game, No Ads. A classic mancala board game (Kalah rules) on a driftwood board.
-- [Mine Sweep Table](https://runlumi.app/games/mine-sweep-table/): Mine Sweep, no ads or guessing. Clear the board using logic alone: every board is checked so it can be solved without a lucky guess.
-- [Monsoon Arcology](https://runlumi.app/games/monsoon-arcology/): Endless plant-merge puzzle. Grow plants on a 4 by 4 board.
-- [Nonogram Canvas](https://runlumi.app/games/nonogram-canvas/): Reveal the picture. Fill a 5×5–6×6 grid so each row and column matches its run clues: each number is a block of consecutive filled cells, and blocks are.
-- [Note and Dissolve](https://runlumi.app/games/note-and-dissolve/): Name the drifting thoughts. A recognition game in a quiet courtyard.
-- [Number Pyramid](https://runlumi.app/games/number-pyramid/): Add your way to the top. Find the four digits, 1 to 9, along the bottom of a pyramid.
-- [Numberlink Paths](https://runlumi.app/games/numberlink-paths/): Connect matching pairs. Join each numbered pair of endpoints with one route along the squares of a 4×4–7×7 grid.
-- [Nurikabe Bay](https://runlumi.app/games/nurikabe-bay/): Islands and sea puzzles. Mark every square of a 4×4–6×6 bay as sea or land.
-- [Odd Bloom](https://runlumi.app/games/odd-bloom/): Find the different bloom. Find the one original flower whose structure differs from the others.
-- [One Path](https://runlumi.app/games/one-path/): Use each line exactly once. Use each visible connection exactly once.
-- [Orbit Decay](https://runlumi.app/games/orbit-decay/): Turn rings, merge the pieces. Orbit Decay is a calm merge puzzle played around a planet.
-- [Pinochle Parlor](https://runlumi.app/games/pinochle-parlor/): Melds and tricks, explained. A quiet, art-deco card room for learning and enjoying pinochle, two hands at a time.
-- [Pipe Garden](https://runlumi.app/games/pipe-garden/): Rotate pipes to connect. Rotate the pipe tiles on boards from 3×3 to 5×5 until they form a single continuous, leak-free route from one end to the other.
-- [Pneuma](https://runlumi.app/games/pneuma/): Hold to lift, let go to glide. Fly a paper kite through 60 original courses of narrowing gaps.
-- [Pyramid Table](https://runlumi.app/games/pyramid-table/): Solitaire, no ads, no timer. Offline Pyramid solitaire for one player, at your own pace.
-- [Quiet Camp](https://runlumi.app/games/quiet-camp/): Tents and Trees puzzle. Place exactly one tent next to each tree, satisfy every row and column total, and keep tents from touching, diagonally included.
-- [Quiet Shot](https://runlumi.app/games/quiet-shot/): One-shot mirror puzzle. Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target.
-- [Renzoku Meadow](https://runlumi.app/games/renzoku-meadow/): Consecutive-number puzzles. Fill a 4×4 grid with 1 to 4 so each digit appears once in every row and column.
-- [Ripple Rooms](https://runlumi.app/games/ripple-rooms/): Number rooms with spacing. Fill each irregular room with the numbers 1 up to its size.
-- [Ripples](https://runlumi.app/games/karma-ripples/): One intention, one moment. Ripples is a puzzle about cause and effect in a small village square.
-- [Shikaku Garden](https://runlumi.app/games/shikaku-garden/): Rectangle logic puzzle. Divide the grid into rectangles.
-- [Skyline Steps](https://runlumi.app/games/skyline-steps/): Tower height puzzles. Fill a 4×4 grid with building heights 1 to 4, never repeating a height in a row or column.
-- [Sliding Tiles](https://runlumi.app/games/sliding-tiles/): Classic 3×3 tile puzzle. Slide the numbered tiles on a 3×3 board into the empty space until they read 1 to 8 in order.
-- [Slowstep](https://runlumi.app/games/slowstep/): One step, one brush mark. Tap Step as each foot lands and watch a landscape take shape in ink.
-- [Spades Table](https://runlumi.app/games/spades-table/): Card game vs computer, no ads. Offline spades for one player: you and a computer partner against two computer opponents, at your own pace.
-- [Star Atlas](https://runlumi.app/games/star-atlas/): Star placement puzzles. Place stars on the grid so that every row, every column and every labelled region holds exactly one star, and no two stars touch, even.
-- [Stillness Detective](https://runlumi.app/games/stillness-detective/): One room, five quiet clues. Five quiet clues in a series of small rooms: a dawn teahouse, a night-train compartment, a temple attic, a bookbinder's bench and a.
-- [Stomplands](https://runlumi.app/games/stomplands/): Merge towers, grow a giant. Stomplands is a calm, turn-based merge puzzle on a 5x5 city.
-- [Takuzu Lab](https://runlumi.app/games/takuzu-lab/): Daily binary puzzles. Play 120 fixed boards, the first twelve on 4×4 grids and the rest on 6×6, or the daily 4×4 puzzle.
-- [Tangram Atelier](https://runlumi.app/games/tangram-atelier/): Classic Chinese 7-piece shapes. Tangram Atelier is the classic Chinese tangram, made calm and beautiful.
-- [Ten Pair Table](https://runlumi.app/games/ten-pair-table/): Number match, no ads or timer. Clear the board by matching equal numbers or pairs that add up to ten.
-- [The Difficult Guest](https://runlumi.app/games/difficult-guest/): Tea stall conversations. A late-night tea stall.
-- [The Gateless Gate](https://runlumi.app/games/gateless-gate/): Koan rooms, one move at a time. Twenty-four original koan rooms.
-- [The Second Arrow](https://runlumi.app/games/second-arrow/): Clear arrows before the centre. Tap the Second Arrows before they reach the centre of the ridge.
-- [Thermometer Studio](https://runlumi.app/games/thermometer-studio/): Fill the thermometers. Fill each of eight two-cell thermometers from its bulb toward its tip, never the other way round.
-- [TriPeaks Table](https://runlumi.app/games/tripeaks-table/): Solitaire, no ads, no timer. Offline TriPeaks solitaire for one player, at your own pace.
-- [UNFOLLOW](https://runlumi.app/games/unfollow/): Walk away from the noise. UNFOLLOW is a short, calm walk through a busy night-market street after the rain.
-- [Vowel Garden](https://runlumi.app/games/vowel-garden/): Restore missing vowels. Each phrase appears with its vowels removed, leaving only the consonants.
-- [Word Ladder Lane](https://runlumi.app/games/word-ladder-lane/): Change one letter at a time. Start from one word and reach the goal word by changing exactly one letter at a time, using only the word cards on offer.
-- [Word Search Shores](https://runlumi.app/games/word-search-shores/): Calm word find, big letters. Find three words hidden in a 6×6 grid of large letters.
-- [Word Square Studio](https://runlumi.app/games/word-square-studio/): Make words read both ways. Arrange English words into a square so that each column reads the same word as the matching row.
-- [Yatzy Veranda](https://runlumi.app/games/yatzy-veranda/): 2 Players, No Ads, Dice Game. Offline Yatzy on a calm score card: play alone, pass one phone between two players, or play against Maren, a neighbour who takes.
+## Card games (https://runlumi.app/games/card-games/)
+
+- [Cribbage Table](https://runlumi.app/games/cribbage-table/): Cribbage. Cribbage Table is a free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121. Available: App Store (https://apps.apple.com/us/app/id6841287356); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.cribbagetable).
+- [Euchre Table](https://runlumi.app/games/euchre-table/): Euchre. Euchre Table is a free, offline partnership euchre game. Available: App Store (https://apps.apple.com/us/app/id6846702721).
+- [Spades Table](https://runlumi.app/games/spades-table/): Spades. Spades Table is a free, offline partnership spades game. Available: App Store (https://apps.apple.com/us/app/id6846689756); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.spadestable).
+- [Hearts Table](https://runlumi.app/games/hearts-table/): Hearts. Hearts Table is a free, offline Hearts card game for one player. Available: App Store (https://apps.apple.com/us/app/id6846689784).
+- [Gin Rummy Table](https://runlumi.app/games/gin-rummy-table/): Gin Rummy. Gin Rummy Table is a free, offline gin rummy game for one player against the computer. Available: App Store (https://apps.apple.com/us/app/id6846735723).
+- [Canasta Table](https://runlumi.app/games/canasta-table/): Canasta. Canasta Table is a free, offline two-player canasta game. Available: App Store (https://apps.apple.com/us/app/id6846770148).
+- [Pinochle Parlor](https://runlumi.app/games/pinochle-parlor/): Two-hand pinochle. Pinochle Parlor is a free, offline two-hand pinochle practice game for one player. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.pinochleparlor).
+- [Crazy Eights Table](https://runlumi.app/games/crazy-eights-table/): Crazy Eights. Crazy Eights Table is a free, offline Crazy Eights card game for you against one to three computer players. Available: App Store (https://apps.apple.com/us/app/id6846762259).
+- [Hanafuda Garden](https://runlumi.app/games/hanafuda-garden/): Hanafuda. Hanafuda Garden is a free, offline hanafuda card game in a koi-koi style. Available: App Store (https://apps.apple.com/us/app/id6841286913); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.hanafudagarden).
+- [FreeCell Table](https://runlumi.app/games/freecell-table/): FreeCell. FreeCell Table is a free, offline FreeCell solitaire game. Available: App Store (https://apps.apple.com/us/app/id6846711531); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.freecelltable).
+- [Pyramid Table](https://runlumi.app/games/pyramid-table/): Pyramid Solitaire. Pyramid Table is a free, offline Pyramid solitaire game for one player. Available: App Store (https://apps.apple.com/us/app/id6846721044).
+- [TriPeaks Table](https://runlumi.app/games/tripeaks-table/): TriPeaks Solitaire. TriPeaks Table is a free, offline TriPeaks solitaire game for one player. Available: App Store (https://apps.apple.com/us/app/id6846724131); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.tripeakstable).
+
+## Number puzzles (https://runlumi.app/games/number-puzzles/)
+
+- [Kakuro Compass](https://runlumi.app/games/kakuro-compass/): Kakuro. Kakuro Compass is a free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840299757); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.kakurocompass).
+- [Killer Sudoku Table](https://runlumi.app/games/killer-sudoku-table/): Killer Sudoku. Killer Sudoku Table is a free Killer Sudoku game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6846775022).
+- [Futoshiki Terrace](https://runlumi.app/games/futoshiki-terrace/): Futoshiki. Futoshiki Terrace is a free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840299005); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.futoshikiterrace).
+- [Cage Hearth](https://runlumi.app/games/cage-hearth/): Arithmetic cage puzzle. Cage Hearth is a free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.cagehearth).
+- [Hidato Walk](https://runlumi.app/games/hidato-walk/): Hidato. Hidato Walk is a free Hidato puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840299321); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.hidatowalk).
+- [Kropki Pairs](https://runlumi.app/games/kropki-pairs/): Kropki. Kropki Pairs is a free Kropki puzzle game that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.kropkipairs).
+- [Renzoku Meadow](https://runlumi.app/games/renzoku-meadow/): Renzoku. Renzoku Meadow is a free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300821).
+- [Takuzu Lab](https://runlumi.app/games/takuzu-lab/): Takuzu. Takuzu Lab is a free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840301583); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.takuzulab).
+- [Ripple Rooms](https://runlumi.app/games/ripple-rooms/): Ripple Effect. Ripple Rooms is a free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300629).
+- [Number Pyramid](https://runlumi.app/games/number-pyramid/): Number Pyramid. Number Pyramid is a free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.numberpyramid).
+- [Ledger Math Crossword](https://runlumi.app/games/ledger-math/): Math crossword. Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6842456006); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.ledgermath).
+- [Ten Pair Table](https://runlumi.app/games/ten-pair-table/): Number match. Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6846759209).
+
+## Logic puzzles (https://runlumi.app/games/logic-puzzles/)
+
+- [Nonogram Canvas](https://runlumi.app/games/nonogram-canvas/): Nonogram. Nonogram Canvas is a free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840299854); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.nonogramcanvas).
+- [Daily Logic Mystery](https://runlumi.app/games/daily-logic-mystery/): Logic Grid Puzzle. Daily Logic Mystery is a free logic grid puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6841286640); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.dailylogicmystery).
+- [Bridge Isles](https://runlumi.app/games/bridge-isles/): Hashi (Bridges). Bridge Isles is a free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840299138); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.bridgeisles).
+- [Loop Lantern](https://runlumi.app/games/loop-lantern/): Slitherlink. Loop Lantern is a free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840299895); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.looplantern).
+- [Mine Sweep Table](https://runlumi.app/games/mine-sweep-table/): Minesweeper. Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on. Available: App Store (https://apps.apple.com/us/app/id6846751544).
+- [Akari Evening](https://runlumi.app/games/akari-evening/): Akari (Light Up). Akari Evening is a free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.akarievening).
+- [Nurikabe Bay](https://runlumi.app/games/nurikabe-bay/): Nurikabe. Nurikabe Bay is a free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.nurikabebay).
+- [Shikaku Garden](https://runlumi.app/games/shikaku-garden/): Shikaku. Shikaku Garden is a free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account. Available: not available to download yet.
+- [Star Atlas](https://runlumi.app/games/star-atlas/): Star Battle. Star Atlas is a free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840301027).
+- [Hitori Grove](https://runlumi.app/games/hitori-grove/): Hitori. Hitori Grove is a free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840299337); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.hitorigrove).
+- [Kuromasu Windows](https://runlumi.app/games/kuromasu-windows/): Kuromasu. Kuromasu Windows is a free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840299733); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.kuromasuwindows).
+- [Numberlink Paths](https://runlumi.app/games/numberlink-paths/): Numberlink. Numberlink Paths is a free Numberlink puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300222); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.numberlinkpaths).
+- [Skyline Steps](https://runlumi.app/games/skyline-steps/): Skyscrapers. Skyline Steps is a free Skyscrapers puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300869).
+- [Thermometer Studio](https://runlumi.app/games/thermometer-studio/): Thermometers. Thermometer Studio is a free Thermometers puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840301650).
+- [Quiet Camp](https://runlumi.app/games/quiet-camp/): Tents and Trees. Quiet Camp is a free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300702).
+- [Battleship Harbor](https://runlumi.app/games/battleship-harbor/): Battleship Solitaire. Battleship Harbor is a free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.battleshipharbor).
+- [One Path](https://runlumi.app/games/one-path/): One-Stroke Path. One Path is a free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300553).
+
+## Word puzzles (https://runlumi.app/games/word-puzzles/)
+
+- [Word Search Shores](https://runlumi.app/games/word-search-shores/): Word Search. Word Search Shores is a free large print word search in English that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840302076); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.wordsearchshores).
+- [Daily Fill-In](https://runlumi.app/games/daily-fill-in/): Fill-In Crossword. Daily Fill-In is a free fill-in crossword that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6841286355); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.dailyfillin).
+- [Codeword Press](https://runlumi.app/games/codeword-press/): Codeword. Codeword Press is a free codeword puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6841287037); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.codewordpress).
+- [Acrostic Notes](https://runlumi.app/games/acrostic-notes/): Acrostic. Acrostic Notes is a free acrostic word puzzle that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.acrosticnotes).
+- [Word Ladder Lane](https://runlumi.app/games/word-ladder-lane/): Word Ladder. Word Ladder Lane is a free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account. Available: not available to download yet.
+- [Word Square Studio](https://runlumi.app/games/word-square-studio/): Word Square. Word Square Studio is a free word square puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840301933).
+- [Vowel Garden](https://runlumi.app/games/vowel-garden/): Missing Vowels. Vowel Garden is a free missing vowels puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840301785).
+
+## Board and dice games (https://runlumi.app/games/board-and-dice-games/)
+
+- [Backgammon Table](https://runlumi.app/games/backgammon-table/): Backgammon. Backgammon Table is a free backgammon game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6846760683).
+- [Checkers Porch](https://runlumi.app/games/checkers-porch/): Checkers. Checkers Porch is a free American checkers game that plays fully offline, with no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842455421).
+- [Dominoes Table](https://runlumi.app/games/dominoes-table/): Dominoes. Dominoes Table is a free dominoes game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6846755596).
+- [Mancala Shore](https://runlumi.app/games/mancala-shore/): Mancala. Mancala Shore is a free sowing game played on a six-pit board with a store at each end, using Kalah rules. Available: App Store (https://apps.apple.com/us/app/id6842456921).
+- [Four in a Row Table](https://runlumi.app/games/four-in-a-row-table/): Four in a Row. Four in a Row Table is a free four in a row game played on a seven-column, six-row board. Available: App Store (https://apps.apple.com/us/app/id6846748381).
+- [Chess Puzzles Table](https://runlumi.app/games/chess-puzzles-table/): Chess Puzzles. Chess Puzzles Table is a free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material. Available: App Store (https://apps.apple.com/us/app/id6846772157).
+- [Farkle Table](https://runlumi.app/games/farkle-table/): Farkle. Farkle Table is a free, offline Farkle dice game. Available: App Store (https://apps.apple.com/us/app/id6841286740); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.farkletable).
+- [Yatzy Veranda](https://runlumi.app/games/yatzy-veranda/): Yatzy. Yatzy Veranda is a free, offline Yatzy dice game. Available: App Store (https://apps.apple.com/us/app/id6842456089).
+
+## Shape and picture puzzles (https://runlumi.app/games/shape-and-picture-puzzles/)
+
+- [Tangram Atelier](https://runlumi.app/games/tangram-atelier/): Tangram. Tangram Atelier is a free, offline tangram puzzle game for one player. Available: App Store (https://apps.apple.com/us/app/id6842456618); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.tangramatelier).
+- [Sliding Tiles](https://runlumi.app/games/sliding-tiles/): Sliding Puzzle. Sliding Tiles is a free, offline sliding puzzle for one player. Available: App Store (https://apps.apple.com/us/app/id6840301246).
+- [Pipe Garden](https://runlumi.app/games/pipe-garden/): Pipe Puzzle. Pipe Garden is a free, offline pipe puzzle for one player. Available: App Store (https://apps.apple.com/us/app/id6840300307).
+- [Quiet Shot](https://runlumi.app/games/quiet-shot/): Mirror Puzzle. Quiet Shot is a free, offline mirror puzzle for one player. Available: not available to download yet.
+- [Good Eye](https://runlumi.app/games/good-eye/): Shape Splitting Puzzle. Good Eye is a free, offline shape splitting puzzle for one player. Available: App Store (https://apps.apple.com/us/app/id6840299682); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.goodeye).
+- [Odd Bloom](https://runlumi.app/games/odd-bloom/): Odd One Out. Odd Bloom is a free, offline odd one out puzzle for one player. Available: App Store (https://apps.apple.com/us/app/id6840300322).
+
+## Calm games (https://runlumi.app/games/calm-games/)
+
+- [Monsoon Arcology](https://runlumi.app/games/monsoon-arcology/): Merge puzzle. Monsoon Arcology is a free merge puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840933359); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.monsoonarcology).
+- [Orbit Decay](https://runlumi.app/games/orbit-decay/): Merge puzzle. Orbit Decay is an offline merge puzzle played around a planet, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840933243); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.orbitdecay).
+- [Stomplands](https://runlumi.app/games/stomplands/): City merge puzzle. Stomplands is an offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840933609); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.stomplands).
+- [Stillness Detective](https://runlumi.app/games/stillness-detective/): Detective puzzle. Stillness Detective is an offline detective puzzle set in five small rooms, with no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842236316); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.stillnessdetective).
+- [The Difficult Guest](https://runlumi.app/games/difficult-guest/): Conversation story game. The Difficult Guest is a free, offline conversation story game set at a late-night tea stall, with no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842236601).
+- [The Gateless Gate](https://runlumi.app/games/gateless-gate/): Koan puzzle game. Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads, no account and no analytics. Available: App Store (https://apps.apple.com/us/app/id6842235626).
+- [Ripples](https://runlumi.app/games/karma-ripples/): Cause and effect puzzle. Ripples is an offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842236104).
+- [Dust & Gold](https://runlumi.app/games/dust-and-gold/): Tile placement puzzle. Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers. Available: App Store (https://apps.apple.com/us/app/id6842234830).
+- [Pneuma](https://runlumi.app/games/pneuma/): Kite flying game. Pneuma is a free, offline kite flying game with 60 original courses, no ads, no account and no data collection. Available: App Store (https://apps.apple.com/us/app/id6842235142).
+- [Empty Boat](https://runlumi.app/games/empty-boat/): Boat steering game. Empty Boat is an offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842235613).
+- [Slowstep](https://runlumi.app/games/slowstep/): Walking drawing game. Slowstep is an offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape. Available: App Store (https://apps.apple.com/us/app/id6842236429).
+- [Note and Dissolve](https://runlumi.app/games/note-and-dissolve/): Sorting puzzle game. Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads. Available: App Store (https://apps.apple.com/us/app/id6842235354).
+- [The Second Arrow](https://runlumi.app/games/second-arrow/): Tap reaction puzzle. The Second Arrow is an offline tap puzzle with 60 stages, no account, no ads and no network. Available: App Store (https://apps.apple.com/us/app/id6842235097).
+- [UNFOLLOW](https://runlumi.app/games/unfollow/): Crowd walking game. UNFOLLOW is a free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account. Available: App Store (https://apps.apple.com/us/app/id6840959152); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.unfollow).

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Thermometers",
+  "also_called": [],
+  "seo_title": "Thermometers Offline, No Ads | Thermometer Studio",
+  "meta_description": "Thermometer Studio is a free offline Thermometers puzzle with 100 original 4×4 boards, no ads, no timer and row and column totals to guide each fill.",
+  "answer": "Thermometer Studio is a free Thermometers puzzle that plays fully offline, with no ads, no timer and no account. It has 100 original 4×4 boards, and each board hides eight two-cell thermometers. Fill each thermometer from its bulb toward its tip, so that the filled cells in every row and every column match the totals beside them.",
+  "how_to_play": [
+    "Tap a bulb to fill its first segment, or tap a tip to fill the whole thermometer. Tap the same spot again to empty it.",
+    "Liquid moves only from the bulb toward the tip. You can never fill the tip of a thermometer without its bulb.",
+    "The totals beside each row and column give the number of filled cells in that line. Keep filling until every total matches.",
+    "Each board has eight thermometers that together cover all 16 squares without overlapping.",
+    "The board is solved when every row total and every column total is correct."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How do the row and column totals work?",
+      "text": "A row total counts the filled cells in that row across all the thermometers, and a column total does the same for its column. Each thermometer stores how far it is filled, from empty to one segment to both, so a partly filled tube always shows a clear fill level."
+    },
+    {
+      "heading": "Does each board have one answer?",
+      "text": "Yes. Each board is built to have exactly one valid fill, checked by a solver, so a fill that matches every total is the answer."
+    }
+  ],
+  "tips": [
+    "Start with a row or column whose total is 0 or 4. Those lines are either empty or full, so every thermometer that crosses them is decided.",
+    "Check the bulb before the tip. Filling a tip always fills its bulb too, so when a row total is already used up, any thermometer that would add a cell to that row must stay empty.",
+    "Compare a row total with the thermometers it crosses. When only one fill level fits, that thermometer is settled."
+  ],
+  "faq": [
+    {
+      "q": "How many boards are in Thermometer Studio?",
+      "a": "100 original 4×4 boards, each with eight thermometers. They are grouped into chapters of ten, and each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Can a thermometer be partly filled?",
+      "a": "Yes. A thermometer can be empty, filled to its first segment, or filled to its tip. Tapping the same spot again empties it."
+    },
+    {
+      "q": "What does Hint do?",
+      "a": "The first press shows where to look. The next press sets one thermometer to its answer level. Undo takes that move back like any other."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "100 original boards, eight two-cell thermometers, fill from bulb to tip, tap bulb or tip, tap again to empty, row and column totals, Undo and Restart, no timer, offline",
+      "file": "games/thermometer-studio/docs/store/en-US.json"
+    },
+    {
+      "claim": "one hundred original 4x4 layouts, eight thermometers, fill from bulb, tap behaviour, exactly one valid solution checked by the solver",
+      "file": "games/thermometer-studio/README.md"
+    },
+    {
+      "claim": "eight two-cell tubes covering 16 cells, fill prefix 0 1 2, row and column totals, complete check",
+      "file": "games/thermometer-studio/scripts/rules.gd"
+    },
+    {
+      "claim": "COUNT 100 boards",
+      "file": "games/thermometer-studio/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/thermometer-studio/scripts/chapters.gd"
+    },
+    {
+      "claim": "Hint: mistake first, then lines whose open squares must fill or stay empty; reveal sets one thermometer to its answer level",
+      "file": "games/thermometer-studio/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text: first press shows where to look, press again fills one thermometer",
+      "file": "games/thermometer-studio/scripts/main.gd"
+    }
+  ]
+}

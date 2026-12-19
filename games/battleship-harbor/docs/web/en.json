@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Battleship Solitaire",
+  "also_called": [],
+  "seo_title": "Battleship Solitaire Offline, No Ads | Battleship Harbor",
+  "meta_description": "Battleship Harbor is a free offline Battleship Solitaire puzzle with 150 original 5×5 boards, no ads, no timer and row and column totals on every line.",
+  "answer": "Battleship Harbor is a free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account. It has 150 original 5×5 boards in fifteen chapters. Find one straight ship of three squares, one of two and one of one, with no two ships touching, even diagonally, so that every row and column total matches.",
+  "how_to_play": [
+    "Tap a square to mark it as part of a ship. Tap again for a water note, and tap once more to clear the square.",
+    "The fleet is one straight ship of three squares, one of two and one of one. That is six ship squares in all.",
+    "No two ships may touch. Keep at least one clear square between any two ships, even on a diagonal.",
+    "Each row and column total gives the number of ship squares in that line. Match every total.",
+    "The board is solved when the fleet is complete and every total is correct. Water notes are optional."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Can two ships touch diagonally?",
+      "text": "No. In this build, ships may not touch along an edge or on a diagonal. Each ship is also one straight line, so a ship cannot bend around a corner."
+    },
+    {
+      "heading": "What does a water note do?",
+      "text": "A water note is a reminder that a square holds no ship. Notes are optional, and a square with no mark counts as water when the board is checked."
+    }
+  ],
+  "tips": [
+    "When a row or column total equals its number of open squares, every open square in that line is a ship square. Mark them first.",
+    "A total of 0 means that whole line is water, so every square in it can be ruled out at once.",
+    "Once a ship is placed, the squares around it, including the diagonal ones, must be water. Mark them to narrow the rest.",
+    "Each ship is one straight line, so the three-square ship must sit wholly in one row or one column. Look for the lines that still have three open squares in a row."
+  ],
+  "faq": [
+    {
+      "q": "Does each board have one solution?",
+      "a": "Yes. Each of the 150 boards has one legal fleet, and the tests check that for every board."
+    },
+    {
+      "q": "How are the boards grouped?",
+      "a": "The 150 boards come in chapters of ten, and each board unlocks the next once it is solved."
+    },
+    {
+      "q": "What does Hint do?",
+      "a": "The first press shows where to look. The next press fills in one ship square. A hint never reveals a water note."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "150 original boards, 5x5, fleet of one three-square ship, one two-square and one single, no touching even diagonally, row and column totals, water notes optional, Undo and Restart, offline",
+      "file": "games/battleship-harbor/docs/store/en-US.json"
+    },
+    {
+      "claim": "150 original 5x5 unique fleet layouts, ship cells straight, water notes optional, one distinct legal solution per board checked by tests",
+      "file": "games/battleship-harbor/README.md"
+    },
+    {
+      "claim": "fleet 3+2+1, straight ships, no touching horizontally vertically or diagonally, six ship squares, totals match, unknown counts as water at win, status messages",
+      "file": "games/battleship-harbor/scripts/rules.gd"
+    },
+    {
+      "claim": "COUNT 150 boards",
+      "file": "games/battleship-harbor/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten journey boards",
+      "file": "games/battleship-harbor/scripts/chapters.gd"
+    },
+    {
+      "claim": "hint order: mistakes first, then a line whose open squares must all be ships; a reveal places one ship square, water is never revealed",
+      "file": "games/battleship-harbor/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text: first press shows where to look, press again fills one ship square",
+      "file": "games/battleship-harbor/scripts/main.gd"
+    }
+  ]
+}

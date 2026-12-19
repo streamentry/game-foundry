@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Kakuro",
+  "also_called": [
+    "Cross Sums"
+  ],
+  "seo_title": "Kakuro Offline: Cross Sums With No Ads | Kakuro Compass",
+  "meta_description": "Kakuro Compass is a free, offline Kakuro (cross sums) game: 120 original boards, no ads, no timer, and hints that point first and explain why.",
+  "answer": "Kakuro Compass is a free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account. It has 120 original boards from 5×5 to 7×7 in twelve gently ramping chapters, plus one shared board a day. The Compass shows both sums for the selected square and the digits that still fit.",
+  "how_to_play": [
+    "Each clue tile shows a sum for the run of white squares it points at: a down sum for the squares below it and an across sum for the squares to its right.",
+    "Fill every white square with a digit from 1 to 9 so that each run adds up to its clue.",
+    "Never repeat a digit inside one run. The same digit may appear again in a different run.",
+    "Use the crossing runs to narrow each square down. The board is solved when every run matches its sum with no repeats."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How do Kakuro sums work?",
+      "text": "Some sums allow only one set of digits. Two squares that total 3 must hold 1 and 2, and two squares that total 17 must hold 8 and 9. The crossing clue decides which digit goes where. In Kakuro Compass, select a square and the Compass lists both of its sums and every digit that still fits."
+    },
+    {
+      "heading": "What do the marks on the board mean?",
+      "text": "A clue tile shows two sums, down and across. A conflict mark (!) means a run under that sum clashes, for example a repeated digit. The \"?\" button opens the rules, a key to every mark and a \"Why?\" sentence for the last hint you used."
+    }
+  ],
+  "tips": [
+    "Start with the runs that have only one possible set of digits, such as 3 in two squares (1 and 2), 4 in two squares (1 and 3), 16 in two squares (7 and 9) or 17 in two squares (8 and 9).",
+    "Where a short run crosses a long one, write in the digits the short run forces first, then let the long run fill in around them.",
+    "When a run is nearly full, subtract: the last square is the clue minus the digits already placed.",
+    "If you are stuck, press Hint once to see where to look before it fills a square, then open \"?\" and read \"Why?\" to learn the step."
+  ],
+  "faq": [
+    {
+      "q": "Is Kakuro the same as cross sums?",
+      "a": "Yes. Kakuro is the Japanese name for cross sums, a number crossword where each run of squares must add up to its clue with no repeated digit."
+    },
+    {
+      "q": "How many puzzles are in Kakuro Compass?",
+      "a": "120 original boards from 5×5 to 7×7, arranged in twelve chapters that ramp gently, plus Today's board, one shared board a day that never changes your progress."
+    },
+    {
+      "q": "Does Kakuro Compass have a timer?",
+      "a": "No. There is no timer, no countdown and no time penalty. Undo, erase and restart work on every board."
+    },
+    {
+      "q": "Is the game in my language?",
+      "a": "The board and menus are in English. The digits and sums work the same in any language."
+    }
+  ],
+  "why": {
+    "text": "In a December 2026 read of the top 10 Kakuro apps on the US App Store, 17 of 63 recent one- to three-star reviews complained about ads, 16 about crashes or bugs and 10 about the controls. Kakuro Compass has no ads at all, large squares and hints that point before they fill.",
+    "source": "games/kakuro-compass/docs/discovery.json"
+  },
+  "sources": [
+    {
+      "claim": "120 original boards from 5x5 to 7x7",
+      "file": "games/kakuro-compass/scripts/level_factory.gd"
+    },
+    {
+      "claim": "twelve chapters",
+      "file": "games/kakuro-compass/scripts/chapters.gd"
+    },
+    {
+      "claim": "Today's board, one shared board a day",
+      "file": "games/kakuro-compass/scripts/daily.gd"
+    },
+    {
+      "claim": "Compass lists both sums and digits that still fit",
+      "file": "games/kakuro-compass/scripts/help_sheet.gd"
+    },
+    {
+      "claim": "conflict mark and \"?\" sheet with Why?",
+      "file": "games/kakuro-compass/scripts/help_sheet.gd"
+    },
+    {
+      "claim": "no ads, no timer, offline, undo/erase/restart, English menus",
+      "file": "games/kakuro-compass/docs/store/en-US.json"
+    },
+    {
+      "claim": "review counts in the why section",
+      "file": "games/kakuro-compass/docs/discovery.json"
+    }
+  ]
+}

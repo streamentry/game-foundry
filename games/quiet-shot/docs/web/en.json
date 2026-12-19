@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "category": "shape-and-picture-puzzles",
+  "game_type": "Mirror Puzzle",
+  "also_called": [],
+  "seo_title": "Mirror Puzzle Offline: 200 Boards, No Timer | Quiet Shot",
+  "meta_description": "Quiet Shot is an offline mirror puzzle with 200 original boards and no timer. Aim once, predict how the ray bounces off fixed mirrors, and clear every target.",
+  "answer": "Quiet Shot is a free, offline mirror puzzle for one player. You aim a single ray from a fixed start point, and it reflects off fixed mirror bars to hit every round target. It has 200 original boards with no timer and no ads. Adjust your angle and retry as often as you like.",
+  "how_to_play": [
+    "Each board has a launch point and a few round targets. Some boards also have cream mirror bars, which are fixed in place.",
+    "Set the direction by tapping or dragging on the board, or use the angle buttons for fine aim. The ray always starts heading upward.",
+    "Press Fire once. The ray travels, bounces off the mirrors and stops when every target is cleared, when it leaves the board, or after it has reflected four times.",
+    "If the shot misses, press Adjust and retry. Your last shot stays faintly on the board while you aim again."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What counts as a reflection?",
+      "text": "Each time the ray bounces off a cream mirror bar it counts as one reflection, and a shot can reflect up to four times. If the ray reaches a fifth bar, the shot stops there."
+    },
+    {
+      "heading": "How is a target cleared?",
+      "text": "A target is cleared when the ray passes through its circle. The board is solved when every target on it is cleared by a single shot."
+    }
+  ],
+  "tips": [
+    "Small changes in angle matter most after a bounce, because each mirror turns the path. Adjust in small steps and watch where the trail goes.",
+    "A note lists the angles you have already tried on this board, so you do not repeat a shot you have seen miss.",
+    "The first press of Hint shows which way to turn the aim. Press it again to move the aim one step."
+  ],
+  "faq": [
+    {
+      "q": "How many boards are there?",
+      "a": "200 original boards, arranged in chapters of ten. Each board has three or four round targets, and the next board opens once you clear the current one."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "No. There is no timer on any board, and an adjusted shot can be tried again without a penalty."
+    },
+    {
+      "q": "What is Today's board?",
+      "a": "Today's board is one shared board for everyone each day. Playing it does not change your place in the journey."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "200 authored boards; three or four targets per board; target placement derived from the route",
+      "file": "games/quiet-shot/scripts/board_factory.gd"
+    },
+    {
+      "claim": "start point, angle range upward, reflection limit of four, boundary and cleared stop rules",
+      "file": "games/quiet-shot/scripts/ray_rules.gd"
+    },
+    {
+      "claim": "Fire once, Adjust and retry, cream bars reflect, angle buttons, hint press behaviour, Today's board does not change progress",
+      "file": "games/quiet-shot/scripts/main.gd"
+    },
+    {
+      "claim": "faint dashed line keeps the last shot, a note lists tried angles, solved board glow, no timer, no ads, 200 boards",
+      "file": "games/quiet-shot/docs/store/en-US.json"
+    },
+    {
+      "claim": "200 boards, chapters, one winning aim window per board, no timer, no ads, Adjust and retry without penalty",
+      "file": "games/quiet-shot/README.md"
+    }
+  ]
+}

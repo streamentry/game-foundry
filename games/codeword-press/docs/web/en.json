@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "category": "word-puzzles",
+  "game_type": "Codeword",
+  "also_called": [],
+  "seo_title": "Codeword Offline, No Ads | Codeword Press",
+  "meta_description": "Codeword Press is a free offline codeword puzzle with 16 original cipher crosswords, large squares, no ads and no timer, played in English.",
+  "answer": "Codeword Press is a free codeword puzzle that plays fully offline, with no ads, no timer and no account. Each number in the grid stands for one letter, and the same number is always the same letter. It has 16 original cipher crosswords, two codes given to start each one, and a short word list that helps you begin. The puzzles are in English.",
+  "how_to_play": [
+    "Each numbered square stands for one letter. The same number is always the same letter, so every square with that number takes that letter.",
+    "Tap a numbered square, and every square with that number lights up. Then choose a letter, and it fills them all at once.",
+    "Use the word list to help. Each word is crossed off when it appears in the grid, and every listed word must be used once.",
+    "Check tells you how many codes are wrong, without saying which ones. Undo and clear code fix a mistake.",
+    "The puzzle is solved when every code has a letter and the grid checks out."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does the cipher key show?",
+      "text": "The cipher key at the top lists every code you have cracked, so the whole code table is visible at a glance."
+    },
+    {
+      "heading": "How is a wrong code shown?",
+      "text": "Check does not point at a square. It counts the codes that do not match yet, and the status line says how many. Undo or clear the code to fix it."
+    }
+  ],
+  "tips": [
+    "Start with a number that appears in many squares. Once its code is set, that letter helps you read several words at once.",
+    "Use the word list. A bank word that fits the letters you already know often reveals the next code.",
+    "When Check reports a wrong code, undo the code you placed last before you look anywhere else.",
+    "The Today button in the menu opens the press chosen for today's date."
+  ],
+  "faq": [
+    {
+      "q": "Does Hint solve a code for me?",
+      "a": "Yes, one code at a time. Hint fills one code with its letter. It is free and can be used as often as you like, and Undo takes it back."
+    },
+    {
+      "q": "How many puzzles are in Codeword Press?",
+      "a": "16 original cipher crosswords. Each one starts with two codes given, and every puzzle saves on your device as you go."
+    },
+    {
+      "q": "Can I type on a hardware keyboard?",
+      "a": "Yes. Letters from a hardware keyboard work as well as the on-screen keyboard."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "16 original cipher crosswords, number stands for one letter, two codes given, word list ticks off when it appears, cipher key, Check counts wrong codes, Undo clear code, English, offline, no timer",
+      "file": "games/codeword-press/docs/store/en-US.json"
+    },
+    {
+      "claim": "codes and letters, two code clues given, four-word bank, free hint one code at a time, Undo clear Check restart, today's press in the menu, hardware-keyboard letters, 16 original assisted cipher grids",
+      "file": "games/codeword-press/README.md"
+    },
+    {
+      "claim": "codes, bank, givens of two per puzzle, assign and complete rules, hint picks a code",
+      "file": "games/codeword-press/scripts/rules.gd"
+    },
+    {
+      "claim": "Hint fills the lowest-effort code with its answer letter, Check counts wrong codes, Today button in the menu",
+      "file": "games/codeword-press/scripts/main.gd"
+    }
+  ]
+}

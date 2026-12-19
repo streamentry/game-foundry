@@ -71,3 +71,36 @@ test("non-GET methods are refused", async () => {
   const r = await get("/games/", "runlumi.app", "POST");
   assert.equal(r.status, 405);
 });
+
+test("catalog responses carry security headers", async () => {
+  const response = await worker.fetch(new Request("https://runlumi.app/games/kakuro-compass/"), env);
+  assert.match(response.headers.get("Content-Security-Policy"), /default-src 'none'/);
+  assert.match(response.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(response.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
+  assert.match(response.headers.get("Strict-Transport-Security"), /max-age=31536000/);
+});
+
+test("pages revalidate quickly; fonts and images cache for a week", async () => {
+  const page = await worker.fetch(new Request("https://runlumi.app/games/"), env);
+  assert.match(page.headers.get("Cache-Control"), /max-age=300\b/);
+  const font = await worker.fetch(new Request("https://runlumi.app/games/fonts/atkinson-400.woff2"), env);
+  assert.match(font.headers.get("Cache-Control"), /max-age=604800/);
+  const icon = await worker.fetch(new Request("https://runlumi.app/games/kakuro-compass/icon-192.webp"), env);
+  assert.match(icon.headers.get("Cache-Control"), /max-age=604800/);
+  const llms = await worker.fetch(new Request("https://runlumi.app/games/llms.txt"), env);
+  assert.match(llms.headers.get("Cache-Control"), /max-age=3600/);
+  assert.match(llms.headers.get("Content-Type"), /charset=utf-8/i);
+});
+
+test("not-found pages keep their status and still get security headers", async () => {
+  const missing = {
+    async fetch() {
+      return new Response("not found", { status: 404, headers: { "Content-Type": "text/html" } });
+    },
+  };
+  const response = await worker.fetch(new Request("https://runlumi.app/games/no-such-game/"), { ASSETS: missing });
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("X-Frame-Options"), "DENY");
+  assert.equal(response.headers.get("Cache-Control"), null);
+});

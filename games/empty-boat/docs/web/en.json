@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Boat steering game",
+  "also_called": [],
+  "seo_title": "Boat Steering Game Offline, No Ads | Empty Boat",
+  "meta_description": "Empty Boat is an offline river steering game with sixty stretches. Hold Left or Right, avoid the other boats and reach the river mouth. No ads, no account.",
+  "answer": "Empty Boat is an offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account. You hold Left or Right, or drag on the water, to avoid other boats and reach the river mouth. Each stretch is one short run, and the stretches get longer and busier as you go.",
+  "how_to_play": [
+    "Hold Left or Right to steer, or press and drag on the river. Gestures on the river never scroll the page.",
+    "Press Start on the first-run How to play to begin. Nothing moves until you do, and nothing moves while the Menu or a restart confirmation is open.",
+    "A piece button drops one piece of cargo. The boat starts with five pieces. The message above the river says when a piece button is ready, and if it is not, the message says why.",
+    "Avoid the other boats and reach the river mouth before Fluster reaches 100. Calm water is a band of river with no boats in it."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What is Fluster?",
+      "text": "Fluster is the boat's agitation, from 0 to 100. Each bump with another boat raises it, and it falls over time. A piece button works only when Fluster is at 20 or less. If Fluster reaches 100 before the river mouth, the stretch is lost."
+    },
+    {
+      "heading": "How are the stretches arranged?",
+      "text": "The sixty stretches sit in five reaches of twelve: Reed Shallows, Mill Reach, Willow Bends, Stone Narrows and Salt Estuary. Bumps cost less in the first five stretches. Finish a stretch to open the next one."
+    },
+    {
+      "heading": "What do the lanterns mean?",
+      "text": "Reaching the river mouth shows one lantern for each piece you dropped."
+    }
+  ],
+  "tips": [
+    "Watch the message above the river. A piece button works only when the message says the boat is ready.",
+    "Calm water is a band of river with no other boats in it, so drifting there is safe.",
+    "Each bump with another boat raises Fluster, so keep the boat clear of the other boats' paths.",
+    "After two losses on the same stretch, a hint appears. The first hint is a question.",
+    "Slow pace slows the river's scrolling and shortens the waits between piece drops."
+  ],
+  "faq": [
+    {
+      "q": "How many stretches are there?",
+      "a": "Sixty stretches in five reaches of twelve. Each stretch is generated the same way every time, so a stretch looks the same on every visit."
+    },
+    {
+      "q": "Can I pause or restart?",
+      "a": "Yes. Pause is in the header. Restart is in the Menu and asks you to confirm first."
+    },
+    {
+      "q": "Can I change the pace or the text size?",
+      "a": "Yes. Settings has pace set to Normal or Slow, text size at 100, 125 or 150 percent, and reduce motion. Reduce motion stops the scrolling ripples and the bump pulse, and the rules stay the same."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no account, no ads, sixty stretches, steer with Left or Right or drag, pace Normal or Slow, piece buttons, message above the river, calm water, mouth",
+      "file": "games/empty-boat/docs/store/en-US.json"
+    },
+    {
+      "claim": "five pieces at start, piece button readiness message, Fluster must fall to 20 or less, Fluster reaches 100 loses, bump raises Fluster, five reaches of twelve with names, first five stretches bump scale 0.6, one lantern per piece dropped, Reduce motion stops ripples and bump pulse, Start on first-run How to play, drag never scrolls page, Pause and Restart in header and Menu, Settings items",
+      "file": "games/empty-boat/README.md"
+    },
+    {
+      "claim": "Fluster maximum 100, calm Fluster 20, decay, slow and normal drift windows and drop cooldowns, scroll speeds",
+      "file": "games/empty-boat/scripts/river_rules.gd"
+    },
+    {
+      "claim": "sixty stretches, five reaches of twelve, EARLY_COUNT 5 and EARLY_BUMP_SCALE 0.6, reach names, generated from index",
+      "file": "games/empty-boat/scripts/stretches.gd"
+    },
+    {
+      "claim": "help text, hint after two losses with question first, plain hint after four",
+      "file": "games/empty-boat/scripts/copy.gd"
+    }
+  ]
+}

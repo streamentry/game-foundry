@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Kite flying game",
+  "also_called": [],
+  "seo_title": "Paper Kite Flying Game Offline, No Ads | Pneuma",
+  "meta_description": "Pneuma is an offline kite game with 60 original courses. Hold to lift the paper kite, let go to glide, and fly through narrowing gaps. No ads.",
+  "answer": "Pneuma is a free, offline kite flying game with 60 original courses, no ads, no account and no data collection. You fly a paper kite through gaps between poles with one control: press and hold to lift, and let go to glide and sink. Each course narrows its gaps, crosswinds begin at course 16, and courses unlock as you finish them.",
+  "how_to_play": [
+    "Press and hold anywhere on the board, or the large HOLD button, to lift the kite. Let go to glide and sink. Space does the same on a keyboard.",
+    "Fly through each gap without touching the ground, the ceiling or a gap edge. The next gap is outlined thicker.",
+    "Finish a course to open the next one. The Courses list in the Menu shows all 60 as Cleared, Open or Locked.",
+    "Restart course is in the Menu and asks you to confirm first. A lost run resumes after you close the app."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does the Air bar show?",
+      "text": "The Air bar shows how much the air is moving the kite. Each course records your lowest Air peak across your clears, and the course list shows it."
+    },
+    {
+      "heading": "What changes in later courses?",
+      "text": "The courses start with narrowing gaps. Crosswinds begin at course 16, and each course changes the gap heights and the drop between gates."
+    },
+    {
+      "heading": "What do the milestones mark?",
+      "text": "Milestones mark 10, 25 and 50 courses cleared, and then all 60."
+    }
+  ],
+  "tips": [
+    "Watch the next gap, which is outlined thicker, and plan your lift before it reaches the kite.",
+    "Slow pace stretches the whole flight. The air still moves the kite, so a slower flight is not an easier course.",
+    "Reduce motion stills the guide ring. The rules stay the same.",
+    "Hints appear after two lost runs on the same course, and a plainer hint follows after four.",
+    "Vibration gives a light tick at each gap and a soft pattern when a course is cleared. It can be turned off in Settings."
+  ],
+  "faq": [
+    {
+      "q": "How many courses are there?",
+      "a": "60 original courses. The first five are handmade and 45 are generated. Courses unlock as you finish them."
+    },
+    {
+      "q": "Does Pneuma have sound?",
+      "a": "No. This version has no sound. Vibration is optional and can be turned off in Settings."
+    },
+    {
+      "q": "Can I change the text size or the pace?",
+      "a": "Yes. Settings has text size at 100, 125 or 150 percent, a Pace choice of Normal or Slow, Reduce motion and Vibration."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no account, no ads, no data collection, 60 original courses, hold to lift, let go to glide, courses unlock as finished, lost run resumes, text size 100/125/150, Slow pace stretches whole flight, reduce motion",
+      "file": "games/pneuma/docs/store/en-US.json"
+    },
+    {
+      "claim": "five handmade courses then 45 generated, crosswinds from course 16, drop between gates change, Air bar, guide ring, Space key, HOLD button, next gap outline, Courses list Cleared Open Locked, Restart course asks confirmation, lost run resumes after closing",
+      "file": "games/pneuma/README.md"
+    },
+    {
+      "claim": "milestones 10, 25, 50 and 60; lowest Air peak per course",
+      "file": "games/pneuma/scripts/records.gd"
+    },
+    {
+      "claim": "hint thresholds: first hint after 2 lost runs, plainer after 4",
+      "file": "games/pneuma/scripts/hints.gd"
+    },
+    {
+      "claim": "Restart confirmation, Slow pace stretches whole flight, air still moves the kite, reduce motion stills guide ring, vibration gap tick and clear pattern, no sound note, text size, pace, vibration settings",
+      "file": "games/pneuma/scripts/copy.gd"
+    },
+    {
+      "claim": "Reduce motion removes kite halo",
+      "file": "games/pneuma/scripts/kite_board.gd"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Crowd walking game",
+  "also_called": [],
+  "seo_title": "Crowd Walking Game Offline, No Ads | UNFOLLOW",
+  "meta_description": "UNFOLLOW is an offline 60-second walking game through a fictional night-market street. Gather people, then let them go their own way. No ads, no account.",
+  "answer": "UNFOLLOW is a free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account. Hold a finger on the street to walk. People nearby put their phones away and fall in step with you. Let them go before attention builds too far, and each one heads off on their own.",
+  "how_to_play": [
+    "Hold one finger anywhere on the street to walk, and release to stop. On a keyboard, use the arrow keys or W, A, S and D.",
+    "Walk close to people. One by one, they put their phones away and fall in step with you.",
+    "Tap Let go, or press Space, to send the people walking with you on their own way. The Attention bar builds as your group grows. If attention builds too far, the group scatters.",
+    "Each walk lasts 60 seconds. When it ends, anyone still walking with you goes their own way, and the end of the walk shows how many people went their own way. Walk again starts a fresh street."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Do people come back after I let them go?",
+      "text": "No. People you let go head off to places of their own and never rejoin during that walk. After a release, the circle around you contracts for two seconds."
+    },
+    {
+      "heading": "What does the Attention bar show?",
+      "text": "The Attention bar rises as your group grows. Its high zone is marked with a notch and stripes, not colour alone."
+    },
+    {
+      "heading": "What does Pause offer?",
+      "text": "Pause lets you choose a gentle pace, reduced effects, sound on or off, or End walk. Your pace, effects and sound choices are kept on this device, and nothing leaves it."
+    }
+  ],
+  "tips": [
+    "Walk toward new groups rather than waiting for people to find you.",
+    "Let people go before the Attention bar reaches the top, because the group scatters when attention builds too far.",
+    "After you let people go, the circle contracts for two seconds. Use that moment to move toward new people.",
+    "Pause can switch the pace, the effects or the sound at any time during a walk.",
+    "The end of each walk counts everyone you have let go across all your walks."
+  ],
+  "faq": [
+    {
+      "q": "Is the street a real place?",
+      "a": "No. The street is fictional and inspired by a Bangkok night market. It shows no real people, brands or social networks."
+    },
+    {
+      "q": "Can I end a walk early?",
+      "a": "Yes. Pause includes End walk, and Walk again starts a new street from the end screen."
+    },
+    {
+      "q": "Does UNFOLLOW have sound?",
+      "a": "Yes, and you can turn it off in Pause. Reduced effects also stop the vibration when you let people go."
+    },
+    {
+      "q": "Does it have a timer?",
+      "a": "Each walk lasts 60 seconds, and there are no other timers in the game."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no ads, no purchases, no account, free price, fictional street inspired by a Bangkok night market, 60-second walk, hold to walk, Let go, Pause options, choices saved on device",
+      "file": "games/unfollow/docs/store/en-US.json"
+    },
+    {
+      "claim": "hold to walk and release to stop, arrow keys and WASD, Let go with Space, attention builds with group size, group scatters at full attention, released people never rejoin in that run, two-second recovery contracts circle, end of walk, Pause options, no timers beyond the walk, no real people brands or social networks",
+      "file": "games/unfollow/README.md"
+    },
+    {
+      "claim": "RUN_SECONDS 60 and RELEASE_RECOVERY 2.0 seconds",
+      "file": "games/unfollow/crowd.gd"
+    },
+    {
+      "claim": "English labels: Let go, Attention, Pace gentle or normal, Effects reduced or full, Sound on or off, Walk again, End walk, Hold the street to walk, Across all your walks",
+      "file": "games/unfollow/i18n/strings.csv"
+    },
+    {
+      "claim": "notch and stripes on the high zone of the Attention bar, vibration on letting go off under reduced effects, count across all walks",
+      "file": "games/unfollow/docs/store/en-US.json"
+    }
+  ]
+}
