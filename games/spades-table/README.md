@@ -25,4 +25,4 @@ godot --path games/spades-table
 ```
 
 ## Validation limits
-The tests check the rules, the last-trick peek, 1,500+ random actions with undo and save/relaunch, 200 hands of hint legality, 74 languages at two phone sizes, 400 seeded AI hands (all plays legal and explained), a full short game through the real scene, save/resume, undo, the help sheet, the text budget, contrast, 16 px text, safe area and a 3,000-tap sweep. Real-device QA, age fit with adults 40+, search demand and retention are unverified.
+The tests check the rules, the last-trick peek, 1,500+ random actions with undo and save/relaunch, 200 hands of hint legality, 76 languages at two phone sizes, 400 seeded AI hands (all plays legal and explained), a full short game through the real scene, save/resume, undo, the help sheet, the text budget, contrast, 16 px text, safe area and a 3,000-tap sweep. Real-device QA, age fit with adults 40+, search demand and retention are unverified.
