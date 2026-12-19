@@ -46,7 +46,6 @@ static func fill(inner: VBoxContainer, g: Control, why: String) -> void:
 	var line := Look.label(inner, why if why != "" else NO_HINT, g.f_ui, 17, P.BONE)
 	line.name = "WhyLabel"
 
-
 static func _caps(inner: VBoxContainer, g: Control, text: String) -> void:
 	var l := Look.label(inner, text, g.f_ui_bold, 16, P.LAMP)
 	l.uppercase = true
@@ -73,7 +72,6 @@ static func _key_row(g: Control, key: Array) -> HBoxContainer:
 	Look.label(row, String(key[2]), g.f_ui, 17, P.BONE)
 	return row
 
-
 static func _disc(parent: Control, rect: Rect2, value: int, legal: bool = false, last: bool = false,
 		hint: bool = false, corner: Vector2 = Vector2.ZERO) -> DiscView:
 	var d := DiscView.new()
@@ -96,7 +94,6 @@ static func _step_pieces(art: Control, step: int) -> void:
 		_disc(art, Rect2(4, 8, SQUARE, SQUARE), 1)
 		_disc(art, Rect2(36, 8, SQUARE, SQUARE), -1)
 		_disc(art, Rect2(68, 8, SQUARE, SQUARE), 1)
-
 
 static func _draw_step(art: Control, step: int) -> void:
 	if step == 1:
@@ -131,11 +128,9 @@ static func _key_art(icon: Control, kind: String) -> void:
 		"bone":
 			_disc(icon, whole, -1)
 
-
 static func _draw_arrow(icon: Control) -> void:
 	icon.draw_line(Vector2(6, 20), Vector2(26, 20), P.PERSIMMON, 3.0)
 	icon.draw_colored_polygon(PackedVector2Array([Vector2(34, 20), Vector2(24, 13), Vector2(24, 27)]), P.PERSIMMON)
-
 
 static func _draw_pass(icon: Control) -> void:
 	var r := Rect2(2, 10, 36, 20)

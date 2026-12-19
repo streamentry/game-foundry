@@ -15,12 +15,10 @@ var hint: bool = false
 var corner: Vector2 = Vector2.ZERO
 var _tw: Tween = null
 
-
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	offset_transform_enabled = true
 	offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-
 
 func set_marks(is_legal: bool, is_last: bool, is_hint: bool) -> void:
 	if is_legal == legal and is_last == last and is_hint == hint:
@@ -48,17 +46,14 @@ func flip_to(v: int, half: float) -> void:
 	_tw.tween_callback(_apply.bind(v))
 	_tw.tween_property(self, "offset_transform_scale:x", 1.0, half)
 
-
 func _apply(v: int) -> void:
 	value = v
 	queue_redraw()
-
 
 func _kill() -> void:
 	if _tw != null and _tw.is_valid():
 		_tw.kill()
 	_tw = null
-
 
 func _draw() -> void:
 	var s := minf(size.x, size.y)
@@ -79,7 +74,6 @@ func _draw() -> void:
 	if last:
 		draw_arc(c, r + s * 0.08, 0.0, TAU, 40, P.LAMP, 3.0, true)
 
-
 func _disc(c: Vector2, r: float, s: float) -> void:
 	draw_circle(c + Vector2(0, s * 0.04), r, P.SHADOW)
 	if value == 1:
@@ -88,7 +82,6 @@ func _disc(c: Vector2, r: float, s: float) -> void:
 		draw_circle(c, r * 0.2, P.INK_DIMPLE)
 	else:
 		draw_circle(c, r, P.BONE)
-
 
 func _corner_tick(s: float) -> void:
 	var origin := Vector2(0.0 if corner.x > 0.0 else s, 0.0 if corner.y > 0.0 else s)

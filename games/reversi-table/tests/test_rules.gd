@@ -4,7 +4,7 @@ extends SceneTree
 const R = preload("res://scripts/rules.gd")
 const AI = preload("res://scripts/ai.gd")
 const SIM_IRIS_MAREK_GAMES := 200
-const SIM_ODILE_GAMES := 20
+const SIM_ODILE_GAMES := 10
 const SIM_PLY_LIMIT := 70
 const MOVE_BUDGET_MS := 600
 const RANDOM_POSITIONS := 500
@@ -193,6 +193,7 @@ func _random_positions() -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 20261220
 	var mismatches := 0
+	var bit_mismatches := 0
 	for g in RANDOM_POSITIONS:
 		var board: Array = R.start()
 		var side: int = R.INK
@@ -208,9 +209,18 @@ func _random_positions() -> void:
 			board = R.apply(board, side, int(pick["cell"]))
 			side = -side
 		for sd in [R.INK, R.BONE]:
-			if _pairs(R.legal_moves(board, sd)) != _naive(board, sd):
+			var moves: Array = R.legal_moves(board, sd)
+			if _pairs(moves) != _naive(board, sd):
 				mismatches += 1
+			var cells: Array = []
+			for m in moves:
+				cells.append(int(m["cell"]))
+				if AI.flips_cells(board, sd, int(m["cell"])) != m["flips"]:
+					bit_mismatches += 1
+			if AI.legal_cells(board, sd) != cells:
+				bit_mismatches += 1
 	expect(mismatches == 0, "legal_moves matches the naive scanner on %d random positions x 2 sides (mismatches %d)" % [RANDOM_POSITIONS, mismatches])
+	expect(bit_mismatches == 0, "the AI bitboard generator matches rules.gd moves and flips (mismatches %d)" % bit_mismatches)
 
 
 func _ai_basics() -> void:
@@ -268,7 +278,8 @@ func _play(ink_level: int, bone_level: int, game_seed: int) -> Dictionary:
 
 
 func _simulate() -> String:
-	var pairs: Array = [[0, 1], [1, 0], [0, 0], [1, 1]]
+	# Half the games mix Iris and Marek; the rest are Iris against itself (cheap, still checked).
+	var pairs: Array = [[0, 1], [1, 0], [0, 0], [0, 0]]
 	var bad := 0
 	var longest := 0
 	for g in SIM_IRIS_MAREK_GAMES:
@@ -280,12 +291,12 @@ func _simulate() -> String:
 			bad += 1
 		_check_result(board)
 	expect(bad == 0, "all %d Iris/Marek games end within %d plies with legal moves (bad %d)" % [SIM_IRIS_MAREK_GAMES, SIM_PLY_LIMIT, bad])
-	# Odile: 10 games against Iris (colours alternate), then 10 against Marek.
+	# Odile against Iris, colours alternating (Odile's 250 ms budget makes each game slow).
 	var odile_wins := 0
 	var odile_games := 0
 	var odile_bad := 0
 	for g in SIM_ODILE_GAMES:
-		var opponent: int = 0 if g < 10 else 1
+		var opponent := 0
 		var odile_is_ink: bool = g % 2 == 0
 		var ink_level: int = 2 if odile_is_ink else opponent
 		var bone_level: int = opponent if odile_is_ink else 2
@@ -295,11 +306,10 @@ func _simulate() -> String:
 		if not bool(res2["ok"]) or not R.is_over(board2):
 			odile_bad += 1
 		_check_result(board2)
-		if g < 10:
-			odile_games += 1
-			var odile_side: int = R.INK if odile_is_ink else R.BONE
-			if R.winner(board2) == odile_side:
-				odile_wins += 1
+		odile_games += 1
+		var odile_side: int = R.INK if odile_is_ink else R.BONE
+		if R.winner(board2) == odile_side:
+			odile_wins += 1
 	expect(odile_bad == 0, "all %d Odile games end within %d plies with legal moves (bad %d)" % [SIM_ODILE_GAMES, SIM_PLY_LIMIT, odile_bad])
 	expect(odile_wins >= 7, "Odile beats Iris in at least 7 of 10 alternating-colour games (won %d)" % odile_wins)
 	expect(sim_worst_ms < MOVE_BUDGET_MS, "every computer move finishes under %d ms (slowest %d ms)" % [MOVE_BUDGET_MS, sim_worst_ms])

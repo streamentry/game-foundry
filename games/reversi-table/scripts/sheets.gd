@@ -13,7 +13,6 @@ var sheet_layer: Control
 ## The control that had focus when the help sheet opened; closing any sheet gives it back.
 var _return_focus: Control = null
 
-
 func _init(owner: Control) -> void:
 	g = owner
 
@@ -55,11 +54,9 @@ func close_all() -> void:
 	if back != null and is_instance_valid(back) and back.is_visible_in_tree():
 		back.grab_focus()
 
-
 func _on_dim_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed:
 		close_all()
-
 
 func _sheet(bottom: bool, animate: bool = true) -> VBoxContainer:
 	close_all()
@@ -91,11 +88,9 @@ func _sheet(bottom: bool, animate: bool = true) -> VBoxContainer:
 		g.create_tween().tween_property(panel, "modulate:a", 1.0, 0.18)
 	return v
 
-
 func _caps(parent: Node, text: String) -> void:
 	var l := Look.label(parent, text, g.f_ui_bold, 16, P.LAMP)
 	l.uppercase = true
-
 
 func _switch(parent: Node, node_name: String, text: String, on: bool, on_toggled: Callable) -> CheckButton:
 	var sw := CheckButton.new()
@@ -110,7 +105,6 @@ func _switch(parent: Node, node_name: String, text: String, on: bool, on_toggled
 	sw.toggled.connect(on_toggled)
 	parent.add_child(sw)
 	return sw
-
 
 func open_menu(animate: bool = true) -> void:
 	var v := _sheet(true, animate)
@@ -148,7 +142,6 @@ func open_menu(animate: bool = true) -> void:
 	make_button(inner, "New game", confirm_new_game, false, Vector2(0, 48), g.f_ui_bold)
 	Look.label(inner, P.NO_ADS, g.f_ui, 16, P.SMOKE)
 	make_button(v, "Close", close_all, false, Vector2(0, 48), g.f_ui_bold)
-
 
 func confirm_new_game() -> void:
 	var v := _sheet(false, true)

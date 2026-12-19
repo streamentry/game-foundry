@@ -9,7 +9,6 @@ const SAVE_HISTORY := 80
 const MAX_BYTES := 262144
 const MODES := ["neighbour", "two"]
 
-
 static func write(state: Dictionary) -> bool:
 	var f := FileAccess.open(PATH + ".tmp", FileAccess.WRITE)
 	if f == null:
@@ -39,7 +38,6 @@ static func int_in(v: Variant, lo: int, hi: int, fallback: int) -> int:
 	if (v is int or v is float) and v == int(v) and int(v) >= lo and int(v) <= hi:
 		return int(v)
 	return fallback
-
 
 static func bool_of(v: Variant, fallback: bool) -> bool:
 	return v if v is bool else fallback
@@ -100,7 +98,6 @@ static func parse(s: Dictionary) -> Dictionary:
 		"flip_arrows": bool_of(settings.get("flip_arrows"), true),
 		"reduced_motion": bool_of(settings.get("reduced_motion"), false),
 	}
-
 
 static func _mode(v: Variant) -> String:
 	return v if v is String and MODES.has(v) else "neighbour"

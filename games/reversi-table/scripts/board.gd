@@ -36,10 +36,8 @@ static func ring_groups(at: int, flips: Array) -> Array:
 			rings.append(g)
 	return rings
 
-
 static func _dist(a: int, b: int) -> int:
 	return maxi(absi(a / 8 - b / 8), absi(a % 8 - b % 8))
-
 
 func build() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -62,10 +60,8 @@ func build() -> void:
 	_arrows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_arrows)
 
-
 func button(i: int) -> Button:
 	return buttons[i]
-
 
 func fit(side: float) -> void:
 	cell = side / 8.0
@@ -76,10 +72,8 @@ func fit(side: float) -> void:
 		b.size = Vector2(cell, cell)
 	queue_redraw()
 
-
 func centre(i: int) -> Vector2:
 	return Vector2((i % 8 + 0.5) * cell, (i / 8 + 0.5) * cell)
-
 
 func centre_global(i: int) -> Vector2:
 	return buttons[i].get_global_rect().get_center()
@@ -107,7 +101,6 @@ func show_view(view: Dictionary) -> void:
 		for f in view["flips"]:
 			tips.append(centre(int(f)))
 	_arrows.set_arrows(centre(hint) if hint >= 0 else Vector2.ZERO, tips, cell)
-
 
 func _describe(i: int, v: int, legal: Dictionary, last: int, hint: int) -> String:
 	var text := "empty"
@@ -144,7 +137,6 @@ func play_flips(before: Array, at: int, side: int, groups: Array, instant: bool)
 	_tw.tween_callback(finish_playback)
 	return RING_STEP * groups.size() + DiscView.FLIP_HALF * 2.0
 
-
 func _flip_ring(g: Array, side: int) -> void:
 	for c in g:
 		discs[c].flip_to(side, DiscView.FLIP_HALF)
@@ -159,7 +151,6 @@ func finish_playback() -> void:
 		for i in 64:
 			discs[i].snap(int(_final[i]))
 	_playing = false
-
 
 func _draw() -> void:
 	var s := cell * 8.0
