@@ -1,6 +1,6 @@
 # Opt-in factory telemetry: built, not enabled (2026-12-14)
 
-**Status:** engineering done, owner decision pending. Nothing here is wired into a shipped game, and no store declaration changed.
+**Status:** superseded on 2026-12-19 by [default-on factory telemetry in every game](2026-12-19-factory-telemetry-default-on.md). Kept as the record of what the claims were and where they lived.
 
 ## What exists
 

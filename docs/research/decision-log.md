@@ -1894,3 +1894,8 @@ Stop rollout on any interrupted turn, duplicate request, lost state or inaccessi
 ## 2026-12-14 — Opt-in factory telemetry built, not enabled
 
 **Decision:** build the client (Godot kit, Mosselora C# port) so the owner can choose with real code in hand; ship it off and compiled out. **Unknown:** whether any title should collect usage data at all, given every store answer says it does not. **Stop rule:** no game vendors it and no store build defines it until the owner reconciles the declarations in [the decision record](../decisions/2026-12-14-factory-telemetry-opt-in.md).
+
+## 2026-12-19 — Factory telemetry on by default in every game
+
+**Decision (owner):** every game, existing and new, ships the first-party telemetry client, on by default with a "Share anonymous usage statistics" switch in Settings; agents wire it automatically. Supersedes the 2026-12-14 opt-in entry. **Evidence needed:** opens, sessions and active days per game from the factory service, which the launch measurement plan lacked. **Stop rule:** if the store reviews or the owner's legal review reject the disclosure, switch the release builds dark (no config) until the text is fixed. Record: [decision](../decisions/2026-12-19-factory-telemetry-default-on.md).
+
