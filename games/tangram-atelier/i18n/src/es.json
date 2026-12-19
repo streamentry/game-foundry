@@ -124,5 +124,7 @@
  "Lounging cat": "Gato tumbado",
  "Swan": "Cisne",
  "Goose": "Ganso",
- "Piece": "Pieza"
+ "Piece": "Pieza",
+ "Share anonymous usage statistics": "Compartir estadísticas de uso anónimas",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envía recuentos anónimos de aperturas de la app y tiempo de juego a nuestro propio servidor. Desactívalo para dejar de enviarlos y borrarlos de este dispositivo."
 }

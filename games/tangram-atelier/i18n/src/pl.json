@@ -124,5 +124,7 @@
  "Lounging cat": "Leżący kot",
  "Swan": "Łabędź",
  "Goose": "Gęś",
- "Piece": "Element"
+ "Piece": "Element",
+ "Share anonymous usage statistics": "Udostępniaj anonimowe statystyki użycia",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Wysyła na nasz własny serwer anonimowe liczby uruchomień aplikacji i czasu gry. Wyłącz, aby zatrzymać wysyłanie i usunąć je z tego urządzenia."
 }

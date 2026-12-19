@@ -124,5 +124,7 @@
  "Lounging cat": "Uzanan kedi",
  "Swan": "Kuğu",
  "Goose": "Kaz",
- "Piece": "Parça"
+ "Piece": "Parça",
+ "Share anonymous usage statistics": "Anonim kullanım istatistiklerini paylaş",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulama açılışlarının ve oyun süresinin anonim sayımlarını kendi sunucumuza gönderir. Göndermeyi durdurmak ve bu cihazdan silmek için kapatın."
 }

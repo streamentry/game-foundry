@@ -124,5 +124,7 @@
  "Lounging cat": "Γάτα που ξαπλώνει",
  "Swan": "Κύκνος",
  "Goose": "Χήνα",
- "Piece": "Κομμάτι"
+ "Piece": "Κομμάτι",
+ "Share anonymous usage statistics": "Κοινοποίηση ανώνυμων στατιστικών χρήσης",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει ανώνυμες μετρήσεις ανοιγμάτων της εφαρμογής και χρόνου παιχνιδιού στον δικό μας διακομιστή. Απενεργοποιήστε το για να σταματήσει η αποστολή και να διαγραφούν από αυτή τη συσκευή."
 }

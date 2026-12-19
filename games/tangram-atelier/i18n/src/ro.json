@@ -124,5 +124,7 @@
  "Lounging cat": "Pisică întinsă",
  "Swan": "Lebădă",
  "Goose": "Gâscă",
- "Piece": "Piesă"
+ "Piece": "Piesă",
+ "Share anonymous usage statistics": "Trimite statistici de utilizare anonime",
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite către propriul nostru server numărări anonime ale deschiderilor aplicației și ale timpului de joc. Dezactivează pentru a opri trimiterea și a le șterge de pe acest dispozitiv."
 }
