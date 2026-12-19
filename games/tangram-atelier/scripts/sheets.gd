@@ -370,6 +370,9 @@ func _fill_menu(body: VBoxContainer) -> void:
 	_fill_seals(body)
 	Feedback.attach_toggles(body)
 	_localize_kit(body)
+	# Switch labels wrap their words, so a long name in any language never widens the sheet.
+	for n in body.find_children("*", "CheckButton", true, false):
+		(n as CheckButton).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn(body, I18n.t("How to play"), open_help)
 	btn(body, I18n.t("Today's study"), g.goto_today, "primary")
 	btn(body, I18n.t("Chapters"), open_chapters)

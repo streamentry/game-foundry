@@ -25,7 +25,7 @@ BRAND_DISPLAY_TYPE = "APP_IPHONE_67"
 
 def en_us_localization(app_id: str) -> str:
     ver = [v for v in asc.get(f"/v1/apps/{app_id}/appStoreVersions")["data"]
-           if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED")][0]
+           if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")][0]
     locs = asc.get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
     return [l for l in locs if l["attributes"]["locale"] == "en-US"][0]["id"]
 

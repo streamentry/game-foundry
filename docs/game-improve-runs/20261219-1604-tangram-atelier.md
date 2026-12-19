@@ -2,7 +2,7 @@ mode: improve
 
 **Why improve:** forced by rule (a): Tangram Atelier 1.1.0 (build 10) is REJECTED on the App Store (guideline 4, UI cut off on iPad; see below). Started at 16:04; that session stopped after the first commit with the language work uncommitted. The 20:03 scheduled run found the lock older than 3 hours, no open game PR and this worktree untouched since 17:40, so it finished this run instead of starting a second one.
 
-# Game improve run 20261219-1604: Tangram Atelier (tangram-atelier), version 1.3.0 (iOS build 12, Android code 12)
+# Game improve run 20261219-1604: Tangram Atelier (tangram-atelier), version 1.3.0 (iOS build 13, Android code 13; build 12 was uploaded to App Store Connect before a CI-only menu fix and is not submitted)
 
 Skills: gamedev:puzzle, gamedev:game-ui-ux, gamedev:godot-ui-control, gamedev:game-feel, gamedev:godot-gdscript-headless-testing.
 Ideas: `games/tangram-atelier/docs/improvements/ideas-20261219-1604.md` (proposal, not player-validated).
