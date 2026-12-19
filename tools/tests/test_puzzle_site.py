@@ -270,6 +270,29 @@ class PuzzleSiteTest(unittest.TestCase):
         self.assertNotIn("<strong>Nothing collected</strong>", home)
         self.assertIn("Cloudflare Web Analytics", (PUBLIC / "llms.txt").read_text())
 
+    def test_game_statistics_are_disclosed_and_never_denied(self) -> None:
+        """Since 2026-12-19 every game sends anonymous usage statistics by default. The privacy policy
+        must say what is sent, where, how long it is kept and how to turn it off, and no built page may
+        still promise that the games collect or send nothing: that would mislead players and the stores."""
+        privacy = html.unescape((PUBLIC / "privacy" / "index.html").read_text())
+        for fact in ("telemetry.runlumi.app", "Share anonymous usage statistics", "random install ID",
+                     "90 days", "does not store your IP address"):
+            self.assertIn(fact, privacy)
+        built = [local_path(url) for url in self.urls] + [PUBLIC / "llms.txt", PUBLIC / "llms-full.txt"]
+        for path in built:
+            with self.subTest(path=str(path.relative_to(PUBLIC))):
+                hit = site_content.FALSE_PRIVACY.search(html.unescape(path.read_text()))
+                self.assertIsNone(hit, hit and hit.group(0))
+
+    def test_false_privacy_claims_are_caught(self) -> None:
+        """The content checker refuses the old claims but keeps the ones that stay true."""
+        for claim in ("no ads, no account and no data collection", "The game collects nothing.",
+                      "no analytics", "makes no network calls", "Zero Telemetry", "nothing leaves your device"):
+            self.assertIsNotNone(site_content.FALSE_PRIVACY.search(claim), claim)
+        for truth in ("No ads, no account, plays offline.", "Progress stays on your device.",
+                      "Anonymous usage statistics you can switch off."):
+            self.assertIsNone(site_content.FALSE_PRIVACY.search(truth), truth)
+
     def test_page_weight(self) -> None:
         for url in self.urls:
             size = local_path(url).stat().st_size

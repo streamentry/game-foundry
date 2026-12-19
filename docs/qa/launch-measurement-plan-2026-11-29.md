@@ -4,7 +4,9 @@ QA checklist E1 (privacy-respecting measurement), E2 (events), E3 (acquisition a
 
 ## Sources (E1)
 
-The games collect **no analytics** and make no network calls (checked by `tools/store_catalog/qa_checks.py`: no network classes in any game script, Android INTERNET permission off). All measurement comes from the stores' own reports, which the store privacy answers ("Data not collected") already cover.
+**Update 2026-12-19.** Owner decision: every game now ships first-party usage telemetry, on by default, with a "Share anonymous usage statistics" switch in Settings (kit and config: [architecture.md › Usage telemetry](../architecture.md#usage-telemetry-2026-12-19)). Telemetry is now the measurement source for **opens** (`first_open`), **sessions** (`session_start` / `session_end` with duration) and **active days** (`active_day`), read from the factory service at `telemetry.runlumi.app` (admin-only reads, raw events 90 days, then daily aggregates). Store privacy answers change with it (Apple: Data Not Linked to You, Usage Data and Identifiers; Play: App interactions and Device or other IDs, not shared). Store reports stay the source for installs, install sources, store retention, crashes and ratings. Telemetry counts only players who leave the switch on and builds shipped with `telemetry.cfg`, so label it as a lower bound and do not mix it with store retention in one number.
+
+*Before 2026-12-19 (kept for the record):* the games collected no analytics and made no network calls, and all measurement came from the stores' own reports.
 
 | Measure | iOS source | Android source | Coverage gap |
 |---|---|---|---|
@@ -13,7 +15,8 @@ The games collect **no analytics** and make no network calls (checked by `tools/
 | D1 / D7 / D28 retention | App Analytics › Retention (by install date, day 1, 7, 28) | Play Console › User acquisition › Retained installers (day 1, 7, 15, 30) | Apple: opted-in users only (unknown share); Apple offers day 28, not day 30 — we use **D28 on iOS and D30 on Android** and label it |
 | Crashes | Xcode Organizer / App Store Connect crash reports | Play Console › Android vitals | Apple: opted-in users only |
 | Ratings and reviews | App Store Connect › Ratings and Reviews | Play Console › Ratings | none |
-| Level funnel, hint use, daily play (D3, H7, E2 events) | **not measured** | **not measured** | No in-app analytics by design. Events are defined in each game's `DESIGN.md` § Events for a future, disclosed, consented implementation. Until then D3 and H7 stay **unknown**. |
+| Opens, sessions, session length, active days | Factory telemetry (`telemetry.runlumi.app`) | Factory telemetry | Since 2026-12-19, only for builds with `telemetry.cfg` and players who leave the Settings switch on; a lower bound |
+| Level funnel, hint use (D3, H7, E2 events) | Factory telemetry where the game sends the allowlisted events (`level_start`, `level_complete`, `hint_used`, ...) | same | Only games that wire those events; others stay **unknown**. Events are defined in each game's `DESIGN.md` § Events. |
 
 ## Cohort definition and thresholds (E3)
 

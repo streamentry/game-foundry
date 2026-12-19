@@ -81,7 +81,7 @@ def colophon() -> str:
 <section><h2>{SITE_NAME}</h2><ul><li><a href="{MOUNT}">All games</a></li><li><a href="{MOUNT}about/">About us and how we test</a></li>
 <li><a href="{MOUNT}privacy/">Privacy policy</a></li><li><a href="{MOUNT}terms/">Terms of service</a></li></ul></section>
 <section><h2>Help</h2><p>Questions or a problem with a game? Email <a href="mailto:{EMAIL}">{EMAIL}</a>. We read every message.</p></section>
-</div><p class="legal">Published by {e(PUBLISHER)}, Singapore. Free games with no ads, no purchases and no data collection.</p></div></footer>"""
+</div><p class="legal">Published by {e(PUBLISHER)}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.</p></div></footer>"""
 
 
 def where(game: Game) -> str:
@@ -133,11 +133,11 @@ def home(categories: list[Category], games: dict[str, Game], featured: list[str]
 <section class="home-hero" aria-labelledby="h-home"><div>
 <p class="kicker">{counts['games']} free games · iPhone, iPad and Android</p>
 <h1 id="h-home">Puzzle, card and board games that work offline</h1>
-<p class="lede">Classic games made calm and readable: no ads, no timer pressure, no account and no data collection. Each page explains the rules the game uses, so you know what you are getting before you download.</p>
+<p class="lede">Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.</p>
 <ul class="promise">
 <li><strong>No ads, ever</strong><span>Free to play, with no in-app purchases or subscriptions.</span></li>
 <li><strong>Works offline</strong><span>On a plane, on a train, with Wi-Fi off.</span></li>
-<li><strong>Games collect nothing</strong><span>No accounts, analytics or tracking in any game. <a href="{MOUNT}privacy/">Privacy policy</a></span></li>
+<li><strong>No accounts, no tracking</strong><span>Games send anonymous usage statistics you can switch off in Settings. <a href="{MOUNT}privacy/">Privacy policy</a></span></li>
 </ul></div>
 <div class="fan" aria-hidden="true">{fan}</div></section>
 <nav aria-label="Game types"><ul class="jump" id="games">{jump}</ul></nav>
@@ -202,14 +202,17 @@ def generic_faq(game: Game) -> list[tuple[str, str]]:
         (f"Is {n} free?", f"Yes. {n} is free to download and play. There are no ads, no in-app purchases and no subscription."),
         (f"Does {n} work offline?", f"Yes. {n} plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off."),
         (f"Which devices can I play {n} on?", where_answer),
-        (f"Does {n} collect any data?", f"No. {n} has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data."),
+        (f"Does {n} collect any data?", f"Only anonymous usage statistics, such as when the game is opened and how long a session lasts, "
+                                         f"sent to our own server with a random install ID that is not linked to you. You can turn this off in "
+                                         f"Settings, which also deletes that ID from your device. {n} has no ads, no account and no third-party "
+                                         f"analytics, and the statistics are not used for tracking, sold or shared."),
         (f"Where is my progress saved in {n}?", game.progress_note),
     ]
 
 
 def facts(game: Game, checked: str) -> str:
     rows = [("Price", "Free: no ads, no in-app purchases"), ("Works offline", "Yes, no account needed"),
-            ("Data collected", f'None (<a href="{MOUNT}privacy/">privacy policy</a>)')]
+            ("Data collected", f'Anonymous usage statistics, can be turned off (<a href="{MOUNT}privacy/">privacy policy</a>)')]
     devices = game.store.devices()
     rows.append(("Devices", e(", ".join(devices)) if devices else "Not available to download yet"))
     apple = game.store.apple

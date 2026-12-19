@@ -1,11 +1,11 @@
 # Streamentry Puzzles
 
-> 76 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases, no account and no data collection. Each game page gives the rules the game uses, tips, store links and answers to common questions.
+> 76 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases and no account, and sends anonymous usage statistics that players can switch off. Each game page gives the rules the game uses, tips, store links and answers to common questions.
 
 Facts that apply to every game on this site:
 - Price: free. No ads, no in-app purchases, no subscriptions.
 - Offline: plays fully offline; no account or sign-in.
-- Privacy: no personal data collected, no analytics or tracking (https://runlumi.app/games/privacy/).
+- Privacy: the games send anonymous usage statistics (opens, session length, a random install ID) to the publisher's own server; on by default, can be turned off in each game's Settings; no ads, no third-party analytics, not used for tracking, not sold or shared; raw events kept 90 days (https://runlumi.app/games/privacy/).
 - This website (not the games) counts page views with Cloudflare Web Analytics; see the privacy policy.
 - Progress and settings stay on the player's device.
 - Store availability checked 19 December 2026 for the US storefronts.
@@ -101,12 +101,12 @@ Full text of every game page: https://runlumi.app/games/llms-full.txt
 - [Stomplands](https://runlumi.app/games/stomplands/): City merge puzzle. Stomplands is an offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840933609); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.stomplands).
 - [Stillness Detective](https://runlumi.app/games/stillness-detective/): Detective puzzle. Stillness Detective is an offline detective puzzle set in five small rooms, with no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842236316); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.stillnessdetective).
 - [The Difficult Guest](https://runlumi.app/games/difficult-guest/): Conversation story game. The Difficult Guest is a free, offline conversation story game set at a late-night tea stall, with no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842236601).
-- [The Gateless Gate](https://runlumi.app/games/gateless-gate/): Koan puzzle game. Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads, no account and no analytics. Available: App Store (https://apps.apple.com/us/app/id6842235626).
+- [The Gateless Gate](https://runlumi.app/games/gateless-gate/): Koan puzzle game. Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842235626).
 - [Ripples](https://runlumi.app/games/karma-ripples/): Cause and effect puzzle. Ripples is an offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842236104).
 - [Dust & Gold](https://runlumi.app/games/dust-and-gold/): Tile placement puzzle. Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers. Available: App Store (https://apps.apple.com/us/app/id6842234830).
-- [Pneuma](https://runlumi.app/games/pneuma/): Kite flying game. Pneuma is a free, offline kite flying game with 60 original courses, no ads, no account and no data collection. Available: App Store (https://apps.apple.com/us/app/id6842235142).
+- [Pneuma](https://runlumi.app/games/pneuma/): Kite flying game. Pneuma is a free, offline kite flying game with 60 original courses, no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842235142).
 - [Empty Boat](https://runlumi.app/games/empty-boat/): Boat steering game. Empty Boat is an offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account. Available: App Store (https://apps.apple.com/us/app/id6842235613).
 - [Slowstep](https://runlumi.app/games/slowstep/): Walking drawing game. Slowstep is an offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape. Available: App Store (https://apps.apple.com/us/app/id6842236429).
 - [Note and Dissolve](https://runlumi.app/games/note-and-dissolve/): Sorting puzzle game. Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads. Available: App Store (https://apps.apple.com/us/app/id6842235354).
-- [The Second Arrow](https://runlumi.app/games/second-arrow/): Tap reaction puzzle. The Second Arrow is an offline tap puzzle with 60 stages, no account, no ads and no network. Available: App Store (https://apps.apple.com/us/app/id6842235097).
+- [The Second Arrow](https://runlumi.app/games/second-arrow/): Tap reaction puzzle. The Second Arrow is an offline tap puzzle with 60 stages, no account and no ads. Available: App Store (https://apps.apple.com/us/app/id6842235097).
 - [UNFOLLOW](https://runlumi.app/games/unfollow/): Crowd walking game. UNFOLLOW is a free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account. Available: App Store (https://apps.apple.com/us/app/id6840959152); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.unfollow).

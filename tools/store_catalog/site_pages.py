@@ -1,7 +1,8 @@
 """Prose pages for runlumi.app/games: about, privacy policy, terms of service and 404.
 
-The privacy and terms wording is unchanged from the versions the stores link to; only the
-page shell is new. Change their text only with a new "Last updated" date.
+The stores link to the privacy and terms pages. Change their text only with a new "Last updated"
+date (PRIVACY_UPDATED and TERMS_UPDATED in site_model.py). Since 2026-12-19 the games send anonymous
+usage statistics (owner decision; kit in shared/foundry-telemetry), and both pages say so.
 """
 from __future__ import annotations
 
@@ -30,13 +31,13 @@ def about(categories: list[Category], games: dict[str, Game], gates: dict[str, i
 <li><strong>{total}</strong><span>free games across {len(categories)} types</span></li>
 <li><strong>{apple}</strong><span>on the App Store (US), checked {CHECKED_MARK}{human_date(checked)}{CHECKED_MARK}</span></li>
 <li><strong>{play}</strong><span>on Google Play (US), checked {CHECKED_MARK}{human_date(checked)}{CHECKED_MARK}</span></li>
-<li><strong>0</strong><span>ads, purchases or trackers in any of them</span></li>
+<li><strong>0</strong><span>ads, purchases or third-party trackers in any of them</span></li>
 </ul>
 <h2>What every game promises</h2>
 <ul>
 <li><strong>No ads and nothing to buy.</strong> Every game is free, with no in-app purchases, subscriptions or advertising.</li>
 <li><strong>Works offline.</strong> No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.</li>
-<li><strong>Nothing collected.</strong> No analytics, crash-reporting or tracking software. Your progress stays on your device. Read the <a href="{MOUNT}privacy/">privacy policy</a>.</li>
+<li><strong>Anonymous statistics you can switch off.</strong> Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. No accounts, no third-party analytics or tracking, and you can turn it off in Settings. Your progress stays on your device. Read the <a href="{MOUNT}privacy/">privacy policy</a>.</li>
 <li><strong>No clock on the classics.</strong> None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.</li>
 <li><strong>Rules you can check.</strong> Every game page lists the rules the game actually uses, including any house rules or simplified variants.</li>
 </ul>
@@ -71,21 +72,53 @@ def privacy() -> str:
 <article class="prose"><p class="kicker">{SITE_NAME}</p><h1>Privacy policy</h1>
 <p>Last updated {human_date(PRIVACY_UPDATED)}. This policy covers every game listed on <a href="{MOUNT}">this site</a>,
 published by {PUBLISHER_LEGAL} on the App Store and Google Play, and this website.</p>
-<h2>What the games collect</h2><p>Nothing. The games play fully offline. They contain no advertising,
-analytics, crash-reporting or tracking software, no account or sign-in, and they do not request
-internet access. Through the games we do not collect, store, sell or share any personal data.</p>
+<h2>What the games send, and why</h2><p>The games send anonymous usage statistics to our own server,
+so we can see which games people open and how long they play, and decide which games to improve.
+This is on by default. You can turn it off at any time in each game's Settings with the switch
+"Share anonymous usage statistics".</p>
+<p>While it is on, a game sends:</p>
+<ul>
+<li>simple events: the first time the game is opened, when a session starts and ends (with how long
+it lasted), each day the game is played, a count of statistics that could not be sent, and in some
+games a few coarse game events, such as finishing a level or using a hint;</li>
+<li>the game's name and version, the platform (iOS or Android), the operating system's major and minor
+version (such as 18.2), whether the device is a mobile device, and the language setting of your
+device;</li>
+<li>a random install ID: a number the game creates on your device. It is not linked to your name,
+your Apple or Google account, your device's hardware or any other app.</li>
+</ul>
+<h2>What the games never send</h2><p>Your game content or progress, names or anything you type, puzzle
+answers, hardware or advertising identifiers, contacts or your location. The games contain no
+advertising, no third-party analytics, crash-reporting or advertising software, and no account or
+sign-in. The statistics are not linked to your identity and are not used to track you across other
+companies' apps or websites. We do not sell or share them.</p>
+<h2>Where it goes and how long we keep it</h2><p>The statistics are sent encrypted (HTTPS, with the
+content encrypted again inside each request) to our own server at telemetry.runlumi.app, which runs on
+Cloudflare. Cloudflare hosts it for us and processes the data under its
+<a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. The server records the country
+a request came from, worked out from the request's network location. It does not store your IP address
+or your device's user agent. We keep the individual events for 90 days. After that we keep only daily
+totals per game, such as how many people opened it that day.</p>
+<h2>Turning it off</h2><p>Turn off "Share anonymous usage statistics" in the game's Settings. The game
+stops sending straight away, deletes the statistics waiting to be sent and the random install ID from
+your device, and stays off until you turn it on again (which creates a new random ID). Events we have
+already received cannot be connected to you, and they expire from our server within 90 days. The games
+still play fully offline: while you are offline, statistics wait on your device for up to a week and are
+sent the next time you are online.</p>
 <h2>Data kept on your device</h2><p>Games that keep your progress or settings save them in their own
 private storage on your device so you can continue where you left off. That file never leaves your
-device. Deleting the app deletes it. Some games keep nothing between launches.</p>
+device. Deleting the app deletes it, together with the random install ID. Some games keep nothing
+between launches.</p>
 <h2>This website</h2><p>This website uses Cloudflare Web Analytics to count page views and measure
 how quickly pages load. We see only totals, such as views per page, referring sites and load times,
 not individual visitors, and we use them to improve these pages. Cloudflare provides the service and
 processes that data under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.
-This website sets no cookies of its own and has no forms, accounts or ads. None of this applies to the
-games, which send no data at all.</p>
-<h2>Children</h2><p>The games are made for adults and are suitable for all ages. Because the games
-collect no data, no data from children is collected through them.</p>
-<h2>Contact</h2><p>Questions about privacy: <a href="mailto:{EMAIL}">{EMAIL}</a>.
+This website sets no cookies of its own and has no forms, accounts or ads. The games do not use
+Cloudflare Web Analytics; what they send is described above.</p>
+<h2>Children</h2><p>The games are made for adults and are suitable for all ages. They never ask for a
+name, age, email address or other contact details, and the usage statistics described above are the
+same for every player.</p>
+<h2>Contact</h2><p>Questions about privacy or about your data: <a href="mailto:{EMAIL}">{EMAIL}</a>.
 If this policy changes, the new version will be posted here with a new date.</p>
 </article></div></main>"""
 
@@ -102,7 +135,8 @@ resell, decompile or redistribute the games except where the law allows it.</p>
 <h2>Store terms</h2><p>You get each game from the App Store or Google Play, and that store's own terms
 also apply. On Apple devices, Apple's standard Licensed Application End User License Agreement governs
 your licence to use the game.</p>
-<h2>Your data</h2><p>The games collect no personal data. See the <a href="{MOUNT}privacy/">privacy policy</a>.
+<h2>Your data</h2><p>The games send anonymous usage statistics, which you can turn off in each game's
+Settings. The <a href="{MOUNT}privacy/">privacy policy</a> says what is sent and how long it is kept.
 Progress and settings stay on your device.</p>
 <h2>No warranty</h2><p>We work hard to make the games correct, readable and reliable, but they are
 provided as they are, without warranties beyond those the law requires. We are not liable for indirect

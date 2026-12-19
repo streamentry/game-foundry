@@ -33,6 +33,14 @@ BANNED = re.compile(
     r"seniors?|elderly|millions of players|trusted by)\b",
     re.I,
 )
+# Since 2026-12-19 every game sends anonymous usage statistics (on by default, a Settings switch turns
+# it off), so these privacy claims are false. "No ads", "no account" and "plays offline" stay true.
+FALSE_PRIVACY = re.compile(
+    r"\b(no data collect\w*|collects? (?:no data|nothing)|no analytics|"
+    r"no telemetry|zero telemetry|no network|makes no network calls|nothing leaves|data not collected|"
+    r"never sent anywhere|no internet)",
+    re.I,
+)
 NUMBER = re.compile(r"\d[\d,.]*")
 
 
@@ -201,6 +209,10 @@ def check(slug: str, content: dict, known_categories: set[str]) -> list[Problem]
         hit = BANNED.search(text.replace("\u2019", "'"))
         if hit:
             bad(f"{label} uses a banned claim: {hit.group(0)!r}")
+        privacy_hit = FALSE_PRIVACY.search(text)
+        if privacy_hit:
+            bad(f"{label} says {privacy_hit.group(0)!r}, but the games send anonymous usage statistics "
+                "(owner decision 2026-12-19); say what is sent and that Settings turns it off")
         if label.startswith("tips") or label.startswith("rules_notes"):
             continue  # general game knowledge (e.g. 15 in cribbage) need not come from the build
         for number in _numbers(text):

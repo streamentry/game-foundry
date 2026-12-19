@@ -42,7 +42,7 @@ Questions:
 - Is Cribbage Table free? Yes. Cribbage Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Cribbage Table work offline? Yes. Cribbage Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Cribbage Table on? Cribbage Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Cribbage Table collect any data? No. Cribbage Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Cribbage Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Cribbage Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Cribbage Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Cribbage Table? A computer opponent on your device. It chooses its crib cards by scoring its remaining hand against every possible starter, and it never looks at your hidden cards.
 - Does Cribbage Table explain the scoring? Yes. At the show every hand is counted one line at a time, and each line lights up the cards that make it, so you can see exactly where each point came from.
@@ -92,7 +92,7 @@ Questions:
 - Is Euchre Table free? Yes. Euchre Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Euchre Table work offline? Yes. Euchre Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Euchre Table on? Euchre Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Euchre Table collect any data? No. Euchre Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Euchre Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Euchre Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Euchre Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who is my partner in Euchre Table? A computer partner who sits across the table. You and your partner play together against the two computer opponents, West and East.
 - Can I go alone? Yes. A caller may go alone for the chance of 4 points. Your partner then sits out and the hand is played by three players.
@@ -142,7 +142,7 @@ Questions:
 - Is Spades Table free? Yes. Spades Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Spades Table work offline? Yes. Spades Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Spades Table on? Spades Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Spades Table collect any data? No. Spades Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Spades Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Spades Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Spades Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who is my partner in Spades Table? A computer partner who sits across the table. You and your partner bid as one team against the two computer opponents, West and East.
 - What does a Nil bid mean? Nil is a bid to win no tricks in the hand. A Nil that succeeds scores 100 points, and one that fails loses 100. Any tricks a Nil bidder takes count as bags for the team.
@@ -192,7 +192,7 @@ Questions:
 - Is Hearts Table free? Yes. Hearts Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Hearts Table work offline? Yes. Hearts Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Hearts Table on? Hearts Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Hearts Table collect any data? No. Hearts Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Hearts Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Hearts Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Hearts Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Hearts Table? Three computer players, West, North and East, each playing for itself. There are no teams, so the lowest score alone wins.
 - What do the marks on the table mean? The hearts you have taken show under your name. A Q♠ pill means that player took the queen of spades, which is 13 points. A gold border marks the lowest score, and a hollow heart means hearts are not broken yet.
@@ -237,7 +237,7 @@ Questions:
 - Is Gin Rummy Table free? Yes. Gin Rummy Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Gin Rummy Table work offline? Yes. Gin Rummy Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Gin Rummy Table on? Gin Rummy Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Gin Rummy Table collect any data? No. Gin Rummy Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Gin Rummy Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Gin Rummy Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Gin Rummy Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Gin Rummy Table? A computer opponent on your device. It takes the top discard only when the card joins one of its groups, and it never reads your hand.
 - How do I know when I can knock? A brass frame around your deadwood count shows when a discard lets you knock.
@@ -276,7 +276,7 @@ Questions:
 - Is Canasta Table free? Yes. Canasta Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Canasta Table work offline? Yes. Canasta Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Canasta Table on? Canasta Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Canasta Table collect any data? No. Canasta Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Canasta Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Canasta Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Canasta Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Canasta Table? The computer. It takes the pile whenever it can, melds every group it can make, and discards the card it needs least. It never reads your hand.
 - What is the difference between a natural and a mixed canasta? A natural canasta is seven or more cards of one rank with no wild cards, and it scores 500. A mixed canasta includes wild cards and scores 300.
@@ -320,7 +320,7 @@ Questions:
 - Is Pinochle Parlor free? Yes. Pinochle Parlor is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Pinochle Parlor work offline? Yes. Pinochle Parlor plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Pinochle Parlor on? Pinochle Parlor is available for Android from Google Play. It is not on the App Store yet.
-- Does Pinochle Parlor collect any data? No. Pinochle Parlor has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Pinochle Parlor collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Pinochle Parlor has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Pinochle Parlor? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Pinochle Parlor? The Parlor Host, a computer opponent on your device. It chooses from its legal cards and uses no information about your hand.
 - What does the Still out line show? After the stock is empty, the Still out line counts the aces, tens and trumps you have not yet seen in this deal.
@@ -368,7 +368,7 @@ Questions:
 - Is Crazy Eights Table free? Yes. Crazy Eights Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Crazy Eights Table work offline? Yes. Crazy Eights Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Crazy Eights Table on? Crazy Eights Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Crazy Eights Table collect any data? No. Crazy Eights Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Crazy Eights Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Crazy Eights Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Crazy Eights Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Crazy Eights Table? One to three computer players. They are named Computer when you play alone, and Ada, Ben and Eli when there are more. They see only their own cards and the pile.
 - How do I choose the number of opponents? Pick one, two or three opponents from the menu. The deal changes with the number of players.
@@ -380,7 +380,7 @@ Questions:
 URL: https://runlumi.app/games/hanafuda-garden/
 Available: App Store (https://apps.apple.com/us/app/id6841286913); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.hanafudagarden)
 
-Hanafuda Garden is a free, offline hanafuda card game in a koi-koi style. You play six rounds against the computer, capturing cards that share a month and scoring sets of brights, animals, ribbons and plain cards. Each card shows its month, its category as a word and a shape, so colour is never the only clue. There are no ads, no account and no data collection.
+Hanafuda Garden is a free, offline hanafuda card game in a koi-koi style. You play six rounds against the computer, capturing cards that share a month and scoring sets of brights, animals, ribbons and plain cards. Each card shows its month, its category as a word and a shape, so colour is never the only clue. There are no ads and no account. The game sends anonymous usage statistics you can switch off in Settings.
 
 How to play:
 1. Each player is dealt 8 cards, and 8 more are laid on the table. Each card shows its month number and name, its category and a shape.
@@ -412,7 +412,7 @@ Questions:
 - Is Hanafuda Garden free? Yes. Hanafuda Garden is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Hanafuda Garden work offline? Yes. Hanafuda Garden plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Hanafuda Garden on? Hanafuda Garden is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Hanafuda Garden collect any data? No. Hanafuda Garden has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Hanafuda Garden collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Hanafuda Garden has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Hanafuda Garden? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Hanafuda Garden? A computer opponent on your device. It chooses its cards from its own hand and the table, and it does not look at your hand.
 - How many rounds make a match? Six rounds. Scores carry from one round to the next, and the higher total after the sixth round wins.
@@ -464,7 +464,7 @@ Questions:
 - Is FreeCell Table free? Yes. FreeCell Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does FreeCell Table work offline? Yes. FreeCell Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play FreeCell Table on? FreeCell Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does FreeCell Table collect any data? No. FreeCell Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does FreeCell Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. FreeCell Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in FreeCell Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Can I play a numbered deal again? Yes. Each numbered deal always gives the same layout, so a deal number returns the same cards. A daily deal does not lose your place in the numbered deals.
 - What do the outlines on the table mean? Soft outlines show every place the card you picked up can go, and a lit outline shows where the hint puts the card. You can turn the soft outlines off in the menu.
@@ -513,7 +513,7 @@ Questions:
 - Is Pyramid Table free? Yes. Pyramid Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Pyramid Table work offline? Yes. Pyramid Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Pyramid Table on? Pyramid Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Pyramid Table collect any data? No. Pyramid Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Pyramid Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Pyramid Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Pyramid Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is every deal winnable? With Only winnable deals on, which is the default, every deal has a winning line that the built-in solver has found. With it off, some deals cannot be cleared.
 - Can I play a numbered deal again? Yes. A deal number always gives the same layout, so the same deal comes back when you open it again.
@@ -561,7 +561,7 @@ Questions:
 - Is TriPeaks Table free? Yes. TriPeaks Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does TriPeaks Table work offline? Yes. TriPeaks Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play TriPeaks Table on? TriPeaks Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does TriPeaks Table collect any data? No. TriPeaks Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does TriPeaks Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. TriPeaks Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in TriPeaks Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is every deal winnable? No. A few deals cannot be cleared, and no claim is made that every numbered deal is solvable.
 - Can I play a numbered deal again? Yes. A deal number always gives the same layout, so the same deal comes back when you open it again.
@@ -608,7 +608,7 @@ Questions:
 - Is Kakuro Compass free? Yes. Kakuro Compass is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Kakuro Compass work offline? Yes. Kakuro Compass plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Kakuro Compass on? Kakuro Compass is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Kakuro Compass collect any data? No. Kakuro Compass has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Kakuro Compass collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Kakuro Compass has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Kakuro Compass? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is Kakuro the same as cross sums? Yes. Kakuro is the Japanese name for cross sums, a number crossword where each run of squares must add up to its clue with no repeated digit.
 - How many puzzles are in Kakuro Compass? 120 original boards from 5×5 to 7×7, arranged in twelve chapters that ramp gently, plus Today's board, one shared board a day that never changes your progress.
@@ -655,7 +655,7 @@ Questions:
 - Is Killer Sudoku Table free? Yes. Killer Sudoku Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Killer Sudoku Table work offline? Yes. Killer Sudoku Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Killer Sudoku Table on? Killer Sudoku Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Killer Sudoku Table collect any data? No. Killer Sudoku Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Killer Sudoku Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Killer Sudoku Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Killer Sudoku Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Killer Sudoku Table? No one. It is a single-player puzzle. You solve each board at your own pace, and there is no countdown or opponent.
 - How many boards are there? There are 60 numbered journey boards. Boards 1 to 36 are Easy, Medium and Hard, 12 each, getting harder as you go. Boards 37 to 60 alternate Medium and Hard. After board 60, the game keeps generating new boards.
@@ -690,7 +690,7 @@ Questions:
 - Is Futoshiki Terrace free? Yes. Futoshiki Terrace is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Futoshiki Terrace work offline? Yes. Futoshiki Terrace plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Futoshiki Terrace on? Futoshiki Terrace is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Futoshiki Terrace collect any data? No. Futoshiki Terrace has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Futoshiki Terrace collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Futoshiki Terrace has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Futoshiki Terrace? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Futoshiki Terrace? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
 - How many boards are there, and how are they arranged? There are 100 original 4x4 boards, arranged in ten chapters of ten boards each. Each chapter is named for a stretch of one day in the terrace, so the journey reads as a route.
@@ -724,7 +724,7 @@ Questions:
 - Is Cage Hearth free? Yes. Cage Hearth is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Cage Hearth work offline? Yes. Cage Hearth plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Cage Hearth on? Cage Hearth is available for Android from Google Play. It is not on the App Store yet.
-- Does Cage Hearth collect any data? No. Cage Hearth has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Cage Hearth collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Cage Hearth has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Cage Hearth? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Cage Hearth? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
 - How many boards are there? There are 130 original boards, arranged in chapters of ten. Each board unlocks the next once it is solved.
@@ -758,7 +758,7 @@ Questions:
 - Is Hidato Walk free? Yes. Hidato Walk is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Hidato Walk work offline? Yes. Hidato Walk plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Hidato Walk on? Hidato Walk is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Hidato Walk collect any data? No. Hidato Walk has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Hidato Walk collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Hidato Walk has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Hidato Walk? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Hidato Walk? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
 - How many boards are there, and how big are they? There are 130 original boards. The first 35 are 4x4 boards, and 5x5 and 6x6 boards follow and mix with them. The boards come in chapters of ten, and each chapter is named for a stretch of one day or one season.
@@ -792,7 +792,7 @@ Questions:
 - Is Kropki Pairs free? Yes. Kropki Pairs is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Kropki Pairs work offline? Yes. Kropki Pairs plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Kropki Pairs on? Kropki Pairs is available for Android from Google Play. It is not on the App Store yet.
-- Does Kropki Pairs collect any data? No. Kropki Pairs has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Kropki Pairs collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Kropki Pairs has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Kropki Pairs? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Kropki Pairs? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
 - How many boards are there? There are 120 original 4x4 boards, arranged in chapters of ten. Each board unlocks the next once it is solved.
@@ -826,7 +826,7 @@ Questions:
 - Is Renzoku Meadow free? Yes. Renzoku Meadow is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Renzoku Meadow work offline? Yes. Renzoku Meadow plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Renzoku Meadow on? Renzoku Meadow is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Renzoku Meadow collect any data? No. Renzoku Meadow has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Renzoku Meadow collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Renzoku Meadow has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Renzoku Meadow? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Renzoku Meadow? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
 - How many boards are there? There are 120 original 4x4 boards, arranged in chapters of ten. Each board unlocks the next once it is solved.
@@ -860,7 +860,7 @@ Questions:
 - Is Takuzu Lab free? Yes. Takuzu Lab is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Takuzu Lab work offline? Yes. Takuzu Lab plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Takuzu Lab on? Takuzu Lab is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Takuzu Lab collect any data? No. Takuzu Lab has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Takuzu Lab collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Takuzu Lab has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Takuzu Lab? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Takuzu Lab? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
 - How many boards are there, and what sizes are they? There are 120 fixed boards. The first twelve are 4x4 and the rest are 6x6, arranged in chapters of ten. There is also a daily 4x4 puzzle.
@@ -894,7 +894,7 @@ Questions:
 - Is Ripple Rooms free? Yes. Ripple Rooms is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Ripple Rooms work offline? Yes. Ripple Rooms plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Ripple Rooms on? Ripple Rooms is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Ripple Rooms collect any data? No. Ripple Rooms has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Ripple Rooms collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Ripple Rooms has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Ripple Rooms? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Ripple Rooms? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
 - How many boards are there? There are 100 original boards, each on a 4x4 grid with irregular rooms. Each board unlocks the next once it is solved.
@@ -928,7 +928,7 @@ Questions:
 - Is Number Pyramid free? Yes. Number Pyramid is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Number Pyramid work offline? Yes. Number Pyramid plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Number Pyramid on? Number Pyramid is available for Android from Google Play. It is not on the App Store yet.
-- Does Number Pyramid collect any data? No. Number Pyramid has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Number Pyramid collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Number Pyramid has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Number Pyramid? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Number Pyramid? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
 - How many boards are there? There are 200 original boards. Each board unlocks the next once it is solved, and there is no timer.
@@ -978,7 +978,7 @@ Questions:
 - Is Ledger Math Crossword free? Yes. Ledger Math Crossword is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Ledger Math Crossword work offline? Yes. Ledger Math Crossword plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Ledger Math Crossword on? Ledger Math Crossword is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Ledger Math Crossword collect any data? No. Ledger Math Crossword has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Ledger Math Crossword collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Ledger Math Crossword has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Ledger Math Crossword? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Ledger? No one. It is a single-player puzzle. You fill each page at your own pace, with no countdown and no opponent.
 - How many blanks does a page have? Gentle pages have 4 blanks, Standard pages have 6 and Tough pages have 10. The grid is 5 by 5 on Gentle and Standard, and 7 by 7 on Tough.
@@ -1013,7 +1013,7 @@ Questions:
 - Is Ten Pair Table free? Yes. Ten Pair Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Ten Pair Table work offline? Yes. Ten Pair Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Ten Pair Table on? Ten Pair Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Ten Pair Table collect any data? No. Ten Pair Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Ten Pair Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Ten Pair Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Ten Pair Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Ten Pair? No one. It is a single-player puzzle. You clear each board at your own pace, with no countdown and no opponent.
 - How many boards are there? Boards are numbered from 1 to 12,000, and the same number always gives the same board. Your board number and your moves are saved on your device.
@@ -1052,7 +1052,7 @@ Questions:
 - Is Nonogram Canvas free? Yes. Nonogram Canvas is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Nonogram Canvas work offline? Yes. Nonogram Canvas plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Nonogram Canvas on? Nonogram Canvas is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Nonogram Canvas collect any data? No. Nonogram Canvas has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Nonogram Canvas collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Nonogram Canvas has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Nonogram Canvas? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How big are the boards? Boards 1 to 60 are 5×5 and boards 61 to 130 are 6×6, so the journey starts with the smaller grids. Each 6×6 board has 12 clue lines.
 - Does Nonogram Canvas have a timer? No. There is no timer and no countdown. Undo, Restart and Next work on every board, and you can take as long as you like on each one.
@@ -1094,7 +1094,7 @@ Questions:
 - Is Daily Logic Mystery free? Yes. Daily Logic Mystery is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Daily Logic Mystery work offline? Yes. Daily Logic Mystery plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Daily Logic Mystery on? Daily Logic Mystery is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Daily Logic Mystery collect any data? No. Daily Logic Mystery has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Daily Logic Mystery collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Daily Logic Mystery has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Daily Logic Mystery? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Are the cases in other languages? No. The cases and clues are in English.
 - How many cases are there, and where do I start? There are 24 original cases. The first are three-person cases, and the Casebook lists them all. Next case opens an unsolved file.
@@ -1128,7 +1128,7 @@ Questions:
 - Is Bridge Isles free? Yes. Bridge Isles is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Bridge Isles work offline? Yes. Bridge Isles plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Bridge Isles on? Bridge Isles is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Bridge Isles collect any data? No. Bridge Isles has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Bridge Isles collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Bridge Isles has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Bridge Isles? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many puzzles are there? There are 180 original boards. Each board unlocks the next once solved, and Today's board is one shared board a day that does not change your place in the journey.
 - Does Hint show the full solution? No. A hint takes one counting step and never reveals the full solution, so you still work out the bridges yourself.
@@ -1162,7 +1162,7 @@ Questions:
 - Is Loop Lantern free? Yes. Loop Lantern is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Loop Lantern work offline? Yes. Loop Lantern plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Loop Lantern on? Loop Lantern is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Loop Lantern collect any data? No. Loop Lantern has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Loop Lantern collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Loop Lantern has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Loop Lantern? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many puzzles are there, and how big are they? There are 100 original boards, from 3×3 to 7×7 squares, arranged in chapters of ten. Each board unlocks the next once it is solved.
 - Does Hint solve the board for me? No. The first press points to a clue and explains the next move in a sentence. The next press draws one side, and the rest is yours to work out.
@@ -1210,7 +1210,7 @@ Questions:
 - Is Mine Sweep Table free? Yes. Mine Sweep Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Mine Sweep Table work offline? Yes. Mine Sweep Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Mine Sweep Table on? Mine Sweep Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Mine Sweep Table collect any data? No. Mine Sweep Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Mine Sweep Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Mine Sweep Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Mine Sweep Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Can my first dig be a mine? No. The first dig is always safe and opens an area around the square you chose.
 - Does the timer run by default? No. The timer is off unless you turn it on in the menu.
@@ -1243,7 +1243,7 @@ Questions:
 - Is Akari Evening free? Yes. Akari Evening is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Akari Evening work offline? Yes. Akari Evening plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Akari Evening on? Akari Evening is available for Android from Google Play. It is not on the App Store yet.
-- Does Akari Evening collect any data? No. Akari Evening has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Akari Evening collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Akari Evening has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Akari Evening? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - What makes a board finished? Every open cell is lit, no two lamps see each other, and every numbered wall touches exactly as many lamps as its number.
 - Do I need the cross notes? No. Cross notes are for your own reasoning and do not change the rules of the board. Hint treats a cross on a square that needs a lamp as a mistake and explains it.
@@ -1276,7 +1276,7 @@ Questions:
 - Is Nurikabe Bay free? Yes. Nurikabe Bay is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Nurikabe Bay work offline? Yes. Nurikabe Bay plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Nurikabe Bay on? Nurikabe Bay is available for Android from Google Play. It is not on the App Store yet.
-- Does Nurikabe Bay collect any data? No. Nurikabe Bay has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Nurikabe Bay collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Nurikabe Bay has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Nurikabe Bay? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are there? There are 100 original boards from 4×4 to 6×6, arranged in chapters of ten. Each board unlocks the next once it is solved.
 - Can I change the clue squares? No. Clue squares are fixed and cannot be changed. You only mark the blank squares as sea or island.
@@ -1309,7 +1309,7 @@ Questions:
 - Is Shikaku Garden free? Yes. Shikaku Garden is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Shikaku Garden work offline? Yes. Shikaku Garden plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Shikaku Garden on? Shikaku Garden is not available to download yet.
-- Does Shikaku Garden collect any data? No. Shikaku Garden has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Shikaku Garden collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Shikaku Garden has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Shikaku Garden? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many gardens are there? There are 100 original gardens from 4×4 to 7×7, arranged in chapters of ten. Each garden unlocks the next once its rules are satisfied.
 - Does Shikaku Garden have a timer? No. There is no timer and no time penalty, and Undo and Restart work on every garden.
@@ -1342,7 +1342,7 @@ Questions:
 - Is Star Atlas free? Yes. Star Atlas is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Star Atlas work offline? Yes. Star Atlas plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Star Atlas on? Star Atlas is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Star Atlas collect any data? No. Star Atlas has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Star Atlas collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Star Atlas has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Star Atlas? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are there, and how big are they? There are 100 original boards: 18 at 5×5, 32 at 6×6, 30 at 7×7 and 20 at 8×8, arranged in chapters of ten.
 - Does Star Atlas have a timer? No. There is no timer and no countdown. Your progress saves on your device.
@@ -1377,7 +1377,7 @@ Questions:
 - Is Hitori Grove free? Yes. Hitori Grove is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Hitori Grove work offline? Yes. Hitori Grove plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Hitori Grove on? Hitori Grove is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Hitori Grove collect any data? No. Hitori Grove has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Hitori Grove collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Hitori Grove has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Hitori Grove? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - What does a kept note do? A kept note marks a square you want to keep white. It counts as unshaded, so it must still obey the no-repeat rule. A note does not count as a win.
 - How many boards are in Hitori Grove? 84 original boards, from 4×4 to 7×7, arranged in themed chapters of ten rounds. Each board unlocks the next once it is solved.
@@ -1411,7 +1411,7 @@ Questions:
 - Is Kuromasu Windows free? Yes. Kuromasu Windows is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Kuromasu Windows work offline? Yes. Kuromasu Windows plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Kuromasu Windows on? Kuromasu Windows is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Kuromasu Windows collect any data? No. Kuromasu Windows has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Kuromasu Windows collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Kuromasu Windows has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Kuromasu Windows? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Can I change a numbered square? No. Numbered squares are fixed white, so each clue stays on the board. Tap the blank squares around them instead.
 - How many boards are in Kuromasu Windows? 110 original boards from 4×4 to 7×7, arranged in chapters of ten. Each board unlocks the next once it is solved.
@@ -1445,7 +1445,7 @@ Questions:
 - Is Numberlink Paths free? Yes. Numberlink Paths is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Numberlink Paths work offline? Yes. Numberlink Paths plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Numberlink Paths on? Numberlink Paths is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Numberlink Paths collect any data? No. Numberlink Paths has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Numberlink Paths collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Numberlink Paths has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Numberlink Paths? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Can I paint over a numbered endpoint? No. Numbered endpoints are fixed circles. You paint only the squares between each pair of endpoints.
 - How many pairs are on each board? Each board has two to five pairs, and each pair has its own number and colour. The pen chips show which pairs are already joined.
@@ -1479,7 +1479,7 @@ Questions:
 - Is Skyline Steps free? Yes. Skyline Steps is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Skyline Steps work offline? Yes. Skyline Steps plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Skyline Steps on? Skyline Steps is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Skyline Steps collect any data? No. Skyline Steps has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Skyline Steps collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Skyline Steps has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Skyline Steps? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are in Skyline Steps? 100 original 4×4 boards in ten themed chapters. Each board unlocks the next once it is solved, and there is no timer.
 - What does Erase do? Erase clears the square you have selected. Undo takes back your last entry, and Restart clears the whole board.
@@ -1512,7 +1512,7 @@ Questions:
 - Is Thermometer Studio free? Yes. Thermometer Studio is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Thermometer Studio work offline? Yes. Thermometer Studio plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Thermometer Studio on? Thermometer Studio is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Thermometer Studio collect any data? No. Thermometer Studio has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Thermometer Studio collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Thermometer Studio has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Thermometer Studio? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are in Thermometer Studio? 100 original 4×4 boards, each with eight thermometers. They are grouped into chapters of ten, and each board unlocks the next once it is solved.
 - Can a thermometer be partly filled? Yes. A thermometer can be empty, filled to its first segment, or filled to its tip. Tapping the same spot again empties it.
@@ -1546,7 +1546,7 @@ Questions:
 - Is Quiet Camp free? Yes. Quiet Camp is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Quiet Camp work offline? Yes. Quiet Camp plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Quiet Camp on? Quiet Camp is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Quiet Camp collect any data? No. Quiet Camp has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Quiet Camp collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Quiet Camp has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Quiet Camp? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is there only one answer for each board? Yes. Each of the 110 boards has one solution. The game checks your tents against the rules and the trees, not against a stored picture.
 - How are the boards grouped? The 110 boards come in chapters of ten, and each board unlocks the next once it is solved. Boards are 5×5, 6×6 or 7×7.
@@ -1581,7 +1581,7 @@ Questions:
 - Is Battleship Harbor free? Yes. Battleship Harbor is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Battleship Harbor work offline? Yes. Battleship Harbor plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Battleship Harbor on? Battleship Harbor is available for Android from Google Play. It is not on the App Store yet.
-- Does Battleship Harbor collect any data? No. Battleship Harbor has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Battleship Harbor collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Battleship Harbor has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Battleship Harbor? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Does each board have one solution? Yes. Each of the 150 boards has one legal fleet, and the tests check that for every board.
 - How are the boards grouped? The 150 boards come in chapters of ten, and each board unlocks the next once it is solved.
@@ -1615,7 +1615,7 @@ Questions:
 - Is One Path free? Yes. One Path is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does One Path work offline? Yes. One Path plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play One Path on? One Path is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does One Path collect any data? No. One Path has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does One Path collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. One Path has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in One Path? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Can I visit a dot more than once? Yes. You may return to any dot as often as the route needs. Only the connections are limited to one use each.
 - How many boards are in One Path? 190 original graph boards, in chapters of ten. Each board unlocks the next once it is solved, and earlier boards stay open for replay.
@@ -1651,7 +1651,7 @@ Questions:
 - Is Word Search Shores free? Yes. Word Search Shores is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Word Search Shores work offline? Yes. Word Search Shores plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Word Search Shores on? Word Search Shores is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Word Search Shores collect any data? No. Word Search Shores has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Word Search Shores collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Word Search Shores has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Word Search Shores? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How do I play without a timer? Look for each of the three listed words in a straight line, then tap its first and last letter. You can take as long as you like and use Undo or Restart whenever you need.
 - Are the words in English? Yes. The puzzles use English words, so the word list and the grid are both in English.
@@ -1692,7 +1692,7 @@ Questions:
 - Is Daily Fill-In free? Yes. Daily Fill-In is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Daily Fill-In work offline? Yes. Daily Fill-In plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Daily Fill-In on? Daily Fill-In is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Daily Fill-In collect any data? No. Daily Fill-In has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Daily Fill-In collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Daily Fill-In has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Daily Fill-In? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many papers are there? 70 puzzles are always available: 24 four-word warm-ups and 46 six-word classic editions. Each day a new six-word paper is released, and past papers stay in the Archive. The daily papers repeat after 320 days.
 - Are the words in English? Yes. The puzzles are in English, and the word list is English too.
@@ -1733,7 +1733,7 @@ Questions:
 - Is Codeword Press free? Yes. Codeword Press is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Codeword Press work offline? Yes. Codeword Press plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Codeword Press on? Codeword Press is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Codeword Press collect any data? No. Codeword Press has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Codeword Press collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Codeword Press has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Codeword Press? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Does Hint solve a code for me? Yes, one code at a time. Hint fills one code with its letter. It is free and can be used as often as you like, and Undo takes it back.
 - How many puzzles are in Codeword Press? 16 original cipher crosswords. Each one starts with two codes given, and every puzzle saves on your device as you go.
@@ -1774,7 +1774,7 @@ Questions:
 - Is Acrostic Notes free? Yes. Acrostic Notes is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Acrostic Notes work offline? Yes. Acrostic Notes plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Acrostic Notes on? Acrostic Notes is available for Android from Google Play. It is not on the App Store yet.
-- Does Acrostic Notes collect any data? No. Acrostic Notes has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Acrostic Notes collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Acrostic Notes has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Acrostic Notes? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is there a penalty for Hint or Check? No. Hint is not counted and carries no penalty. Check only marks letters that need another look, and it does not give the answer.
 - How many acrostics are there? 12 original mini acrostics, each with a short, warm note to reveal. Finished notes stay in your Notebook.
@@ -1808,7 +1808,7 @@ Questions:
 - Is Word Ladder Lane free? Yes. Word Ladder Lane is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Word Ladder Lane work offline? Yes. Word Ladder Lane plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Word Ladder Lane on? Word Ladder Lane is not available to download yet.
-- Does Word Ladder Lane collect any data? No. Word Ladder Lane has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Word Ladder Lane collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Word Ladder Lane has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Word Ladder Lane? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are in Word Ladder Lane? 200 original boards in 20 named chapters, plus a shared board each day. Each board unlocks the next once it is solved.
 - Does the game check my spelling? You cannot type a word. You choose from the word cards on offer, so a word that is not on the board cannot be entered.
@@ -1842,7 +1842,7 @@ Questions:
 - Is Word Square Studio free? Yes. Word Square Studio is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Word Square Studio work offline? Yes. Word Square Studio plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Word Square Studio on? Word Square Studio is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Word Square Studio collect any data? No. Word Square Studio has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Word Square Studio collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Word Square Studio has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Word Square Studio? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are in Word Square Studio? 190 original boards, each unlocking the next once it is solved. The first 81 are 3×3 squares of three-letter words, and the other 109 are 4×4 squares of four-letter words.
 - What are the spare cards? Some boards add spare cards as decoys. You only need the cards that complete the square, so a spare card stays unused at the end.
@@ -1876,7 +1876,7 @@ Questions:
 - Is Vowel Garden free? Yes. Vowel Garden is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Vowel Garden work offline? Yes. Vowel Garden plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Vowel Garden on? Vowel Garden is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Vowel Garden collect any data? No. Vowel Garden has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Vowel Garden collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Vowel Garden has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Vowel Garden? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many phrases are in Vowel Garden? 120 original boards in chapters of ten. Each board unlocks the next once it is solved, and each chapter's garden bed fills with flowers as you solve it.
 - Can I type the vowels on a hardware keyboard? Yes. Type a vowel and the next blank is selected for you. The large on-screen keypad works the same way.
@@ -1914,7 +1914,7 @@ Questions:
 - Is Backgammon Table free? Yes. Backgammon Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Backgammon Table work offline? Yes. Backgammon Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Backgammon Table on? Backgammon Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Backgammon Table collect any data? No. Backgammon Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Backgammon Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Backgammon Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Backgammon Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Backgammon Table? The computer, at three levels: Easy, Medium and Hard. Easy plays a random legal step for each die. Medium scores each full way to play the roll. Hard re-ranks its top four options by how well you could reply to each. It never sees the dice before they are thrown.
 - How are points counted? A single game win is worth 1 point. A gammon or backgammon is worth 2 only when Gammon counts double is on. There is no target score. The menu shows games won out of games played, and both are kept on your device.
@@ -1957,7 +1957,7 @@ Questions:
 - Is Checkers Porch free? Yes. Checkers Porch is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Checkers Porch work offline? Yes. Checkers Porch plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Checkers Porch on? Checkers Porch is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Checkers Porch collect any data? No. Checkers Porch has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Checkers Porch collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Checkers Porch has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Checkers Porch? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against? One of three computer neighbours, June (gentle), Walt (steady) or Rosa (sharp). You choose the neighbour in the Menu, and the choice applies to the next game.
 - How do I play with a friend on one phone? Choose Two players · one phone in the Menu. Dark plays from the bottom and moves first, Light sits at the top, and whoever is to move taps. No computer moves in this mode.
@@ -1991,7 +1991,7 @@ Questions:
 - Is Dominoes Table free? Yes. Dominoes Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Dominoes Table work offline? Yes. Dominoes Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Dominoes Table on? Dominoes Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Dominoes Table collect any data? No. Dominoes Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Dominoes Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Dominoes Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Dominoes Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Dominoes Table? The computer. It plays a double while it holds more than three tiles, otherwise its heaviest tile, and it never reads your tiles.
 - What is the difference between Draw and Block? Draw is the default. In Draw mode you take tiles from the boneyard until one fits. In Block mode you cannot draw, so you pass when you have nothing to play.
@@ -2033,7 +2033,7 @@ Questions:
 - Is Mancala Shore free? Yes. Mancala Shore is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Mancala Shore work offline? Yes. Mancala Shore plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Mancala Shore on? Mancala Shore is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Mancala Shore collect any data? No. Mancala Shore has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Mancala Shore collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Mancala Shore has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Mancala Shore? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against? Three computer neighbours: Ines (gentle), Tomas (steady) and Odile (sharp). Each plays fairly and shows your records against it.
 - How do I play with someone on one phone? Choose Two players in the Menu and pass the phone across the table. Player 1 sows from the bottom row and Player 2 from the top.
@@ -2078,7 +2078,7 @@ Questions:
 - Is Four in a Row Table free? Yes. Four in a Row Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Four in a Row Table work offline? Yes. Four in a Row Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Four in a Row Table on? Four in a Row Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Four in a Row Table collect any data? No. Four in a Row Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Four in a Row Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Four in a Row Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Four in a Row Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Does the computer play the same way every game? Easy is random but seeded, so the same game number gives the same Easy replies. Medium and Hard always choose the same column in the same position.
 - Can two people play on one phone? Yes. Two players can share one phone and take turns dropping discs. The game keeps the wins for each level in the Menu.
@@ -2111,7 +2111,7 @@ Questions:
 - Is Chess Puzzles Table free? Yes. Chess Puzzles Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Chess Puzzles Table work offline? Yes. Chess Puzzles Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Chess Puzzles Table on? Chess Puzzles Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Chess Puzzles Table collect any data? No. Chess Puzzles Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Chess Puzzles Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Chess Puzzles Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Chess Puzzles Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many puzzles are there, and what kinds? There are 60 original puzzles in three kinds: mate in one, mate in two and forks. Each puzzle is listed by its kind in the puzzle list.
 - Does Chess Puzzles Table have a timer? No. There is no timer and no countdown on any puzzle, and you can take as long as you need.
@@ -2156,7 +2156,7 @@ Questions:
 - Is Farkle Table free? Yes. Farkle Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Farkle Table work offline? Yes. Farkle Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Farkle Table on? Farkle Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Farkle Table collect any data? No. Farkle Table has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Farkle Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Farkle Table has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Farkle Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Can two people play on one device? Yes. Pass the phone to a second player, and the two of you take turns at the same table.
 - What happens if I leave in the middle of a turn? The dice stay where they were. Leaving does not roll a pending turn again, so you come back to the same dice.
@@ -2204,7 +2204,7 @@ Questions:
 - Is Yatzy Veranda free? Yes. Yatzy Veranda is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Yatzy Veranda work offline? Yes. Yatzy Veranda plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Yatzy Veranda on? Yatzy Veranda is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Yatzy Veranda collect any data? No. Yatzy Veranda has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Yatzy Veranda collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Yatzy Veranda has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Yatzy Veranda? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How do two people share one phone? Set the two names, then pass the phone when a turn ends. The turn line says whose move it is.
 - Can I choose the Classic or Nordic card? Yes. Choose Classic, with 13 boxes, or Nordic, with 15 boxes, before you start a game.
@@ -2250,7 +2250,7 @@ Questions:
 - Is Tangram Atelier free? Yes. Tangram Atelier is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Tangram Atelier work offline? Yes. Tangram Atelier plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Tangram Atelier on? Tangram Atelier is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Tangram Atelier collect any data? No. Tangram Atelier has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Tangram Atelier collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Tangram Atelier has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Tangram Atelier? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Tangram Atelier? No one. It is a single-player puzzle. You drag the seven pieces into the outline yourself, and no computer opponent or lobby is involved.
 - How many figures are there? 99 figures in four chapters: 12 Shapes, 13 Things, 14 Creatures and 60 Studies. Studies are generated abstract silhouettes, and one of them is Today's study.
@@ -2283,7 +2283,7 @@ Questions:
 - Is Sliding Tiles free? Yes. Sliding Tiles is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Sliding Tiles work offline? Yes. Sliding Tiles plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Sliding Tiles on? Sliding Tiles is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Sliding Tiles collect any data? No. Sliding Tiles has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Sliding Tiles collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Sliding Tiles has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Sliding Tiles? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are there? 180 original boards, arranged in eighteen themed chapters of ten. Shortest solutions run from 6 to 26 moves, and each board unlocks the next once it is solved.
 - Is there a timer? No. There is no timer and no countdown. The game keeps your move count and the fewest moves you have made on each board, and you can always undo or restart.
@@ -2315,7 +2315,7 @@ Questions:
 - Is Pipe Garden free? Yes. Pipe Garden is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Pipe Garden work offline? Yes. Pipe Garden plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Pipe Garden on? Pipe Garden is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Pipe Garden collect any data? No. Pipe Garden has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Pipe Garden collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Pipe Garden has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Pipe Garden? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are there? 100 original boards. Board 1 is 3×3, boards 2 to 11 are 4×4, and boards 12 to 100 are 5×5. Each board unlocks the next once it is solved.
 - Is there a timer? No. There is no timer and no countdown. You can undo any turn and restart a board at any time.
@@ -2346,7 +2346,7 @@ Questions:
 - Is Quiet Shot free? Yes. Quiet Shot is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Quiet Shot work offline? Yes. Quiet Shot plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Quiet Shot on? Quiet Shot is not available to download yet.
-- Does Quiet Shot collect any data? No. Quiet Shot has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Quiet Shot collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Quiet Shot has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Quiet Shot? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are there? 200 original boards, arranged in chapters of ten. Each board has three or four round targets, and the next board opens once you clear the current one.
 - Is there a timer? No. There is no timer on any board, and an adjusted shot can be tried again without a penalty.
@@ -2378,7 +2378,7 @@ Questions:
 - Is Good Eye free? Yes. Good Eye is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Good Eye work offline? Yes. Good Eye plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Good Eye on? Good Eye is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Good Eye collect any data? No. Good Eye has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Good Eye collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Good Eye has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Good Eye? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many levels are there? 200 original levels, which unlock in order. Shapes start as triangles and grow to 12 irregular sides, and rectangles and long, thin shapes appear along the way.
 - Do I need geometry to play? No. You judge the area by eye. The percentages stay hidden until you press Cut shape, and the exact split appears only after the cut.
@@ -2409,7 +2409,7 @@ Questions:
 - Is Odd Bloom free? Yes. Odd Bloom is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Odd Bloom work offline? Yes. Odd Bloom plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Odd Bloom on? Odd Bloom is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Odd Bloom collect any data? No. Odd Bloom has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Odd Bloom collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Odd Bloom has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Odd Bloom? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many rounds are there? 200 deterministic rounds, grouped in chapters of ten. Boards grow from 6 flowers to 25, and you open each round after finishing the one before.
 - Can I go back to an earlier round? Yes. Earlier rounds stay reachable, and Try this pattern again resets the same board so you can replay it.
@@ -2446,7 +2446,7 @@ Questions:
 - Is Monsoon Arcology free? Yes. Monsoon Arcology is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Monsoon Arcology work offline? Yes. Monsoon Arcology plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Monsoon Arcology on? Monsoon Arcology is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Monsoon Arcology collect any data? No. Monsoon Arcology has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Monsoon Arcology collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Monsoon Arcology has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Monsoon Arcology? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - What counts as the win? Reaching an Arcology, tier 10, sets the win. You can keep playing after that to grow the board further.
 - How do I see the next season? The forecast line names the next season and how many moves are left until it starts, so you can plan a swipe or two ahead.
@@ -2484,7 +2484,7 @@ Questions:
 - Is Orbit Decay free? Yes. Orbit Decay is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Orbit Decay work offline? Yes. Orbit Decay plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Orbit Decay on? Orbit Decay is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Orbit Decay collect any data? No. Orbit Decay has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Orbit Decay collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Orbit Decay has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Orbit Decay? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - What do the shapes mean? Each tier has its own shape: a circle for tier 1, then a triangle, square, diamond, pentagon, hexagon, ring and star for tier 8. Debris is an X, and a Laser Broom is a bar with a dot.
 - When does the game end? When the board is full and no thrust can change it, and no turn within your remaining fuel opens one. Undo can take you back one step at a time.
@@ -2522,7 +2522,7 @@ Questions:
 - Is Stomplands free? Yes. Stomplands is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Stomplands work offline? Yes. Stomplands plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Stomplands on? Stomplands is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Stomplands collect any data? No. Stomplands has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Stomplands collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Stomplands has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Stomplands? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - What do the building names mean? Hut, Suburb, Downtown, Tower and Skyscraper are the five building tiers, from smallest to tallest. Rubble is what a Giant leaves behind when it crushes a building.
 - Who else is in the city? Your Giant, once it has hatched, and any Wild Giants. A Wild Giant arrives every 25 moves after your first hatch and walks toward your highest building.
@@ -2559,7 +2559,7 @@ Questions:
 - Is Stillness Detective free? Yes. Stillness Detective is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Stillness Detective work offline? Yes. Stillness Detective plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Stillness Detective on? Stillness Detective is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does Stillness Detective collect any data? No. Stillness Detective has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Stillness Detective collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Stillness Detective has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Stillness Detective? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - What is a case? A case is one room with five clues and a three-option question. Each of the five cases has its own room, from a dawn teahouse to a lakeside boathouse.
 - Can I read a solved case again? Yes. A solved case keeps a case file in the case list, with the evidence, the finding and the closing line.
@@ -2594,7 +2594,7 @@ Questions:
 - Is The Difficult Guest free? Yes. The Difficult Guest is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does The Difficult Guest work offline? Yes. The Difficult Guest plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play The Difficult Guest on? The Difficult Guest is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does The Difficult Guest collect any data? No. The Difficult Guest has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does The Difficult Guest collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. The Difficult Guest has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in The Difficult Guest? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many guests and nights are there? Three nights and fifteen original guests, with 18 visits in all. Night 1 is the easy hour, night 2 brings strangers, and night 3 brings the regulars.
 - Is there a time limit? No visit has a countdown. The only limit is 10 beats per visit. The menu sets the typing pace to Slow or Normal.
@@ -2606,7 +2606,7 @@ Questions:
 URL: https://runlumi.app/games/gateless-gate/
 Available: App Store (https://apps.apple.com/us/app/id6842235626)
 
-Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads, no account and no analytics. Each room is a small paradox where the obvious move keeps the way shut. You move on a 5 by 5 board with arrow buttons or taps, rooms unlock in order, and a hint is available when a room has beaten you for a while.
+Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account. Sends anonymous usage statistics you can switch off in Settings. Each room is a small paradox where the obvious move keeps the way shut. You move on a 5 by 5 board with arrow buttons or taps, rooms unlock in order, and a hint is available when a room has beaten you for a while.
 
 How to play:
 1. Move with the arrow buttons, UP, DOWN, LEFT and RIGHT, or tap a square to step one square toward it. A refused press says why, and the figure does not move.
@@ -2629,7 +2629,7 @@ Questions:
 - Is The Gateless Gate free? Yes. The Gateless Gate is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does The Gateless Gate work offline? Yes. The Gateless Gate plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play The Gateless Gate on? The Gateless Gate is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does The Gateless Gate collect any data? No. The Gateless Gate has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does The Gateless Gate collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. The Gateless Gate has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in The Gateless Gate? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many rooms are there? 24 original rooms on a 5 by 5 board, unlocked in order. The first 16 rooms each ask for one thing, rooms 17 to 23 ask for two, and room 24 asks for three.
 - Is there a timer? Nothing is timed against you. Some rooms ask you to keep still for a few seconds, and the ring at the top shows how much is left.
@@ -2666,7 +2666,7 @@ Questions:
 - Is Ripples free? Yes. Ripples is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Ripples work offline? Yes. Ripples plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Ripples on? Ripples is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Ripples collect any data? No. Ripples has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Ripples collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Ripples has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Ripples? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many scenes are there? 63 original scenes. Solving a scene opens the next, so they unlock one at a time.
 - Does the loop repeat? No. The 60-second loop plays once for each run and plays out the same way every time.
@@ -2703,7 +2703,7 @@ Questions:
 - Is Dust & Gold free? Yes. Dust & Gold is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Dust & Gold work offline? Yes. Dust & Gold plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Dust & Gold on? Dust & Gold is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Dust & Gold collect any data? No. Dust & Gold has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Dust & Gold collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Dust & Gold has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Dust & Gold? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - What does Pace change? Pace changes how fast the fading looks, and it can be set to Slow or Normal. It does not change the rules.
 - What happens when a garden locks? A locked garden can only be swept to begin again, and that sweep banks only a tenth of the usual value.
@@ -2715,7 +2715,7 @@ Questions:
 URL: https://runlumi.app/games/pneuma/
 Available: App Store (https://apps.apple.com/us/app/id6842235142)
 
-Pneuma is a free, offline kite flying game with 60 original courses, no ads, no account and no data collection. You fly a paper kite through gaps between poles with one control: press and hold to lift, and let go to glide and sink. Each course narrows its gaps, crosswinds begin at course 16, and courses unlock as you finish them.
+Pneuma is a free, offline kite flying game with 60 original courses, no ads and no account. It sends anonymous usage statistics you can switch off in Settings. You fly a paper kite through gaps between poles with one control: press and hold to lift, and let go to glide and sink. Each course narrows its gaps, crosswinds begin at course 16, and courses unlock as you finish them.
 
 How to play:
 1. Press and hold anywhere on the board, or the large HOLD button, to lift the kite. Let go to glide and sink. Space does the same on a keyboard.
@@ -2740,7 +2740,7 @@ Questions:
 - Is Pneuma free? Yes. Pneuma is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Pneuma work offline? Yes. Pneuma plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Pneuma on? Pneuma is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Pneuma collect any data? No. Pneuma has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Pneuma collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Pneuma has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Pneuma? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many courses are there? 60 original courses. The first five are handmade and 45 are generated. Courses unlock as you finish them.
 - Does Pneuma have sound? No. This version has no sound. Vibration is optional and can be turned off in Settings.
@@ -2776,7 +2776,7 @@ Questions:
 - Is Empty Boat free? Yes. Empty Boat is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Empty Boat work offline? Yes. Empty Boat plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Empty Boat on? Empty Boat is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Empty Boat collect any data? No. Empty Boat has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Empty Boat collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Empty Boat has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Empty Boat? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many stretches are there? Sixty stretches in five reaches of twelve. Each stretch is generated the same way every time, so a stretch looks the same on every visit.
 - Can I pause or restart? Yes. Pause is in the header. Restart is in the Menu and asks you to confirm first.
@@ -2812,10 +2812,10 @@ Questions:
 - Is Slowstep free? Yes. Slowstep is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Slowstep work offline? Yes. Slowstep plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Slowstep on? Slowstep is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Slowstep collect any data? No. Slowstep has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Slowstep collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Slowstep has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Slowstep? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is there a score? No. Slowstep has no score, streak or ranking. Each finished walk shows its count of clean strokes and smudges, and it is kept in the Gallery.
-- Does Slowstep use my phone's sensors? No. Each step is a tap. The app asks for no GPS, pedometer, motion or microphone access, makes no network calls and has no accounts.
+- Does Slowstep use my phone's sensors? No. Each step is a tap. The app asks for no GPS, pedometer, motion or microphone access, has no accounts and sends only anonymous usage statistics, which you can switch off in the Menu.
 - Can I change the pace or the text size? The Menu sets the pace for new walks to Normal or Slow. It also has text size at 100, 125 or 150 percent, Reduce motion and High contrast.
 
 ### Note and Dissolve (Sorting puzzle game)
@@ -2848,7 +2848,7 @@ Questions:
 - Is Note and Dissolve free? Yes. Note and Dissolve is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Note and Dissolve work offline? Yes. Note and Dissolve plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play Note and Dissolve on? Note and Dissolve is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does Note and Dissolve collect any data? No. Note and Dissolve has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does Note and Dissolve collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. Note and Dissolve has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in Note and Dissolve? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many sessions are there? 60 sessions in six named chapters. Each opens after the last is cleared, and any cleared session can be replayed from the list.
 - What does Pace change? Pace sets how fast the thoughts drift. Slow is the default and is gentler, and Normal drifts faster.
@@ -2859,7 +2859,7 @@ Questions:
 URL: https://runlumi.app/games/second-arrow/
 Available: App Store (https://apps.apple.com/us/app/id6842235097)
 
-The Second Arrow is an offline tap puzzle with 60 stages, no account, no ads and no network. First Arrows always land, and you tap each Second Arrow before it reaches the centre of the ridge. Steadiness starts full and goes down when an arrow reaches the centre or a First Arrow lands. Each stage ends when every wave is cleared.
+The Second Arrow is an offline tap puzzle with 60 stages, no account and no ads. It sends anonymous usage statistics you can switch off in Settings. First Arrows always land, and you tap each Second Arrow before it reaches the centre of the ridge. Steadiness starts full and goes down when an arrow reaches the centre or a First Arrow lands. Each stage ends when every wave is cleared.
 
 How to play:
 1. During a First Arrow's countdown, press ABSORB or DODGE, or press neither. The First Arrow lands either way.
@@ -2884,7 +2884,7 @@ Questions:
 - Is The Second Arrow free? Yes. The Second Arrow is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does The Second Arrow work offline? Yes. The Second Arrow plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play The Second Arrow on? The Second Arrow is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
-- Does The Second Arrow collect any data? No. The Second Arrow has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does The Second Arrow collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. The Second Arrow has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in The Second Arrow? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is there a score? No. The Second Arrow has no score, streak or rank. A won stage shows one of three result lines: Still, Settled or Steady.
 - What is the First Arrow? The First Arrow is the arrow at the top of the screen with a countdown. It always lands, and ABSORB or DODGE is your choice during its countdown.
@@ -2908,7 +2908,7 @@ Do people come back after I let them go? No. People you let go head off to place
 
 What does the Attention bar show? The Attention bar rises as your group grows. Its high zone is marked with a notch and stripes, not colour alone.
 
-What does Pause offer? Pause lets you choose a gentle pace, reduced effects, sound on or off, or End walk. Your pace, effects and sound choices are kept on this device, and nothing leaves it.
+What does Pause offer? Pause lets you choose a gentle pace, reduced effects, sound on or off, or End walk. Your pace, effects and sound choices are kept on this device. The game sends anonymous usage statistics, which you can switch off in Pause.
 
 Tips:
 - Walk toward new groups rather than waiting for people to find you.
@@ -2921,7 +2921,7 @@ Questions:
 - Is UNFOLLOW free? Yes. UNFOLLOW is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does UNFOLLOW work offline? Yes. UNFOLLOW plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
 - Which devices can I play UNFOLLOW on? UNFOLLOW is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
-- Does UNFOLLOW collect any data? No. UNFOLLOW has no advertising, analytics, crash-reporting or tracking software, and it does not collect, store, sell or share personal data.
+- Does UNFOLLOW collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. UNFOLLOW has no ads, no account and no third-party analytics, and the statistics are not used for tracking, sold or shared.
 - Where is my progress saved in UNFOLLOW? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is the street a real place? No. The street is fictional and inspired by a Bangkok night market. It shows no real people, brands or social networks.
 - Can I end a walk early? Yes. Pause includes End walk, and Walk again starts a new street from the end screen.
