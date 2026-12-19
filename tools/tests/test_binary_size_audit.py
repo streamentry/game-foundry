@@ -37,6 +37,33 @@ class BinarySizeAuditTests(unittest.TestCase):
         self.assertGreater(rep["ios_live_measured"], 40)
         self.assertIsNotNone(rep["median_mb"])
 
+    def test_fix_preset_excludes_updates_mobile_only_and_is_idempotent(self):
+        sample = (
+            '[preset.0]\nplatform="Web"\nexclude_filter=""\n\n'
+            '[preset.1]\nplatform="iOS"\nexclude_filter="tests/*, tools/*, icon_fg.png"\n\n'
+            '[preset.2]\nplatform="Android"\nexclude_filter=""\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "export_presets.cfg"
+            cfg.write_text(sample, encoding="utf-8")
+
+            dry = mod.fix_preset_excludes(cfg, write=False)
+            self.assertTrue(dry["changed"])
+            self.assertEqual(len(dry["updated_presets"]), 2)
+            self.assertEqual(cfg.read_text(encoding="utf-8"), sample)
+
+            applied = mod.fix_preset_excludes(cfg, write=True)
+            self.assertTrue(applied["changed"])
+            updated = cfg.read_text(encoding="utf-8")
+            self.assertIn('[preset.0]\nplatform="Web"\nexclude_filter=""', updated)
+            self.assertIn('exclude_filter="tests/*, tools/*, icon_fg.png, docs/*"', updated)
+            self.assertIn('exclude_filter="tests/*, tools/*, docs/*"', updated)
+            self.assertEqual([p["missing"] for p in mod.parse_preset_excludes(cfg)], [[], []])
+
+            again = mod.fix_preset_excludes(cfg, write=True)
+            self.assertFalse(again["changed"])
+            self.assertEqual(again["updated_presets"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
