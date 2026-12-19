@@ -1,7 +1,7 @@
 """Push only a game's English App Store listing text through the API — no declarations.
 
 Sets the en-US name, subtitle and privacy URL, the Games subcategories from the master's
-`release_decisions.category`, the editable version's string and copyright, and the
+`release_decisions.category` (left unchanged when the master has none), the editable version's string and copyright, and the
 en-US description, keywords, promotional text, support and marketing URLs.
 It deliberately leaves age rating, content rights, App Privacy, price, availability,
 release type and review details alone: those are account-owner decisions.
@@ -45,12 +45,14 @@ def editable_version(app_id: str) -> str:
 def set_info(app_id: str, meta: dict) -> None:
     info = [i for i in asc.get(f"/v1/apps/{app_id}/appInfos")["data"]
             if i["attributes"].get("state") != "READY_FOR_DISTRIBUTION"][0]["id"]
-    subs = subcategories(meta["release_decisions"]["category"])
-    rels = {"primaryCategory": asc.rel("appCategories", "GAMES"),
-            "primarySubcategoryOne": asc.rel("appCategories", subs[0])}
-    if len(subs) > 1:
-        rels["primarySubcategoryTwo"] = asc.rel("appCategories", subs[1])
-    asc.patch("appInfos", f"/v1/appInfos/{info}", info, relationships=rels)
+    category = meta.get("release_decisions", {}).get("category")
+    if category:  # without one in the master, the live categories are left as they are
+        subs = subcategories(category)
+        rels = {"primaryCategory": asc.rel("appCategories", "GAMES"),
+                "primarySubcategoryOne": asc.rel("appCategories", subs[0])}
+        if len(subs) > 1:
+            rels["primarySubcategoryTwo"] = asc.rel("appCategories", subs[1])
+        asc.patch("appInfos", f"/v1/appInfos/{info}", info, relationships=rels)
     loc = [l for l in asc.get(f"/v1/appInfos/{info}/appInfoLocalizations")["data"]
            if l["attributes"]["locale"] == "en-US"][0]["id"]
     asc.patch("appInfoLocalizations", f"/v1/appInfoLocalizations/{loc}", loc,
