@@ -124,11 +124,13 @@ Features:
 - Bags count up in plain sight, so the 100-point penalty never surprises you
 - Every hand ends with a short scoring sheet: bid, tricks, bags and points
 - An optional hint shows the card on the table; tap ? to see why it is a good play
+- Missed a trick? Tap the last-trick button to see the four cards and who won
 - Undo your last bid or card
 - Play to 500, or a short game to 300
 - Clear cards with optional four-colour suits
 - Larger text, High contrast, Reduce motion, and Sound and Vibration switches
 - The game saves after every card
+- Menus, rules and hints in 74 languages
 
 Tips:
 - Before you bid, count your sure tricks: the top spades and any ace in a side suit. Bid what the hand can take, not what you hope to take.
