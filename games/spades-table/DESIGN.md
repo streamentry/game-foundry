@@ -51,6 +51,7 @@ Marks, never colour alone: the winning card is lifted with a gold edge; unplayab
 | Illegal card | small shake, reason in the status line | no shake |
 | Hand end | MADE/SET stamp pops; the Us plaque sweeps if made | static stamp |
 | Game won | confetti burst | none |
+| Last trick opened | sheet fades in; the winner's card is lifted with a gold edge | static sheet |
 
 ## Audio direction
 Kit sounds: a soft tap, a card place, a chime when your team makes its bid, a low error tone, and a solve flourish for a won game. Sound and Vibration switches are in the menu.
@@ -61,8 +62,36 @@ Kit sounds: a soft tap, a card place, a chime when your team makes its bid, a lo
 ## Copy voice
 Short, plain and adult. The status line holds at most 10 words. No exclamation marks and no praise for routine moves.
 
+## Last trick
+A drawn icon button (two card outlines and a curved arrow, 48 pt, spoken name "Last trick") sits between Hint and the key button. It is disabled until a trick has been collected this hand. It opens a sheet with the four cards of the last trick in play order, each with its seat name, the winner's card lifted, and "Won by …". The record is saved with the hand, cleared on each deal and restored by undo; a missing or malformed record loads as "no trick yet" (`scripts/last_trick.gd`, `tests/test_last_trick.gd`).
+
+## Events
+Defined for later, store-provided measurement only; the game records nothing and sends nothing.
+| Event | Sound | Motion | Status line |
+| --- | --- | --- | --- |
+| First launch | none | deal | coach step 1 |
+| Bid confirmed | tap | bid ring appears | next seat to bid |
+| Card played | place | glides to the centre | next seat to play |
+| Illegal card | error | small shake | the reason, one line |
+| Trick collected | none | cards slide to the winner | who won the trick |
+| Last trick opened | tap | sheet | none |
+| Hint | chime | hinted card or bid lifts | the hint; "Why?" in the ? sheet |
+| Undo | page | table returns to before the action | "Undone." |
+| Hand ends | chime when your team makes its bid | MADE/SET stamp | scoring sheet |
+| Game ends | solve flourish when you win | confetti | winner line |
+
 ## QA modes
-`tools/qa_shot.gd` modes: `launch`, `bid`, `mid`, `hand`, `win`, `help`.
+`tools/qa_shot.gd` modes (in `scripts/qa_hooks.gd`): `launch`, `bid`, `mid`, `hand`, `win`, `help`, `last`.
+
+## Evidence tests
+`tests/test_undo_stress.gd`: 1,557 seeded random actions over 33 hands and 5 games, 566 undos and 188 save → relaunch comparisons of the full state, double taps and corrupt saves. `tests/test_hint_legal.gd`: 200 seeded hands; every hint is legal and every reason is ≤ 16 words, ends with a full stop and has no exclamation mark.
+
+## Languages
+- 74 in-game languages: English (master) and 73 machine drafts, all `native review pending` until a reviewer signs them off. No language is claimed as reviewed. Simplified and Traditional Chinese drafts exist in `i18n/pending/` but do not ship until bundled Noto Sans SC/TC subsets can be built (see that folder's README).
+- Every player-visible string (coach, status, hint reasons, help, menu, sheets, seat and card names, accessibility names) goes through `i18n/ui/*.json` → `tools/i18n_build.py` → `i18n/strings.csv` (152 strings). Placeholders keep the English order. Suit glyphs, digits and the title "Spades Table" stay as drawn.
+- Menu → Language lists "Device language" first, then each language by its own name. The choice is saved as an optional `lang` key (old saves load with the device language) and switching rebuilds the screen in place, offline.
+- Fonts: Alegreya and Manrope draw Latin; a bundled Lato Bold subset (OFL) draws extended Latin, Vietnamese, Greek and Cyrillic. Other scripts use device fonts, checked on macOS only. Arabic, Hebrew, Persian and Urdu run right to left; the card table keeps its physical seats.
+- Gate: `tests/test_locales.gd` checks every shipped language on the play screen, bid pad, help, menu, last trick, hand end and win sheet at 375×667 and 414×896 with Larger text off and on, and requires more than 30 languages.
 
 ## Not doing
 Blind Nil, online play, jokers or other house variants, multiplayer, leaderboards or ads.

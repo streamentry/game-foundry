@@ -1,4 +1,5 @@
 extends Control
+const I18n = preload("res://scripts/i18n.gd")
 ## Bid and tricks as shapes, not words: one ring per trick bid, filled as tricks
 ## are won; tricks past the bid show as small squares (bags). A Nil bid draws a
 ## "Nil" pill that crosses out once the Nil player takes a trick. Before the bid
@@ -19,11 +20,11 @@ func set_state(b: int, t: int) -> void:
 	bid = b
 	taken = t
 	if bid < 0:
-		accessibility_name = "Waiting to bid"
+		accessibility_name = I18n.t("Waiting to bid")
 	elif bid == 0:
-		accessibility_name = "Nil, took %d" % taken
+		accessibility_name = I18n.t("Nil, took %d") % taken
 	else:
-		accessibility_name = "Bid %d, took %d" % [bid, taken]
+		accessibility_name = I18n.t("Bid %d, took %d") % [bid, taken]
 	tooltip_text = accessibility_name
 	queue_redraw()
 
@@ -45,7 +46,7 @@ func _draw() -> void:
 		return
 	if bid == 0:
 		var f: Font = font if font != null else get_theme_default_font()
-		var w := f.get_string_size("Nil", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		var w := f.get_string_size(I18n.t("Nil"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		var pill := Rect2(Vector2((size.x - w) * 0.5 - 8, y - 11), Vector2(w + 16, 22))
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0, 0, 0, 0)
@@ -53,7 +54,7 @@ func _draw() -> void:
 		sb.set_border_width_all(2)
 		sb.set_corner_radius_all(11)
 		draw_style_box(sb, pill)
-		draw_string(f, pill.position + Vector2(8, 16), "Nil", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ink)
+		draw_string(f, pill.position + Vector2(8, 16), I18n.t("Nil"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ink)
 		if taken > 0:
 			draw_line(pill.position + Vector2(4, pill.size.y - 3), pill.end - Vector2(4, pill.size.y - 3), bad, 2.5)
 		return
