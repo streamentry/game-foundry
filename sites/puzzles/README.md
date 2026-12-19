@@ -42,10 +42,17 @@ python3 tools/store_catalog/site_store_live.py         # refresh live store stat
 python3 tools/store_catalog/site.py                    # build public/ (needs Pillow)
 python3 -m unittest tools.tests.test_puzzle_site       # check the built output
 cd sites/puzzles && npm test                           # Worker routing and header tests
-cd sites/puzzles && ../../games/evergrove/site/node_modules/.bin/wrangler deploy   # deploy (Cloudflare credentials)
-python3 tools/store_catalog/site_indexnow.py           # tell IndexNow engines what changed today
+cd sites/puzzles && npm run deploy                   # deploy, then tell IndexNow what changed (Cloudflare credentials)
 python3 tools/store_catalog/site_live_check.py         # compare the live site with public/ (network)
 ```
+
+`npm run deploy` runs `tools/store_catalog/site_indexnow.py deploy games`. Before deploying it fetches
+every sitemap page and lists the ones whose live copy differs from `public/`, plus pages the new
+sitemap drops. After `wrangler deploy` it checks that the key file is live and waits until each listed
+page serves the build. Then it sends exactly those URLs to IndexNow (Bing, Yandex, Seznam, Naver, Yep
+and others). An unchanged site sends nothing. `site_indexnow.py changed games` previews the list, and
+`site_indexnow.py submit games --all` resends every page. Google does not use IndexNow; it reads the
+sitemap.
 
 The runlumi.app Cloudflare zone, not this Worker, adds two scripts to every served page: a WebMCP
 bridge (`/.webmcp/bridge.js`, which Cloudflare also adds to the CSP so it runs) and the Cloudflare
@@ -68,4 +75,4 @@ character set changes.
 
 1. Write `games/<slug>/docs/web/en.json` from the content brief and run the checker.
 2. Add the slug to a category in `data/categories.json`.
-3. Refresh `store_live.json`, build, run the tests, deploy, then run `site_indexnow.py`.
+3. Refresh `store_live.json`, build, run the tests, then `npm run deploy` (it also pings IndexNow).

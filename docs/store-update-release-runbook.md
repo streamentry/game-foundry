@@ -70,3 +70,17 @@ This opens one edit, refreshes the en-US listing and graphics from `$STORE_OUT/<
 ## 6. Record
 
 Update this game's rows in `store/release-status.csv` (see the caution in step 2) and commit it. Record uploaded, submitted, approved and live separately in the run log and `docs/research/decision-log.md`. An upload or a submission is not a release.
+
+## 7. Update runlumi.app/games and ping IndexNow
+
+Once a store state changes (a listing goes live, or a new version or size shows in the store), refresh the catalog site so its store buttons and facts match:
+
+```bash
+python3 tools/store_catalog/site_store_live.py        # public App Store / Google Play state
+python3 tools/store_catalog/site.py                   # rebuild sites/puzzles/public
+python3 -m unittest tools.tests.test_puzzle_site tools.tests.test_indexnow
+cd sites/puzzles && npm run deploy                    # deploy, then send the changed pages to IndexNow
+python3 tools/store_catalog/site_live_check.py        # live site matches the build
+```
+
+`npm run deploy` is the only deploy path: it prints the Worker version and the IndexNow status. Record both in the run log. HTTP 200 or 202 means accepted. On any other status, rerun `python3 tools/store_catalog/site_indexnow.py submit games <URL ...>`. Commit the rebuilt site in the same PR as `store/release-status.csv`.

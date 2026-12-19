@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/worker.test.mjs"
+    "test": "node --test test/worker.test.mjs",
+    "deploy": "python3 ../../tools/store_catalog/site_indexnow.py deploy games"
   }
 }
