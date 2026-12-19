@@ -180,6 +180,7 @@ def deploy(site: Site, extra: list[str], fetch: Fetch = get, run: Callable = sub
 
 
 def main(argv: list[str]) -> int:
+    sys.stdout.reconfigure(line_buffering=True)  # keep our lines in order with wrangler's output
     commands = {"deploy", "changed", "submit", "check"}
     if len(argv) < 2 or argv[0] not in commands or argv[1] not in SITES:
         print(__doc__)
