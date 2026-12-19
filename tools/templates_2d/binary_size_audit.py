@@ -5,6 +5,7 @@ games/*/export_presets.cfg for missing dev/test exclusion filters.
 Usage:
   python3 tools/templates_2d/binary_size_audit.py
   python3 tools/templates_2d/binary_size_audit.py --json
+  python3 tools/templates_2d/binary_size_audit.py --fix-excludes [--slug <slug>] [--dry-run]
 """
 from __future__ import annotations
 
@@ -44,6 +45,55 @@ def parse_preset_excludes(cfg_path: Path) -> list[dict]:
     return results
 
 
+def fix_preset_excludes(cfg_path: Path, write: bool = True) -> dict:
+    """Append missing RECOMMENDED_EXCLUDES to iOS/Android presets in export_presets.cfg.
+
+    Preserves existing tokens, Web/desktop presets, other keys, and original line endings.
+    """
+    raw_bytes = cfg_path.read_bytes()
+    newline = "\r\n" if b"\r\n" in raw_bytes else "\n"
+    text = raw_bytes.decode("utf-8", errors="ignore").replace("\r\n", "\n")
+    chunks = re.split(r"(?m)(?=^\[preset\.\d+\]$)", text)
+    updated_presets: list[dict] = []
+    out_chunks: list[str] = []
+
+    for chunk in chunks:
+        if not chunk.startswith("[preset."):
+            out_chunks.append(chunk)
+            continue
+        plat_m = re.search(r'^platform="([^"]+)"', chunk, re.M)
+        if not plat_m or plat_m.group(1) not in {"iOS", "Android"}:
+            out_chunks.append(chunk)
+            continue
+        platform = plat_m.group(1)
+        excl_m = re.search(r'^(exclude_filter=")([^"]*)(")', chunk, re.M)
+        if not excl_m:
+            out_chunks.append(chunk)
+            continue
+        existing = [t.strip() for t in excl_m.group(2).split(",") if t.strip()]
+        missing = [e for e in RECOMMENDED_EXCLUDES if e not in existing]
+        if not missing:
+            out_chunks.append(chunk)
+            continue
+        new_val = ", ".join(existing + missing)
+        new_chunk = (
+            chunk[: excl_m.start()]
+            + f'{excl_m.group(1)}{new_val}{excl_m.group(3)}'
+            + chunk[excl_m.end() :]
+        )
+        out_chunks.append(new_chunk)
+        updated_presets.append({"platform": platform, "added": missing, "exclude_filter": new_val})
+
+    changed = bool(updated_presets)
+    if changed and write:
+        new_text = "".join(out_chunks)
+        if newline == "\r\n":
+            new_text = new_text.replace("\n", "\r\n")
+        cfg_path.write_bytes(new_text.encode("utf-8"))
+
+    return {"path": str(cfg_path), "changed": changed, "updated_presets": updated_presets}
+
+
 def audit(root: Path = ROOT) -> dict:
     live_path = root / "sites/puzzles/data/store_live.json"
     live_doc = json.loads(live_path.read_text(encoding="utf-8"))
@@ -81,10 +131,58 @@ def audit(root: Path = ROOT) -> dict:
     }
 
 
+def fix_all_excludes(root: Path = ROOT, slugs: list[str] | None = None, write: bool = True) -> dict:
+    games_dir = root / "games"
+    targets = [games_dir / s for s in slugs] if slugs else sorted(p for p in games_dir.iterdir() if p.is_dir())
+    modified: list[dict] = []
+    presets_updated = 0
+    for g in targets:
+        cfg = g / "export_presets.cfg"
+        if not cfg.exists():
+            continue
+        res = fix_preset_excludes(cfg, write=write)
+        if res["changed"]:
+            modified.append({"slug": g.name, "updated_presets": res["updated_presets"]})
+            presets_updated += len(res["updated_presets"])
+    return {
+        "dry_run": not write,
+        "games_modified": len(modified),
+        "presets_updated": presets_updated,
+        "details": modified,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--fix-excludes",
+        action="store_true",
+        help="Append missing recommended excludes (tests/*, tools/*, docs/*) to iOS/Android presets.",
+    )
+    parser.add_argument(
+        "--slug",
+        action="append",
+        dest="slugs",
+        help="Limit --fix-excludes to specific game slug(s) (repeatable).",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Report changes for --fix-excludes without modifying files.",
+    )
     args = parser.parse_args(argv)
+    if args.fix_excludes:
+        res = fix_all_excludes(ROOT, slugs=args.slugs, write=not args.dry_run)
+        if args.json:
+            print(json.dumps(res, indent=2))
+            return 0
+        mode = "Dry-run" if res["dry_run"] else "Updated"
+        print(
+            f"{mode}: {res['games_modified']} game(s), "
+            f"{res['presets_updated']} iOS/Android preset(s)"
+        )
+        return 0
     rep = audit(ROOT)
     if args.json:
         print(json.dumps(rep, indent=2))
