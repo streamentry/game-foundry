@@ -16,6 +16,31 @@ from catalog import ROOT, Game, select
 FIELDS = ["game", "platform", "store_id", "version", "build", "state", "release_setting", "next_step", "checked"]
 
 
+def _numeric_build(value: str) -> int:
+    try:
+        return int(str(value).strip())
+    except ValueError:
+        return -1
+
+
+def find_stranded_valid_build(live_build: str, uploaded_builds: list[dict]) -> str | None:
+    """Return the highest VALID uploaded build number newer than live_build, if any."""
+    live_num = _numeric_build(live_build)
+    candidates = []
+    for item in uploaded_builds:
+        attrs = item.get("attributes", {})
+        if attrs.get("processingState") != "VALID":
+            continue
+        ver = str(attrs.get("version", "")).strip()
+        num = _numeric_build(ver)
+        if num > live_num:
+            candidates.append((num, ver))
+    if not candidates:
+        return None
+    candidates.sort(reverse=True)
+    return candidates[0][1]
+
+
 def apple_row(game: Game, app_id: str) -> dict:
     import asc_client as asc
     vers = asc.get(f"/v1/apps/{app_id}/appStoreVersions?include=build&limit=5")
@@ -24,11 +49,20 @@ def apple_row(game: Game, app_id: str) -> dict:
     a = v["attributes"]
     bid = (v["relationships"].get("build", {}).get("data") or {}).get("id")
     state = a["appStoreState"]
+    current_build = builds.get(bid, "none")
     nxt = {"WAITING_FOR_REVIEW": "Wait for Apple review", "IN_REVIEW": "Wait for Apple review",
            "READY_FOR_SALE": "Live", "PENDING_DEVELOPER_RELEASE": "Release manually",
            "REJECTED": "Read rejection in Resolution Center"}.get(state, "Resubmit")
+    if state == "READY_FOR_SALE":
+        try:
+            recent = asc.get(f"/v1/apps/{app_id}/builds?limit=5").get("data", [])
+            stranded = find_stranded_valid_build(current_build, recent)
+            if stranded:
+                nxt = f"Live; STRANDED VALID build {stranded} uploaded and unsubmitted"
+        except Exception:
+            pass
     return {"platform": "iOS", "store_id": f"Apple ID {app_id}", "version": a["versionString"],
-            "build": builds.get(bid, "none"), "state": state,
+            "build": current_build, "state": state,
             "release_setting": a.get("releaseType", "unknown"), "next_step": nxt}
 
 
