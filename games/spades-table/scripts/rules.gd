@@ -1,4 +1,5 @@
 extends RefCounted
+const I18n = preload("res://scripts/i18n.gd")
 ## Spades Table rules: four-player partnership Spades. Pure functions, no nodes.
 ## House rules (README): bids 0-13, 0 is Nil (100 points), no blind nil; spades
 ## cannot be led until broken unless a hand holds only spades; a team makes its
@@ -56,7 +57,7 @@ static func name_card(c: int) -> String:
 
 
 static func words(c: int) -> String:
-	return "%s of %s" % [RANK_WORDS[rank(c)], SUIT_WORDS[suit(c)]]
+	return I18n.t("%s of %s") % [I18n.t(RANK_WORDS[rank(c)]), I18n.t(SUIT_WORDS[suit(c)])]
 
 
 ## Your hand in display order: suits alternate colour, high cards first.
@@ -98,8 +99,8 @@ static func illegal_reason(hand: Array, trick: Array, broken: bool, c: int) -> S
 	if c in legal(hand, trick, broken):
 		return ""
 	if trick.is_empty():
-		return "Spades can't lead until one has been played on another suit."
-	return "Follow %s while you hold one." % SUIT_WORDS[suit(trick[0])]
+		return I18n.t("Spades can't lead until one has been played on another suit.")
+	return I18n.t("Follow %s while you hold one.") % SUIT_WORDS[suit(trick[0])]
 
 
 ## True when card a beats card b in a trick whose led suit is `led`.
@@ -166,11 +167,11 @@ static func score_hand(bids: Array, tricks: Array, bags: Array) -> Dictionary:
 			if got >= want:
 				pts += 10 * want
 				extra += got - want
-				lines[t].append({"text": "Bid %d, took %d" % [want, got], "pts": 10 * want})
+				lines[t].append({"text": I18n.t("Bid %d, took %d") % [want, got], "pts": 10 * want})
 			else:
 				pts -= 10 * want
 				made[t] = false
-				lines[t].append({"text": "Bid %d, took %d · set" % [want, got], "pts": -10 * want})
+				lines[t].append({"text": I18n.t("Bid %d, took %d · set") % [want, got], "pts": -10 * want})
 		for s in [t, t + 2]:
 			if int(bids[s]) != NIL:
 				continue
@@ -179,23 +180,23 @@ static func score_hand(bids: Array, tricks: Array, bags: Array) -> Dictionary:
 			pts += NIL_POINTS if nil_ok else -NIL_POINTS
 			if not nil_ok:
 				made[t] = false
-			lines[t].append({"text": "Nil by %s %s" % [who, "made" if nil_ok else "broken"],
+			lines[t].append({"text": I18n.t("Nil by %s %s") % [who, I18n.t("made") if nil_ok else I18n.t("broken")],
 				"pts": NIL_POINTS if nil_ok else -NIL_POINTS})
 			extra += int(tricks[s])
 		if extra > 0:
 			pts += extra
-			lines[t].append({"text": "%d bag%s" % [extra, "" if extra == 1 else "s"], "pts": extra})
+			lines[t].append({"text": (I18n.t("%d bag") if extra == 1 else I18n.t("%d bags")) % extra, "pts": extra})
 		new_bags[t] += extra
 		while new_bags[t] >= BAG_LIMIT:
 			new_bags[t] -= BAG_LIMIT
 			pts -= BAG_PENALTY
-			lines[t].append({"text": "10 bags", "pts": -BAG_PENALTY})
+			lines[t].append({"text": I18n.t("10 bags"), "pts": -BAG_PENALTY})
 		delta[t] = pts
 	return {"delta": delta, "bags": new_bags, "made": made, "lines": lines}
 
 
 static func seat_word(s: int) -> String:
-	return ["you", "West", "Partner", "East"][s]
+	return [I18n.t("you"), I18n.t("West"), I18n.t("Partner"), "East"][s]
 
 
 ## Winning team index, or -1 while the game goes on (a tie at or above the target plays on).
