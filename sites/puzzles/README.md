@@ -43,7 +43,13 @@ python3 -m unittest tools.tests.test_puzzle_site       # check the built output
 cd sites/puzzles && npm test                           # Worker routing and header tests
 cd sites/puzzles && ../../games/evergrove/site/node_modules/.bin/wrangler deploy   # deploy (Cloudflare credentials)
 python3 tools/store_catalog/site_indexnow.py           # tell IndexNow engines what changed today
+python3 tools/store_catalog/site_live_check.py         # compare the live site with public/ (network)
 ```
+
+The runlumi.app Cloudflare zone, not this Worker, adds two scripts to every served page: a WebMCP
+bridge (`/.webmcp/bridge.js`, which Cloudflare also adds to the CSP so it runs) and the Cloudflare
+Web Analytics beacon, which this site's CSP blocks. `site_live_check.py` removes both before comparing.
+Whether to allow the beacon (a CSP change plus privacy-page wording) is an owner decision.
 
 `site_capture.py` captures real-build screenshots (first screen, plus extra states where a game has
 `qa_mode`) into `store/assets/<slug>/web/` for games without framed store shots. It runs Godot
