@@ -8,6 +8,7 @@ signal tapped(index: int)
 
 const Rules = preload("res://scripts/rules.gd")
 const P = preload("res://scripts/palette.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 ## Minimum touch area in points, so small pieces stay easy to hit.
 const PAD := 48.0
@@ -42,10 +43,26 @@ func show_piece(p: Dictionary, k: float, centre: Vector2, lock: bool) -> void:
 	unit = k
 	locked = lock
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	accessibility_name = Rules.describe(p)
+	accessibility_name = describe(p)
 	_resize()
 	position = centre - size * 0.5
 	queue_redraw()
+
+
+## The translated plain-language name of a piece type, e.g. "Large triangle".
+static func type_name(t: String) -> String:
+	return I18n.t(str(Rules.PIECE_NAMES.get(t, "Piece")))
+
+
+## The translated accessibility name of a placed piece, e.g. "Large triangle, turned 90°".
+static func describe(p: Dictionary) -> String:
+	var text := type_name(str(p["type"]))
+	if p["type"] == "PG" and bool(p["flip"]):
+		text = I18n.t("%s, flipped") % text
+	var turn := (int(p["rot"]) * 45) % 360
+	if turn != 0:
+		text = I18n.t("%s, turned %d°") % [text, turn]
+	return text
 
 
 func set_unit(k: float) -> void:

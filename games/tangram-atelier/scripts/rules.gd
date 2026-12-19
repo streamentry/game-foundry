@@ -370,14 +370,3 @@ static func hint_slot(figure: Dictionary, placed: Array, filled: Array, open_typ
 		if _clear_of(vertices(slots[i]), placed):
 			return i
 	return -1
-
-
-## Plain-language name of a piece, with its turn: "Large triangle, turned 90°".
-static func describe(p: Dictionary) -> String:
-	var turn := (int(p["rot"]) * 45) % 360
-	var text: String = PIECE_NAMES.get(p["type"], "Piece")
-	if p["type"] == "PG" and bool(p["flip"]):
-		text += ", flipped"
-	if turn != 0:
-		text += ", turned %d°" % turn
-	return text
