@@ -6,19 +6,19 @@
   "status": "release candidate — owner review pending",
   "source_locale": "en-US",
   "apple": {
-    "name": "Word Search Shores",
-    "subtitle": "Calm word find, big letters",
-    "description": "Find three words hidden in a 6×6 grid of large letters. Each word runs in a straight line, across, down or on a slant, either way round, and appears exactly once.\n\nTap a word's first letter, then its last. The word is sealed in a sand-gold band and struck through in the list. On the first board a short guide shows the first move by doing it with you.\n\nStuck? The first Hint points to the line to look along; a second press marks one word, and Undo takes it back. The \"?\" button opens the rules, a key to every mark on the board, and a plain \"Why?\" for your last hint. A finished board is stamped \"Shore cleared\".\n\n180 original boards in named chapters, each unlocking the next once solved, plus one shared board each day. Larger text, high contrast, reduce motion, sound and vibration switches sit under the board.\n\nUndo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection. The puzzles use English words.",
-    "keywords": "wordsearch,word find,word seek,hidden words,offline,no ads,daily,relaxing,letters,english",
+    "name": "Large Print Word Search Shores",
+    "subtitle": "Big Letters, Offline, No Ads",
+    "description": "Large print word search with nothing in the way: big, clear letters on a 6×6 board, three words to find on each, and no ads, no timer and no account.\n\nFind three words hidden in a 6×6 grid of large letters. Each word runs in a straight line, across, down or on a slant, either way round, and appears exactly once.\n\nTap a word's first letter, then its last. The word is sealed in a sand-gold band and struck through in the list. On the first board a short guide shows the first move by doing it with you.\n\nStuck? The first Hint points to the line to look along; a second press marks one word, and Undo takes it back. The \"?\" button opens the rules, a key to every mark on the board, and a plain \"Why?\" for your last hint. A finished board is stamped \"Shore cleared\".\n\n180 original boards in named chapters, each unlocking the next once solved, plus one shared board each day. Want it bigger still? The Larger text switch under the board makes every letter and word a quarter larger, and High contrast makes all text white or near-black against its background. Reduce motion, sound and vibration switches sit beside them.\n\nUndo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection. The puzzles use English words.",
+    "keywords": "wordsearch,word find,word seek,hidden words,daily,relaxing,high contrast,untimed,calm,easy,english",
     "support_url": "https://runlumi.app/games/word-search-shores/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
-    "promotional_text": "Three words on every shore. 180 original boards with big, clear letters, a daily board and hints that point before they tell. No timer, no ads, plays offline.",
+    "promotional_text": "Large print word search: big letters, three words per board, 180 original boards and a daily board. Larger text and High contrast switches. No ads, no timer, offline.",
     "release_notes": "A new \"?\" button opens the rules, a key to every mark on the board, and a plain explanation of your last hint. The board screen is calmer, with fewer words around the letters. A short guide on the first board shows the first move, and every finished board is stamped \"Shore cleared\". New app icon."
   },
   "google_play": {
-    "title": "Word Search Shores",
-    "short_description": "Find three words in a 6×6 grid of big letters. No timer, no ads.",
-    "full_description": "Find three words hidden in a 6×6 grid of large letters. Each word runs in a straight line, across, down or on a slant, either way round, and appears exactly once.\n\nTap a word's first letter, then its last. The word is sealed in a sand-gold band and struck through in the list. On the first board a short guide shows the first move by doing it with you.\n\nStuck? The first Hint points to the line to look along; a second press marks one word, and Undo takes it back. The \"?\" button opens the rules, a key to every mark on the board, and a plain \"Why?\" for your last hint. A finished board is stamped \"Shore cleared\".\n\n180 original boards in named chapters, each unlocking the next once solved, plus one shared board each day. Larger text, high contrast, reduce motion, sound and vibration switches sit under the board.\n\nUndo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection. The puzzles use English words.",
+    "title": "Large Print Word Search Shores",
+    "short_description": "Big letters, three words per board. No timer, no ads, plays offline.",
+    "full_description": "Large print word search with nothing in the way: big, clear letters on a 6×6 board, three words to find on each, and no ads, no timer and no account.\n\nFind three words hidden in a 6×6 grid of large letters. Each word runs in a straight line, across, down or on a slant, either way round, and appears exactly once.\n\nTap a word's first letter, then its last. The word is sealed in a sand-gold band and struck through in the list. On the first board a short guide shows the first move by doing it with you.\n\nStuck? The first Hint points to the line to look along; a second press marks one word, and Undo takes it back. The \"?\" button opens the rules, a key to every mark on the board, and a plain \"Why?\" for your last hint. A finished board is stamped \"Shore cleared\".\n\n180 original boards in named chapters, each unlocking the next once solved, plus one shared board each day. Want it bigger still? The Larger text switch under the board makes every letter and word a quarter larger, and High contrast makes all text white or near-black against its background. Reduce motion, sound and vibration switches sit beside them.\n\nUndo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account, no data collection. The puzzles use English words.",
     "support_url": "https://runlumi.app/games/word-search-shores/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -37,6 +37,6 @@
     "apple_id": "6840302076",
     "play_app_id": "4973501860942807580"
   },
-  "keyword_status": "draft terms; no keyword-demand evidence",
+  "keyword_status": "2026-12-19: primary 'large print word search' (Apple autocomplete hints 'word search – large print', 'word search large print daily'); no volume figure",
   "english_review": "not yet reviewed by the account owner"
 }

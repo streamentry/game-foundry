@@ -53,6 +53,14 @@ func _run() -> void:
 	expect(scene.selected == int(scene.word_ends[1][0]), "mid: second word's first letter chosen")
 	scene.queue_free()
 	await process_frame
+	scene = await _scene("large")
+	var display: GDScript = preload("res://scripts/display.gd")
+	expect(display.large_text and display.high_contrast, "large: Larger text and High contrast on")
+	expect(_found(scene) == 1, "large: one word found")
+	display.set_large_text(false)
+	display.set_high_contrast(false)
+	scene.queue_free()
+	await process_frame
 	scene = await _scene("hint")
 	expect(int(scene.state["level"]) == 7, "hint: board 8")
 	expect(scene.note.visible and scene.note.text != "", "hint: the hint line shows")

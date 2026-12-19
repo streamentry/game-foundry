@@ -777,7 +777,12 @@ func _share()->void:
 ## states with motion reduced. Saves written here live under the capture's temporary HOME.
 func qa_mode(mode:String)->void:
     _set_reduced_motion(true)
-    if mode=="mid":
+    if mode=="mid" or mode=="large":
+        if mode=="large":
+            # Store capture of the shipped Larger text and High contrast switches.
+            var display:=preload("res://scripts/display.gd")
+            display.set_large_text(true)
+            display.set_high_contrast(true)
         _qa_find(0)
         _tap(int(word_ends[1][0]))
     elif mode=="hint" or mode=="help":
