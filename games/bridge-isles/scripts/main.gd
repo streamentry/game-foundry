@@ -20,6 +20,8 @@ const Display = preload("res://scripts/display.gd")
 const TITLE_PX: int = 27
 const TITLE_MIN_PX: int = 18
 const MASTHEAD_GAP: int = 8
+const CHIP_PAD_X: int = 8
+const CHIP_SHARE: float = 0.55
 const FONT_PATH: String = "res://fonts/Literata-Variable.ttf"
 const SETTINGS_PATH: String = "user://settings.json"
 const BG = Color("#F3EFE2")
@@ -303,11 +305,11 @@ func _masthead() -> Control:
     title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     row.add_child(title_label)
     journey_label = _label("", 16)
-    # One line only: a wrapping chip collapses to a column of letters.
+    # One line while it fits; _fit_chip wraps it inside a capped chip when it does not.
     journey_label.autowrap_mode = TextServer.AUTOWRAP_OFF
     var chip := PanelContainer.new()
     chip.add_theme_stylebox_override("panel", Look.box(SURFACE_ALT, 12, Color(0, 0, 0, 0), 0,
-        Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(8, 4, 8, 4)))
+        Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(CHIP_PAD_X, 4, CHIP_PAD_X, 4)))
     chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     chip.add_child(journey_label)
     row.add_child(chip)
@@ -324,6 +326,7 @@ func _fit_title() -> void:
     if title_label == null or masthead_chip == null or not title_label.is_inside_tree():
         return
     var row := title_label.get_parent() as Control
+    _fit_chip(row)
     var room: float = row.size.x - masthead_chip.get_combined_minimum_size().x - MASTHEAD_GAP - 2.0
     var grow: float = Display.LARGE_SCALE if Display.large_text else 1.0
     var text: String = tr(title_label.text)
@@ -337,6 +340,27 @@ func _fit_title() -> void:
     var shown: int = int(round(base * grow))
     if title_label.get_theme_font_size("font_size") != shown:
         title_label.add_theme_font_size_override("font_size", shown)
+
+
+## The progress chip stays on one line while it takes at most CHIP_SHARE of the masthead. A longer
+## label (Larger text, a long translation, a wide system font) wraps inside a chip of that width,
+## so it can never push the page past the screen edge. A wrapping chip with no set width would
+## collapse to a column of letters, which is why the width is set here.
+func _fit_chip(row: Control) -> void:
+    if row.size.x <= 0.0:
+        return
+    var font := journey_label.get_theme_font("font")
+    var size := journey_label.get_theme_font_size("font_size")
+    var natural: float = font.get_string_size(journey_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x \
+        + CHIP_PAD_X * 2.0
+    var cap: float = floorf(row.size.x * CHIP_SHARE)
+    var wrap: bool = natural > cap
+    var mode: int = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+    var min_x: float = cap if wrap else 0.0
+    if journey_label.autowrap_mode != mode:
+        journey_label.autowrap_mode = mode
+    if not is_equal_approx(masthead_chip.custom_minimum_size.x, min_x):
+        masthead_chip.custom_minimum_size.x = min_x
 
 
 func _hairline() -> Control:
@@ -617,6 +641,7 @@ func _refresh() -> void:
         island_buttons[id].accessibility_description = description
     progress_label.text = TranslationServer.translate("%d of %d island totals matched") % [complete_numbers, level["nodes"].size()]
     journey_label.text = str(TranslationServer.translate("Harbors charted: %d of %d")) % [Progress.solved_count(state), Factory.COUNT]
+    _fit_title()
     var solved: bool = Rules.complete(level, state["entries"])
     feedback.text = (TranslationServer.translate("Island %s selected. Now choose its neighbor.") % char(65 + selected_node)) \
         if selected_node >= 0 else Rules.status(level, state["entries"])

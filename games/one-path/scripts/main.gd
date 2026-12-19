@@ -334,6 +334,8 @@ func _build_ui() -> void:
     # They stay in the focus order (keyboard and switch access) once shown.
     dot_letters_toggle = _button("Choose dots by letter", _on_dot_letters_pressed, KIND_QUIET)
     dot_letters_toggle.toggle_mode = true
+    # A long translation, Larger text or a wide font wraps the label instead of widening the page.
+    dot_letters_toggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     dot_letters_toggle.button_pressed = show_dot_letters
     dot_letters_toggle.accessibility_description = tr("Shows or hides the letter buttons for dots A to H.")
     _style_disclosure(dot_letters_toggle)
@@ -360,6 +362,10 @@ func _build_ui() -> void:
     controls.add_child(undo_button)
     controls.add_child(hint_button)
     controls.add_child(restart_button)
+    # Three buttons share one row: a long translation or Larger text wraps a label inside its
+    # button instead of widening the row past the screen edge.
+    for action in controls.get_children():
+        (action as Button).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(controls)
 
     # One quiet navigation row: Previous, Next puzzle and Today's board. A flow row, so

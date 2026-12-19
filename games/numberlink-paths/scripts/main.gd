@@ -332,6 +332,9 @@ func _build_palette() -> void:
         chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         chip.custom_minimum_size = Vector2(0, 54)
         chip.add_theme_font_size_override("font_size", 16)
+        # Five chips share the row on a 375 pt phone: a wider font or longer translation wraps
+        # "Pen 5 ✓" onto two lines instead of pushing the row past the screen edge.
+        chip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         chip.pressed.connect(_select_pen.bind(colour))
         palette_row.add_child(chip)
 

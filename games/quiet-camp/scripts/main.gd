@@ -276,8 +276,14 @@ func _build_ui() -> void:
     actions.add_child(undo_button)
     actions.add_child(hint_button)
     actions.add_child(_button("Restart", _restart))
+    # Three buttons share one row: a long translation or Larger text wraps a label inside its
+    # button instead of widening the row past the screen edge.
+    for action in actions.get_children():
+        (action as Button).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     column.add_child(actions)
     grass_button = _button("Grass the finished lines", _grass_lines)
+    # A long translation, Larger text or a wide font wraps the label instead of widening the page.
+    grass_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     grass_button.accessibility_description = tr("Marks grass on every empty square in rows and columns that already have all their tents. Undo removes it.")
     column.add_child(grass_button)
 
