@@ -17,6 +17,7 @@ const HintSearch = preload("res://scripts/hint_search.gd")
 const TargetCard = preload("res://scripts/target_card.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const I18n = preload("res://scripts/i18n.gd")
+const FontChain = preload("res://scripts/font_chain.gd")
 
 const FELT := Color("#0E3D4A")
 const FELT_DEEP := Color("#082A33")
@@ -134,12 +135,10 @@ func _fonts() -> void:
 	}
 
 
-## Explicit CJK fallbacks on every game font, ordered for the current language.
+## Bundled fallbacks (Nunito, Lato Greek) ahead of the system ones, so Greek, Cyrillic and
+## Vietnamese never fall to a device font; then explicit CJK fallbacks for the current language.
 func _font_fallbacks() -> void:
-	var loc := TranslationServer.get_locale()
-	for pair in [[f_title, 700], [f_num, 700], [f_ui, 400], [f_ui_bold, 700], [ThemeDB.fallback_font, 400]]:
-		if pair[0] is Font:
-			(pair[0] as Font).fallbacks = I18n.fallbacks(loc, pair[1])
+	FontChain.apply(f_title, f_num, f_ui, f_ui_bold)
 
 
 # ── persistence ─────────────────────────────────────────────────────────────
@@ -307,6 +306,10 @@ func _build() -> void:
 	scroll = ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# Scrolls by touch with no bar. An automatic bar took width when it appeared, which made the
+	# board shorter, which hid the bar again: an endless relayout when the page was within a few
+	# pixels of the screen height (Bulgarian, 375x667, 2026-12-19).
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	add_child(scroll)
 	margin = MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -851,6 +854,12 @@ func face(c: int) -> CardFace:
 
 # ── QA hooks (tools/qa_shot.gd, store capture) ──────────────────────────────
 func qa_mode(mode: String) -> void:
+	# "win@el" captures a mode in one language (locale review shots).
+	var parts := mode.split("@")
+	if parts.size() > 1:
+		mode = parts[0]
+		set_language(parts[1])
+		relocalize()
 	instant = true
 	coach_step = COACH.size()
 	match mode:
