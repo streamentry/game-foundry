@@ -34,6 +34,16 @@ jobs:
         run: python3 tools/check_discovery.py
       - name: Unit tests for research tooling and the runlumi.app/games site
         run: python3 -m unittest discover -s tools/tests -v
+      - name: Every game wired with factory telemetry and its Settings switch
+        run: python3 tools/sync_foundry_telemetry.py --check --all
+      - name: Telemetry release secrets have the right format (values are never printed)
+        # Release builds (tools/store_catalog/build_all.sh, the Evergrove build) read the same names.
+        # Pull requests from forks get no secrets; the check then only warns.
+        env:
+          TELEMETRY_ENDPOINT: ${{ secrets.TELEMETRY_ENDPOINT }}
+          TELEMETRY_KEY: ${{ secrets.TELEMETRY_KEY }}
+          TELEMETRY_KID: ${{ secrets.TELEMETRY_KID }}
+        run: python3 tools/telemetry_config.py --verify-env ${{ github.event_name == 'push' && '--require' || '' }}
       - name: Games site content check (rules, FAQ and claims traced to sources)
         run: cd tools/store_catalog && python3 site.py --check
       - name: Games site Worker routing and header tests

@@ -1,7 +1,8 @@
 """Write iOS (App Store) and Android (AAB) export presets for each game.
 
 Keeps the existing Web Playtest preset as preset.0 and replaces any native
-presets. Signing secrets are not written here: the Android keystore comes
+presets. Native presets ship the git-ignored telemetry.cfg written at release by tools/telemetry_config.py
+and declare the Android INTERNET permission it needs; the game is wired with tools/sync_foundry_telemetry.py. Signing secrets are not written here: the Android keystore comes
 from GODOT_ANDROID_KEYSTORE_RELEASE_* environment variables at export time.
 Usage: python3 tools/store_catalog/presets.py <profiles.tsv> [slug ...]
 """
@@ -13,6 +14,9 @@ from pathlib import Path
 
 from catalog import TEAM_ID, VERSION_NAME, Game, select
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import sync_foundry_telemetry  # noqa: E402  (every game ships factory telemetry, AGENTS.md)
+
 BUILD_NUMBER = 8
 
 COMMON = '''runnable=false
@@ -20,7 +24,7 @@ advanced_options=false
 dedicated_server=false
 custom_features=""
 export_filter="all_resources"
-include_filter=""
+include_filter="telemetry.cfg"
 exclude_filter="tests/*, tools/*, icon_fg.png, icon_bg.png"
 export_path=""
 encrypt_pck=false
@@ -86,7 +90,7 @@ package/retain_data_on_uninstall=false
 launcher_icons/main_192x192="res://icon.png"
 launcher_icons/adaptive_foreground_432x432="res://icon_fg.png"
 launcher_icons/adaptive_background_432x432="res://icon_bg.png"
-permissions/internet=false
+permissions/internet=true
 '''
 
 
@@ -117,6 +121,7 @@ def main(argv: list[str]) -> int:
         uuids[slug] = uuid
     for game in select(argv[1:]):
         write(game, uuids[game.slug])
+        sync_foundry_telemetry.wire(game.slug)
         print("preset", game.slug)
     return 0
 

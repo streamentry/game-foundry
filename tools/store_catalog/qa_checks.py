@@ -2,8 +2,9 @@
 
   R1  player-facing strings carry no developer wording (prototype, TODO, debug, ...)
   Z2  en-US store copy states the shipped level count and no stale count
-  T4  offline: no network classes in game scripts; Android INTERNET permission off
-  R4  same evidence supports "no data collected" privacy answers
+  T4  network only through the vendored factory telemetry kit (scripts/telemetry/, identical to
+      shared/foundry-telemetry); kit wired with its Settings switch; Android INTERNET on for its sends
+  R4  privacy answers disclose that telemetry: Usage Data and Device ID, not linked, not tracking
   T7  built IPA / AAB under 150 MB (reads $STORE_OUT when present)
   A3  writes docs/qa/asset-register.md: every shipped asset and its origin
   O1  writes docs/qa/icon-contact-sheet-60px.png: all icons at 60 px
@@ -22,6 +23,9 @@ from pathlib import Path
 
 from catalog import ROOT, select
 
+sys.path.insert(0, str(ROOT / "tools"))
+import sync_foundry_telemetry  # noqa: E402
+
 DEV_WORDS = re.compile(r"\b(prototype|todo|fixme|debug|lorem|placeholder|test build|dummy|wip)\b", re.I)
 NETWORK = re.compile(r"\b(HTTPRequest|HTTPClient|StreamPeerTCP|StreamPeerTLS|WebSocketPeer|PacketPeerUDP|"
                      r"ENetMultiplayerPeer|WebRTCPeerConnection|OS\.shell_open)\b")
@@ -29,6 +33,8 @@ STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 COUNT = re.compile(r"const\s+COUNT\s*(?::\s*int)?\s*:?=\s*(\d+)")
 WORD_NUMBERS = {"six", "seven", "eight", "nine", "ten", "twelve", "fifteen", "twenty", "thirty"}
 MAX_MB = 150
+# Owner decision 2026-12-19: every game sends anonymous usage statistics, on by default with a switch.
+PRIVACY_MUST_SAY = ("Usage Data (Product Interaction)", "Identifiers (Device ID)", "App activity", "Not used for tracking")
 HAND_DRAWN = {"nonogram-canvas", "nurikabe-bay", "odd-bloom", "one-path", "pipe-garden", "quiet-camp",
               "quiet-shot", "renzoku-meadow", "ripple-rooms", "shikaku-garden", "skyline-steps",
               "sliding-tiles", "star-atlas", "takuzu-lab", "thermometer-studio", "vowel-garden",
@@ -69,23 +75,37 @@ def check_game(slug: str, store_out: Path | None) -> Result:
         if DEV_WORDS.search(text):
             r.problems.append(f"R1 {name}:{n} developer wording: {text[:60]!r}")
     count = level_count(game)
-    store = json.loads((game / "docs/store/en-US.json").read_text())
+    store_file = game / "docs/store/en-US.json"
+    if not store_file.exists():
+        r.notes.append("no store copy (not a store game)")
+        store = {}
+    else:
+        store = json.loads(store_file.read_text())
     apple = store.get("apple", {})
     copy = " ".join(str(apple.get(k, "")) for k in ("subtitle", "promotional_text", "description"))
-    if count is None:
+    if not store:
+        pass
+    elif count is None:
         r.problems.append("Z2 no COUNT constant found")
     elif str(count) not in copy:
         r.problems.append(f"Z2 store copy does not state {count} levels")
     stale = sorted({w for w in WORD_NUMBERS if re.search(rf"\b{w}\b[^.]*\b(boards|puzzles|levels|rounds)\b", copy, re.I)})
     if stale:
         r.problems.append(f"Z2 store copy may state a stale count: {', '.join(stale)}")
-    for script in (game / "scripts").glob("*.gd"):
+    for script in sorted(game.rglob("*.gd")):
+        parts = set(script.relative_to(game).parts)
+        if parts & {"telemetry", "tests", "tools", ".godot", "addons"}:
+            continue
         for n, line in enumerate(script.read_text().splitlines(), 1):
             if NETWORK.search(line.split("#", 1)[0]):
-                r.problems.append(f"T4 {script.name}:{n} network API: {line.strip()[:60]}")
-    presets = (game / "export_presets.cfg").read_text()
-    if "permissions/internet=true" in presets:
-        r.problems.append("T4 Android INTERNET permission is on")
+                r.problems.append(f"T4 {script.relative_to(game)}:{n} network API outside the telemetry kit: {line.strip()[:60]}")
+    for problem in sync_foundry_telemetry.problems(slug):
+        r.problems.append(f"T4 telemetry: {problem}")
+    if store:
+        privacy = str(store.get("release_decisions", {}).get("privacy_and_data_safety", ""))
+        missing = [phrase for phrase in PRIVACY_MUST_SAY if phrase not in privacy]
+        if missing or re.search(r"no data collected|data not collected", privacy, re.I):
+            r.problems.append(f"R4 privacy_and_data_safety must disclose usage statistics (missing: {', '.join(missing) or 'remove the no-data claim'})")
     if store_out:
         for path in [store_out / slug / "ios" / f"{slug}.ipa", store_out / slug / f"{slug}.aab"]:
             if path.exists():
@@ -153,7 +173,7 @@ def main(argv: list[str]) -> int:
         (ROOT / "docs/qa/asset-register.md").write_text(asset_register(slugs))
         contact_sheet(slugs, ROOT / "docs/qa/icon-contact-sheet-60px.png")
         print("wrote docs/qa/asset-register.md and docs/qa/icon-contact-sheet-60px.png")
-    print(f"{len(slugs) - failed}/{len(slugs)} games pass R1, Z2, T4, T7")
+    print(f"{len(slugs) - failed}/{len(slugs)} games pass R1, Z2, T4, R4, T7")
     return 1 if failed else 0
 
 

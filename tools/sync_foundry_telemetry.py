@@ -1,25 +1,52 @@
 #!/usr/bin/env python3
-"""Vendor shared/foundry-telemetry/telemetry*.gd into games/<slug>/scripts/telemetry/ (versioned copy).
+"""Wire factory telemetry into Godot games: vendor the kit, register the autoload, open the Android
+INTERNET permission, ship the build-time config file in native exports, and merge the player-facing
+strings into the game's string table.
 
-Usage: python3 tools/sync_foundry_telemetry.py --acknowledge-privacy-gates <slug> [<slug> ...]
-       python3 tools/sync_foundry_telemetry.py --check <slug> ...   (exit 1 if a copy drifted)
+Usage: python3 tools/sync_foundry_telemetry.py <slug> [<slug> ...]
+       python3 tools/sync_foundry_telemetry.py --all
+       python3 tools/sync_foundry_telemetry.py --check <slug> ... | --check --all   (exit 1 on drift)
 
-Vendoring is deliberately opt-in per game. Every Godot game in this repo declares "no data collected",
-no internet permission and no network API in its store listing, privacy page and in-game footer. Copying
-the kit into a game does not change that by itself (nothing runs until the game wires it and the player
-opts in), but shipping it does, so the owner has to reconcile those declarations first. See
-shared/foundry-telemetry/README.md. Each copy starts with a provenance line so drift is visible.
+Every game includes telemetry (AGENTS.md, owner decision 2026-12-19): on by default in builds that
+carry config, with a "Share anonymous usage statistics" switch in its settings. Without config
+(res://telemetry.cfg, written at release build time by tools/telemetry_config.py and never committed)
+the kit is silent and stores nothing. The switch appears by itself after the parlor-kit
+"High contrast" toggle; a game without those toggles calls Telemetry.switch_after() or
+Telemetry.switch_in() (see shared/foundry-telemetry/README.md). tools/tests/test_telemetry_wiring.py
+fails when any game lacks the wiring or the switch.
 """
 from __future__ import annotations
 
+import csv
+import io
+import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "shared" / "foundry-telemetry"
-VERSION = "foundry-telemetry v1 (2026-12-14)"
+STRINGS = KIT / "i18n" / "strings.json"
+VERSION = "foundry-telemetry v2 (2026-12-19)"
 HEADER = f"## Vendored from shared/foundry-telemetry, {VERSION}. Edit there, then run tools/sync_foundry_telemetry.py.\n"
-ACK = "--acknowledge-privacy-gates"
+AUTOLOAD_NAME = "FoundryTelemetry"
+AUTOLOAD_LINE = f'{AUTOLOAD_NAME}="*res://scripts/telemetry/telemetry.gd"'
+CONFIG_FILE = "telemetry.cfg"
+NATIVE_PLATFORMS = ("iOS", "Android")
+
+SWITCH_LABEL = "Share anonymous usage statistics"
+SWITCH_DESCRIPTION = ("Sends anonymous counts of app opens and play time to our own server. "
+                      "Turn it off to stop sending and delete them from this device.")
+FOOTER = "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."
+FOOTER_PROGRESS = ("No timer, no account, no ads. Your progress stays on this device. "
+                   "Sends anonymous usage statistics (you can switch this off).")
+## In-game lines that stopped being true when telemetry was turned on, and their replacements.
+LEGACY_LINES = {
+    "No ads, no account, no tracking. Plays offline.": FOOTER,
+    "No timer, no account, no ads or tracking. Your progress stays on this device.": FOOTER_PROGRESS,
+}
+REQUIRED_KEYS = (SWITCH_LABEL, SWITCH_DESCRIPTION)
 
 
 def kit_files() -> list[Path]:
@@ -34,40 +61,295 @@ def render(src: Path) -> str:
     return HEADER + "".join(lines)
 
 
-def sync(slug: str, check: bool, root: Path = ROOT) -> int:
+def translations() -> dict[str, dict[str, str]]:
+    return json.loads(STRINGS.read_text(encoding="utf-8"))["strings"]
+
+
+def text_for(locale: str, key: str, table: dict[str, dict[str, str]]) -> str:
+    """The translation of `key` for a Godot locale code, falling back to the base language, then English."""
+    for code in (locale, locale.split("_")[0]):
+        if key in table.get(code, {}):
+            return table[code][key]
+    return table["en"].get(key, key)
+
+
+# ---- project.godot and export presets ---------------------------------------------------------
+
+def with_autoload(text: str) -> str:
+    if AUTOLOAD_LINE in text:
+        return text
+    text = re.sub(rf"^{AUTOLOAD_NAME}=.*\n", "", text, flags=re.M)
+    m = re.search(r"^\[autoload\][ \t]*\n\n?", text, re.M)
+    if m:
+        return text[:m.end()] + AUTOLOAD_LINE + "\n" + text[m.end():]
+    block = f"[autoload]\n\n{AUTOLOAD_LINE}\n\n"
+    # Godot writes sections in alphabetical order: [autoload] follows [application].
+    app = re.search(r"^\[application\][ \t]*$", text, re.M)
+    nxt = re.search(r"^\[[^\]]+\][ \t]*$", text[app.end():], re.M) if app else None
+    if app and nxt:
+        at = app.end() + nxt.start()
+        return text[:at] + block + text[at:]
+    return text.rstrip("\n") + "\n\n" + block.rstrip("\n") + "\n"
+
+
+def preset_sections(text: str) -> list[tuple[int, int, str]]:
+    """(start, end, platform) of every [preset.N] block including its [preset.N.options]."""
+    heads = [m for m in re.finditer(r"^\[preset\.(\d+)\]\s*$", text, re.M)]
+    out = []
+    for i, m in enumerate(heads):
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
+        plat = re.search(r'^platform="([^"]*)"', text[m.start():end], re.M)
+        out.append((m.start(), end, plat.group(1) if plat else ""))
+    return out
+
+
+def with_native_config(text: str) -> str:
+    parts, last = [], 0
+    for start, end, plat in preset_sections(text):
+        parts.append(text[last:start])
+        block = text[start:end]
+        if plat in NATIVE_PLATFORMS:
+            def add_filter(m: re.Match) -> str:
+                items = [x.strip() for x in m.group(1).split(",") if x.strip()]
+                if CONFIG_FILE not in items:
+                    items.append(CONFIG_FILE)
+                return f'include_filter="{", ".join(items)}"'
+            block = re.sub(r'^include_filter="([^"]*)"', add_filter, block, count=1, flags=re.M)
+        if plat == "Android":
+            block = re.sub(r"^permissions/internet=false\s*$", "permissions/internet=true", block, flags=re.M)
+            if "permissions/internet=true" not in block:
+                block = block.rstrip("\n") + "\npermissions/internet=true\n" + ("\n" if block.endswith("\n\n") else "")
+        parts.append(block)
+        last = end
+    parts.append(text[last:])
+    return "".join(parts)
+
+
+def preset_problems(text: str) -> list[str]:
+    out = []
+    for start, end, plat in preset_sections(text):
+        block = text[start:end]
+        flt = re.search(r'^include_filter="([^"]*)"', block, re.M)
+        has_cfg = bool(flt) and CONFIG_FILE in [x.strip() for x in flt.group(1).split(",")]
+        if plat in NATIVE_PLATFORMS and not has_cfg:
+            out.append(f"{plat} preset does not ship {CONFIG_FILE} (include_filter)")
+        if plat not in NATIVE_PLATFORMS and has_cfg:
+            out.append(f"{plat or 'unknown'} preset ships {CONFIG_FILE}; only native store builds may")
+        if plat == "Android" and "permissions/internet=true" not in block:
+            out.append("Android preset lacks permissions/internet=true")
+    return out
+
+
+# ---- string tables ----------------------------------------------------------------------------
+
+def merged_table(data: dict[str, str], locale: str, table: dict, english: bool) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for key, value in data.items():
+        new_key = LEGACY_LINES.get(key)
+        if new_key:
+            out[new_key] = new_key if english else text_for(locale, new_key, table)
+        else:
+            out[key] = value
+    for key in REQUIRED_KEYS:
+        if key not in out:
+            out[key] = key if english else text_for(locale, key, table)
+    return out
+
+
+def json_sources(game: Path) -> list[Path]:
+    for sub in ("ui", "src"):
+        d = game / "i18n" / sub
+        if (d / "en.json").exists():
+            files = sorted(d.glob("*.json"))
+            pending = game / "i18n" / "pending"
+            return files + (sorted(pending.glob("*.json")) if pending.is_dir() else [])
+    return []
+
+
+def build_tool(game: Path) -> list[str] | None:
+    for name in ("i18n_build.py", "build_strings.py"):
+        if (game / "tools" / name).exists():
+            return [sys.executable, f"tools/{name}"]
+    return None
+
+
+def merge_strings(game: Path, table: dict) -> bool:
+    """Adds the switch strings and replaces retired lines in the game's string table. True if changed."""
+    changed = False
+    sources = json_sources(game)
+    if sources:
+        for path in sources:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            locale = path.stem
+            new = merged_table(data, locale, table, english=(locale == "en"))
+            if new != data:
+                raw = path.read_text(encoding="utf-8")
+                body = json.dumps(new, ensure_ascii=False, indent=_indent(raw))
+                path.write_text(body + ("\n" if raw.endswith("\n") else ""), encoding="utf-8")
+                changed = True
+        tool = build_tool(game)
+        stale = (game / "i18n" / "strings.csv").exists() and SWITCH_LABEL not in (game / "i18n" / "strings.csv").read_text(encoding="utf-8")
+        if (changed or stale) and tool:
+            subprocess.run(tool, cwd=game, check=True, stdout=subprocess.DEVNULL)
+        return changed
+    csv_path = game / "i18n" / "strings.csv"
+    if not csv_path.exists():
+        return False
+    rows = list(csv.reader(io.StringIO(csv_path.read_text(encoding="utf-8"))))
+    header, body = rows[0], rows[1:]
+    locales = header[1:]
+    out = []
+    for row in body:
+        new_key = LEGACY_LINES.get(row[0]) if row else None
+        if new_key:
+            row = [new_key] + [new_key if loc == "en" else text_for(loc, new_key, table) for loc in locales]
+        out.append(row)
+    keys = {r[0] for r in out if r}
+    for key in REQUIRED_KEYS:
+        if key not in keys:
+            out.append([key] + [key if loc == "en" else text_for(loc, key, table) for loc in locales])
+    if out != body:
+        buf = io.StringIO()
+        writer = csv.writer(buf, lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows(out)
+        csv_path.write_text(buf.getvalue(), encoding="utf-8")
+        changed = True
+    return changed
+
+
+def _indent(raw: str) -> int:
+    m = re.search(r"\n( +)\"", raw)
+    return len(m.group(1)) if m else 2
+
+
+def string_problems(game: Path) -> list[str]:
+    out = []
+    sources = json_sources(game)
+    if sources:
+        for path in sources:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for key in REQUIRED_KEYS:
+                if not str(data.get(key, "")).strip():
+                    out.append(f"{path.relative_to(game)} lacks {key[:40]!r}")
+            for old in LEGACY_LINES:
+                if old in data:
+                    out.append(f"{path.relative_to(game)} still has the retired line {old[:40]!r}")
+    csv_path = game / "i18n" / "strings.csv"
+    if csv_path.exists():
+        text = csv_path.read_text(encoding="utf-8")
+        for key in REQUIRED_KEYS:
+            if key not in text:
+                out.append(f"i18n/strings.csv lacks {key[:40]!r}")
+        for old in LEGACY_LINES:
+            if old in text:
+                out.append(f"i18n/strings.csv still has the retired line {old[:40]!r}")
+    return out
+
+
+# ---- per game ---------------------------------------------------------------------------------
+
+def is_godot_game(game: Path) -> bool:
+    return (game / "project.godot").exists()
+
+
+def wire(slug: str, root: Path = ROOT, table: dict | None = None) -> list[str]:
+    """Wires one game. Returns what changed."""
     game = root / "games" / slug
-    if not (game / "project.godot").exists():
-        print(f"skip {slug}: no project.godot (the Unity game has its own C# port)")
-        return 1
+    if not is_godot_game(game):
+        raise ValueError(f"{slug}: no project.godot (Mosselora has its own C# client)")
+    done = []
     dest = game / "scripts" / "telemetry"
-    drift = 0
-    if not check:
-        dest.mkdir(parents=True, exist_ok=True)
+    dest.mkdir(parents=True, exist_ok=True)
     for src in kit_files():
         want = render(src)
         out = dest / src.name
-        if check:
-            if not out.exists() or out.read_text() != want:
-                print(f"DRIFT {slug}/{src.name}")
-                drift += 1
-        else:
+        if not out.exists() or out.read_text() != want:
             out.write_text(want)
-    if not check:
-        print(f"synced {slug}")
-    return drift
+            done.append(f"vendored {src.name}")
+        uid = src.with_suffix(".gd.uid")
+        if uid.exists() and not (dest / uid.name).exists():
+            (dest / uid.name).write_text(uid.read_text())
+    proj = game / "project.godot"
+    text = proj.read_text()
+    new = with_autoload(text)
+    if new != text:
+        proj.write_text(new)
+        done.append("autoload")
+    presets = game / "export_presets.cfg"
+    if presets.exists():
+        text = presets.read_text()
+        new = with_native_config(text)
+        if new != text:
+            presets.write_text(new)
+            done.append("export presets")
+    if merge_strings(game, table or translations()):
+        done.append("strings")
+    return done
+
+
+def _game_scripts(game: Path) -> str:
+    skip = {"telemetry", "tests", ".godot", "addons"}
+    return "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted(game.rglob("*.gd"))
+                     if not skip & set(p.relative_to(game).parts))
+
+
+def switch_problems(game: Path) -> list[str]:
+    """The Settings switch: either placed automatically after the parlor-kit High contrast toggle, or
+    placed by the game with Telemetry.switch_after()/switch_in()."""
+    code = _game_scripts(game)
+    auto = "DisplayHighContrastToggle" in code and re.search(r"\battach_toggles\(", code)
+    explicit = "res://scripts/telemetry/telemetry.gd" in code and re.search(r"\.switch_(after|in)\(", code)
+    if auto or explicit:
+        return []
+    return ["no Settings switch: call Telemetry.switch_after(toggle) or Telemetry.switch_in(container) "
+            "in the settings UI, or use the parlor-kit display toggles"]
+
+
+def problems(slug: str, root: Path = ROOT) -> list[str]:
+    game = root / "games" / slug
+    out = []
+    dest = game / "scripts" / "telemetry"
+    for src in kit_files():
+        path = dest / src.name
+        if not path.exists() or path.read_text() != render(src):
+            out.append(f"scripts/telemetry/{src.name} missing or drifted from the kit")
+    if AUTOLOAD_LINE not in (game / "project.godot").read_text():
+        out.append(f"project.godot lacks the {AUTOLOAD_NAME} autoload")
+    presets = game / "export_presets.cfg"
+    if presets.exists():
+        out += preset_problems(presets.read_text())
+    out += string_problems(game)
+    out += switch_problems(game)
+    return out
+
+
+def all_slugs(root: Path = ROOT) -> list[str]:
+    return sorted(p.parent.name for p in (root / "games").glob("*/project.godot"))
 
 
 def main(argv: list[str]) -> int:
     check = "--check" in argv
-    slugs = [a for a in argv if not a.startswith("--")]
+    slugs = all_slugs() if "--all" in argv else [a for a in argv if not a.startswith("--")]
     if not slugs:
         print(__doc__)
         return 2
-    if not check and ACK not in argv:
-        print(f"refusing: pass {ACK} to confirm the store privacy declarations were reconciled first.")
-        print(__doc__)
-        return 2
-    return 1 if sum(sync(s, check) for s in slugs) else 0
+    bad = 0
+    table = None if check else translations()
+    for slug in slugs:
+        if not is_godot_game(ROOT / "games" / slug):
+            print(f"skip {slug}: no project.godot (Mosselora has its own C# client)")
+            bad += 1
+            continue
+        if check:
+            found = problems(slug)
+            for p in found:
+                print(f"DRIFT {slug}: {p}")
+            bad += bool(found)
+        else:
+            changed = wire(slug, table=table)
+            print(f"wired {slug}: {', '.join(changed) if changed else 'already current'}")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
