@@ -1,0 +1,10 @@
+{
+ "lang": "no",
+ "status": "machine translation — native review pending",
+ "subtitle": "Uten gjetting, reklamefri",
+ "keywords": "minesveiper,miner,bombe,flagg,klassisk,retro,hjerne,daglig,rutenett,angre,hint,puslespill",
+ "short_description": "Offline minesveiper uten gjetting. Hold for flagg. Uten annonser og tidtaker.",
+ "description": "Klassisk Minesweeper som du kan fullføre med logikk. Hvert brett er sjekket av en løser, så det kan ryddes uten et heldig gjett: ingen 50/50 til slutt. Spill offline uten annonser, tidtaker og konto.\n\n• Hold inne en rute for å flagge den, trykk for å grave. Foretrekker du ett trykk per handling? Bytt til flagg-modus\n• Trykk på et tall der alle flaggene er satt for å åpne rutene rundt det\n• Første trykk er alltid trygt og åpner et område\n• Tre brettstørrelser laget for mobil, og et daglig brett for hver størrelse\n• Merker ved 10, 25, 50, 100, 150 og 200 brett; en glemt dag koster deg aldri noe\n• Hint åpner en rute tallene beviser er trygg, og «Hvorfor?» forklarer resonnementet i én setning\n• Gravde du en mine? Brettet viser tallet som beviste det, i én rolig setning\n• Ubegrenset angring mens du spiller, og én angring etter en mine\n• Tallene har prikker i tillegg til farge; store ruter, høy kontrast og større tekst er innebygd\n• En valgfri tidtaker, av med mindre du slår den på\n• Menyer, regler og hint på 76 språk\n\nIngen kontoer, kjøp eller sporing. Spillet ditt lagres på enheten din.",
+ "promotional_text": "Hvert brett kan ryddes med logikk, uten 50/50-gjetning. Nå på 76 språk, med merker og en rolig forklaring etter en mine. Ingen annonser.",
+ "release_notes": "Etter en mine viser brettet tallet som beviste det, i én rolig setning. Et ryddet felt blomstrer nå. Merker ved 10, 25, 50, 100, 150 og 200 brett, og en mild daglig linje. Menyer, regler og hint på 76 språk."
+}

@@ -5,7 +5,7 @@ extends SceneTree
 ## the picked-up checker, the gold diamond, the gold star, the bar and the tray);
 ## "Why?" says no hint yet, then explains the last hint; Close hides the sheet and
 ## gives focus back to the Help button.
-const KEY_TEXTS := ["Your checker", "Computer checker", "Number badge", "Picked-up", "Gold diamond", "Gold star", "Bar", "Tray"]
+const KEY_TEXTS := ["Your checker", "Computer checker", "Number badge", "Picked-up", "Gold diamond", "Gold star", "where the computer moved", "Bar", "Tray"]
 const NO_HINT := "No hint used yet."
 var checks := 0
 var failures := 0

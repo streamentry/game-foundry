@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Tersimpan"
+    },
+    {
+      "key": "help",
+      "value": "Bantuan"
+    },
+    {
+      "key": "help_title",
+      "value": "Cara bermain"
+    },
+    {
+      "key": "help_turn",
+      "value": "Putar ubin"
+    },
+    {
+      "key": "help_join",
+      "value": "Sambungkan air"
+    },
+    {
+      "key": "help_reach",
+      "value": "Capai taman"
+    },
+    {
+      "key": "help_key",
+      "value": "Setiap tanda"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Berakar: tidak bisa diputar"
+    },
+    {
+      "key": "help_open",
+      "value": "Ujung terbuka"
+    },
+    {
+      "key": "help_clue",
+      "value": "Petunjuk"
+    },
+    {
+      "key": "help_tap",
+      "value": "Ketuk untuk memutar"
+    },
+    {
+      "key": "help_water",
+      "value": "Air tercapai"
+    },
+    {
+      "key": "help_spring",
+      "value": "Mata air"
+    },
+    {
+      "key": "help_garden",
+      "value": "Taman"
+    },
+    {
+      "key": "help_why",
+      "value": "Mengapa?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Putaran lain menumpahkan air ke luar tepi."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Putaran lain membiarkan tetangga kering."
+    },
+    {
+      "key": "why_join",
+      "value": "Ia bergabung dengan air yang sudah mengalir."
+    },
+    {
+      "key": "help_none",
+      "value": "Ketuk “Tuntun saya”, lalu kembali."
     }
   ]
 }

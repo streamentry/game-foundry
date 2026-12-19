@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Renzoku",
+  "also_called": [],
+  "seo_title": "Renzoku Offline, 120 Boards, No Ads | Renzoku Meadow",
+  "meta_description": "Renzoku Meadow is free, offline Renzoku with 120 original 4x4 boards, marked consecutive edges and a hint that points first. No ads, no timer.",
+  "answer": "Renzoku Meadow is a free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account. Fill a 4x4 grid with the numbers 1 to 4 so each number appears once in every row and column. A marked edge between two squares means their digits are consecutive, and an unmarked edge means they are not. It has 120 original boards, and each board unlocks the next once solved.",
+  "how_to_play": [
+    "Fill the 4x4 grid with the numbers 1 to 4. Each number appears exactly once in every row and every column.",
+    "A marked edge between two squares means their digits are consecutive, so one is exactly one more than the other.",
+    "An unmarked edge means the two digits are not consecutive. Use both kinds of edge together to narrow each square down.",
+    "Select a square, then enter a digit from 1 to 4. Undo and Restart are always available.",
+    "The board is solved when every row, every column and every edge matches its mark."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What do the arrows on the board mean?",
+      "text": "Arrows inside the squares point out the marked edges to the right and below. A marked edge always means consecutive, and an unmarked edge always means not consecutive."
+    },
+    {
+      "heading": "What does Hint show?",
+      "text": "The first Hint points at the square with the fewest choices and tells you to tap again. The second Hint fills in that square."
+    }
+  ],
+  "tips": [
+    "A marked edge beside a 1 can only hold a 2, and a marked edge beside a 4 can only hold a 3.",
+    "An unmarked edge beside a 1 cannot hold a 2, so the square on its other side must be a 3 or a 4.",
+    "Once a row holds three numbers, the fourth is forced, so check the edges on that square last to confirm it.",
+    "Use Undo to step back a single move when a chain of consecutive numbers stops fitting, rather than restarting the whole board."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Renzoku Meadow?",
+      "a": "No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent."
+    },
+    {
+      "q": "How many boards are there?",
+      "a": "There are 120 original 4x4 boards, arranged in chapters of ten. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Does every board have exactly one solution?",
+      "a": "Yes. Each board is generated with exactly one solution, and an exhaustive solver checks that before it is included."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "4x4 grid, numbers 1 to 4 once per row and column, marked edges consecutive, unmarked edges not consecutive, arrows right and below, Undo and Restart, no timer, no ads, 120 boards",
+      "file": "games/renzoku-meadow/docs/store/en-US.json"
+    },
+    {
+      "claim": "120 independently generated layouts with exactly one solution each, exhaustive solver, offline saved progress",
+      "file": "games/renzoku-meadow/README.md"
+    },
+    {
+      "claim": "120 boards in the level table",
+      "file": "games/renzoku-meadow/scripts/level_factory.gd"
+    },
+    {
+      "claim": "marked edge requires absolute difference of one, unmarked edge requires it not to be one",
+      "file": "games/renzoku-meadow/scripts/rules.gd"
+    },
+    {
+      "claim": "Hint points at the square with fewest choices, second press fills it",
+      "file": "games/renzoku-meadow/scripts/hints.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/renzoku-meadow/scripts/chapters.gd"
+    }
+  ]
+}

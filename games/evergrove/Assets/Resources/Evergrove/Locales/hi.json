@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "सहेजा गया"
+    },
+    {
+      "key": "help",
+      "value": "सहायता"
+    },
+    {
+      "key": "help_title",
+      "value": "कैसे खेलें"
+    },
+    {
+      "key": "help_turn",
+      "value": "टाइल घुमाएँ"
+    },
+    {
+      "key": "help_join",
+      "value": "पानी जोड़ें"
+    },
+    {
+      "key": "help_reach",
+      "value": "बगीचे तक पहुँचाएँ"
+    },
+    {
+      "key": "help_key",
+      "value": "हर निशान"
+    },
+    {
+      "key": "help_rooted",
+      "value": "जड़युक्त: घूम नहीं सकता"
+    },
+    {
+      "key": "help_open",
+      "value": "खुला सिरा"
+    },
+    {
+      "key": "help_clue",
+      "value": "एक संकेत"
+    },
+    {
+      "key": "help_tap",
+      "value": "घुमाने के लिए टैप करें"
+    },
+    {
+      "key": "help_water",
+      "value": "पानी पहुँचा"
+    },
+    {
+      "key": "help_spring",
+      "value": "झरना"
+    },
+    {
+      "key": "help_garden",
+      "value": "बगीचा"
+    },
+    {
+      "key": "help_why",
+      "value": "क्यों?"
+    },
+    {
+      "key": "why_edge",
+      "value": "कोई भी दूसरा घुमाव किनारे से पानी गिरा देता है।"
+    },
+    {
+      "key": "why_neighbour",
+      "value": "कोई भी दूसरा घुमाव पड़ोसी को सूखा छोड़ देता है।"
+    },
+    {
+      "key": "why_join",
+      "value": "यह पहले से बहते पानी से जुड़ता है।"
+    },
+    {
+      "key": "help_none",
+      "value": "\"मार्ग दिखाएँ\" टैप करें, फिर वापस आएँ।"
     }
   ]
 }

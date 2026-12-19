@@ -25,18 +25,18 @@ hanafuda-garden,card,hanafuda koi koi,US,en-US,hypothesis,backlog
 heat-run,experimental,,,,unassigned,separate-experiment
 hidato-walk,number,hidato number puzzles,US,en-US,hypothesis,backlog
 hitori-grove,logic,hitori number puzzles,US,en-US,hypothesis,backlog
-kakuro-compass,number,kakuro puzzles offline,US,en-US,hypothesis,backlog
+kakuro-compass,number,kakuro offline,US,en-US,hypothesis,aso-daily-20261219
 karma-ripples,experimental,,,,unassigned,separate-experiment
 kropki-pairs,number,kropki puzzles,US,en-US,hypothesis,backlog
 kuromasu-windows,logic,kuromasu puzzles,US,en-US,hypothesis,backlog
 ledger-math,number,math crossword puzzles,US,en-US,hypothesis,backlog
 loop-lantern,logic,slitherlink puzzles,US,en-US,hypothesis,backlog
 made-by-hand,experimental,,,,unassigned,separate-experiment
-mancala-shore,board,mancala 2 player,US,en-US,hypothesis,aso-daily-20261212
+mancala-shore,board,mancala offline,US,en-US,hypothesis,aso-daily-20261216
 marble-fork,experimental,,,,unassigned,separate-experiment
 matchstick-post,spatial,matchstick puzzles,US,en-US,hypothesis,backlog
 monsoon-arcology,experimental,,,,unassigned,separate-experiment
-nonogram-canvas,logic,nonogram picture puzzles,US,en-US,hypothesis,backlog
+nonogram-canvas,logic,nonogram no ads,US,en-US,hypothesis,aso-daily-20261218c
 note-and-dissolve,experimental,,,,unassigned,separate-experiment
 number-pyramid,number,number pyramid puzzles,US,en-US,hypothesis,backlog
 numberlink-paths,logic,numberlink puzzles,US,en-US,hypothesis,backlog
@@ -74,7 +74,7 @@ twin-target,experimental,,,,unassigned,separate-experiment
 unfollow,experimental,,,,unassigned,separate-experiment
 vowel-garden,word,missing vowel word puzzles,US,en-US,hypothesis,backlog
 word-ladder-lane,word,word ladder puzzles,US,en-US,hypothesis,backlog
-word-search-shores,word,word search without timer,US,en-US,hypothesis,backlog
+word-search-shores,word,large print word search,US,en-US,hypothesis,aso-daily-20261219b
 word-square-studio,word,word square puzzles,US,en-US,hypothesis,backlog
 yatzy-veranda,dice,yatzy offline,US,en-US,hypothesis,aso-daily-20261214
 hearts-table,card,hearts offline,US,en-US,researched,active
@@ -84,10 +84,10 @@ pyramid-table,solitaire,pyramid solitaire offline,US,en-US,researched,active
 tripeaks-table,solitaire,tripeaks solitaire offline,US,en-US,researched,active
 gin-rummy-table,solitaire,gin rummy offline,US,en-US,researched,active
 four-in-a-row-table,board,four in a row offline,US,en-US,researched,active
-mine-sweep-table,puzzle,minesweeper offline,US,en-US,researched,active
+mine-sweep-table,puzzle,minesweeper,US,en-US,researched,active
 dominoes-table,tiles,dominoes offline,US,en-US,researched,active
 ten-pair-table,puzzle,number match offline,US,en-US,researched,active
-crazy-eights-table,board,crazy eights offline,US,en-US,researched,active
+crazy-eights-table,board,crazy eights,US,en-US,researched,active
 backgammon-table,board,backgammon offline,US,en-US,researched,active
 canasta-table,board,canasta offline,US,en-US,researched,active
 chess-puzzles-table,board,chess puzzles offline,US,en-US,researched,active

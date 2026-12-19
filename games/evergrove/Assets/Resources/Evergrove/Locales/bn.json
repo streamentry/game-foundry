@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "সংরক্ষিত"
+    },
+    {
+      "key": "help",
+      "value": "সহায়তা"
+    },
+    {
+      "key": "help_title",
+      "value": "খেলার নিয়ম"
+    },
+    {
+      "key": "help_turn",
+      "value": "টাইল ঘোরান"
+    },
+    {
+      "key": "help_join",
+      "value": "পানি জোড়া দিন"
+    },
+    {
+      "key": "help_reach",
+      "value": "বাগানে পৌঁছান"
+    },
+    {
+      "key": "help_key",
+      "value": "প্রতিটি চিহ্ন"
+    },
+    {
+      "key": "help_rooted",
+      "value": "শিকড়যুক্ত: ঘোরানো যায় না"
+    },
+    {
+      "key": "help_open",
+      "value": "খোলা প্রান্ত"
+    },
+    {
+      "key": "help_clue",
+      "value": "একটি ইঙ্গিত"
+    },
+    {
+      "key": "help_tap",
+      "value": "ঘোরাতে ট্যাপ করুন"
+    },
+    {
+      "key": "help_water",
+      "value": "পানি পৌঁছেছে"
+    },
+    {
+      "key": "help_spring",
+      "value": "ঝরনা"
+    },
+    {
+      "key": "help_garden",
+      "value": "বাগান"
+    },
+    {
+      "key": "help_why",
+      "value": "কেন?"
+    },
+    {
+      "key": "why_edge",
+      "value": "অন্য যেকোনো ঘূর্ণনে পানি কিনারা দিয়ে উপচে পড়ে।"
+    },
+    {
+      "key": "why_neighbour",
+      "value": "অন্য যেকোনো ঘূর্ণনে প্রতিবেশী শুকনো থাকে।"
+    },
+    {
+      "key": "why_join",
+      "value": "এটি ইতিমধ্যে প্রবাহিত পানির সঙ্গে যুক্ত হয়।"
+    },
+    {
+      "key": "help_none",
+      "value": "\"পথ দেখান\" ট্যাপ করুন, তারপর ফিরে আসুন।"
     }
   ]
 }

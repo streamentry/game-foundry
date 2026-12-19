@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "category": "number-puzzles",
+  "game_type": "Number match",
+  "also_called": [],
+  "seo_title": "Number Match Offline, No Ads | Ten Pair",
+  "meta_description": "Ten Pair is a free, offline number match puzzle: pair equal tiles or tiles that add to ten. Solver-checked boards and hints that explain. No ads, no timer.",
+  "answer": "Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account. Two tiles clear when their digits are equal or add up to ten, and they must be able to see each other along a row, a column or a diagonal. When no pair is left, Add rows copies the remaining tiles onto the board. Every numbered board is checked by a solver before it is kept.",
+  "how_to_play": [
+    "The board starts with three rows of eight tiles, and each tile shows a digit from 1 to 9.",
+    "Tap two tiles. They clear when their digits are equal, or when the two digits add up to 10.",
+    "The two tiles must see each other: the next tile in reading order, a tile straight down, or a tile along a diagonal, with only cleared tiles between them.",
+    "When no pair is left, press Add rows. It copies every remaining tile onto the end of the board. A board allows four add-row presses, plus one free spare add when no pair is left.",
+    "Clear every tile to finish the board. There is no timer and no lives, and Undo steps back one move at a time."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How do Add rows and the spare add work?",
+      "text": "Add rows copies every remaining tile, in order, onto the end of the board. A board allows four add-row presses. After those, one free spare add is offered when no pair is left."
+    },
+    {
+      "heading": "What does Hint show?",
+      "text": "Hint shows a pair and says why it works. The question mark button opens the rules in three steps, a key to every mark on the board, and a Why? sentence for the last hint you used."
+    }
+  ],
+  "tips": [
+    "The pairs that add to ten are 1 with 9, 2 with 8, 3 with 7, 4 with 6, and 5 with 5. Look for those before matching equal digits.",
+    "Cleared tiles are see-through, so clearing one tile can open a new pair between the tiles on either side of it. Clear the tiles that block a view first.",
+    "Use Undo when a clear leaves you stuck. It steps back one move, so you can try the other pair.",
+    "If you are stuck, press Hint to see a pair and its reason, then decide for yourself whether to add rows."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Ten Pair?",
+      "a": "No one. It is a single-player puzzle. You clear each board at your own pace, with no countdown and no opponent."
+    },
+    {
+      "q": "How many boards are there?",
+      "a": "Boards are numbered from 1 to 12,000, and the same number always gives the same board. Your board number and your moves are saved on your device."
+    },
+    {
+      "q": "Is every board clearable?",
+      "a": "Yes. A solver checks every dealt board and keeps it only if it can be cleared with three add-row presses or fewer."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "three rows of eight tiles, digits 1 to 9, pairs equal or sum to ten, sight in reading order, down and diagonal, Add rows copies tiles, four adds plus a spare, Undo, no timer, no ads, no account",
+      "file": "games/ten-pair-table/README.md"
+    },
+    {
+      "claim": "COLS 8, START_ROWS 3, ADDS_MAX 4, spare add, WITNESS_ADDS 3, boards numbered 1 to 12000",
+      "file": "games/ten-pair-table/scripts/rules.gd"
+    },
+    {
+      "claim": "Hint and Why? with the question mark help sheet in three steps and a key to marks",
+      "file": "games/ten-pair-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "Add rows control and spare add label",
+      "file": "games/ten-pair-table/scripts/main.gd"
+    },
+    {
+      "claim": "solver-checked boards, unlimited undo, no ads, offline, saved board",
+      "file": "games/ten-pair-table/docs/store/en-US.json"
+    }
+  ]
+}

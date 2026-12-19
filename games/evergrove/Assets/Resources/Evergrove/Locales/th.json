@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "บันทึกแล้ว"
+    },
+    {
+      "key": "help",
+      "value": "ความช่วยเหลือ"
+    },
+    {
+      "key": "help_title",
+      "value": "วิธีเล่น"
+    },
+    {
+      "key": "help_turn",
+      "value": "หมุนแผ่น"
+    },
+    {
+      "key": "help_join",
+      "value": "ต่อน้ำ"
+    },
+    {
+      "key": "help_reach",
+      "value": "ไปถึงสวน"
+    },
+    {
+      "key": "help_key",
+      "value": "ทุกเครื่องหมาย"
+    },
+    {
+      "key": "help_rooted",
+      "value": "ฝังราก: หมุนไม่ได้"
+    },
+    {
+      "key": "help_open",
+      "value": "ปลายเปิด"
+    },
+    {
+      "key": "help_clue",
+      "value": "คำใบ้"
+    },
+    {
+      "key": "help_tap",
+      "value": "แตะเพื่อหมุน"
+    },
+    {
+      "key": "help_water",
+      "value": "น้ำไปถึงแล้ว"
+    },
+    {
+      "key": "help_spring",
+      "value": "น้ำพุ"
+    },
+    {
+      "key": "help_garden",
+      "value": "สวน"
+    },
+    {
+      "key": "help_why",
+      "value": "ทำไม?"
+    },
+    {
+      "key": "why_edge",
+      "value": "การหมุนอื่นจะทำให้น้ำล้นออกนอกขอบ."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "การหมุนอื่นจะทำให้เพื่อนบ้านแห้ง."
+    },
+    {
+      "key": "why_join",
+      "value": "มันต่อกับน้ำที่ไหลอยู่แล้ว."
+    },
+    {
+      "key": "help_none",
+      "value": "แตะ “นำทางฉัน” แล้วกลับมา."
     }
   ]
 }

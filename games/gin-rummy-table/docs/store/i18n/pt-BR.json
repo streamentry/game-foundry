@@ -1,0 +1,10 @@
+{
+  "lang": "pt-BR",
+  "status": "machine translation — native review pending",
+  "subtitle": "Gin Rummy sem anúncios",
+  "keywords": "gin rummy,jogo de cartas,rummy,cartas,clássico,offline,sem internet,baralho",
+  "short_description": "Gin Rummy offline contra o computador. Sem anúncios, cronômetro ou conta.",
+  "promotional_text": "Compre cartas, agrupe seus jogos, bata ou vá de gin. Jogue até 100 no seu ritmo. Sem anúncios e sem conta.",
+  "description": "Gin Rummy offline para um jogador contra o computador, no seu ritmo.\n\nMonte jogos e sequências, descarte até sua última carta e bata quando as cartas restantes somarem 10 pontos ou menos. Vá de gin para ganhar o bônus, ou pegue o computador com um undercut. Quem chegar primeiro a 100 vence a partida.\n\n• Sua mão se agrupa sozinha em jogos, marcados pela forma e também pela cor\n• Desfaça quantas jogadas quiser dentro da sua vez\n• Uma dica opcional destaca o melhor descarte; toque em ? para ver o motivo\n• Uma moldura dourada na soma das suas cartas não combinadas mostra quando um descarte permite bater\n• Texto maior, Alto contraste, Reduzir movimento, naipes em quatro cores e as opções de Som e Vibração\n• A partida é salva após cada jogada\n\nNão há cronômetro, dinheiro nem apostas. O computador joga um jogo simples e justo.\n\nFunciona offline. Sem anúncios, sem conta e sem coleta de dados.\n\nOs menus e as regras do jogo estão em inglês.",
+  "release_notes": "Quando um descarte permite bater ou ir de gin, a linha de status avisa e uma moldura dourada circunda a soma das suas cartas não combinadas. O menu agora guarda um registro discreto de mãos e gins vencidos, e as dicas ficaram mais curtas."
+}

@@ -12,8 +12,8 @@
     "description": "A calm Japanese-inspired flower-card game in a koi-koi style. Its twelve suits are the twelve months of the year: pine, plum, cherry, wisteria and the rest.\n\nPlay a card from your hand to capture a table card from the same month, then draw from the deck and capture again. Collect cards into scoring sets. When you complete one, decide: Stop to score the round, or say Koi-koi to keep playing for more, at the risk of scoring nothing if the Garden Keeper finishes a set first.\n\n• Original card art: every card shows its month number and name, its category as a word (Bright, Animal, Ribbon, Plain) and a shape, so colour is never the only clue\n• Tap a card once to see which table cards it matches, and tap again to play it\n• Stop and Koi-koi are explained in one line each, right on the buttons\n• A six-round match against a computer opponent\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThese are practice rules for learning and relaxed play, listed in How to play. There are no stakes, no money and no wagers.\n\nPlays offline. No ads, no account and no data collection.",
     "keywords": "koi-koi,koikoi,flower cards,japanese cards,matching,card game,months,seasons,offline,two player",
     "release_notes": "First release: a six-round koi-koi style match against the Garden Keeper, with original month cards and plain-English sets.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/hanafuda-garden/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/hanafuda-garden/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "review_items": {
       "purpose": "Hanafuda Garden is a hanafuda flower-card game in the koi-koi style: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
       "setup": "no account, login, sample file or configuration. Launch the app and a six-round match against the computer starts with a short guide. Tap a card to see which table cards it matches and tap again to play it; after completing a scoring set, choose Stop to score the round or Koi-koi to keep playing. Progress is saved on the device only.",
@@ -24,8 +24,8 @@
     "title": "Hanafuda Garden",
     "short_description": "Match the twelve months in a calm koi-koi style card game. Original card art.",
     "full_description": "A calm Japanese-inspired flower-card game in a koi-koi style. Its twelve suits are the twelve months of the year: pine, plum, cherry, wisteria and the rest.\n\nPlay a card from your hand to capture a table card from the same month, then draw from the deck and capture again. Collect cards into scoring sets. When you complete one, decide: Stop to score the round, or say Koi-koi to keep playing for more, at the risk of scoring nothing if the Garden Keeper finishes a set first.\n\n• Original card art: every card shows its month number and name, its category as a word (Bright, Animal, Ribbon, Plain) and a shape, so colour is never the only clue\n• Tap a card once to see which table cards it matches, and tap again to play it\n• Stop and Koi-koi are explained in one line each, right on the buttons\n• A six-round match against a computer opponent\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThese are practice rules for learning and relaxed play, listed in How to play. There are no stakes, no money and no wagers.\n\nPlays offline. No ads, no account and no data collection.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/hanafuda-garden/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/hanafuda-garden/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {

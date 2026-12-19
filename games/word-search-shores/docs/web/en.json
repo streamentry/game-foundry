@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "category": "word-puzzles",
+  "game_type": "Word Search",
+  "also_called": [
+    "Word Find",
+    "Word Seek"
+  ],
+  "seo_title": "Offline Large Print Word Search | Word Search Shores",
+  "meta_description": "Word Search Shores is a free offline large print word search with 180 boards of big letters, three words to find on each, no ads and no timer.",
+  "answer": "Word Search Shores is a free large print word search in English that plays fully offline, with no ads, no timer and no account. It has 180 original 6×6 boards of big letters, with three words to find on each. Words run straight across, down or on a slant, read either way round, and you mark a word by tapping its first and last letter.",
+  "how_to_play": [
+    "Look for the three listed words in the grid. Each word runs in a straight line: across, down or on a slant, forwards or backwards.",
+    "Tap a word's first letter, then its last letter. The word is sealed in a sand-gold band and struck through in the list.",
+    "Each listed word appears exactly once in the grid, so there is only one place to find it.",
+    "Undo takes back your last move, and Restart clears the board.",
+    "The board is cleared when all three words are found, and a finished board is stamped Shore cleared."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What do the marks on the board mean?",
+      "text": "The ? button opens the rules, a key to every mark on the board, and a plain Why? sentence for your last hint. The key explains a word still to find, a found word struck through in the list, the first letter you chose, and a found word shown on the board."
+    }
+  ],
+  "tips": [
+    "Scan the grid one row at a time, then one column, then the slants. Covering each line in turn keeps you from missing a word.",
+    "Look for each word's first letter first, then check every direction from there. A word can run backwards as easily as forwards.",
+    "If the letters feel small, use the Larger text switch under the board. It makes every letter and word a quarter larger.",
+    "If you are stuck, press Hint once to see the line to look along. A second press marks one word, and Undo takes it back."
+  ],
+  "faq": [
+    {
+      "q": "How do I play without a timer?",
+      "a": "Look for each of the three listed words in a straight line, then tap its first and last letter. You can take as long as you like and use Undo or Restart whenever you need."
+    },
+    {
+      "q": "Are the words in English?",
+      "a": "Yes. The puzzles use English words, so the word list and the grid are both in English."
+    },
+    {
+      "q": "How many boards are there?",
+      "a": "180 original 6×6 boards in named chapters, plus one shared board each day. Each board unlocks the next once it is solved, and progress is saved on your device."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "180 original boards, 6x6 letter grids of large letters, three words per board, straight lines across down or on a slant either way round, each word appears exactly once, tap first and last letter, sand-gold band, Shore cleared stamp, Larger text switch, English words, no timer, Undo and Restart, offline",
+      "file": "games/word-search-shores/docs/store/en-US.json"
+    },
+    {
+      "claim": "180 original 6x6 boards built from everyday word themes, three target words each, straight horizontal vertical or diagonal lines, tap start and end, Undo Restart Next, no timer",
+      "file": "games/word-search-shores/README.md"
+    },
+    {
+      "claim": "COUNT 180 boards, six by six letter grids with three placed words each",
+      "file": "games/word-search-shores/scripts/level_factory.gd"
+    },
+    {
+      "claim": "named chapters of ten boards",
+      "file": "games/word-search-shores/scripts/chapters.gd"
+    },
+    {
+      "claim": "? sheet with rules in three steps, key for open, found, first and capsule marks, Why? for the last hint",
+      "file": "games/word-search-shores/scripts/help_sheet.gd"
+    },
+    {
+      "claim": "Hint: first press points to the line to look along, second press marks one word",
+      "file": "games/word-search-shores/scripts/hints.gd"
+    }
+  ]
+}

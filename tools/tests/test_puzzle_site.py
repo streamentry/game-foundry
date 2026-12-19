@@ -1,0 +1,285 @@
+"""Checks on the built runlumi.app/games site in sites/puzzles/public.
+
+Run after tools/store_catalog/site.py; CI runs it on the committed output, so it needs only
+the standard library. It fails on anything that would hurt a player or a search engine: a
+broken link or image, a missing title or canonical, invalid structured data, a store link to
+a listing that is not live, or content the content checker rejects.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import sys
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "store_catalog"))
+
+import site_content  # noqa: E402
+
+PUBLIC = ROOT / "sites" / "puzzles" / "public"
+DATA = ROOT / "sites" / "puzzles" / "data"
+BASE = "https://runlumi.app/games"
+MOUNT = "/games/"
+
+
+class Page(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tags: list[tuple[str, dict]] = []
+        self.h1 = 0
+        self.ids: set[str] = set()
+        self.title = ""
+        self._in_title = False
+        self.jsonld: list[str] = []
+        self._in_jsonld = False
+        self.html_lang = ""
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        attributes = dict(attrs)
+        self.tags.append((tag, attributes))
+        if "id" in attributes:
+            self.ids.add(attributes["id"])
+        if tag == "h1":
+            self.h1 += 1
+        if tag == "html":
+            self.html_lang = attributes.get("lang", "")
+        if tag == "title":
+            self._in_title = True
+        if tag == "script" and attributes.get("type") == "application/ld+json":
+            self._in_jsonld = True
+            self.jsonld.append("")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self._in_title = False
+        if tag == "script":
+            self._in_jsonld = False
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self.title += data
+        if self._in_jsonld:
+            self.jsonld[-1] += data
+
+    def meta(self, key: str, value: str) -> str | None:
+        for tag, attrs in self.tags:
+            if tag == "meta" and attrs.get(key) == value:
+                return attrs.get("content")
+        return None
+
+    def link(self, rel: str) -> str | None:
+        for tag, attrs in self.tags:
+            if tag == "link" and attrs.get("rel") == rel:
+                return attrs.get("href")
+        return None
+
+
+def parse(path: Path) -> Page:
+    page = Page()
+    page.feed(path.read_text())
+    return page
+
+
+def local_path(url: str) -> Path | None:
+    """Map a /games/... or https://runlumi.app/games/... URL to a file in public/."""
+    parsed = urlparse(url)
+    if parsed.netloc and parsed.netloc != "runlumi.app":
+        return None
+    path = parsed.path
+    if not path.startswith(MOUNT):
+        return None
+    inner = path[len(MOUNT):]
+    target = PUBLIC / inner
+    return target / "index.html" if inner == "" or inner.endswith("/") else target
+
+
+def sitemap_urls() -> list[str]:
+    return re.findall(r"<loc>([^<]+)</loc>", (PUBLIC / "sitemap.xml").read_text())
+
+
+class PuzzleSiteTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.categories = json.loads((DATA / "categories.json").read_text())
+        cls.live = json.loads((DATA / "store_live.json").read_text())["games"]
+        cls.slugs = site_content.site_slugs()
+        cls.urls = sitemap_urls()
+        cls.pages = {url: parse(local_path(url)) for url in cls.urls}
+
+    def test_content_passes_checker(self) -> None:
+        problems = site_content.check_all(self.slugs)
+        self.assertEqual([], [str(p) for p in problems])
+
+    def test_every_game_and_category_has_a_page_in_the_sitemap(self) -> None:
+        expected = {f"{BASE}/", f"{BASE}/about/", f"{BASE}/privacy/", f"{BASE}/terms/"}
+        expected |= {f"{BASE}/{key}/" for key in self.categories["categories"]}
+        expected |= {f"{BASE}/{slug}/" for slug in self.slugs}
+        self.assertEqual(expected, set(self.urls))
+        self.assertEqual(len(self.urls), len(set(self.urls)), "sitemap has duplicates")
+        for url in self.urls:
+            self.assertTrue(local_path(url).is_file(), url)
+
+    def test_head_metadata(self) -> None:
+        for url, page in self.pages.items():
+            with self.subTest(url=url):
+                self.assertEqual("en", page.html_lang)
+                self.assertEqual(1, page.h1, "exactly one h1")
+                self.assertTrue(10 <= len(page.title) <= 70, f"title length {len(page.title)}: {page.title}")
+                description = page.meta("name", "description") or ""
+                self.assertTrue(70 <= len(description) <= 160, f"description length {len(description)}")
+                self.assertEqual(url, page.link("canonical"))
+                self.assertEqual(url, page.meta("property", "og:url"))
+                image = page.meta("property", "og:image")
+                self.assertTrue(image and local_path(image) and local_path(image).is_file(), image)
+
+    def test_titles_and_descriptions_are_unique(self) -> None:
+        titles = [p.title for p in self.pages.values()]
+        descriptions = [p.meta("name", "description") for p in self.pages.values()]
+        self.assertEqual(len(titles), len(set(titles)), "duplicate <title>")
+        self.assertEqual(len(descriptions), len(set(descriptions)), "duplicate meta description")
+
+    def test_structured_data_is_valid_json_with_known_types(self) -> None:
+        for url, page in self.pages.items():
+            with self.subTest(url=url):
+                self.assertEqual(1, len(page.jsonld))
+                data = json.loads(page.jsonld[0])
+                self.assertEqual("https://schema.org", data["@context"])
+                types = []
+                for node in data["@graph"]:
+                    kind = node["@type"]
+                    types += kind if isinstance(kind, list) else [kind]
+                if url.rstrip("/").split("/")[-1] in self.slugs:
+                    self.assertIn("VideoGame", types)
+                    self.assertIn("MobileApplication", types)
+                    self.assertIn("FAQPage", types)
+                    self.assertIn("BreadcrumbList", types)
+                    self.assertNotIn("AggregateRating", json.dumps(data), "no ratings may be marked up")
+
+    def test_internal_links_and_images_resolve(self) -> None:
+        for url, page in self.pages.items():
+            for tag, attrs in page.tags:
+                ref = attrs.get("href") if tag in ("a", "link") else attrs.get("src") if tag == "img" else None
+                if not ref or ref.startswith(("mailto:", "#")):
+                    continue
+                target = local_path(ref.split("#")[0])
+                if target is None:
+                    with self.subTest(url=url, ref=ref):
+                        host = urlparse(ref).netloc
+                        self.assertTrue(host and host != "runlumi.app", f"{ref} leaves /games/ on our own host")
+                    continue
+                with self.subTest(url=url, ref=ref):
+                    self.assertTrue(target.is_file(), f"{ref} -> {target}")
+                fragment = urlparse(ref).fragment
+                if fragment and target.name == "index.html":
+                    with self.subTest(url=url, fragment=ref):
+                        self.assertIn(fragment, parse(target).ids)
+
+    def test_images_have_dimensions_and_alt(self) -> None:
+        for url, page in self.pages.items():
+            for tag, attrs in page.tags:
+                if tag != "img":
+                    continue
+                with self.subTest(url=url, src=attrs.get("src")):
+                    self.assertIn("alt", attrs)
+                    self.assertTrue(attrs.get("width") and attrs.get("height"))
+
+    def test_store_links_only_for_live_listings(self) -> None:
+        for slug in self.slugs:
+            page = self.pages[f"{BASE}/{slug}/"]
+            hrefs = {attrs.get("href") for tag, attrs in page.tags if tag == "a"}
+            apple, play = self.live[slug]["apple"], self.live[slug]["play"]
+            with self.subTest(slug=slug):
+                self.assertEqual(bool(apple.get("live")), apple.get("url") in hrefs)
+                self.assertEqual(bool(play.get("live")), play.get("url") in hrefs)
+                apple_links = {h for h in hrefs if h and "apps.apple.com" in h}
+                play_links = {h for h in hrefs if h and "play.google.com" in h}
+                self.assertLessEqual(len(apple_links), 1)
+                self.assertLessEqual(len(play_links), 1)
+
+    def test_game_pages_answer_the_basics(self) -> None:
+        for slug in self.slugs:
+            text = (PUBLIC / slug / "index.html").read_text()
+            with self.subTest(slug=slug):
+                for anchor in ('id="how-to-play"', 'id="faq"', 'id="facts"', 'id="help"', "mailto:"):
+                    self.assertIn(anchor, text)
+
+    def test_pages_are_built_from_the_current_content(self) -> None:
+        """Catches an en.json edit that was committed without rebuilding the site."""
+        for slug in self.slugs:
+            content = site_content.load(slug)
+            text = html.unescape((PUBLIC / slug / "index.html").read_text())
+            with self.subTest(slug=slug):
+                self.assertIn(content["answer"], text)
+                self.assertIn(f"<title>{content['seo_title']}</title>", text)
+                for step in content["how_to_play"]:
+                    self.assertIn(step, text)
+                for item in content["faq"]:
+                    self.assertIn(item["a"], text)
+
+    def test_sitemap_images_exist(self) -> None:
+        xml = (PUBLIC / "sitemap.xml").read_text()
+        images = re.findall(r"<image:loc>([^<]+)</image:loc>", xml)
+        self.assertGreater(len(images), len(self.slugs))
+        for image in images:
+            self.assertTrue(local_path(image).is_file(), image)
+        for stamp in re.findall(r"<lastmod>([^<]+)</lastmod>", xml):
+            self.assertRegex(stamp, r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_not_found_page_is_noindex(self) -> None:
+        page = parse(PUBLIC / "404.html")
+        self.assertIn("noindex", page.meta("name", "robots") or "")
+        self.assertEqual(1, page.h1)
+
+    def test_llms_txt_lists_every_game(self) -> None:
+        llms = (PUBLIC / "llms.txt").read_text()
+        full = (PUBLIC / "llms-full.txt").read_text()
+        for slug in self.slugs:
+            self.assertIn(f"{BASE}/{slug}/", llms)
+            self.assertIn(f"{BASE}/{slug}/", full)
+
+    def test_no_insecure_references(self) -> None:
+        for url in self.urls:
+            text = local_path(url).read_text()
+            with self.subTest(url=url):
+                self.assertNotRegex(text, r'(?:src|href)="http://')
+
+    def test_no_inline_styles_or_scripts(self) -> None:
+        """The CSP allows only same-origin styles and, as a script, only the Cloudflare analytics beacon,
+        so inline styles, handlers or scripts would be dropped."""
+        for url in self.urls:
+            text = local_path(url).read_text()
+            with self.subTest(url=url):
+                self.assertNotRegex(text, r"<style|\sstyle=|\son[a-z]+=")
+                scripts = re.findall(r"<script[^>]*>", text)
+                self.assertEqual(['<script type="application/ld+json">'], scripts)
+
+    def test_website_analytics_is_disclosed(self) -> None:
+        """If the Worker's CSP lets the Cloudflare Web Analytics beacon run, the privacy policy must
+        say so, and the home page must not say that nothing is collected without naming the games."""
+        worker = (ROOT / "sites" / "puzzles" / "src" / "worker.js").read_text()
+        if "cloudflareinsights" not in worker:
+            self.skipTest("the CSP does not allow website analytics")
+        privacy = (PUBLIC / "privacy" / "index.html").read_text()
+        self.assertIn("Cloudflare Web Analytics", privacy)
+        home = (PUBLIC / "index.html").read_text()
+        self.assertNotIn("<strong>Nothing collected</strong>", home)
+        self.assertIn("Cloudflare Web Analytics", (PUBLIC / "llms.txt").read_text())
+
+    def test_page_weight(self) -> None:
+        for url in self.urls:
+            size = local_path(url).stat().st_size
+            with self.subTest(url=url):
+                self.assertLess(size, 80_000, "HTML over 80 KB")
+        for icon in PUBLIC.glob("*/icon-192.webp"):
+            self.assertLess(icon.stat().st_size, 40_000, icon)
+        for shot in PUBLIC.glob("*/shot-*.webp"):
+            self.assertLess(shot.stat().st_size, 120_000, shot)
+
+
+if __name__ == "__main__":
+    unittest.main()

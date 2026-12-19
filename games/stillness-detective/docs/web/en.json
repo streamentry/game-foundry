@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Detective puzzle",
+  "also_called": [],
+  "seo_title": "Detective Puzzle Offline, No Ads | Stillness Detective",
+  "meta_description": "Stillness Detective is an offline detective puzzle in five small rooms. Find five clues in each room, then answer the case. No ads and no account.",
+  "answer": "Stillness Detective is an offline detective puzzle set in five small rooms, with no ads and no account. Each case is one room with five clues to find and a three-option question to answer. You work from the clues in the notebook, and solving a case opens the next room.",
+  "how_to_play": [
+    "Each case is one quiet room. Touch and hold an object to rest your finger on it. The ring on the object and the bar under the room show how far the clue has got.",
+    "Close eyes dims the room, so you can listen near an object. The button reads Open eyes while your eyes are closed.",
+    "Found clues go into the notebook. The note shows the clue you just found, and Close note keeps it in the notebook.",
+    "When all five clues are in, answer the question. A wrong answer only says Not quite, and you can try another. Solving the case opens the next room."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Is there a penalty for a wrong answer?",
+      "text": "No. A wrong answer changes nothing except the reply, and the clues you have found stay in the notebook. You cannot answer until all five clues are in."
+    },
+    {
+      "heading": "How do cases unlock?",
+      "text": "Case 1, The Teahouse Window, is open at the start. Solving a case opens the next one, in this order: The Sleeper Compartment, The Attic Bell, The Bookbinder's Bench and The Lakeside Boathouse. Solved cases keep a case file you can read again from the case list."
+    },
+    {
+      "heading": "What do Standard and Gentle change?",
+      "text": "Standard uses the hold times as written. A movement over 10 px restarts a hold, and on the watch and lean clues a lift over 0.25 seconds does too. Gentle makes every hold 20 percent shorter, ignores movement under 28 px, and lets a lift under 0.8 seconds keep the progress on the watch and lean clues."
+    }
+  ],
+  "tips": [
+    "Rest a light finger on the object and keep it still. On Standard, a movement over 10 px restarts the hold.",
+    "Some clues only start once an earlier clue is in the notebook. If a clue does not respond, check which clue comes before it.",
+    "If a stray touch keeps wiping your progress, try Gentle. A single stray halves progress there instead of clearing it.",
+    "If you keep touching for about a minute without a new clue, a hint appears. At two minutes of touching, a plainer second hint appears.",
+    "Restart this case from the menu gives you the same room with the clues out of sight."
+  ],
+  "faq": [
+    {
+      "q": "What is a case?",
+      "a": "A case is one room with five clues and a three-option question. Each of the five cases has its own room, from a dawn teahouse to a lakeside boathouse."
+    },
+    {
+      "q": "Can I read a solved case again?",
+      "a": "Yes. A solved case keeps a case file in the case list, with the evidence, the finding and the closing line."
+    },
+    {
+      "q": "Do I need to finish a case in one sitting?",
+      "a": "No. Found clues and your settings are saved on the device and survive a restart. Holds in progress do not carry over."
+    },
+    {
+      "q": "Can I make the text bigger or reduce motion?",
+      "a": "Yes. The menu sets text size to 100, 125 or 150 percent and has a Reduce motion switch, a High contrast switch, and Sound and Vibration switches."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no account, no ads, five rooms and their names, how to touch and hold, close eyes, notebook, Standard and Gentle, text size, reduce motion, sound and vibration",
+      "file": "games/stillness-detective/docs/store/en-US.json"
+    },
+    {
+      "claim": "five cases, five clues each, three-option question, Case 1 open, solving opens the next, case file, settings list, saves and hold restart, Standard and Gentle timings, 10 px and 28 px movement limits, 0.25 and 0.8 second lift limits, 20 percent shorter Gentle holds, 100/125/150 text size",
+      "file": "games/stillness-detective/README.md"
+    },
+    {
+      "claim": "wrong answer only changes the reply, no penalty, answers need all five clues",
+      "file": "games/stillness-detective/scripts/case_rules.gd"
+    },
+    {
+      "claim": "clue chains: a clue can start only after its earlier clue is revealed",
+      "file": "games/stillness-detective/scripts/case_rules.gd"
+    },
+    {
+      "claim": "hint timing: first hint after 60 seconds of touching without a new clue, second hint 120 seconds later; hint and reply text",
+      "file": "games/stillness-detective/scripts/case_rules.gd"
+    },
+    {
+      "claim": "button labels Close eyes, Open eyes, Close note, High contrast, Sound, Vibration; not-quite and early-answer replies; restart text",
+      "file": "games/stillness-detective/scripts/main.gd"
+    },
+    {
+      "claim": "copy: how to play, not quite, restart this case text, case file button, case count",
+      "file": "games/stillness-detective/scripts/copy.gd"
+    },
+    {
+      "claim": "case titles and room settings",
+      "file": "games/stillness-detective/scripts/cases/case_teahouse.gd"
+    }
+  ]
+}

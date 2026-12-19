@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Spades",
+  "also_called": [],
+  "seo_title": "Spades Offline vs Computer, No Ads | Spades Table",
+  "meta_description": "Spades Table is a free, offline partnership spades game with bids, Nil and bags, a computer partner and no ads or timer.",
+  "answer": "Spades Table is a free, offline partnership spades game. You and a computer partner bid and play 13-trick hands against two computer opponents, racing to 500 points or a short game to 300. Spades are always trump, and a Nil bid for zero tricks is worth 100. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "Each player is dealt 13 cards from a 52-card deck and bids the number of tricks they expect to win, from 1 to 13, or bids Nil to win none. There is no blind Nil.",
+    "Follow the suit led if you can. Spades are always trump, so a spade beats any card of another suit. Spades cannot be led until one has been played, unless the leader holds only spades.",
+    "Your team's contract is the sum of its non-Nil bids. Make it for 10 points a trick, plus 1 point for each extra trick, which is called a bag.",
+    "A Nil bidder who wins no tricks scores 100. If they win any, they lose 100, and their tricks still count as bags for the team.",
+    "The first team to 500 wins. Turn on Short game: first to 300 in the menu for a shorter match. If the teams are level at the target, play goes on."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What is a bag in spades?",
+      "text": "A bag is an extra trick a team takes beyond its contract, worth 1 point. A Nil bidder's tricks also count as bags for the team. Every 10 bags cost 100 points, and the bag count is shown on screen so the penalty never comes as a surprise."
+    },
+    {
+      "heading": "How is a spades hand scored?",
+      "text": "A made contract scores 10 points a trick, plus 1 for each bag. A missed contract loses 10 points a trick. A Nil that is made scores 100, and a broken Nil loses 100. The scoring sheet at the end of each hand lists bid, tricks, bags and points."
+    },
+    {
+      "heading": "Which spades rules does this build use?",
+      "text": "Spades Table plays one house version: four players in two partnerships, 52 cards, bids of 1 to 13 or Nil, no blind Nil, and spades always trump. Spades cannot be led until broken, unless the leader holds only spades."
+    }
+  ],
+  "tips": [
+    "Before you bid, count your sure tricks: the top spades and any ace in a side suit. Bid what the hand can take, not what you hope to take.",
+    "A Nil bid suits a hand with low cards in every suit, and a partner who can take the tricks you cannot avoid.",
+    "Watch the bag count. Ten bags cost 100 points, so a team close to that count should avoid taking extra tricks when it can.",
+    "If you are unsure of a card, press Hint to see the card on the table, then tap ? and Why? to read the reason."
+  ],
+  "faq": [
+    {
+      "q": "Who is my partner in Spades Table?",
+      "a": "A computer partner who sits across the table. You and your partner bid as one team against the two computer opponents, West and East."
+    },
+    {
+      "q": "What does a Nil bid mean?",
+      "a": "Nil is a bid to win no tricks in the hand. A Nil that succeeds scores 100 points, and one that fails loses 100. Any tricks a Nil bidder takes count as bags for the team."
+    },
+    {
+      "q": "What do the rings on the table show?",
+      "a": "The rings show tricks bid and tricks won: a filled ring is a trick won. A red square marks an extra trick, which is a bag."
+    },
+    {
+      "q": "What happens when the scores are level?",
+      "a": "Play goes on until one team is ahead when it reaches the target of 500, or 300 in a short game."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "four players in two partnerships, 52 cards, 13 each, bids 1 to 13 or Nil, no blind Nil, spades always trump, spades cannot lead until broken, contract, set, bags, Nil scoring, 10 bags penalty, tie plays on",
+      "file": "games/spades-table/README.md"
+    },
+    {
+      "claim": "deck of 52, follow suit, spade trump, spade lead rule, contract sum of non-Nil bids, 10 per contract trick, bag scoring, Nil plus or minus 100, 10 bags cost 100, winner with tie plays on",
+      "file": "games/spades-table/scripts/rules.gd"
+    },
+    {
+      "claim": "targets 500 and 300, undo depth, Short game toggle, Hint",
+      "file": "games/spades-table/scripts/main.gd"
+    },
+    {
+      "claim": "help sheet steps, key to rings, red square bag, Nil mark, spades broken mark, Short game toggle, Why section",
+      "file": "games/spades-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "offline, no ads, no timer, no wagers, no account, play to 500 or short game to 300, hint, undo, scoring sheet",
+      "file": "games/spades-table/docs/store/en-US.json"
+    }
+  ]
+}

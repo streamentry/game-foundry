@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "category": "word-puzzles",
+  "game_type": "Fill-In Crossword",
+  "also_called": [
+    "Word Fit",
+    "Crisscross"
+  ],
+  "seo_title": "Fill-In Crossword Offline, No Ads | Daily Fill-In",
+  "meta_description": "Daily Fill-In is a free offline fill-in crossword with large letters, 70 puzzles to play any time, a new daily paper and no ads or timer.",
+  "answer": "Daily Fill-In is a free fill-in crossword that plays fully offline, with no ads, no timer and no account. Every word is given, and you fit each one into a 5×5 grid once so that every crossing letter agrees. It has 70 always-available puzzles and a new daily paper each local day. The puzzles are in English.",
+  "how_to_play": [
+    "Tap a square to choose its row or column, then tap a word from the list. The letters ink in where the word fits.",
+    "Fit every word into the grid exactly once. Where two words cross, the shared letter must agree.",
+    "After a word is placed, the next empty row is chosen for you, so you can keep going without searching.",
+    "A placed word is crossed off the list like a pencil mark. If a word will not fit, the game shows which crossing letter disagrees.",
+    "The paper is solved when every word is placed and every crossing letter agrees."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does the Fit filter do?",
+      "text": "The Fit filter is optional. It narrows the word list to the words that can still fit the open slots, so you can see your choices before you commit. It does not place any letters."
+    },
+    {
+      "heading": "Are there letters already in the grid?",
+      "text": "Yes. Some puzzles print a few letters in the grid to start, and those letters are part of the solution. Fit the rest of the words around them."
+    }
+  ],
+  "tips": [
+    "Look at the crossings before the words. A letter shared by two words narrows both of them at once.",
+    "Start with a word whose crossing letters are already printed or already placed, since those letters leave the fewest choices.",
+    "Use the Fit filter to see which words can still go into a slot before you place one.",
+    "If you are stuck, press Hint once to see which slot to look at. A second press lists the words that still fit it. The game never fills in an answer for you."
+  ],
+  "faq": [
+    {
+      "q": "How many papers are there?",
+      "a": "70 puzzles are always available: 24 four-word warm-ups and 46 six-word classic editions. Each day a new six-word paper is released, and past papers stay in the Archive. The daily papers repeat after 320 days."
+    },
+    {
+      "q": "Are the words in English?",
+      "a": "Yes. The puzzles are in English, and the word list is English too."
+    },
+    {
+      "q": "Does a daily paper stay the same for everyone?",
+      "a": "Yes. Today's paper is the same daily edition for everyone on that local date. Your own progress on each paper is saved separately on your device."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "fill-in crossword, every word given, fit each once, crossing letters agree, 70 always-available puzzles, daily paper each day, English, Fit filter, Hint never fills, undo clear restart, offline, no timer",
+      "file": "games/daily-fill-in/docs/store/en-US.json"
+    },
+    {
+      "claim": "24 four-word warm-ups, 46 classic six-word editions, 320 daily editions, one released per local day from 2026-12-01, Fit filter, Hint identifies a slot and its fitting words, Archive lists released papers, daily cycles after 320 days",
+      "file": "games/daily-fill-in/README.md"
+    },
+    {
+      "claim": "24 four-word levels, 46 six-word editions and 320 six-word daily editions on a 5x5 grid with printed givens",
+      "file": "games/daily-fill-in/scripts/rules.gd"
+    },
+    {
+      "claim": "PACK_START 24 warm-ups, DAILY_START 70 (24 warm-ups plus 46 classic editions), daily editions from 2026-12-01, Hint stages, Fit filter button",
+      "file": "games/daily-fill-in/scripts/main.gd"
+    }
+  ]
+}

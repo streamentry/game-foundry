@@ -129,14 +129,14 @@ static func _decide(hand: Array, seat: int, est: float, t: int, must: bool) -> D
 		if names.is_empty():
 			why = "No bowers or aces for %s: pass." % R.SUIT_WORDS[t]
 	else:
-		why = "%s gives you about %d tricks" % [R.SUIT_WORDS[t].capitalize(), int(roundf(est))]
+		why = "%s: about %d tricks" % [R.SUIT_WORDS[t].capitalize(), int(roundf(est))]
 		if not names.is_empty():
 			why += ": " + ", ".join(names)
 		why += "."
 		if must and est < CALL_AT:
 			why = "You must name a suit; %s is your strongest." % R.SUIT_WORDS[t]
 		if alone:
-			why += " Strong enough to go alone."
+			why += " Go alone."
 	return {"call": call, "alone": alone, "est": est, "reason": why, "suit": t}
 
 

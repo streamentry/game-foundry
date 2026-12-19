@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Four in a Row",
+  "also_called": [],
+  "seo_title": "Four in a Row Offline, No Ads | Four in a Row Table",
+  "meta_description": "Four in a Row Table is a free offline four in a row game with Easy, Medium and Hard computer levels, a two-player mode, hints with reasons and no ads.",
+  "answer": "Four in a Row Table is a free four in a row game played on a seven-column, six-row board. Drop discs to line up four across, up and down, or on a diagonal. Play the computer on Easy, Medium or Hard, or share one phone with another player. It plays fully offline, with no ads, no timer and no account.",
+  "how_to_play": [
+    "Tap a column to drop your disc. It falls to the lowest free space in that column.",
+    "Take turns with the computer, or with another player on the same phone. Player 1 is a solid coral disc and Player 2 is a cream disc with a ring.",
+    "Line up four or more of your discs in a row across, up and down, or on a diagonal to win.",
+    "If the board fills with no line of four, the game is a draw. Undo is unlimited, and Hint lights up a column with a one-line reason."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How does the computer choose a column?",
+      "text": "On Easy the computer wins when it can, blocks when it must, and otherwise picks a seeded random column. Medium searches four plies ahead and Hard searches seven. Equal scores go to the column nearest the middle."
+    },
+    {
+      "heading": "What do the Hint reasons mean?",
+      "text": "A hint names one reason: a winning column, a block of the opponent's win, a double threat that makes two winning squares at once, a column to avoid because it hands the other side a win, or a line of three with room to grow."
+    },
+    {
+      "heading": "Who opens each game?",
+      "text": "Games are numbered and alternate. Odd-numbered games open with Player 1, and even-numbered games open with Player 2. The same game number always gives the same opener and the same Easy replies."
+    }
+  ],
+  "tips": [
+    "Look for a column that makes two winning squares at once. Your opponent can only block one of them.",
+    "Before you drop a disc, check the square above it. If that square wins for your opponent, your disc hands them the win.",
+    "The middle columns sit in more lines of four than the edge columns, so a disc there usually has more ways to win.",
+    "The ring marks the last disc played, so you can see the opponent's move at a glance."
+  ],
+  "faq": [
+    {
+      "q": "Does the computer play the same way every game?",
+      "a": "Easy is random but seeded, so the same game number gives the same Easy replies. Medium and Hard always choose the same column in the same position."
+    },
+    {
+      "q": "Can two people play on one phone?",
+      "a": "Yes. Two players can share one phone and take turns dropping discs. The game keeps the wins for each level in the Menu."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "No. There is no timer and no countdown on either turn, and Undo is unlimited."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "Easy Medium Hard levels, two players on one phone, hints light up column with reason, unlimited undo, ring marks last disc, wins at each level in menu, no timer, offline",
+      "file": "games/four-in-a-row-table/docs/store/en-US.json"
+    },
+    {
+      "claim": "7 columns, 6 rows, four in a row across up down or diagonal; draw on full board; seeded game numbers, odd games open with Player 1, even with Player 2; Easy seeded random; Medium and Hard search",
+      "file": "games/four-in-a-row-table/README.md"
+    },
+    {
+      "claim": "board size 7 columns and 6 rows, four-line win directions, drop to lowest free row",
+      "file": "games/four-in-a-row-table/scripts/rules.gd"
+    },
+    {
+      "claim": "Easy level 0, Medium depth 4 and Hard depth 7 plies; hint reasons win, block, double, avoid, line, lost; centre tie-break",
+      "file": "games/four-in-a-row-table/scripts/ai.gd"
+    },
+    {
+      "claim": "? help sheet with Why? line for the last hint",
+      "file": "games/four-in-a-row-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "Hint and status line for taps",
+      "file": "games/four-in-a-row-table/scripts/main.gd"
+    }
+  ]
+}

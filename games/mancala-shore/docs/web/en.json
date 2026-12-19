@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Mancala",
+  "also_called": [],
+  "seo_title": "Mancala Offline, Two Players, No Ads | Mancala Shore",
+  "meta_description": "Mancala Shore is a free offline mancala game with Kalah rules for one or two players, three computer opponents, a landing preview and no ads.",
+  "answer": "Mancala Shore is a free sowing game played on a six-pit board with a store at each end, using Kalah rules. Play one of three computer neighbours, or two people passing one phone. Start with four stones per pit for a classic game or three for a quick one. It plays fully offline, with no ads, no account and no tracking.",
+  "how_to_play": [
+    "Tap a pit with stones to lift them. Sow one stone into each pit in turn, counter-clockwise, skipping the opponent's store. Player 1 sows from the bottom row and Player 2 from the top.",
+    "If your last stone lands in your own store, you move again.",
+    "If your last stone lands alone in an empty pit on your side, capture it together with the stones in the pit opposite. If the opposite pit is empty, nothing is captured.",
+    "When either side's six pits are empty, the other side's remaining stones go to its owner. The player with more stones in their store wins, and equal stores are a draw."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What is the landing preview?",
+      "text": "The landing preview is on for your first game and off after that unless you change it. The first tap rings where the last stone lands and dots its path, and the second tap sows. Turn it off in the Menu for one-tap sowing."
+    },
+    {
+      "heading": "How far back can I undo?",
+      "text": "Against the computer, Undo takes back your move and the reply. In a two-player game it takes back the last move. Up to 40 moves of undo are saved with the game."
+    }
+  ],
+  "tips": [
+    "Watch the opponent's full pits. A last stone that lands in an empty pit opposite a full pit captures all of those stones.",
+    "A last stone that lands in your own store gives you another move, so look for pits that can reach the store exactly.",
+    "Near the end, count the stones on each side. When one side runs out, the other side's stones go to their owner.",
+    "Hint rings the move Odile would pick for the current position, dots its path and says why in one line."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against?",
+      "a": "Three computer neighbours: Ines (gentle), Tomas (steady) and Odile (sharp). Each plays fairly and shows your records against it."
+    },
+    {
+      "q": "How do I play with someone on one phone?",
+      "a": "Choose Two players in the Menu and pass the phone across the table. Player 1 sows from the bottom row and Player 2 from the top."
+    },
+    {
+      "q": "What is the difference between classic and quick?",
+      "a": "A classic game starts with 4 stones per pit and a quick game starts with 3. The choice is in the Menu and applies to the next game."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "six pits per side, store, Kalah sowing, capture rule, extra turn, end rule, most stones wins, neighbours Ines Tomas Odile, landing preview, Hint, two players, 4-stone and 3-stone games, Undo",
+      "file": "games/mancala-shore/docs/store/en-US.json"
+    },
+    {
+      "claim": "six pits and a store per side, 4 or 3 stones per pit, capture and extra turn rules, landing preview on for first game, Undo with up to 40 moves saved, Hint says why in one line, neighbours depth",
+      "file": "games/mancala-shore/README.md"
+    },
+    {
+      "claim": "pure Kalah rules: start, legal moves, sow, landing, game over, finish, winner",
+      "file": "games/mancala-shore/scripts/rules.gd"
+    },
+    {
+      "claim": "neighbours Ines, Tomas and Odile",
+      "file": "games/mancala-shore/scripts/ai.gd"
+    },
+    {
+      "claim": "? help sheet with rules, a key for every mark, and Why? line",
+      "file": "games/mancala-shore/scripts/help_sheet.gd"
+    },
+    {
+      "claim": "Hint shows Odile's best move; landing preview; two-player Undo",
+      "file": "games/mancala-shore/scripts/main.gd"
+    }
+  ]
+}

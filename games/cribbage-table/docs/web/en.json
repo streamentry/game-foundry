@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Cribbage",
+  "also_called": [
+    "Crib"
+  ],
+  "seo_title": "Cribbage Offline vs Computer, No Ads | Cribbage Table",
+  "meta_description": "Cribbage Table is free, offline six-card cribbage against a patient computer. Every point is counted on screen, one line at a time. No ads, no timer.",
+  "answer": "Cribbage Table is a free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121. There are no ads, no timer, no wagers and no account. Every hand is counted on screen one line at a time (fifteens, pairs, runs, flush and nobs), so learning to count gets easier with each deal.",
+  "how_to_play": [
+    "Each player is dealt six cards. Choose two to put in the crib, which belongs to the dealer this hand. The dealer alternates every hand.",
+    "A starter card is cut and turned face up. If it is a jack, the dealer pegs two points.",
+    "Pegging: the non-dealer leads, and you take turns playing cards without the running count going past 31. Score for making 15 or 31, for pairs and runs, and for Go or the last card.",
+    "The show: count the non-dealer's hand, then the dealer's hand, then the crib, each together with the starter. Fifteens, pairs, runs, flush and nobs all score.",
+    "Move your peg along the board. The first player to reach 121 points wins the match."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How is a cribbage hand scored?",
+      "text": "Each combination of cards adding to 15 scores 2. Each pair scores 2, so three of a kind scores 6 and four of a kind 12. A run of three or more cards in sequence scores 1 per card. Four cards of one suit in your hand score 4, or 5 if the starter matches too; in the crib, a flush counts only when all five cards match. A jack of the starter's suit scores 1 (nobs)."
+    },
+    {
+      "heading": "How does pegging score?",
+      "text": "Making the count exactly 15 or 31 scores 2. A pair with the previous card scores 2, three in a row 6 and four in a row 12. A run of three or more among the most recent cards scores 1 per card, in any order. When nobody can play without passing 31, the last player to lay a card scores Go."
+    },
+    {
+      "heading": "What does skunk mean?",
+      "text": "If you win while your opponent is still under 91 points, the win screen notes a skunk."
+    }
+  ],
+  "tips": [
+    "Keep cards that work together for fifteens: fives with tens and face cards, and sevens with eights.",
+    "When the crib is yours, it is safer to give it fives and pairs. When it is the computer's, avoid throwing it a five or two touching cards.",
+    "While pegging, try not to bring the count to 5 or 21, since a ten-value card makes 15 or 31 for the other player.",
+    "Turn on Practice hints in the menu to see what the computer would throw to the crib and get a suggested pegging card with the reason."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Cribbage Table?",
+      "a": "A computer opponent on your device. It chooses its crib cards by scoring its remaining hand against every possible starter, and it never looks at your hidden cards."
+    },
+    {
+      "q": "Does Cribbage Table explain the scoring?",
+      "a": "Yes. At the show every hand is counted one line at a time, and each line lights up the cards that make it, so you can see exactly where each point came from."
+    },
+    {
+      "q": "Can I stop in the middle of a game?",
+      "a": "Yes. The game saves after every deal, and relaunching resumes the hand in progress."
+    },
+    {
+      "q": "Is Cribbage Table easy to read?",
+      "a": "Cards show rank and suit as both text and symbol, with optional four-colour suits. The menu has Larger text, High contrast, Reduce motion, and Sound and Vibration switches."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "two-player six-card cribbage vs computer, race to 121, dealer alternates, non-dealer leads, show order",
+      "file": "games/cribbage-table/README.md"
+    },
+    {
+      "claim": "pegging and hand scoring rules, crib flush needs five cards",
+      "file": "games/cribbage-table/scripts/rules.gd"
+    },
+    {
+      "claim": "skunk note under 91",
+      "file": "games/cribbage-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "computer discards by scoring over all starters, does not use your hidden hand",
+      "file": "games/cribbage-table/README.md"
+    },
+    {
+      "claim": "Practice hints switch",
+      "file": "games/cribbage-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "saves after every deal, resumes the hand",
+      "file": "games/cribbage-table/README.md"
+    },
+    {
+      "claim": "no ads, no timer, no wagers, four-colour suits, display switches",
+      "file": "games/cribbage-table/docs/store/en-US.json"
+    }
+  ]
+}

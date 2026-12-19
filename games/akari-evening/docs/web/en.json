@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Akari (Light Up)",
+  "also_called": [
+    "Light Up"
+  ],
+  "seo_title": "Akari Offline, 100 Light Up Puzzles, No Ads | Akari Evening",
+  "meta_description": "Akari Evening is a free offline Akari (Light Up) game with 100 original boards from 4×4 to 7×7, no ads, no timer and hints that show the next step.",
+  "answer": "Akari Evening is a free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original boards from 4×4 to 7×7. Place lamps so every open cell is lit, no two lamps shine on each other, and each numbered wall touches exactly that many lamps. Each board has exactly one valid arrangement.",
+  "how_to_play": [
+    "Tap an open cell to cycle through lamp, cross note and empty. A lamp lights its own cell and the open cells in its row and column, until a wall blocks the light.",
+    "Every open cell must be lit by at least one lamp. Lit cells are highlighted as you place lamps, so you can see what is still dark.",
+    "No two lamps may see each other. Two lamps in the same row or column with no wall between them are not allowed.",
+    "Each numbered wall must touch exactly that many lamps on its four sides. Hint shows where to look first, and a second press places that one step."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What do the numbers on the walls mean?",
+      "text": "A numbered wall counts the lamps on its four neighbouring squares, and the count must match exactly. A 0 wall means no lamp may touch it. A 4 wall needs lamps on every open square beside it."
+    },
+    {
+      "heading": "Do walls block the light?",
+      "text": "Yes. A lamp lights only the open squares it can reach along its row and column before a wall or the edge of the board. Cross notes do not change the rules, but Hint flags a cross placed on a square that needs a lamp."
+    }
+  ],
+  "tips": [
+    "Start with walls whose number equals the open squares beside them. Their lamps are forced, so place them and then check which cells they light.",
+    "A 0 wall rules out all of its open neighbours at once, so mark those squares with a cross note first.",
+    "Look for a dark cell that only one open square could light. That square must hold a lamp.",
+    "Watch the highlighted lit cells as you go, so you can see coverage at a glance."
+  ],
+  "faq": [
+    {
+      "q": "What makes a board finished?",
+      "a": "Every open cell is lit, no two lamps see each other, and every numbered wall touches exactly as many lamps as its number."
+    },
+    {
+      "q": "Do I need the cross notes?",
+      "a": "No. Cross notes are for your own reasoning and do not change the rules of the board. Hint treats a cross on a square that needs a lamp as a mistake and explains it."
+    },
+    {
+      "q": "How many boards are there?",
+      "a": "There are 100 original boards from 4×4 to 7×7, arranged in chapters of ten. Each board unlocks the next once it is solved."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "100 original boards, 4x4 to 7x7, one valid arrangement, Undo and Restart, no timer, offline",
+      "file": "games/akari-evening/docs/store/en-US.json"
+    },
+    {
+      "claim": "100 original numbered-wall boards from 4x4 to 7x7, each with exactly one valid lamp arrangement",
+      "file": "games/akari-evening/README.md"
+    },
+    {
+      "claim": "100 fixtures",
+      "file": "games/akari-evening/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/akari-evening/scripts/chapters.gd"
+    },
+    {
+      "claim": "lamp illuminates rays until walls, no lamps see each other, numbered wall counts exact, cross notes do not change the rules",
+      "file": "games/akari-evening/scripts/rules.gd"
+    },
+    {
+      "claim": "hint mistakes: a lamp off the solution, or a cross note on a solution lamp; forced walls; one dark cell lit by one square",
+      "file": "games/akari-evening/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint first press shows where to look, second press makes that one step; cycle lamp, cross, empty",
+      "file": "games/akari-evening/scripts/main.gd"
+    }
+  ]
+}

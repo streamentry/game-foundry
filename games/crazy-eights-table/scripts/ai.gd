@@ -2,7 +2,8 @@ extends RefCounted
 ## The computer and the hints. Simple, fair and beatable: it reads only its own hand and
 ## the pile. It plays a legal card, keeps its 8s for later (unless one is its last card
 ## or the only way to play), dumps high cards first, prefers cards that leave it holding
-## many of the suit it plays, and names the suit it holds most after an 8.
+## many of the suit it plays, and names the suit it holds most after an 8. With action
+## cards on, it likes playing a 2, queen or ace a little more (they slow the next player).
 
 const R = preload("res://scripts/rules.gd")
 
@@ -35,11 +36,15 @@ static func best_suit(hand: Array, fallback: int) -> int:
 	return best
 
 
-static func _score(hand: Array, c: int) -> float:
+const ACTION_BONUS := 6.0
+
+
+static func _score(hand: Array, c: int, actions: bool = false) -> float:
 	var rest: Array = hand.duplicate()
 	rest.erase(c)
 	var counts := suit_counts(rest)
-	return float(R.points(c)) + 4.0 * float(counts[R.suit(c)])
+	var bonus := ACTION_BONUS if actions and R.rank(c) in [R.ACE, R.TWO, R.QUEEN] else 0.0
+	return float(R.points(c)) + 4.0 * float(counts[R.suit(c)]) + bonus
 
 
 ## The card to play now, or -1 when nothing can be played.
@@ -56,7 +61,7 @@ static func choose_play(st: Dictionary, who: int) -> int:
 	var best: int = plain[0]
 	var best_score := -1.0
 	for c in plain:
-		var s := _score(hand, c)
+		var s := _score(hand, c, st.get("actions", false) == true)
 		if s > best_score or (s == best_score and c < best):
 			best_score = s
 			best = c
@@ -70,9 +75,9 @@ static func choose_suit(st: Dictionary, who: int) -> int:
 ## A hint for the human: {kind: "card"|"stock"|"pass", card, why}.
 static func hint(st: Dictionary, who: int) -> Dictionary:
 	if R.can_draw(st, who):
-		return {"kind": "stock", "card": -1, "why": "You have no card that matches %s or %s. Draw from the stock." % [R.SUIT_WORD[int(st["suit"])], _rank_word(R.top(st))]}
+		return {"kind": "stock", "card": -1, "why": "Nothing matches %s or %s. Draw from the stock." % [R.SUIT_WORD[int(st["suit"])], _rank_word(R.top(st))]}
 	if R.can_pass(st, who):
-		return {"kind": "pass", "card": -1, "why": "Nothing matches and the stock is empty. Pass."}
+		return {"kind": "pass", "card": -1, "why": "Nothing matches and you cannot draw. Pass."}
 	var c := choose_play(st, who)
 	if c < 0:
 		return {"kind": "none", "card": -1, "why": ""}
@@ -87,12 +92,28 @@ static func hint(st: Dictionary, who: int) -> Dictionary:
 	else:
 		var same: int = suit_counts(rest)[R.suit(c)]
 		var legal_eights := R.legal_plays(st, who).filter(func(x: int) -> bool: return R.is_eight(x))
-		var keep := " Your 8 stays in hand for later." if not legal_eights.is_empty() else ""
+		var keep := " Keep your 8 for later." if not legal_eights.is_empty() else ""
+		var act := R.action_of(st, c)
+		if act != "":
+			keep = " " + _action_phrase(act)
 		if same > 0:
-			why = "The %s matches and you keep %d more %s.%s" % [R.name_of(c), same, R.SUIT_WORD[R.suit(c)], keep]
+			why = "The %s matches. You keep %d more %s.%s" % [R.name_of(c), same, R.SUIT_WORD[R.suit(c)], keep]
+		elif R.points(c) >= 8:
+			why = "The %s matches. Dump this high card first.%s" % [R.name_of(c), keep]
 		else:
-			why = "The %s matches and it is a high card to get rid of.%s" % [R.name_of(c), keep] if R.points(c) >= 8 else "The %s matches.%s" % [R.name_of(c), keep]
+			why = "The %s matches.%s" % [R.name_of(c), keep]
 	return {"kind": "card", "card": c, "why": why}
+
+
+static func _action_phrase(act: String) -> String:
+	match act:
+		"draw2":
+			return "The next player draws two."
+		"skip":
+			return "It skips the next player."
+		"reverse":
+			return "It turns play around."
+	return ""
 
 
 static func _rank_word(c: int) -> String:

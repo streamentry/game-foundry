@@ -1,0 +1,10 @@
+{
+  "lang": "lt",
+  "status": "machine translation — native review pending",
+  "subtitle": "Kortų žaidimas, be skelbimų",
+  "keywords": "euchre,trampas,bower,partneris,klasikinis,nemokamas,vienas,neprisijungus,prieš kompiuterį,kortos",
+  "short_description": "Euchre neprisijungus su kompiuterio partneriu. Be skelbimų ir paskyros.",
+  "promotional_text": "Skelbkite trampą, žaiskite vienas ir stebėkite, kaip kiekvienas ratas pripildomas kartu su atėjusiais ėjimais. Be skelbimų, paskyros ir laikmačio.",
+  "description": "Euchre neprisijungus vienam žaidėjui: jūs ir kompiuterio partneris prieš du kompiuterio priešininkus, jūsų tempu.\n\nImkite apverstą kortą arba praleiskite, o jei eilė vėl ateis jums, pavadinkite spalvą. Sekite pradėtą spalvą; trampas nugali kitas, o trampo valetas yra dešinysis bower. Ratai po kiekvienu vardu pripildomi, kai ateina ėjimai, o trampo ženklelis parodo spalvą vienu žvilgsniu.\n\n• Abu trampo skelbimo ratai, su stick-the-dealer taisykle, kad kiekviena ranka būtų sužaista\n• Žaisti vienam už keturis taškus\n• Kiekviena ranka baigiasi trumpu taškų lapu: taškai, euchre ir marsai\n• Pasirenkamas patarimas parodo ėjimą ant stalo; palieskite ?, kad pamatytumėte, kodėl tai geras ėjimas\n• Atšaukti paskutinį skelbimą ar kortą\n• Paskutinis ėjimas parodo ką tik sužaistas keturias kortas ir tai, kas jas laimėjo\n• Meniu išvardija kiekvieną šio žaidimo ranką: trampą, skelbėją ir taškus\n• Žaisti iki 10 arba trumpą žaidimą iki 5\n• Aiškios kortos su pasirenkamomis keturių spalvų kostiumų ženklėmis\n• Didesnis tekstas, Didelis kontrastas, Mažinti judesius ir garso bei vibracijos jungikliai\n• Žaidimas išsaugomas po kiekvienos kortos\n\nPinigų, lažybų ar laikmačio nėra.\n\nŽaidimo tekstas yra anglų kalba.\n\nVeikia neprisijungus. Be skelbimų, paskyros ar duomenų rinkimo.",
+  "release_notes": "Mygtukas Paskutinis ėjimas parodo ką tik sužaistas keturias kortas ir tai, kas jas laimėjo. Meniu dabar išvardija kiekvieną dabartinio žaidimo ranką."
+}

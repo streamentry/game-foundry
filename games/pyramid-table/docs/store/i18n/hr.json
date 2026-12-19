@@ -1,0 +1,10 @@
+{
+ "lang": "hr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pasijans piramida, bez oglasa",
+ "keywords": "pyramid solitaire,pasijans,piramida,kartaška igra,karte,slagalica,offline,poništi,savjet",
+ "short_description": "Offline Pyramid pasijans s rješivim ponudama. Bez oglasa i tajmera.",
+ "description": "Offline Pyramid pasijans za jednog igrača, vlastitim tempom.\n\nPočistite piramidu uklanjanjem slobodnih parova karata čiji zbroj iznosi 13 (As 1, Decko 11, Dama 12). Kralj ide sam. Okrećite karte iz zaliha i prođite kroz njih tri puta.\n\n• Rješive ponude: uz uključeno \"Samo rješive ponude\" (zadano), svaka ponuda ima pobjedničku liniju koju je pronašao ugrađeni rješavač. Isključite za igru svih numeriranih ponuda\n• Numerirane ponude: završite jednu, a sljedeća je na dodir\n• Poništite koliko daleko želite\n• Neobavezni savjet prikazuje sljedeći potez pobjedničke linije kada rješavač pronađe jednu i jasno kaže kada je ne pronađe; dodirnite ? da vidite zašto funkcionira\n• Nakon odabira karte, meki obrisi prikazuju slobodne karte koje s njom čine 13 (to možete isključiti)\n• Tihi pečati označavaju vaših prvih, 10., 25., 50. i 100. pobijeđenih ponuda\n• Jasne karte, s neobaveznim bojama za četiri boje znakova\n• Veći tekst, visoki kontrast, smanjeno kretanje i prekidači za zvuk i vibraciju\n• Igra se sprema nakon svakog poteza\n• Tekst igre dostupan je na 39 jezika (strojni prijevodi, čeka se pregled izvornih govornika); engleski je referenca\n\nNema tajmera, novca ni oklada. Kad je \"Samo rješive ponude\" isključeno, neke se ponude ne mogu očistiti.\n\nRadi offline. Bez oglasa, računa i prikupljanja podataka.",
+ "promotional_text": "Novo: rješive ponude, savjeti koji prate pobjedničku liniju i igra na 39 jezika. Bez oglasa, računa i tajmera.",
+ "release_notes": "Novo: uz uključeno \"Samo rješive ponude\", svaka ponuda ima pobjedničku liniju koju je pronašao ugrađeni rješavač. Savjeti prate pobjedničku liniju kada se pronađe. Meki obrisi pokazuju koje karte se mogu spojiti s odabranom. Tihi pečati označavaju prekretnice. Tekst igre sada je na 39 jezika."
+}

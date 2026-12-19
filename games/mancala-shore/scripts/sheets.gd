@@ -7,9 +7,11 @@ const P = preload("res://scripts/palette.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const AI = preload("res://scripts/ai.gd")
+const HelpSheet = preload("res://scripts/help_sheet.gd")
 
 var g: Control
 var sheet_layer: Control
+var _return_focus: Control = null
 
 
 func _init(owner: Control) -> void:
@@ -21,6 +23,10 @@ func close_all() -> void:
 		sheet_layer.remove_child(c)
 		c.queue_free()
 	sheet_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var back := _return_focus
+	_return_focus = null
+	if back != null and is_instance_valid(back) and back.is_inside_tree():
+		back.grab_focus()
 
 
 func _on_dim_input(e: InputEvent) -> void:
@@ -133,3 +139,22 @@ func open_result(title: String, body: String, recap: String = "", next_opp: int 
 	if next_opp >= 0:
 		g.btn(v, "Play %s next" % AI.NAMES[next_opp], g.play_next.bind(next_opp), "plain", false, 18)
 	g.btn(v, "Look at the board", close_all, "plain", false, 18)
+
+
+## The "?" help sheet: rules in three drawn steps, a key to every mark, and "Why?" for the
+## last hint. `return_focus` is given focus again when the sheet closes.
+func open_help(return_focus: Control = null) -> void:
+	var v := _sheet(true, true)
+	_return_focus = return_focus if is_instance_valid(return_focus) else null
+	var sc := ScrollContainer.new()
+	sc.name = "HelpScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(0, minf(g.get_viewport_rect().size.y * 0.7, 620.0))
+	v.add_child(sc)
+	var inner := VBoxContainer.new()
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner.add_theme_constant_override("separation", 10)
+	sc.add_child(inner)
+	HelpSheet.fill(inner, g, g.why_text())
+	var close: Button = g.btn(v, "Close", close_all, "plain", false, 18)
+	close.name = "HelpClose"

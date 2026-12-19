@@ -12,8 +12,8 @@
     "description": "A quiet, art-deco card room for learning and enjoying pinochle, two hands at a time.\n\nYour melds are found and highlighted for you: pinochle, marriages, the nine of trump and more. Score them once, then play 24 tricks against the Parlor Host. While cards remain in the stock you can play anything; once it's empty you must follow suit, and the game marks which cards you can legally play. Aces and tens win the most points, and the last trick is worth ten.\n\n• A two-hand practice variant with 48 cards, opening melds and 24 tricks, with rules listed in the menu\n• Melds explained in plain words, and legal cards ringed in brass\n• Tap a card you can't play and the game explains why\n• Meld and trick points shown separately, plus a clear summary after every deal\n• Optional four-colour suits, Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThis is not partnership or auction pinochle, and there are no stakes, money or wagers.\n\nPlays offline. No ads, no account and no data collection.",
     "keywords": "card game,meld,trick taking,two hand,double deck,classic cards,trump,offline,four color",
     "release_notes": "Version 1.0.2: the pinochle meld now correctly pays for the jack of diamonds with the queen of spades. Meld chips name their cards. New Suggest button offers one card with a reason. Once the stock is empty, a line shows how many aces, tens and trumps are still out. Trick points float to the winner, and the deal summary keeps your best meld and best deal.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pinochle-parlor/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/pinochle-parlor/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "review_items": {
       "purpose": "Pinochle Parlor: Card Game is a two-hand pinochle card game: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
       "setup": "no account, login, sample file or configuration. Launch the app and a deal against the computer starts with a short guide. Your melds are found and scored for you; then tap a card to play each of the 24 tricks, with legal cards marked. The rules of this two-hand variant are listed in the menu. Progress is saved on the device only.",
@@ -24,8 +24,8 @@
     "title": "Pinochle Parlor",
     "short_description": "Two-hand pinochle practice with melds highlighted and legal cards marked.",
     "full_description": "A quiet, art-deco card room for learning and enjoying pinochle, two hands at a time.\n\nYour melds are found and highlighted for you: pinochle, marriages, the nine of trump and more. Score them once, then play 24 tricks against the Parlor Host. While cards remain in the stock you can play anything; once it's empty you must follow suit, and the game marks which cards you can legally play. Aces and tens win the most points, and the last trick is worth ten.\n\n• A two-hand practice variant with 48 cards, opening melds and 24 tricks, with rules listed in the menu\n• Melds explained in plain words, and legal cards ringed in brass\n• Tap a card you can't play and the game explains why\n• Meld and trick points shown separately, plus a clear summary after every deal\n• Optional four-colour suits, Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThis is not partnership or auction pinochle, and there are no stakes, money or wagers.\n\nPlays offline. No ads, no account and no data collection.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/pinochle-parlor/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/pinochle-parlor/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {

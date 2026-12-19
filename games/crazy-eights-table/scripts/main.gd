@@ -41,6 +41,7 @@ const AI_DELAY := 0.8
 var hand_no := 1
 var opponents := 1
 var draw_one := false
+var actions := false  # house rule: 2 draws two, queen skips, ace reverses
 var single := false
 var scores: Array = [0, 0]
 var st: Dictionary = {}
@@ -57,6 +58,8 @@ var four_colour := false
 var instant := false
 var games_played := 0
 var games_won := 0
+var hands_played := 0
+var hands_won := 0
 var opp_anchors: Array = []
 var pending: Variant = null
 
@@ -156,6 +159,7 @@ func _load() -> void:
 	hand_no = _int_or(s.get("hand_no"), 1, 999999, 1)
 	opponents = _int_or(s.get("opponents"), 1, 3, 1)
 	draw_one = s.get("draw_one", false) == true
+	actions = s.get("actions", false) == true
 	single = s.get("single", false) == true
 	var sc: Variant = s.get("scores")
 	scores = _zero_scores()
@@ -169,6 +173,8 @@ func _load() -> void:
 	look["four_color"] = four_colour
 	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
+	hands_played = _int_or(s.get("hands_played"), 0, 1000000, 0)
+	hands_won = _int_or(s.get("hands_won"), 0, hands_played, 0)
 	pending = s.get("game")
 
 
@@ -184,6 +190,7 @@ func _restore(g: Dictionary) -> bool:
 		return false
 	st = restored
 	st["draw_one"] = draw_one
+	st["actions"] = actions
 	hand_no = int(st["number"]) if int(st["number"]) >= 1 else hand_no
 	undo_stack.clear()
 	var hist: Variant = g.get("undo", [])
@@ -200,9 +207,10 @@ func _restore(g: Dictionary) -> bool:
 
 
 func persist() -> void:
-	save_data({"hand_no": hand_no, "opponents": opponents, "draw_one": draw_one, "single": single, "scores": scores,
+	save_data({"hand_no": hand_no, "opponents": opponents, "draw_one": draw_one, "actions": actions, "single": single, "scores": scores,
 		"coach": coach_step, "reduced_motion": reduced_motion, "four_colour": four_colour,
-		"games_played": games_played, "games_won": games_won, "game": snapshot()})
+		"games_played": games_played, "games_won": games_won,
+		"hands_played": hands_played, "hands_won": hands_won, "game": snapshot()})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -376,7 +384,7 @@ func start_hand(n: int) -> void:
 	hand_no = clampi(n, 1, 999999)
 	if scores.size() != players():
 		scores = _zero_scores()
-	st = R.deal(hand_no, players(), draw_one)
+	st = R.deal(hand_no, players(), draw_one, actions)
 	undo_stack.clear()
 	_clear_marks()
 	why_text = ""
@@ -421,6 +429,18 @@ func set_draw_one(on: bool) -> void:
 	render()
 
 
+## Action cards take effect at once, like the other house rule. Turning them off puts the
+## direction back to clockwise.
+func set_actions(on: bool) -> void:
+	actions = on
+	if not st.is_empty():
+		st["actions"] = on
+		if not on:
+			st["dir"] = 1
+	persist()
+	render()
+
+
 func set_single(on: bool) -> void:
 	single = on
 	persist()
@@ -444,6 +464,9 @@ func undo() -> void:
 		return
 	st = undo_stack.pop_back()
 	st["draw_one"] = draw_one
+	st["actions"] = actions
+	if not actions:
+		st["dir"] = 1
 	_clear_marks()
 	note = ""
 	sheets.close_sheets()
@@ -513,7 +536,7 @@ func tap_card(c: int) -> void:
 	st = R.play(st, 0, c)
 	_coach_play(R.is_eight(c))
 	_clear_marks()
-	note = ""
+	note = _my_effect_note(c)
 	Feedback.play("place", self)
 	persist()
 	if st["phase"] == "over":
@@ -537,6 +560,9 @@ func choose_suit(s: int) -> void:
 	sheets.close_sheets()
 	Feedback.play("tap", self)
 	persist()
+	if st["phase"] == "over":
+		_end_hand()
+		return
 	render()
 	_ai_turn()
 
@@ -581,6 +607,9 @@ func _coach_play(eight: bool) -> void:
 func _end_hand() -> void:
 	var res: Dictionary = st["result"]
 	scores = R.add_score(scores, res)
+	hands_played += 1
+	if int(res["winner"]) == 0:
+		hands_won += 1
 	if match_over():
 		games_played += 1
 		if R.match_winner(scores, single, int(res["winner"])) == 0:
@@ -633,6 +662,9 @@ func _ai_play() -> void:
 			parts.append("played 8, chose %s" % R.SUIT_WORD[s])
 		else:
 			parts.append("played %s" % R.name_of(card))
+			var effect := _effect_note(card, who)
+			if effect != "":
+				parts.append(effect)
 	else:
 		st = R.pass_turn(st, who)
 		parts.append("passed")
@@ -648,6 +680,31 @@ func _ai_play() -> void:
 	else:
 		busy = false
 		render()
+
+
+## What an action card just did, in a few words ("you draw two", "skips Ben", "turns play").
+## Call right after `R.play`, when the turn has already moved on.
+func _effect_note(card: int, who: int) -> String:
+	var act := R.action_of(st, card)
+	if act == "" or st["phase"] == "over":
+		return ""
+	if act == "reverse":
+		return "turns play"
+	var victim := R.next_seat(st, who)
+	if act == "skip":
+		return "skips %s" % ("you" if victim == 0 else pname(victim))
+	return "you draw two" if victim == 0 else "%s draws two" % pname(victim)
+
+
+## The status line after you play an action card ("Ben misses a turn."), or "".
+func _my_effect_note(card: int) -> String:
+	var act := R.action_of(st, card)
+	if act == "" or st["phase"] != "play":
+		return ""
+	if act == "reverse":
+		return "Play turns around."
+	var victim := pname(R.next_seat(st, 0))
+	return ("%s misses a turn." if act == "skip" else "%s draws two and misses a turn.") % victim
 
 
 # ── hint ────────────────────────────────────────────────────────────────────

@@ -1,0 +1,10 @@
+{
+ "lang": "en",
+ "status": "English master (source text, not a translation)",
+ "subtitle": "Logic Puzzle, No Guess, No Ads",
+ "keywords": "mine,sweeper,mines,sweep,bomb,flag,classic,retro,brain,daily,grid,large print,big,undo,hint,wifi",
+ "short_description": "Offline Minesweeper with no-guess boards. Hold to flag. No ads, no timer.",
+ "description": "Classic Minesweeper you can finish by logic. Every board is checked by a solver so it can be cleared without a lucky guess: no 50/50 at the end. Play offline with no ads, no timer and no account.\n\n• Hold a square to flag it, tap to dig. Prefer one tap per action? Switch to Flag mode instead\n• Tap a number whose flags are all set to open the squares around it\n• Your first tap is always safe and opens an area\n• Three board sizes made for a phone, plus a daily board for each size\n• Badges at 10, 25, 50, 100, 150 and 200 boards; a missed day never costs you anything\n• Hints open a square the numbers prove safe, and \"Why?\" explains the reasoning in one sentence\n• Dug a mine? The board shows the number that proved it, in one calm sentence\n• Unlimited undo while you play, and one undo after a mine\n• Numbers carry dots as well as colour; large squares, high contrast and larger text are built in\n• An optional timer, off unless you turn it on\n• Menus, rules and hints in 76 languages\n\nNo accounts, purchases or tracking. Your game saves on your device.",
+ "promotional_text": "Every board can be cleared by logic, with no 50/50 guess. Now in 76 languages, with badges and a calm reason after a mine. No ads.",
+ "release_notes": "After a mine, the board shows the number that proved it, in one calm sentence. A swept field now blooms into flowers. Badges at 10, 25, 50, 100, 150 and 200 boards, and a gentle daily line. Menus, rules and hints in 76 languages."
+}

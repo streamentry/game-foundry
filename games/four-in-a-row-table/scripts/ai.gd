@@ -5,7 +5,9 @@ extends RefCounted
 ## equal scores go to the column nearest the middle.
 
 const R = preload("res://scripts/rules.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
+## Level names are source keys: translate at the point of display (I18n.t).
 const LEVEL_NAMES := ["Easy", "Medium", "Hard"]
 const DEPTHS := [0, 4, 7]
 const ORDER := [3, 2, 4, 1, 5, 0, 6]
@@ -14,6 +16,18 @@ const BOTTOM := (1 << 0) | (1 << 7) | (1 << 14) | (1 << 21) | (1 << 28) | (1 << 
 const BOARD := BOTTOM * 63
 const CENTER := 63 << 21
 const NEAR_CENTER := (63 << 14) | (63 << 28)
+## Hint sentences by reason, filled with `%` from R.phrase() columns. Each stays at or
+## under 18 words, so a translation pass can wrap them one by one.
+const REASONS := {
+	"win": "Play %s. It completes four in a row and wins.",
+	"block": "Play %s. It stops the other player from making four.",
+	"double": "Play %s. It makes two places to win at once.",
+	"avoid": "Play %s, not %s: that lets them win.",
+	"line": "Play %s. It builds a line of %d that can grow to four.",
+	"lost": "Play %s. Every column is risky now; this one risks least.",
+	"middle": "Play %s. It holds the middle, where most lines of four pass.",
+	"safe": "Play %s. It gives the other player no quick win.",
+}
 
 
 # ── bitboards ───────────────────────────────────────────────────────────────
@@ -193,21 +207,53 @@ static func pick(st: Dictionary, level: int) -> int:
 static func hint(st: Dictionary) -> Dictionary:
 	if st["over"]:
 		return {"col": -1, "why": ""}
-	var me: int = st["turn"]
 	var col := best_col(st, 6)
+	var reason := hint_reason(st, col)
+	var template: String = REASONS[reason["key"]]
+	return {"col": col, "why": I18n.t(template) % reason["args"]}
+
+
+## Why playing `col` is good, as a REASONS key and its format arguments. The first
+## reason that holds is used, and each sentence is true for the position.
+static func hint_reason(st: Dictionary, col: int) -> Dictionary:
+	var me: int = st["turn"]
+	var other := R.other(me)
 	var where := R.phrase(col)
-	var why := "Play %s. It keeps you near the middle and gives no quick win away." % where
 	if col in R.winning_cols(st, me):
-		why = "Play %s. It completes four in a row and wins." % where
-	elif col in R.winning_cols(st, R.other(me)):
-		why = "Play %s. It stops the other player from making four." % where
-	else:
-		var after := R.drop(st, col)
-		var r := R.landing_row(st["grid"], col)
-		var run := _longest(after["grid"], r, col, me)
-		if run >= 3:
-			why = "Play %s. It builds a line of %d that can grow to four." % [where, run]
-	return {"col": col, "why": why}
+		return {"key": "win", "args": [where]}
+	if col in R.winning_cols(st, other):
+		return {"key": "block", "args": [where]}
+	var after := R.drop(st, col)
+	var mine := R.copy(after)
+	mine["turn"] = me
+	if R.winning_cols(mine, me).size() >= 2:
+		return {"key": "double", "args": [where]}
+	var gives_win := col in R.winning_cols(after, other)
+	if not gives_win:
+		var x := _avoid_column(st, col)
+		if x >= 0:
+			return {"key": "avoid", "args": [where, R.phrase(x)]}
+	var run := _longest(after["grid"], R.landing_row(st["grid"], col), col, me)
+	if run >= 3:
+		return {"key": "line", "args": [where, run]}
+	if gives_win:
+		return {"key": "lost", "args": [where]}
+	if col in [2, 3, 4]:
+		return {"key": "middle", "args": [where]}
+	return {"key": "safe", "args": [where]}
+
+
+## A column other than `col` where a disc would let the other player win on the very
+## next move in that column, nearest the middle first; -1 when there is none.
+static func _avoid_column(st: Dictionary, col: int) -> int:
+	var other := R.other(st["turn"])
+	for x in ORDER:
+		if x == col or not R.can_drop(st, x):
+			continue
+		var after := R.drop(st, x)
+		if not after["over"] and x in R.winning_cols(after, other):
+			return x
+	return -1
 
 
 static func _longest(grid: Array, r: int, c: int, p: int) -> int:

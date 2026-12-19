@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Euchre",
+  "also_called": [],
+  "seo_title": "Euchre Offline vs Computer, No Ads | Euchre Table",
+  "meta_description": "Euchre Table is a free, offline euchre game: you and a computer partner against two computer opponents. No ads, no timer and no account.",
+  "answer": "Euchre Table is a free, offline partnership euchre game. You and a computer partner play a 24-card euchre hand against two computer opponents, to 10 points or a short game to 5. Each hand has two rounds of trump calling, stick the dealer and the option to go alone. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "Each player gets five cards from a 24-card deck, and the next card is turned face up. Going round from the dealer's left, each player may order it up as trump or pass. If it is ordered up, the dealer takes it and discards one.",
+    "If everyone passes, each player may name any other suit or pass. If everyone passes again, the dealer must name a suit. The caller may go alone, and then the partner sits out.",
+    "Follow the suit led if you can. Trump beats every other suit. The jack of trump is the right bower, the highest card, and the other jack of its colour is the left bower, which counts as trump.",
+    "The calling side takes 3 or 4 tricks for 1 point, or all 5 for 2 points (4 if alone). Taking fewer than 3 is a euchre, and the other side scores 2.",
+    "The first side to 10 points wins. Turn on Short game: first to 5 in the menu to play a shorter match."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What is stick the dealer?",
+      "text": "In the second round, if every player passes, the dealer must name a suit. This means every hand has a trump suit and is played out, so no hand is thrown in."
+    },
+    {
+      "heading": "How is a euchre hand scored?",
+      "text": "The calling side scores 1 point for 3 or 4 tricks and 2 for all 5. A lone caller who takes all 5 scores 4. If the calling side takes fewer than 3 tricks, the other side scores 2. The scoring sheet at the end of each hand lists the points, euchres and marches."
+    },
+    {
+      "heading": "Which euchre rules does this build use?",
+      "text": "Euchre Table plays one house version: four players in two partnerships, 24 cards, two rounds of trump calling, stick the dealer and going alone. It has no farmer's hand, no next or going under, and no jokers."
+    }
+  ],
+  "tips": [
+    "Before you call, count your trumps and check whether you hold either jack. Holding both bowers gives you two tricks that no other card can beat.",
+    "When your partner calls trump, lead trump early to draw out the opponents' trumps, then play your side suits.",
+    "A left bower counts as trump, not as its printed suit. If its printed suit is led, you cannot follow with it.",
+    "If you are unsure of a play, press Hint to see the card on the table, then tap ? and Why? to read the reason."
+  ],
+  "faq": [
+    {
+      "q": "Who is my partner in Euchre Table?",
+      "a": "A computer partner who sits across the table. You and your partner play together against the two computer opponents, West and East."
+    },
+    {
+      "q": "Can I go alone?",
+      "a": "Yes. A caller may go alone for the chance of 4 points. Your partner then sits out and the hand is played by three players."
+    },
+    {
+      "q": "What do the rings under each name mean?",
+      "a": "The rings under each name fill as that player wins tricks, five in a hand. A trump badge shows the trump suit and stays a hollow ring until trump is named."
+    },
+    {
+      "q": "Can I undo a call or a card?",
+      "a": "Yes. Undo steps back over your last call or card. The Last trick button shows the cards just played and who won them."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "four players in two partnerships, 24 cards, five each, turned card, order up and pass, stick the dealer, going alone, no farmer's hand, no next, no going under, no jokers",
+      "file": "games/euchre-table/README.md"
+    },
+    {
+      "claim": "deck size 24, ranks, right and left bower, follow suit, trick winner, scoring for 3 or 4 tricks, all 5, alone 4, euchre 2",
+      "file": "games/euchre-table/scripts/rules.gd"
+    },
+    {
+      "claim": "targets 10 and 5, undo depth, Short game toggle, Hint and Why",
+      "file": "games/euchre-table/scripts/main.gd"
+    },
+    {
+      "claim": "help sheet steps, key of rings, hollow and filled ring, Short game toggle text, Last trick button, Why section",
+      "file": "games/euchre-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "partner sits across the table, computer hint reasons",
+      "file": "games/euchre-table/scripts/ai.gd"
+    },
+    {
+      "claim": "offline, no ads, no timer, no wagers, no account, short game to 5, Last trick, scoring sheet, hint",
+      "file": "games/euchre-table/docs/store/en-US.json"
+    }
+  ]
+}

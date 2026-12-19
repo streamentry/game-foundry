@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Aknakereső, reklám nélkül",
+ "keywords": "minesweeper,mine,bomba,zászló,klasszikus,retro,napi,rács,nagy betűs,visszavonás,offline",
+ "short_description": "Offline aknakereső, találgatás nélkül. Nyomva tartva zászló. Nincs reklám.",
+ "description": "A klasszikus aknakereső, amelyet logikával lehet befejezni. Minden feladványt megoldóprogram ellenőriz, így szerencsés tippelés nélkül is kitisztítható: a végén nincs 50/50. Játsszon offline, reklám, időzítő és fiók nélkül.\n\n• Tartsa lenyomva a mezőt zászlóhoz, koppintson a feltáráshoz. Inkább egy koppintás legyen minden művelet? Váltson Zászló módra\n• Koppintson olyan számra, amelynek minden zászlója be van jelölve, így a környező mezők kinyílnak\n• Az első koppintás mindig biztonságos, és egy területet nyit meg\n• Három feladvány-méret telefonra szabva, és minden mérethez egy napi feladvány\n• Jelvények 10, 25, 50, 100, 150 és 200 feladványnál; egy kihagyott nap soha nem von el semmit\n• A tippek olyan mezőt nyitnak meg, amelyről a számok bizonyítják, hogy biztonságos; a „Miért?” egy mondatban indokolja\n• Aknára lépett? A feladvány megmutatja a számot, amely ezt bizonyította, egyetlen nyugodt mondatban\n• Korlátlan visszavonás játék közben, és egy visszavonás aknára lépés után\n• A számok a színen kívül pontokat is mutatnak; a nagy mezők, az erős kontraszt és a nagyobb szöveg be van építve\n• Opcionális időzítő, alapesetben kikapcsolva\n• Menük, szabályok és tippek 76 nyelven\n\nNincs fiók, vásárlás vagy követés. A játék az eszközén mentődik.",
+ "promotional_text": "Új: tartsa lenyomva a mezőt zászlóhoz. Minden feladvány logikával megoldható, találgatás nélkül. Jelvények és nyugodt magyarázat aknára lépés után. Nincs reklám.",
+ "release_notes": "Tartsa lenyomva a mezőt: köré gyűrű töltődik, majd a zászló leesik. Aknára lépés után a feladvány megmutatja a számot, amely ezt bizonyította, egy nyugodt mondatban. A megtisztított pálya most virágokkal nyílik ki. Jelvények 10, 25, 50, 100, 150 és 200 feladványnál, és egy finom napi sor. Menük, szabályok és tippek 76 nyelven."
+}

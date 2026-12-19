@@ -1,0 +1,10 @@
+{
+ "lang": "ro",
+ "status": "machine translation — native review pending",
+ "subtitle": "Fără ghicit, fără reclame",
+ "keywords": "minesweeper,logică,mine,bombă,steag,clasic,retro,zilnic,grilă,anulează,indiciu,offline,wifi",
+ "short_description": "Offline, fără ghicit. Ține apăsat pentru steag. Fără reclame, fără cronometru.",
+ "description": "Minesweeper clasic pe care îl poți termina cu logică. Fiecare tablă este verificată de un solver, deci poate fi curățată fără o ghicire norocoasă: fără 50/50 la final. Joacă offline, fără reclame, fără cronometru și fără cont.\n\n• Ține apăsat o celulă ca să pui steag, atinge ca s-o deschizi. Preferi o atingere pentru fiecare acțiune? Treci în modul Steag\n• Atinge un număr ale cărui steaguri sunt toate puse ca să deschizi celulele din jur\n• Prima atingere este mereu sigură și deschide o zonă\n• Trei dimensiuni de tablă potrivite pentru telefon, plus o tablă zilnică pentru fiecare dimensiune\n• Insigne la 10, 25, 50, 100, 150 și 200 de table; o zi ratată nu te costă nimic\n• Indiciile deschid o celulă pe care numerele o dovedesc sigură, iar „De ce?” explică raționamentul într-o propoziție\n• Ai deschis o mină? Tabla arată numărul care a dovedit asta, într-o propoziție calmă\n• Anulare nelimitată în timpul jocului și o anulare după o mină\n• Numerele au puncte pe lângă culoare; celulele mari, contrastul ridicat și textul mai mare sunt incluse\n• Un cronometru opțional, dezactivat până îl pornești\n• Meniuri, reguli și indicii în 76 de limbi\n\nFără conturi, achiziții sau urmărire. Jocul tău se salvează pe dispozitiv.",
+ "promotional_text": "Nou: ține apăsată o celulă ca să pui steag. Fiecare tablă se poate termina cu logică, fără ghicire 50/50. Insigne și explicație calmă după o mină. Fără reclame.",
+ "release_notes": "Ține apăsată o celulă ca să pui steag: un inel se umple în jurul celulei, apoi steagul cade. După ce deschizi o mină, tabla arată numărul care a dovedit asta, într-o propoziție calmă. Câmpul curățat înflorește acum. Insigne la 10, 25, 50, 100, 150 și 200 de table, plus o linie zilnică blândă. Meniuri, reguli și indicii în 76 de limbi."
+}

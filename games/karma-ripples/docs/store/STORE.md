@@ -7,7 +7,7 @@ Hand-written view of `en-US.json` beside this file. Edit the JSON first, then th
 - Bundle / package: `com.streamentry.karmaripples` · version 0.1.0
 - App Store Connect Apple ID: none yet
 - Google Play app ID: None
-- Support: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/karma-ripples/ · Privacy: https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/
+- Support: https://runlumi.app/games/karma-ripples/ · Privacy: https://runlumi.app/games/privacy/
 
 ## App Store (en-US)
 

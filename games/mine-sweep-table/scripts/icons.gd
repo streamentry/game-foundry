@@ -2,13 +2,15 @@ extends RefCounted
 ## Original vector icons for Mine Sweep Table, drawn with canvas primitives so they stay crisp
 ## at every size and carry no copied artwork. Call `Icons.draw(self, kind, rect, ink, accent)` from
 ## a CanvasItem's _draw. Kinds: burr (a mine), pennant (a flag), trowel (reveal mode), undo,
-## bulb (hint), clock, stamp, cross.
+## bulb (hint), clock, stamp, cross, flower (a mine cleared on a won board).
 
 
 static func draw(ci: CanvasItem, kind: String, rect: Rect2, ink: Color, accent: Color) -> void:
 	match kind:
 		"burr":
 			_burr(ci, rect, ink, accent)
+		"flower":
+			_flower(ci, rect, ink, accent)
 		"pennant":
 			_pennant(ci, rect, ink, accent)
 		"trowel":
@@ -46,6 +48,23 @@ static func _burr(ci: CanvasItem, rect: Rect2, ink: Color, accent: Color) -> voi
 	ci.draw_circle(c, r * 0.46, ink)
 	ci.draw_circle(c, r * 0.30, accent)
 	ci.draw_circle(c + Vector2(-r * 0.10, -r * 0.10), r * 0.09, Color(1, 1, 1, 0.85))
+
+
+## A paper flower: five rounded accent petals with an ink outline and an ink centre. The outline
+## keeps the shape legible in greyscale. Drawn where a mine was on a swept board.
+static func _flower(ci: CanvasItem, rect: Rect2, ink: Color, accent: Color) -> void:
+	var u := _unit(rect)
+	var c := rect.get_center()
+	var reach := u * 0.25
+	var pr := u * 0.20
+	var w := maxf(1.5, u * 0.045)
+	for k in 5:
+		var a := TAU * k / 5.0 - PI / 2.0
+		ci.draw_circle(c + Vector2(cos(a), sin(a)) * reach, pr, accent)
+	for k in 5:
+		var a := TAU * k / 5.0 - PI / 2.0
+		ci.draw_arc(c + Vector2(cos(a), sin(a)) * reach, pr, 0.0, TAU, 20, ink, w, true)
+	ci.draw_circle(c, u * 0.12, ink)
 
 
 ## A swallow-tail pennant on a pole with a foot.

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Hanafuda",
+  "also_called": [
+    "Koi-koi"
+  ],
+  "seo_title": "Hanafuda Offline vs Computer, No Ads | Hanafuda Garden",
+  "meta_description": "Hanafuda Garden is free, offline koi-koi style hanafuda against a computer over six rounds, with clear Stop and Koi-koi keys. No ads.",
+  "answer": "Hanafuda Garden is a free, offline hanafuda card game in a koi-koi style. You play six rounds against the computer, capturing cards that share a month and scoring sets of brights, animals, ribbons and plain cards. Each card shows its month, its category as a word and a shape, so colour is never the only clue. There are no ads, no account and no data collection.",
+  "how_to_play": [
+    "Each player is dealt 8 cards, and 8 more are laid on the table. Each card shows its month number and name, its category and a shape.",
+    "On your turn, play a card from your hand. If it shares a month with a card on the table, capture the matching card. If two match, choose one. If three match, you take all three.",
+    "Then draw the top card of the deck and capture the same way, or leave it on the table if nothing matches.",
+    "When you complete a new scoring set, choose Stop to score the round, or Koi-koi to play on for more. Koi-koi carries a risk, explained below.",
+    "The computer stops at its first scoring set. After six rounds, the higher total wins the match."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How are the sets scored?",
+      "text": "Five brights score 10, four brights score 8, or 7 when the rain bright is one of them. Three brights without the rain bright score 5. Boar, deer and butterfly score 5, using the peony, bush clover and maple animal cards. Three red ribbons of pine, plum and cherry score 5, and three blue ribbons of peony, chrysanthemum and maple score 5. Five or more animals score 1 point for each animal past four, five or more ribbons score 1 for each past four, and ten or more plain cards score 1 for each past nine."
+    },
+    {
+      "heading": "What does Koi-koi risk?",
+      "text": "Koi-koi keeps the round going, and the computer then takes its turn. The computer stops at its first scoring set. If it forms one, the computer scores that set and you score nothing for the round."
+    },
+    {
+      "heading": "Which hanafuda rules does this build use?",
+      "text": "Hanafuda Garden uses practice rules for learning and relaxed play. It has no sake-view or multiplier variants, no bonus for the opening hand and no doubling for koi-koi. If four cards of one month are dealt to the table, the table is dealt again. Regional and competitive rules are not included."
+    }
+  ],
+  "tips": [
+    "Tap a card in your hand once to see which table cards it matches, then tap again to play it.",
+    "When two cards match, take the one that builds a set you are working on, not only the one with the most points.",
+    "Check the Nearest set line to see which set is closest, and draw towards it.",
+    "Koi-koi keeps the round going, but the computer stops at its first set, so only say Koi-koi when your next capture is likely to score more."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Hanafuda Garden?",
+      "a": "A computer opponent on your device. It chooses its cards from its own hand and the table, and it does not look at your hand."
+    },
+    {
+      "q": "How many rounds make a match?",
+      "a": "Six rounds. Scores carry from one round to the next, and the higher total after the sixth round wins."
+    },
+    {
+      "q": "Is this the traditional hanafuda game?",
+      "a": "No. It is a koi-koi style practice game with its own card text, and it does not include the sake-view or multiplier variants."
+    },
+    {
+      "q": "How do I know what a card is?",
+      "a": "Each card shows its month number and name, its category as a word, and a shape, so you can tell the cards apart without relying on colour."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "48-card deck, eight cards each and eight to the table, capture rules for one two and three matches, redeal when four of a month are on the table, yaku values for brights, boar deer butterfly, red poetry, blue ribbons, animals, ribbons, plain cards, koi-koi and computer stops at first yaku, six rounds, no sake-view or multipliers, practice rules",
+      "file": "games/hanafuda-garden/README.md"
+    },
+    {
+      "claim": "card list with months, plants and categories, capture logic, yaku values, rain bright, boar deer butterfly cards 20 24 36, redeal rule, priority and choose_card",
+      "file": "games/hanafuda-garden/scripts/rules.gd"
+    },
+    {
+      "claim": "boar deer butterfly peony clover and maple animals, red ribbons pine plum cherry, blue ribbons peony chrysanthemum maple, progress entries and nearest set text",
+      "file": "games/hanafuda-garden/scripts/guide.gd"
+    },
+    {
+      "claim": "six rounds, computer finishes round on first yaku, points awarded to the winner of the round only, koi-koi and stop, Nearest set line shown, practice rules text",
+      "file": "games/hanafuda-garden/scripts/main.gd"
+    },
+    {
+      "claim": "offline, no ads, no account, no data collection, no stakes or wagers, koi-koi style, six rounds, original card art with month number and name, category word and shape, Stop and Koi-koi explained",
+      "file": "games/hanafuda-garden/docs/store/en-US.json"
+    }
+  ]
+}

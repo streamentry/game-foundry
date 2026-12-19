@@ -158,15 +158,19 @@
  "kakuro-compass": [
   [
    "launch",
-   "Two clues. One number."
+   "Kakuro cross sums, no ads"
   ],
   [
-   "mid",
-   "The compass narrows every square"
+   "hint",
+   "Hints point to the square first"
+  ],
+  [
+   "help",
+   "Rules and a key, one tap away"
   ],
   [
    "solved",
-   "120 boards, no timer"
+   "120 boards. No timer."
   ]
  ],
  "pinochle-parlor": [
@@ -189,20 +193,20 @@
  ],
  "checkers-porch": [
   [
-   "launch",
-   "Classic checkers, calm and clear"
+   "two",
+   "Two players on one phone"
   ],
   [
    "mid",
-   "Play June, Walt or Rosa"
+   "Or play June, Walt or Rosa"
   ],
   [
    "jump",
    "When a jump is open, you are told"
   ],
   [
-   "crown",
-   "Reach the far row, earn a crown"
+   "help",
+   "Rules and a key, one tap away"
   ],
   [
    "menu",
@@ -325,6 +329,10 @@
  ],
  "word-search-shores": [
   [
+   "large",
+   "Large print, high contrast, no ads"
+  ],
+  [
    "mid",
    "Tap the first letter, then the last"
   ],
@@ -355,6 +363,10 @@
    "See who is winning the trick"
   ],
   [
+   "last",
+   "Missed a trick? See it again"
+  ],
+  [
    "hand",
    "Every hand scored line by line"
   ],
@@ -375,6 +387,10 @@
   [
    "mid",
    "See who is winning the trick"
+  ],
+  [
+   "moon",
+   "A crescent marks a moon run"
   ],
   [
    "hand",
@@ -399,6 +415,10 @@
    "See who is winning the trick"
   ],
   [
+   "last",
+   "Look back at the last trick"
+  ],
+  [
    "hand",
    "Callers need three tricks"
   ],
@@ -418,25 +438,37 @@
   ],
   [
    "mid",
-   "Hints show the move"
+   "Hints follow a winning line"
   ],
   [
-   "help",
-   "Rules and hints, one tap away"
+   "fit",
+   "See where each card can go"
   ],
   [
-   "win",
-   "Clear the table, deal by deal"
+   "daily",
+   "A new daily deal, checked winnable"
+  ],
+  [
+   "seal",
+   "Quiet seals for deals won"
   ]
  ],
  "pyramid-table": [
   [
    "launch",
-   "No timer, no ads"
+   "Every deal you get can be won"
+  ],
+  [
+   "pairs",
+   "See which cards make 13"
   ],
   [
    "mid",
-   "Hints show the move"
+   "Hints follow a winning line"
+  ],
+  [
+   "seal",
+   "Calm seals for milestones"
   ],
   [
    "help",
@@ -471,6 +503,10 @@
    "No timer, no ads"
   ],
   [
+   "ready",
+   "See when you can knock"
+  ],
+  [
    "mid",
    "Hints show the move"
   ],
@@ -503,20 +539,28 @@
  ],
  "mine-sweep-table": [
   [
-   "launch",
-   "No timer, no ads"
-  ],
-  [
    "mid",
-   "Hints show the move"
+   "No ads, no forced guess"
   ],
   [
-   "help",
-   "Rules one tap away"
+   "lose",
+   "See which number proved it"
   ],
   [
-   "win",
-   "Sweep the board"
+   "swept",
+   "A swept field blooms"
+  ],
+  [
+   "hold",
+   "Hold a square to flag"
+  ],
+  [
+   "menu",
+   "Badges and a daily board"
+  ],
+  [
+   "mid@ja",
+   "Menus and hints in 76 languages"
   ]
  ],
  "dominoes-table": [
@@ -563,6 +607,10 @@
   [
    "mid",
    "Hints show the move"
+  ],
+  [
+   "actionplay",
+   "Optional draw two, skip, reverse"
   ],
   [
    "help",
@@ -634,7 +682,15 @@
   ],
   [
    "mid",
+   "Cage sums show what fits"
+  ],
+  [
+   "hint",
    "Hints show the move"
+  ],
+  [
+   "journey",
+   "Sixty boards, plus one a day"
   ],
   [
    "help",
@@ -643,6 +699,28 @@
   [
    "win",
    "Solve the cages"
+  ]
+ ],
+ "nonogram-canvas": [
+  [
+   "solved",
+   "Every board reveals a picture"
+  ],
+  [
+   "mid",
+   "Fill squares to match the numbers"
+  ],
+  [
+   "help",
+   "Rules and a key, one tap away"
+  ],
+  [
+   "hint",
+   "Hints point before they fill"
+  ],
+  [
+   "daily",
+   "A shared board every day. No ads."
   ]
  ]
 }

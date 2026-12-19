@@ -7,6 +7,7 @@ const R = preload("res://scripts/rules.gd")
 const Pal = preload("res://scripts/palette.gd")
 const Cell = preload("res://scripts/cell.gd")
 const Display = preload("res://scripts/kit/display.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const PAD := 3.0
 const MIN_CELL := 38.0
@@ -57,7 +58,8 @@ func rebuild(w: int, h: int) -> void:
 	for i in w * h:
 		var c := Cell.new()
 		c.setup(host.f_num)
-		c.pressed.connect(host.tap_cell.bind(i))
+		c.tapped.connect(host.tap_cell.bind(i))
+		c.held.connect(host.hold_cell.bind(i))
 		root.add_child(c)
 		cells.append(c)
 	root.custom_minimum_size.y = rows * TOUCH + PAD * 2.0
@@ -113,21 +115,26 @@ func kind_of(st: Dictionary, i: int, cnt: Array, mine_at: Dictionary) -> String:
 
 
 func describe(kind: String, n: int, i: int) -> String:
-	var where := "Row %d, column %d" % [i / cols + 1, i % cols + 1]
+	var row := i / cols + 1
+	var col := i % cols + 1
 	match kind:
 		"hidden":
-			return "%s, hidden square" % where
+			return I18n.t("Row %d, column %d, hidden square") % [row, col]
 		"flag":
-			return "%s, flag" % where
+			return I18n.t("Row %d, column %d, flag") % [row, col]
 		"num":
-			return "%s, %d mine%s nearby" % [where, n, "" if n == 1 else "s"]
+			if n == 1:
+				return I18n.t("Row %d, column %d, 1 mine nearby") % [row, col]
+			return I18n.t("Row %d, column %d, %d mines nearby") % [row, col, n]
 		"open":
-			return "%s, empty, no mines nearby" % where
+			return I18n.t("Row %d, column %d, empty, no mines nearby") % [row, col]
 		"mine":
-			return "%s, mine" % where
+			return I18n.t("Row %d, column %d, mine") % [row, col]
+		"cleared":
+			return I18n.t("Row %d, column %d, mine, cleared") % [row, col]
 		"boom":
-			return "%s, mine you dug" % where
-	return "%s, flag on a square with no mine" % where
+			return I18n.t("Row %d, column %d, mine you dug") % [row, col]
+	return I18n.t("Row %d, column %d, flag on a square with no mine") % [row, col]
 
 
 func update(st: Dictionary, hint_cell: int, anchors: Array) -> void:
@@ -141,10 +148,13 @@ func update(st: Dictionary, hint_cell: int, anchors: Array) -> void:
 		var c: Control = cells[i]
 		var k := kind_of(st, i, cnt, mine_at)
 		var n: int = maxi(0, int(cnt[i]))
+		# A mine on a won board is a cleared mine: it blooms (state-derived, so a new board clears it).
+		var bloomed: bool = st["phase"] == "won" and mine_at.has(i)
 		c.kind = k
 		c.num = n if k == "num" else 0
 		c.lit = i == hint_cell
 		c.clue = anchors.has(i)
 		c.high_contrast = Display.high_contrast
-		c.accessibility_name = describe(k, n, i)
+		c.bloom = bloomed
+		c.accessibility_name = describe("cleared" if bloomed else k, n, i)
 		c.tooltip_text = ""

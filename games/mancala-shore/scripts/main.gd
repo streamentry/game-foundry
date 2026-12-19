@@ -89,8 +89,13 @@ var f_count: Font
 var opp_title: Label
 var opp_sub: Label
 var narration_label: Label
+var title_label: Label
+var help_button: Button
+## The last hint's one-sentence reason, shown under "Why?" in the help sheet.
+var hint_why := ""
 var undo_btn: Button
 var hint_btn: Button
+var menu_btn: Button
 var new_btn: Button
 var coach_panel: PanelContainer
 var you_caption: Label
@@ -270,12 +275,35 @@ func _build_header() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	page.add_child(head)
-	var title := Look.label(head, "Mancala Shore", f_display, 30, P.SHELL)
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title.accessibility_name = "Mancala Shore"
-	var menu_btn := btn(head, "Menu", _open_menu, "plain", false, 18)
+	title_label = Look.label(head, "Mancala Shore", f_display, 30, P.SHELL, HORIZONTAL_ALIGNMENT_LEFT, false)
+	title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_label.accessibility_name = "Mancala Shore"
+	help_button = btn(head, "?", open_help, "plain", false, 24)
+	help_button.name = "HelpButton"
+	help_button.accessibility_name = "Help"
+	help_button.custom_minimum_size = Vector2(52, 52)
+	help_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	menu_btn = btn(head, "Menu", _open_menu, "plain", false, 18)
 	menu_btn.custom_minimum_size = Vector2(96, 52)
 	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	# Larger text changes the buttons' minimum width; refit the title when it does.
+	menu_btn.minimum_size_changed.connect(_fit_title)
+	help_button.minimum_size_changed.connect(_fit_title)
+	get_viewport().size_changed.connect(_fit_title)
+
+
+## Shrinks the title (30 px down to 18 px) until it fits beside the Help and Menu buttons.
+func _fit_title() -> void:
+	if title_label == null or help_button == null:
+		return
+	var k: float = Display.LARGE_SCALE if Display.large_text else 1.0
+	var avail := get_viewport_rect().size.x - 36.0 - help_button.get_combined_minimum_size().x \
+		- menu_btn.get_combined_minimum_size().x - 16.0 - 24.0
+	var base := 30
+	while base > 18 and f_display.get_string_size("Mancala Shore", HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(base * k))).x > avail:
+		base -= 1
+	title_label.set_meta(&"_display_px", base)
+	title_label.add_theme_font_size_override("font_size", int(round(base * k)))
 
 
 func _build_opponent() -> void:
@@ -372,6 +400,7 @@ func render() -> void:
 	board_view.set_capture(capture_pits)
 	_update_caption()
 	_update_header()
+	_fit_title()
 	narration_label.text = narration
 	undo_btn.disabled = not (open and not history.is_empty())
 	hint_btn.disabled = not open
@@ -408,7 +437,7 @@ func _them_name() -> String:
 func _update_header() -> void:
 	if two_players():
 		opp_title.text = "Two players"
-		opp_sub.text = "Player 1: right column · Player 2: left column" if board_view.vertical else "Player 1: bottom row · Player 2: top row"
+		opp_sub.text = "Player 1 right · Player 2 left" if board_view.vertical else "Player 1 bottom · Player 2 top"
 		return
 	opp_title.text = AI.NAMES[opponent]
 	opp_sub.text = "%s · You %d–%d · %d draws" % [TEMPERAMENT[opponent], int(wins[opponent]), int(losses[opponent]), int(draws[opponent])]
@@ -435,7 +464,7 @@ func _on_pit(p: int) -> void:
 		preview_pit = p
 		var r: Dictionary = R.sow(board, turn, p)
 		preview_path = r["path"]
-		narration = _landing_text(r)
+		narration = _landing_text(r).trim_suffix(" Tap again to sow.")
 		render()
 		return
 	_commit(p)
@@ -532,7 +561,8 @@ func _hint() -> void:
 	hint_path = R.sow(board, side, hint_pit)["path"]
 	preview_pit = -1
 	preview_path = []
-	narration = hint_reason(board, hint_pit, side)
+	hint_why = hint_reason(board, hint_pit, side)
+	narration = "Try pit %d." % Narration.pit_number(hint_pit, side)
 	render()
 
 
@@ -548,7 +578,7 @@ func _new_game_pressed() -> void:
 		return
 	if _in_progress() and not confirm_new:
 		confirm_new = true
-		narration = "Start over? Tap Confirm to end this game without a result."
+		narration = "Start over? This game will not count."
 		render()
 		return
 	_start_game()
@@ -688,9 +718,8 @@ func _advance() -> void:
 
 func _opening_text() -> String:
 	if not two_players():
-		return "Your turn. Tap one of your pits."
-	var where := "right-hand" if board_view != null and board_view.vertical else "bottom"
-	return "Player 1 starts. Tap one of the %s pits." % where
+		return "Your turn."
+	return "Player 1 starts."
 
 
 func _schedule_cpu() -> void:
@@ -805,6 +834,16 @@ func _celebrate() -> void:
 # ── sheets and settings ─────────────────────────────────────────────────────
 func _open_menu(animate: bool = true) -> void:
 	sheets.open_menu(animate)
+
+
+## Opens the "?" help sheet; closing it puts focus back on the "?" button.
+func open_help() -> void:
+	sheets.open_help(help_button)
+
+
+## The sentence under "Why?": the last hint's reason, or "" before any hint on this board.
+func why_text() -> String:
+	return hint_why if hint_pit >= 0 else ""
 
 
 func _close_sheets() -> void:

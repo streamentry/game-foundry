@@ -53,6 +53,9 @@ var four_colour := false
 var instant := false
 var games_played := 0
 var games_won := 0
+var hands_played := 0
+var hands_won := 0
+var gins := 0
 var opp_anchor := Vector2.ZERO
 var pending: Variant = null
 
@@ -138,6 +141,9 @@ func _load() -> void:
 	look["four_color"] = four_colour
 	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
+	hands_played = _int_or(s.get("hands_played"), 0, 1000000, 0)
+	hands_won = _int_or(s.get("hands_won"), 0, hands_played, 0)
+	gins = _int_or(s.get("gins"), 0, hands_won, 0)
 	pending = s.get("game")
 
 
@@ -166,7 +172,8 @@ func _restore(g: Dictionary) -> bool:
 
 func persist() -> void:
 	save_data({"hand_no": hand_no, "scores": scores, "coach": coach_step, "reduced_motion": reduced_motion,
-		"four_colour": four_colour, "games_played": games_played, "games_won": games_won, "game": snapshot()})
+		"four_colour": four_colour, "games_played": games_played, "games_won": games_won,
+		"hands_played": hands_played, "hands_won": hands_won, "gins": gins, "game": snapshot()})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -506,6 +513,11 @@ func _end_hand() -> void:
 		games_played += 1
 		if mw == 0:
 			games_won += 1
+	hands_played += 1
+	if int(res.get("winner", -1)) == 0:
+		hands_won += 1
+		if res.get("kind", "") == "gin":
+			gins += 1
 	busy = false
 	persist()
 	render()
@@ -579,6 +591,14 @@ func shown_deadwood() -> int:
 	return R.deadwood(hand)
 
 
+## Lowest deadwood left by the best discard when you may knock now, else -1.
+func knock_ready() -> int:
+	if not (my_turn() and st["phase"] == "discard"):
+		return -1
+	var dw := int(R.best_discard(st["hands"][0], st["taken"])["dw"])
+	return dw if dw <= R.KNOCK_MAX else -1
+
+
 # ── render ──────────────────────────────────────────────────────────────────
 func result_line() -> String:
 	var res: Dictionary = st["result"]
@@ -613,6 +633,10 @@ func status_text() -> String:
 	if st["phase"] == "discard":
 		if sel >= 0 and R.can_knock(st, 0, sel):
 			return "You can knock."
+		if sel < 0 and knock_ready() == 0:
+			return "You can go gin: pick a card."
+		if sel < 0 and knock_ready() > 0:
+			return "You can knock: pick a card."
 		return "Choose a card to discard."
 	return "Your turn: draw a card."
 
@@ -716,6 +740,12 @@ func qa_mode(mode: String) -> void:
 			hint()
 			if mode == "help":
 				sheets.open_help()
+		"ready":
+			qa_reset(3)
+			_qa_knock_table()
+			coach_step = COACH.size()
+			sel = -1
+			render()
 		"knock":
 			qa_reset(3)
 			_qa_knock_table()

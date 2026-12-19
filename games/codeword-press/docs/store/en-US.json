@@ -12,8 +12,8 @@
     "description": "A cipher crossword in a calm, night-time print shop. Every number in the grid stands for one letter, and the same number is always the same letter. Two codes are given to start you off.\n\nTap a numbered square and every square with that number lights up. Choose a letter and it fills them all at once. The cipher key at the top shows every code you've cracked, and a short word list helps beginners: each word is crossed off when it appears in the grid.\n\n• 16 original cipher crosswords\n• Large, readable squares and a big keyboard\n• Undo, clear code, and Check, which tells you how many codes are wrong without saying which\n• Every puzzle saves on this device\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection.",
     "keywords": "cipher,crossword,codebreaker,word puzzle,decode,letters,offline,large print",
     "release_notes": "First release: 16 cipher crosswords, a cipher key that tracks every code, and a large keyboard.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/codeword-press/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/codeword-press/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "review_items": {
       "purpose": "Codeword Press is a codeword (cipher crossword) puzzle game: an original, offline single-player game for adults who enjoy calm, unhurried play. It has large on-screen controls and no ads, purchases or sign-in.",
       "setup": "no account, login, sample file or configuration. Launch the app and the first puzzle opens with a short guide. Tap a numbered square, then a letter on the on-screen keyboard, to fill every square with that number. Undo, clear code and Check are on screen; the menu lists all 16 puzzles. Progress is saved on the device only.",
@@ -24,8 +24,8 @@
     "title": "Codeword Press",
     "short_description": "Every number hides one letter. Decode the grid with a big keyboard and no timer.",
     "full_description": "A cipher crossword in a calm, night-time print shop. Every number in the grid stands for one letter, and the same number is always the same letter. Two codes are given to start you off.\n\nTap a numbered square and every square with that number lights up. Choose a letter and it fills them all at once. The cipher key at the top shows every code you've cracked, and a short word list helps beginners: each word is crossed off when it appears in the grid.\n\n• 16 original cipher crosswords\n• Large, readable squares and a big keyboard\n• Undo, clear code, and Check, which tells you how many codes are wrong without saying which\n• Every puzzle saves on this device\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n\nThe puzzles are in English.\n\nPlays offline. No ads, no account and no data collection.",
-    "support_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/codeword-press/",
-    "privacy_policy_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/privacy/",
+    "support_url": "https://runlumi.app/games/codeword-press/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
   },
   "release_decisions": {

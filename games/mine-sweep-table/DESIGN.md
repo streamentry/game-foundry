@@ -25,9 +25,10 @@ Rules as built:
 - Levels (columns are limited to 8 so squares stay 44 px or larger at 375 pt wide): Beginner 6 × 8, 6 mines; Intermediate 7 × 9, 10 mines; Advanced 8 × 10, 16 mines.
 - Daily board: one seed per calendar day and level (device date).
 - Flags are free (more flags than mines is allowed and shown by the counter going negative). A flagged square cannot be dug; lift the flag first.
+- A lost board says why, calmly: the numbers that proved the mine get the dashed outline, and one sentence in the end sheet and "Why?" names them. Where the numbers had not decided it, the square they did decide as safe is lit instead (none is named if they decided nothing). Undo or retry clears it.
 
 ## Retention (ethical)
-"Boards cleared" in the menu. No streaks, daily pressure, currency, energy, notifications or ads.
+The menu's Journey section shows "N boards cleared", the badges earned, one next-goal line and the daily streak line. Badges are named and kept for good at 10, 25, 50, 100, 150 and 200 distinct boards solved on this device. There is no "Every Board" badge, because boards are generated without a limit. A won board counts once: a journey board by level and board number, a daily board by its date. The board that earns a badge shows its one-line celebration on its end sheet, and nowhere else. The daily board is the same for everyone on a date. The streak line counts days with a solved daily board and forgives one missed day; it never shows a loss or a countdown. Progress from before milestones is credited once and silently. No notifications, currency, energy or ads.
 
 ## Visual system (light theme)
 | Token | Hex | Use |
@@ -49,12 +50,13 @@ Marks, never colour alone:
 - A hidden square is a raised tile with a lip; an opened square sits flat in the board.
 - A number is a digit plus a row of dots that repeats the count (up to two rows of four).
 - A flag is a drawn swallow-tail pennant on a pole; a mine is a drawn twelve-point burr; a crossed pennant marks a wrong flag; a persimmon-filled burr marks the mine you dug.
+- On a won board a paper flower (five persimmon petals, ink outline, ink centre) marks each cleared mine, drawn on a flat square in place of its flag or burr.
 - The hint opens a square and lights it with a thick persimmon ring and a four-point spark; the number that proves it gets a dashed ink outline.
 - The active mode key (Reveal or Flag) is pressed-in ink with paper text; the inactive one is a raised paper key.
 All icons are original vector drawings in `scripts/icons.gd` (no copied trade dress, no Microsoft artwork or sounds).
 
 ## Layout
-Header (title, board label, round "?" Help, Menu), an info row (mine counter with burr icon, a progress strip of safe squares opened, optional timer), the board, one status line, and a toolbar of four keys: Reveal, Flag, Hint, Undo, each a drawn icon above a one-word label, at least 80 × 56. The board centres in the space left; squares are 44 to 66 px. Design canvas is 375 × 667 (stretch mode expand), so on every phone the canvas is at least 375 wide and 667 tall and nothing sits past an edge.
+Header (title, board label, round "?" Help, Menu), an info row (mine counter with burr icon, a progress strip of safe squares opened, optional timer), the board, one status line, and a toolbar of four equal keys in one row: Reveal, Flag, Hint, Undo, each a drawn icon above a one-word label, at least 64 × 52 (about 83 wide at 375). In every language the four keys share one row; a long translated label steps down toward 16 px instead of widening the key, and the status line does the same before it wraps. The board centres in the space left; squares are 44 to 66 px. Design canvas is 375 × 667 (stretch mode expand), so on every phone the canvas is at least 375 wide and 667 tall and nothing sits past an edge.
 
 ## Motion language
 | Event | Motion | Reduce motion |
@@ -64,7 +66,7 @@ Header (title, board label, round "?" Help, Menu), an info row (mine counter wit
 | Flag | pop | static |
 | Refusal | short shake on the square, plus a plain reason | reason only |
 | Lost board | the board shakes, mines show | none |
-| Won board | stamp lands, flags ripple, confetti | stamp static, no confetti |
+| Won board | stamp lands, flags ripple, confetti, then every mine blooms into a paper flower in a ripple from the last square opened (30 ms a step, done by 0.6 s) | stamp static, no confetti, flowers already in place |
 Game state never waits for a tween.
 
 ## Audio direction
@@ -80,12 +82,22 @@ Short, plain, adult. The status line holds at most 10 words and usually fewer ("
 - Settings: Sound, Vibration, Larger text, High contrast, Reduce motion, Show timer (menu).
 - Competitor comparison (taps to first move, words on screen, mistake handling) has not been done against a named competitor and no claim is made.
 
+## In-game languages
+- Roster: the 76 Godot locales in `scripts/i18n.gd` (`LANGS`, the same roster as Killer Sudoku Table). All 76 ship a table in `i18n/ui/<locale>.json` (151 strings each) and are offered in the picker.
+- Picker: Menu, then the "Language" row. It lists "Device language" and every shipped language, each in its own script. The choice is saved as an optional `lang` key; older saves follow the device language. Choosing one rebuilds the screen in place and keeps the board in progress.
+- Every player-visible string is an `I18n.t("English text")` key. Count-dependent text is whole sentences per count, never glued grammar. The product name stays in Latin script.
+- Fonts: Figtree and Literata cover Latin; `fonts/Lato-Mine-Bold.ttf` covers Cyrillic, Greek and Vietnamese; Chinese uses `fonts/NotoSansSC-Mine.ttf` and `fonts/NotoSansTC-Mine.ttf` (subsets built by `tools/make_cjk_fonts.py`); other scripts use the platform fonts that `I18n.attach_fallbacks` finds.
+- Status: machine drafts, **native review pending**. Shared lines reused from Killer Sudoku Table sometimes call a board a "puzzle" where this game says "board" (ru, hy, gu, ka); a reviewer should align them.
+- Fonts and fit: only the current language's text decides the fallback chain. When Figtree, Literata and Lato draw every letter, the chain is Lato alone, because each extra fallback raises the line height (`Font.get_height()` takes the tallest) and the tall CJK families cost the 8 × 10 board its 44 px squares. The language list gets the full chain while open. The digit font has no fallbacks. No language is validated until a reviewer signs it off in `gates.json`.
+- Gate: `tests/test_locales.gd` checks the tables, placeholders, the picker path, overflow and 44 pt targets at 375 × 667 and 414 × 896 (Larger text on and off), font coverage and old saves. `tools/i18n_build.py --scan` lists literal keys missing from `en.json`.
+
 ## Accessibility
 16 px text floor, Larger text, High contrast, Reduce motion, 44 px targets, visible focus rings, accessibility names on every cell ("Row 3, column 4, 2 mines nearby") and icon button, safe-area insets, no timer, no colour-only state.
 
 ## Known limits
+- Armenian, Khmer, Malayalam, Burmese, Punjabi and Tamil: on the 8 × 10 board at 375 × 667 their system fonts are taller and some status lines wrap, so the squares come out at 43 px and the page scrolls a little (measured with macOS fonts; not checked on a device). Every other language and every smaller board keeps 44 px.
 - No long-press to flag; Flag mode is the only way (fewer accidental flags, slower for experts).
 - At widths under 372 pt (some 360 dp Android phones) the 8-column boards shrink to about 40 to 43 px squares; the UI scale does not enlarge them.
 - The daily board uses the device date, so players in different time zones may get different days.
 - The solver is rule-based (three rules), so "no guess needed" means "solvable by those rules"; a human may find even shorter routes.
-- Not tested on a real device or with players. Age fit is not validated. The icon is an engineering placeholder. No discovery.json, store copy or screenshots exist yet.
+- Not tested on a real device or with players. Age fit is not validated. Translations are machine drafts, native review pending.

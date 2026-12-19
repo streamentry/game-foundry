@@ -9,6 +9,7 @@ const Feedback = preload("res://scripts/kit/feedback.gd")
 const CardFace = preload("res://scripts/kit/card_face.gd")
 const Pips = preload("res://scripts/pips.gd")
 const Hud = preload("res://scripts/hud.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const IVORY := Color("#FBF7EE")
 const INK := Color("#2A1F24")
@@ -18,6 +19,7 @@ const PLUM := Color("#6B2D3E")
 const KEY := Color("#E9A46A")
 const KEY_EDGE := Color("#8A4A23")
 const GOLD := Color("#F0C05A")
+const GOLD_EDGE := Color("#9A7419")
 const LINE := Color("#D9C9CF")
 const SHADOW := Color(0, 0, 0, 0.4)
 const NO_HINT := "No hint used this hand yet."
@@ -39,7 +41,7 @@ func close_sheets() -> void:
 	help_root = null
 
 
-func _sheet(scrollable: bool = true) -> VBoxContainer:
+func _sheet(scrollable: bool = true, frac: float = 0.72, cap: float = 660.0) -> VBoxContainer:
 	close_sheets()
 	var layer: Control = host.sheet_layer
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -64,7 +66,7 @@ func _sheet(scrollable: bool = true) -> VBoxContainer:
 	if scrollable:
 		var sc := ScrollContainer.new()
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		sc.custom_minimum_size = Vector2(0, minf(host.get_viewport_rect().size.y * 0.72, 660.0))
+		sc.custom_minimum_size = Vector2(0, minf(host.get_viewport_rect().size.y * frac, cap))
 		panel.add_child(sc)
 		sc.add_child(v)
 	else:
@@ -77,10 +79,12 @@ func _sheet(scrollable: bool = true) -> VBoxContainer:
 
 func _button(parent: Node, text: String, cb: Callable, primary: bool = false) -> Button:
 	var b := Button.new()
-	b.text = text
-	b.accessibility_name = text
+	b.text = I18n.t(text)
+	b.accessibility_name = b.text
 	b.custom_minimum_size = Vector2(0, 52)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Long translations wrap inside the button instead of widening the sheet.
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var fill := KEY if primary else Color("#F1E6E9")
 	Look.dress(b, {"normal": Look.key(fill, 12, KEY_EDGE if primary else Color("#A88C96"), 3),
 		"hover": Look.key(fill.lightened(0.08), 12, INK, 3), "pressed": Look.box(GOLD, 12, KEY_EDGE, 1),
@@ -110,11 +114,11 @@ func open_help() -> void:
 	var v := _sheet()
 	help_root = v
 	v.name = "HelpSheet"
-	Look.label(v, "How to play", host.f_title, 28, INK)
+	_heading(v, "How to play", 28)
 	_step(v, 1, "Before each hand, pass three cards: left, then right, then across, then keep.", _illus_pass())
 	_step(v, 2, "Follow the suit led; its highest card wins. With none, play any card. The two of clubs starts.", _illus_trick())
-	_step(v, 3, "Each heart is 1 point and the Q♠ is 13. Take all 26 and everyone else gets 26. At %d, the lowest score wins." % host.target, _illus_points())
-	Look.label(v, "Key", host.f_title, 22, INK)
+	_step(v, 3, I18n.t("Each heart is 1 point and the Q♠ is 13. Take all 26 and everyone else gets 26. At %d, the lowest score wins.") % host.target, _illus_points())
+	_heading(v, "Key", 22)
 	_key(v, _key_card(true, false), "Gold edge: the card winning the trick so far, or a card picked to pass")
 	_key(v, _key_card(false, true), "Faded and lower: you can't play it now")
 	_key(v, _key_haul(3, false), "Hearts: points taken this hand")
@@ -124,15 +128,21 @@ func open_help() -> void:
 	_key(v, _key_arrow(R.HOLD), "Ring: keep your cards this hand")
 	_key(v, _key_badge(false), "Hollow heart: hearts not broken yet")
 	_key(v, _key_badge(true), "Filled heart: hearts are broken")
-	Look.label(v, "Why?", host.f_title, 22, INK)
-	var why := Look.label(v, host.why_text if host.why_text != "" else NO_HINT, host.f_ui, 18, INK)
+	_key(v, _key_moon(), "Moon: one player has every point so far.")
+	_heading(v, "Why?", 22)
+	var why := Look.label(v, host.why_text if host.why_text != "" else I18n.t(NO_HINT), host.f_ui, 18, INK)
 	why.name = "WhyLabel"
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var close := _button(v, "Close", _close_and_return, true)
-	close.accessibility_name = "Close"
+	close.accessibility_name = I18n.t("Close")
 	_focus_later(close)
 
+func _heading(v: Control, text: String, size: int = 22) -> Label:
+	return Look.label(v, I18n.t(text), host.f_title, size, INK)
+
+
 func _step(v: VBoxContainer, n: int, text: String, art: Control) -> void:
+	text = I18n.t(text)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	v.add_child(row)
@@ -142,6 +152,8 @@ func _step(v: VBoxContainer, n: int, text: String, art: Control) -> void:
 	num.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Lifted mini-cards rise above their row; the gap keeps them off the last line of text.
+	col.add_theme_constant_override("separation", 14)
 	row.add_child(col)
 	var l := Look.label(col, text, host.f_ui, 18, INK)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -187,6 +199,7 @@ func _illus_points() -> Control:
 	row.add_child(_key_haul(2, true))
 	return row
 func _key(v: VBoxContainer, icon: Control, text: String) -> void:
+	text = I18n.t(text)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.accessibility_name = text
@@ -244,13 +257,22 @@ func _key_badge(on: bool) -> Control:
 	return b
 
 
+func _key_moon() -> Control:
+	var m := Hud.MoonMark.new()
+	m.ink = INK
+	m.fill = PLUM
+	m.custom_minimum_size = Vector2(36, 36)
+	m.accessibility_name = I18n.t("Moon: may shoot the moon")
+	return m
+
+
 # ── menu ────────────────────────────────────────────────────────────────────
-func open_menu() -> void:
+func open_menu(refocus: String = "") -> void:
 	help_return = host.hud.menu_btn
 	var v := _sheet()
-	Look.label(v, "Hearts Table", host.f_title, 28, INK)
+	_heading(v, "Hearts Table", 28)
 	if host.games_played > 0:
-		Look.label(v, "Games %d · won %d · clean hands %d · moons %d" % [host.games_played, host.games_won, host.clean_hands, host.moons], host.f_ui_bold, 18, INK)
+		Look.label(v, I18n.t("Games %d · won %d · clean hands %d · moons %d") % [host.games_played, host.games_won, host.clean_hands, host.moons], host.f_ui_bold, 18, INK)
 	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
@@ -266,6 +288,12 @@ func open_menu() -> void:
 		host.persist()
 		host.render()))
 	Feedback.attach_toggles(host)
+	# The kit's switches translate their own text; their spoken names and explanations come from here.
+	for n in ["FeedbackSoundToggle", "FeedbackVibrationToggle", "DisplayLargeTextToggle", "DisplayHighContrastToggle"]:
+		var tb := v.find_child(n, true, false) as BaseButton
+		if tb != null:
+			tb.accessibility_name = I18n.t(tb.text)
+			tb.accessibility_description = I18n.t(tb.accessibility_description)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	v.add_child(row)
@@ -277,21 +305,87 @@ func open_menu() -> void:
 		close_sheets()
 		host.persist()
 		host.render())
-	Look.label(v, "No ads, no account, no tracking. Plays offline.", host.f_ui, 16, SOFT_INK)
+	_heading(v, "Language", 20)
+	var lang_btn := _button(v, _language_label(), open_languages)
+	lang_btn.name = "LanguageButton"
+	lang_btn.accessibility_name = I18n.t("Language: %s") % _language_label()
+	_text(v, "No ads, no account, no tracking. Plays offline.", 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
+	if refocus == "language":
+		_focus_later(lang_btn)
+
+func _text(v: Control, text: String, size: int = 18, color: Color = INK) -> Label:
+	var l := Look.label(v, I18n.t(text), host.f_ui, size, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
 
 func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckButton:
 	var b := CheckButton.new()
 	b.name = node_name
-	b.text = text
-	b.accessibility_name = text
+	b.text = I18n.t(text)
+	b.accessibility_name = b.text
 	b.button_pressed = on
 	b.add_theme_font_override("font", host.f_ui_bold)
 	b.add_theme_font_size_override("font_size", 18)
 	b.add_theme_color_override("font_color", INK)
 	b.custom_minimum_size.y = 48
+	# Long labels wrap instead of pushing the sheet off screen; the kit's switches wrap too.
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Look.dress_switch(b, PLUM, Color("#B9A3AB"), IVORY)
 	b.toggled.connect(cb)
+	return b
+
+
+# ── language ────────────────────────────────────────────────────────────────
+func _language_label() -> String:
+	if host.lang == "":
+		return I18n.t("Device language") + " · " + I18n.name_of(TranslationServer.get_locale())
+	return I18n.name_of(host.lang)
+
+
+## Every language the game ships, each written in its own script, plus "Device language".
+## Picking one rebuilds the screen in that language and reopens the menu.
+func open_languages() -> void:
+	help_return = host.hud.menu_btn
+	I18n.attach_fallbacks([host.f_ui, host.f_ui_bold, host.f_title, host.f_num], true)
+	var v := _sheet(true, 0.8, 760.0)
+	v.name = "LanguageSheet"
+	_heading(v, "Language", 28)
+	var device := _choice(v, I18n.t("Device language"), host.lang == "", "")
+	device.name = "LangDevice"
+	var chosen: Button = device
+	for p in I18n.offered():
+		var b := _choice(v, p[1], host.lang == p[0], p[0])
+		b.name = "Lang_" + p[0]
+		b.autowrap_mode = TextServer.AUTOWRAP_OFF
+		if host.lang == p[0]:
+			chosen = b
+	_button(v, "Close", func() -> void:
+		open_menu("language"), true)
+	_focus_later(chosen)
+
+
+func _choice(v: Control, text: String, on: bool, code: String) -> Button:
+	var b := Button.new()
+	b.text = text + (" ✓" if on else "")
+	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	b.accessibility_name = (I18n.t("%s, selected") if on else "%s") % text
+	b.custom_minimum_size = Vector2(0, 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var fill := GOLD if on else Color("#E8DDC2")
+	Look.dress(b, {"normal": Look.key(fill, 12, GOLD_EDGE if on else Color("#9C9275"), 3),
+		"hover": Look.key(fill.lightened(0.08), 12, INK, 3), "pressed": Look.box(GOLD, 12, GOLD_EDGE, 1),
+		"focus": Look.focus_ring(INK, 12), "ink": INK}, host.f_ui_bold, 18)
+	b.pressed.connect(func() -> void:
+		host.motion.press(b)
+		if on:
+			open_menu("language")
+		else:
+			close_sheets()
+			host.set_language(code))
+	v.add_child(b)
 	return b
 
 
@@ -299,13 +393,13 @@ func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckBu
 func _hand_title(result: Dictionary) -> String:
 	var moon: int = result["moon"]
 	if moon == 0:
-		return "You shot the moon"
+		return I18n.t("You shot the moon")
 	if moon > 0:
-		return "%s shot the moon" % R.seat_word(moon)
+		return I18n.t("%s shot the moon") % R.seat_word(moon)
 	var mine: int = result["taken"][0]
 	if mine == 0:
-		return "A clean hand"
-	return "You took %d point%s" % [mine, "" if mine == 1 else "s"]
+		return I18n.t("A clean hand")
+	return I18n.t("You took %d point") % mine if mine == 1 else I18n.t("You took %d points") % mine
 
 
 func show_hand(result: Dictionary) -> void:
@@ -338,8 +432,8 @@ func _standings(v: VBoxContainer, before: Array, delta: Array) -> void:
 			Look.label(row, "+%d" % int(delta[s]), host.f_ui_bold, 18, ROSE if int(delta[s]) > 0 else SOFT_INK, HORIZONTAL_ALIGNMENT_RIGHT, false)
 		var tot := Look.label(row, str(host.scores[s]), host.f_num, 24, INK, HORIZONTAL_ALIGNMENT_RIGHT, false)
 		tot.custom_minimum_size.x = 48
-		row.accessibility_name = "%s, place %d, %s%d points" % [R.seat_word(s), places[s],
-			("took %d this hand, " % int(delta[s])) if delta.size() == 4 else "", host.scores[s]]
+		row.accessibility_name = I18n.t("%s, place %d, %s%d points") % [R.seat_word(s), places[s],
+			(I18n.t("took %d this hand, ") % int(delta[s])) if delta.size() == 4 else "", host.scores[s]]
 
 
 func show_win() -> void:
@@ -347,11 +441,11 @@ func show_win() -> void:
 	if w < 0:
 		return
 	var v := _sheet(false)
-	var title := Look.label(v, "You won" if w == 0 else "%s won" % R.seat_word(w), host.f_title, 32, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	var title := Look.label(v, I18n.t("You won") if w == 0 else I18n.t("%s won") % R.seat_word(w), host.f_title, 32, INK, HORIZONTAL_ALIGNMENT_CENTER)
 	title.accessibility_name = title.text
 	_standings(v, host.scores, [])
 	if host.games_played > 0:
-		Look.label(v, "Games %d · won %d" % [host.games_played, host.games_won], host.f_ui, 18, INK, HORIZONTAL_ALIGNMENT_CENTER)
+		Look.label(v, I18n.t("Games %d · won %d") % [host.games_played, host.games_won], host.f_ui, 18, INK, HORIZONTAL_ALIGNMENT_CENTER)
 	var nx := _button(v, "New game", func() -> void:
 		close_sheets()
 		host.new_game(), true)

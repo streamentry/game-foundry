@@ -1,0 +1,10 @@
+{
+ "lang": "de",
+ "status": "machine translation — native review pending",
+ "subtitle": "Minensucher: Logik, werbefrei",
+ "keywords": "minesweeper,minen,bombe,flagge,klassisch,gehirn,täglich,rückgängig,tipp,offline,wifi",
+ "short_description": "Offline Minensucher ohne Raten. Halten für Flagge. Keine Werbung.",
+ "description": "Klassischer Minensucher, den Sie mit Logik lösen können. Jedes Rätsel wird von einem Löser geprüft, damit es sich ohne glücklichen Tipp räumen lässt: am Ende gibt es kein 50/50. Spielen Sie offline, ohne Werbung, ohne Timer und ohne Konto.\n\n• Halten Sie ein Feld, um eine Flagge zu setzen, und tippen Sie, um es aufzudecken. Bevorzugen Sie einen Tipp pro Aktion? Wechseln Sie in den Flaggenmodus\n• Tippen Sie auf eine Zahl, deren Flaggen alle gesetzt sind, um die Felder darum herum zu öffnen\n• Ihr erster Tipp ist immer sicher und öffnet einen Bereich\n• Drei Rätselgrößen für das Telefon, dazu ein tägliches Rätsel für jede Größe\n• Abzeichen bei 10, 25, 50, 100, 150 und 200 Rätseln; ein verpasster Tag kostet Sie nie etwas\n• Tipps öffnen ein Feld, das die Zahlen als sicher belegen; „Warum?“ erklärt die Begründung in einem Satz\n• Eine Mine gegraben? Das Rätsel zeigt die Zahl, die es bewiesen hat, in einem ruhigen Satz\n• Unbegrenztes Rückgängigmachen während des Spiels und ein Rückgängigmachen nach einer Mine\n• Zahlen tragen Punkte zusätzlich zur Farbe; große Felder, hoher Kontrast und größere Schrift sind eingebaut\n• Ein optionaler Timer, der aus bleibt, bis Sie ihn einschalten\n• Menüs, Regeln und Tipps in 76 Sprachen\n\nKeine Konten, Käufe oder Tracking. Ihr Spiel wird auf Ihrem Gerät gespeichert.",
+ "promotional_text": "Jedes Rätsel lässt sich mit Logik lösen, ohne 50/50-Raten. Jetzt in 76 Sprachen, mit Abzeichen und einem ruhigen Grund nach einer Mine. Keine Werbung.",
+ "release_notes": "Nach einer Mine zeigt das Rätsel die Zahl, die es bewiesen hat, in einem ruhigen Satz. Ein geräumtes Feld blüht nun in Blumen auf. Abzeichen bei 10, 25, 50, 100, 150 und 200 Rätseln und eine sanfte Tageszeile. Menüs, Regeln und Tipps in 76 Sprachen."
+}

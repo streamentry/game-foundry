@@ -97,7 +97,7 @@ func _check_pure() -> void:
 func _check_choose_and_turns() -> void:
 	var scene: Node = await _fresh_two()
 	expect(scene.two_players() and scene.opp_title.text == "Two players", "choosing Two players sets the mode and the header title")
-	expect(scene.opp_sub.text.begins_with("Player 1:"), "the header says where each player sits")
+	expect(scene.opp_sub.text.begins_with("Player 1 "), "the header says where each player sits")
 	expect(scene.you_caption.text == "Player 1's turn", "the caption names Player 1 to move")
 	expect(scene.board_view.pit_button(0).accessibility_name == "Player 1's pit 1, 4 stones", "bottom pits are named for Player 1")
 	expect(scene.board_view.pit_button(7).accessibility_name == "Player 2's pit 1, 4 stones", "top pits are named for Player 2")

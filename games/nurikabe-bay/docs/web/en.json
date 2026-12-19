@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Nurikabe",
+  "also_called": [],
+  "seo_title": "Nurikabe Offline, 100 Island Puzzles, No Ads | Nurikabe Bay",
+  "meta_description": "Nurikabe Bay is a free offline Nurikabe puzzle game with 100 original boards from 4×4 to 6×6, no ads, no timer and hints that show the next step.",
+  "answer": "Nurikabe Bay is a free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original boards from 4×4 to 6×6. Mark every square as sea or island so each numbered island has exactly its number of squares, the sea stays in one connected body, and no 2×2 block is all sea. Each board has exactly one solution.",
+  "how_to_play": [
+    "Tap a blank square to cycle it through sea, island and empty. Numbered clue squares are fixed and cannot be changed.",
+    "Each numbered island must have exactly as many squares as its number, and it may contain only one clue.",
+    "All the sea must form one connected body, so no sea square can be cut off from the rest of the sea.",
+    "No 2×2 block may be all sea. Hint shows where to look first, and the next press fills in one square."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What do the numbers mean?",
+      "text": "A number is the exact area of the island it sits in, and the clue square itself counts as part of that island. Each island holds exactly one number, so two numbers can never share an island."
+    },
+    {
+      "heading": "What does the board flag as a conflict?",
+      "text": "The board names three conflicts: a 2×2 block that is all sea, two numbered islands that touch, and an island with more squares than its number. A solved bay has one connected sea and every island at its exact size."
+    }
+  ],
+  "tips": [
+    "Start where two numbered islands are close together. A square that touches two different islands must be sea.",
+    "A square beside an island that is already complete must be sea, so finishing islands early clears the space around them.",
+    "A numbered island that is short by exactly the number of open squares that can reach it must take all of them.",
+    "Check each 2×2 block as you go. If a block already has three sea squares, its last square must be island."
+  ],
+  "faq": [
+    {
+      "q": "How many boards are there?",
+      "a": "There are 100 original boards from 4×4 to 6×6, arranged in chapters of ten. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "Can I change the clue squares?",
+      "a": "No. Clue squares are fixed and cannot be changed. You only mark the blank squares as sea or island."
+    },
+    {
+      "q": "What does Hint do?",
+      "a": "The first press points to the unfinished island that needs attention. The next press fills in one square of its solution and says which square it filled."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "100 original boards from 4x4 to 6x6, sea and island cycle, fixed clues, Undo, Restart, no timer, offline, exactly one solution",
+      "file": "games/nurikabe-bay/docs/store/en-US.json"
+    },
+    {
+      "claim": "100 bay puzzles from 4x4 to 6x6, exactly one valid solution, exact island sizes, no 2x2 sea, connected sea",
+      "file": "games/nurikabe-bay/README.md"
+    },
+    {
+      "claim": "100 fixtures",
+      "file": "games/nurikabe-bay/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/nurikabe-bay/scripts/chapters.gd"
+    },
+    {
+      "claim": "rules: each land component has one clue and its exact area; sea connected; no all-sea 2x2 block; conflict cells for 2x2 block and oversize or double-clue island; status codes block, touching, too_big",
+      "file": "games/nurikabe-bay/scripts/rules.gd"
+    },
+    {
+      "claim": "hint deductions 1 to 8; nudge points at the unfinished island with fewest open squares; reveal fills one solution square",
+      "file": "games/nurikabe-bay/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint first press shows where to look, second press fills one square",
+      "file": "games/nurikabe-bay/scripts/main.gd"
+    }
+  ]
+}

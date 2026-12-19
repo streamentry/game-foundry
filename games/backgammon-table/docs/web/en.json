@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Backgammon",
+  "also_called": [
+    "Tavla"
+  ],
+  "seo_title": "Backgammon Offline vs Computer, No Ads | Backgammon Table",
+  "meta_description": "Backgammon Table is free, offline backgammon against the computer at Easy, Medium and Hard. Drawn dice, lit legal moves and hints. No ads, no timer.",
+  "answer": "Backgammon Table is a free backgammon game that plays fully offline, with no ads, no timer and no account. You play one player against the computer at three levels, Easy, Medium and Hard. Each game is won by bearing off all 15 of your checkers. Dice are drawn on screen, legal moves are lit, and hints show the move and say why.",
+  "how_to_play": [
+    "Each side has 15 checkers on the 24 points. You move from point 24 down to point 1, and the computer moves the other way.",
+    "Roll two dice. Each die moves one checker, and doubles give four moves. You must play as many dice as you can, and if only one can be played, it must be the larger.",
+    "Landing on a single opposing checker hits it and sends it to the bar. Two or more opposing checkers block the point. A checker on the bar must enter first.",
+    "Bear off once all 15 of your checkers are in your home board, using an exact die or a larger die from your highest point.",
+    "The first side to bear off all 15 checkers wins the game. Gammon and backgammon scores count only when you turn on Gammon counts double."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Which backgammon rules does this build simplify?",
+      "text": "Each move is played one die at a time. There is no doubling cube, no tripling for a backgammon, and no Crawford rule or match play. Every game is a single game, with no target score to reach."
+    },
+    {
+      "heading": "What is a gammon?",
+      "text": "With Gammon counts double switched on, a gammon scores 2. A gammon is a win where the loser has borne off none of their checkers. A backgammon is a gammon where the loser also has a checker on the bar or in the winner's home board, and it also scores 2."
+    }
+  ],
+  "tips": [
+    "Make points early, especially in your home board. Two checkers on one point block the computer's moves, and a made point is safe.",
+    "Before you leave a lone checker in reach of an opposing checker, count how many numbers on the dice would hit it.",
+    "Use Undo within your turn to try the same dice in another order before you end the turn.",
+    "Hint shows the suggested move and says why. Move for me when only one move is on by default, so forced single moves are played for you. Turn it off in the settings if you want to make every move yourself."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Backgammon Table?",
+      "a": "The computer, at three levels: Easy, Medium and Hard. Easy plays a random legal step for each die. Medium scores each full way to play the roll. Hard re-ranks its top four options by how well you could reply to each. It never sees the dice before they are thrown."
+    },
+    {
+      "q": "How are points counted?",
+      "a": "A single game win is worth 1 point. A gammon or backgammon is worth 2 only when Gammon counts double is on. There is no target score. The menu shows games won out of games played, and both are kept on your device."
+    },
+    {
+      "q": "Is there help for the rules?",
+      "a": "Yes. The question mark button opens the rules, and Hint shows each suggested move with a reason."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "24 points, 15 checkers each, moving from 24 to 1, two dice and doubles, forced larger die, hits, blocks, bar entry, bearing off, one game wins, gammon option, no doubling cube, one die at a time, no Crawford or match play",
+      "file": "games/backgammon-table/README.md"
+    },
+    {
+      "claim": "gammon when the loser has borne off none, backgammon with a loser checker on the bar or in the winner's home board, points 1 or 2",
+      "file": "games/backgammon-table/scripts/rules.gd"
+    },
+    {
+      "claim": "Easy, Medium and Hard levels and the computer approach",
+      "file": "games/backgammon-table/scripts/ai.gd"
+    },
+    {
+      "claim": "Gammon counts double switch, Move for me when only one move switch, Undo, Hint, help button, Games won count",
+      "file": "games/backgammon-table/scripts/main.gd"
+    },
+    {
+      "claim": "Gammon counts double and the no-doubling-cube sheet text, games won of games played in the menu",
+      "file": "games/backgammon-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "offline, no ads, no timer, no account, three levels, drawn dice, lit legal moves, hints that say why, unlimited undo within turn",
+      "file": "games/backgammon-table/docs/store/en-US.json"
+    }
+  ]
+}

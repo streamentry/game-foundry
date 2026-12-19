@@ -7,6 +7,7 @@ extends Control
 const R = preload("res://scripts/rules.gd")
 const P = preload("res://scripts/palette.gd")
 const Display = preload("res://scripts/kit/display.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 signal cell_pressed(index: int)
 signal move_requested(dr: int, dc: int)
@@ -21,7 +22,7 @@ var _fills: Array = []
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	accessibility_name = "Killer Sudoku board"
+	accessibility_name = I18n.t("Killer Sudoku board")
 	resized.connect(queue_redraw)
 
 

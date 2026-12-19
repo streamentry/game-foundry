@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "category": "word-puzzles",
+  "game_type": "Missing Vowels",
+  "also_called": [
+    "Disemvowel"
+  ],
+  "seo_title": "Missing Vowels Puzzle Offline, No Ads | Vowel Garden",
+  "meta_description": "Vowel Garden is a free offline missing vowels puzzle with 120 original phrases to restore from a topic clue, no ads and no timer.",
+  "answer": "Vowel Garden is a free missing vowels puzzle that plays fully offline, with no ads, no timer and no account. Each short phrase appears with its vowels removed, and a topic clue helps you insert A, E, I, O and U into each blank. It has 120 original boards, each unlocking the next once solved, and the puzzles are in English.",
+  "how_to_play": [
+    "Read the topic clue, then tap a blank in the phrase.",
+    "Choose A, E, I, O or U on the large keypad to fill that blank. Erase clears a blank.",
+    "Each completed word must be on the game's list of common English words. Words are checked one at a time, so any valid fill is accepted.",
+    "A hardware keyboard works too. Type the vowel, and the next blank is selected for you.",
+    "The phrase is complete when every blank is filled and every word is accepted. Undo and Restart take back your choices."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Why does the game name a word?",
+      "text": "When every vowel is in but one word is not on the word list, the game names that word so you know where to look."
+    },
+    {
+      "heading": "Can a phrase have more than one answer?",
+      "text": "Sometimes. A fill is accepted when every word it makes is on the list of common English words, so another valid word is accepted too. The authored answer is always one of the accepted fills."
+    }
+  ],
+  "tips": [
+    "Read the topic clue first, then guess the subject of the phrase. Test the words that subject suggests against the consonant pattern.",
+    "Start with the word that has the fewest blanks. A few vowels there can settle the rest of the phrase.",
+    "Try one vowel in a blank, then read the word it makes. If no common word fits, change the vowel and check again.",
+    "If you are stuck, press Hint once to see where to look. Press it again to fill in one vowel."
+  ],
+  "faq": [
+    {
+      "q": "How many phrases are in Vowel Garden?",
+      "a": "120 original boards in chapters of ten. Each board unlocks the next once it is solved, and each chapter's garden bed fills with flowers as you solve it."
+    },
+    {
+      "q": "Can I type the vowels on a hardware keyboard?",
+      "a": "Yes. Type a vowel and the next blank is selected for you. The large on-screen keypad works the same way."
+    },
+    {
+      "q": "Are the phrases in English?",
+      "a": "Yes. The phrases and their word list are in English, so the puzzles are played in English."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "120 original boards, vowels removed from short phrases, topic clue, A E I O U keypad, Erase, hardware keyboard, garden fills with flowers, word not on the list is named, Undo and Restart, English, offline, no timer",
+      "file": "games/vowel-garden/docs/store/en-US.json"
+    },
+    {
+      "claim": "120 original authored phrases, consonant skeleton, A E I O U keypad, Undo Erase Restart, checked word by word against a curated list of common English words, the authored phrase always accepted",
+      "file": "games/vowel-garden/README.md"
+    },
+    {
+      "claim": "fill accepted when every completed word is in the accept list, any valid combination accepted, phrase complete message",
+      "file": "games/vowel-garden/scripts/rules.gd"
+    },
+    {
+      "claim": "COUNT 120 boards",
+      "file": "games/vowel-garden/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/vowel-garden/scripts/chapters.gd"
+    },
+    {
+      "claim": "hint: mistake first, then a word whose accepted completions agree, otherwise the word with the fewest underscores; reveal uses a vowel an accepted word still allows",
+      "file": "games/vowel-garden/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text: first press shows where to look, press again fills one vowel; Erase button",
+      "file": "games/vowel-garden/scripts/main.gd"
+    }
+  ]
+}

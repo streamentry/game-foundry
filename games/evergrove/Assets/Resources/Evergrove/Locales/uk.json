@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Збережено"
+    },
+    {
+      "key": "help",
+      "value": "Довідка"
+    },
+    {
+      "key": "help_title",
+      "value": "Як грати"
+    },
+    {
+      "key": "help_turn",
+      "value": "Повернути плитку"
+    },
+    {
+      "key": "help_join",
+      "value": "З’єднати воду"
+    },
+    {
+      "key": "help_reach",
+      "value": "Дійти до саду"
+    },
+    {
+      "key": "help_key",
+      "value": "Кожен знак"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Укорінене: не повертається"
+    },
+    {
+      "key": "help_open",
+      "value": "Відкритий кінець"
+    },
+    {
+      "key": "help_clue",
+      "value": "Підказка"
+    },
+    {
+      "key": "help_tap",
+      "value": "Торкніться, щоб повернути"
+    },
+    {
+      "key": "help_water",
+      "value": "Вода дійшла"
+    },
+    {
+      "key": "help_spring",
+      "value": "Джерело"
+    },
+    {
+      "key": "help_garden",
+      "value": "Сад"
+    },
+    {
+      "key": "help_why",
+      "value": "Чому?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Будь-який інший поворот виливає воду за край."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Будь-який інший поворот залишає сусіда сухим."
+    },
+    {
+      "key": "why_join",
+      "value": "Він приєднується до води, що вже тече."
+    },
+    {
+      "key": "help_none",
+      "value": "Торкніться «Проведи мене» і поверніться."
     }
   ]
 }

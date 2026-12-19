@@ -52,6 +52,13 @@ static func star(ci: CanvasItem, c: Vector2, r: float, look: Dictionary) -> void
 	ci.draw_polyline(loop, look["ink"], 2.0, true)
 
 
+## A small ringed dot: a computer checker stood here before it moved. Static, no colour alone.
+static func ring_dot(ci: CanvasItem, c: Vector2, r: float, look: Dictionary) -> void:
+	ci.draw_circle(c, r + 1.5, look["ink"], true, -1.0, true)
+	ci.draw_circle(c, r, look["ring"], true, -1.0, true)
+	ci.draw_circle(c, r * 0.45, look["ink"], true, -1.0, true)
+
+
 ## A triangle: base on the side `from_left` says, tip toward the other side.
 static func wedge(r: Rect2, from_left: bool) -> PackedVector2Array:
 	var m := 2.0
@@ -84,7 +91,7 @@ static func tray_stack(ci: CanvasItem, start: Vector2, w: float, n: int, side: i
 
 # ── small controls for the help sheet ───────────────────────────────────────
 class Icon extends Control:
-	## One mark from the board, drawn at icon size. kinds: you, cpu, many, lifted, target, star, bar, tray.
+	## One mark from the board, drawn at icon size. kinds: you, cpu, many, lifted, target, star, trail, bar, tray.
 	var kind := "you"
 	var look: Dictionary = {}
 
@@ -129,6 +136,12 @@ class Icon extends Control:
 				draw_rect(Rect2(Vector2(size.x / 2.0 - 15, 2), Vector2(30, size.y - 4)), look["tray_edge"], false, 2.0)
 				p7.checker(self, Vector2(c.x, c.y - 9), 11.0, 1, look)
 				p7.checker(self, Vector2(c.x, c.y + 9), 11.0, 0, look)
+			"trail":
+				var p9 := load("res://scripts/pieces.gd")
+				var poly2: PackedVector2Array = p9.wedge(Rect2(Vector2(3, 6), size - Vector2(6, 12)), true)
+				draw_colored_polygon(poly2, look["teal"])
+				p9.ring_dot(self, Vector2(11.0, 14.0), 4.5, look)
+				p9.diamond(self, Vector2(11.0, size.y - 14.0), 5.0, look)
 			"tray":
 				var p8 := load("res://scripts/pieces.gd")
 				draw_rect(Rect2(Vector2(size.x / 2.0 - 18, 2), Vector2(36, size.y - 4)), look["tray"])

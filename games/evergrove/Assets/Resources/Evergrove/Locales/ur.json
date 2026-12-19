@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "محفوظ ہو گیا"
+    },
+    {
+      "key": "help",
+      "value": "مدد"
+    },
+    {
+      "key": "help_title",
+      "value": "کیسے کھیلیں"
+    },
+    {
+      "key": "help_turn",
+      "value": "ٹائل گھمائیں"
+    },
+    {
+      "key": "help_join",
+      "value": "پانی جوڑیں"
+    },
+    {
+      "key": "help_reach",
+      "value": "باغ تک پہنچیں"
+    },
+    {
+      "key": "help_key",
+      "value": "ہر نشان"
+    },
+    {
+      "key": "help_rooted",
+      "value": "جڑوں والا: گھوم نہیں سکتا"
+    },
+    {
+      "key": "help_open",
+      "value": "کھلا سرا"
+    },
+    {
+      "key": "help_clue",
+      "value": "ایک اشارہ"
+    },
+    {
+      "key": "help_tap",
+      "value": "گھمانے کے لیے ٹیپ کریں"
+    },
+    {
+      "key": "help_water",
+      "value": "پانی پہنچ گیا"
+    },
+    {
+      "key": "help_spring",
+      "value": "چشمہ"
+    },
+    {
+      "key": "help_garden",
+      "value": "باغ"
+    },
+    {
+      "key": "help_why",
+      "value": "کیوں؟"
+    },
+    {
+      "key": "why_edge",
+      "value": "کوئی دوسرا رخ پانی کنارے سے بہا دیتا ہے۔"
+    },
+    {
+      "key": "why_neighbour",
+      "value": "کوئی دوسرا رخ پڑوسی کو خشک چھوڑ دیتا ہے۔"
+    },
+    {
+      "key": "why_join",
+      "value": "یہ پہلے سے بہتے پانی سے جڑ جاتا ہے۔"
+    },
+    {
+      "key": "help_none",
+      "value": "”مجھے راستہ دکھائیں“ پر ٹیپ کریں، پھر واپس آئیں۔"
     }
   ]
 }

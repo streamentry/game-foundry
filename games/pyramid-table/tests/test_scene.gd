@@ -3,6 +3,7 @@ extends SceneTree
 ## and wrong taps, the stock and recycles, undo, hint, saving and resuming, a damaged save,
 ## a stuck deal, and a cleared pyramid.
 const R = preload("res://scripts/rules.gd")
+const Winnable = preload("res://scripts/winnable_deals.gd")
 var checks := 0
 var failures := 0
 
@@ -63,7 +64,7 @@ func _run() -> void:
 	root.add_child(scene)
 	await _settle(5)
 	expect(R.valid(scene.st) and R.pyramid_left(scene.st) == 28, "a full deal is on the table")
-	expect(scene.title_sub.text.contains("Deal 1"), "the header names the deal")
+	expect(scene.title_sub.text.contains("Deal %d" % Winnable.DEALS[0]), "the header names the first winnable deal")
 	# Select, deselect, covered card.
 	var free: int = -1
 	for i in R.PYR:

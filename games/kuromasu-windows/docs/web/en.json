@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Kuromasu",
+  "also_called": [
+    "Kurodoko"
+  ],
+  "seo_title": "Kuromasu Offline: Count the Windows | Kuromasu Windows",
+  "meta_description": "Kuromasu Windows is a free offline Kuromasu (Kurodoko) puzzle with 110 original boards, no ads, no timer and clear text on every broken sight line.",
+  "answer": "Kuromasu Windows is a free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account. It has 110 original boards from 4×4 to 7×7. Each numbered square counts the white squares it can see in its row and column, itself included. Shade black squares so that no two touch along an edge and all white squares stay connected.",
+  "how_to_play": [
+    "Tap a blank square once to make it black, again to make it white, and again to return it to unknown. Numbered squares are always white and cannot change.",
+    "Black squares may never share an edge. Two black squares that touch only at a corner are allowed.",
+    "All white squares must form one connected group, joined edge to edge.",
+    "Each numbered square looks left, right, up and down. It counts itself and each white square in a straight line, stopping at a black square or the edge. The count must match its number exactly.",
+    "The board is solved when every number matches its count and both connection rules hold."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How does a sight line count?",
+      "text": "A numbered square looks in four directions. It counts itself and the white squares in each direction until the line reaches a black square or the edge of the board. Unknown squares stop the count too, so a line is only settled once every square in it is marked white and it ends at black or the edge."
+    },
+    {
+      "heading": "What does the text under the board say?",
+      "text": "The status line names the first rule that is broken, such as two black squares touching along an edge, a white area that is split in two, or a numbered square that sees the wrong total. When every numbered square sees the right count and the white area connects, the line says so."
+    }
+  ],
+  "tips": [
+    "Start with a clue whose sight line already holds as many white squares as its number. The next square in that line must be black, because it stops the count.",
+    "Once you place a black square, its neighbours along the four edges must be white, since black squares cannot touch.",
+    "Watch for white squares walled in by black squares. A white square cut off from the rest breaks the connection rule, so look for the black squares that would seal it in.",
+    "If you are stuck, press Hint once to see where to look, and press it again to fill in one square. Undo takes back a hint just as it takes back your own mark."
+  ],
+  "faq": [
+    {
+      "q": "Can I change a numbered square?",
+      "a": "No. Numbered squares are fixed white, so each clue stays on the board. Tap the blank squares around them instead."
+    },
+    {
+      "q": "How many boards are in Kuromasu Windows?",
+      "a": "110 original boards from 4×4 to 7×7, arranged in chapters of ten. Each board unlocks the next once it is solved."
+    },
+    {
+      "q": "What does the Hint button do?",
+      "a": "The first press shows where to look, and the next press fills in one square. Hints work with Undo, so you can take any move back."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "110 original boards, 4x4 to 7x7, black white unknown cycle, numbered clues fixed, no timer, Undo and Restart, offline",
+      "file": "games/kuromasu-windows/docs/store/en-US.json"
+    },
+    {
+      "claim": "Kuromasu / Kurodoko name, rules, 110 boards, 4x4 through 7x7, solved board unlocks next",
+      "file": "games/kuromasu-windows/README.md"
+    },
+    {
+      "claim": "black cells not sharing an edge, whites connected, visibility count including itself stopping at black or edge, status messages, unknown stops the settled run",
+      "file": "games/kuromasu-windows/scripts/rules.gd"
+    },
+    {
+      "claim": "COUNT 110 boards",
+      "file": "games/kuromasu-windows/scripts/level_factory.gd"
+    },
+    {
+      "claim": "chapters of ten rounds",
+      "file": "games/kuromasu-windows/scripts/chapters.gd"
+    },
+    {
+      "claim": "Hint: first press shows where to look, press again fills one square, mistakes and clue logic",
+      "file": "games/kuromasu-windows/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text and Undo through the same move path",
+      "file": "games/kuromasu-windows/scripts/main.gd"
+    }
+  ]
+}

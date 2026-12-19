@@ -13,6 +13,7 @@ const Look = preload("res://scripts/kit/skin.gd")
 const Board = preload("res://scripts/board.gd")
 const Sheets = preload("res://scripts/sheets.gd")
 const Tile = preload("res://scripts/domino_tile.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const TABLE := Color("#1F3A33")
 const TABLE_DEEP := Color("#14261F")
@@ -34,6 +35,7 @@ const COACH := [
 	"No match? Draw from the boneyard.",
 ]
 const AI_DELAY := 0.8
+const OPP_LEVELS := ["relaxed", "sharp"]
 
 var round_no := 1
 var mode := "draw"
@@ -48,11 +50,17 @@ var note := ""
 var warn := ""
 var coach_step := 0
 var undo_stack: Array = []
+const UNDO_LIMIT := 60
 var busy := false
 var reduced_motion := false
 var instant := false
 var games_played := 0
 var games_won := 0
+var rounds_played := 0
+var rounds_won := 0
+var opp_level := "relaxed"
+## "" follows the device language; otherwise a locale from I18n.LANGS.
+var lang := ""
 var pending: Variant = null
 
 var f_title: Font
@@ -80,8 +88,9 @@ var key_btn: Button
 func _ready() -> void:
 	motion.owner = self
 	instant = DisplayServer.get_name() == "headless"
-	_fonts()
 	_load()
+	I18n.apply(lang)
+	_fonts()
 	motion.reduced_motion = reduced_motion
 	board = Board.new(self)
 	sheets = Sheets.new(self)
@@ -105,6 +114,9 @@ func _fonts() -> void:
 	f_num = Look.font("res://fonts/SourceSerif4-Variable.ttf", 700, {"opsz": 24}, {"lnum": 1, "tnum": 1})
 	f_ui = Look.font("res://fonts/Lato-Regular.ttf", 400)
 	f_ui_bold = Look.font("res://fonts/Lato-Bold.ttf", 700)
+	if not I18n.attach_fallbacks([f_ui, f_ui_bold, f_title, f_num]):
+		push_warning("No readable font for locale %s; showing English" % TranslationServer.get_locale())
+		TranslationServer.set_locale("en")
 	look = {
 		"ivory": IVORY, "thick": THICK, "ink": INK, "back": TILE_BACK, "back_ink": GOLD, "gold": GOLD,
 		"edge": Color(0, 0, 0, 0.35), "stud": Color("#8A5A12"), "on_table": ON_TABLE,
@@ -134,6 +146,11 @@ func _load() -> void:
 	mode = str(s.get("mode", "draw")) if str(s.get("mode", "draw")) in R.MODES else "draw"
 	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
+	rounds_played = _int_or(s.get("rounds_played"), 0, 1000000, 0)
+	rounds_won = _int_or(s.get("rounds_won"), 0, rounds_played, 0)
+	opp_level = str(s.get("opp_level", "relaxed")) if str(s.get("opp_level", "relaxed")) in OPP_LEVELS else "relaxed"
+	var l := str(s.get("lang", ""))
+	lang = l if I18n.is_known(l) else ""
 	pending = s.get("game")
 
 
@@ -153,6 +170,8 @@ func _restore(g: Dictionary) -> bool:
 		for h in hist:
 			if R.valid(h):
 				undo_stack.append(R.normalised(h))
+	while undo_stack.size() > UNDO_LIMIT:
+		undo_stack.pop_front()
 	if st["turn"] != 0 or st["phase"] == "over":
 		undo_stack.clear()
 	_clear_marks()
@@ -164,7 +183,9 @@ func _restore(g: Dictionary) -> bool:
 
 func persist() -> void:
 	save_data({"round_no": round_no, "scores": scores, "coach": coach_step, "reduced_motion": reduced_motion,
-		"mode": mode, "games_played": games_played, "games_won": games_won, "game": snapshot()})
+		"mode": mode, "games_played": games_played, "games_won": games_won,
+		"rounds_played": rounds_played, "rounds_won": rounds_won, "opp_level": opp_level, "lang": lang,
+		"game": snapshot()})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -187,6 +208,42 @@ func read_data() -> Dictionary:
 	if v is Dictionary and v.get("version") == 1 and v.get("state") is Dictionary:
 		return v["state"]
 	return {}
+
+
+# ── language ────────────────────────────────────────────────────────────────
+## Switches the game's language ("" follows the device), saves it and rebuilds the screen
+## in place; the round in progress is kept. Reopens the menu so the player sees the change.
+func set_language(code: String) -> void:
+	lang = code if I18n.is_known(code) else ""
+	persist()
+	I18n.apply(lang)
+	note = ""
+	warn = ""
+	why_text = ""
+	var gone: Array[Node] = []
+	for c in get_children():
+		if c.name != "FeedbackAudio":
+			gone.append(c)
+	# The kit binds viewport signals to controls (safe area); those connections outlive the
+	# controls, so drop the ones bound to anything we are about to free.
+	var resized := get_viewport().size_changed
+	for conn in resized.get_connections():
+		var cb: Callable = conn["callable"]
+		for arg in cb.get_bound_arguments():
+			if arg is Node and gone.any(func(n: Node) -> bool: return n == arg or n.is_ancestor_of(arg)):
+				resized.disconnect(cb)
+				break
+	for c in gone:
+		remove_child(c)
+		c.queue_free()
+	_fonts()
+	board = Board.new(self)
+	sheets = Sheets.new(self)
+	_build()
+	Display.apply(self)
+	_layout()
+	render()
+	sheets.open_menu("language")
 
 
 # ── build ───────────────────────────────────────────────────────────────────
@@ -253,16 +310,16 @@ func _build() -> void:
 	titles.add_theme_constant_override("separation", -2)
 	row.add_child(titles)
 	var title := Look.label(titles, "Dominoes Table", f_title, 24, ON_TABLE, HORIZONTAL_ALIGNMENT_LEFT, true)
-	title.accessibility_name = "Dominoes Table"
+	title.accessibility_name = "Dominoes Table"  # the name stays in English, as on the store
 	title_sub = Look.label(titles, "", f_ui, 16, ON_TABLE.darkened(0.06), HORIZONTAL_ALIGNMENT_LEFT, true)
-	help_btn = _ghost("?", "Help", 48)
+	help_btn = _ghost("?", tr("Help"), 48)
 	help_btn.add_theme_font_override("font", f_title)
 	help_btn.add_theme_font_size_override("font_size", 24)
 	help_btn.pressed.connect(func() -> void:
 		motion.press(help_btn)
 		sheets.open_help())
 	row.add_child(help_btn)
-	menu_btn = _ghost("Menu", "Open menu", 76)
+	menu_btn = _ghost(tr("Menu"), tr("Open menu"), 76)
 	menu_btn.pressed.connect(func() -> void:
 		motion.press(menu_btn)
 		sheets.open_menu())
@@ -276,23 +333,23 @@ func _build() -> void:
 	board.root.resized.connect(board.snap_place)
 	status = Look.label(page, "", f_ui_bold, 18, ON_TABLE, HORIZONTAL_ALIGNMENT_CENTER, true)
 	status.custom_minimum_size.y = 30
-	status.accessibility_name = "Status"
+	status.accessibility_name = tr("Status")
 	var actions := HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation", 8)
 	actions.add_theme_constant_override("v_separation", 8)
 	actions.alignment = FlowContainer.ALIGNMENT_CENTER
 	page.add_child(actions)
-	undo_btn = _ghost("Undo", "Undo", 68)
+	undo_btn = _ghost(tr("Undo"), tr("Undo"), 68)
 	undo_btn.pressed.connect(func() -> void:
 		motion.press(undo_btn)
 		undo())
 	actions.add_child(undo_btn)
-	hint_btn = _ghost("Hint", "Hint", 68)
+	hint_btn = _ghost(tr("Hint"), tr("Hint"), 68)
 	hint_btn.pressed.connect(func() -> void:
 		motion.press(hint_btn)
 		hint())
 	actions.add_child(hint_btn)
-	key_btn = _key_button("Draw", "Draw", 116)
+	key_btn = _key_button(tr("Draw"), tr("Draw"), 116)
 	key_btn.pressed.connect(func() -> void:
 		motion.press(key_btn)
 		_on_key())
@@ -397,11 +454,19 @@ func _refuse(message: String, t: int = -1) -> void:
 	render()
 
 
+## Snapshot the turn before a play, pass or draw; the oldest snapshot goes once the cap is reached.
+func _push_undo() -> void:
+	undo_stack.append(R.copy(st))
+	while undo_stack.size() > UNDO_LIMIT:
+		undo_stack.pop_front()
+
+
 func undo() -> void:
 	if not can_undo():
 		return
 	st = undo_stack.pop_back()
 	_clear_marks()
+	last_t = -1
 	note = ""
 	warn = ""
 	Feedback.play("tap", self)
@@ -414,14 +479,14 @@ func tap_boneyard() -> void:
 		return
 	if not R.can_draw(st, 0):
 		if st["turn"] != 0:
-			_refuse("Wait for your turn.")
+			_refuse(tr("Wait for your turn."))
 		elif st["chain"].is_empty():
-			_refuse("Lead with one of your tiles.")
+			_refuse(tr("Lead with one of your tiles."))
 		else:
-			_refuse("You have a tile to play.")
+			_refuse(tr("You have a tile to play."))
 		motion.shake(board.yard)
 		return
-	undo_stack.append(R.copy(st))
+	_push_undo()
 	var before: Array = (st["hands"][0] as Array).duplicate()
 	st = R.draw(st, 0)
 	for t in st["hands"][0]:
@@ -442,19 +507,19 @@ func tap_tile(t: int) -> void:
 	hint_tile = -1
 	hint_kind = ""
 	if st["turn"] != 0:
-		_refuse("Wait for your turn.", t)
+		_refuse(tr("Wait for your turn."), t)
 		return
 	var places := R.places(st, t)
 	if places.is_empty():
 		var e := R.ends(st)
 		if R.can_draw(st, 0):
-			_refuse("Nothing fits. Draw a tile.", t)
+			_refuse(tr("Nothing fits. Draw a tile."), t)
 		elif R.can_pass(st, 0):
-			_refuse("Nothing fits. Pass.", t)
+			_refuse(tr("Nothing fits. Pass."), t)
 		elif e["l"] == e["r"]:
-			_refuse("Needs a %d." % e["l"], t)
+			_refuse(tr("Needs a %d.") % e["l"], t)
 		else:
-			_refuse("Needs a %d or a %d." % [e["l"], e["r"]], t)
+			_refuse(tr("Needs a %d or a %d.") % [e["l"], e["r"]], t)
 		sel = -1
 		return
 	if places.size() == 1:
@@ -474,9 +539,9 @@ func tap_end(side: String) -> void:
 
 
 func _play(t: int, end: String) -> void:
+	_push_undo()
 	st = R.play(st, 0, t, end)
 	last_t = t
-	undo_stack.clear()
 	_clear_marks()
 	note = ""
 	warn = ""
@@ -496,10 +561,10 @@ func _play(t: int, end: String) -> void:
 func pass_turn() -> void:
 	if not can_pass_now():
 		return
+	_push_undo()
 	st = R.pass_turn(st, 0)
-	undo_stack.clear()
 	_clear_marks()
-	note = "You passed."
+	note = tr("You passed.")
 	warn = ""
 	Feedback.play("tap", self)
 	if st["phase"] == "over":
@@ -520,8 +585,13 @@ func _on_key() -> void:
 
 
 func _end_round() -> void:
+	# A finished round is final: undo never crosses it, because its score is already added.
+	undo_stack.clear()
 	var res: Dictionary = st["result"]
 	scores = R.add_score(scores, res)
+	rounds_played += 1
+	if int(res.get("winner", -1)) == 0:
+		rounds_won += 1
 	var mw := R.match_winner(scores)
 	if mw >= 0:
 		games_played += 1
@@ -552,16 +622,16 @@ func _ai_play() -> void:
 	while R.can_draw(st, 1):
 		st = R.draw(st, 1)
 		drew += 1
-	var p := AI.choose(st, 1)
+	var p: Dictionary = AI.choose_sharp(st, 1) if opp_level == "sharp" else AI.choose(st, 1)
 	if p.is_empty():
 		st = R.pass_turn(st, 1)
-		note = "Computer drew %d, then passed." % drew if drew > 0 else "Computer passed."
+		note = tr("Computer drew %d, then passed.") % drew if drew > 0 else tr("Computer passed.")
 	else:
 		var t: int = p["tile"]
 		st = R.play(st, 1, t, p["end"])
 		last_t = t
 		board.spawn[t] = board.opp_anchor
-		note = "Computer drew %d, played %s." % [drew, R.name_of(t)] if drew > 0 else "Computer played %s." % R.name_of(t)
+		note = tr("Computer drew %d, played %s.") % [drew, R.name_of(t)] if drew > 0 else tr("Computer played %s.") % R.name_of(t)
 	busy = false
 	Feedback.play("place", self)
 	if st["phase"] == "over":
@@ -592,46 +662,46 @@ func result_line() -> String:
 	var pts: int = res.get("points", 0)
 	match str(res.get("kind", "")):
 		"domino":
-			return "You went out. You score %d." % pts if winner == 0 else "Computer went out. It scores %d." % pts
+			return tr("You went out. You score %d.") % pts if winner == 0 else tr("Computer went out. It scores %d.") % pts
 		"block":
-			return "Blocked. You win by %d." % pts if winner == 0 else "Blocked. Computer wins by %d." % pts
+			return tr("Blocked. You win by %d.") % pts if winner == 0 else tr("Blocked. Computer wins by %d.") % pts
 		"tie":
-			return "Blocked. A tie, no score."
-	return "Round over."
+			return tr("Blocked. A tie, no score.")
+	return tr("Round over.")
 
 
 func status_text() -> String:
 	if st["phase"] == "over":
 		return result_line()
 	if busy:
-		return "Computer is thinking."
+		return tr("Computer is thinking.")
 	if warn != "":
 		return warn
 	if sel >= 0:
-		return "Tap a lit end."
+		return tr("Tap a lit end.")
 	if can_draw_now():
-		return "No match. Draw a tile."
+		return tr("No match. Draw a tile.")
 	if can_pass_now():
-		return "No tile fits. Pass."
+		return tr("No tile fits. Pass.")
 	if coach_step < COACH.size():
-		return COACH[coach_step]
+		return tr(COACH[coach_step])
 	if note != "":
 		return note
 	if hint_tile >= 0:
-		return "Try the lit tile."
+		return tr("Try the lit tile.")
 	if st["chain"].is_empty():
-		return "Your lead: tap any tile."
-	return "Your turn: play a raised tile."
+		return tr("Your lead: tap any tile.")
+	return tr("Your turn: play a raised tile.")
 
 
 func mode_name() -> String:
-	return "Draw" if st["mode"] == "draw" else "Block"
+	return tr("mode|Draw") if st["mode"] == "draw" else tr("mode|Block")
 
 
 func render() -> void:
 	if not is_inside_tree() or board == null or board.root == null or status == null or st.is_empty():
 		return
-	title_sub.text = "Round %d · %s · to %d" % [round_no, mode_name(), R.TARGET]
+	title_sub.text = tr("Round %d · %s · to %d") % [round_no, mode_name(), R.TARGET]
 	status.text = status_text()
 	undo_btn.disabled = not can_undo()
 	hint_btn.disabled = not my_turn()
@@ -640,11 +710,11 @@ func render() -> void:
 	var forced_pass := can_pass_now()
 	key_btn.visible = over or forced_draw or forced_pass
 	if over:
-		key_btn.text = "New game" if R.match_winner(scores) >= 0 else "Next round"
+		key_btn.text = tr("New game") if R.match_winner(scores) >= 0 else tr("Next round")
 	elif forced_draw:
-		key_btn.text = "Draw"
+		key_btn.text = tr("Draw")
 	else:
-		key_btn.text = "Pass"
+		key_btn.text = tr("Pass")
 	key_btn.accessibility_name = key_btn.text
 	board.place_all()
 
@@ -655,13 +725,19 @@ func qa_reset(seed_no: int) -> void:
 	instant = true
 	scores = [0, 0]
 	coach_step = COACH.size()
+	if seed_no > 999:
+		# Store capture passes a date seed: keep the title to a believable round number.
+		seed_no = seed_no % 40 + 1
 	start_round(seed_no if seed_no % 2 == 1 else seed_no + 1)
 
 
 ## Plays n of your turns through the game's own methods (draw when forced, else the computer's choice).
+## A run of several turns stops while you still hold two tiles, so a capture shows a table mid-round.
 func qa_play_moves(n: int) -> void:
 	for _i in n:
 		if not my_turn():
+			break
+		if n > 1 and (st["hands"][0] as Array).size() <= 2:
 			break
 		while can_draw_now():
 			tap_boneyard()

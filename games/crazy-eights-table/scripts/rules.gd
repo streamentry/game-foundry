@@ -5,7 +5,8 @@ extends RefCounted
 ## bools and arrays (JSON friendly): players, hands (one array each), stock, discard
 ## (top = last), turn, phase ("play", "suit" while you still have to name a suit after
 ## an 8, "over"), suit (the suit in force, 0..3), drew (cards drawn this turn), passes
-## (consecutive passes), draw_one (house rule), reshuffles, result, number.
+## (consecutive passes), draw_one (house rule), reshuffles, result, number, actions (house
+## rule: 2 draws two, queen skips, ace reverses) and dir (+1 or -1, the direction of play).
 ## Functions return NEW states; nothing is mutated in place.
 
 const RANKS := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -14,7 +15,14 @@ const RANK_WORD := {0: "ace", 10: "jack", 11: "queen", 12: "king"}
 const SUIT_WORD := ["clubs", "diamonds", "hearts", "spades"]
 const EIGHT := 7
 const TARGET := 100
+## A hand that has reshuffled the pile this many times is going round in circles: it ends as a blocked table.
+const MAX_RESHUFFLES := 6
 const MIN_PLAYERS := 2
+## Action ranks (house rule "Action cards"): 2 = next player draws two and misses a turn,
+## queen = skip the next player, ace = reverse the direction (a skip with two players).
+const ACE := 0
+const TWO := 1
+const QUEEN := 11
 const MAX_PLAYERS := 4
 
 
@@ -65,7 +73,7 @@ static func hand_size(players: int) -> int:
 ## A hand from a number and a player count: the same inputs always give the same
 ## cards. Hand 1 starts with you, then the lead moves round the table. The starter
 ## card is never an 8 (the first non-8 of the stock is turned over).
-static func deal(number: int, players: int = 2, draw_one: bool = false) -> Dictionary:
+static func deal(number: int, players: int = 2, draw_one: bool = false, actions: bool = false) -> Dictionary:
 	var n := clampi(players, MIN_PLAYERS, MAX_PLAYERS)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = number * 2654435761 + 4242 + n * 977
@@ -90,7 +98,7 @@ static func deal(number: int, players: int = 2, draw_one: bool = false) -> Dicti
 	return {
 		"players": n, "hands": hands, "stock": rest, "discard": [top], "turn": (maxi(number, 1) - 1) % n,
 		"phase": "play", "suit": suit(top), "drew": 0, "passes": 0, "draw_one": draw_one,
-		"reshuffles": 0, "result": {}, "number": number,
+		"reshuffles": 0, "result": {}, "number": number, "actions": actions, "dir": 1,
 	}
 
 
@@ -103,11 +111,12 @@ static func copy(st: Dictionary) -> Dictionary:
 		"discard": (st["discard"] as Array).duplicate(), "turn": st["turn"], "phase": st["phase"],
 		"suit": st["suit"], "drew": st["drew"], "passes": st["passes"], "draw_one": st["draw_one"],
 		"reshuffles": st["reshuffles"], "result": (st["result"] as Dictionary).duplicate(true), "number": st["number"],
+		"actions": st.get("actions", false) == true, "dir": -1 if int(st.get("dir", 1)) < 0 else 1,
 	}
 
 
 static func key(st: Dictionary) -> String:
-	return JSON.stringify([st["hands"], st["stock"], st["discard"], st["turn"], st["phase"], st["suit"], st["drew"], st["passes"]])
+	return JSON.stringify([st["hands"], st["stock"], st["discard"], st["turn"], st["phase"], st["suit"], st["drew"], st["passes"], st.get("dir", 1)])
 
 
 static func top(st: Dictionary) -> int:
@@ -150,9 +159,18 @@ static func can_pass(st: Dictionary, who: int) -> bool:
 
 
 static func _next(n: Dictionary) -> void:
-	n["turn"] = (int(n["turn"]) + 1) % int(n["players"])
+	var np := int(n["players"])
+	n["turn"] = (int(n["turn"]) + int(n.get("dir", 1)) + np) % np
 	n["drew"] = 0
 	n["phase"] = "play"
+
+
+## Passes the turn on, or ends the hand as blocked when it has gone round too long.
+static func _advance(n: Dictionary) -> Dictionary:
+	_next(n)
+	if int(n["reshuffles"]) >= MAX_RESHUFFLES:
+		return _finish(n, -1, "blocked")
+	return n
 
 
 ## Draws the top card of the stock. An empty stock is refilled first by shuffling the
@@ -161,7 +179,18 @@ static func draw(st: Dictionary, who: int) -> Dictionary:
 	if not can_draw(st, who):
 		return st
 	var n := copy(st)
+	_take(n, who)
+	n["drew"] = int(n["drew"]) + 1
+	return n
+
+
+## Moves the top stock card into `who`'s hand, refilling an empty stock from the pile
+## first (all but its top card, shuffled the same way for the same hand). Returns false
+## when there is nothing left to draw. Works on `n` in place (callers pass a copy).
+static func _take(n: Dictionary, who: int) -> bool:
 	if (n["stock"] as Array).is_empty():
+		if (n["discard"] as Array).size() <= 1:
+			return false
 		var pile: Array = n["discard"]
 		var keep: int = pile.back()
 		var rest: Array = pile.slice(0, pile.size() - 1)
@@ -177,8 +206,28 @@ static func draw(st: Dictionary, who: int) -> Dictionary:
 		n["reshuffles"] = int(n["reshuffles"]) + 1
 	var card: int = (n["stock"] as Array).pop_back()
 	(n["hands"][who] as Array).append(card)
-	n["drew"] = int(n["drew"]) + 1
-	return n
+	return true
+
+
+## What card `c` does under the house rule "Action cards": "draw2", "skip", "reverse" or "".
+## With two players an ace skips, because reversing would change nothing.
+static func action_of(st: Dictionary, c: int) -> String:
+	if not st.get("actions", false):
+		return ""
+	match rank(c):
+		TWO:
+			return "draw2"
+		QUEEN:
+			return "skip"
+		ACE:
+			return "reverse" if int(st["players"]) > 2 else "skip"
+	return ""
+
+
+## The player who moves after `who` in the current direction.
+static func next_seat(st: Dictionary, who: int) -> int:
+	var np := int(st["players"])
+	return (who + int(st.get("dir", 1)) + np) % np
 
 
 ## Plays a card. A card other than an 8 sets the suit and passes the turn. An 8 leaves
@@ -197,8 +246,16 @@ static func play(st: Dictionary, who: int, c: int) -> Dictionary:
 		n["phase"] = "suit"
 		return n
 	n["suit"] = suit(c)
-	_next(n)
-	return n
+	match action_of(n, c):
+		"reverse":
+			n["dir"] = -int(n.get("dir", 1))
+		"skip":
+			_next(n)
+		"draw2":
+			_next(n)
+			for i in 2:
+				_take(n, int(n["turn"]))
+	return _advance(n)
 
 
 static func choose_suit(st: Dictionary, who: int, s: int) -> Dictionary:
@@ -206,8 +263,7 @@ static func choose_suit(st: Dictionary, who: int, s: int) -> Dictionary:
 		return st
 	var n := copy(st)
 	n["suit"] = s
-	_next(n)
-	return n
+	return _advance(n)
 
 
 static func pass_turn(st: Dictionary, who: int) -> Dictionary:
@@ -217,8 +273,7 @@ static func pass_turn(st: Dictionary, who: int) -> Dictionary:
 	n["passes"] = int(n["passes"]) + 1
 	if int(n["passes"]) >= int(n["players"]):
 		return _finish(n, -1, "blocked")
-	_next(n)
-	return n
+	return _advance(n)
 
 
 ## Ends the hand. `who` < 0 means a blocked table: the lowest hand wins (fewest cards
@@ -303,6 +358,7 @@ static func normalised(st: Dictionary) -> Dictionary:
 		"suit": int(st["suit"]), "drew": int(st["drew"]), "passes": int(st["passes"]),
 		"draw_one": st["draw_one"] == true, "reshuffles": int(st["reshuffles"]),
 		"result": _norm_result(res), "number": int(st["number"]),
+		"actions": st.get("actions", false) == true, "dir": -1 if _num(st.get("dir", 1)) and int(st.get("dir", 1)) < 0 else 1,
 	}
 
 
@@ -334,6 +390,10 @@ static func valid(st: Variant) -> bool:
 		if not _num(st[k]):
 			return false
 	if not st["draw_one"] is bool:
+		return false
+	if st.has("actions") and not st["actions"] is bool:
+		return false
+	if st.has("dir") and (not _num(st["dir"]) or not int(st["dir"]) in [-1, 1]):
 		return false
 	var n := int(st["players"])
 	if n < MIN_PLAYERS or n > MAX_PLAYERS:

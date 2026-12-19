@@ -1,0 +1,10 @@
+{
+ "lang": "eu",
+ "status": "machine translation — native review pending",
+ "subtitle": "Minesweeper: iragarkirik gabe",
+ "keywords": "minen bilaketa,mina,bonba,bandera,klasikoa,egunerokoa,sareta,desegin,aholku,offline,wifi",
+ "short_description": "Offline minen bilaketa, asmatu gabe. Eduki bandera jartzeko. Iragarkirik gabe.",
+ "description": "Logikarekin amaitu daitekeen minen bilaketa klasikoa. Taula bakoitza ebazle batekin egiaztatuta dago, beraz, asmatze zorte batekin gabe garbitu daiteke: amaieran ez dago 50/50rik. Jolastu konexiorik gabe, iragarkirik, denbora-neurgailurik edo kontu gabe.\n\n• Eduki laukia bandera jartzeko eta ukitu zabaltzeko. Ekintza bakoitzeko ukitu bat nahiago? Aldatu bandera moduara\n• Ukitu bandera guztiak jarrita dituen zenbaki bat, inguruko laukiak irekitzeko\n• Lehen ukitzea beti segurua da eta eremu bat irekitzen du\n• Telefonorako egokiak diren hiru taula-tamaina, eta tamaina bakoitzeko eguneroko taula bat\n• Dominak 10, 25, 50, 100, 150 eta 200 taulatan; galdutako egun batek ez dizu inoiz ezer kentzen\n• Aholkuek zenbakiek seguru frogatzen duten laukia irekitzen dute; «Zergatik?» arrazoia esaldi batean azaltzen du\n• Minaren bat zulatu duzu? Taulak frogatu zuen zenbakia erakusten du, esaldi lasai batean\n• Mugagabeko desegitea jolasten ari zaren bitartean, eta minaren ondoren desegite bat\n• Zenbakiek koloreaz gain puntuak dituzte; laukia handiak, kontraste altua eta testu handiagoa sartuta daude\n• Aukerazko denbora-neurgailua, aktibatu arte itzalita\n• Menuak, arauak eta aholkuak 76 hizkuntzatan\n\nKonturik, erosketarik edo jarraipenik ez. Zure partida gailuan gordetzen da.",
+ "promotional_text": "Taula guztiak logikaz ebatz daitezke, 50/50 asmatu gabe. 76 hizkuntzatan, dominekin eta mina baten ondoren arrazoi lasai batekin. Iragarkirik gabe.",
+ "release_notes": "Mina baten ondoren, taulak frogatu zuen zenbakia erakusten du, esaldi lasai batean. Garbitutako eremua orain loreetan loratzen da. Dominak 10, 25, 50, 100, 150 eta 200 taulatan, eta egunerokoaren lerro leun bat. Menuak, arauak eta aholkuak 76 hizkuntzatan."
+}

@@ -23,7 +23,7 @@ internal static class BackPlacementTests
     private static readonly string[] SheetSites =
     {
         "Close seed book", "Close the stall", "Close naming", "Close dates", "Close deeper boards",
-        "Close menu", "Close journal", "Close travel", "Close river map", "Close hand",
+        "Close menu", "Close journal", "Close travel", "Close river map", "Close hand", "Close help",
     };
 
     // Card and panel sites: each builds its own token and places it with BackPlacement.

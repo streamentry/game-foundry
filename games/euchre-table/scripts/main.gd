@@ -32,6 +32,8 @@ const AI_CALL_S := 0.6
 const AI_PLAY_S := 0.55
 const TRICK_PAUSE_S := 0.9
 const UNDO_DEPTH := 30
+const LEDGER_MAX := 40
+const LEDGER_RANGE := [0, 4]  # points one side can score in a hand
 const COACH := [
 	"Order up makes this card's suit trump. Or pass.",
 	"Follow suit. Trump beats every other suit.",
@@ -79,6 +81,8 @@ var euchres := 0
 var marches := 0
 var game_recorded := false
 var pending_hand: Variant = null
+var last_trick: Dictionary = {}  # {cards, seats, winner} of the last trick collected this hand
+var ledger: Array = []  # one entry per finished hand of this game, oldest first
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
@@ -171,6 +175,7 @@ func _load() -> void:
 	marches = _int_or(s.get("marches", 0), 0, 100000, 0)
 	game_recorded = s.get("game_recorded", false) == true
 	pending_hand = s.get("hand")
+	ledger = _load_ledger(s.get("ledger"))
 
 
 func hand_snapshot() -> Dictionary:
@@ -179,7 +184,8 @@ func hand_snapshot() -> Dictionary:
 	return {"hands": hands.duplicate(true), "kitty": kitty.duplicate(), "up": up, "trump": trump,
 		"maker": maker, "alone": alone_seat, "go_alone": go_alone, "tricks": tricks.duplicate(),
 		"trick": trick.duplicate(), "trick_seats": trick_seats.duplicate(), "leader": leader,
-		"turn": turn, "seen": seen.duplicate(), "voids": voids.duplicate(true), "phase": phase}
+		"turn": turn, "seen": seen.duplicate(), "voids": voids.duplicate(true), "phase": phase,
+		"last_trick": last_trick.duplicate(true)}
 
 
 func _card_list(v: Variant, lo: int = 0, hi: int = R.DECK_SIZE - 1) -> Variant:
@@ -258,6 +264,7 @@ func _restore_hand(h: Variant) -> bool:
 	trick_seats = ts
 	seen = sn
 	voids = new_voids
+	last_trick = _valid_last_trick(h.get("last_trick"))
 	leader = int(ld)
 	turn = int(tn)
 	phase = str(ph)
@@ -272,7 +279,52 @@ func persist() -> void:
 	save_data({"scores": scores, "dealer": dealer, "hand_no": hand_no, "target": target,
 		"coach": coach_step, "reduced_motion": reduced_motion, "four_colour": four_colour,
 		"games_played": games_played, "games_won": games_won, "euchres": euchres, "marches": marches,
-		"game_recorded": game_recorded, "hand": hand_snapshot()})
+		"game_recorded": game_recorded, "hand": hand_snapshot(), "ledger": ledger.duplicate(true)})
+
+
+## The last trick is optional: anything malformed loads as "no trick yet" and the hand still resumes.
+func _valid_last_trick(v: Variant) -> Dictionary:
+	if not (v is Dictionary) or v.is_empty():
+		return {}
+	var cards: Variant = _card_list(v.get("cards"))
+	var seats: Variant = _card_list(v.get("seats"), 0, 3)
+	var winner: Variant = _int_in(v.get("winner"), 0, 3)
+	if not (cards is Array) or not (seats is Array) or cards.size() != seats.size():
+		return {}
+	if cards.size() < 1 or cards.size() > 4 or winner == null or not (int(winner) in seats):
+		return {}
+	return {"cards": cards, "seats": seats, "winner": int(winner)}
+
+
+## The ledger is optional: a non-array loads as empty and a bad entry is skipped.
+func _load_ledger(v: Variant) -> Array:
+	var out: Array = []
+	if not (v is Array):
+		return out
+	for e in v:
+		var entry := _valid_ledger_entry(e)
+		if not entry.is_empty():
+			out.append(entry)
+	if out.size() > LEDGER_MAX:
+		out = out.slice(out.size() - LEDGER_MAX)
+	return out
+
+
+func _valid_ledger_entry(e: Variant) -> Dictionary:
+	if not (e is Dictionary):
+		return {}
+	var hand: Variant = _int_in(e.get("hand"), 1, 999)
+	var trump_v: Variant = _int_in(e.get("trump"), 0, 3)
+	var team: Variant = _int_in(e.get("maker_team"), 0, 1)
+	var alone: Variant = e.get("alone")
+	var delta: Variant = e.get("delta")
+	if hand == null or trump_v == null or team == null or not (alone is bool) or not (delta is Array) or delta.size() != 2:
+		return {}
+	var d0: Variant = _int_in(delta[0], LEDGER_RANGE[0], LEDGER_RANGE[1])
+	var d1: Variant = _int_in(delta[1], LEDGER_RANGE[0], LEDGER_RANGE[1])
+	if d0 == null or d1 == null:
+		return {}
+	return {"hand": int(hand), "trump": int(trump_v), "maker_team": int(team), "alone": alone, "delta": [int(d0), int(d1)]}
 
 
 func save_data(v: Dictionary) -> bool:
@@ -422,6 +474,7 @@ func deal() -> void:
 	tricks = [0, 0, 0, 0]
 	trick = []
 	trick_seats = []
+	last_trick = {}
 	seen = []
 	voids = [[], [], [], []]
 	turn = R.next_seat(dealer)
@@ -453,6 +506,7 @@ func new_game() -> void:
 	hand_no = 1
 	dealer = 3
 	game_recorded = false
+	ledger = []
 	deal()
 
 
@@ -648,6 +702,11 @@ func trick_winner() -> int:
 	return trick_seats[R.winning_index(trick, trump)] if not trick.is_empty() else -1
 
 
+## True when a trick was collected this hand, so the last-trick peek has something to show.
+func can_peek() -> bool:
+	return not last_trick.is_empty()
+
+
 func tricks_played() -> int:
 	var n := 0
 	for t in tricks:
@@ -661,6 +720,7 @@ func collect() -> void:
 		return
 	var w := trick_winner()
 	tricks[w] += 1
+	last_trick = {"cards": trick.duplicate(), "seats": trick_seats.duplicate(), "winner": w}
 	layout.collect(trick.duplicate(), w)
 	trick = []
 	trick_seats = []
@@ -687,6 +747,10 @@ func _end_hand() -> void:
 	result["maker"] = maker
 	result["trump"] = trump
 	result["alone"] = alone_seat
+	ledger.append({"hand": hand_no, "trump": trump, "maker_team": int(result["maker_team"]),
+		"alone": alone_seat >= 0, "delta": [int(result["delta"][0]), int(result["delta"][1])]})
+	if ledger.size() > LEDGER_MAX:
+		ledger = ledger.slice(ledger.size() - LEDGER_MAX)
 	if result["euchred"] and int(result["maker_team"]) == 1:
 		euchres += 1
 	if result["march"] and int(result["maker_team"]) == 0:
@@ -906,6 +970,7 @@ func qa_reset(seed_value: int) -> void:
 	dealer = 3
 	coach_step = COACH.size()
 	game_recorded = false
+	ledger = []
 	next_seed = seed_value
 	instant = true
 	deal()
@@ -966,6 +1031,19 @@ func qa_mode(mode: String) -> void:
 			_record_game()
 			render()
 			sheets.show_win()
+		"last":
+			qa_reset(7)
+			_qa_auto(func() -> bool: return phase == "play" and turn == 0 and tricks_played() >= 2 and trick.is_empty())
+			render()
+			sheets.open_last_trick()
+		"ledger":
+			qa_reset(9)
+			for i in 4:
+				_qa_auto(func() -> bool: return false)
+				if phase == "hand_end":
+					next_hand()
+			_qa_auto(func() -> bool: return phase == "play" and turn == 0)
+			sheets.open_menu()
 		"help":
 			qa_reset(7)
 			_qa_auto(func() -> bool: return phase == "play" and turn == 0)

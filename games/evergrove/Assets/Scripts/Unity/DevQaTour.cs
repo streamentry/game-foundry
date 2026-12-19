@@ -114,7 +114,7 @@ namespace Evergrove.UnityClient
             SavePng("01a-first-size.png");
             app.QaFirstSize(false);
             for (int f = 0; f < 4; f++) yield return null;
-
+            yield return HelpShots(); // I438: the "?" page (DevQaTour.Help.cs)
             SolvePartially(first, 3);
             for (int f = 0; f < 6; f++) yield return null;
             yield return new WaitForEndOfFrame();

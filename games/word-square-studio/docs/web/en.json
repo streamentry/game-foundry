@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "category": "word-puzzles",
+  "game_type": "Word Square",
+  "also_called": [],
+  "seo_title": "Word Square Puzzle Offline, No Ads | Word Square Studio",
+  "meta_description": "Word Square Studio is a free offline word square puzzle with 190 original boards of three- and four-letter words, no ads and no timer.",
+  "answer": "Word Square Studio is a free word square puzzle that plays fully offline, with no ads, no timer and no account. Arrange English words into a square so that each column reads the same word as the matching row. It has 190 original boards: the first 81 use 3×3 squares and the rest use 4×4 squares, and some boards add spare cards.",
+  "how_to_play": [
+    "Tap an unplaced word card to place it as the next row, working from top to bottom. Each row appears on the board as you place it.",
+    "Row one must match column one, row two must match column two, and so on. Each row you place also fixes the column with the same number.",
+    "Each card can be used once. Some boards show spare cards that are not needed, so not every card has to be placed.",
+    "The square is solved when every column reads the same word as its matching row.",
+    "Use Undo to take back the last row, or Restart to begin the board again."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does a symmetric word square mean?",
+      "text": "A square is symmetric when the word in row n is the same as the word in column n. Placing the rows in order fixes the columns as well, so each new row is also checked against the column it starts."
+    },
+    {
+      "heading": "What does Why? explain?",
+      "text": "The ? button opens the rules and a plain sentence for your last hint. A hint names the letters the next row must start with, taken from the rows you have already placed."
+    }
+  ],
+  "tips": [
+    "Once row one is placed, its second letter must start row two, its third letter must start row three, and so on. Check that before you place the next card.",
+    "If a card cannot start any open row, it may be a spare. Leave it until the other rows are settled.",
+    "Work through the board one row at a time, and check each column as its letters appear.",
+    "If you are stuck, press Hint once to see where to look. Press it again to fill in one row, and read Why? for the reason."
+  ],
+  "faq": [
+    {
+      "q": "How many boards are in Word Square Studio?",
+      "a": "190 original boards, each unlocking the next once it is solved. The first 81 are 3×3 squares of three-letter words, and the other 109 are 4×4 squares of four-letter words."
+    },
+    {
+      "q": "What are the spare cards?",
+      "a": "Some boards add spare cards as decoys. You only need the cards that complete the square, so a spare card stays unused at the end."
+    },
+    {
+      "q": "Are the words in English?",
+      "a": "Yes. The words are common English words, and the puzzles are in English."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "190 original boards, first 81 3x3 squares of three-letter words, others 4x4 squares of four-letter words, some boards add spare cards as decoys, tap cards top to bottom, Undo and Restart, no timer, offline",
+      "file": "games/word-square-studio/docs/store/en-US.json"
+    },
+    {
+      "claim": "3 or 4 common English words, each 3 or 4 letters, row n equals column n, spare cards, 190 original levels with 3x3 for 1-81 and 4x4 for 82-190, Undo Restart, ? help sheet with Why?, no timer",
+      "file": "games/word-square-studio/README.md"
+    },
+    {
+      "claim": "rows equal columns, each card used at most once, some levels show a card not needed, correctness is symmetry",
+      "file": "games/word-square-studio/scripts/rules.gd"
+    },
+    {
+      "claim": "COUNT 190 boards",
+      "file": "games/word-square-studio/scripts/level_factory.gd"
+    },
+    {
+      "claim": "hint: first empty row, mistake after which no square can be finished, the nudge names the letters the row must start with taken from placed rows",
+      "file": "games/word-square-studio/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text: first press shows where to look, press again fills one row; spare card note",
+      "file": "games/word-square-studio/scripts/main.gd"
+    },
+    {
+      "claim": "Hint shows where to look, press again fills one row; Why? button; ? help sheet",
+      "file": "games/word-square-studio/scripts/help_sheet.gd"
+    }
+  ]
+}

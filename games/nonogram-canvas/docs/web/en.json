@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Nonogram",
+  "also_called": [
+    "Hanjie"
+  ],
+  "seo_title": "Nonogram Offline, Picture Logic, No Ads | Nonogram Canvas",
+  "meta_description": "Nonogram Canvas is a free picture logic puzzle game with 130 original boards, no ads, no timer and hints that show the line before they fill a square.",
+  "answer": "Nonogram Canvas is a free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account. It has 130 original boards: 60 at 5×5 and 70 at 6×6, plus one shared board a day. Clue numbers on each row and column tell you which squares to fill, and a picture appears when every line matches.",
+  "how_to_play": [
+    "Each row and each column has clue numbers. A number is a block of filled squares, and blocks in the same line are separated by at least one empty square.",
+    "Tap a square to fill it, tap again to cross it out, and tap a third time to clear it. The Tap setting can fill or cross with a single tap instead.",
+    "Use the clues to work out which squares must be filled and which must be empty. A finished row or column marks its clue numbers as done.",
+    "Stuck? Press Hint once to see the line it uses, and again to fill one square. The picture is solved when every row and column matches its clues."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What do the clue numbers mean?",
+      "text": "Each clue lists the lengths of the filled blocks in its line, in order. Blocks are separated by at least one empty square, so a clue of 3 1 means three filled squares, a gap, then one filled square. The clues for the square you just tapped are outlined."
+    },
+    {
+      "heading": "What do the marks on the board mean?",
+      "text": "A filled square belongs to the picture. A crossed square is one you have marked as empty. The \"?\" button opens the rules, a key to every mark on the board and a plain Why? sentence for your last hint."
+    },
+    {
+      "heading": "How many clue lines does a board have?",
+      "text": "A 5×5 board has 10 clue lines, five rows and five columns, and a 6×6 board has 12. The status line counts how many of them match, for example n/10 clue lines match on a 5×5 board."
+    }
+  ],
+  "tips": [
+    "Start with the lines whose clues fill most of their length. A clue of 4 in a 5-square line leaves only one square free, so the squares that overlap are already known.",
+    "When a clue's blocks and gaps use up the whole line, every square in it is decided. Fill it in, then check the lines that cross it.",
+    "Use Undo to step back one change at a time. Testing an idea costs nothing, so try a square and undo it if the lines disagree.",
+    "Press Hint once to find the line, then try the square yourself before you press Hint again."
+  ],
+  "faq": [
+    {
+      "q": "How big are the boards?",
+      "a": "Boards 1 to 60 are 5×5 and boards 61 to 130 are 6×6, so the journey starts with the smaller grids. Each 6×6 board has 12 clue lines."
+    },
+    {
+      "q": "Does Nonogram Canvas have a timer?",
+      "a": "No. There is no timer and no countdown. Undo, Restart and Next work on every board, and you can take as long as you like on each one."
+    },
+    {
+      "q": "What does the Why? sentence show?",
+      "a": "It is the reasoning behind your most recent hint, in one plain sentence. Before you use any hint, the sheet says that no hint has been used on this board yet."
+    },
+    {
+      "q": "Can I play the same board as everyone else?",
+      "a": "Yes. Today's board is one shared board for everyone on the same local date. Playing it never unlocks or skips the main journey of 130 boards."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "130 original boards: 60 at 5x5 (boards 1-60), 70 at 6x6 (61-130)",
+      "file": "games/nonogram-canvas/scripts/level_factory.gd"
+    },
+    {
+      "claim": "130 boards, 5x5 and 6x6, no timer, no ads, offline, Undo and Restart, Tap setting, Why sentence, Hint, My pictures",
+      "file": "games/nonogram-canvas/docs/store/en-US.json"
+    },
+    {
+      "claim": "70 at 6x6, 10 clue lines on 5x5 and 12 on 6x6, 'picture' and solve rules",
+      "file": "games/nonogram-canvas/README.md"
+    },
+    {
+      "claim": "n/10 clue lines match status line, outlined clues, line lock, Hint shows the line first",
+      "file": "games/nonogram-canvas/DESIGN.md"
+    },
+    {
+      "claim": "chapters of ten boards",
+      "file": "games/nonogram-canvas/scripts/chapters.gd"
+    },
+    {
+      "claim": "Hint first press shows the line, second press fills one square; mistakes first; Why sentence",
+      "file": "games/nonogram-canvas/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text: first press shows where to look, press again to fill one square",
+      "file": "games/nonogram-canvas/scripts/main.gd"
+    },
+    {
+      "claim": "Why? heading and last-hint sentence, no hint yet text, rules and key sheet",
+      "file": "games/nonogram-canvas/scripts/help_sheet.gd"
+    },
+    {
+      "claim": "tap cycle: unknown, filled, crossed empty; Fill and Cross tap modes",
+      "file": "games/nonogram-canvas/scripts/tap_mode.gd"
+    },
+    {
+      "claim": "Today's board is the same for everyone on a local date and never unlocks or skips the journey",
+      "file": "games/nonogram-canvas/scripts/daily.gd"
+    }
+  ]
+}

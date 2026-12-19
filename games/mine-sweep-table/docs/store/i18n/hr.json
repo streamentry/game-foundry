@@ -1,0 +1,10 @@
+{
+ "lang": "hr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Minolovac bez nagađanja",
+ "keywords": "minesweeper,bomba,zastava,klasičan,retro,mozak,dnevno,mreža,veliki tekst,poništi,savjet,offline",
+ "short_description": "Minolovac bez nagađanja, offline. Držite za zastavicu. Bez oglasa i bez tajmera.",
+ "description": "Klasični minolovac koji možete završiti logikom. Svaku ploču provjerava rješavač, pa se može očistiti bez sretnog pogađanja: na kraju nema 50/50. Igrajte offline, bez oglasa, bez tajmera i bez računa.\n\n• Držite polje za zastavicu, dodirnite za otkrivanje. Radije jedan dodir po radnji? Prebacite se na način Zastava\n• Dodirnite broj čije su sve zastavice postavljene da biste otvorili polja oko njega\n• Vaš prvi dodir uvijek je siguran i otvara područje\n• Tri veličine ploče prilagođene telefonu, plus dnevna ploča za svaku veličinu\n• Značke za 10, 25, 50, 100, 150 i 200 ploča; propušten dan vas nikad ne košta ništa\n• Savjeti otvaraju polje za koje brojevi dokazuju da je sigurno, a „Zašto?“ objašnjava razlog u jednoj rečenici\n• Iskopali ste minu? Ploča prikazuje broj koji je to dokazao, u jednoj mirnoj rečenici\n• Neograničeno poništavanje tijekom igre i jedno poništavanje nakon mine\n• Brojevi imaju točkice uz boju; veliki kvadrati, visok kontrast i veći tekst ugrađeni su\n• Opcionalni tajmer, isključen dok ga ne uključite\n• Izbornici, pravila i savjeti na 76 jezika\n\nBez računa, kupnji i praćenja. Vaša se igra sprema na uređaju.",
+ "promotional_text": "Svaka se ploča može riješiti logikom, bez nagađanja 50/50. Na 76 jezika, sa značkama i mirnim razlogom nakon mine. Bez oglasa.",
+ "release_notes": "Nakon mine ploča prikazuje broj koji je to dokazao, u jednoj mirnoj rečenici. Očišćeno polje sada cvjeta. Značke za 10, 25, 50, 100, 150 i 200 zagonetki te nježan dnevni redak. Izbornici, pravila i savjeti na 76 jezika."
+}

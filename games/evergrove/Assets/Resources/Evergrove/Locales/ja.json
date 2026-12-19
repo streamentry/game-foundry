@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "保存しました"
+    },
+    {
+      "key": "help",
+      "value": "ヘルプ"
+    },
+    {
+      "key": "help_title",
+      "value": "遊び方"
+    },
+    {
+      "key": "help_turn",
+      "value": "タイルを回す"
+    },
+    {
+      "key": "help_join",
+      "value": "水をつなぐ"
+    },
+    {
+      "key": "help_reach",
+      "value": "庭まで届ける"
+    },
+    {
+      "key": "help_key",
+      "value": "すべての印"
+    },
+    {
+      "key": "help_rooted",
+      "value": "根づき: 回せません"
+    },
+    {
+      "key": "help_open",
+      "value": "開いた端"
+    },
+    {
+      "key": "help_clue",
+      "value": "ヒント"
+    },
+    {
+      "key": "help_tap",
+      "value": "タップして回す"
+    },
+    {
+      "key": "help_water",
+      "value": "届いた水"
+    },
+    {
+      "key": "help_spring",
+      "value": "泉"
+    },
+    {
+      "key": "help_garden",
+      "value": "庭"
+    },
+    {
+      "key": "help_why",
+      "value": "なぜ?"
+    },
+    {
+      "key": "why_edge",
+      "value": "他の向きに回すと水が縁からこぼれます。"
+    },
+    {
+      "key": "why_neighbour",
+      "value": "他の向きに回すと隣が乾きます。"
+    },
+    {
+      "key": "why_join",
+      "value": "すでに流れている水につながります。"
+    },
+    {
+      "key": "help_none",
+      "value": "「案内して」をタップしてから戻ってください。"
     }
   ]
 }

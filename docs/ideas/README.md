@@ -1,5 +1,25 @@
 # 100 niche-game research hypotheses
 
+## Standard idea registry
+
+The [standard idea registry](idea-registry.csv) is the intake record for 600 offline-mobile concepts across 30 search clusters: `IR-001`–`IR-100` capture the first batch, and `IR-101`–`IR-600` capture the follow-on batch supplied on 2026-12-17. Each record keeps a consistent format for player need, core loop, differentiator, keyword hypothesis, first falsification test, overlap links, offline/platform assumptions, evidence state, and decision state.
+
+These are **captured hypotheses, not researched opportunities, production selections, or release approvals**. The submitted claims about 2026 store sentiment, a 74% install share, keyword saturation, install rates, retention, high-LTV niches, and example-game causal effects are unverified. D30 retention alone cannot establish 1,000 MAU from 5–10 installs/day; that requires observed cohort retention over time, a clear active-user definition, and channel attribution. Fit with Game Foundry's 40+ audience is untested, and monetization remains undecided across the registry. A claim that concepts are non-overlapping is not accepted until the portfolio and existing intent records have been checked. Offline and ad-free terms are hypotheses until verified in the build. Brand or “-style” references are mechanic shorthand, not proposed product names or permission to copy; check distinct design and naming before development.
+
+`candidates.csv` remains the existing `GF-*` keyword-research dataset. Before promoting any `IR-*` entry, check for overlap with that dataset, `docs/keywords/portfolio-intents.csv`, and existing game projects. A related-entry link is a prompt for deduplication, not an approved duplicate or proof of equivalent intent. A blank link means **not checked**, not no overlap. Preserve one primary intent owner per platform, market, and locale; consolidate overlapping concepts where one game can serve both intents.
+
+### Registry field standard
+
+| Field group | Registry fields | Rule |
+| --- | --- | --- |
+| Identity and provenance | `id`, `source_date`, `source_basis`, `source_cluster` | Keep IDs stable; record where and when the idea entered the registry. |
+| Player and product hypothesis | `title`, `primary_keyword_hypothesis`, `core_loop`, `player_need_hypothesis`, `differentiation_hypothesis`, `target_player_hypothesis` | Write the player job and visible game behavior. Keywords remain hypotheses until measured in a named market and locale. |
+| Cheapest test and overlap | `first_falsification_test`, `related_existing_entries`, `overlap_review_status` | Select a market/storefront/locale and test query, competition, and recent player complaints before building. Empty overlap links are unknown. |
+| Assumptions and status | `platform_hypothesis`, `offline_hypothesis`, `monetization_hypothesis`, `evidence_status`, `decision_status` | Do not claim offline support, demand, retention, or monetization before evidence. Record unknowns explicitly. |
+
+New ideas should use this same field set and a new `IR-*` ID. Promotion requires the [long-tail discovery gate](../decisions/2026-12-10-long-tail-discovery-strategy.md): dated query evidence, competitor and review audit, target-player evidence, a demonstrated differentiator, and a predeclared stop rule. This registry does not supersede the existing 40+ audience, accessibility, rights, privacy, release, or approval gates.
+
+
 The [100-row candidate backlog](candidates.csv) is a **discovery queue**, not a list of games to clone or ship. It was seeded on **2026-11-15**. All 100 are **unvalidated** for App Store search demand; 15 have a **real US App Store listing anchor**, which proves only the genre exists.
 
 The separate [global 45+ playtest shortlist](../research/global-45plus-top-three-games-2026-11-21.md) proposes **Good Eye, Quiet Shot and One Path** as three distinct visual experiments. Their `GV-01`–`GV-03` identifiers belong to that note, not the `GF-` keyword catalog. Their ranking does not supply measured demand or change the 100-row research dataset.

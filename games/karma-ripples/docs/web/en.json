@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Cause and effect puzzle",
+  "also_called": [],
+  "seo_title": "Cause and Effect Puzzle Offline, No Ads | Ripples",
+  "meta_description": "Ripples is an offline cause and effect puzzle in a village square. Place one intention, watch the 60-second loop and read what caused what.",
+  "answer": "Ripples is an offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account. A fixed 60-second loop plays out the same way every time. You place one intention on one villager at one moment, then read the list of what caused what. You cannot move anyone yourself.",
+  "how_to_play": [
+    "Tap a villager on the square, or tap the Villager button to step through all eight.",
+    "Tap Intention to choose one of four: Patience, Hold the door, Hold back the insult, or Offer help. Placing an intention is optional. Then move the timeline to the moment you want, shown in seconds through the 60-second loop.",
+    "Tap Place, then Play to run the loop, or Step to move it on half a second at a time. Only one intention is allowed per run, and it can be placed only before the loop starts.",
+    "At the end, the upset count and the cause-to-effect list show how the loop went. Restart clears the run so you can try again."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What do the shapes mean?",
+      "text": "Each villager is drawn as a shape that shows their mood: a circle is calm, a square is irritated and a triangle is upset. A ring marks the villager you chose. The status line shows the time and the upset count."
+    },
+    {
+      "heading": "How is a scene solved?",
+      "text": "Each scene has a goal. Meeting the goal solves the scene and opens the next one, so the scenes unlock one at a time from the Menu. There are 63 scenes in all."
+    },
+    {
+      "heading": "Can I move the villagers myself?",
+      "text": "No. The only choices are the villager, the intention and the moment. Each run allows one intention, so Restart is the way to try another."
+    }
+  ],
+  "tips": [
+    "Use Step once you have placed an intention. It moves the loop on half a second at a time, so you can see each change as it happens.",
+    "Restart clears the run, so change one thing at a time: the villager, the intention or the moment.",
+    "Read the cause-to-effect list after each run. It names what led to what, and the next run should test one of those links.",
+    "Slow pace gives one tick a second and Normal gives two, so choose Slow if you want more time to read the events.",
+    "Hints appear after three unsolved runs of the same scene, and a plainer hint follows after six."
+  ],
+  "faq": [
+    {
+      "q": "How many scenes are there?",
+      "a": "63 original scenes. Solving a scene opens the next, so they unlock one at a time."
+    },
+    {
+      "q": "Does the loop repeat?",
+      "a": "No. The 60-second loop plays once for each run and plays out the same way every time."
+    },
+    {
+      "q": "Can I place more than one intention?",
+      "a": "No. Only one intention is allowed per run. Restart clears it so you can try another."
+    },
+    {
+      "q": "Can I change the text size or motion?",
+      "a": "Yes. Settings has Pace, a text size of 100, 125 or 150 percent, and Reduce motion."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no ads, no account, 63 original scenes, one villager, one intention, one moment, cause and effect list, 60-second loop, village square",
+      "file": "games/karma-ripples/docs/store/en-US.json"
+    },
+    {
+      "claim": "eight villagers, four intentions, 60-second loop, moment on timeline in seconds, Place, Play, Step, Restart, Pace Slow and Normal tick rates, circles calm, squares irritated, triangles upset, ring marks chosen villager, status line time and upset count, scene unlock, hints after three and six runs, 63 scenes, 3 handmade and 60 generated, text size 100/125/150, Reduce motion",
+      "file": "games/karma-ripples/README.md"
+    },
+    {
+      "claim": "one intention per run, placement only before the loop starts, four intention kinds, 120 ticks of 0.5 seconds, mood thresholds",
+      "file": "games/karma-ripples/scripts/karma_rules.gd"
+    },
+    {
+      "claim": "help pages: Villager, Intention, Place, Play, Step half a second, Restart, one intention per run, optional placement",
+      "file": "games/karma-ripples/scripts/copy.gd"
+    }
+  ]
+}

@@ -154,11 +154,11 @@ static func hint_draw(st: Dictionary, who: int) -> Dictionary:
 			var res := apply_plan(s2, who, plan_melds(s2, who))
 			if res["ok"] and R.opening_ok(res["state"]):
 				var parts: Array = opt["partners"]
-				var how := "adds to your %s" % R.RANK_PLURAL[R.rank(top)]
+				var how := "fits your %s" % R.RANK_PLURAL[R.rank(top)]
 				if not parts.is_empty():
-					how = "makes a group with %s" % ("two of yours" if R.wild_count(parts) == 0 else "a card and a wild card of yours")
+					how = "fits %s" % ("two of your cards" if R.wild_count(parts) == 0 else "a card and a wild card")
 				return {"from": "pile", "cards": parts,
-					"why": "Take the pile: the %s %s, and you collect %d cards." % [R.name_of(top), how, pile.size()]}
+					"why": "Take the pile: the %s %s." % [R.name_of(top), how]}
 			return {"from": "stock", "cards": [],
 				"why": "Taking the pile would not reach the %d-point opening. Draw from the stock." % int(st["open_need"])}
 	return {"from": "stock", "cards": [], "why": "%s Draw from the stock." % opt["why"]}

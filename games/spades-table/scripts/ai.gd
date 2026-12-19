@@ -8,6 +8,7 @@ extends RefCounted
 ## voids (Array of 4 Arrays of suits each seat has shown out of).
 
 const R = preload("res://scripts/rules.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 
 # ── bidding ─────────────────────────────────────────────────────────────────
@@ -93,17 +94,25 @@ static func choose_bid(hand: Array, partner_bid: int) -> int:
 static func bid_hint(hand: Array, partner_bid: int) -> Dictionary:
 	var b := choose_bid(hand, partner_bid)
 	if b == R.NIL:
-		return {"bid": b, "reason": "No aces or high spades and a low card in every suit: Nil could earn 100."}
+		return {"bid": b, "reason": I18n.t("No aces or high spades and a low card in every suit: Nil could earn 100.")}
 	var info := estimate(hand)
 	var names: Array = []
 	for c in info["sure"]:
 		names.append(R.name_card(c))
-	var why := "About %d tricks" % b
-	if not names.is_empty():
-		why += ": " + ", ".join(names)
-	if int(info["long_spades"]) > 0:
-		why += "%s %d long spade%s" % [" and" if not names.is_empty() else ":", info["long_spades"], "" if info["long_spades"] == 1 else "s"]
-	return {"bid": b, "reason": why + "."}
+	var long_n: int = info["long_spades"]
+	var long_text := ""
+	if long_n > 0:
+		long_text = I18n.t("%d long spade") % long_n if long_n == 1 else I18n.t("%d long spades") % long_n
+	var why := ""
+	if not names.is_empty() and long_n > 0:
+		why = I18n.t("About %d tricks: %s and %s.") % [b, ", ".join(names), long_text]
+	elif not names.is_empty():
+		why = I18n.t("About %d tricks: %s.") % [b, ", ".join(names)]
+	elif long_n > 0:
+		why = I18n.t("About %d tricks: %s.") % [b, long_text]
+	else:
+		why = I18n.t("About %d tricks.") % b
+	return {"bid": b, "reason": why}
 
 
 # ── play helpers ────────────────────────────────────────────────────────────
@@ -177,7 +186,7 @@ static func choose(ctx: Dictionary) -> Dictionary:
 	var hand: Array = ctx["hand"]
 	var legal := R.legal(hand, ctx["trick"], ctx["broken"])
 	if legal.size() == 1:
-		return _pick(legal[0], "It is the only card you can play.")
+		return _pick(legal[0], I18n.t("It is the only card you can play."))
 	if (ctx["trick"] as Array).is_empty():
 		return _lead(ctx, legal)
 	return _follow(ctx, legal)
@@ -189,7 +198,7 @@ static func _lead(ctx: Dictionary, legal: Array) -> Dictionary:
 	var seat: int = ctx["seat"]
 	if _is_nil(ctx, seat):
 		var plain := _plain(legal)
-		return _pick(lowest(plain if not plain.is_empty() else legal), "Lead low to stay out of tricks for your Nil.")
+		return _pick(lowest(plain if not plain.is_empty() else legal), I18n.t("Lead low to stay out of tricks for your Nil."))
 	var masters: Array = legal.filter(func(c: int) -> bool: return is_master(c, hand, seen))
 	var opp_voids: Array = []
 	for s in [R.next_seat(seat), R.partner(R.next_seat(seat))]:
@@ -197,11 +206,11 @@ static func _lead(ctx: Dictionary, legal: Array) -> Dictionary:
 	var safe_masters: Array = masters.filter(func(c: int) -> bool:
 		return R.suit(c) == R.SPADE or not R.suit(c) in opp_voids)
 	if _is_nil(ctx, R.partner(seat)) and not safe_masters.is_empty():
-		return _pick(highest(safe_masters), "Lead a winner to shield your partner's Nil.")
+		return _pick(highest(safe_masters), I18n.t("Lead a winner to shield your partner's Nil."))
 	if team_need(ctx) > 0 and not safe_masters.is_empty():
 		var plain_m := _plain(safe_masters)
 		var c: int = highest(plain_m) if not plain_m.is_empty() else highest(safe_masters)
-		return _pick(c, "No one can beat %s, so lead it." % R.name_card(c))
+		return _pick(c, I18n.t("No one can beat %s, so lead it.") % R.name_card(c))
 	# Lead low from the longest plain suit the opponents can still follow.
 	var plain := _plain(legal)
 	var pool: Array = plain.filter(func(c: int) -> bool: return not R.suit(c) in opp_voids)
@@ -215,7 +224,7 @@ static func _lead(ctx: Dictionary, legal: Array) -> Dictionary:
 			best = c
 	if R.suit(best) == R.SPADE:
 		best = lowest(pool)
-	return _pick(best, "Lead low from your longest suit and keep your winners.")
+	return _pick(best, I18n.t("Lead low from your longest suit and keep your winners."))
 
 
 static func _follow(ctx: Dictionary, legal: Array) -> Dictionary:
@@ -237,43 +246,43 @@ static func _follow(ctx: Dictionary, legal: Array) -> Dictionary:
 	if _is_nil(ctx, seat):
 		if not losers.is_empty():
 			var plain_l := _plain(losers)
-			return _pick(highest(plain_l if not plain_l.is_empty() else losers), "Stay under %s to keep your Nil." % R.name_card(win_card))
-		return _pick(highest(legal), "Every card wins here, so spend your highest.")
+			return _pick(highest(plain_l if not plain_l.is_empty() else losers), I18n.t("Stay under %s to keep your Nil.") % R.name_card(win_card))
+		return _pick(highest(legal), I18n.t("Every card wins here, so spend your highest."))
 	var p := R.partner(seat)
 	# Partner bid Nil: take the trick from them, or play high before they do.
 	if _is_nil(ctx, p) and int(ctx["tricks"][p]) == 0:
 		var partner_played := trick.size() > (p - leader + 4) % 4
 		if partner_played and win_seat == p and not winners.is_empty():
-			return _pick(lowest(winners), "Cover your partner's Nil by taking the trick.")
+			return _pick(lowest(winners), I18n.t("Cover your partner's Nil by taking the trick."))
 		if not partner_played and not winners.is_empty():
-			return _pick(highest(winners), "Play high so your partner can stay under it.")
+			return _pick(highest(winners), I18n.t("Play high so your partner can stay under it."))
 	# An opponent bid Nil and is winning: let them keep it.
 	if _is_nil(ctx, win_seat) and R.team(win_seat) != R.team(seat) and int(ctx["tricks"][win_seat]) == 0 and not losers.is_empty():
-		return _pick(lowest(losers), "Let the Nil bidder keep this trick.")
+		return _pick(lowest(losers), I18n.t("Let the Nil bidder keep this trick."))
 	var need := team_need(ctx)
 	if need <= 0:
 		if not losers.is_empty():
-			return _pick(highest(losers), "Your team has its bid; duck to avoid a bag.")
-		return _pick(lowest(winners), "Every card wins, so win cheaply.")
+			return _pick(highest(losers), I18n.t("Your team has its bid; duck to avoid a bag."))
+		return _pick(lowest(winners), I18n.t("Every card wins, so win cheaply."))
 	if partner_wins:
 		var safe: bool = last or is_master(win_card, hand, seen) or R.suit(win_card) == R.SPADE and not is_void
 		var sure_over: Array = winners.filter(func(c: int) -> bool: return is_master(c, hand, seen) and R.suit(c) == led)
 		if not safe and not sure_over.is_empty():
-			return _pick(lowest(sure_over), "Make your partner's trick safe with a card that can't be beaten.")
+			return _pick(lowest(sure_over), I18n.t("Make your partner's trick safe with a card that can't be beaten."))
 		if not losers.is_empty():
-			return _pick(_discard(hand, losers) if is_void else lowest(losers), "Your partner is winning this trick.")
+			return _pick(_discard(hand, losers) if is_void else lowest(losers), I18n.t("Your partner is winning this trick."))
 	if winners.is_empty():
-		return _pick(_discard(hand, legal) if is_void else lowest(legal), "You can't win this one, so keep your good cards.")
+		return _pick(_discard(hand, legal) if is_void else lowest(legal), I18n.t("You can't win this one, so keep your good cards."))
 	if last:
 		var c := lowest(winners)
-		return _pick(c, "Win it as cheaply as you can.")
+		return _pick(c, I18n.t("Win it as cheaply as you can."))
 	if is_void:
-		return _pick(lowest(winners), "Trump with a low spade to win the trick.")
+		return _pick(lowest(winners), I18n.t("Trump with a low spade to win the trick."))
 	var sure: Array = winners.filter(func(c: int) -> bool: return is_master(c, hand, seen))
 	if not sure.is_empty():
-		return _pick(lowest(sure), "%s can't be beaten in this suit." % R.name_card(lowest(sure)))
+		return _pick(lowest(sure), I18n.t("%s can't be beaten in this suit.") % R.name_card(lowest(sure)))
 	if trick.size() == 2:
-		return _pick(highest(winners), "Third seat plays high to force out the big cards.")
+		return _pick(highest(winners), I18n.t("Third seat plays high to force out the big cards."))
 	if not losers.is_empty():
-		return _pick(lowest(losers), "Second seat plays low and waits.")
-	return _pick(lowest(winners), "Win it as cheaply as you can.")
+		return _pick(lowest(losers), I18n.t("Second seat plays low and waits."))
+	return _pick(lowest(winners), I18n.t("Win it as cheaply as you can."))

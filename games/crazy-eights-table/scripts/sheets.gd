@@ -149,6 +149,10 @@ func open_help() -> void:
 	_key(v, _mini(c_of("8", 3), true), "8: wild, play it any time")
 	_key(v, _mini(c_of("7", 0), true, MINI, false, "Try"), "Try mark: where the hint points")
 	_key(v, _star_icon(), "Star: the score. Lower is better")
+	_key(v, _arrow_icon(), "Round arrow: the way play goes, with action cards")
+	_key(v, _mini(c_of("2", 0), true), "Action cards (menu): 2 makes the next player draw two")
+	_key(v, _mini(c_of("Q", 2), true), "Action cards: queen skips the next player")
+	_key(v, _mini(c_of("A", 3), true), "Action cards: ace turns play around")
 	_heading(v, "Why?")
 	var why := Look.label(v, host.why_text if host.why_text != "" else NO_HINT, host.f_ui, 18, INK)
 	why.name = "WhyLabel"
@@ -273,6 +277,19 @@ func _star_icon() -> Control:
 	return tint
 
 
+func _arrow_icon() -> Control:
+	var tint := ColorRect.new()
+	tint.color = FELT
+	tint.custom_minimum_size = Vector2(44, 40)
+	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var g := Glyph.new()
+	g.setup("cw", host.ON_FELT)
+	g.position = Vector2(8, 6)
+	g.size = Vector2(28, 28)
+	tint.add_child(g)
+	return tint
+
+
 func _key(v: VBoxContainer, icon: Control, text: String) -> void:
 	var row := _row(12)
 	row.accessibility_name = text
@@ -357,6 +374,8 @@ func open_menu() -> void:
 	_heading(v, "Crazy Eights Table", 28)
 	if host.games_played > 0:
 		Look.label(v, "Games won %d of %d" % [host.games_won, host.games_played], host.f_ui_bold, 18, INK)
+	if host.hands_played > 0:
+		Look.label(v, "Hands won %d of %d" % [host.hands_won, host.hands_played], host.f_ui, 18, INK)
 	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
@@ -379,6 +398,9 @@ func open_menu() -> void:
 	_heading(v, "House rules", 22)
 	v.add_child(_switch("DrawOneToggle", "Draw one card, then pass", host.draw_one, func(on: bool) -> void:
 		host.set_draw_one(on)))
+	v.add_child(_switch("ActionCardsToggle", "Action cards", host.actions, func(on: bool) -> void:
+		host.set_actions(on)))
+	_text(v, "2: next player draws two and misses a turn. Queen: skip. Ace: reverse (a skip with one opponent).", 16, SOFT_INK)
 	v.add_child(_switch("SingleHandToggle", "One hand only", host.single, func(on: bool) -> void:
 		host.set_single(on)))
 	_button(v, "New game", func() -> void:

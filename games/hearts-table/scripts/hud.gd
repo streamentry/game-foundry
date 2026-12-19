@@ -9,6 +9,8 @@ const R = preload("res://scripts/rules.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Pips = preload("res://scripts/pips.gd")
 const TableLayout = preload("res://scripts/table.gd")
+const I18n = preload("res://scripts/i18n.gd")
+const Display = preload("res://scripts/kit/display.gd")
 
 const FELT := Color("#3A1D29")
 const ON_FELT := Color("#F7ECEF")
@@ -43,16 +45,25 @@ func _init(h) -> void:
 	host = h
 
 
-func _ghost_button(text: String, a11y: String, w: float) -> Button:
+func _ghost_button(text: String, a11y: String, w: float, max_w: float = 124.0) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.accessibility_name = a11y
 	b.custom_minimum_size = Vector2(w, 48)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# The button grows to fit its word (up to max_w), so "メニュー" never breaks mid-word;
+	# anything longer wraps inside the button instead of widening the page.
+	var fs := 18
+	var text_w: float = (host.f_ui_bold as Font).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if text_w + 26.0 > max_w:
+		fs = 16  # one step down, never below the 16 px floor
+		text_w = (host.f_ui_bold as Font).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	b.custom_minimum_size.x = clampf(ceilf(text_w) + 26.0, w, maxf(w, max_w))
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Look.dress(b, {"normal": Look.box(Color(0, 0, 0, 0), 24, ON_FELT.darkened(0.25), 2),
 		"hover": Look.box(CHIP, 24, ON_FELT, 2), "pressed": Look.box(GOLD, 24, GOLD_EDGE, 2),
 		"disabled": Look.box(Color(0, 0, 0, 0), 24, ON_FELT.darkened(0.6), 2),
-		"focus": Look.focus_ring(GOLD, 24), "ink": ON_FELT, "ink_disabled": ON_FELT.darkened(0.45)}, host.f_ui_bold, 18)
+		"focus": Look.focus_ring(GOLD, 24), "ink": ON_FELT, "ink_disabled": ON_FELT.darkened(0.45)}, host.f_ui_bold, fs)
 	return b
 
 
@@ -64,17 +75,17 @@ func build_header(page: VBoxContainer) -> void:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override("separation", -2)
 	row.add_child(titles)
-	var title := Look.label(titles, "Hearts Table", host.f_title, 28, ON_FELT)
-	title.accessibility_name = "Hearts Table"
+	var title := Look.label(titles, I18n.t("Hearts Table"), host.f_title, 28, ON_FELT)
+	title.accessibility_name = I18n.t("Hearts Table")
 	title_sub = Look.label(titles, "", host.f_ui, 16, ON_FELT.darkened(0.1))
-	help_btn = _ghost_button("?", "Help", 48)
+	help_btn = _ghost_button("?", I18n.t("Help"), 48)
 	help_btn.add_theme_font_override("font", host.f_title)
 	help_btn.add_theme_font_size_override("font_size", 24)
 	help_btn.pressed.connect(func() -> void:
 		host.motion.press(help_btn)
 		host.sheets.open_help())
 	row.add_child(help_btn)
-	menu_btn = _ghost_button("Menu", "Open menu", 84)
+	menu_btn = _ghost_button(I18n.t("Menu"), I18n.t("Open menu"), 84, 136)
 	menu_btn.pressed.connect(func() -> void:
 		host.motion.press(menu_btn)
 		host.sheets.open_menu())
@@ -94,13 +105,28 @@ func build_scores(page: VBoxContainer) -> void:
 		v.add_theme_constant_override("separation", -2)
 		box.add_child(v)
 		var name_l := Look.label(v, host.seat_name(s), host.f_ui_bold, 16, INK, HORIZONTAL_ALIGNMENT_CENTER, false)
+		# A long seat name in some languages ends in "…" rather than widening the row;
+		# the score's spoken name always says it in full.
+		name_l.clip_text = true
+		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_l.custom_minimum_size.x = 1
+		# The crescent floats in the name row's right corner, so showing it never moves the name.
+		var moon := MoonMark.new()
+		moon.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+		moon.offset_left = -18
+		moon.offset_right = -2
+		moon.offset_top = -8
+		moon.offset_bottom = 8
+		moon.accessibility_name = I18n.t("Moon: may shoot the moon")
+		moon.visible = false
+		name_l.add_child(moon)
 		var num := Look.label(v, "0", host.f_num, 26, INK, HORIZONTAL_ALIGNMENT_CENTER, false)
 		var haul := Pips.new()
 		haul.ink = INK
 		haul.rose = ROSE
 		haul.font = host.f_ui_bold
 		v.add_child(haul)
-		plaques.append({"box": box, "name": name_l, "num": num, "haul": haul})
+		plaques.append({"box": box, "name": name_l, "num": num, "haul": haul, "moon": moon})
 
 
 ## The lowest score wears a gold border and a thicker edge (shape, not colour alone).
@@ -120,7 +146,11 @@ func build_table(table: Control) -> void:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.custom_minimum_size = Vector2(TableLayout.CHIP_W, 0)
 		table.add_child(box)
-		var name_l := Look.label(box, host.seat_name(s), host.f_ui_bold, 16, ON_FELT, HORIZONTAL_ALIGNMENT_CENTER)
+		var name_l := Look.label(box, host.seat_name(s), host.f_ui_bold, 16, ON_FELT, HORIZONTAL_ALIGNMENT_CENTER, false)
+		# One line always: a name too long for its chip ends in "…" (the plaque names it too).
+		name_l.clip_text = true
+		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_l.custom_minimum_size.x = 1
 		chips[s] = {"box": box, "name": name_l}
 	heart_badge = HeartBadge.new()
 	heart_badge.ink = ON_FELT
@@ -139,19 +169,19 @@ func build_table(table: Control) -> void:
 func build_status(page: VBoxContainer) -> void:
 	status = Look.label(page, "", host.f_ui_bold, 18, ON_FELT, HORIZONTAL_ALIGNMENT_CENTER)
 	status.custom_minimum_size.y = 30
-	status.accessibility_name = "Status"
+	status.accessibility_name = I18n.t("Status")
 
 
 func build_actions(page: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	page.add_child(row)
-	undo_btn = _ghost_button("Undo", "Undo", 84)
+	undo_btn = _ghost_button(I18n.t("Undo"), I18n.t("Undo"), 84)
 	undo_btn.pressed.connect(func() -> void:
 		host.motion.press(undo_btn)
 		host.undo())
 	row.add_child(undo_btn)
-	hint_btn = _ghost_button("Hint", "Hint", 84)
+	hint_btn = _ghost_button(I18n.t("Hint"), I18n.t("Hint"), 84)
 	hint_btn.pressed.connect(func() -> void:
 		host.motion.press(hint_btn)
 		host.hint())
@@ -159,6 +189,7 @@ func build_actions(page: VBoxContainer) -> void:
 	key_btn = Button.new()
 	key_btn.custom_minimum_size = Vector2(0, 52)
 	key_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	key_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Look.dress(key_btn, {"normal": Look.key(KEY, 14, KEY_EDGE, 4), "hover": Look.key(KEY.lightened(0.08), 14, KEY_EDGE, 4),
 		"pressed": Look.box(KEY_EDGE, 14, KEY_EDGE, 1), "disabled": Look.box(Color("#5A3443"), 14, Color("#5A3443"), 1),
 		"focus": Look.focus_ring(ON_FELT, 14), "ink": INK, "ink_disabled": ON_FELT}, host.f_ui_bold, 20)
@@ -182,19 +213,24 @@ func _on_key() -> void:
 
 func render() -> void:
 	var phase: String = host.phase
-	title_sub.text = "Hand %d · to %d" % [host.hand_no, host.target]
+	title_sub.text = I18n.t("Hand %d · to %d") % [host.hand_no, host.target]
 	var lo := 999999
 	for s in 4:
 		lo = mini(lo, int(host.scores[s]))
 	var anyone := false
 	for s in 4:
 		anyone = anyone or int(host.scores[s]) != 0
+	# The moon crescent shows only while cards are in play, on the one seat that has every point so far.
+	var moon_seat: int = R.moon_watch(host.won) if (phase == "play" or phase == "trick") else -1
 	for s in 4:
 		var p: Dictionary = plaques[s]
 		var leading: bool = anyone and int(host.scores[s]) == lo
+		var watched: bool = s == moon_seat
 		(p["box"] as PanelContainer).add_theme_stylebox_override("panel", _plaque_style(leading))
 		(p["num"] as Label).text = str(host.scores[s])
-		(p["num"] as Label).accessibility_name = "%s score %d%s" % [host.seat_name(s), host.scores[s], ", lowest" if leading else ""]
+		(p["num"] as Label).accessibility_name = I18n.t("%s score %d%s%s") % [host.seat_name(s), host.scores[s],
+			I18n.t(", lowest") if leading else "", I18n.t(", may shoot the moon") if watched else ""]
+		(p["moon"] as Control).visible = watched
 		(p["haul"] as Pips).set_state(host.hearts_taken(s), host.queen_taker == s)
 	heart_badge.set_broken(host.broken)
 	var passing: bool = phase == "pass"
@@ -208,16 +244,33 @@ func render() -> void:
 	match phase:
 		"pass":
 			var n: int = host.pass_pick.size()
-			key_btn.text = "Pass %s" % R.pass_word(host.pass_dir) if n == R.PASS_COUNT else "Pick %d more" % (R.PASS_COUNT - n)
+			key_btn.text = I18n.t("Pass %s") % R.pass_word(host.pass_dir) if n == R.PASS_COUNT else I18n.t("Pick %d more") % (R.PASS_COUNT - n)
 			key_btn.disabled = n != R.PASS_COUNT
 		"play", "trick":
-			key_btn.text = "Play"
+			key_btn.text = I18n.t("Play")
 			key_btn.disabled = phase != "play" or host.turn != 0 or host.selected < 0
 		"hand_end":
-			key_btn.text = "Next hand"
+			key_btn.text = I18n.t("Next hand")
 		"finished":
-			key_btn.text = "New game"
+			key_btn.text = I18n.t("New game")
 	key_btn.accessibility_name = key_btn.text
+	_fit_key_text()
+
+
+## The key button keeps one line where it can: 20 px, then down to the 16 px floor; only
+## then does a long translation wrap (two 16 px lines still fit the 52 px button).
+func _fit_key_text() -> void:
+	var room := key_btn.size.x - 28.0
+	if room <= 0.0:
+		return
+	var f := host.f_ui_bold as Font
+	# Larger text scales the 20 px base; the step-down works on the scaled size.
+	var scale: float = Display.LARGE_SCALE if Display.large_text else 1.0
+	var fs := int(round(20 * scale))
+	while fs > 16 and f.get_string_size(key_btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1
+	key_btn.set_meta(&"_display_px", maxi(16, int(round(fs / scale))))
+	key_btn.add_theme_font_size_override("font_size", fs)
 
 
 ## Round badge: a hollow heart before hearts are broken, a filled gold disc once they are.
@@ -233,7 +286,7 @@ class HeartBadge:
 		if on == broken and accessibility_name != "":
 			return
 		broken = on
-		accessibility_name = "Hearts broken" if on else "Hearts not broken yet"
+		accessibility_name = I18n.t("Hearts broken") if on else I18n.t("Hearts not broken yet")
 		tooltip_text = accessibility_name
 		queue_redraw()
 
@@ -261,7 +314,7 @@ class PassArrow:
 		if d == dir:
 			return
 		dir = d
-		accessibility_name = "Keep your cards this hand" if d == R.HOLD else "Pass three cards to %s" % ["West", "East", "North"][d]
+		accessibility_name = I18n.t("Keep your cards this hand") if d == R.HOLD else I18n.t("Pass three cards to %s") % I18n.t(["West", "East", "North"][d])
 		tooltip_text = accessibility_name
 		queue_redraw()
 
@@ -289,3 +342,34 @@ class PassArrow:
 		pts[12] = tip + back * head * 0.8
 		draw_polyline(pts, lit, maxf(2.5, r * 0.11), true)
 		draw_colored_polygon(PackedVector2Array([tip, tip + back * head + side * head * 0.62, tip + back * head - side * head * 0.62]), lit)
+
+
+## Moon watch: a static crescent (PLUM fill, INK edge, 9.5:1 on IVORY). Drawn, never animated.
+## It shows that one player has every point so far and may shoot the moon.
+class MoonMark:
+	extends Control
+	var ink := Color("#2A1F24")
+	var fill := Color("#6B2D3E")
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var r := minf(size.x, size.y) * 0.5 - 1.0
+		if r <= 1.0:
+			return
+		# The bite is a circle of the same radius, offset to the right; the crescent is
+		# the outer circle minus that bite, and the outline is traced around both arcs.
+		var d := r * 0.55
+		var c := size * 0.5 - Vector2((-r + d * 0.5) * 0.5, 0.0)
+		var phi := acos(clampf(d * 0.5 / r, -1.0, 1.0))
+		var pts := PackedVector2Array()
+		for i in 25:
+			var t := phi + (TAU - 2.0 * phi) * i / 24.0
+			pts.append(c + Vector2(cos(t), sin(t)) * r)
+		for i in 25:
+			var t2 := PI + phi - 2.0 * phi * i / 24.0
+			pts.append(c + Vector2(d, 0.0) + Vector2(cos(t2), sin(t2)) * r)
+		draw_colored_polygon(pts, fill)
+		pts.append(pts[0])
+		draw_polyline(pts, ink, 1.5, true)

@@ -508,6 +508,78 @@
     {
       "key": "saved",
       "value": "Сохранено"
+    },
+    {
+      "key": "help",
+      "value": "Помощь"
+    },
+    {
+      "key": "help_title",
+      "value": "Как играть"
+    },
+    {
+      "key": "help_turn",
+      "value": "Повернуть плитку"
+    },
+    {
+      "key": "help_join",
+      "value": "Соединить воду"
+    },
+    {
+      "key": "help_reach",
+      "value": "Дойти до сада"
+    },
+    {
+      "key": "help_key",
+      "value": "Каждый знак"
+    },
+    {
+      "key": "help_rooted",
+      "value": "Укоренено: не поворачивается"
+    },
+    {
+      "key": "help_open",
+      "value": "Открытый конец"
+    },
+    {
+      "key": "help_clue",
+      "value": "Подсказка"
+    },
+    {
+      "key": "help_tap",
+      "value": "Нажмите, чтобы повернуть"
+    },
+    {
+      "key": "help_water",
+      "value": "Вода дошла"
+    },
+    {
+      "key": "help_spring",
+      "value": "Родник"
+    },
+    {
+      "key": "help_garden",
+      "value": "Сад"
+    },
+    {
+      "key": "help_why",
+      "value": "Почему?"
+    },
+    {
+      "key": "why_edge",
+      "value": "Любой другой поворот выливает воду за край."
+    },
+    {
+      "key": "why_neighbour",
+      "value": "Любой другой поворот оставляет соседа сухим."
+    },
+    {
+      "key": "why_join",
+      "value": "Он присоединяется к уже текущей воде."
+    },
+    {
+      "key": "help_none",
+      "value": "Нажмите «Проведи меня» и вернитесь."
     }
   ]
 }

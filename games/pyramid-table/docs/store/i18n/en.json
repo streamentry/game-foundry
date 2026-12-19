@@ -1,0 +1,10 @@
+{
+ "lang": "en",
+ "status": "English master (source text, not a translation)",
+ "subtitle": "Solitaire, winnable, no ads",
+ "keywords": "solitaire,patience,card game,thirteen,13,classic,no wifi,no ads,relaxing,undo,hint,winnable,pairs",
+ "short_description": "Offline Pyramid solitaire with winnable deals. No ads, no timer, no account.",
+ "description": "Offline Pyramid solitaire for one player, at your own pace.\n\nClear the pyramid by removing free pairs of cards that add up to 13 (Ace 1, Jack 11, Queen 12). A King goes alone. Turn cards from the stock, and go through it three times.\n\n• Winnable deals: with \"Only winnable deals\" on (the default), every deal you get has a winning line found by the built-in solver. Switch it off to play every numbered deal\n• Numbered deals: finish one, the next is a tap away\n• Undo as far back as you like\n• An optional hint shows the next move of a winning line when the solver finds one, and says plainly when it does not; tap ? to see why it works\n• After you pick a card, soft outlines show the free cards that make 13 with it (you can switch this off)\n• Calm seals mark your first, 10th, 25th, 50th and 100th deal won\n• Clear cards with optional four-colour suits\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• The game saves after every move\n• Game text in 39 languages (machine translations, native review pending); English is the reference\n\nThere's no timer, no money and no wagers. With \"Only winnable deals\" off, some deals cannot be cleared.\n\nPlays offline. No ads, no account and no data collection.",
+ "promotional_text": "New: every deal you get can be won, hints that follow a winning line, and the game in 39 languages. No ads, no account, no timer.",
+ "release_notes": "New: with \"Only winnable deals\" on, every deal you get has a winning line found by the built-in solver. Hints now follow a winning line when one is found. Soft outlines show which cards pair with the one you picked. Calm seals mark milestones. The game text is now in 39 languages."
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "category": "calm-games",
+  "game_type": "Walking drawing game",
+  "also_called": [],
+  "seo_title": "Walking Drawing Game Offline, No Ads | Slowstep",
+  "meta_description": "Slowstep is an offline ink drawing game. Tap Step as each foot lands and watch a landscape take shape in brush marks. No ads, no scores, no account.",
+  "answer": "Slowstep is an offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape. You choose a Short, Medium or Long walk, and finished walks are kept in a gallery to look at again. There are no scores, no rankings and no account, and the app uses no sensors.",
+  "how_to_play": [
+    "Choose Short (20 steps), Medium (40) or Long (80) before you begin. The length locks once the walk has started.",
+    "Tap Step, or press the space bar, as each foot lands. Each step paints the next piece of a landscape in ink, starting from blank paper.",
+    "Each step is judged and paints its piece in ink or in grey. A finished walk shows its count of clean strokes and smudges.",
+    "When the walk is finished, a small seal with its number settles into the corner, and the walk is saved to the Gallery. New walk starts the next one."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What does the Gallery keep?",
+      "text": "The Gallery keeps the last 60 walks. Open a painting to see it redrawn from its saved steps. Delete painting asks you to confirm first, and a deleted painting cannot be brought back."
+    },
+    {
+      "heading": "Which landscapes can a walk paint?",
+      "text": "Each walk paints one of six landscapes: hills, a river, a forest edge, a coast, a village or a mountain pass. The walk caption and the Gallery name it, and the Gallery shows which of the six you have painted."
+    },
+    {
+      "heading": "What happens if I leave the app during a walk?",
+      "text": "Switching away from the app or pausing it during a walk leaves a grey blot on the painting."
+    }
+  ],
+  "tips": [
+    "The painting keeps its place on screen, so the Step button does not move during a walk.",
+    "The length locks once a walk begins. Choose it before your first step.",
+    "Restart this walk clears the painting so far and asks you first. Use New walk to start the next walk after a finished one.",
+    "Hints appear after repeated walks with many smudges, a question first and a plainer hint after more of them.",
+    "High contrast in the Menu makes the ink, washes and buttons easier to see."
+  ],
+  "faq": [
+    {
+      "q": "Is there a score?",
+      "a": "No. Slowstep has no score, streak or ranking. Each finished walk shows its count of clean strokes and smudges, and it is kept in the Gallery."
+    },
+    {
+      "q": "Does Slowstep use my phone's sensors?",
+      "a": "No. Each step is a tap. The app asks for no GPS, pedometer, motion or microphone access, makes no network calls and has no accounts."
+    },
+    {
+      "q": "Can I change the pace or the text size?",
+      "a": "The Menu sets the pace for new walks to Normal or Slow. It also has text size at 100, 125 or 150 percent, Reduce motion and High contrast."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "offline, no account, no sensors, no ads, no scores or rankings, Step and space bar, Short 20 Medium 40 Long 80, Gallery, Delete painting, High contrast, pace for new walks Normal or Slow",
+      "file": "games/slowstep/docs/store/en-US.json"
+    },
+    {
+      "claim": "length choice locks once started, each step paints next piece from blank paper, grey wash and blot for loose or rushed steps, leaving the app leaves a blot, New walk, seal with walk number, Gallery keeps last 60 walks, delete asks and cannot be undone, six landscapes, painting keeps fixed share of screen so Step does not move, no GPS pedometer motion or microphone, no network, no accounts, hints only after repeated heavy walks",
+      "file": "games/slowstep/README.md"
+    },
+    {
+      "claim": "heavy walk is smudges covering a quarter of steps; hint stages after two and four heavy walks",
+      "file": "games/slowstep/scripts/slowstep_rules.gd"
+    },
+    {
+      "claim": "help text: Step or space bar, Short Medium Long, Gallery; finished walk message with clean strokes and smudges; New walk",
+      "file": "games/slowstep/scripts/copy.gd"
+    }
+  ]
+}

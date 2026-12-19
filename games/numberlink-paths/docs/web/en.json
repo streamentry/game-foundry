@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Numberlink",
+  "also_called": [],
+  "seo_title": "Numberlink Offline, No Ads | Numberlink Paths",
+  "meta_description": "Numberlink Paths is a free offline Numberlink puzzle with 110 original boards from 4×4 to 7×7, no ads, no timer and numbered pen chips for every route.",
+  "answer": "Numberlink Paths is a free Numberlink puzzle that plays fully offline, with no ads, no timer and no account. It has 110 original boards from 4×4 to 7×7, with two to five pairs of endpoints on each board. Join every numbered pair with one route so that the routes never cross and, together, they cover every square.",
+  "how_to_play": [
+    "Choose a numbered pen chip. Each route has its own number and colour, and a chip with a tick is already joined.",
+    "Tap squares to paint them with the chosen pen. A route moves one square at a time, from one endpoint to the other, along neighbouring squares.",
+    "Routes cannot cross, cannot share a square and cannot run alongside another part of their own route.",
+    "Tap a square painted with the same pen to clear it. Numbered endpoints are fixed and cannot be painted over.",
+    "The board is solved when every pair is joined and every square is covered by a route."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Why must every square be covered?",
+      "text": "Full coverage is part of the rule. Every square belongs to one route, so a board with an empty square is not finished, even when each pair is already joined. A leftover square often means an earlier route is in the wrong place."
+    },
+    {
+      "heading": "How are the boards sized?",
+      "text": "The first two boards are 4×4 with two pairs. The rest are 4×4 boards with three pairs, 5×5 boards with three or four pairs, 6×6 boards with three or five pairs, and 7×7 boards with four or five pairs. Every board has exactly one solution."
+    }
+  ],
+  "tips": [
+    "Start with an endpoint in a corner or against an edge. Its route has fewer ways to leave, so the first few steps are often forced.",
+    "Look for pockets of squares that no route can reach. They show that an earlier route should bend differently.",
+    "Route the pairs that pass through tight gaps first, and leave the open space for the routes that have room to bend.",
+    "If you are stuck, press Hint once to see where to look, and press it again to paint one square. A pen chip with a tick shows that its pair is already joined."
+  ],
+  "faq": [
+    {
+      "q": "Can I paint over a numbered endpoint?",
+      "a": "No. Numbered endpoints are fixed circles. You paint only the squares between each pair of endpoints."
+    },
+    {
+      "q": "How many pairs are on each board?",
+      "a": "Each board has two to five pairs, and each pair has its own number and colour. The pen chips show which pairs are already joined."
+    },
+    {
+      "q": "What does the Hint button do?",
+      "a": "The first press shows where to look, and the next press paints one square of the solution. A square painted with the wrong pen is the first thing a hint points at."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "110 original boards, 4x4 to 7x7, pen chips, tap to paint, same pen clears, endpoints as circles, no timer, Undo and Restart, offline",
+      "file": "games/numberlink-paths/docs/store/en-US.json"
+    },
+    {
+      "claim": "Pen 1 to Pen 5 chips, board sizes and pair counts, first two 4x4 two-pair boards, exactly one solution, routes never cross or share squares, full coverage",
+      "file": "games/numberlink-paths/README.md"
+    },
+    {
+      "claim": "pair endpoints, MIN_SIZE 4 MAX_SIZE 7, MAX_PAIRS 5, induced routes, every square covered, fixed endpoints",
+      "file": "games/numberlink-paths/scripts/rules.gd"
+    },
+    {
+      "claim": "COUNT 110 boards",
+      "file": "games/numberlink-paths/scripts/level_factory.gd"
+    },
+    {
+      "claim": "mistake-first hint: a square painted with a pen other than the solution's pen, then the next square of the correct trail",
+      "file": "games/numberlink-paths/scripts/hints.gd"
+    },
+    {
+      "claim": "Hint button text, pen chip tick when joined, endpoint circles, tap to paint",
+      "file": "games/numberlink-paths/scripts/main.gd"
+    }
+  ]
+}

@@ -20,7 +20,8 @@ namespace Evergrove.UnityClient
         private void HandleBackGesture()
         {
             if (!BackKeyPressed()) return;
-            if (handSheet != null) DeclineHand();
+            if (helpSheet != null) CloseHelp(); // I438: the help page sits above everything it explains
+            else if (handSheet != null) DeclineHand();
             else if (letterCard != null) CloseLetter();
             else if (familySheet != null) familySheet.Close();
             else if (seedBookSheet != null) CloseSeedBook();
@@ -115,6 +116,8 @@ namespace Evergrove.UnityClient
                 }, 54, menuOpen || showJournal ? MosseloraTheme.ForestAction : MosseloraTheme.QuietAction);
             PlaceChrome(menu, MenuCornerAnchor, new Vector2(MenuSideOffset, MenuInset)); // checklist 94 and 5: bottom corner for the hand
             if (living && world.Choices.Length > 0 && !showJournal) MarkUnreadMemory(menu, MenuSeenKey);
+            // I438: the same "?" in the same top corner of every play screen.
+            HelpToken(chrome, false, OpenHelp);
         }
 
         // ---- Checklist 94: the menu button sits in the bottom-left corner, inside the safe area, within one

@@ -335,6 +335,8 @@ namespace Evergrove.UnityClient
             if (world.Mode == PlayMode.Living && world.Choices.Length > 0) MarkUnreadMemory(menu, MenuSeenKey);
             MenuLetterCue(menu); // checklist 11: the letter's arrival and unread dot live on the menu button
             MenuGiftCue(menu); // checklist 11 (B5b): a cutting waiting in the folded basket
+            // I438: the same "?" on the garden itself, beside the seed purse so neither covers the other.
+            HelpToken(titleScreen.transform, true, OpenHelp, 12f + 104f + 8f);
         }
 
         // "Rainwater" with the painted landmark your last choice planted in it:

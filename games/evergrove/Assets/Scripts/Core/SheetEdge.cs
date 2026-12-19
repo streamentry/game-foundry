@@ -28,6 +28,7 @@ namespace Evergrove.Core
                 case "Family": return Side.Bottom;
                 case "Hand": return Side.Bottom;          // checklist 5: the hand question rises from the foot
                 case "Letter": return Side.Top;          // letters come from the top right, where the menu button is
+                case "Help": return Side.Top;            // the "?" sits top right, so its page comes from there (I438)
                 default:
                     throw new ArgumentException("No sheet edge for '" + sheetName + "'", nameof(sheetName));
             }

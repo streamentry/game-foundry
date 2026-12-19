@@ -86,7 +86,7 @@ internal static class SheetMotionTests
                 routedNames.Add(m.Groups[1].Value);
         }
 
-        var expected = new SortedSet<string> { "Menu", "Journal", "Seed book", "The stall", "Deeper boards", "Name sheet", "Dates sheet", "Travel by boat", "River map" };
+        var expected = new SortedSet<string> { "Menu", "Journal", "Seed book", "The stall", "Deeper boards", "Name sheet", "Dates sheet", "Travel by boat", "River map", "Help" };
         Expect(buildNames.SetEquals(expected), "BuildSheet names are the known seven: " + string.Join(", ", buildNames));
         foreach (string name in buildNames)
             Expect(SheetEdgeNoThrow(name), "every BuildSheet name has an edge: " + name);

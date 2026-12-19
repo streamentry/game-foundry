@@ -1,0 +1,10 @@
+{
+ "lang": "pl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Logika, bez zgadu, bez reklam",
+ "keywords": "saper,miny,bomba,flaga,klasyczny,retro,umysł,dzienny,siatka,duży,cofnij,podpowiedź,offline,wifi",
+ "short_description": "Offline saper bez zgadywania. Przytrzymaj, aby oflagować. Bez reklam i timera.",
+ "description": "Klasyczny Minesweeper, który można ukończyć logicznie. Każda plansza jest sprawdzana przez solver, więc można ją wyczyścić bez szczęśliwego zgadywania: na końcu nie ma 50/50. Graj offline, bez reklam, zegara i konta.\n\n• Przytrzymaj pole, aby postawić flagę, stuknij, aby odkryć. Wolisz jedno stuknięcie na czynność? Przełącz się w tryb flag\n• Stuknij liczbę, przy której są już wszystkie flagi, aby odkryć pola wokół niej\n• Pierwsze stuknięcie jest zawsze bezpieczne i odkrywa obszar\n• Trzy rozmiary planszy dopasowane do telefonu i dzienna plansza dla każdego rozmiaru\n• Odznaki za 10, 25, 50, 100, 150 i 200 plansz; opuszczony dzień nic nie kosztuje\n• Podpowiedzi odkrywają pole, które liczby dowodzą jako bezpieczne, a „Dlaczego?” wyjaśnia tok rozumowania w jednym zdaniu\n• Trafiono na minę? Plansza pokazuje liczbę, która to udowodniła, jednym spokojnym zdaniem\n• Nieograniczone cofanie podczas gry i jedno cofnięcie po minie\n• Liczby mają kropki oprócz koloru; duże pola, wysoki kontrast i większy tekst są wbudowane\n• Opcjonalny zegar, wyłączony, dopóki go nie włączysz\n• Menu, zasady i podpowiedzi w 76 językach\n\nBez kont, zakupów i śledzenia. Twoja gra zapisuje się na urządzeniu.",
+ "promotional_text": "Każdą planszę można wyczyścić logicznie, bez zgadywania 50/50. Teraz w 76 językach, z odznakami i spokojnym wyjaśnieniem po minie. Bez reklam.",
+ "release_notes": "Po minie plansza pokazuje liczbę, która to udowodniła, jednym spokojnym zdaniem. Wyczyszczone pole teraz kwitnie kwiatami. Odznaki za 10, 25, 50, 100, 150 i 200 plansz oraz łagodna linia dzienna. Menu, zasady i podpowiedzi w 76 językach."
+}

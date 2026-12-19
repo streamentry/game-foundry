@@ -20,6 +20,13 @@ Offline Godot 4.7.2 / GDScript Hearts: you against three computer players. No ne
 - `scripts/pips.gd`: the drawn haul of hearts and the queen.
 - `scripts/kit/` is the vendored Parlor kit. Fonts: Fraunces + Figtree (OFL).
 
+## Languages
+- Every player-visible string is in `i18n/ui/en.json` (the English master, keyed by its English text; no context keys are needed yet). `scripts/i18n.gd` looks strings up with `I18n.t()`.
+- `python3 tools/i18n_build.py --scan` checks that every `I18n.t("...")` literal has a key; `python3 tools/i18n_build.py` validates each `i18n/ui/<locale>.json` and rebuilds `i18n/strings.csv` and the `locale/translations` list in `project.godot`. Then run `--import` in Godot.
+- Menu → Language lists "Device language" and each shipped language in its own name (only languages with a shipped table are offered). Picking one rebuilds the screen in place and keeps the hand.
+- Chinese uses bundled Noto Sans SC/TC subsets (`tools/make_cjk_fonts.py`, SIL OFL, `fonts/OFL-NotoSansCJK.txt`).
+- Only English ships at present. Translations are machine drafts marked native review pending until signed off.
+
 ## Run
 ```bash
 godot --headless --path games/hearts-table --editor --import --quit
@@ -35,6 +42,9 @@ The tests cover:
 - passing, save and resume, and undo;
 - the help sheet and the text budget;
 - contrast, 16 px text and safe area;
-- a 3,000-tap sweep.
+- a 3,000-tap sweep;
+- undo stress (1,534 random actions, 348 undos, 181 save/reloads) and a hint audit (27,757 positions, every hint legal, every "Why?" 16 words or fewer);
+- the moon watch rule and a 400-hand simulation of how often it shows;
+- every language on six screens at 375×667 and 414×896 (`tests/test_locales.gd`).
 
 Real-device QA, age fit with adults 40+, search demand and retention are unverified.

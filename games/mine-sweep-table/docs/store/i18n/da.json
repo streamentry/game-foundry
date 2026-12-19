@@ -1,0 +1,10 @@
+{
+ "lang": "da",
+ "status": "machine translation — native review pending",
+ "subtitle": "Minesøger: logik, uden reklame",
+ "keywords": "mine,bombe,flag,klassisk,hjerne,daglig,gitter,fortryd,hint,offline,wifi,sweeper",
+ "short_description": "Offline minesøger uden gætteri. Hold for flag. Ingen reklamer.",
+ "description": "Klassisk minesøger, som du kan gennemføre med logik. Hvert bræt er kontrolleret af en løser, så det kan ryddes uden et heldigt gæt: der er ingen 50/50 til sidst. Spil offline uden reklamer, timer eller konto.\n\n• Hold et felt for at sætte flag, og tryk for at grave. Foretrækker du ét tryk pr. handling? Skift til flagtilstand\n• Tryk på et tal, hvis flag alle er sat, for at åbne felterne omkring det\n• Dit første tryk er altid sikkert og åbner et område\n• Tre brætstørrelser, tilpasset en telefon, plus et dagligt bræt for hver størrelse\n• Mærker ved 10, 25, 50, 100, 150 og 200 brætter; en glemt dag koster dig aldrig noget\n• Hints åbner et felt, som tallene beviser er sikkert; „Hvorfor?“ forklarer begrundelsen i én sætning\n• Gravede du en mine? Brættet viser tallet, der beviste det, i én rolig sætning\n• Ubegrænset fortryd, mens du spiller, og ét fortryd efter en mine\n• Tallene har prikker og ikke kun farve; store felter, høj kontrast og større tekst er indbygget\n• En valgfri timer, slukket indtil du tænder den\n• Menuer, regler og hints på 76 sprog\n\nIngen konti, køb eller sporing. Dit spil gemmes på din enhed.",
+ "promotional_text": "Hvert bræt kan ryddes med logik uden 50/50-gæt. Nu på 76 sprog, med mærker og en rolig forklaring efter en mine. Ingen reklamer.",
+ "release_notes": "Efter en mine viser brættet tallet, der beviste det, i én rolig sætning. Et ryddet felt blomstrer nu op i blomster. Mærker ved 10, 25, 50, 100, 150 og 200 brætter og en blid daglig linje. Menuer, regler og hints på 76 sprog."
+}

@@ -391,7 +391,7 @@
   },
   "pyramid-table": {
     "name": "Pyramid Table",
-    "tagline": "Solitaire, no ads, no timer",
+    "tagline": "Winnable deals, no ads, no timer",
     "icon": "icon-v1.png",
     "bg": "#1D2455",
     "bg2": "#121738",
@@ -458,13 +458,13 @@
     }
   },
   "mine-sweep-table": {
-    "name": "Mine Sweep Table",
-    "tagline": "Mine Sweep, no ads or guessing",
+    "name": "Minesweeper Table",
+    "tagline": "Logic puzzle, no guess, no ads",
     "icon": "icon-v1.png",
-    "bg": "#F1E7D0",
-    "bg2": "#E8DCBF",
-    "ink": "#1E2A38",
-    "muted": "#5B6470",
+    "bg": "#2A3B52",
+    "bg2": "#1E2A38",
+    "ink": "#FBF5E6",
+    "muted": "#D3C49C",
     "accent": "#D9532B",
     "display": {
       "path": "games/mine-sweep-table/fonts/Literata-Bold.ttf"
@@ -581,11 +581,11 @@
     "name": "Killer Sudoku Table",
     "tagline": "Killer Sudoku, no ads or timer",
     "icon": "icon-v1.png",
-    "bg": "#F1EEE5",
-    "bg2": "#E2DECF",
+    "bg": "#2F2680",
+    "bg2": "#1F1A5C",
     "ink": "#F1EEE5",
-    "muted": "#B9B3D6",
-    "accent": "#4A3FA6",
+    "muted": "#CFCAEA",
+    "accent": "#F7DE5A",
     "display": {
       "path": "games/killer-sudoku-table/fonts/Literata-Variable.ttf",
       "weight": 700
@@ -593,6 +593,23 @@
     "text": {
       "path": "games/killer-sudoku-table/fonts/Manrope-Variable.ttf",
       "weight": 400
+    }
+  },
+  "nonogram-canvas": {
+    "name": "Nonogram Canvas",
+    "tagline": "Picture logic, no ads",
+    "icon": "icon-v1.png",
+    "bg": "#27343D",
+    "bg2": "#1C262D",
+    "ink": "#F7F0E1",
+    "muted": "#C9C2B2",
+    "accent": "#C4452F",
+    "display": {
+      "path": "games/cribbage-table/fonts/Lora-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
     }
   }
 }

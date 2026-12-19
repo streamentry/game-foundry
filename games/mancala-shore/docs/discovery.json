@@ -4,27 +4,27 @@
   "stage": "draft",
   "player_job": "Play classic mancala (Kalah) offline, against a fair computer or face to face with another person on one phone, without ads or timers.",
   "distinctness": "Our only sowing game; differs from Checkers Porch (capture board game) and Yatzy Veranda (dice). Original driftwood/sea-glass art and named neighbours; no competitor names, art or levels used.",
-  "stop_test": "If 28 days after the two-player update is live on iOS, App Store Search impressions for Mancala Shore stay under 100 (owner-read App Store Connect analytics; the API key cannot read analytics), stop investing in the 'mancala 2 player' intent and revisit.",
+  "stop_test": "If 28 days after 1.0.4 is live on iOS, App Store Search impressions for Mancala Shore stay under 100 (owner-read App Store Connect analytics; the API key cannot read analytics), or its rank for 'mancala offline' stays below #50 in the iTunes Search API order, stop investing in the mancala intent and revisit.",
   "intents": [
     {
       "platform": "apple",
       "market": "US",
       "locale": "en-US",
-      "primary_query": "mancala 2 player",
+      "primary_query": "mancala offline",
       "secondary_queries": [
+        "mancala 2 player",
         "mancala",
-        "mancala offline",
         "kalah",
         "mancala free"
       ],
       "evidence": {
         "status": "observed",
-        "source": "Apple search hints https://search.itunes.apple.com/WebObjects/MZSearchHints.woa/wa/hints?clientApplication=Software&term=mancala (US storefront 143441); iTunes Search API https://itunes.apple.com/search?term=mancala%202%20player&entity=software&country=us",
-        "observed_on": "2026-12-12",
+        "source": "Apple search hints https://search.itunes.apple.com/WebObjects/MZSearchHints.woa/wa/hints?clientApplication=Software&term=mancala (US storefront 143441); iTunes Search API https://itunes.apple.com/search?term=mancala%202%20player&entity=software&country=us; iTunes Search API https://itunes.apple.com/search?term=mancala%20offline&entity=software&country=us&limit=200",
+        "observed_on": "2026-12-16",
         "metric": "autocomplete suggestion present; no volume figure available",
         "value": null,
         "coverage": "US App Store, English, iPhone; one observation",
-        "competitor_audit": "docs/research/aso-daily/20261212.md: top 10 for 'mancala 2 player' has #1 rated 2.62 with 243 ratings, last updated 2011 days ago; no top-10 title contains '2 player'; ads are the main complaint (74 mentions in 266 recent reviews).",
+        "competitor_audit": "2026-12-16: 'mancala offline' has 127 results; top-10 rating counts 1895, 2, 1023, 98, 54, 1336, 0, 31, 18, 1 (7 of 10 under 2,000); 3 of 10 updated in the last 90 days; Mancala Shore ranked #98 before the retitle. 'mancala 2 player' top 10: 243, 37039, 1267, 1895, 2, 4, 11840, 98, 1023, 0; not ranked in 152. Details in docs/research/aso-daily/20261216.md.",
         "gap": "Ad-free, offline pass-and-play on one phone plus a fair computer; competitors lead with online play and ads."
       },
       "metadata_file": "games/mancala-shore/docs/store/en-US.json",
@@ -71,10 +71,15 @@
       "claim": "Plays offline. No ads, no account and no tracking.",
       "build_evidence": "No network, ads or analytics code; Apple App Privacy: Data Not Collected (2026-12-03)",
       "test_evidence": "not separately tested"
+    },
+    {
+      "claim": "Help button with rules, mark key and hint reason",
+      "build_evidence": "games/mancala-shore/scripts/help_sheet.gd; HelpButton in scripts/main.gd",
+      "test_evidence": "games/mancala-shore/tests/test_help_sheet.gd and test_text_budget.gd"
     }
   ],
   "web": {
-    "canonical_url": "https://streamentry-puzzles.4rqnf2gvxf.workers.dev/mancala-shore/",
+    "canonical_url": "https://runlumi.app/games/mancala-shore/",
     "status": "draft",
     "reviewer": "",
     "reviewed_on": "",

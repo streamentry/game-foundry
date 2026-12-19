@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Two-hand pinochle",
+  "also_called": [],
+  "seo_title": "Two-Hand Pinochle Offline, No Ads | Pinochle Parlor",
+  "meta_description": "Pinochle Parlor is free, offline two-hand pinochle practice against the Parlor Host. Melds are found for you. No ads, no timer.",
+  "answer": "Pinochle Parlor is a free, offline two-hand pinochle practice game for one player. You play 24 tricks against the computer Parlor Host with a 48-card deck, and your melds are found and scored once at the start of each deal. It is a practice variant, not standard or tournament pinochle. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "Each player is dealt 12 cards from a 48-card deck. The card at the bottom of the stock is turned face up, and its suit is trump for the deal.",
+    "Score your melds once, before the first card. The Your melds sheet lists every meld in your 12 cards, and each one counts once.",
+    "Take 24 tricks. While cards remain in the stock, you need not follow suit. The winner of each trick draws first and leads the next.",
+    "After the stock is empty, follow the suit led and beat the lead if you can. If you cannot follow, play trump if you hold one.",
+    "Trick points: ace 11, ten 10, king 4, queen 3, jack 2 and nine 0. The last trick adds 10. The side with more points for the deal wins it."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How are melds scored in this variant?",
+      "text": "A trump run of ace, ten, king, queen and jack scores 150, and a second run doubles it. A royal marriage of king and queen in trump scores 40, and a marriage in another suit scores 20. Arounds score 100 for aces, 80 for kings, 60 for queens and 40 for jacks, when you hold one of each suit. The queen of spades and jack of diamonds is a pinochle, 40, and a second one doubles it. Each trump nine scores 10. A royal marriage inside a trump run is not scored again."
+    },
+    {
+      "heading": "What wins a deal?",
+      "text": "The side with more points from melds and tricks together wins the deal, and the deals-won count goes up. A tie wins nothing for either side."
+    },
+    {
+      "heading": "Which pinochle rules does this build use?",
+      "text": "Pinochle Parlor plays one simplified practice version: a single 48-card deck, two players, 12 cards each and 24 tricks. There is no bidding, no partner play, no declaring melds during the deal, and no exchange of the trump nine. Standard and tournament pinochle use other rules."
+    }
+  ],
+  "tips": [
+    "Count your melds before the first trick. A trump run or two marriages in trump can be worth more than a strong trick.",
+    "Keep aces and tens for the tricks that matter. They are worth 11 and 10 each, and the last trick adds 10.",
+    "Once the stock is empty, watch the Still out line. It counts the aces, tens and trumps you have not seen yet.",
+    "Tap Suggest to see one legal card and the reason for it."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Pinochle Parlor?",
+      "a": "The Parlor Host, a computer opponent on your device. It chooses from its legal cards and uses no information about your hand."
+    },
+    {
+      "q": "What does the Still out line show?",
+      "a": "After the stock is empty, the Still out line counts the aces, tens and trumps you have not yet seen in this deal."
+    },
+    {
+      "q": "Can I stop in the middle of a deal?",
+      "a": "Yes. The deal in progress is saved, so relaunching the game resumes it."
+    },
+    {
+      "q": "Is the screen easy to read?",
+      "a": "Legal cards are bright with a brass ring, and an illegal tap shakes the card and says why. The menu has Larger text, High contrast, Reduce motion and Four-colour suits."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "48-card deck of two copies of A 10 K Q J 9 per suit, 12 cards each, trump from stock bottom, 24 tricks, follow suit rules, trick values, last trick 10, meld values and categories, deal won by higher total, two-hand practice variant with no bidding or partner play",
+      "file": "games/pinochle-parlor/README.md"
+    },
+    {
+      "claim": "meld values for trump run, marriages, arounds, pinochle, trump nine; legal play after the stock is empty; trick values; suggest reasons",
+      "file": "games/pinochle-parlor/scripts/rules.gd"
+    },
+    {
+      "claim": "24 tricks, trump turned from stock bottom, winner draws first and leads, deal won by higher total, Score your melds first, Suggest, Deal over message, Still out",
+      "file": "games/pinochle-parlor/scripts/main.gd"
+    },
+    {
+      "claim": "help sheet text: two-hand practice, melds score once, 24 tricks, trick values, last trick adds 10, meld explanation, Your melds sheet",
+      "file": "games/pinochle-parlor/scripts/sheets.gd"
+    },
+    {
+      "claim": "Still out line counts unseen aces, tens and trumps once the stock is empty",
+      "file": "games/pinochle-parlor/scripts/count.gd"
+    },
+    {
+      "claim": "offline, no ads, no account, two-hand practice variant, not partnership or auction pinochle, no wagers, legal cards ringed in brass, tap to explain, larger text, high contrast, four-colour suits",
+      "file": "games/pinochle-parlor/docs/store/en-US.json"
+    }
+  ]
+}

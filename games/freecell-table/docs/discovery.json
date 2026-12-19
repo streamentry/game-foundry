@@ -1,95 +1,100 @@
 {
-  "schema_version": 1,
-  "game_slug": "freecell-table",
-  "stage": "draft",
-  "player_job": "Play classic FreeCell offline with numbered deals, unlimited undo and hints that explain themselves, with no ads, account or timer.",
-  "distinctness": "FreeCell is an open-information single-player solitaire (eight columns, four free cells, four foundations): its own rules engine and solver, board and tap-to-move UI, teal-and-coral palette and Fraunces + Nunito type pairing, unlike the trick-taking card games in this catalog.",
-  "stop_test": "If the app is not in the US App Store top 10 for 'freecell offline' within 30 days of going live, or brings fewer than 300 installs in 60 days, stop investing in FreeCell.",
-  "intents": [
-    {
-      "platform": "apple",
-      "market": "US",
-      "locale": "en-US",
-      "primary_query": "freecell offline",
-      "secondary_queries": [
-        "freecell",
-        "freecell no ads",
-        "freecell solitaire"
-      ],
-      "evidence": {
-        "status": "observed",
-        "source": "iTunes Search API top 10; docs/research/offline-aso-keyword-scan-2026-12-13.csv",
-        "observed_on": "2026-12-13",
-        "metric": "top-10 rating counts for 'freecell'; Appfigures popularity 51 / competitiveness 64 (one reading)",
-        "value": "#1 'FreeCell: Card Game' 530,515 ratings; #6 'FreeCell Ad-Free' 48; several 11-429-rating apps",
-        "coverage": "US App Store only; no popularity score, install or MAU data for this query",
-        "competitor_audit": "top 10 is dominated by large apps; 'FreeCell Ad-Free' has 48 ratings and ranks #6",
-        "gap": "A calm, ad-free, timer-free FreeCell with explained hints; whether it can rank is the thing being tested"
-      },
-      "metadata_file": "games/freecell-table/docs/store/en-US.json",
-      "native_review": {
-        "reviewer": "",
-        "date": "",
-        "evidence": ""
-      }
-    },
-    {
-      "platform": "google_play",
-      "market": "US",
-      "locale": "en-US",
-      "primary_query": "freecell offline",
-      "secondary_queries": [
-        "freecell",
-        "freecell no ads",
-        "freecell solitaire"
-      ],
-      "evidence": {
-        "status": "unknown",
-        "source": "not yet read",
-        "observed_on": "",
-        "metric": "",
-        "value": null,
-        "coverage": "",
-        "competitor_audit": "",
-        "gap": "unknown"
-      },
-      "metadata_file": "games/freecell-table/docs/store/en-US.json",
-      "native_review": {
-        "reviewer": "",
-        "date": "",
-        "evidence": ""
-      }
-    }
-  ],
-  "claim_trace": [
-    {
-      "claim": "Plays offline, no ads, no account, no data collection",
-      "build_evidence": "Godot build with no network, ads or analytics SDKs (games/freecell-table/project.godot, export_presets.cfg)",
-      "test_evidence": "tools/run_game_tests.sh games/freecell-table"
-    },
-    {
-      "claim": "Numbered deals that can be won, checked by a solver on sample deals",
-      "build_evidence": "games/freecell-table/scripts/rules.gd",
-      "test_evidence": "games/freecell-table/tests/test_rules.gd"
-    },
-    {
-      "claim": "Undo, hints and a reason for each hint",
-      "build_evidence": "games/freecell-table/scripts/main.gd, sheets.gd",
-      "test_evidence": "games/freecell-table/tests/test_scene.gd, test_help_sheet.gd"
-    }
-  ],
-  "web": {
-    "canonical_url": "",
-    "status": "draft",
+ "schema_version": 1,
+ "game_slug": "freecell-table",
+ "stage": "draft",
+ "player_job": "Play classic FreeCell offline with a daily deal the solver has won, numbered deals, unlimited undo and hints that explain themselves, with no ads, account or timer.",
+ "distinctness": "FreeCell is an open-information single-player solitaire (eight columns, four free cells, four foundations): its own rules engine and solver, board and tap-to-move UI, teal-and-coral palette and Fraunces + Nunito type pairing, unlike the trick-taking card games in this catalog.",
+ "stop_test": "Met on 2026-12-17: top 10 for 'freecell offline' (#6). Next: if FreeCell Table is not in the US App Store top 50 for 'freecell' within 30 days of 1.0.1 going live, or brings fewer than 300 installs in 60 days, stop investing in FreeCell.",
+ "intents": [
+  {
+   "platform": "apple",
+   "market": "US",
+   "locale": "en-US",
+   "primary_query": "freecell offline",
+   "secondary_queries": [
+    "freecell",
+    "freecell no ads",
+    "freecell solitaire"
+   ],
+   "evidence": {
+    "status": "observed",
+    "source": "iTunes Search API (term=freecell offline / freecell, country=us, limit=200) read 2026-12-17; Apple public review feed for the 'freecell' top 10; docs/research/aso-daily/20261217.md; Appfigures reading from docs/research/offline-aso-keyword-scan-2026-12-13.csv",
+    "observed_on": "2026-12-17",
+    "metric": "top-10 rating counts for 'freecell'; Appfigures popularity 51 / competitiveness 64 (one reading)",
+    "value": "FreeCell Table: Offline is #6 of 183 for 'freecell offline' and #169 of 173 for 'freecell' (2026-12-17); 'FreeCell Ad-Free' (48 ratings) ranks #6 for 'freecell'; 125 of 202 recent 1-3 star reviews of the 'freecell' top 10 mention ads",
+    "coverage": "US App Store only; no popularity score, install or MAU data for this query",
+    "competitor_audit": "Top 10 for 'freecell' is led by 530K-, 135K- and 258K-rating apps; 6 of 10 updated in 90 days; ads are the dominant complaint (125 of 202 low-star reviews), then pay/subscription (28) and crashes/freezes (11). A daily challenge and stats are standard in the leaders.",
+    "gap": "Ad-free, timer-free FreeCell with a daily deal checked winnable by a solver and explained hints; whether it climbs from 'freecell offline' to 'freecell' is the thing being tested"
+   },
+   "metadata_file": "games/freecell-table/docs/store/en-US.json",
+   "native_review": {
     "reviewer": "",
-    "reviewed_on": "",
+    "date": "",
     "evidence": ""
+   }
   },
-  "measurement": {
-    "d7_min_percent": null,
-    "min_cohort": null,
-    "organic_installs_60d": 300,
-    "review_date": "2027-02-28",
-    "attribution_limitations": "Store consoles report search vs browse only per platform; no in-app analytics; small numbers"
+  {
+   "platform": "google_play",
+   "market": "US",
+   "locale": "en-US",
+   "primary_query": "freecell offline",
+   "secondary_queries": [
+    "freecell",
+    "freecell no ads",
+    "freecell solitaire"
+   ],
+   "evidence": {
+    "status": "unknown",
+    "source": "not yet read",
+    "observed_on": "",
+    "metric": "",
+    "value": null,
+    "coverage": "",
+    "competitor_audit": "",
+    "gap": "unknown"
+   },
+   "metadata_file": "games/freecell-table/docs/store/en-US.json",
+   "native_review": {
+    "reviewer": "",
+    "date": "",
+    "evidence": ""
+   }
   }
+ ],
+ "claim_trace": [
+  {
+   "claim": "Plays offline, no ads, no account, no data collection",
+   "build_evidence": "Godot build with no network, ads or analytics SDKs (games/freecell-table/project.godot, export_presets.cfg)",
+   "test_evidence": "tools/run_game_tests.sh games/freecell-table"
+  },
+  {
+   "claim": "Numbered deals that can be won, checked by a solver on sample deals",
+   "build_evidence": "games/freecell-table/scripts/rules.gd",
+   "test_evidence": "games/freecell-table/tests/test_rules.gd"
+  },
+  {
+   "claim": "Undo, hints and a reason for each hint",
+   "build_evidence": "games/freecell-table/scripts/main.gd, sheets.gd",
+   "test_evidence": "games/freecell-table/tests/test_scene.gd, test_help_sheet.gd"
+  },
+  {
+   "claim": "A daily deal, the same for every player, checked winnable by the built-in solver; missing a day costs nothing",
+   "build_evidence": "games/freecell-table/scripts/daily.gd, scripts/daily_deals.gd (built by tools/gen_daily.gd and tools/merge_daily.py)",
+   "test_evidence": "games/freecell-table/tests/test_daily.gd"
+  }
+ ],
+ "web": {
+  "canonical_url": "https://runlumi.app/games/freecell-table/",
+  "status": "draft",
+  "reviewer": "",
+  "reviewed_on": "",
+  "evidence": ""
+ },
+ "measurement": {
+  "d7_min_percent": null,
+  "min_cohort": null,
+  "organic_installs_60d": 300,
+  "review_date": "2027-02-28",
+  "attribution_limitations": "Store consoles report search vs browse only per platform; no in-app analytics; small numbers"
+ }
 }

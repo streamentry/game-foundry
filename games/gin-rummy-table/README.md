@@ -18,7 +18,7 @@ Offline Godot 4.7.2 / GDScript Gin Rummy for one player against a simple compute
 Short, plain and adult. The status line holds at most 10 words. No exclamation marks and no praise for routine moves.
 
 ## QA modes
-`tools/qa_shot.gd` modes: `launch, mid, knock, gin, win, menu, help`.
+`tools/qa_shot.gd` modes: `launch, mid, ready, knock, gin, win, menu, help`.
 
 ## Tests
 `bash tools/run_game_tests.sh games/gin-rummy-table`

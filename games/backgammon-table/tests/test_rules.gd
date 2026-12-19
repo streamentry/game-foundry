@@ -64,6 +64,7 @@ func _run() -> void:
 	_doubles()
 	_scoring()
 	_immutability_and_saves()
+	_pip_count()
 	_brute_force_agreement()
 	_computer()
 	print("rules checks=%d failures=%d" % [checks, failures])
@@ -276,6 +277,32 @@ func _immutability_and_saves() -> void:
 	expect(ended["turn"] == 1 - int(st["turn"]) and ended["phase"] == "roll" and (ended["left"] as Array).is_empty(), "end_turn passes the dice")
 	expect(R.valid(ended), "an ended turn is valid")
 
+
+func _pip_count() -> void:
+	var g := R.new_game(1)
+	var start := R.pip_summary(g)
+	expect(start == [167, 167], "a new game counts 167 pips each (%s)" % [start])
+	var before := R.key(g)
+	var mover: int = g["turn"]
+	var played := false
+	for s in R.legal(g):
+		if int(s["to"]) >= 1:
+			var after := R.apply_step(g, s)
+			var pa := R.pip_summary(after)
+			expect(pa[mover] == start[mover] - int(s["die"]), "a step of %d drops the mover's pips by exactly %d (%d to %d)" % [s["die"], s["die"], start[mover], pa[mover]])
+			played = true
+			break
+	expect(played, "the opening position has a step onto the board")
+	var bar := make({25: 1, 13: 2}, {}, [3, 5])
+	expect(R.pip_summary(bar)[0] == 25 + 2 * 13, "a checker on the bar counts 25 pips (%d)" % R.pip_summary(bar)[0])
+	var off := make({1: 1}, {}, [1])
+	off["b"][0][0] = 14
+	expect(R.pip_summary(off)[0] == 1, "borne-off checkers count no pips")
+	var pre := R.copy(g)
+	var pre_key := R.key(g)
+	var _p := R.pip_summary(g)
+	expect(R.key(g) == pre_key and R.key(pre) == pre_key and R.pip_summary(g) == start, "pip_summary does not change the state")
+	expect(before == pre_key, "the state key is unchanged by reading pips")
 
 # ── independent walk of every way to play the dice ─────────────────────────
 func _brute(me: Array, opp: Array, left: Array, first: Dictionary, out: Dictionary, depth: int) -> void:

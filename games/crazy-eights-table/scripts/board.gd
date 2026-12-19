@@ -36,6 +36,7 @@ var stock_count: Label = null
 var pile_slot: Panel = null
 var badge: Panel = null
 var badge_glyph: Glyph = null
+var dir_glyph: Glyph = null  # direction of play, shown when action cards are on with 3+ players
 var snap := true
 var spawn: Dictionary = {}  # card -> Vector2: where a newly shown card starts its glide
 var cw := 60.0
@@ -79,6 +80,11 @@ func build() -> void:
 	badge_glyph = Glyph.new()
 	badge_glyph.setup("S", host.INK)
 	badge.add_child(badge_glyph)
+	dir_glyph = Glyph.new()
+	dir_glyph.name = "DirectionArrow"
+	dir_glyph.setup("cw", host.ON_FELT)
+	dir_glyph.add_to_group("board_icon")
+	root.add_child(dir_glyph)
 
 
 func _build_seat() -> void:
@@ -299,6 +305,13 @@ func _place_table(w: float, y: float, st: Dictionary, pcw: float, pch: float) ->
 	badge_glyph.setup(R.SUITS[s], host.suit_ink(s))
 	badge_glyph.position = Vector2((bd - gs) / 2.0, (bd - gs) / 2.0)
 	badge_glyph.size = Vector2(gs, gs)
+	var turns: bool = st.get("actions", false) == true and int(st["players"]) > 2
+	dir_glyph.visible = turns
+	if turns:
+		dir_glyph.setup("cw" if int(st.get("dir", 1)) > 0 else "ccw", host.ON_FELT)
+		# Under the stock count, left of the stock: always inside the table, at any width.
+		var ds := 26.0
+		_geo(dir_glyph, Vector2(x0 + 40.0 - ds - 2.0, maxf(y + pch / 2.0 + 20.0, y + pch - ds)), Vector2(ds, ds))
 
 
 func _in_hand(st: Dictionary, c: int) -> bool:
