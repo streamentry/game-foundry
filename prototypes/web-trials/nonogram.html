@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nonogram Canvas — 1-Minute Daily Trial</title>
+<style>
+:root{--bg:#f7f3eb;--card:#ffffff;--ink:#1b2230;--muted:#475569;--fill:#233147;--accent:#235390;--ok:#1f6f43;--border:#c7bea9}
+body.hc{--bg:#ffffff;--card:#ffffff;--ink:#000000;--muted:#111111;--fill:#000000;--accent:#003388;--ok:#005a2b;--border:#000000}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.45}
+main{max-width:460px;margin:0 auto;padding:18px 16px 32px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+h1{font-size:1.35rem;margin:0}
+.meta{color:var(--muted);font-size:0.95rem;margin:0 0 12px}
+.board{display:grid;grid-template-columns:68px repeat(5,1fr);gap:5px;background:var(--border);padding:6px;border-radius:12px}
+.clue{background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.95rem;padding:4px;text-align:center;min-height:50px}
+.clue.ok{color:var(--ok)}
+.sq{min-height:54px;border-radius:8px;border:2px solid var(--border);background:var(--card);color:var(--ink);font-size:1.2rem;font-weight:700;cursor:pointer}
+.sq.filled{background:var(--fill);color:#ffffff;border-color:var(--fill)}
+.sq.cross{background:#f0ece1;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.ctrl{min-height:48px;min-width:48px;border-radius:10px;border:2px solid var(--border);background:var(--card);color:var(--ink);font-size:1rem;font-weight:700;padding:8px 14px;cursor:pointer}
+button.ctrl[aria-pressed="true"]{border-color:var(--accent);background:#e7effa}
+.status{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);min-height:48px}
+.cta{margin-top:18px;padding:14px;border-radius:12px;background:var(--card);border:2px solid var(--accent)}
+.cta a{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Nonogram Canvas</h1>
+    <button type="button" class="ctrl" id="hcBtn" aria-pressed="false">High contrast</button>
+  </header>
+  <p class="meta" id="meta">5×5 daily picture logic · No timer</p>
+  <div class="board" id="board" role="grid" aria-label="Nonogram 5 by 5 board"></div>
+  <div class="status" id="status" role="status" aria-live="polite">Fill squares to match every row and column clue.</div>
+  <div class="row">
+    <button type="button" class="ctrl" id="modeBtn" aria-pressed="false">Mode: Fill ■</button>
+    <button type="button" class="ctrl" id="clearBtn">Reset</button>
+    <button type="button" class="ctrl" id="shareBtn" hidden>Copy daily result</button>
+  </div>
+  <section class="cta">
+    <strong>Picture logic without interruptions.</strong><br>
+    Play 120+ offline boards in <a href="https://runlumi.app/games/nonogram-canvas/">Nonogram Canvas: Offline</a>.
+  </section>
+</main>
+<script>
+(function(){
+  const PUZZLES = [
+    {name:"Lantern", grid:[[0,1,1,1,0],[1,1,0,1,1],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]]},
+    {name:"Cottage", grid:[[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1],[1,0,1,0,1],[1,1,1,1,1]]},
+    {name:"Teacup",  grid:[[1,1,1,1,0],[1,1,1,1,1],[1,1,1,1,0],[0,1,1,0,0],[1,1,1,1,0]]},
+    {name:"Sailboat",grid:[[0,0,1,0,0],[0,1,1,0,0],[1,1,1,0,0],[0,0,1,0,0],[1,1,1,1,1]]},
+    {name:"Pine",    grid:[[0,0,1,0,0],[0,1,1,1,0],[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1]]}
+  ];
+  const utc = new Date().toISOString().slice(0,10);
+  let seed = 0; for(let i=0;i<utc.length;i++) seed = (seed*31 + utc.charCodeAt(i)) % 997;
+  const spec = PUZZLES[seed % PUZZLES.length];
+  function runs(arr){
+    const out=[]; let k=0;
+    for(const v of arr){ if(v===1) k++; else if(k){ out.push(k); k=0; } }
+    if(k) out.push(k);
+    return out.length ? out : [0];
+  }
+  const rowClues = spec.grid.map(runs);
+  const colClues = [0,1,2,3,4].map(c => runs([0,1,2,3,4].map(r=>spec.grid[r][c])));
+  const state = Array.from({length:5},()=>Array(5).fill(0)); // 0 empty, 1 fill, 2 cross
+  let crossMode = false, solved = false;
+  const boardEl = document.getElementById("board");
+  const statusEl = document.getElementById("status");
+  const modeBtn = document.getElementById("modeBtn");
+  const shareBtn = document.getElementById("shareBtn");
+  document.getElementById("meta").textContent = "Daily " + utc + " · 5×5 picture logic · No timer";
+
+  function eq(a,b){ return a.length===b.length && a.every((v,i)=>v===b[i]); }
+
+  function render(){
+    boardEl.innerHTML = "";
+    const corner = document.createElement("div"); corner.className="clue"; corner.textContent="5×5"; boardEl.appendChild(corner);
+    for(let c=0;c<5;c++){
+      const el = document.createElement("div"); el.className="clue";
+      const ok = eq(runs([0,1,2,3,4].map(r=>state[r][c]===1?1:0)), colClues[c]);
+      if(ok) el.classList.add("ok");
+      el.textContent = (ok?"✓ ":"") + colClues[c].join(" ");
+      boardEl.appendChild(el);
+    }
+    let allOk = true;
+    for(let r=0;r<5;r++){
+      const rcl = document.createElement("div"); rcl.className="clue";
+      const rok = eq(runs(state[r].map(v=>v===1?1:0)), rowClues[r]);
+      if(rok) rcl.classList.add("ok"); else allOk = false;
+      rcl.textContent = (rok?"✓ ":"") + rowClues[r].join(" ");
+      boardEl.appendChild(rcl);
+      for(let c=0;c<5;c++){
+        const b = document.createElement("button"); b.type="button"; b.className="sq";
+        const v = state[r][c];
+        if(v===1){ b.classList.add("filled"); b.textContent="■"; }
+        else if(v===2){ b.classList.add("cross"); b.textContent="×"; }
+        b.setAttribute("aria-label","Row "+(r+1)+" Col "+(c+1)+(v===1?" filled":v===2?" marked empty":" blank"));
+        b.addEventListener("click",()=>{
+          if(solved) return;
+          const want = crossMode ? 2 : 1;
+          state[r][c] = state[r][c]===want ? 0 : want;
+          render();
+        });
+        boardEl.appendChild(b);
+      }
+    }
+    for(let c=0;c<5;c++) if(!eq(runs([0,1,2,3,4].map(r=>state[r][c]===1?1:0)), colClues[c])) allOk = false;
+    if(allOk && !solved){
+      solved = true;
+      statusEl.textContent = "✓ Picture complete: " + spec.name + "!";
+      shareBtn.hidden = false;
+    }
+  }
+  modeBtn.addEventListener("click",()=>{
+    crossMode = !crossMode;
+    modeBtn.setAttribute("aria-pressed", String(crossMode));
+    modeBtn.textContent = crossMode ? "Mode: Mark ×" : "Mode: Fill ■";
+  });
+  document.getElementById("clearBtn").addEventListener("click",()=>{
+    solved = false; shareBtn.hidden = true;
+    for(let r=0;r<5;r++) for(let c=0;c<5;c++) state[r][c]=0;
+    statusEl.textContent = "Board cleared.";
+    render();
+  });
+  shareBtn.addEventListener("click",()=>{
+    const card = "Nonogram Canvas · " + utc + "\n5×5 daily picture (" + spec.name + ") solved!\nNo ads, works offline.\nhttps://runlumi.app/games/nonogram-canvas/";
+    if(navigator.clipboard) navigator.clipboard.writeText(card).then(()=>{ statusEl.textContent="Copied daily result to clipboard."; });
+    else statusEl.textContent = card;
+  });
+  document.getElementById("hcBtn").addEventListener("click",(e)=>{
+    const on = document.body.classList.toggle("hc");
+    e.currentTarget.setAttribute("aria-pressed", String(on));
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minesweeper Table — 1-Minute Daily Trial</title>
+<style>
+:root{--bg:#f6f4ee;--card:#ffffff;--ink:#1b2230;--muted:#4b5563;--cover:#d9d2c0;--open:#fbfaf6;--accent:#1f5e4b;--err:#9e2a2b;--border:#b8ae99}
+body.hc{--bg:#ffffff;--card:#ffffff;--ink:#000000;--muted:#111111;--cover:#d4d4d4;--open:#ffffff;--accent:#004d33;--err:#8b0000;--border:#000000}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.45}
+main{max-width:460px;margin:0 auto;padding:18px 16px 32px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+h1{font-size:1.35rem;margin:0}
+.meta{color:var(--muted);font-size:0.95rem;margin:0 0 12px}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:var(--border);padding:6px;border-radius:12px}
+.sq{min-height:54px;border-radius:8px;border:2px solid var(--border);background:var(--cover);color:var(--ink);font-size:1.2rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sq.open{background:var(--open);border-color:#d8d1c2}
+.sq.flag{background:#fff3d6;border-color:#b7791f}
+.sq.mine{background:#fdecec;border-color:var(--err);color:var(--err)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.ctrl{min-height:48px;min-width:48px;border-radius:10px;border:2px solid var(--border);background:var(--card);color:var(--ink);font-size:1rem;font-weight:700;padding:8px 14px;cursor:pointer}
+button.ctrl[aria-pressed="true"]{border-color:var(--accent);background:#e7f3ee}
+.status{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);min-height:48px}
+.cta{margin-top:18px;padding:14px;border-radius:12px;background:var(--card);border:2px solid var(--accent)}
+.cta a{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Minesweeper Table</h1>
+    <button type="button" class="ctrl" id="hcBtn" aria-pressed="false">High contrast</button>
+  </header>
+  <p class="meta" id="meta">6×6 calm daily board · 6 mines · First square is always safe</p>
+  <div class="board" id="board" role="grid" aria-label="Minesweeper 6 by 6 board"></div>
+  <div class="status" id="status" role="status" aria-live="polite">Tap any covered square to open a safe clearing.</div>
+  <div class="row">
+    <button type="button" class="ctrl" id="modeBtn" aria-pressed="false">Mode: Dig</button>
+    <button type="button" class="ctrl" id="resetBtn">Restart</button>
+    <button type="button" class="ctrl" id="shareBtn" hidden>Copy daily result</button>
+  </div>
+  <section class="cta">
+    <strong>Zero forced guesses, zero ads.</strong><br>
+    Get full offline Minesweeper boards in <a href="https://runlumi.app/games/mine-sweep-table/">Minesweeper Table: Offline</a>.
+  </section>
+</main>
+<script>
+(function(){
+  const N = 6, MINES = 6;
+  const utc = new Date().toISOString().slice(0,10);
+  let flagMode = false, started = false, ended = false;
+  let mines = new Set(), opened = new Set(), flags = new Set();
+  const boardEl = document.getElementById("board");
+  const statusEl = document.getElementById("status");
+  const modeBtn = document.getElementById("modeBtn");
+  const shareBtn = document.getElementById("shareBtn");
+  document.getElementById("meta").textContent = "Daily " + utc + " · 6×6 board · " + MINES + " mines · No timer";
+
+  function rng(seed){ let s = seed % 2147483647; if(s<=0) s+=2147483646; return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+  function neighbors(r,c){
+    const out=[];
+    for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+      if(dr===0&&dc===0) continue;
+      const nr=r+dr, nc=c+dc;
+      if(nr>=0&&nr<N&&nc>=0&&nc<N) out.push([nr,nc]);
+    }
+    return out;
+  }
+  function countAdj(r,c){ return neighbors(r,c).filter(([nr,nc])=>mines.has(nr+","+nc)).length; }
+
+  function placeMines(safeR, safeC){
+    let seed = 17; for(let i=0;i<utc.length;i++) seed = (seed*33 + utc.charCodeAt(i)) % 99991;
+    const rand = rng(seed + safeR*7 + safeC);
+    const forbid = new Set([safeR+","+safeC, ...neighbors(safeR,safeC).map(([r,c])=>r+","+c)]);
+    const pool = [];
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(!forbid.has(r+","+c)) pool.push(r+","+c);
+    while(mines.size < MINES && pool.length){
+      const idx = Math.floor(rand()*pool.length);
+      mines.add(pool.splice(idx,1)[0]);
+    }
+    started = true;
+  }
+
+  function reveal(r,c){
+    const key = r+","+c;
+    if(opened.has(key) || flags.has(key) || ended) return;
+    if(!started) placeMines(r,c);
+    if(mines.has(key)){
+      ended = true;
+      statusEl.textContent = "Mine hit at row " + (r+1) + ", column " + (c+1) + ". Tap Restart to try again.";
+      render(); return;
+    }
+    const q = [[r,c]];
+    while(q.length){
+      const [cr,cc] = q.shift(), ck = cr+","+cc;
+      if(opened.has(ck) || flags.has(ck)) continue;
+      opened.add(ck);
+      if(countAdj(cr,cc)===0) for(const [nr,nc] of neighbors(cr,cc)) if(!opened.has(nr+","+nc)) q.push([nr,nc]);
+    }
+    if(opened.size === N*N - MINES){
+      ended = true;
+      statusEl.textContent = "✓ Board cleared! All " + MINES + " mines safely avoided.";
+      shareBtn.hidden = false;
+    } else {
+      statusEl.textContent = (N*N - MINES - opened.size) + " safe squares remaining · " + flags.size + "/" + MINES + " flagged.";
+    }
+    render();
+  }
+
+  function render(){
+    boardEl.innerHTML = "";
+    for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+      const key = r+","+c;
+      const b = document.createElement("button");
+      b.type="button"; b.className="sq";
+      if(opened.has(key)){
+        b.classList.add("open");
+        const n = countAdj(r,c);
+        b.textContent = n ? String(n) : "";
+        b.setAttribute("aria-label","Row "+(r+1)+" Col "+(c+1)+" open "+(n?n+" adjacent mines":"clear"));
+      } else if(ended && mines.has(key)){
+        b.classList.add("mine");
+        b.textContent = opened.size === N*N - MINES ? "✿" : "✕";
+        b.setAttribute("aria-label","Mine");
+      } else if(flags.has(key)){
+        b.classList.add("flag");
+        b.textContent = "⚑";
+        b.setAttribute("aria-label","Row "+(r+1)+" Col "+(c+1)+" flagged");
+      } else {
+        b.setAttribute("aria-label","Row "+(r+1)+" Col "+(c+1)+" covered");
+      }
+      b.addEventListener("click",()=>{
+        if(ended || opened.has(key)) return;
+        if(flagMode){ if(flags.has(key)) flags.delete(key); else flags.add(key); statusEl.textContent = flags.size + "/" + MINES + " flagged."; render(); }
+        else reveal(r,c);
+      });
+      boardEl.appendChild(b);
+    }
+  }
+
+  modeBtn.addEventListener("click",()=>{
+    flagMode = !flagMode;
+    modeBtn.setAttribute("aria-pressed", String(flagMode));
+    modeBtn.textContent = flagMode ? "Mode: Flag ⚑" : "Mode: Dig";
+  });
+  document.getElementById("resetBtn").addEventListener("click",()=>{
+    started=false; ended=false; mines.clear(); opened.clear(); flags.clear(); shareBtn.hidden=true;
+    statusEl.textContent = "Fresh board ready. Tap any square to open.";
+    render();
+  });
+  shareBtn.addEventListener("click",()=>{
+    const card = "Minesweeper Table · " + utc + "\n6×6 daily trial cleared · No timer\nNo ads, works offline.\nhttps://runlumi.app/games/mine-sweep-table/";
+    if(navigator.clipboard) navigator.clipboard.writeText(card).then(()=>{ statusEl.textContent="Copied daily result to clipboard."; });
+    else statusEl.textContent = card;
+  });
+  document.getElementById("hcBtn").addEventListener("click",(e)=>{
+    const on = document.body.classList.toggle("hc");
+    e.currentTarget.setAttribute("aria-pressed", String(on));
+  });
+  render();
+})();
+</script>
+</body>
+</html>
