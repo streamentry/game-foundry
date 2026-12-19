@@ -64,6 +64,9 @@ Drag: piece lifts with shadow; rotate: 45° turn tween (100 ms); snap: piece eas
 
 Turn back and Flip sit in a piece row that appears only while a loose piece is selected (1.2). After a finish, **Next figure** on the summary card goes to the next figure not yet made, wrapping to the start; the plain Next and Previous keys still step one at a time (1.2). The chapter list shows each figure's silhouette, faint before it is made and solid ink after; the row text still says "made", so state is never colour-only (1.2).
 
+## One screen, no scrolling (1.3)
+App Review rejected 1.1.0 under guideline 4 on an iPad Air 11-inch (the iPhone app runs in a phone-sized window there): controls were cut off. The play screen now fits one screen at 375×667 and 414×896 in every state (`tests/test_fits_screen.gd`). The figure's name and chapter line lead the header beside ? and Menu (the app's name is on the icon and launch screen). The card is a centred square sized from the height left after the header, coach card, key rows and a reserved Turn back/Flip row, never below 62 % of the width; a finished figure's empty tray folds away and the win card takes its place, so the card keeps its size. Larger text on the smallest phones may still scroll.
+
 ## Help, seals and languages (1.3)
 - **?** sits in the header beside Menu (52 px round key, accessibility name "Help"). The sheet holds the rules in three drawn steps, a key to every mark on the card (gold outline, dashed outline, dashed gold ring, guide lines, solid ink) and **Why?** for the last hint. Close returns focus to the ? key. The rules paragraph left the Menu; the play screen keeps at most 25 instruction words once the coach is done (`tests/test_text_budget.gd`).
 - **Seals** at 1, 10, 25, 50 and 99 figures made (`scripts/milestones.gd`), derived from progress, never lost. The win card adds one line on the figure that earns one; the Menu shows the row with text.

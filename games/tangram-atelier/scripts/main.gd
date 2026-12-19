@@ -88,6 +88,7 @@ func _ready() -> void:
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	motion.reduced_motion = reduced_motion
 	_build()
+	get_viewport().size_changed.connect(func() -> void: _fit_board.call_deferred())
 	board.reduced = reduced_motion
 	board.load_figure(current_figure())
 	_refresh()
@@ -342,18 +343,23 @@ func _build_header() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	page.add_child(head)
-	var title := Look.label(head, "Tangram Atelier", f_display, 22, P.CREAM)
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title.accessibility_name = "Tangram Atelier"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# The figure's name leads the header (the app's own name is on the icon and the launch screen),
+	# so a small phone keeps a full row for the card.
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", 0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(names)
+	name_label = Look.label(names, "", f_serif, 28, P.CREAM)
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption_label = Look.label(names, "", f_ui, 16, P.HAZE)
+	caption_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help_btn = _help_button(head)
 	menu_btn = btn(head, I18n.t("Menu"), _open_menu)
 	menu_btn.custom_minimum_size = Vector2(96, 52)
 	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
-	name_label = Look.label(page, "", f_serif, 30, P.CREAM)
-	caption_label = Look.label(page, "", f_ui, 16, P.HAZE)
+	menu_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_whole_words(menu_btn)
 
 
 func _build_status() -> void:
@@ -882,6 +888,34 @@ func prev_figure() -> void:
 	goto_figure(index - 1)
 
 
+## Gives the board the height left once everything else on the play screen has its room, so the
+## header, card, tray, status card and every key row fit on one screen without scrolling (App Review,
+## guideline 4: controls cut off on a small window). Room is kept for the coach card and the Turn
+## back/Flip row, so the card does not jump when they appear; a finished figure's empty tray makes
+## room for the win card.
+func _fit_board() -> void:
+	if board == null or page == null or not is_instance_valid(scroll):
+		return
+	var visible_h := scroll.size.y - 10.0 - 16.0
+	if visible_h <= 0.0:
+		return
+	var sep := float(page.get_theme_constant("separation"))
+	var others := 0.0
+	var rows := 1  # the board itself
+	for c in page.get_children():
+		var ctl := c as Control
+		if ctl == null or ctl == board or ctl == coach_card or ctl == win_card or ctl == piece_row:
+			continue
+		if not ctl.visible:
+			continue
+		others += ctl.get_combined_minimum_size().y
+		rows += 1
+	others += coach_card.get_combined_minimum_size().y  # the win card takes the emptied tray's place
+	others += maxf(piece_row.get_combined_minimum_size().y, undo_btn.get_combined_minimum_size().y)
+	rows += 2
+	board.set_height_budget(visible_h - others - sep * float(rows - 1))
+
+
 func _refresh(fade: bool = false) -> void:
 	var fig := current_figure()
 	var e := entry()
@@ -912,6 +946,7 @@ func _refresh(fade: bool = false) -> void:
 	prev_btn.disabled = index == 0
 	next_btn.disabled = index == figures.size() - 1
 	win_next_btn.disabled = next_unmade(index) == index
+	_fit_board.call_deferred()
 
 
 func _finished_line(fig: Dictionary) -> String:
