@@ -18,6 +18,8 @@ const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 const Journey = preload("res://scripts/journey.gd")
 const ChapterPips = preload("res://scripts/chapter_pips.gd")
+const HelpSheet = preload("res://scripts/help_sheet.gd")
+const Display = preload("res://scripts/display.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 
@@ -62,7 +64,10 @@ var hint_button: Button
 var undo_button: Button
 var daily_button: Button
 var daily_label: Label
-var help_label: Label
+var help_button: Button
+var help_panel: Control              # the HelpSheet (untyped access to open/close/reduced_motion)
+## The last hint's sentence on the current board, shown under "Why?" on the help sheet.
+var last_why: String = ""
 ## The three mode segments by key: "daily", "small", "large".
 var mode_buttons: Dictionary = {}
 var segment_fonts: Dictionary = {}
@@ -198,6 +203,7 @@ func _begin_puzzle() -> void:
     redo_stack.clear()
     HintLog.reset_pending()
     last_milestone = ""
+    last_why = ""
     _build_view()
     motion.slide_swap(board_grid, 1)
     _refresh()
@@ -266,9 +272,17 @@ func _build_view() -> void:
     center.add_child(column)
     column_box = column
 
-    column.add_child(_label("TAKUZU LAB  /  BALANCE IN EVERY LINE", 16, INK_ON_BG))
-    column.add_child(_label("Small squares. Clean logic.", 25, INK_ON_BG))
-    column.add_child(_label("Balance the two tokens in every row and column. Never place three equal tokens in a row, and no two complete lines may match.", 16, INK_ON_BG))
+    # Header: the short title, with the round "?" button at its right (the rules live behind it).
+    var header := HBoxContainer.new()
+    header.add_theme_constant_override("separation", 10)
+    column.add_child(header)
+    var title := _label(tr("Takuzu Lab"), 25, INK_ON_BG)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+    title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    header.add_child(title)
+    help_button = _help_button()
+    header.add_child(help_button)
 
     var board_panel := PanelContainer.new()
     board_panel.add_theme_stylebox_override("panel", _panel_box())
@@ -357,11 +371,47 @@ func _build_view() -> void:
     reduced_toggle.toggled.connect(_on_reduce_motion_toggled)
     column.add_child(reduced_toggle)
 
-    # The how-to-tap line is for the first journey board only.
-    help_label = _label(tr("Tap: blank → ring → disc → blank. Saves locally, plays offline, and has no timer."), 16, BG_MUTED)
-    column.add_child(help_label)
-
     motion.stagger_in(cell_buttons)
+
+    # Added last so it sits above the scroll; hidden until the "?" button opens it.
+    help_panel = HelpSheet.new()
+    add_child(help_panel)
+    help_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    SafeArea.attach(help_panel)
+
+
+## The "?" button in the header: a round icon button (48 px) that opens the help sheet.
+func _help_button() -> Button:
+    var item := Button.new()
+    item.text = "?"
+    item.accessibility_name = tr("Help")
+    item.custom_minimum_size = Vector2(48, 48)
+    item.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    item.add_theme_font_size_override("font_size", 22)
+    item.add_theme_stylebox_override("normal", _ring(BG_MUTED, 24))
+    item.add_theme_stylebox_override("hover", _ring(INK_ON_BG, 24))
+    item.add_theme_stylebox_override("pressed", _ring(INK_ON_BG, 24))
+    var focus := _ring(INK_ON_BG, 24)
+    focus.set_expand_margin_all(4)  # the focus outline sits outside the round edge
+    item.add_theme_stylebox_override("focus", focus)
+    for key in ["font_color", "font_pressed_color", "font_focus_color", "font_hover_color"]:
+        item.add_theme_color_override(key, INK_ON_BG)
+    item.pressed.connect(open_help)
+    return item
+
+
+## Opens the help sheet with the last hint's sentence. Focus returns to the control that
+## had it (or to the "?" button when nothing had focus).
+func open_help() -> void:
+    if help_panel.visible:
+        return
+    var focus: Control = get_viewport().gui_get_focus_owner()
+    help_panel.reduced_motion = reduced_motion
+    help_panel.open(last_why, focus if focus != null else help_button)
+
+
+func help_sheet() -> Control:
+    return help_panel
 
 
 func _panel_box() -> StyleBoxFlat:
@@ -609,6 +659,7 @@ func _hint() -> void:
     if action == "none":
         _refresh()
         return
+    last_why = str(hint["text"])
     var cell_index: int = int(hint["cells"][0])
     if action == "reveal":
         _apply_move(cell_index / size, cell_index % size, int(hint["value"]))
@@ -709,7 +760,6 @@ func _refresh() -> void:
         var pip_states: Array = pips["states"]
         chapter_pips.show_states(pip_states, int(pips["current"]))
         chapter_pips.accessibility_name = tr("Chapter progress: %d of %d boards solved.") % [int(pips["solved_count"]), pip_states.size()]
-    help_label.visible = mode == "level" and int(puzzle.get("level", 0)) == 1
     var selected_key: String = ""
     if mode == "daily":
         selected_key = "daily"
@@ -769,8 +819,10 @@ func _refresh() -> void:
         status_label.add_theme_color_override("font_focus_color", ERROR)
         status_label.add_theme_color_override("font_hover_pressed_color", ERROR)
     else:
-        # Nothing to report: the rules are on screen above, so the line stays empty.
-        status_label.text = ""
+        # Nothing to report. On the first journey board, until the first move, the line
+        # teaches the one tap the game needs; the full rules live behind "?".
+        var first_board: bool = mode == "level" and int(puzzle.get("level", 0)) == 1
+        status_label.text = tr("Tap a square to place a ring.") if first_board and undo_stack.is_empty() else ""
         status_label.add_theme_color_override("font_color", INK_MUTED)
         status_label.add_theme_color_override("font_focus_color", INK_MUTED)
         status_label.add_theme_color_override("font_hover_pressed_color", INK_MUTED)
@@ -886,3 +938,18 @@ func _token_for(cell: Button) -> Panel:
     token.anchor_bottom = 0.85
     cell.add_child(token)
     return token
+
+
+## QA-only capture states for tools/qa_shot.gd; never called in play.
+##   "first" = journey board 1 before any move; "help" = board 1 after one hint, with "?" open;
+##   "large" = board 1 with Larger text and High contrast on.
+func qa_mode(qa: String) -> void:
+    _open_level(1)
+    match qa:
+        "help":
+            _hint()
+            help_button.pressed.emit()
+        "large":
+            Display.set_large_text(true)
+            Display.set_high_contrast(true)
+            Display.apply(self)

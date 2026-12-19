@@ -31,9 +31,24 @@ Back to my boards,Back to my boards
 Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
 Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
-TAKUZU LAB  /  BALANCE IN EVERY LINE,TAKUZU LAB  /  BALANCE IN EVERY LINE
-Small squares. Clean logic.,Small squares. Clean logic.
-"Balance the two tokens in every row and column. Never place three equal tokens in a row, and no two complete lines may match.","Balance the two tokens in every row and column. Never place three equal tokens in a row, and no two complete lines may match."
+Takuzu Lab,Takuzu Lab
+Help,Help
+Close,Close
+How to play,How to play
+"Tap a square: blank → ring (0) → disc (1) → blank.","Tap a square: blank → ring (0) → disc (1) → blank."
+"Each row and column holds as many rings as discs, and never three of one kind in a row.","Each row and column holds as many rings as discs, and never three of one kind in a row."
+"No two finished rows, and no two finished columns, may be the same.","No two finished rows, and no two finished columns, may be the same."
+Key,Key
+Ring: the 0 token.,Ring: the 0 token.
+Disc: the 1 token.,Disc: the 1 token.
+Fixed clue: a starting token. It cannot change.,Fixed clue: a starting token. It cannot change.
+"Conflict: a red border marks the squares of a broken rule. The status line names the rule.","Conflict: a red border marks the squares of a broken rule. The status line names the rule."
+"Hint: the squares it points at grow for a moment.","Hint: the squares it points at grow for a moment."
+"Chapter pips: filled = solved, open ring = not yet, outer ring = this board.","Chapter pips: filled = solved, open ring = not yet, outer ring = this board."
+Why?,Why?
+Tap a square to place a ring.,Tap a square to place a ring.
+Ask for a hint and its reason shows here.,Ask for a hint and its reason shows here.
+"Saves on this device, plays offline, no timer.","Saves on this device, plays offline, no timer."
 First press shows where to look. Press again to fill in one square.,First press shows where to look. Press again to fill in one square.
 Undo,Undo
 Redo,Redo
@@ -45,7 +60,6 @@ Large board,Large board
 Previous level,Previous level
 Next level,Next level
 Reduce motion,Reduce motion
-"Tap: blank → ring → disc → blank. Saves locally, plays offline, and has no timer.","Tap: blank → ring → disc → blank. Saves locally, plays offline, and has no timer."
 FREE PLAY,FREE PLAY
 LEVEL %d of %d · %s,LEVEL %d of %d · %s
 %s • %d×%d • %d starting clues,%s • %d×%d • %d starting clues
