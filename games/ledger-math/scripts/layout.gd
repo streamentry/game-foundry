@@ -85,6 +85,11 @@ func build_header() -> void:
 	var title := Look.label(titles, "Ledger", g.f_serif_bold, 30, P.NAVY)
 	title.accessibility_name = "Ledger, Math Crossword"
 	g.date_label = Look.label(titles, "", g.f_ui_bold, 16, P.GREY_INK)
+	g.help_btn = btn(head, "?", g._open_help, "chip", false, 22)
+	g.help_btn.name = "HelpButton"
+	g.help_btn.accessibility_name = "Help"
+	g.help_btn.custom_minimum_size = Vector2(52, 52)
+	g.help_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var menu_btn := btn(head, "Menu", g._open_menu, "plain", false, 18)
 	menu_btn.custom_minimum_size = Vector2(96, 52)
 	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
