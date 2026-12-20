@@ -68,6 +68,9 @@ var tray_box: HFlowContainer
 var tiles: Array = []
 var strikes: Array = []
 var chip: Button
+var help_btn: Button
+## The last hint's reason on this page, shown under "Why?" in the help sheet.
+var last_why := ""
 var date_label: Label
 var status: Label
 var coach_panel: PanelContainer
@@ -298,6 +301,7 @@ func _open(kind: String, d: int, seed_value: int, key: String) -> void:
 	selected = -1
 	show_marks = false
 	note = ""
+	last_why = ""
 	undo_stack.clear()
 	if kind == "practice" and not done:
 		last_practice = {"key": key, "kind": "practice", "difficulty": d, "seed": seed_value}
@@ -434,6 +438,7 @@ func hint_page() -> void:
 	helped = true
 	selected = -1
 	note = step["reason"]
+	last_why = step["reason"]
 	if step["kind"] == "fix":
 		assign[target] = -1
 		hinted[target] = false
@@ -577,6 +582,10 @@ func book_month_days() -> Array:
 
 func book_total() -> int:
 	return Book.total(ledger)
+
+
+func _open_help() -> void:
+	sheets.open_help(not reduced_motion)
 
 
 func _open_menu() -> void:
