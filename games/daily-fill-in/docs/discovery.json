@@ -3,8 +3,8 @@
   "game_slug": "daily-fill-in",
   "stage": "draft",
   "player_job": "Fill given words into a calm crossword.",
-  "distinctness": "",
-  "stop_test": "",
+  "distinctness": "Our only word-fit fill-in crossword (no clues, tap-to-place given words into crossing slots); differs from Word Ladder Lane, Word Square Studio and Vowel Garden. Original newsprint/highlighter visual system and Fraunces + Atkinson Hyperlegible type pairing; no competitor names, art or puzzles used.",
+  "stop_test": "If 28 days after 1.0.1 is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'fill in crossword puzzles' in the iTunes Search API, or brings fewer than 300 installs in 60 days, stop investing in this intent and revisit.",
   "intents": [
     {
       "platform": "apple",
@@ -35,9 +35,19 @@
   ],
   "claim_trace": [
     {
-      "claim": "",
-      "build_evidence": "",
-      "test_evidence": ""
+      "claim": "Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+      "build_evidence": "No ads or third-party analytics SDKs; first-party usage telemetry with Settings switch in games/daily-fill-in/project.godot, export_presets.cfg, scripts/telemetry/",
+      "test_evidence": "tools/run_game_tests.sh games/daily-fill-in"
+    },
+    {
+      "claim": "Today's paper (320 daily editions), 24 warm-ups and 46 classic editions, each saved separately with unique solutions",
+      "build_evidence": "games/daily-fill-in/scripts/rules.gd, scripts/main.gd",
+      "test_evidence": "games/daily-fill-in/tests/test_rules.gd, tests/test_journey.gd"
+    },
+    {
+      "claim": "Hints explain which words fit without filling them in; Larger text and High contrast settings",
+      "build_evidence": "games/daily-fill-in/scripts/rules.gd, scripts/main.gd",
+      "test_evidence": "games/daily-fill-in/tests/test_scene.gd, tests/test_contrast.gd, tests/test_text_size.gd"
     }
   ],
   "web": {

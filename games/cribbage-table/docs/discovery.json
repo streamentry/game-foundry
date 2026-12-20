@@ -3,7 +3,7 @@
   "game_slug": "cribbage-table",
   "stage": "draft",
   "player_job": "Play classic six-card cribbage against the computer, offline and without ads, with every count explained.",
-  "distinctness": "",
+  "distinctness": "Our only six-card cribbage game to 121; differs from trick-taking (Spades, Hearts, Euchre) and melding (Pinochle, Gin Rummy, Canasta) card games. Original maple peg-board layout, cobalt/cranberry pegs and Lora + Nunito type pairing; no competitor names, art or trade dress used.",
   "stop_test": "Retitle test from 2026-12-13: if the app is not in the US top 10 for 'cribbage offline' on the App Store within 30 days of the new name going live, or brings fewer than 300 installs in 60 days, stop investing in the cribbage listing.",
   "intents": [
     {

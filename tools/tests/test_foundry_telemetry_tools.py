@@ -1,5 +1,6 @@
 """Tests for the Godot telemetry vendoring and build-time config tools. Synthetic game dirs only."""
 import base64
+import os
 import sys
 import tempfile
 import unittest
@@ -29,7 +30,8 @@ class ConfigTests(unittest.TestCase):
         text = out.read_text()
         self.assertIn('app="com.example.game"', text)
         self.assertIn(KEY, text)  # the file holds the key; stdout/stderr never do
-        self.assertEqual(oct(out.stat().st_mode & 0o777), "0o600")
+        if os.name != "nt":
+            self.assertEqual(oct(out.stat().st_mode & 0o777), "0o600")
 
     def test_missing_environment_is_an_error_not_a_blank_file(self):
         with self.assertRaises(cfg.ConfigError):

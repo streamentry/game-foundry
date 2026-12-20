@@ -98,6 +98,12 @@ class DiscoveryContractTests(unittest.TestCase):
         self.assertEqual(rows[0]["preflight_errors"], [])
         self.assertGreater(len(rows[0]["evidence_gaps"]), 0)
 
+    def test_all_manifests_pass_technical_preflight(self):
+        rows = module.build_evidence_report(ROOT)
+        self.assertGreaterEqual(len(rows), 27)
+        failing = {r["slug"]: r["preflight_errors"] for r in rows if r["preflight_errors"]}
+        self.assertEqual(failing, {})
+
 
 if __name__ == "__main__":
     unittest.main()

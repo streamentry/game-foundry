@@ -12,11 +12,14 @@ Detects:
 Usage:
   python3 tools/store_catalog/release_audit.py
   python3 tools/store_catalog/release_audit.py --json
+  python3 tools/store_catalog/release_audit.py --strict
+  python3 tools/store_catalog/release_audit.py --suggest-fixes
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import re
 import sys
@@ -59,6 +62,22 @@ def audit(root: Path = ROOT) -> dict:
         by_key[extract_key(row)].append(row)
 
     duplicates = []
+    exact_duplicates = []
+    seen_rows: dict[tuple, int] = {}
+    for row in rows:
+        sig = tuple((k, (row.get(k) or "").strip()) for k in sorted(row))
+        seen_rows[sig] = seen_rows.get(sig, 0) + 1
+    for sig, n in seen_rows.items():
+        if n > 1:
+            data = dict(sig)
+            exact_duplicates.append({
+                "game": data.get("game", ""),
+                "platform": data.get("platform", ""),
+                "version": data.get("version", ""),
+                "state": data.get("state", ""),
+                "checked": data.get("checked", ""),
+                "count": n,
+            })
     rejected = []
     stranded_notes = []
 
@@ -140,23 +159,116 @@ def audit(root: Path = ROOT) -> dict:
         "play_live_count": play_live_count,
         "ios_zero_rating_count": len(zero_rating_ios),
         "duplicate_entries": duplicates,
+        "exact_duplicate_rows": exact_duplicates,
         "stale_live_rows": stale_live,
         "rejected_rows": rejected,
         "stranded_build_notes": stranded_notes,
     }
 
 
+def _csv_line(values: list[str]) -> str:
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="").writerow(values)
+    return buf.getvalue()
+
+
+def suggest_stale_fixes(root: Path = ROOT, report: dict | None = None) -> list[dict]:
+    """Generate non-destructive ledger row suggestions for stale_live_rows."""
+    if report is None:
+        report = audit(root)
+    csv_path = root / "store" / "release-status.csv"
+    with csv_path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    by_key: dict[tuple[str, str], dict] = {}
+    for row in rows:
+        k = extract_key(row)
+        prev = by_key.get(k)
+        if prev is None or (row.get("checked") or "") >= (prev.get("checked") or ""):
+            by_key[k] = row
+
+    checked = report.get("store_live_checked", "unknown")
+    suggestions: list[dict] = []
+    for item in report.get("stale_live_rows", []):
+        platform = item["platform"]
+        store_id = item["store_id"]
+        key = (platform.lower(), store_id)
+        if platform == "iOS":
+            key = ("ios", store_id)
+            formatted_id = f"Apple ID {store_id}"
+            suggested_state = "READY_FOR_SALE"
+            release_setting = "AFTER_APPROVAL"
+            version = item.get("live_version") or "unknown"
+        else:
+            key = ("android", store_id)
+            formatted_id = f"package {store_id}"
+            suggested_state = "production:completed"
+            release_setting = "n/a"
+            version = item.get("live_version") or "live"
+        prev = by_key.get(key, {})
+        game_name = prev.get("game") or item["slug"].replace("-", " ").title()
+        build = prev.get("build") or ""
+        next_step = (
+            f"Reconciled from store_live.json ({checked}); "
+            f"prior CSV state was {item['csv_state']} ({item['csv_checked']})"
+        )
+        csv_row = _csv_line([
+            game_name,
+            platform,
+            formatted_id,
+            version,
+            build,
+            suggested_state,
+            release_setting,
+            next_step,
+            checked,
+        ])
+        suggestions.append({
+            "slug": item["slug"],
+            "game": game_name,
+            "platform": platform,
+            "store_id": formatted_id,
+            "version": version,
+            "build": build,
+            "prior_state": item["csv_state"],
+            "suggested_state": suggested_state,
+            "checked": checked,
+            "next_step": next_step,
+            "csv_line": csv_row,
+        })
+    return suggestions
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="output machine-readable JSON")
+    parser.add_argument("--strict", action="store_true", help="exit 1 when the ledger has exact duplicate rows")
+    parser.add_argument(
+        "--suggest-fixes",
+        action="store_true",
+        help="print copy-pasteable CSV rows reconciling stale_live_rows against store_live.json",
+    )
     args = parser.parse_args(argv)
     report = audit(ROOT)
+    strict_rc = 1 if args.strict and report["exact_duplicate_rows"] else 0
+    if args.suggest_fixes:
+        suggestions = suggest_stale_fixes(ROOT, report)
+        if args.json:
+            print(json.dumps({"store_live_checked": report["store_live_checked"], "suggestions": suggestions}, indent=2))
+            return strict_rc
+        print(f"# Suggested reconciliation rows ({len(suggestions)} stale; store_live checked: {report['store_live_checked']})")
+        print("game,platform,store_id,version,build,state,release_setting,next_step,checked")
+        for s in suggestions:
+            print(s["csv_line"])
+        return strict_rc
     if args.json:
         print(json.dumps(report, indent=2))
-        return 0
+        return strict_rc
     print(f"Release Control-Plane Audit (store_live checked: {report['store_live_checked']})")
     print(f"  CSV rows: {report['csv_rows']} | Live iOS: {report['ios_live_count']} (0-rating: {report['ios_zero_rating_count']}) | Live Play: {report['play_live_count']}")
     print(f"  Duplicate (store_id, platform) entries in release-status.csv: {len(report['duplicate_entries'])}")
+    print(f"  Exact duplicate rows (identical in every column, safe to delete): {len(report['exact_duplicate_rows'])}")
+    for item in report["exact_duplicate_rows"]:
+        print(f"  [EXACT-DUP] {item['game']} ({item['platform']} {item['version']} {item['state']}, {item['checked']}) x{item['count']}")
     print(f"  Stale CSV rows (live in store_live.json, not marked live in CSV): {len(report['stale_live_rows'])}")
     print(f"  Rejected rows requiring Resolution Center review: {len(report['rejected_rows'])}")
     print(f"  Uploaded/stranded build notes pending submission: {len(report['stranded_build_notes'])}")
@@ -164,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  [REJECTED] {item['game']} ({item['platform']} {item['version']}): {item['next_step']}")
     for item in report["stranded_build_notes"][:10]:
         print(f"  [STRANDED] {item['game']} ({item['platform']}, {item['checked']}): {item['note'][:100]}")
-    return 0
+    return strict_rc
 
 
 if __name__ == "__main__":
