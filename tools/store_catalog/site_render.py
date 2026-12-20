@@ -49,7 +49,7 @@ def shell(*, head: str, body: str, accent: str = "", nav: str = "") -> str:
 <a class="skip" href="#main">Skip to content</a>
 {masthead(nav)}
 {body}
-{'<p class="wrap">This landing page uses Google Analytics to measure visits. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>' if nav == "home" else ""}
+
 {colophon()}
 </body>
 </html>
@@ -141,6 +141,7 @@ def home(categories: list[Category], games: dict[str, Game], featured: list[str]
 <div class="fan" aria-hidden="true">{fan}</div></section>
 <nav aria-label="Game types"><ul class="jump" id="games">{jump}</ul></nav>
 {"".join(shelves)}
+<p class="analytics-disclosure">This landing page uses Google Analytics to measure visits. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>
 </div></main>"""
 
 
