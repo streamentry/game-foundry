@@ -212,6 +212,17 @@ func _run() -> void:
 	scene.persist()
 	if not unreadable.is_empty():
 		print("test_locales: no font on this machine, showed English (by design): %s" % ", ".join(unreadable))
+	# Machine-independent: every character of the compiled Chinese text is in the bundled subset
+	# (macOS hides a missing glyph behind system fonts; Linux CI does not).
+	for pair in [["zh_Hans", "res://fonts/NotoSansSC-Spades.ttf"], ["zh_Hant", "res://fonts/NotoSansTC-Spades.ttf"]]:
+		var table := TranslationServer.get_translation_object(pair[0])
+		var bundled: FontFile = load(pair[1])
+		var gaps := ""
+		if table != null:
+			for c in "".join(table.get_translated_message_list()):
+				if c.unicode_at(0) > 0x20 and not bundled.has_char(c.unicode_at(0)) and not gaps.contains(c):
+					gaps += c
+		expect(gaps.is_empty(), "%s: bundled font covers every character (missing: %s)" % [pair[0], gaps])
 	expect(not "zh_Hans" in unreadable and not "zh_Hant" in unreadable, "Chinese always draws with the bundled fonts")
 	print("test_locales: %d checks, %d failures, %d locales" % [checks, failures, locales.size()])
 	quit(1 if failures > 0 else 0)
