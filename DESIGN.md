@@ -41,3 +41,7 @@ This is an engineering demo, **not** the brand for the eventual Takuzu product.
 ### Launch quality bar
 
 A stranger should understand the rules quickly, play offline, resume seamlessly and see original value on the first screen. Visual QA is required on **real phones**; headless CI alone cannot validate taste.
+
+## Playing cards (all card games)
+
+Cards look like a real deck: two-corner indices, correct pip layouts, illustrated court cards, a patterned back, rounded corners. Never reduce a card to a rank and suit glyph on a plain rectangle. All card games draw from one shared card image library (`shared/card-deck/`), so a card looks the same and is equally readable in every game. Each game keeps its own table, felt, palette and type; only the deck is shared. Offer a high-contrast four-colour option for low vision, keep indices large enough to read in a fanned hand, and give every card an accessible name. Policy and licence conditions: [AGENTS.md](AGENTS.md#playing-cards-must-look-like-real-cards-founder-2026-12-20) and [decision record](docs/decisions/2026-12-20-real-card-deck-library.md).
