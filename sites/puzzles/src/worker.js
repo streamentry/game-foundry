@@ -48,6 +48,9 @@ async function serve(request, env, inner, search) {
   const response = await env.ASSETS.fetch(new Request(new URL(`${inner}${search}`, request.url), request));
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+  if (inner === "/") {
+    headers.set("Content-Security-Policy", "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' https://www.google-analytics.com https://www.googletagmanager.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests");
+  }
   if (response.status === 200 || response.status === 304) {
     headers.set("Cache-Control", cacheControlFor(inner));
   }
