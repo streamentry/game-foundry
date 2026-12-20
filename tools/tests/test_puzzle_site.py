@@ -249,14 +249,16 @@ class PuzzleSiteTest(unittest.TestCase):
                 self.assertNotRegex(text, r'(?:src|href)="http://')
 
     def test_no_inline_styles_or_scripts(self) -> None:
-        """The CSP allows only same-origin styles and, as a script, only the Cloudflare analytics beacon,
-        so inline styles, handlers or scripts would be dropped."""
+        """Inline styles, event handlers and scripts are forbidden; only the landing page loads Google Analytics."""
         for url in self.urls:
             text = local_path(url).read_text()
             with self.subTest(url=url):
                 self.assertNotRegex(text, r"<style|\sstyle=|\son[a-z]+=")
                 scripts = re.findall(r"<script[^>]*>", text)
-                self.assertEqual(['<script type="application/ld+json">'], scripts)
+                expected = ['<script type="application/ld+json">']
+                if url == f"{BASE}/":
+                    expected.append('<script defer src="/games/landing-analytics.js">')
+                self.assertEqual(expected, scripts)
 
     def test_website_analytics_is_disclosed(self) -> None:
         """If the Worker's CSP lets the Cloudflare Web Analytics beacon run, the privacy policy must

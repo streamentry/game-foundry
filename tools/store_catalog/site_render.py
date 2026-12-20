@@ -43,11 +43,13 @@ def shell(*, head: str, body: str, accent: str = "", nav: str = "") -> str:
 <link rel="apple-touch-icon" href="{MOUNT}logo.png">
 <link rel="alternate" type="text/plain" title="Summary for AI assistants" href="{MOUNT}llms.txt">
 {head}
+{'<script defer src="/games/landing-analytics.js"></script>' if nav == "home" else ""}
 </head>
 <body{body_class}>
 <a class="skip" href="#main">Skip to content</a>
 {masthead(nav)}
 {body}
+
 {colophon()}
 </body>
 </html>
@@ -134,11 +136,12 @@ def home(categories: list[Category], games: dict[str, Game], featured: list[str]
 <ul class="promise">
 <li><strong>No ads, ever</strong><span>Free to play, with no in-app purchases or subscriptions.</span></li>
 <li><strong>Works offline</strong><span>On a plane, on a train, with Wi-Fi off.</span></li>
-<li><strong>No accounts, no tracking</strong><span>Games send anonymous usage statistics you can switch off in Settings. <a href="{MOUNT}privacy/">Privacy policy</a></span></li>
+<li><strong>No accounts</strong><span>Games send anonymous usage statistics you can switch off in Settings. <a href="{MOUNT}privacy/">Privacy policy</a></span></li>
 </ul></div>
 <div class="fan" aria-hidden="true">{fan}</div></section>
 <nav aria-label="Game types"><ul class="jump" id="games">{jump}</ul></nav>
 {"".join(shelves)}
+<p class="analytics-disclosure">This landing page uses Google Analytics to measure visits. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>
 </div></main>"""
 
 

@@ -1905,3 +1905,8 @@ Stop rollout on any interrupted turn, duplicate request, lost state or inaccessi
 ## 2026-12-19 — Factory telemetry on by default in every game
 
 **Decision (owner):** every game, existing and new, ships the first-party telemetry client, on by default with a "Share anonymous usage statistics" switch in Settings; agents wire it automatically. Supersedes the 2026-12-14 opt-in entry. **Evidence needed:** opens, sessions and active days per game from the factory service, which the launch measurement plan lacked. **Stop rule:** if the store reviews or the owner's legal review reject the disclosure, switch the release builds dark (no config) until the text is fixed. Record: [decision](../decisions/2026-12-19-factory-telemetry-default-on.md).
+- 2026-12-20: spades-table CI repair — stale strings.csv left 應/程 outside the zh_Hant subset; rebuilt csv+fonts, added glyph-coverage guard (docs/game-improve-runs/20261220-1203-spades-table.md).
+
+## 2026-12-20 — ASO bet: Ledger 1.1.1
+
+**Decision:** upgrade Math Crossword Puzzle: Ledger with a "?" help sheet and the subtitle "Offline Number Puzzles, No Ads" (ads in 78 of 106 negative rival reviews). **Evidence:** rank #112 for "math crossword puzzle", #131 for "math crossword"; top 10 holds 53K–264K ratings. **Unknown:** installs and impressions (analytics unreadable). **Stop rule:** if rank does not move within 14 days of going live, stop retitling this game. Record: [run log](aso-daily/20261220.md).

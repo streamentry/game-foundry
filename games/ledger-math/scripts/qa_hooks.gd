@@ -57,6 +57,11 @@ func mode(which: String) -> void:
 			reset(9)
 			play_moves(2)
 			g.sheets.open_menu(false)
+		"help":
+			reset(9)
+			play_moves(2)
+			g.hint_page()
+			g.sheets.open_help(false)
 		"pages":
 			reset(9)
 			play_moves(2)

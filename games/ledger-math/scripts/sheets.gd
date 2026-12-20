@@ -7,6 +7,7 @@ const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const Book = preload("res://scripts/book.gd")
 const MonthStrip = preload("res://scripts/month_strip.gd")
+const HelpSheet = preload("res://scripts/help_sheet.gd")
 
 var g: Control
 var sheet_layer: Control
@@ -121,6 +122,31 @@ func open_menu(animate: bool = true) -> void:
 		g.btn(inner, "Clear this page", _run.bind("clear_page"), "plain", false, 17)
 	Look.label(inner, P.PRIVACY, g.f_ui, 16, P.GREY_INK)
 	g.btn(v, "Close", close_all, "plain", false, 18)
+
+
+## The "?" sheet: rules in three drawn steps, a key to every mark, and the last hint's
+## reason. Closing it returns focus to the "?" button.
+func open_help(animate: bool = true) -> void:
+	var v := _sheet(true, animate)
+	var sc := ScrollContainer.new()
+	sc.name = "HelpScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.custom_minimum_size = Vector2(0, minf(g.get_viewport_rect().size.y * 0.72, 620.0))
+	v.add_child(sc)
+	var inner := VBoxContainer.new()
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner.add_theme_constant_override("separation", 12)
+	sc.add_child(inner)
+	HelpSheet.fill(inner, g, g.last_why)
+	var close: Button = g.btn(v, "Close", close_help, "plain", false, 18)
+	close.name = "HelpClose"
+	close.grab_focus()
+
+
+func close_help() -> void:
+	close_all()
+	if g.help_btn != null and g.help_btn.is_visible_in_tree():
+		g.help_btn.grab_focus()
 
 
 ## The card that follows a balanced page. The stamp has already played on the sheet.
