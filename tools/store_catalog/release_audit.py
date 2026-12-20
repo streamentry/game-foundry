@@ -59,6 +59,22 @@ def audit(root: Path = ROOT) -> dict:
         by_key[extract_key(row)].append(row)
 
     duplicates = []
+    exact_duplicates = []
+    seen_rows: dict[tuple, int] = {}
+    for row in rows:
+        sig = tuple((k, (row.get(k) or "").strip()) for k in sorted(row))
+        seen_rows[sig] = seen_rows.get(sig, 0) + 1
+    for sig, n in seen_rows.items():
+        if n > 1:
+            data = dict(sig)
+            exact_duplicates.append({
+                "game": data.get("game", ""),
+                "platform": data.get("platform", ""),
+                "version": data.get("version", ""),
+                "state": data.get("state", ""),
+                "checked": data.get("checked", ""),
+                "count": n,
+            })
     rejected = []
     stranded_notes = []
 
@@ -140,6 +156,7 @@ def audit(root: Path = ROOT) -> dict:
         "play_live_count": play_live_count,
         "ios_zero_rating_count": len(zero_rating_ios),
         "duplicate_entries": duplicates,
+        "exact_duplicate_rows": exact_duplicates,
         "stale_live_rows": stale_live,
         "rejected_rows": rejected,
         "stranded_build_notes": stranded_notes,
@@ -149,14 +166,19 @@ def audit(root: Path = ROOT) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="output machine-readable JSON")
+    parser.add_argument("--strict", action="store_true", help="exit 1 when the ledger has exact duplicate rows")
     args = parser.parse_args(argv)
     report = audit(ROOT)
+    strict_rc = 1 if args.strict and report["exact_duplicate_rows"] else 0
     if args.json:
         print(json.dumps(report, indent=2))
-        return 0
+        return strict_rc
     print(f"Release Control-Plane Audit (store_live checked: {report['store_live_checked']})")
     print(f"  CSV rows: {report['csv_rows']} | Live iOS: {report['ios_live_count']} (0-rating: {report['ios_zero_rating_count']}) | Live Play: {report['play_live_count']}")
     print(f"  Duplicate (store_id, platform) entries in release-status.csv: {len(report['duplicate_entries'])}")
+    print(f"  Exact duplicate rows (identical in every column, safe to delete): {len(report['exact_duplicate_rows'])}")
+    for item in report["exact_duplicate_rows"]:
+        print(f"  [EXACT-DUP] {item['game']} ({item['platform']} {item['version']} {item['state']}, {item['checked']}) x{item['count']}")
     print(f"  Stale CSV rows (live in store_live.json, not marked live in CSV): {len(report['stale_live_rows'])}")
     print(f"  Rejected rows requiring Resolution Center review: {len(report['rejected_rows'])}")
     print(f"  Uploaded/stranded build notes pending submission: {len(report['stranded_build_notes'])}")
@@ -164,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  [REJECTED] {item['game']} ({item['platform']} {item['version']}): {item['next_step']}")
     for item in report["stranded_build_notes"][:10]:
         print(f"  [STRANDED] {item['game']} ({item['platform']}, {item['checked']}): {item['note'][:100]}")
-    return 0
+    return strict_rc
 
 
 if __name__ == "__main__":

@@ -58,6 +58,24 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertGreaterEqual(rep["ios_live_count"], 1)
         self.assertGreaterEqual(rep["csv_rows"], 1)
 
+    def test_exact_duplicate_rows_are_flagged_and_strict_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "store").mkdir(parents=True)
+            (root / "sites/puzzles/data").mkdir(parents=True)
+            row = "Alpha,iOS,Apple ID 1111111111,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Live,2026-12-01\n"
+            (root / "store/release-status.csv").write_text(
+                "game,platform,store_id,version,build,state,release_setting,next_step,checked\n" + row + row,
+                encoding="utf-8",
+            )
+            (root / "sites/puzzles/data/store_live.json").write_text(json.dumps({"checked": "2026-12-19", "games": {}}), encoding="utf-8")
+            rep = release_audit.audit(root)
+            self.assertEqual(len(rep["exact_duplicate_rows"]), 1)
+            self.assertEqual(rep["exact_duplicate_rows"][0]["count"], 2)
+
+    def test_repository_ledger_has_no_exact_duplicate_rows(self):
+        self.assertEqual(release_audit.audit(ROOT)["exact_duplicate_rows"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
