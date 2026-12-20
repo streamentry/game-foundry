@@ -1,0 +1,64 @@
+name: Deploy Games site
+on:
+  workflow_run:
+    workflows: ["Verify Foundry"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: runlumi-games-site-production
+  cancel-in-progress: false
+jobs:
+  detect-site-change:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    outputs:
+      site_changed: ${{ steps.changes.outputs.site_changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+      - id: changes
+        name: Check the verified commit's changed paths
+        env:
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          changed="$(git diff --name-only "${VERIFIED_SHA}^" "${VERIFIED_SHA}")"
+          if grep -Eq '^(sites/puzzles/public/|sites/puzzles/src/|sites/puzzles/wrangler.jsonc$|sites/puzzles/theme/|tools/store_catalog/(site.py|site_pages.py|site_render.py|site_indexnow.py)$|\.github/workflows/games-site-deploy.yml$)' <<< "$changed"; then
+            echo "site_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "site_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+  deploy:
+    needs: detect-site-change
+    if: needs.detect-site-change.outputs.site_changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: games/evergrove/site/package-lock.json
+      - run: npm ci --prefix games/evergrove/site --no-audit --no-fund
+      - run: python3 tools/store_catalog/site.py --check
+      - name: Require Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+      - name: Deploy, check live assets, and notify IndexNow
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 tools/store_catalog/site_indexnow.py deploy games

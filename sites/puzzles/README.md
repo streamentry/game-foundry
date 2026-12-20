@@ -76,3 +76,11 @@ character set changes.
 1. Write `games/<slug>/docs/web/en.json` from the content brief and run the checker.
 2. Add the slug to a category in `data/categories.json`.
 3. Refresh `store_live.json`, build, run the tests, then `npm run deploy` (it also pings IndexNow).
+
+## Deployment
+
+Changes to the committed `/games/` site build deploy from `main` through `.github/workflows/games-site-deploy.yml`, followed by live-byte checks and IndexNow submission. Pull requests do not receive production credentials.
+
+## Production deployment
+
+Changes to the committed `/games/` site deploy from `main` after the Verify Foundry workflow passes. The deploy workflow checks whether the verified commit changed site files, deploys the Worker, verifies live bytes, then submits changed URLs to IndexNow. Pull requests do not receive production credentials.
