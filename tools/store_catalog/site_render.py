@@ -30,6 +30,15 @@ def e(text: str) -> str:
 
 def shell(*, head: str, body: str, accent: str = "", nav: str = "") -> str:
     body_class = f' class="accent-{accent}"' if accent else ""
+    disclosure = ('<p class="analytics-disclosure">This site uses Google Analytics on every page to count visits. '
+                  'Page URLs are sent without query or fragment values. Google may use cookies and process device '
+                  'and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>')
+    start = body.find('<p class="analytics-disclosure">')
+    if start >= 0:
+        end = body.find('</p>', start)
+        body = body[:start] + disclosure + body[end + 4:]
+    else:
+        body = body.replace('</main>', disclosure + '</main>', 1)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -43,7 +52,7 @@ def shell(*, head: str, body: str, accent: str = "", nav: str = "") -> str:
 <link rel="apple-touch-icon" href="{MOUNT}logo.png">
 <link rel="alternate" type="text/plain" title="Summary for AI assistants" href="{MOUNT}llms.txt">
 {head}
-{'<script defer src="/games/landing-analytics.js"></script>' if nav == "home" else ""}
+<script defer src="/games/landing-analytics.js"></script>
 </head>
 <body{body_class}>
 <a class="skip" href="#main">Skip to content</a>
@@ -141,7 +150,7 @@ def home(categories: list[Category], games: dict[str, Game], featured: list[str]
 <div class="fan" aria-hidden="true">{fan}</div></section>
 <nav aria-label="Game types"><ul class="jump" id="games">{jump}</ul></nav>
 {"".join(shelves)}
-<p class="analytics-disclosure">This landing page uses Google Analytics to measure visits. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>
+<p class="analytics-disclosure">This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>
 </div></main>"""
 
 
@@ -204,8 +213,9 @@ def generic_faq(game: Game) -> list[tuple[str, str]]:
         (f"Which devices can I play {n} on?", where_answer),
         (f"Does {n} collect any data?", f"Only anonymous usage statistics, such as when the game is opened and how long a session lasts, "
                                          f"sent to our own server with a random install ID that is not linked to you. You can turn this off in "
-                                         f"Settings, which also deletes that ID from your device. {n} has no ads, no account and no third-party "
-                                         f"analytics, and the statistics are not used for tracking, sold or shared."),
+                                         f"Settings, which also deletes that ID from your device. We use these statistics to count monthly active "
+                                         f"players by game, not to identify you or show ads. {n} has no ads, no account and no third-party analytics. "
+                                         f"The statistics are not sold or shared."),
         (f"Where is my progress saved in {n}?", game.progress_note),
     ]
 

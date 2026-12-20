@@ -33,7 +33,7 @@ THEME = ROOT / "sites" / "puzzles" / "theme"
 LASTMOD = DATA / "lastmod.json"
 FEATURED = ["cribbage-table", "kakuro-compass", "word-search-shores", "mine-sweep-table", "backgammon-table"]
 TOP_FILES = {"index.html", "404.html", "style.css", "favicon.svg", "logo.png", "og.jpg", "sitemap.xml",
-             "robots.txt", "llms.txt", "llms-full.txt"}
+             "robots.txt", "llms.txt", "llms-full.txt", "landing-analytics.js"}
 GAME_FILES = re.compile(r"index\.html|icon\.png|icon-192\.webp|og\.jpg|shot-\d+\.webp")
 
 
@@ -235,8 +235,7 @@ def main(argv: list[str]) -> int:
     privacy_url, terms_url = f"{BASE}/privacy/", f"{BASE}/terms/"
     pages[privacy_url] = render.shell(head=seo.head(
         title="Privacy Policy | Streamentry Puzzles",
-        description="What the games send (anonymous usage statistics, off in Settings) and what they never send. "
-                    "This website counts page views with Cloudflare Web Analytics.",
+        description="Game telemetry, privacy controls, and Google Analytics and Cloudflare Web Analytics on this website.",
         url=privacy_url, image=f"{BASE}/og.jpg", image_alt=SITE_NAME, large_image=False,
         graph=[{"@type": "WebPage", "@id": f"{privacy_url}#page", "url": privacy_url, "name": "Privacy policy",
                 "isPartOf": {"@id": seo.SITE_ID}, "publisher": {"@id": seo.ORG_ID}}]),

@@ -249,15 +249,14 @@ class PuzzleSiteTest(unittest.TestCase):
                 self.assertNotRegex(text, r'(?:src|href)="http://')
 
     def test_no_inline_styles_or_scripts(self) -> None:
-        """Inline styles, event handlers and scripts are forbidden; only the landing page loads Google Analytics."""
+        """Inline styles and event handlers are forbidden; every public page loads the disclosed analytics script."""
         for url in self.urls:
             text = local_path(url).read_text()
             with self.subTest(url=url):
                 self.assertNotRegex(text, r"<style|\sstyle=|\son[a-z]+=")
                 scripts = re.findall(r"<script[^>]*>", text)
                 expected = ['<script type="application/ld+json">']
-                if url == f"{BASE}/":
-                    expected.append('<script defer src="/games/landing-analytics.js">')
+                expected.append('<script defer src="/games/landing-analytics.js">')
                 self.assertEqual(expected, scripts)
 
     def test_website_analytics_is_disclosed(self) -> None:
@@ -267,7 +266,19 @@ class PuzzleSiteTest(unittest.TestCase):
         if "cloudflareinsights" not in worker:
             self.skipTest("the CSP does not allow website analytics")
         privacy = (PUBLIC / "privacy" / "index.html").read_text()
+        self.assertIn("Every public page on this website uses Google Analytics", privacy)
         self.assertIn("Cloudflare Web Analytics", privacy)
+        analytics = (PUBLIC / "landing-analytics.js").read_text()
+        self.assertIn("G-V8Y0WNBFML", analytics)
+        self.assertIn("location.pathname", analytics)
+        self.assertNotIn("location.search", analytics)
+        css = (PUBLIC / "style.css").read_text()
+        self.assertRegex(css, r"\.analytics-disclosure\{[^}]*max-width:72ch[^}]*margin:1\.25rem auto 0")
+        for url in self.urls:
+            with self.subTest(url=url):
+                text = local_path(url).read_text()
+                self.assertIn('<script defer src="/games/landing-analytics.js">', text)
+                self.assertIn('class="analytics-disclosure"', text)
         home = (PUBLIC / "index.html").read_text()
         self.assertNotIn("<strong>Nothing collected</strong>", home)
         self.assertIn("Cloudflare Web Analytics", (PUBLIC / "llms.txt").read_text())
