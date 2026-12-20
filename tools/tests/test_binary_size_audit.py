@@ -36,6 +36,11 @@ class BinarySizeAuditTests(unittest.TestCase):
         rep = mod.audit(ROOT)
         self.assertGreater(rep["ios_live_measured"], 40)
         self.assertIsNotNone(rep["median_mb"])
+        self.assertEqual(
+            rep["preset_exclude_gaps_count"],
+            0,
+            f"iOS/Android export presets missing recommended excludes: {rep['preset_exclude_gaps_sample']}",
+        )
 
     def test_fix_preset_excludes_updates_mobile_only_and_is_idempotent(self):
         sample = (
