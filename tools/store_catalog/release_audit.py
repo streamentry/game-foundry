@@ -12,11 +12,14 @@ Detects:
 Usage:
   python3 tools/store_catalog/release_audit.py
   python3 tools/store_catalog/release_audit.py --json
+  python3 tools/store_catalog/release_audit.py --strict
+  python3 tools/store_catalog/release_audit.py --suggest-fixes
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import re
 import sys
@@ -163,13 +166,100 @@ def audit(root: Path = ROOT) -> dict:
     }
 
 
+def _csv_line(values: list[str]) -> str:
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="").writerow(values)
+    return buf.getvalue()
+
+
+def suggest_stale_fixes(root: Path = ROOT, report: dict | None = None) -> list[dict]:
+    """Generate non-destructive ledger row suggestions for stale_live_rows."""
+    if report is None:
+        report = audit(root)
+    csv_path = root / "store" / "release-status.csv"
+    with csv_path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    by_key: dict[tuple[str, str], dict] = {}
+    for row in rows:
+        k = extract_key(row)
+        prev = by_key.get(k)
+        if prev is None or (row.get("checked") or "") >= (prev.get("checked") or ""):
+            by_key[k] = row
+
+    checked = report.get("store_live_checked", "unknown")
+    suggestions: list[dict] = []
+    for item in report.get("stale_live_rows", []):
+        platform = item["platform"]
+        store_id = item["store_id"]
+        key = (platform.lower(), store_id)
+        if platform == "iOS":
+            key = ("ios", store_id)
+            formatted_id = f"Apple ID {store_id}"
+            suggested_state = "READY_FOR_SALE"
+            release_setting = "AFTER_APPROVAL"
+            version = item.get("live_version") or "unknown"
+        else:
+            key = ("android", store_id)
+            formatted_id = f"package {store_id}"
+            suggested_state = "production:completed"
+            release_setting = "n/a"
+            version = item.get("live_version") or "live"
+        prev = by_key.get(key, {})
+        game_name = prev.get("game") or item["slug"].replace("-", " ").title()
+        build = prev.get("build") or ""
+        next_step = (
+            f"Reconciled from store_live.json ({checked}); "
+            f"prior CSV state was {item['csv_state']} ({item['csv_checked']})"
+        )
+        csv_row = _csv_line([
+            game_name,
+            platform,
+            formatted_id,
+            version,
+            build,
+            suggested_state,
+            release_setting,
+            next_step,
+            checked,
+        ])
+        suggestions.append({
+            "slug": item["slug"],
+            "game": game_name,
+            "platform": platform,
+            "store_id": formatted_id,
+            "version": version,
+            "build": build,
+            "prior_state": item["csv_state"],
+            "suggested_state": suggested_state,
+            "checked": checked,
+            "next_step": next_step,
+            "csv_line": csv_row,
+        })
+    return suggestions
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="output machine-readable JSON")
     parser.add_argument("--strict", action="store_true", help="exit 1 when the ledger has exact duplicate rows")
+    parser.add_argument(
+        "--suggest-fixes",
+        action="store_true",
+        help="print copy-pasteable CSV rows reconciling stale_live_rows against store_live.json",
+    )
     args = parser.parse_args(argv)
     report = audit(ROOT)
     strict_rc = 1 if args.strict and report["exact_duplicate_rows"] else 0
+    if args.suggest_fixes:
+        suggestions = suggest_stale_fixes(ROOT, report)
+        if args.json:
+            print(json.dumps({"store_live_checked": report["store_live_checked"], "suggestions": suggestions}, indent=2))
+            return strict_rc
+        print(f"# Suggested reconciliation rows ({len(suggestions)} stale; store_live checked: {report['store_live_checked']})")
+        print("game,platform,store_id,version,build,state,release_setting,next_step,checked")
+        for s in suggestions:
+            print(s["csv_line"])
+        return strict_rc
     if args.json:
         print(json.dumps(report, indent=2))
         return strict_rc

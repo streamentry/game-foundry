@@ -76,6 +76,39 @@ class ReleaseAuditTests(unittest.TestCase):
     def test_repository_ledger_has_no_exact_duplicate_rows(self):
         self.assertEqual(release_audit.audit(ROOT)["exact_duplicate_rows"], [])
 
+    def test_suggest_stale_fixes_generates_csv_rows_for_ios_and_android(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "store").mkdir(parents=True)
+            (root / "sites/puzzles/data").mkdir(parents=True)
+            (root / "store/release-status.csv").write_text(
+                "game,platform,store_id,version,build,state,release_setting,next_step,checked\n"
+                "Alpha,iOS,Apple ID 1111111111,1.0.0,4,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait,2026-12-01\n"
+                "Alpha,Android,package com.example.alpha,1.0.0,4,draft,n/a,Pending,2026-12-02\n",
+                encoding="utf-8",
+            )
+            (root / "sites/puzzles/data/store_live.json").write_text(
+                json.dumps({
+                    "checked": "2026-12-19",
+                    "games": {
+                        "alpha": {
+                            "apple": {"id": "1111111111", "live": True, "version": "1.0.1", "rating_count": 0},
+                            "play": {"live": True, "package": "com.example.alpha"},
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+            fixes = release_audit.suggest_stale_fixes(root)
+            self.assertEqual(len(fixes), 2)
+            by_plat = {f["platform"]: f for f in fixes}
+            self.assertEqual(by_plat["iOS"]["suggested_state"], "READY_FOR_SALE")
+            self.assertEqual(by_plat["iOS"]["version"], "1.0.1")
+            self.assertIn("Apple ID 1111111111", by_plat["iOS"]["csv_line"])
+            self.assertEqual(by_plat["Android"]["suggested_state"], "production:completed")
+            self.assertIn("package com.example.alpha", by_plat["Android"]["csv_line"])
+            self.assertIn("2026-12-19", by_plat["Android"]["csv_line"])
+
 
 if __name__ == "__main__":
     unittest.main()
