@@ -15,12 +15,12 @@ const ORIGIN = "https://runlumi.app";
 const LEGACY_HOST = "streamentry-puzzles.4rqnf2gvxf.workers.dev";
 
 export const SECURITY_HEADERS = {
-  // The only script allowed is the zone's Cloudflare Web Analytics beacon (owner decision,
-  // 2026-12-19). On a proxied zone it reports to /cdn-cgi/rum on this origin: connect-src 'self'.
-  // The privacy page discloses it (tools/tests/test_puzzle_site.py checks that).
+  // The zone's Cloudflare Web Analytics beacon reports to /cdn-cgi/rum on this origin.
+  // Google Analytics counts visits on every catalog page; the site discloses both services.
   "Content-Security-Policy":
-    "default-src 'none'; script-src https://static.cloudflareinsights.com; connect-src 'self'; " +
-    "style-src 'self'; img-src 'self'; font-src 'self'; " +
+    "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; " +
+    "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; " +
+    "style-src 'self'; img-src 'self' https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; " +
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
@@ -48,9 +48,6 @@ async function serve(request, env, inner, search) {
   const response = await env.ASSETS.fetch(new Request(new URL(`${inner}${search}`, request.url), request));
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
-  if (inner === "/") {
-    headers.set("Content-Security-Policy", "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; img-src 'self' https://www.google-analytics.com https://www.googletagmanager.com; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests");
-  }
   if (response.status === 200 || response.status === 304) {
     headers.set("Cache-Control", cacheControlFor(inner));
   }

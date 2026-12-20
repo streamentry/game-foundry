@@ -73,7 +73,7 @@ def privacy() -> str:
 <p>Last updated {human_date(PRIVACY_UPDATED)}. This policy covers every game listed on <a href="{MOUNT}">this site</a>,
 published by {PUBLISHER_LEGAL} on the App Store and Google Play, and this website.</p>
 <h2>What the games send, and why</h2><p>The games send anonymous usage statistics to our own server,
-so we can see which games people open and how long they play, and decide which games to improve.
+to count monthly active players by game, see which games people open and for how long, and decide which games to improve.
 This is on by default. You can turn it off at any time in each game's Settings with the switch
 "Share anonymous usage statistics".</p>
 <p>While it is on, a game sends:</p>
@@ -90,7 +90,7 @@ your Apple or Google account, your device's hardware or any other app.</li>
 <h2>What the games never send</h2><p>Your game content or progress, names or anything you type, puzzle
 answers, hardware or advertising identifiers, contacts or your location. The games contain no
 advertising, no third-party analytics, crash-reporting or advertising software, and no account or
-sign-in. The statistics are not linked to your identity and are not used to track you across other
+sign-in. The statistics are not linked to your identity and are not used to identify you across other
 companies' apps or websites. We do not sell or share them.</p>
 <h2>Where it goes and how long we keep it</h2><p>The statistics are sent encrypted (HTTPS, with the
 content encrypted again inside each request) to our own server at telemetry.runlumi.app, which runs on
@@ -109,7 +109,7 @@ sent the next time you are online.</p>
 private storage on your device so you can continue where you left off. That file never leaves your
 device. Deleting the app deletes it, together with the random install ID. Some games keep nothing
 between launches.</p>
-<h2>This website</h2><p>The landing page also uses Google Analytics to measure visits. Google may use cookies and process device and usage data. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. Other pages do not load Google Analytics.</p><p>This website uses Cloudflare Web Analytics to count page views and measure
+<h2>This website</h2><p>Every public page on this website uses Google Analytics to count visits. Page URLs sent to Google omit query and fragment values. Google may use cookies and process device and usage data. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p><p>This website also uses Cloudflare Web Analytics to count page views and measure
 how quickly pages load. We see only totals, such as views per page, referring sites and load times,
 not individual visitors, and we use them to improve these pages. Cloudflare provides the service and
 processes that data under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.
