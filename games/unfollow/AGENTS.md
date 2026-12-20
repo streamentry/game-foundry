@@ -15,3 +15,6 @@ The founder explicitly authorized the one-street orthographic 3D migration. Keep
 
 ## Tactical routes and connected-world direction
 Read MECHANICS.md variant D and WORLD_DESIGN.md before map or gameplay changes. A is still the control/default; D is an opt-in experiment. The long-term journey may span countries, but the next map unit is a bounded connected three-chunk experiment, not a planet. Preserve deterministic rules, offline play, voluntary stopping, older-player readability, independent freed NPCs and existing store/localization work. New labels need localization and actual phone/player checks before shipping. Do not mistake bigger maps or more code for proven fun.
+
+## Clever return nudges (required)
+Follow the root [Game Foundry nudge contract](../../AGENTS.md#clever-return-nudges-are-a-core-feature-of-every-game-founder-2026-12-14-expanded-2026-12-20): ship **very clever, smart, authentic — and, where fitting, unconventional — local return nudges** designed to invite players back naturally every few days. Tie nudges to real local street/route state in UNFOLLOW's own voice (dry, observant, specific to Bangkok and voluntary play). Never use guilt, streak threats, fake urgency, AI slop, or wellbeing/spiritual claims; keep scheduling local, opt-in after a satisfying finish, and capped under quiet hours.

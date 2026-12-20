@@ -15,6 +15,10 @@ The separate [37-feature product specifications](docs/specs/README.md) are **pro
 
 **Family goal (2026-11-25):** grandparents, parents and children should be able to play together gently, and the game should connect older players with family rather than only entertain them ([vision section 1a](vision.md#1a-family-play-connection-not-only-entertainment)). Keep family play cooperative, one-device first, free of timers, scores between players, chat, strangers and guilt, and collect no data about children. Weigh every feature by whether it keeps the game playable side by side.
 
+## Clever return nudges (required)
+
+Follow the root [Game Foundry nudge contract](../../AGENTS.md#clever-return-nudges-are-a-core-feature-of-every-game-founder-2026-12-14-expanded-2026-12-20): ship **very clever, smart, authentic — and, where fitting, unconventional — local return nudges** designed to invite players back naturally every few days. Ground every nudge in real village or watercourse state (never generic "we miss you" filler, never guilt, timers, scarcity, or streak pressure). Keep nudges fully local, opt-in after a first satisfying finish, respectful of quiet hours and frequency caps, and free of any data collection about children or family members.
+
 ## Source authority
 
 - `Assets/Scripts/Core/PipeRules.cs` and `ReactiveWatercourses.cs`: pure water puzzle and branching mathematics.
