@@ -37,7 +37,7 @@ def about(categories: list[Category], games: dict[str, Game], gates: dict[str, i
 <ul>
 <li><strong>No ads and nothing to buy.</strong> Every game is free, with no in-app purchases, subscriptions or advertising.</li>
 <li><strong>Works offline.</strong> No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.</li>
-<li><strong>Anonymous statistics you can switch off.</strong> Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. No accounts, no third-party analytics or tracking, and you can turn it off in Settings. Your progress stays on your device. Read the <a href="{MOUNT}privacy/">privacy policy</a>.</li>
+<li><strong>Anonymous statistics you can switch off.</strong> Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the <a href="{MOUNT}privacy/">privacy policy</a>.</li>
 <li><strong>No clock on the classics.</strong> None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.</li>
 <li><strong>Rules you can check.</strong> Every game page lists the rules the game actually uses, including any house rules or simplified variants.</li>
 </ul>
@@ -109,7 +109,7 @@ sent the next time you are online.</p>
 private storage on your device so you can continue where you left off. That file never leaves your
 device. Deleting the app deletes it, together with the random install ID. Some games keep nothing
 between launches.</p>
-<h2>This website</h2><p>This website uses Cloudflare Web Analytics to count page views and measure
+<h2>This website</h2><p>The landing page also uses Google Analytics to measure visits. Google may use cookies and process device and usage data. See <a href="https://policies.google.com/privacy">Google’s privacy policy</a>. Other pages do not load Google Analytics.</p><p>This website uses Cloudflare Web Analytics to count page views and measure
 how quickly pages load. We see only totals, such as views per page, referring sites and load times,
 not individual visitors, and we use them to improve these pages. Cloudflare provides the service and
 processes that data under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.
