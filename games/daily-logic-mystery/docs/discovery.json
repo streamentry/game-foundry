@@ -3,8 +3,8 @@
   "game_slug": "daily-logic-mystery",
   "stage": "draft",
   "player_job": "Deduce a solution from a set of logic clues.",
-  "distinctness": "",
-  "stop_test": "",
+  "distinctness": "Our only story-first Zebra / logic-grid deduction casebook (24 gentle non-crime mysteries with strikeable clues and auto-cross grid); differs from number/spatial logic titles (Kakuro Compass, Takuzu Lab, Nonogram Canvas). Original manila-folder desk visual system and IBM Plex Serif + Manrope type pairing; no competitor names, art or cases used.",
+  "stop_test": "If 28 days after 1.0.1 is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'logic grid mysteries' in the iTunes Search API, or brings fewer than 300 installs in 60 days, stop investing in this intent and revisit.",
   "intents": [
     {
       "platform": "apple",
@@ -35,9 +35,19 @@
   ],
   "claim_trace": [
     {
-      "claim": "",
-      "build_evidence": "",
-      "test_evidence": ""
+      "claim": "Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+      "build_evidence": "No ads or third-party analytics SDKs; first-party usage telemetry with Settings switch in games/daily-logic-mystery/project.godot, export_presets.cfg, scripts/telemetry/",
+      "test_evidence": "tools/run_game_tests.sh games/daily-logic-mystery"
+    },
+    {
+      "claim": "24 original single-solution logic-grid cases with auto-cross, Check contradiction count and explained Hints",
+      "build_evidence": "games/daily-logic-mystery/scripts/rules.gd, scripts/mark.gd, scripts/main.gd",
+      "test_evidence": "games/daily-logic-mystery/tests/test_rules.gd, tests/test_journey.gd"
+    },
+    {
+      "claim": "Larger text, High contrast, Reduce motion and >=52 px touch grid",
+      "build_evidence": "games/daily-logic-mystery/scripts/main.gd",
+      "test_evidence": "games/daily-logic-mystery/tests/test_scene.gd, tests/test_contrast.gd, tests/test_text_size.gd, tests/test_safe_area.gd"
     }
   ],
   "web": {

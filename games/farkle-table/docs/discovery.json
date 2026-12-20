@@ -3,8 +3,8 @@
   "game_slug": "farkle-table",
   "stage": "draft",
   "player_job": "Play a familiar dice scoring game at a comfortable pace.",
-  "distinctness": "",
-  "stop_test": "",
+  "distinctness": "Our only push-your-luck six-dice Farkle game (3,000/10,000 matches, solo vs three transparent CPU temperaments or pass-and-play); differs from Yatzy Veranda (five-dice score card). Original green-felt/walnut visual system and Alegreya + Figtree type pairing; no casino chrome, wagers or competitor art used.",
+  "stop_test": "If 28 days after 1.0.1 is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'farkle dice game' in the iTunes Search API, or brings fewer than 300 installs in 60 days, stop investing in this intent and revisit.",
   "intents": [
     {
       "platform": "apple",
@@ -35,9 +35,19 @@
   ],
   "claim_trace": [
     {
-      "claim": "",
-      "build_evidence": "",
-      "test_evidence": ""
+      "claim": "Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+      "build_evidence": "No ads or third-party analytics SDKs; first-party usage telemetry with Settings switch in games/farkle-table/project.godot, export_presets.cfg, scripts/telemetry/",
+      "test_evidence": "tools/run_game_tests.sh games/farkle-table"
+    },
+    {
+      "claim": "Fair six-dice scoring rules, hot dice, optional no-score odds and three computer temperaments (plus pass-and-play)",
+      "build_evidence": "games/farkle-table/scripts/rules.gd, scripts/main.gd, scripts/table.gd",
+      "test_evidence": "games/farkle-table/tests/test_rules.gd, tests/test_exhaustive.gd, tests/test_scene.gd"
+    },
+    {
+      "claim": "Larger text, High contrast, Reduce motion and safe-area layout",
+      "build_evidence": "games/farkle-table/scripts/palette.gd, scripts/sheets.gd, scripts/main.gd",
+      "test_evidence": "games/farkle-table/tests/test_contrast.gd, tests/test_text_size.gd, tests/test_safe_area.gd, tests/test_ui_sweep.gd"
     }
   ],
   "web": {
