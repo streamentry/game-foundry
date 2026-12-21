@@ -48,6 +48,16 @@ def extract_key(row: dict) -> tuple[str, str]:
     return (platform, (row.get("game") or "").strip().casefold())
 
 
+def _latest_row(group: list[dict]) -> dict:
+    """Return the latest row by checked date, preferring live states on same-day ties."""
+    def sort_key(r: dict) -> tuple[str, int]:
+        st = (r.get("state") or "").upper()
+        nxt = (r.get("next_step") or "").upper()
+        is_live = 1 if ("READY_FOR_SALE" in st or "PRODUCTION:COMPLETED" in st or "LIVE" in nxt) else 0
+        return (r.get("checked", ""), is_live)
+    return max(group, key=sort_key)
+
+
 def audit(root: Path = ROOT) -> dict:
     csv_path = root / "store" / "release-status.csv"
     live_path = root / "sites" / "puzzles" / "data" / "store_live.json"
@@ -90,7 +100,7 @@ def audit(root: Path = ROOT) -> dict:
                 "games": sorted({r.get("game", "") for r in group}),
                 "states": [r.get("state", "") for r in group],
             })
-        latest = max(group, key=lambda r: r.get("checked", ""))
+        latest = _latest_row(group)
         state_upper = (latest.get("state") or "").upper()
         if "REJECTED" in state_upper:
             rejected.append({
@@ -124,7 +134,7 @@ def audit(root: Path = ROOT) -> dict:
             aid = str(apple.get("id", "")).strip()
             group = by_key.get(("ios", aid), [])
             if group:
-                latest = max(group, key=lambda r: r.get("checked", ""))
+                latest = _latest_row(group)
                 st = (latest.get("state") or "").upper()
                 if "READY_FOR_SALE" not in st and "LIVE" not in (latest.get("next_step") or "").upper():
                     stale_live.append({
@@ -140,7 +150,7 @@ def audit(root: Path = ROOT) -> dict:
             pkg = str(play.get("package", "")).strip()
             group = by_key.get(("android", pkg), [])
             if group:
-                latest = max(group, key=lambda r: r.get("checked", ""))
+                latest = _latest_row(group)
                 st = (latest.get("state") or "").upper()
                 if st in {"APP_NOT_CREATED", "NOT_CREATED", "NOT CREATED", "DRAFT"}:
                     stale_live.append({
