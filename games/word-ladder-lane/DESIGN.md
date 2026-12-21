@@ -241,4 +241,4 @@ Checklist E2 events, with where each one happens in code (`scripts/main.gd` unle
 | Hint | `_hint()`: the nudge, and the reveal through `_choose()` | reveals are counted by `HintLog.add()` |
 | Daily play | `_enter_daily()` | the solve is recorded in `Daily.record_solve()` |
 
-The game collects **no game-specific event-funnel analytics**: it has no third-party analytics SDK, no network call and sends no events. Measurement uses App Store Connect and Play Console reports (checklist E1). The table above shows where events would be fired if in-app analytics were added later, which would need a privacy review and disclosure first.
+The game collects **no game-specific event-funnel analytics**: it has no third-party analytics SDK, no gameplay network call and sends no events. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts (checklist E1). The table above shows where events would be fired if in-app analytics were added later, which would need a privacy review and disclosure first.

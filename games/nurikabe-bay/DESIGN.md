@@ -256,7 +256,7 @@ Estimates, not measurements: 4×4 about 2 min, 5×5 about 5 min, 6×6 about 10 m
 
 ## Events
 
-The checklist events, with where each happens in code. No user content is sent anywhere. The game collects no game-specific event-funnel analytics; measurement uses App Store Connect and Play Console reports.
+The checklist events, with where each happens in code. No user content is sent anywhere. The game collects no game-specific event-funnel analytics; Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts.
 
 | Event | Where in code | Notes |
 |---|---|---|

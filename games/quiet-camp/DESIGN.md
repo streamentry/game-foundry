@@ -301,7 +301,7 @@ line sweep. Tests in `tests/test_grass_lines.gd`.
 
 ## Events
 
-The checklist asks for these events. The game collects **no game-specific event-funnel analytics**: no user content is sent off the device, and measurement uses App Store Connect and Play Console reports (installs, first opens, retention, crashes). The events below are the code paths where each would be recorded if an analytics plan is added later.
+The checklist asks for these events. The game collects **no game-specific event-funnel analytics**: no user content is sent off the device, and Store reports provide installs, first opens, retention and crashes; shared first-party telemetry provides monthly active device counts. The events below are the code paths where each would be recorded if an analytics plan is added later.
 
 | Event | Where in code | Notes |
 | --- | --- | --- |

@@ -354,8 +354,7 @@ and "Complete." text. Nothing flashes at any setting.
 
 ## Events (E2)
 
-The game sends no game-specific event funnel. Measurement uses App Store Connect and
-Play Console reports only. The events the checklist names, and where each one happens in code:
+The game sends no game-specific event funnel. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events the checklist names, and where each one happens in code:
 
 | Event | Where in code | Recorded |
 | --- | --- | --- |

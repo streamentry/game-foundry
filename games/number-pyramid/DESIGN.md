@@ -247,4 +247,4 @@ Planned events for E2. None is emitted yet; the game has no third-party analytic
 | Hint | `main.gd` `_hint()`, on each `HintLog.step()` result: "nudge", "reveal", "mistake" or "none". |
 | Daily play | `main.gd` `_enter_daily()`, when today's board starts. |
 
-The game collects no game-specific event-funnel analytics. Measurement uses App Store Connect and Play Console reports (E1).
+The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts.
