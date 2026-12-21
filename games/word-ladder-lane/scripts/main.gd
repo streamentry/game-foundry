@@ -325,6 +325,7 @@ func _build_ui()->void:
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     for item in [prev_button,next_button,daily_button]:
         item.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+        item.autowrap_mode=TextServer.AUTOWRAP_OFF
         nav.add_child(item)
     column.add_child(nav)
     daily_label=_label("",16,SURFACE_ALT)
