@@ -126,6 +126,7 @@ func _box(fill: Color, edge: Color, edge_px: int, shadow: bool = false) -> Style
 func _button(message: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var item := Button.new()
     item.text = message
+    item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.accessibility_name = message
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
