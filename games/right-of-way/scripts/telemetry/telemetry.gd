@@ -119,7 +119,9 @@ func install_id_for_privacy() -> String:
 static func instance() -> Node:
 	var loop := Engine.get_main_loop()
 	if loop is SceneTree:
-		return (loop as SceneTree).root.get_node_or_null(AUTOLOAD_PATH)
+		var root := (loop as SceneTree).root
+		if root != null and root.is_inside_tree():
+			return root.get_node_or_null(AUTOLOAD_PATH)
 	return null
 
 
