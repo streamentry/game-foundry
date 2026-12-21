@@ -1,6 +1,6 @@
 # Battleship Harbor — design system (v0.2, store-catalog upgrade)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning and emotional promise
 
@@ -232,7 +232,7 @@ Every ten journey boards form a chapter, named in `scripts/chapters.gd` (15 name
 
 ## Events
 
-The game sends no game-specific event funnel. Store reports provide installs, crashes and any retention totals they expose; shared first-party telemetry provides monthly active device counts. The points where each checklist event would be recorded, if an event system is added later, are:
+The game sends no game-specific event funnel. Store reports provide installs, crashes and any retention totals they expose; shared first-party telemetry provides monthly active install counts. The points where each checklist event would be recorded, if an event system is added later, are:
 
 | Event | Where in code |
 | --- | --- |

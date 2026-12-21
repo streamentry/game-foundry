@@ -1,6 +1,6 @@
 # Made by Hand: game QA checklist
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
 
 Copied from `docs/game-qa-master-checklist.md` (every section and ID, in order). Status is **Pass**, **Fail**, **Unknown** or **N/A**, each with a concrete evidence pointer (test file, screenshot path, measured number). Unknown is never a Pass. Items that need people or a store are `Unknown — pending: needs adults 40+` or `Unknown — pending: not measured`.
 
@@ -35,7 +35,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 | H4 | HIT | N/A | Endless mode (L1). |
 | H5 | HIT | Unknown — pending: needs adults 40+ | A merge that makes a new tier on this board frames the tile and says "First Mixtape on this board."; a lifetime first says "New in your gallery" (`tests/test_moments.gd`, `tests/test_gallery.gd`). Whether it feels like a win is untested. |
 | H6 | HIT | N/A | Endless mode: the run ends at game over, not at a win. New board is one tap on the game-over panel. |
-| H7 | HIT | N/A | No tutorial steps to log. The How to play panel is opened by one button; no game-specific event-funnel analytics exist.  |
+| H7 | HIT | N/A | No tutorial steps to log. The How to play panel is opened by one button; no detailed gameplay analytics exist.  |
 
 ## 3. Core loop and gameplay
 
@@ -192,7 +192,7 @@ L1 note: this is an endless game with no level list. Every L-row that counts lev
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown — pending: no store analytics yet | no game-specific event-funnel analytics ship.  |
+| E1 | HIT | Unknown — pending: no store analytics yet | no detailed gameplay analytics ship.  |
 | E2 | HIT | Fail | No event list in `DESIGN.md`. |
 | E3 | HIT | Unknown — pending: targets not written | Retention targets must be written in `docs/research/decision-log.md` before launch. |
 

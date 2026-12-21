@@ -1,6 +1,6 @@
 # UNFOLLOW — game design v0.1
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Promise
 Everyone wants to follow you. Your goal is to set them free. A nonviolent reverse horde-survivor, not a spiritual attainment simulator. Inspired by open-world freedom and renunciation; all characters and brands fictional. Primary Foundry audience 40+; broader adult appeal is a separate hypothesis.

@@ -1,8 +1,8 @@
 # Killer Sudoku Table
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
-Offline Godot 4.7.2 / GDScript Killer Sudoku: 9x9 Sudoku where dashed cages must add up to the small number in their corner, no repeats inside a cage. Three difficulties, 60 built-in journey boards then endless generated boards, pencil notes, unlimited undo and redo, an optional check-as-you-go, and hints that explain the next deduction in one sentence. No network, account, ads, payments or timers.
+Offline Godot 4.7.2 / GDScript Killer Sudoku: 9x9 Sudoku where dashed cages must add up to the small number in their corner, no repeats inside a cage. Three difficulties, 60 built-in journey boards then endless generated boards, pencil notes, unlimited undo and redo, an optional check-as-you-go, and hints that explain the next deduction in one sentence. Offline play. No account, ads, payments or timers.
 
 ## Rules as built
 - Every row, column and 3x3 box holds 1 to 9 once. Every cage holds different digits adding to its total. A single-square cage is a given total (the number itself).

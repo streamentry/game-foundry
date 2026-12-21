@@ -1,6 +1,6 @@
 # Stickwright — the square workshop
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 Positioning: one tactile, thoughtful geometry move, not another arithmetic app. Adults 40+ are the test audience, not a proven segment. Emotional promise: precision, warmth, discovery. Signature moment: one selected wooden stick becomes an exact solution and the board changes tone with an explicit success sentence.
 
@@ -20,4 +20,4 @@ Settings ("Workshop settings", below the shelf): Reduce motion (saved in `stickw
 
 Journey: "Workshop shelf: N of 24 squared" + today's daily state, and 24 numbered 48 px tiles that open any practice board.
 
-Key events (E2, defined only — no game-specific event-funnel analytics is collected): first launch (no save file), level start (`load_round`), level solve (`completed[key]` set), level quit (next/shelf/daily before solve), hint (step 1 / step 2), daily play (`toggle_daily` on).
+Key events (E2, defined only — no detailed gameplay analytics is collected): first launch (no save file), level start (`load_round`), level solve (`completed[key]` set), level quit (next/shelf/daily before solve), hint (step 1 / step 2), daily play (`toggle_daily` on).

@@ -1,6 +1,6 @@
 # Skyline Steps — design system (v0.2, upgrade pass)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning and emotional promise
 
@@ -303,7 +303,7 @@ board 100). The largest board in the set scores 2241.
 
 ## Events
 
-No game-specific event-funnel analytics are collected. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts.
+No detailed gameplay analytics are collected. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts.
 The game has no event system, so nothing below is sent anywhere. Each moment is marked where it
 happens in code:
 

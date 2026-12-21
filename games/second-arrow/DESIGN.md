@@ -1,6 +1,6 @@
 # DESIGN: The Second Arrow
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Positioning
 
@@ -88,7 +88,7 @@ Seeds vary the timing and load within stated ranges: First Arrow gaps (close pai
 
 ## Planned events (not built)
 
-The game has no game-specific event-funnel analytics and the brief forbids them in this prototype. If measurement is approved later, the minimal event list is: first_open, stage_start, stage_win (stage, pace, tier), stage_loss (stage, pace), settings_change (key only), badge_earned. None is implemented; no game content leaves the device.
+The game has no detailed gameplay analytics and the brief forbids them in this prototype. If measurement is approved later, the minimal event list is: first_open, stage_start, stage_win (stage, pace, tier), stage_loss (stage, pace), settings_change (key only), badge_earned. None is implemented; no game content leaves the device.
 
 ## Stage plan (L3, L6)
 

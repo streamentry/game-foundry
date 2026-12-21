@@ -1,6 +1,6 @@
 # Daily Fill-In — design system
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 > **Emotional promise:** the Sunday-morning pleasure of a newspaper puzzle and a sharp pencil — the small, certain *click* when the last word fits every crossing.
 
@@ -41,7 +41,7 @@ Measured from `scripts/rules.gd` on 2026-12-02; difficulty is not calibrated aga
 
 ## Events (E2)
 
-No game-specific event-funnel analytics ship in this build. These are the moments the game itself reacts to, for a future measurement plan only:
+No detailed gameplay analytics ship in this build. These are the moments the game itself reacts to, for a future measurement plan only:
 `puzzle_open`, `slot_select`, `word_place`, `word_clash`, `word_clear`, `undo`, `restart`, `hint_point` (step 1), `hint_list` (step 2), `hint_dead_end`, `fit_filter_toggle`, `puzzle_filed`, `milestone_reached`, `today_offer_open`.
 
 ## Visual system

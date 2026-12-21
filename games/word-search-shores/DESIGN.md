@@ -1,6 +1,6 @@
 # Word Search Shores: design system v0.2
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning and emotional promise
 
@@ -231,7 +231,7 @@ The checklist target (L7) is about 600 minutes (10 hours) for a player who plays
 
 ## Events
 
-The game collects no game-specific event-funnel analytics. No user content is sent from the device. Store reports provide installs, crashes and any retention totals they expose; shared first-party telemetry provides monthly active device counts.
+The game collects no detailed gameplay analytics. No user content is sent from the device. Store reports provide installs, crashes and any retention totals they expose; shared first-party telemetry provides monthly active install counts.
 
 | Event | Where it happens in code |
 | --- | --- |

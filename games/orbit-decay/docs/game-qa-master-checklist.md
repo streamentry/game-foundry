@@ -1,6 +1,6 @@
 # Orbit Decay: game QA master checklist
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
 
 Every item from `docs/game-qa-master-checklist.md`, with this game's status and evidence. Status is `Pass`, `Fail`, `Unknown` (with what is pending) or `N/A` (with the reason). A `Pass` needs evidence: a test file, a screenshot path or a measured number. Nothing here is a hit: §19 metrics are measured after launch.
 
@@ -28,7 +28,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 | H4 | HIT | N/A — endless mode, no level list (L1) | games/orbit-decay/README.md |
 | H5 | HIT | N/A | no solve state in endless mode; move feedback is the spin and status line (games/orbit-decay/scripts/main.gd) |
 | H6 | HIT | N/A | endless mode; no next board |
-| H7 | HIT | N/A | no tutorial steps; no game-specific event-funnel analytics by design (no gameplay network code in scripts/)  |
+| H7 | HIT | N/A | no tutorial steps; no detailed gameplay analytics by design (no gameplay network code in scripts/)  |
 
 ## 3. Core loop and gameplay
 
@@ -185,7 +185,7 @@ Status today: not ready for a release gate. Open items are the Fail rows above a
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown — pending: not measured | no store analytics yet; no game-specific event-funnel analytics.  |
+| E1 | HIT | Unknown — pending: not measured | no store analytics yet; no detailed gameplay analytics.  |
 | E2 | HIT | Pass | games/orbit-decay/DESIGN.md §10 lists the events; nothing is recorded or sent |
 | E3 | HIT | Fail | no retention targets in docs/research/decision-log.md |
 

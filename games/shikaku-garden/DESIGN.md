@@ -1,6 +1,6 @@
 # Shikaku Garden — design system (v0.3, motion and accessibility pass)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning and emotional promise
 
@@ -279,9 +279,8 @@ Estimates are **unmeasured**; they are a planning guess per board size: 4x4 abou
 
 ## Events
 
-Store reports provide platform totals; shared first-party telemetry provides monthly active device counts. The game sends no game-specific event-funnel analytics events and makes no gameplay network calls
-(the web share link is text, not a request). Store reports provide platform totals; shared first-party telemetry provides monthly active device counts.
-Console reports.
+Store reports provide platform totals; shared first-party telemetry provides monthly active install counts. The game sends no detailed gameplay events and makes no gameplay network calls
+(the web share link is text, not a request).
 
 | Event | Where in code | Notes |
 | --- | --- | --- |

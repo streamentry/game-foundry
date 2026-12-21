@@ -1,6 +1,6 @@
 # Farkle Table — design system
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 > **Emotional promise:** the warm, slightly reckless *one more roll?* of dice night at a friend's kitchen table — honest odds, generous explanations, no casino.
 
@@ -69,7 +69,7 @@ Friendly table-mate, dry and brief. "Bank 650?" not "BANK NOW!!!". Fix "You's tu
 ## Not doing
 No coins, chips, betting, wagers, jackpots, loot, timers, ads, or win-streak pressure. Rules are documented house rules (see README) — keep them.
 
-## Key events (E2, definitions only — no game-specific event-funnel analytics in the build)
+## Key events (E2, definitions only — no detailed gameplay analytics in the build)
 
 First launch (no save) · match start (`restart`) · roll · keep · bank · farkle · hot dice · Ask the table opened · match won/lost. These names define candidate game-specific events that are not sent by the build.
 

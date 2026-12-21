@@ -1,6 +1,6 @@
 # DESIGN.md: Heat Run
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Positioning
 
@@ -124,7 +124,7 @@ None. The prototype has no audio and no haptic calls. Players rely on the status
 
 ## Event list (E2)
 
-No game-specific event-funnel analytics is collected; this build has no gameplay network code. If measurement is ever approved, these are the events and the code paths that would fire them:
+No detailed gameplay analytics is collected; this build has no gameplay network code. If measurement is ever approved, these are the events and the code paths that would fire them:
 
 | Event | Fires in | Meaning |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ Captured by `tools/qa_capture.gd` in a windowed run: 20 PNGs in `docs/screenshot
 - Every button has a screen-reader name. Each board cell is named by row, column and content, for example "Row 2, column 3: Joyride, tier 3" or "Row 1, column 1: empty" (`tests/test_access.gd`).
 - Debug builds only: `QA_AUTOPLAY=<n>` drives n real touch swipes for simulator checks; it is inert otherwise.
 - Swipe is never the only route: on-screen arrows (68 by 50 px) and keyboard arrows or WASD also work. Undo is unlimited; Restart asks first.
-- No timer, account or ads. No network is needed to play. Configured native releases send minimal first-party usage statistics to count monthly active devices; turn them off in Settings.
+- No timer, account or ads. No network is needed to play. Configured native releases send minimal first-party usage statistics to count monthly active installs; turn them off in Settings.
 - Reduce motion toggle; the core game needs no motion to read.
 - How-to panel explains each rule in plain words.
 - Not tested with VoiceOver or TalkBack on a device.

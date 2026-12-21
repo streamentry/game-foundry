@@ -1,10 +1,10 @@
 # DESIGN.md: Twin Frames
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Positioning
 
-A calm, precise puzzle for a player who likes a familiar swipe-to-merge loop and wants one new rule to think about. Two photographic frames of light: swipe to move both, tap a matching coordinate to expose a stronger image. Offline, no timer, no account, no ads, no game-specific event-funnel analytics.
+A calm, precise puzzle for a player who likes a familiar swipe-to-merge loop and wants one new rule to think about. Two photographic frames of light: swipe to move both, tap a matching coordinate to expose a stronger image. Offline, no timer, no account, no ads, no detailed gameplay analytics.
 
 Audience: adults aged 40 and older (age band not yet measured; no 40+ player has tested it).
 
@@ -114,7 +114,7 @@ Quiet "glass" set from Kenney's CC0 packs, built by `tools/store_catalog/sfx.py`
 
 ## Event list (E2, proposed; no user content is sent anywhere)
 
-The game is offline and records no game-specific event-funnel analytics. If measurement is ever approved, these are the events the build already distinguishes: `game_start`, `slide`, `slide_blocked`, `expose`, `expose_refused`, `undo`, `suggest_named`, `suggest_played`, `tier_first_this_game`, `tier_first_ever`, `game_over`, `new_game`, `setting_changed`.
+The game is offline and records no detailed gameplay analytics. If measurement is ever approved, these are the events the build already distinguishes: `game_start`, `slide`, `slide_blocked`, `expose`, `expose_refused`, `undo`, `suggest_named`, `suggest_played`, `tier_first_this_game`, `tier_first_ever`, `game_over`, `new_game`, `setting_changed`.
 
 ## Puzzle feedback
 

@@ -1,6 +1,6 @@
 # Kakuro Compass — design specification (v0.2, upgrade pass)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning, promise, signature
 
@@ -159,7 +159,7 @@ length and crossings (G6 partial).
 
 ## 6c. Events worth measuring (E2, design intent only)
 
-No game-specific event-funnel analytics code exists and none is added without a privacy review. If store-level or
+No detailed gameplay analytics code exists and none is added without a privacy review. If store-level or
 consented measurement is ever added, these are the events: first launch, board start (index),
 board solve (index, hints used), board leave unsolved, hint pressed (kind), restart, undo after
 restart, larger text on/off, chapter milestone shown.
@@ -311,7 +311,7 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 ## Events
 
-The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events below are named by the checklist (E2); the game does not send any of them.
+The game collects no detailed gameplay analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |

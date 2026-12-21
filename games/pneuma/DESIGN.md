@@ -1,6 +1,6 @@
 # Pneuma design
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Concept (one sentence)
 
@@ -77,7 +77,7 @@ Each clear records the flight's Air peak as a whole percent; the lowest is kept 
 
 ## Event list (E2)
 
-No game-specific event-funnel analytics are built or sent. If store-provided measurement ever needs in-game events, these are the names: `first_launch`, `intro_done`, `course_start` (level, pace), `course_clear` (level, air_peak), `course_lost` (level, reason), `hint_shown` (level, stage), `next_course`, `setting_changed` (name, value). Adding any of them needs a privacy review and updated store answers first.
+No detailed gameplay analytics are built or sent. If store-provided measurement ever needs in-game events, these are the names: `first_launch`, `intro_done`, `course_start` (level, pace), `course_clear` (level, air_peak), `course_lost` (level, reason), `hint_shown` (level, stage), `next_course`, `setting_changed` (name, value). Adding any of them needs a privacy review and updated store answers first.
 
 ## Level plan
 

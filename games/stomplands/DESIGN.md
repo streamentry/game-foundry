@@ -1,6 +1,6 @@
 # DESIGN.md — Stomplands (GF-104)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Positioning
 
@@ -79,7 +79,7 @@ Reduce motion is stored in `user://stomplands_settings.json`. No timers, no loop
 
 ## Event list (E2)
 
-No game-specific event-funnel analytics exist in the build; these are the in-game events a future, consented measurement would use, as produced by `Events.describe`: `hatch`, `fight_won`, `giant_fell`, `wild_arrived`, `power_up`, `first_skyscraper`, `rubble_cleared`, plus `move`, `blocked_move`, `undo`, `restart`, `suggest`, `game_over`.
+No detailed gameplay analytics exist in the build; these are the in-game events a future, consented measurement would use, as produced by `Events.describe`: `hatch`, `fight_won`, `giant_fell`, `wild_arrived`, `power_up`, `first_skyscraper`, `rubble_cleared`, plus `move`, `blocked_move`, `undo`, `restart`, `suggest`, `game_over`.
 
 ## Sound and haptics
 
@@ -109,7 +109,7 @@ An original 1024 px icon drawn by `tools/make_icon.py`: a daylight city of five 
 - Reduce-motion toggle.
 - Text size control: 100%, 125% or 150%. It scales every font size; cell names shrink only to fit their cell and never go below 16 px.
 - Each board cell is a screen reader item (for example "Row 2, column 3: Suburb, tier 2"). A Giant is described once, on its top-left cell.
-- No timer, account or ads. No network is needed to play. Configured native releases send minimal first-party usage statistics to count monthly active devices; turn them off in Settings.
+- No timer, account or ads. No network is needed to play. Configured native releases send minimal first-party usage statistics to count monthly active installs; turn them off in Settings.
 - Labels at 16 px or larger at 100%; contrast at least 4.5:1.
 
 ## Originality notes

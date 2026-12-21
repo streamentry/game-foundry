@@ -1,6 +1,6 @@
 # Game QA Master Checklist: Twin Frames
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
 
 Copied from `docs/game-qa-master-checklist.md`: every section heading and every ID (prose and source links stay in the master). Status is Pass, Fail, Unknown or N/A, with an evidence pointer (test file, screenshot path or measured number). `Unknown — pending: ...` marks items that need people, a store or measurements. Unknown counts as Fail for a Ship gate. Never a Pass without evidence.
 
@@ -30,7 +30,7 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | H4 | HIT | N/A | Endless mode: no levels (see L1) |
 | H5 | HIT | N/A | Endless mode: no solve event; the expose pop is the nearest cue (tests/test_access.gd) |
 | H6 | HIT | N/A | Endless mode: there is no next board (see L1) |
-| H7 | HIT | Unknown — pending: not measured | no game-specific event-funnel analytics; the game is offline by design |
+| H7 | HIT | Unknown — pending: not measured | no detailed gameplay analytics; the game is offline by design |
 
 ## 3. Core loop and gameplay
 
@@ -66,7 +66,7 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 |---|---|---|---|
 | D1 | SHIP | Unknown — pending: rules review | Spawns are seeded random; the greedy policy reaches median 61 moves and random 29 (test_greedy_sim.gd) |
 | D2 | SHIP | Pass | No Timer nodes in scripts/ (grep); How to play and store copy say there is no timer |
-| D3 | HIT | Unknown — pending: not measured | no game-specific event-funnel analytics funnel (offline by design) |
+| D3 | HIT | Unknown — pending: not measured | no detailed gameplay analytics funnel (offline by design) |
 | D4 | HIT | Unknown — pending: copy review by a person | Calm messages in scripts/main.gd MSG_* constants |
 
 ## 6. Game feel and animation
@@ -187,7 +187,7 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown — pending: not measured | no game-specific event-funnel analytics configured (offline by design) |
+| E1 | HIT | Unknown — pending: not measured | no detailed gameplay analytics configured (offline by design) |
 | E2 | HIT | Fail | No event list in DESIGN.md |
 | E3 | HIT | Unknown — pending: decision-log entry | Retention targets not written to docs/research/decision-log.md |
 

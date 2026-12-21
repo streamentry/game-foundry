@@ -1,6 +1,6 @@
 # Word Square Studio — visual and interaction system v0.2
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Promise
 
@@ -151,7 +151,7 @@ Estimates are **unmeasured**: 3×3 boards about 2 minutes each, 4×4 boards abou
 
 ## Events
 
-The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts.
+The game collects no detailed gameplay analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts.
 These are the checklist events, with where each one happens in code (names are for the team's
 
 review, no user content is sent):

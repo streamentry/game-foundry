@@ -1,6 +1,6 @@
 # Ripples (MM-007): game QA master checklist
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
 
 Copied from the repository's `docs/game-qa-master-checklist.md` and filled for this game. The last column gives this game's status and the evidence: a passing test or file, `Fail`, `n/a`, `Pending: needs adults 40+`, or `Blocked: ...` for device items. Nothing here is a playtest result; Ripples has had no player sessions.
 
@@ -39,7 +39,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Partial: the family changes from the first generated scene; no aha moment tested with players. |
 | H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Fail: solving shows text only; no motion, sound or haptics. |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Fail: the next scene is two taps away (Menu, then Scenes). |
-| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | Fail: no game-specific event-funnel analytics (not built). |
+| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | Fail: no detailed gameplay analytics (not built). |
 
 ## 3. Core loop and gameplay
 
@@ -75,7 +75,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|---|
 | D1 | SHIP | No luck-based failure in logic games | Outcome depends on reasoning, not random draws or reflexes. | Rules review. | Pass: no random draws during play; the seeded generator only builds scenes. |
 | D2 | SHIP | No timers by default | Timers, if any, are optional and off by default. | Settings screen. | Pass: no fail timer; the 60-second loop is the game, and Pace only changes its speed (Settings). |
-| D3 | HIT | Measured completion curve | ≥ 90% of players who start level 1 finish it; no single level loses > 10% of players who reach it. | Analytics funnel per level (§17). | Pending: no game-specific event-funnel analytics; needs playtests. |
+| D3 | HIT | Measured completion curve | ≥ 90% of players who start level 1 finish it; no single level loses > 10% of players who reach it. | Analytics funnel per level (§17). | Pending: no detailed gameplay analytics; needs playtests. |
 | D4 | HIT | Challenge without humiliation | Error feedback is calm and specific ("two stars touch"), never mocking or loud. | Copy review. | Pass: calm copy such as 'Not placed: ...'; no loud feedback. |
 
 ## 6. Game feel and animation
@@ -196,7 +196,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 
 | ID | Tier | Criterion | Pass when | Verify by  Ripples (MM-007) status |
 |---|---|---|---|---|---|
-| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | Pass: no game-specific event-funnel analytics present. |
+| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | Pass: no detailed gameplay analytics present. |
 | E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Fail: no events defined. |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Pending: owner to write targets in the decision log. |
 
@@ -258,5 +258,5 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 - **Passing in the build:** test-backed items for rules, targets, twist, four solution families, the ramp direction, the intention cap as measured (56 of 63), progress, layout at 10 sizes and 100%/150% text, contrast, fold, the play-state layout and the first-run How-to fit (see the rows above).
 - **Blocked on this machine:** every device item (T1, T2, T6, U1 on a notched phone, X3 with VoiceOver or TalkBack, T7 build size). The Godot 4.7.2 iOS simulator library is x86_64-only, and no physical device was used.
 - **Pending: needs adults 40+:** C5, H2, X5, Q2, and the §19 hit signals. `docs/playtest.md` is written and has not been run.
-- **Known fails for a "ready" verdict:** the intention cap is not met (hold back the insult fully solves 56 of 63 scenes; the 50% goal is open, and the test guards the measured 56); no sound or haptics, no solve feedback beyond text, no duplicate check (L3), no icon (O1), English only (Z1, Z3, Z4), no game-specific event-funnel analytics or retention targets (E2, E3).
+- **Known fails for a "ready" verdict:** the intention cap is not met (hold back the insult fully solves 56 of 63 scenes; the 50% goal is open, and the test guards the measured 56); no sound or haptics, no solve feedback beyond text, no duplicate check (L3), no icon (O1), English only (Z1, Z3, Z4), no detailed gameplay analytics or retention targets (E2, E3).
 - **§19 hit signals:** all pending; there is no launch data. Targets must be written in the decision log before any data arrives (E3).

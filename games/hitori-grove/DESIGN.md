@@ -1,6 +1,6 @@
 # Hitori Grove — visual system v0.3 (quiet ink on a paper grove)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning and emotional promise
 
@@ -260,7 +260,7 @@ file as before, byte for byte.
 
 ## Events
 
-The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events below are named by the checklist (E2); the game does not send any of them.
+The game collects no detailed gameplay analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |

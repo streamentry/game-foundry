@@ -1,6 +1,6 @@
 # DESIGN.md: Right of Way (GF-108)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 Research prototype for the merge-grid variant GF-108 (`docs/ideas/merge-grid-variants-2026-11-29.md` section 3.8). Every name, color, glyph and sentence here is original. Store and product approval are out of scope.
 

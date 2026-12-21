@@ -1,6 +1,6 @@
 # Game QA Master Checklist
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
 
 One checklist every Game Foundry game must pass before release, and the evidence that tells us whether it is becoming a hit. It applies to our puzzle, word, card and board games for adults 40+ (see `AGENTS.md`), and works for any casual mobile game.
 
@@ -241,7 +241,7 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 Honest snapshot so the checklist is used, not admired:
 
 - **Passing today:** 60 verified levels per game with no duplicates (L1–L4); safe-area insets in code (U1, code half); text ≥ 16 px (U2); offline, no ads, no account (T4, M1); store copy in 76 locales matches 60 levels (Z1, Z2); no developer notes in player text (R1); all headless tests pass (T5).
-- **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); **no audio or haptics in any game (S2, S3)**; a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no game-specific event-funnel analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
+- **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); **no audio or haptics in any game (S2, S3)**; a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no detailed gameplay analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
 
 ## Sources
 
@@ -273,7 +273,7 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | H4 | Pending: adults 40+ | |
 | H5 | Pending: adults 40+ | |
 | H6 | Pending: adults 40+ | "Next stretch" appears after a win (`test_scene`). |
-| H7 | n/a | No funnel instrumentation; no game-specific event-funnel analytics by design.  |
+| H7 | n/a | No funnel instrumentation; no detailed gameplay analytics by design.  |
 | G1 | Pass | One loop: steer, let go when calm, reach the mouth (`test_rules`). |
 | G2 | Pass | `test_rules` (73 checks). |
 | G3 | Pass | A drifter that lets go when calm wins every stretch on both paces (`test_levels`). This is a policy check, not human solvability. |
@@ -356,7 +356,7 @@ Evidence key: **test** = a file under `tests/` proves it (headless, run for this
 | R5 | Pending: owner | |
 | R6 | Pending: owner | |
 | E1 | n/a | No measurement. |
-| E2 | Pass (doc) | Event list in `DESIGN.md`, defined but not instrumented (no game-specific event-funnel analytics by design).  |
+| E2 | Pass (doc) | Event list in `DESIGN.md`, defined but not instrumented (no detailed gameplay analytics by design).  |
 | E3 | Pending | Retention targets not written; no launch. |
 | Q1 | Partial | Automated play-through via policies (`tests/policy.gd`). A human internal play-through is pending. |
 | Q2 | Pending: adults 40+ | See `docs/playtest.md`. Not run. |

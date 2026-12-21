@@ -1,6 +1,6 @@
 # Empty Boat design
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Positioning
 
@@ -107,7 +107,7 @@ Journey markers: each cleared stretch keeps its calmest peak Fluster (`profile.b
 
 ## Event list (defined, not instrumented)
 
-No game-specific event-funnel analytics by design; these names exist so a future, disclosed, store-provided measurement can use them: `first_launch`, `howto_closed`, `stretch_start(index, pace)`, `stretch_won(index, peak)`, `stretch_lost(index)`, `stretch_quit(index)`, `hint_shown(index, level)`, `milestone(kind)`. There is no daily mode, so no `daily_play`.
+No detailed gameplay analytics by design; these names exist so a future, disclosed, store-provided measurement can use them: `first_launch`, `howto_closed`, `stretch_start(index, pace)`, `stretch_won(index, peak)`, `stretch_lost(index)`, `stretch_quit(index)`, `hint_shown(index, level)`, `milestone(kind)`. There is no daily mode, so no `daily_play`.
 
 ## Why
 

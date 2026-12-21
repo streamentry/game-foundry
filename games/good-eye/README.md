@@ -1,6 +1,6 @@
 # Good Eye — playable Godot prototype
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 **Status: original offline-first visual-game prototype for user research; not an App Store launch.** See [experiment evidence](../../docs/research/global-45plus-top-three-games-2026-11-21.md), [design](DESIGN.md) and the [playtest protocol](../../docs/playtest.md).
 
@@ -13,7 +13,7 @@
 
 Level shapes start as triangles and grow to twelve irregular sides. Rectangles and long, thin shapes appear along the way. Targets tighten in steps from 4.0 to 1.5 points.
 
-A web build accepts `?seed=12345` in its URL to open the same challenge in practice mode. The Share button prepares a seeded link **only when the Web export is hosted**; a local file, copied localhost address, or downloaded GitHub Actions artifact does not automatically provide a public shareable site. Clipboard access depends on host browser permissions. No game-specific event-funnel analytics, account, ads, purchases or backend are included.
+A web build accepts `?seed=12345` in its URL to open the same challenge in practice mode. The Share button prepares a seeded link **only when the Web export is hosted**; a local file, copied localhost address, or downloaded GitHub Actions artifact does not automatically provide a public shareable site. Clipboard access depends on host browser permissions. No detailed gameplay analytics, account, ads, purchases or backend are included.
 
 ## Test
 

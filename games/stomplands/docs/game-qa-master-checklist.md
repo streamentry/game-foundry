@@ -1,6 +1,6 @@
 # Game QA master checklist: Stomplands (GF-104)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
 
 Every ID from `docs/game-qa-master-checklist.md`, with its status and evidence for this prototype. Status is `Pass`, `Fail`, `Unknown` or `N/A`. Evidence is a test file, screenshot, measured number or a file in this game. Items that need people or a store are `Unknown — pending: ...`. Nothing here is a claim of a hit.
 
@@ -30,7 +30,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 | H4 | HIT | N/A | Endless mode, no levels (see L1). |
 | H5 | HIT | Pass | A hatch, won fight or power up names itself on the moment line and outlines your Giant in gold (`scripts/events.gd`, `tests/test_wiring.gd` hatch check). Device feel not reviewed. |
 | H6 | HIT | N/A | Endless mode: the next board is the same run, not a new level. |
-| H7 | HIT | N/A | No tutorial steps and no game-specific event-funnel analytics events in the prototype.  |
+| H7 | HIT | N/A | No tutorial steps and no detailed gameplay events in the prototype.  |
 
 ## 3. Core loop and gameplay
 
@@ -167,7 +167,7 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 |---|---|---|---|
 | O1 | SHIP | Unknown | Unknown — pending: not measured (60 px icon contact sheet). |
 | O2 | SHIP | Unknown | pending: store screenshot set not made. `docs/screenshots/` holds layout captures of real play. |
-| O3 | SHIP | Pass | `docs/store/en-US.json` says only what is built: no ads, no account, no network, prototype status. The store copy now describes first-party monthly-active-device statistics and the Settings off switch. |
+| O3 | SHIP | Pass | `docs/store/en-US.json` says only what is built: no ads, no account, offline play, prototype status. The store copy now describes first-party monthly-active-device statistics and the Settings off switch. |
 | O4 | HIT | Unknown | pending: keyword volume not measured (`keyword_status` unmeasured). |
 | O5 | HIT | Unknown | pending: no preview video. |
 | O6 | HIT | Unknown | pending: no store-page test. |
@@ -187,8 +187,8 @@ Legend: SHIP = must pass before store submission. HIT = needed for featuring or 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown | pending: not launched. No game-specific event-funnel analytics exists in the code.  |
-| E2 | HIT | Pass | Event list in `DESIGN.md` Event list (E2); in-game events produced by `Events.describe`. No game-specific event-funnel analytics in the build.  |
+| E1 | HIT | Unknown | pending: not launched. No detailed gameplay analytics exists in the code.  |
+| E2 | HIT | Pass | Event list in `DESIGN.md` Event list (E2); in-game events produced by `Events.describe`. No detailed gameplay analytics in the build.  |
 | E3 | HIT | Unknown | pending: retention targets not yet written to `docs/research/decision-log.md`. |
 
 ## 18. Playtest evidence

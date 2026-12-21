@@ -10,7 +10,7 @@
 ---
 # Game QA Master Checklist: Monsoon Arcology (GF-110)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
 
 Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in the same order. Columns are `ID | Tier | Status | Evidence`. Status is Pass, Fail, Unknown or N/A, with a pointer to the evidence (a test file, a screenshot path, or a measured number). Items that need people or a store are `Unknown — pending`. No Pass is claimed without evidence.
 
@@ -38,7 +38,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 | H4 | HIT | Unknown | Unknown — pending: needs player reactions. The first new rule is the Heatwave at move 15 (scripts/climate.gd SEASON_LENGTH) |
 | H5 | HIT | Unknown | Unknown — pending: not measured on a device. The win overlay shows in the same frame (scripts/main.gd _try_move); no sound or haptic exists |
 | H6 | HIT | N/A | Endless mode, no next board (see L1). The run continues after the win |
-| H7 | HIT | N/A | No tutorial steps; How to play is one overlay and no game-specific event-funnel analytics exist (E1, E2)  |
+| H7 | HIT | N/A | No tutorial steps; How to play is one overlay and no detailed gameplay analytics exist (E1, E2)  |
 
 ## 3. Core loop and gameplay
 
@@ -74,7 +74,7 @@ Copied from `docs/game-qa-master-checklist.md`: every section and ID is kept in 
 |---|---|---|---|
 | D1 | SHIP | Fail | Spawns are random (scripts/rules.gd _spawn), so a board can end without any recovery. The rule targets logic games; this merge is partly random. Owner decision needed: keep and say so, or add a deterministic mode. Eased, not closed (2026-12-04): wilt and crush risks are now drawn on tiles 3 moves ahead, and the Tip avoids moves that could leave no move after the next spawn |
 | D2 | SHIP | Pass | No timers: no Timer node or timed rule in scripts/. The only timers are the debug autoplay and tests (DESIGN.md Motion) |
-| D3 | HIT | Unknown | Unknown — pending: needs player data. No game-specific event-funnel analytics exist.  |
+| D3 | HIT | Unknown | Unknown — pending: needs player data. No detailed gameplay analytics exist.  |
 | D4 | HIT | Pass | Calm messages, e.g. "Nothing moves left. Try another direction." (scripts/main.gd). Owner copy review still pending |
 
 ## 6. Game feel and animation

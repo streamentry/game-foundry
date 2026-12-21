@@ -1,6 +1,6 @@
 # Daily Logic Mystery — design system
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 > **Emotional promise:** the quiet click of *"so it was Ben at the corner table"* — restoring a small, human story with nothing but careful reasoning.
 
@@ -72,7 +72,7 @@ Gentle archivist. "The tea room's reservation book is missing a line." Avoid cri
 Known gaps (honest): there is no new mechanic after file 13 (G6), no deliberate breather file inside 13–24 (L6), and the four-person files share one clue template, so L5 "teach before testing" is only the 3→4 step. Difficulty of the four-person files is unmeasured. Today's case rotates through files 13–24 by UTC date and repeats every 12 days.
 
 ## Events (E2: names only, nothing is collected or sent)
-No game-specific event-funnel analytics are built. If a measurement question ever needs one, the candidate events are: `case_open` (index, source: casebook/today/next), `first_mark`, `clue_struck`, `check` (wrong confirmed count, wrong crosses count), `hint` (kind, clues named), `undo`, `case_closed` (index, guided). Adding any of them needs the privacy and authorisation gates in `AGENTS.md`.
+No detailed gameplay analytics are built. If a measurement question ever needs one, the candidate events are: `case_open` (index, source: casebook/today/next), `first_mark`, `clue_struck`, `check` (wrong confirmed count, wrong crosses count), `hint` (kind, clues named), `undo`, `case_closed` (index, guided). Adding any of them needs the privacy and authorisation gates in `AGENTS.md`.
 
 ## Not doing
 No timers, crime/violence, lives, ads, energy, or paywalled hints.

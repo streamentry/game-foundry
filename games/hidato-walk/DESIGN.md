@@ -1,6 +1,6 @@
 # Hidato Walk — design system (v0.2, icon-harmonized)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Promise
 
@@ -354,7 +354,7 @@ and "Complete." text. Nothing flashes at any setting.
 
 ## Events (E2)
 
-The game sends no game-specific event funnel. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events the checklist names, and where each one happens in code:
+The game sends no game-specific event funnel. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts. The events the checklist names, and where each one happens in code:
 
 | Event | Where in code | Recorded |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Twin Target design
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 Feel: a grown-up tabletop arithmetic ritual, not a school exam. Two round target motifs are the distinctive identity. Warm paper #F4F0E6, ink #193B3E, terracotta #A64B26, pale card #FFFAF0. Ink/paper contrast approximately 10:1 (verify captures). Use default Godot font in this slice; production candidate pairing OFL Source Serif 4 / Atkinson Hyperlegible, not bundled yet. 2-column large cards, minimum 54px control height, 17px helper text, adjustable card and feedback text. No color-only selection: arrow, dot, check. Scroll rather than hide controls. No forced timing, streak loss, audio or motion requirement.
 

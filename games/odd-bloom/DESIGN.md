@@ -1,6 +1,6 @@
 # Odd Bloom — visual and motion design (v0.2)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning and emotional promise
 
@@ -296,7 +296,7 @@ Hidden on Today's board and in Practice.
 
 ## Events
 
-Odd Bloom sends no game-specific event funnel. Configured native releases send minimal first-party usage statistics to count monthly active devices (a proxy for MAU), using a random install ID. They send no game content, typed text, hardware or advertising IDs. Level and daily event candidates below are not sent; store reports provide those totals.
+Odd Bloom sends no game-specific event funnel. Configured native releases send minimal first-party usage statistics to count monthly active installs (a proxy for MAU), using a random install ID. They send no game content, typed text, hardware or advertising IDs. Level and daily event candidates below are not sent; store reports provide those totals.
 
 | Event | Where in code |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Word Ladder Lane — design system v0.2
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning & emotional promise
 
@@ -241,4 +241,4 @@ Checklist E2 events, with where each one happens in code (`scripts/main.gd` unle
 | Hint | `_hint()`: the nudge, and the reveal through `_choose()` | reveals are counted by `HintLog.add()` |
 | Daily play | `_enter_daily()` | the solve is recorded in `Daily.record_solve()` |
 
-The game collects **no game-specific event-funnel analytics**: it has no third-party analytics SDK, no gameplay network call and sends no events. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts (checklist E1). The table above shows where events would be fired if in-app analytics were added later, which would need a privacy review and disclosure first.
+The game collects **no detailed gameplay analytics**: it has no third-party analytics SDK, no gameplay network call and sends no detailed gameplay events. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts (checklist E1). The table above shows where events would be fired if in-app analytics were added later, which would need a privacy review and disclosure first.

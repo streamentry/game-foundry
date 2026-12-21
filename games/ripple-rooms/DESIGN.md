@@ -1,6 +1,6 @@
 # Ripple Rooms — design system (v0.2, feel pass)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Promise
 
@@ -270,7 +270,7 @@ breathers the pick rises from the 20th to the 80th percentile of a 12-board pool
 ## Events
 
 The checklist (E2) names six events. None is sent anywhere: the game has no third-party analytics SDK and
-makes no gameplay network calls. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts.
+makes no gameplay network calls. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts.
 
 | Event | Where it happens in code |
 | --- | --- |

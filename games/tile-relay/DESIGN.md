@@ -1,6 +1,6 @@
 # Tile Relay design
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 Positioning: a quiet desk of numbered ceramic tiles; precise, spacious, tactile. The signature event is a visible trace of a legal connection through an open river; selected tile has bracket text, not only color. No time pressure or compulsory streaks.
 - Palette: deep teal ink #19383E, celadon paper #E9F2EF, ivory tiles #FFFDF4, peach route #F3C99A. Measured by `tests/test_contrast.gd`: ink on paper 10.98:1, on ivory 12.29:1, on pressed/disabled fill 9.31:1, on peach-tinted tile 8.02:1, on empty cell 5.48:1. Every Label and Button uses the ink colour.

@@ -1,6 +1,6 @@
 # Attention Span: game QA checklist (GF-109)
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
 
 Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the same order). Columns: `ID | Tier | Status | Evidence`. Status is `Pass`, `Fail`, `Unknown` or `N/A`; evidence paths are relative to `games/attention-span/`. Nothing is marked Pass without a test, screenshot, code pointer or measured number.
 
@@ -28,7 +28,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | H4 | HIT | N/A | Endless mode: no levels |
 | H5 | HIT | Unknown | Unknown — pending: not measured (no solve event; the cell pulse is the only response, scripts/board_view.gd) |
 | H6 | HIT | N/A | Endless mode: there is no next board |
-| H7 | HIT | N/A | no game-specific event-funnel analytics by design (no third-party analytics SDK, no network; README)  |
+| H7 | HIT | N/A | no detailed gameplay analytics by design (no third-party analytics SDK, offline gameplay; README)  |
 
 ## 3. Core loop and gameplay
 
@@ -64,7 +64,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 |---|---|---|---|
 | D1 | SHIP | Unknown | Unknown — pending: needs adults 40+ for a rules review. Spawns are random (Clip 90%, Meme 10%), so outcomes are partly luck |
 | D2 | SHIP | Pass | No timer: the countdown counts changing moves (scripts/rules.gd COUNTDOWN); no Timer node in scripts/ |
-| D3 | HIT | Unknown | Unknown — pending: not measured (no game-specific event-funnel analytics)  |
+| D3 | HIT | Unknown | Unknown — pending: not measured (no detailed gameplay analytics)  |
 | D4 | HIT | Pass | Calm status copy in scripts/main.gd (e.g. "That swipe changes nothing. Try another direction.") |
 
 ## 6. Game feel and animation
@@ -186,7 +186,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | E1 | HIT | Pass | no third-party analytics SDK, no game-specific event-funnel tracking (grep of scripts/, README) |
-| E2 | HIT | Fail | No event list: the prototype has no game-specific event-funnel analytics by design (unchanged in the 2026-11-30 run)  |
+| E2 | HIT | Fail | No event list: the prototype has no detailed gameplay analytics by design (unchanged in the 2026-11-30 run)  |
 | E3 | HIT | Unknown | Retention targets not written in docs/research/decision-log.md yet |
 
 ## 18. Playtest evidence

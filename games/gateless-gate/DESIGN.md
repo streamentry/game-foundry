@@ -1,6 +1,6 @@
 # DESIGN.md: The Gateless Gate
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## Positioning
 
@@ -96,7 +96,7 @@ Rooms combine kinds (for example the Turning Key needs SIT and PUT DOWN). `tests
 
 ## Events (none collected)
 
-No game-specific event-funnel analytics by design. If store analytics ever need a mapping, the moments are: first launch, room start, room
+No detailed gameplay analytics by design. If store analytics ever need a mapping, the moments are: first launch, room start, room
 pass, hint shown, undo, restart. Nothing in the build records or sends them.
 - Settings are one tap from the game screen (Menu): pace, text size, reduce motion.
 - Still to verify: contrast of the rendered screens against the palette; VoiceOver and TalkBack; behaviour with adults 40+ (see `docs/playtest.md`).

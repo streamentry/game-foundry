@@ -1,6 +1,6 @@
 # Renzoku Meadow — visual and interaction design v0.2
 
-> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
 ## 1. Positioning and emotional promise
 
@@ -288,7 +288,7 @@ variety rule could not be kept there because the ideas introduced so far fit onl
 ## Events
 
 The checklist (E2) names six events. None is sent anywhere: the game has no third-party analytics SDK and
-makes no gameplay network calls. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts.
+makes no gameplay network calls. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts.
 
 | Event | Where it happens in code |
 | --- | --- |
