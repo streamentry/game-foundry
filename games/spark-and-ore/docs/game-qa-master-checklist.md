@@ -1,5 +1,7 @@
 # Game QA Master Checklist: Spark & Ore
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 Copied from `docs/game-qa-master-checklist.md` (every section and ID) with the status of `games/spark-and-ore`, dated 2026-11-29, updated 2026-12-07 (run 20261207-1203). Criteria and tiers are in the master file; this table keeps only ID, tier, status and evidence.
 
 Status key: **Pass** = evidence listed. **Fail** = the criterion is not met. **Unknown** = needs people, a device, a store or a measurement; the pending item is named. **N/A** = the criterion does not apply, with the reason. Nothing here is a Pass without a pointer.
@@ -26,7 +28,7 @@ Status key: **Pass** = evidence listed. **Fail** = the criterion is not met. **U
 | H4 | HIT | N/A — endless mode, no levels | no levels |
 | H5 | HIT | N/A — endless mode, no solve or win moment | reaction feedback is the log line and a cell pop (scripts/main.gd _refresh, _pop) |
 | H6 | HIT | N/A — endless mode; New board is offered at game over | over_panel in scripts/main.gd |
-| H7 | HIT | N/A — no tutorial and no analytics by design | offline, no network code in scripts/. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| H7 | HIT | N/A — no tutorial and no game-specific event-funnel analytics by design | offline, no gameplay network code in scripts/.  |
 
 ## 3. Core loop and gameplay
 
@@ -64,7 +66,7 @@ Endless mode: no level list (L1). Level rows are N/A.
 |---|---|---|---|
 | D1 | SHIP | Unknown — pending: rules review (random spawns decide the board; scripts/rules.gd spawn) | the game is not a logic puzzle with unique solutions |
 | D2 | SHIP | Pass | no timer in any mode (DESIGN.md Motion; scripts/main.gd has no timer) |
-| D3 | HIT | Unknown — pending: not measured | no analytics; no completion curve |
+| D3 | HIT | Unknown — pending: not measured | no game-specific event-funnel analytics; no completion curve |
 | D4 | HIT | Pass | calm messages in scripts/main.gd: "No tile moves that way.", "No move is left. Undo or start a new board." |
 
 ## 6. Game feel and animation
@@ -185,8 +187,8 @@ Endless mode: no level list (L1). Level rows are N/A.
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | N/A — no in-app analytics (offline by design); store analytics not connected | no analytics code. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
-| E2 | HIT | Fail | no event list in DESIGN.md (no analytics planned yet) |
+| E1 | HIT | N/A — no game-specific event-funnel analytics (offline by design); store analytics not connected | no game-specific event-funnel analytics code.  |
+| E2 | HIT | Fail | no event list in DESIGN.md (no game-specific event-funnel analytics planned yet) |
 | E3 | HIT | Fail | no numeric retention targets written; docs/research/decision-log.md is outside this game folder and was not edited |
 
 ## 18. Playtest evidence

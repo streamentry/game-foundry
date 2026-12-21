@@ -1,5 +1,7 @@
 # Slowstep (MM-009)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Status: Godot 4.7.2 playtest-ready prototype, **not release approved**. Demand, adults 40+ fit and device behaviour are not validated. See `docs/playtest.md` and the QA checklist in `docs/game-qa-master-checklist.md`.
 
 Slowstep is a walking-meditation cadence game. Each step paints a brush mark on an ink-wash landscape. Steady, even steps paint clean strokes. Rushed or uneven steps smudge the painting. A walk ends after a set number of steps. Finished walks are kept in a gallery where you can open and look at them again. There is no score, streak or step ranking.
@@ -24,7 +26,7 @@ Slowstep is a walking-meditation cadence game. Each step paints a brush mark on 
 
 ## Scope of this prototype
 
-Steps are simulated by taps. The prototype does not request GPS, pedometer, motion or microphone access, makes no network calls and includes no analytics or accounts. The save file is `user://slowstep_save.json` on the device. The rules take timestamps as input, so a real step sensor could feed the same calls later. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+Steps are simulated by taps. The prototype does not request GPS, pedometer, motion or microphone access, makes no gameplay network calls and includes no game-specific event-funnel analytics or accounts. The save file is `user://slowstep_save.json` on the device. The rules take timestamps as input, so a real step sensor could feed the same calls later.
 
 ## Layout
 

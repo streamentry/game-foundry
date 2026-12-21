@@ -1,5 +1,7 @@
 # Spades Table — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Skills loaded for this build: `gamedev:card-game`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:godot-gdscript-headless-testing`.
 
 ## Why this game exists
@@ -66,9 +68,8 @@ Short, plain and adult. The status line holds at most 10 words. No exclamation m
 A drawn icon button (two card outlines and a curved arrow, 48 pt, spoken name "Last trick") sits between Hint and the key button. It is disabled until a trick has been collected this hand. It opens a sheet with the four cards of the last trick in play order, each with its seat name, the winner's card lifted, and "Won by …". The record is saved with the hand, cleared on each deal and restored by undo; a missing or malformed record loads as "no trick yet" (`scripts/last_trick.gd`, `tests/test_last_trick.gd`).
 
 ## Events
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
-Defined for later, store-provided measurement only; the game records nothing and sends nothing.
+Defined for later store-provided measurement only; the game sends no game-specific event funnel. Configured native releases send shared MAU statistics.
 | Event | Sound | Motion | Status line |
 | --- | --- | --- | --- |
 | First launch | none | deal | coach step 1 |

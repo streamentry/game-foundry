@@ -1,5 +1,7 @@
 # Quiet Shot — design system (v0.2, motion and theme pass)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 Quiet Shot is a calm ricochet puzzle. You study one board, commit to a single shot, and watch
@@ -204,7 +206,6 @@ multi-element motion and is drawn in `accent`, `success` and `coral`, with no li
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Quiet Shot gives you one calm ricochet puzzle at a time: read the board, take one considered shot,
@@ -325,9 +326,7 @@ built, so the journey has no themes yet.
 
 ## Events
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-No analytics SDK or event sender is in the game. Quiet Shot collects no analytics; measurement
+no third-party analytics SDK or game-specific event sender is in the game. Quiet Shot collects no game-specific event-funnel analytics; measurement
 uses App Store Connect and Play Console reports. The six checklist events are defined here with
 where each would occur in code:
 

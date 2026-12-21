@@ -1,5 +1,7 @@
 # Note & Dissolve: design
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Positioning
 
 A recognition game about noticing a passing thought, naming it with its label, and keeping the centre clear. Audience: adults aged 40 and older (age band recorded per playtest; not validated). The player is not asked to be fast. The reactive verbs (grab, strike) are available and tempting; the calm verb (name) is the one that clears a session. This is a prototype for testing that counter-intuitive rule. It is not a wellbeing product and makes no claim about calm, stress, mood, memory or cognition.
@@ -77,7 +79,7 @@ Stones derive from `progress["cleared"]` alone; the save format did not change f
 
 ## Event list (E2)
 
-Defined for future store-side measurement only; the build records none of these and sends nothing. First launch (first-run panel shown), session start, session clear, session fail, chapter complete, hint shown (question, then plain), tap-select used (Hold on or Push away pressed), setting changed (pace, text size, reduce motion, stronger contrast). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+Defined for future store-side measurement only; the build does not record or send these game-specific events. First launch (first-run panel shown), session start, session clear, session fail, chapter complete, hint shown (question, then plain), tap-select used (Hold on or Push away pressed), setting changed (pace, text size, reduce motion, stronger contrast).
 
 ## Hidden rule and hints
 

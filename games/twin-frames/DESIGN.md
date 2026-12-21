@@ -1,8 +1,10 @@
 # DESIGN.md: Twin Frames
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Positioning
 
-A calm, precise puzzle for a player who likes a familiar swipe-to-merge loop and wants one new rule to think about. Two photographic frames of light: swipe to move both, tap a matching coordinate to expose a stronger image. Offline, no timer, no account, no ads, no analytics. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+A calm, precise puzzle for a player who likes a familiar swipe-to-merge loop and wants one new rule to think about. Two photographic frames of light: swipe to move both, tap a matching coordinate to expose a stronger image. Offline, no timer, no account, no ads, no game-specific event-funnel analytics.
 
 Audience: adults aged 40 and older (age band not yet measured; no 40+ player has tested it).
 
@@ -110,11 +112,9 @@ Slides snap. A new tween on the same cell and property replaces the old one, and
 
 Quiet "glass" set from Kenney's CC0 packs, built by `tools/store_catalog/sfx.py` (filtered to the mid range, credits in `assets/sfx/CREDITS.txt`). Played through the vendored `scripts/feedback.gd`: place on a changing slide, chime on an expose, page on a new game, tap on Undo and on the first Suggest press, and a gentle error on a blocked slide or a non-matching tap. Matching short haptics. Sound and Vibration switches sit under Reduce motion and are saved in `user://feedback.json`. Headless runs never play audio.
 
-## Event list (E2, proposed; nothing is sent anywhere)
+## Event list (E2, proposed; no user content is sent anywhere)
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-The game is offline and records no analytics. If measurement is ever approved, these are the events the build already distinguishes: `game_start`, `slide`, `slide_blocked`, `expose`, `expose_refused`, `undo`, `suggest_named`, `suggest_played`, `tier_first_this_game`, `tier_first_ever`, `game_over`, `new_game`, `setting_changed`. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game is offline and records no game-specific event-funnel analytics. If measurement is ever approved, these are the events the build already distinguishes: `game_start`, `slide`, `slide_blocked`, `expose`, `expose_refused`, `undo`, `suggest_named`, `suggest_played`, `tier_first_this_game`, `tier_first_ever`, `game_over`, `new_game`, `setting_changed`.
 
 ## Puzzle feedback
 

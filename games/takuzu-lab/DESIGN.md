@@ -1,5 +1,7 @@
 # Takuzu Lab — game design spec
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Scope: in-game design for the 4×4 / 6×6 binary logic board. Rules and the daily and free-play generators are unchanged. The build adds 120 fixed boards (boards 1–12 at 4×4, 13–120 at 6×6) with Previous and Next level controls. Save format version stays 1; it adds a `level` mode and a `level` field.
 
 ## 1. Positioning & emotional promise
@@ -164,7 +166,6 @@ Shared module timings from `scripts/motion.gd` (copied, not rewritten).
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Takuzu Lab gives an adult who enjoys quiet logic a calm, exact 4×4 and 6×6 board with one fair answer, no timer and no guessing, for adults 40+ (primary band to test: 50–64, unverified).
@@ -268,7 +269,7 @@ The checklist target (L7) is about 600 minutes. **The runway is over the target 
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |

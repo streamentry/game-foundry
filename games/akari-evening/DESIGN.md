@@ -1,5 +1,7 @@
 # Akari Evening — visual, motion and accessibility system v0.2
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 Akari Evening is an original Light Up / Akari puzzle for competent adults: place lamps so every open square is lit, no two lamps see each other, and each numbered wall gets exactly its count. The promise is a quiet evening at a desk with one lamp on, where each placed light visibly spreads across the board. It makes no memory, cognition or health claims.
@@ -150,7 +152,6 @@ Timings come from the shared `motion.gd` module (unchanged).
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Akari Evening gives an adult who likes a quiet logic puzzle one honest board with one answer, placed by hand, with no timer, for adults 40+ (primary band to test: 50–64, unverified).
@@ -239,7 +240,7 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |

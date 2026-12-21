@@ -1,5 +1,7 @@
 # Ledger: Math Crossword — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Build with [the new-title brief](../../docs/briefs/new-title-build-brief.md). Store name **Math Crossword Puzzle: Ledger** (renamed from "Ledger: Math Crossword" in 1.1.0; keyword rationale in `docs/store/aso-2026-12-09.md`); Godot project name "Ledger Math Crossword"; bundle `com.streamentry.ledgermath`.
 
 ## Why this game exists
@@ -75,9 +77,8 @@ Generated pages, not a fixed level list, so the ladder is by difficulty:
 Breathers: the player can pick Gentle practice at any time; the ledger book ribbons (10, 25, 50, 100, 250 balanced pages) mark rest points. No timers at any step.
 
 ## Events (E2) — definitions only, not instrumented
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
-The build sends nothing. These names define what store-provided analytics or a future, disclosed and consented measurement would mean; none is collected today.
+The build sends no game-specific event funnel. These names define candidate game events; configured native releases send shared MAU statistics, while store reports provide install totals.
 | Event | Meaning |
 |---|---|
 | `first_launch` | First open with no save file |

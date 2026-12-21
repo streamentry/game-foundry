@@ -1,5 +1,7 @@
 # Star Atlas — visual and motion system (v0.2, upgrade)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 Star Atlas is a quiet night-sky chart. Each round is a small constellation to map: one star per row, column and lettered region, none touching, on a board of 5 to 8 squares a side. The promise is calm, deliberate satisfaction. The sky is dark and steady; the gold stars are the only things that glow. This is a logic playtest for competent adults, not a treatment or training claim.
@@ -143,7 +145,6 @@ A visible "Reduce motion" toggle in the controls area; persisted to `user://sett
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Star Atlas gives an adult who likes quiet logic a calm, honest constellation to map, with one fair answer, no timer and no hidden solution, for adults 40+ (primary band to test: 50–64, unverified).
@@ -243,7 +244,7 @@ The **Atlas** button (beside Copy challenge) opens a full-screen panel (`scripts
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |

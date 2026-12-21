@@ -1,5 +1,7 @@
 # Game QA Master Checklist: Heat Run
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 Copied from `docs/game-qa-master-checklist.md` with one row per ID. Status is `Pass`, `Fail`, `N/A` or `Unknown`; every `Pass` has an evidence pointer. Items that need people or a store are `Unknown — pending: needs adults 40+` or `Unknown — pending: not measured`. Snapshot: 2026-11-29, updated 2026-12-02 (game-improve run 20261202-2003).
 
 **Release gate: not met.** Heat Run is endless (L1), has no playtests with adults 40+, no audio or haptics, no device run, and no store listing. The store listing is a draft in `docs/store/STORE.md`, not submitted.
@@ -23,7 +25,7 @@ Copied from `docs/game-qa-master-checklist.md` with one row per ID. Status is `P
 | H4 | HIT | N/A | No levels (see L1) |
 | H5 | HIT | Pass | A new lifetime job (tier 3 and up) shows a brass "New job" ribbon and status sentence (scripts/board_view.gd celebrate; tests/test_reward.gd, 42 checks). Not yet seen by players |
 | H6 | HIT | N/A | Endless run: New run after game over is the next step; there is no level to move on from |
-| H7 | HIT | Pass | Three-step first-run coach advancing on real actions (slide, merge, Patrol rule) in tests/test_coach.gd (29 checks); event list in DESIGN.md. No analytics in the build by design. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| H7 | HIT | Pass | Three-step first-run coach advancing on real actions (slide, merge, Patrol rule) in tests/test_coach.gd (29 checks); event list in DESIGN.md. No game-specific event-funnel analytics in the build by design.  |
 ## 3. Core loop and gameplay
 
 | ID | Tier | Status | Evidence |
@@ -58,7 +60,7 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 |---|---|---|---|
 | D1 | SHIP | Unknown — pending: not measured | Rules review by a person not done. Spawns are seeded random draws (scripts/rules.gd _roll_crime), so outcomes depend partly on luck |
 | D2 | SHIP | Pass | No timer anywhere in scripts/ or scenes/ (grep); DESIGN.md Brisk; How to play says nothing is timed |
-| D3 | HIT | Unknown — pending: not measured | No analytics and no playtest completion data |
+| D3 | HIT | Unknown — pending: not measured | no game-specific event-funnel analytics and no playtest completion data |
 | D4 | HIT | Pass | Calm copy: "Nothing can slide up. Try another way." and "Patrol busted 2 job(s)." (scripts/main.gd, scripts/rules.gd _note) |
 ## 6. Game feel and animation
 
@@ -167,7 +169,7 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown — pending: not measured | No store analytics live; the build has no in-app analytics. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| E1 | HIT | Unknown — pending: not measured | No store analytics live; the build has no game-specific event-funnel analytics.  |
 | E2 | HIT | Pass | DESIGN.md Event list maps nine events to code paths; nothing is collected |
 | E3 | HIT | Fail | No Heat Run retention targets in docs/research/decision-log.md |
 ## 18. Playtest evidence
@@ -181,4 +183,3 @@ Note L1: endless mode (no level list). Section 4 items apply to levels, so most 
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-

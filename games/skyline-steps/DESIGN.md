@@ -1,5 +1,7 @@
 # Skyline Steps — design system (v0.2, upgrade pass)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A quiet street-level puzzle: the player reads a city from every side and places each height
@@ -196,7 +198,6 @@ Game state never waits on motion: the entry is applied before any tween starts.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Adults 40+ get a calm, untimed 4x4 skyline puzzle they can finish at their own pace, with one
@@ -302,9 +303,7 @@ board 100). The largest board in the set scores 2241.
 
 ## Events
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-No analytics are collected. Measurement uses App Store Connect and Play Console reports only.
+No game-specific event-funnel analytics are collected. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts.
 The game has no event system, so nothing below is sent anywhere. Each moment is marked where it
 happens in code:
 

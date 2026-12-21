@@ -1,10 +1,12 @@
 # Monsoon Arcology (GF-110)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 **Working title, trademark clearance not run.** Prototype of spec section 3.10 in `docs/ideas/merge-grid-variants-2026-11-29.md`. Slug `monsoon-arcology`. The public name is not cleared, and the store name in `export_presets.cfg` is provisional.
 
 ## What it is
 
-A turn-based sliding merge on a 4 by 4 board. Plants grow from Seed to Living City (tier 11), Water slides beside them, and the climate rewrites the rules every 15 changing moves: Temperate, Heatwave, Monsoon and Solar Bloom. Reaching an Arcology (tier 10) sets the win flag. Play can continue afterwards. Nothing moves unless the player moves: no timer, no account, no ads, no network. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+A turn-based sliding merge on a 4 by 4 board. Plants grow from Seed to Living City (tier 11), Water slides beside them, and the climate rewrites the rules every 15 changing moves: Temperate, Heatwave, Monsoon and Solar Bloom. Reaching an Arcology (tier 10) sets the win flag. Play can continue afterwards. Nothing moves unless the player moves: no timer, no account, no ads, no network.
 
 ## Run
 

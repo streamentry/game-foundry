@@ -1,5 +1,7 @@
 # Number Pyramid — visual, motion and QA system v0.2
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A quiet stone-carving puzzle for adults who like arithmetic they can reason through. You rebuild the four foundation stones from a handful of printed sums, and every stone above them settles into place as the pieces fit. The mood is patient and constructive, never urgent.
@@ -144,7 +146,6 @@ When on, every motion call applies the final state synchronously: no tweens, no 
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Adults 40+ (primary band to test: 50–64, unverified) get a calm, original sum-pyramid puzzle: rebuild four bottom digits from printed clues, with no timer, no ads and no account.
@@ -235,7 +236,7 @@ All 200 boards share one shape: four editable bottom stones (digits 1–9), six 
 
 ## Events
 
-Planned events for E2. None is emitted yet; the game has no analytics SDK and no network calls. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+Planned events for E2. None is emitted yet; the game has no third-party analytics SDK and no gameplay network calls.
 
 | Event | Where it happens in code |
 | --- | --- |
@@ -246,4 +247,4 @@ Planned events for E2. None is emitted yet; the game has no analytics SDK and no
 | Hint | `main.gd` `_hint()`, on each `HintLog.step()` result: "nudge", "reveal", "mistake" or "none". |
 | Daily play | `main.gd` `_enter_daily()`, when today's board starts. |
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports (E1). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no game-specific event-funnel analytics. Measurement uses App Store Connect and Play Console reports (E1).

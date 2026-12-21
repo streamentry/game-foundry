@@ -1,5 +1,7 @@
 # Hanafuda Garden — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 > **Emotional promise:** a calm walk through the twelve months — matching cherry blossom to cherry blossom, and the small thrill of deciding to stop, or say *koi-koi* and go on.
 
 ## Why this game exists
@@ -74,9 +76,7 @@ Gracious host. "Koi-koi — the round continues." "You stop with 5 points." No g
 - `live` is written at stable points (fresh deal, start of your move, Stop / Koi-koi choice) and cleared at round end. A mid-turn save (choosing between two matches) keeps the last stable snapshot. On load it must contain every card exactly once with consistent hand sizes, or the game deals fresh.
 - Records are counted once, when the sixth round ends. The match summary and Menu show "Gardens won N of M · Best total · Best round"; a single calm line marks the 1st, 5th, 10th, 25th and 50th garden won. No streaks; nothing is lost by a missed day or a loss.
 
-## Event list (E2 — definitions only; no analytics in the build)
-
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+## Event list (E2 — definitions only; no game-specific event-funnel analytics in the build)
 
 `first_launch`, `round_start` (round 1–6), `first_capture`, `decision_shown` (points), `stop` / `koikoi`, `suggest_used`, `round_end` (who scored, points), `match_end` (won/lost/tie, totals), `menu_sets_opened`, `round_resumed`. Any future measurement needs the studio privacy review first.
 

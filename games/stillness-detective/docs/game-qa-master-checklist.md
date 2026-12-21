@@ -1,5 +1,7 @@
 # Game QA Master Checklist
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 Stillness Detective (MM-008) status column added 2026-11-29. Prototype: not release approved; no physical device run; no adults 40+ playtest yet. Statuses use `Pass`, `Partial`, `Fail`, `Pending`, `Not done`, `n/a` or `blocked` with the reason.
 
 One checklist every Game Foundry game must pass before release, and the evidence that tells us whether it is becoming a hit. It applies to our puzzle, word, card and board games for adults 40+ (see `AGENTS.md`), and works for any casual mobile game.
@@ -35,7 +37,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Pass (designer note): case 2 adds a chained clue (bell pull after the wool); tester reaction pending |
 | H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Partial (2026-12-10): correct answer plays a lamplight reveal, CASE CLOSED stamp, solve sound and 60 ms vibration on the same frame (test_solve_reveal, test_feedback); 100 ms timing not measured on a device |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Pass: solving opens case 2 with a new room and one tap on Next case (test_scene) |
-| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a: no analytics in this prototype (brief forbids analytics) |
+| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a: no game-specific event-funnel analytics in this prototype (brief forbids analytics) |
 
 ## 3. Core loop and gameplay
 
@@ -71,7 +73,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|---|
 | D1 | SHIP | No luck-based failure in logic games | Outcome depends on reasoning, not random draws or reflexes. | Rules review. | Pass: outcome follows the rules; the only randomness is a seeded option shuffle |
 | D2 | SHIP | No timers by default | Timers, if any, are optional and off by default. | Settings screen. | Pass: no timers; holds show progress and never time out; the hint timing only shows a hint |
-| D3 | HIT | Measured completion curve | ≥ 90% of players who start level 1 finish it; no single level loses > 10% of players who reach it. | Analytics funnel per level (§17). | pending: needs adults 40+ (no player data; no analytics) |
+| D3 | HIT | Measured completion curve | ≥ 90% of players who start level 1 finish it; no single level loses > 10% of players who reach it. | Analytics funnel per level (§17). | pending: needs adults 40+ (no player data; no game-specific event-funnel analytics) |
 | D4 | HIT | Challenge without humiliation | Error feedback is calm and specific ("two stars touch"), never mocking or loud. | Copy review. | Pass (copy review): calm specific feedback, for example 'Not quite. Check the notebook and try another answer.' |
 
 ## 6. Game feel and animation
@@ -192,8 +194,8 @@ One checklist every Game Foundry game must pass before release, and the evidence
 
 | ID | Tier | Criterion | Pass when | Verify by | Status for Stillness Detective |
 |---|---|---|---|---|---|
-| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no analytics in this prototype |
-| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | n/a: no analytics events defined. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a: no game-specific event-funnel analytics in this prototype |
+| E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | n/a: no game-specific event-funnel analytics events defined.  |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Pending: no targets written; no launch |
 
 ## 18. Playtest evidence

@@ -1,5 +1,7 @@
 # Battleship Harbor — design system (v0.2, store-catalog upgrade)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A quiet fleet-logic chart for a player who likes exact rules and a calm pace. The emotional promise is "the harbor is making sense": each ship you place is a clear, reversible decision, and a finished row or column reads as a small, satisfying settle, not a reward for speed. No timer, no streak, no health or cognition claims, and no age stereotypes.
@@ -158,7 +160,6 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 A calm fleet-logic chart for adults 40+ (primary band to test: 50–64, unverified): place one 3-, one 2- and one 1-square ship so every row and column total matches, with no timer, no account and water notes that stay optional.
@@ -231,9 +232,7 @@ Every ten journey boards form a chapter, named in `scripts/chapters.gd` (15 name
 
 ## Events
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-The game collects no analytics and sends no in-game events. Measurement uses App Store Connect and Play Console reports (installs, crashes, and retention as those consoles report them). The points where each checklist event would be recorded, if an event system is added later, are:
+The game sends no game-specific event funnel. Store reports provide installs, crashes and any retention totals they expose; shared first-party telemetry provides monthly active device counts. The points where each checklist event would be recorded, if an event system is added later, are:
 
 | Event | Where in code |
 | --- | --- |

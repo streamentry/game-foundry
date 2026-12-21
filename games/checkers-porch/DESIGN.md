@@ -1,5 +1,7 @@
 # Checkers Porch — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Build with [the new-title brief](../../docs/briefs/new-title-build-brief.md). Store name **Checkers Porch**; bundle `com.streamentry.checkersporch`.
 
 ## Why this game exists
@@ -85,7 +87,7 @@ Haint-blue field, a quarter of the board at an angle (barn red / cream squares),
 - `neighbour_changed`: you pick a different neighbour for the next game.
 - `setting_changed`: Reduce motion or Jumps are required is changed.
 
-These names define what a future privacy-respecting measurement would count. The app collects and sends nothing; store-provided analytics are the only source. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+These names define proposed game-specific event measurements; they are not sent. Store reports provide platform totals, while configured native releases send the shared MAU statistics described above.
 
 ## Not doing
 No online play, ads, coins, timers, streaks, leaderboards. Never use the names of other checkers apps.

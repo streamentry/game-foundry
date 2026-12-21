@@ -1,5 +1,7 @@
 # Empty Boat design
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Positioning
 
 A short river run for adults about letting go. The player steers a small boat down sixty stretches of river. Each stretch has boats to avoid, calm water to drift in, and a river mouth to reach. The boat starts loaded with five pieces of cargo, and pieces can only be let go when the boat is calm. The Buddhist empty-boat parable is the source idea; the game names it nowhere and makes no claim about it.
@@ -105,7 +107,7 @@ Journey markers: each cleared stretch keeps its calmest peak Fluster (`profile.b
 
 ## Event list (defined, not instrumented)
 
-No analytics by design; these names exist so a future, disclosed, store-provided measurement can use them: `first_launch`, `howto_closed`, `stretch_start(index, pace)`, `stretch_won(index, peak)`, `stretch_lost(index)`, `stretch_quit(index)`, `hint_shown(index, level)`, `milestone(kind)`. There is no daily mode, so no `daily_play`. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+No game-specific event-funnel analytics by design; these names exist so a future, disclosed, store-provided measurement can use them: `first_launch`, `howto_closed`, `stretch_start(index, pace)`, `stretch_won(index, peak)`, `stretch_lost(index)`, `stretch_quit(index)`, `hint_shown(index, level)`, `milestone(kind)`. There is no daily mode, so no `daily_play`.
 
 ## Why
 
@@ -131,4 +133,3 @@ Letting go. Each piece button removes one item for good, but only when the messa
 - Shape language: 14 px corner radius on every panel, chip, band and button. Buttons and chips have 1 px or 2 px borders as in the table. Dialog panels have a faint lighter-navy 1 px edge and a soft shadow (size 10, black at 40%, 4 px down). The focus ring is 2 px lantern amber. Touch targets stay at least 48 px.
 - Icon: `tools/make_icon.py` writes `icon.png` (1024, full bleed), `icon_bg.png` and `icon_fg.png`. Motif: a cream hull, open at the top like an empty rowing boat, on night navy water, with two lighter-navy ripple arcs beneath it and one amber lantern dot above the bow. The hull stands for the empty boat of the rules (cargo let go, the hull left bare). The lantern is a visual accent with no rule meaning. Original abstract art, no text.
 - Visual difference: a dark night-river game in a soft serif face, with a warm amber lantern accent and 14 px rounded panels; with Second Arrow it is one of only two dark games, and the only one lit by amber.
-

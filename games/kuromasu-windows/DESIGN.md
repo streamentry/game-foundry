@@ -1,5 +1,7 @@
 # Kuromasu Windows — design system (v0.2, motion and palette upgrade)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A quiet night-window puzzle: each numbered window counts what it can see, and the board
@@ -273,7 +275,7 @@ New boards: `python3 tools/levelgen/kuromasu-windows.py --fresh SEED [--count 20
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |
@@ -283,4 +285,3 @@ The game collects no analytics. Measurement uses App Store Connect and Play Cons
 | Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
 | Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: mistake, nudge or reveal. |
 | Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
-

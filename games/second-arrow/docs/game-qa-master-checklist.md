@@ -1,5 +1,7 @@
 # Game QA Master Checklist
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 One checklist every Game Foundry game must pass before release, and the evidence that tells us whether it is becoming a hit. It applies to our puzzle, word, card and board games for adults 40+ (see `AGENTS.md`), and works for any casual mobile game.
 
 ## Read this first
@@ -239,7 +241,7 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 Honest snapshot so the checklist is used, not admired:
 
 - **Passing today:** 60 verified levels per game with no duplicates (L1–L4); safe-area insets in code (U1, code half); text ≥ 16 px (U2); offline, no ads, no account (T4, M1); store copy in 76 locales matches 60 levels (Z1, Z2); no developer notes in player text (R1); all headless tests pass (T5).
-- **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); **no audio or haptics in any game (S2, S3)**; a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
+- **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); **no audio or haptics in any game (S2, S3)**; a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no game-specific event-funnel analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
 
 ## Sources
 
@@ -271,7 +273,7 @@ Filled 2026-11-29 for `games/second-arrow/` (prototype, not release-approved). S
 | H4 | HIT | Pending | Aha design (absorb versus dodge) is not yet tested with players. |
 | H5 | HIT | Fail | Win shows a text line only; no sound, haptic or visual reward. |
 | H6 | HIT | Fail | Next stage button exists (test_scene), but stage 2 differs little from stage 1 (same six waves). |
-| H7 | HIT | Fail | No analytics; the brief forbids analytics in this prototype. Needed before launch. |
+| H7 | HIT | Fail | no game-specific event-funnel analytics; the brief forbids analytics in this prototype. Needed before launch. |
 | G1 | SHIP | Pass | Telegraph, choose, land, dissolve, win or lose loop matches DESIGN.md (test_scene). |
 | G2 | SHIP | Pass | test_rules.gd 5275 checks; test_levels.gd 518 checks; test_progress.gd 48; test_scene.gd 116. |
 | G3 | SHIP | Pass (model) | No logic grid. Every stage is winnable at Slow by one tap every 2 s (test_levels). |
@@ -353,7 +355,7 @@ Filled 2026-11-29 for `games/second-arrow/` (prototype, not release-approved). S
 | R4 | SHIP | Unknown — pending: owner to enter the telemetry answers in both consoles | Telemetry decision 2026-12-19: App Privacy "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID); not used for tracking"; Play Data safety "App activity: App interactions; Device or other IDs" — collected, not shared, encrypted in transit; Android INTERNET permission on. Owner to enter both answers in the consoles. |
 | R5 | SHIP | Pending | Owner questionnaire. |
 | R6 | SHIP | Pending | Owner declarations. |
-| E1 | HIT | Pending | No in-app analytics; store analytics not yet live. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| E1 | HIT | Pending | no game-specific event-funnel analytics; store analytics not yet live.  |
 | E2 | HIT | Fail | No event list. |
 | E3 | HIT | Fail | Retention targets not written in the decision log. |
 | Q1 | SHIP | Fail | Not run: needs someone other than the builder. |

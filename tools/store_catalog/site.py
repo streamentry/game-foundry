@@ -179,7 +179,7 @@ def main(argv: list[str]) -> int:
     home_head = seo.head(
         title="Offline Puzzle, Card and Board Games, No Ads | Streamentry",
         description=f"{len(games)} free puzzle, card, board and word games for iPhone, iPad and Android. "
-                    "No ads, no timer pressure, no account. Anonymous usage statistics you can switch off.",
+                    "No ads, no timer pressure, no account. Configured releases send minimal first-party usage statistics to count monthly active devices; switch them off in Settings.",
         url=f"{BASE}/", image=f"{BASE}/og.jpg", image_alt=f"{SITE_NAME} game icons",
         graph=[seo.website(), org, {"@type": "CollectionPage", "@id": f"{BASE}/#page", "url": f"{BASE}/",
                                     "name": SITE_NAME, "isPartOf": {"@id": seo.SITE_ID}, "about": {"@id": seo.ORG_ID},

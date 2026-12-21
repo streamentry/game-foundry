@@ -1,5 +1,7 @@
 # Vowel Garden — design system v1.0 (Godot 4.7.2)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A quiet garden of word tiles. Consonant tiles are planted in place; the player brings the vowels up
@@ -164,7 +166,6 @@ the banner text.
 - **First touch:** nothing plays at launch, even when a saved board reopens; feedback arms on the first finger-down (`Feedback.arm`, QA S2).
 - **Saves:** the journey, today's board, milestones, hint counts, display and feedback settings are written through `scripts/safe_file.gd`: a temporary file is read back and only then renamed over the old save, so a short write leaves the previous save in place.
 
-
 ## Promise
 
 Vowel Garden gives an adult who likes word puzzles a calm phrase to restore, one vowel at a time, with a topic clue and no timer, for adults 40+ (primary band to test: 50–64, unverified).
@@ -259,7 +260,7 @@ The checklist target (L7) is about 600 minutes (10 hours) for a player who plays
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Anonymous usage statistics (Game Foundry)
 
-Every Game Foundry release sends anonymous usage statistics to our own service at `https://telemetry.runlumi.app` via the vendored `shared/foundry-telemetry/` module (Godot) and the Evergrove telemetry build step (Unity). It is **on by default** with an off switch in each game's Settings.
+Configured native releases send minimal first-party usage statistics to our own service at `https://telemetry.runlumi.app` via the vendored `shared/foundry-telemetry/` module (Godot) and the Evergrove telemetry build step (Unity). The statistics count monthly active devices (a proxy for MAU) using app opens, sessions and active days. Collection is on by default with an off switch in each game's Settings. Builds without telemetry configuration, Web exports and forks send nothing.
 
 Canonical shared checklist: <https://github.com/RunLumi/telemetry/blob/main/docs/ADOPTING.md>  
 Decision records: [2026-12-19 default-on decision](decisions/2026-12-19-factory-telemetry-default-on.md), [2026-12-14 opt-in baseline](decisions/2026-12-14-factory-telemetry-opt-in.md), and [shared/foundry-telemetry/README.md](../shared/foundry-telemetry/README.md).

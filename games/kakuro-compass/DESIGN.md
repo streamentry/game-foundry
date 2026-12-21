@@ -1,5 +1,7 @@
 # Kakuro Compass — design specification (v0.2, upgrade pass)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning, promise, signature
 
 Kakuro Compass is a quiet crossing-sums puzzle: the two clues on each white square are always
@@ -157,9 +159,7 @@ length and crossings (G6 partial).
 
 ## 6c. Events worth measuring (E2, design intent only)
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-No analytics code exists and none is added without a privacy review. If store-level or
+No game-specific event-funnel analytics code exists and none is added without a privacy review. If store-level or
 consented measurement is ever added, these are the events: first launch, board start (index),
 board solve (index, hints used), board leave unsolved, hint pressed (kind), restart, undo after
 restart, larger text on/off, chapter milestone shown.
@@ -311,7 +311,7 @@ The checklist target (L7) is 10 hours for a player who plays 15 minutes a day, w
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no game-specific event-funnel analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active device counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |
@@ -321,4 +321,3 @@ The game collects no analytics. Measurement uses App Store Connect and Play Cons
 | Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
 | Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
 | Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
-

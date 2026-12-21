@@ -1,5 +1,7 @@
 # Word Ladder Lane — design system v0.2
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning & emotional promise
 
 A warm, unhurried word puzzle for competent adults: each rung is a small, checkable change, and the ladder grows visibly as you climb. The promise is "one letter at a time, and you can always step back." Nothing here claims to train memory or health.
@@ -149,7 +151,6 @@ A visible "Reduce motion" toggle sits at the bottom of the screen and persists i
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Every board is a short ladder of four-letter words where each step changes one letter and Undo is always there, so adults 40+ (primary band to test: 50–64, unverified) can finish a puzzle they fully understand.
@@ -240,4 +241,4 @@ Checklist E2 events, with where each one happens in code (`scripts/main.gd` unle
 | Hint | `_hint()`: the nudge, and the reveal through `_choose()` | reveals are counted by `HintLog.add()` |
 | Daily play | `_enter_daily()` | the solve is recorded in `Daily.record_solve()` |
 
-The game collects **no analytics**: it has no SDK, no network call and sends no events. Measurement uses App Store Connect and Play Console reports (checklist E1). The table above shows where events would be fired if in-app analytics were added later, which would need a privacy review and disclosure first. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects **no game-specific event-funnel analytics**: it has no third-party analytics SDK, no network call and sends no events. Measurement uses App Store Connect and Play Console reports (checklist E1). The table above shows where events would be fired if in-app analytics were added later, which would need a privacy review and disclosure first.

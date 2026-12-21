@@ -16,7 +16,7 @@ Draft only. Edit `en-US.json` beside this file; this page is its human-readable 
 - **Subtitle:** Tea stall conversations
 - **Keywords:** `tea,conversation,dialogue,stall,night,guests,choices,story,offline,short story`
 
-> A late-night tea stall. Guests come one at a time, and each visit is a short conversation. Choose one of four replies at each beat, pour tea when you want a quiet moment, and see who opens up. Three nights, fifteen original guests, and regulars who remember how the last visit ended. Offline, no account, no ads, no tracking. Free to play.
+> A late-night tea stall. Guests come one at a time, and each visit is a short conversation. Choose one of four replies at each beat, pour tea when you want a quiet moment, and see who opens up. Three nights, fifteen original guests, and regulars who remember how the last visit ended. Offline play, no account or ads. Configured native releases send minimal first-party usage statistics to count monthly active devices; turn them off in Settings. Free to play.
 
 ## Google Play (en-US)
 

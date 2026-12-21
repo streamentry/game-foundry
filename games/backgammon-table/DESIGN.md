@@ -1,5 +1,7 @@
 # Backgammon Table — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Skills loaded for this build: `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:game-ai`, `gamedev:godot-gdscript-headless-testing`, `gamedev:puzzle` (undo and rules checking).
 
 ## Why this game exists
@@ -64,7 +66,7 @@ Short, plain, adult. The status line holds at most 10 words and one line ("Your 
 16 px text floor, Larger text, High contrast, Reduce motion, 44 pt targets on all buttons, shape plus colour for every mark, safe-area insets, undo inside your turn, and a "?" sheet with the rules in three illustrated steps, a key to every mark and "Why?" for the last hint (it says why the move is good).
 
 ## Event list (checklist E2)
-Events the build reacts to, each with one feedback and no tracking: `roll` (dice tumble, soft tap), `pick` (pop), `move` (glide, place sound), `hit` (gold-ringed glide, chime), `enter` (glide from the bar), `bear_off` (glide to the tray), `refuse` (shake, low tone, one-line reason), `undo` (snap back), `hint` (gold star, tap), `cpu_turn_done` (small ringed dots on where the computer moved from and diamonds where it landed, cleared on your first tap; not saved), `turn_pass` (status line "Turn done." or no legal move), `game_won`/`game_lost` (sheet, celebration only on a win). This local log is never sent; the separate anonymous usage statistics can be turned off in Settings. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+Events the build reacts to, each with one feedback; this local event list is not sent: `roll` (dice tumble, soft tap), `pick` (pop), `move` (glide, place sound), `hit` (gold-ringed glide, chime), `enter` (glide from the bar), `bear_off` (glide to the tray), `refuse` (shake, low tone, one-line reason), `undo` (snap back), `hint` (gold star, tap), `cpu_turn_done` (small ringed dots on where the computer moved from and diamonds where it landed, cleared on your first tap; not saved), `turn_pass` (status line "Turn done." or no legal move), `game_won`/`game_lost` (sheet, celebration only on a win). This local log is never sent; the separate anonymous usage statistics can be turned off in Settings.
 
 ## Pip count (on demand)
 The menu sheet shows "Pips to go: you N, computer M" and the game-end sheet shows pips left. A pip is one point of distance a checker still has to travel; a checker on the bar counts 25. It is never on the play screen, so the text budget is unchanged.

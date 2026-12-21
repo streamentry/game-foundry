@@ -1,5 +1,7 @@
 # Pinochle Parlor — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 > **Emotional promise:** the club-room satisfaction of laying down a fine meld — *"double pinochle!"* — then winning the tricks that matter.
 
 ## Why this game exists
@@ -20,9 +22,8 @@ Meld review (one tap "Score melds") → trick play (you lead/follow; computer pl
 Completed deals and wins vs the Host, plus parlor records (best opening meld, best deal total) shown on the deal summary with a calm "New best meld." line. No streaks, no goals; records never gate anything.
 
 ## Key events (E2, local only)
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
 
-Defined for design review; the game sends nothing anywhere (no analytics, no network):
+Defined for design review; no game-specific event funnel is sent; gameplay needs no network connection:
 
 | Event | When |
 |---|---|

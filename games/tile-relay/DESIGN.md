@@ -1,4 +1,7 @@
 # Tile Relay design
+
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Positioning: a quiet desk of numbered ceramic tiles; precise, spacious, tactile. The signature event is a visible trace of a legal connection through an open river; selected tile has bracket text, not only color. No time pressure or compulsory streaks.
 - Palette: deep teal ink #19383E, celadon paper #E9F2EF, ivory tiles #FFFDF4, peach route #F3C99A. Measured by `tests/test_contrast.gd`: ink on paper 10.98:1, on ivory 12.29:1, on pressed/disabled fill 9.31:1, on peach-tinted tile 8.02:1, on empty cell 5.48:1. Every Label and Button uses the ink colour.
 - Typography: system sans prototype; 16 masthead, 18 caption and journey line, 19 rules, 20 status/actions, 23 tile digits, 28 ALL CLEAR stamp; larger setting 26 digits / 24 status / 20 journey / 34 heading. `tests/test_text_size.gd` enforces the 16 px floor. Production pairing and font licensing pending.
@@ -33,7 +36,7 @@ Every tween ends at its rest value (`tests/test_route_trace.gd`). Reduce motion 
 `user://tile_relay_v1.cfg`, section `state`, version 1. Keys: `practice`, `large`, `completed` (original); `reduced_motion`, `board_mode`, `board_index`, `grid`, `history` (added 2026-12-11). The current board and its undo history are saved after every removal and undo and restored on launch ("Welcome back. Board 05 is as you left it.") when `Rules.valid_resume` accepts them; a daily board is resumed only on the same UTC day. A cleared board is not resumed. Old saves without the new keys load unchanged (`tests/test_resume.gd`). Writes go to a temp file then rename.
 
 ## Events to measure later (E2) — proposed, not in the build
-first_launch, board_start (mode, board), pair_removed, dead_end_shown, undo, hint, board_clear, challenge_copied, daily_play. The build has no analytics, network or tracking; any measurement needs a separate privacy decision. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+first_launch, board_start (mode, board), pair_removed, dead_end_shown, undo, hint, board_clear, challenge_copied, daily_play. The build sends no game-specific event funnel. Gameplay works offline; configured native releases send the shared MAU statistics described above. New game-specific event measurement needs privacy review.
 
 ## Quality gates (headless)
 `test_rules` (24 boards, 192 removals), `test_scene`, `test_resume`, `test_route_trace`, `test_journey`, `test_contrast`, `test_text_size`, `test_safe_area`, `test_undo_fuzz` (1,000 seeded moves and undos plus double taps; G4, F2), and `tests/check_content.py`. Tests that write `user://` delete the save first and last.

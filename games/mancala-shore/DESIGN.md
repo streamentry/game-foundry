@@ -1,5 +1,7 @@
 # Mancala Shore — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active devices (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Build with [the new-title brief](../../docs/briefs/new-title-build-brief.md). Store name **Mancala Shore**; bundle `com.streamentry.mancalashore`.
 
 ## Why this game exists
@@ -69,9 +71,7 @@ Per neighbour: wins, losses, draws; biggest winning margin. The result card adds
 
 ## Events (definitions only; not recorded or sent)
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-`game_start(opponent, stones)`, `move(side, pit, captured, extra_turn)`, `hint_used`, `undo`, `game_end(winner, my_store, their_store, best_capture, extra_turns)`, `play_next(opponent)`. No analytics SDK is present; these names exist so any future, consented measurement uses one vocabulary. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+`game_start(opponent, stones)`, `move(side, pit, captured, extra_turn)`, `hint_used`, `undo`, `game_end(winner, my_store, their_store, best_capture, extra_turns)`, `play_next(opponent)`. no third-party analytics SDK is present; these names exist so any future, consented measurement uses one vocabulary.
 
 ## QA modes
 `mid` (after 4 moves of a seeded game), `win`, `menu`, `capture` (a capture just made, narration visible), `preview` (a previewed pit with its path).
