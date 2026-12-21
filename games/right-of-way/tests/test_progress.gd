@@ -148,7 +148,8 @@ func _initialize() -> void:
 	expect(Progress.max_tier([null, Rules.tile("override", 0, "F"), Rules.tile("vehicle", 3, "H"), Rules.tile("vehicle", 5, "V")]) == 5,
 		"max_tier counts vehicles only and returns the highest")
 	expect(Progress.max_tier([Rules.tile("override", 0, "F")]) == 0, "max_tier ignores overrides")
-	expect(int(Progress.fresh()["top_tier"]) == Progress.max_tier(Progress.fresh()["game"]["cells"]),
+	var fresh_save: Dictionary = Progress.fresh()
+	expect(int(fresh_save["top_tier"]) == Progress.max_tier(fresh_save["game"]["cells"]),
 		"a fresh save starts its garage at the fresh board's top tier")
 
 	var legacy: Dictionary = good.duplicate(true)
