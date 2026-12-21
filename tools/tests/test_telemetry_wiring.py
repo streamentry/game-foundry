@@ -5,6 +5,7 @@ the switch strings or the Settings switch itself, and when Mosselora loses its c
 failing Godot game with `python3 tools/sync_foundry_telemetry.py <slug>` plus a switch_after()/switch_in()
 call in its settings UI.
 """
+import json
 import re
 import subprocess
 import sys
@@ -13,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools" / "store_catalog"))
+import qa_checks  # noqa: E402
 import sync_foundry_telemetry as sync  # noqa: E402
 
 # Third-party analytics, attribution and ad SDKs. The factory client is the only telemetry allowed.
@@ -49,6 +52,19 @@ class GodotGamesTests(unittest.TestCase):
         tracked = subprocess.run(["git", "ls-files", "games/*/telemetry.cfg", "games/*/Assets/Resources/EvergroveTelemetry.json"],
                                  cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
         self.assertEqual(tracked, [])
+
+    def test_store_privacy_disclosures_match_r4(self):
+        store_files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
+        self.assertGreater(len(store_files), 80, "the store metadata list looks wrong")
+        broken = {}
+        for path in store_files:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            privacy = str(data.get("release_decisions", {}).get("privacy_and_data_safety", ""))
+            missing = [phrase for phrase in qa_checks.PRIVACY_MUST_SAY if phrase not in privacy]
+            has_no_data_claim = bool(re.search(r"no data collected|data not collected", privacy, re.I))
+            if missing or has_no_data_claim:
+                broken[path.parent.parent.parent.name] = missing or ["remove the no-data claim"]
+        self.assertEqual(broken, {}, "update release_decisions.privacy_and_data_safety to match qa_checks R4")
 
 
 class MosseloraTests(unittest.TestCase):
