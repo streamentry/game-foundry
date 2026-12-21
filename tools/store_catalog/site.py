@@ -178,7 +178,7 @@ def main(argv: list[str]) -> int:
                         [s for s in FEATURED if s in games] + [s for s in games if s not in FEATURED])
     home_head = seo.head(
         title="Offline Puzzle, Card and Board Games, No Ads | Streamentry",
-        description=f"{len(games)} free puzzle, card, board and word games for iPhone, iPad and Android. "
+        description=f"{len(games)} free offline games for iPhone, iPad and Android. "
                     "No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
         url=f"{BASE}/", image=f"{BASE}/og.jpg", image_alt=f"{SITE_NAME} game icons",
         graph=[seo.website(), org, {"@type": "CollectionPage", "@id": f"{BASE}/#page", "url": f"{BASE}/",
