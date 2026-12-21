@@ -166,3 +166,35 @@ Spades Table,iOS,Apple ID 6846689756,1.0.1,2,WAITING_FOR_REVIEW,AFTER_APPROVAL,"
 Spades Table,Android,package com.streamentry.spadestable,1.0.1,2,production:completed,n/a,"Production 1.0.1 (code 2) from main 3ee9f6f0 committed with six new screenshots and 86 listing locales; sent to Google review 2026-12-19; not live yet",2026-12-19
 Tangram Atelier,iOS,Apple ID 6842456618,1.3.0,13,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Resubmitted 2026-12-19 in the 1.1.0 submission (guideline 4 fix: play screen fits a phone-sized window on iPad); name Tangram Atelier: Shape Puzzle, 49 locales, 7 screenshots; build 12 uploaded but not used",2026-12-19
 Tangram Atelier,Android,package com.streamentry.tangramatelier,1.3.0,13,in review (production completed),STANDARD,"AAB 13 from 0a8dcafe committed to production via API; Publishing overview shows Changes in review (quick checks running); 86 listing locales",2026-12-19
+Backgammon Table,iOS,Apple ID 6846760683,1.0.0,1,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-13),2026-12-19
+Bridge Isles,iOS,Apple ID 6840299138,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-29),2026-12-19
+Canasta Table,iOS,Apple ID 6846770148,1.0.0,1,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-13),2026-12-19
+Chess Puzzles Table,iOS,Apple ID 6846772157,1.0.0,1,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-13),2026-12-19
+Cribbage Table,iOS,Apple ID 6841287356,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-13),2026-12-19
+FreeCell Table,Android,package com.streamentry.freecelltable,live,1,production:completed,n/a,Reconciled from store_live.json (2026-12-19); prior CSV state was draft (2026-12-13),2026-12-19
+Futoshiki Terrace,iOS,Apple ID 6840299005,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-29),2026-12-19
+Good Eye: Split the Shape,iOS,Apple ID 6840299682,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-29),2026-12-19
+Hidato Walk,iOS,Apple ID 6840299321,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-29),2026-12-19
+Hitori Grove,iOS,Apple ID 6840299337,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-02),2026-12-19
+Kuromasu Windows,iOS,Apple ID 6840299733,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-29),2026-12-19
+Loop Lantern,iOS,Apple ID 6840299895,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-29),2026-12-19
+Monsoon Arcology,iOS,Apple ID 6840933359,1.0.1,5,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-30),2026-12-19
+Numberlink Paths,iOS,Apple ID 6840300222,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-04),2026-12-19
+Odd Bloom,iOS,Apple ID 6840300322,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-29),2026-12-19
+One Path: Graph Puzzles,iOS,Apple ID 6840300553,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-05),2026-12-19
+Orbit Decay: Merge Lab,iOS,Apple ID 6840933243,1.0.2,6,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-05),2026-12-19
+Pipe Garden: Flow Tiles,iOS,Apple ID 6840300307,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-05),2026-12-19
+Pneuma: Paper Kite,iOS,Apple ID 6842235142,1.0.2,9,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-05),2026-12-19
+Quiet Camp,iOS,Apple ID 6840300702,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-05),2026-12-19
+Renzoku Meadow,iOS,Apple ID 6840300821,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-05),2026-12-19
+Ripple Rooms,iOS,Apple ID 6840300629,1.0.0,9,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-05),2026-12-19
+Skyline Steps,iOS,Apple ID 6840300869,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-11-29),2026-12-19
+Sliding Tiles: Quiet Slide,iOS,Apple ID 6840301246,1.0.0,9,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-06),2026-12-19
+Star Atlas: Star Placement,iOS,Apple ID 6840301027,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-07),2026-12-19
+Tangram Atelier,iOS,Apple ID 6842456618,1.0.2,13,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-19),2026-12-19
+Ten Pair,iOS,Apple ID 6846759209,1.0.0,1,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-13),2026-12-19
+Thermometer Studio,iOS,Apple ID 6840301650,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-11),2026-12-19
+TriPeaks Table,iOS,Apple ID 6846724131,1.0.0,1,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-13),2026-12-19
+TriPeaks Table,Android,package com.streamentry.tripeakstable,live,1,production:completed,n/a,Reconciled from store_live.json (2026-12-19); prior CSV state was draft (2026-12-13),2026-12-19
+Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-12),2026-12-19
+Word Square Studio,iOS,Apple ID 6840301933,1.0.0,9,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was UPLOADED_PROCESSING (2026-12-14),2026-12-19

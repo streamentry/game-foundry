@@ -109,6 +109,35 @@ class ReleaseAuditTests(unittest.TestCase):
             self.assertIn("package com.example.alpha", by_plat["Android"]["csv_line"])
             self.assertIn("2026-12-19", by_plat["Android"]["csv_line"])
 
+    def test_repository_ledger_has_zero_stale_live_rows(self):
+        rep = release_audit.audit(ROOT)
+        self.assertEqual(rep["stale_live_rows"], [])
+
+    def test_same_day_tie_prefers_ready_for_sale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "store").mkdir(parents=True)
+            (root / "sites/puzzles/data").mkdir(parents=True)
+            (root / "store/release-status.csv").write_text(
+                "game,platform,store_id,version,build,state,release_setting,next_step,checked\n"
+                "Gamma,iOS,Apple ID 3333333333,1.3.0,13,WAITING_FOR_REVIEW,AFTER_APPROVAL,Submitted,2026-12-19\n"
+                "Gamma,iOS,Apple ID 3333333333,1.0.2,13,READY_FOR_SALE,AFTER_APPROVAL,Reconciled,2026-12-19\n",
+                encoding="utf-8",
+            )
+            (root / "sites/puzzles/data/store_live.json").write_text(
+                json.dumps({
+                    "checked": "2026-12-19",
+                    "games": {
+                        "gamma": {
+                            "apple": {"id": "3333333333", "live": True, "version": "1.0.2", "rating_count": 0},
+                            "play": {"live": False, "package": "com.example.gamma"},
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+            self.assertEqual(release_audit.audit(root)["stale_live_rows"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
