@@ -1,5 +1,7 @@
 # Ripples design
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Positioning
 
 A small, original village-square puzzle about cause and effect, for adults aged 40 and older (primary audience per `AGENTS.md`; age fit not validated with players). A fixed 60-second loop shows how one person's reaction spreads to the next. The player can place one small intention before the loop runs. The lesson is in the chain the game shows afterwards, not in any stated advice. No health, calm, memory or wellbeing claim is made or implied.
@@ -92,7 +94,7 @@ One intention, placed before Play, at a chosen moment of the loop. The intention
 
 ## Key events (planned, not collected)
 
-No analytics SDK is in the game; nothing is sent off the device. These are the events a future, consented measurement would need (checklist E2), written here so the names are fixed before any code exists: `first_launch`, `scene_open` (scene index), `scene_solved` (scene index, ticks to first untangle), `scene_quit` (scene index, ticks played), `hint_shown` (scene index, fail count), `intention_placed` (kind, tick). Adding any of them requires a privacy review and a store disclosure first (`AGENTS.md`). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+no third-party analytics SDK is in the game; no user content is sent off the device. These are the events a future, consented measurement would need (checklist E2), written here so the names are fixed before any code exists: `first_launch`, `scene_open` (scene index), `scene_solved` (scene index, ticks to first untangle), `scene_quit` (scene index, ticks played), `hint_shown` (scene index, fail count), `intention_placed` (kind, tick). Adding any of them requires a privacy review and a store disclosure first (`AGENTS.md`).
 
 ## Accessibility notes
 

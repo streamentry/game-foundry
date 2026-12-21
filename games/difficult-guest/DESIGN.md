@@ -1,5 +1,7 @@
 # DESIGN.md: The Difficult Guest
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Positioning
 
 A small tea-stall conversation game for adults aged 40 and older (primary audience per AGENTS.md; age fit not validated). The player is a tea seller, not a therapist: guests bring complaints, and the player chooses one of two replies at each beat. The game shows what happened after each choice and makes no claim that it helps the guest, the player, or anyone's mood, memory or health.
@@ -75,9 +77,7 @@ The mean beats needed never falls from one night to the next, every guest needs 
 
 ## Events (design only; nothing is recorded or sent)
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-The game has no analytics and no network code. These names exist so playtest notes and any future, consented measurement talk about the same moments:
+The game has no detailed gameplay analytics and no gameplay network code. These names exist so playtest notes and any future, consented measurement talk about the same moments:
 
 | Event | When | Fields a playtest note would record |
 | --- | --- | --- |

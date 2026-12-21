@@ -1,5 +1,7 @@
 # Cribbage Table — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 > **Emotional promise:** the cosy rhythm of a cribbage evening — *"fifteen two, fifteen four, and a pair is six"* — with a patient partner who always counts out loud.
 
 ## Why this game exists
@@ -63,7 +65,7 @@ Rank + suit as text and shape; peg colors always paired with names; count disc 4
 Patient club regular. "Fifteen for two." "Go — the computer can't play under 31, you get one." Never "Oops".
 
 ## Events (E2)
-`deal` · `discard` (2 cards to crib, starter cut, his heels) · `peg_play` (you/computer, points, Go, 31, last card) · `count_line` (stage, owner, label, points) · `new_best_hand` · `match_end` (recorded once) · `resume` · `practice_hint_shown`. Names for the design record only: the build sends nothing anywhere. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+`deal` · `discard` (2 cards to crib, starter cut, his heels) · `peg_play` (you/computer, points, Go, 31, last card) · `count_line` (stage, owner, label, points) · `new_best_hand` · `match_end` (recorded once) · `resume` · `practice_hint_shown`. Names for the design record only; the build sends no game-specific event funnel.
 
 ## QA modes
 `mid` (pegging in progress), `show` (counting a hand), `win`, `menu`.

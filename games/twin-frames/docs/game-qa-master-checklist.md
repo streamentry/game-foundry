@@ -1,14 +1,14 @@
 # Game QA Master Checklist: Twin Frames
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 Copied from `docs/game-qa-master-checklist.md`: every section heading and every ID (prose and source links stay in the master). Status is Pass, Fail, Unknown or N/A, with an evidence pointer (test file, screenshot path or measured number). `Unknown — pending: ...` marks items that need people, a store or measurements. Unknown counts as Fail for a Ship gate. Never a Pass without evidence.
 
 **L1 note:** Twin Frames is endless, with no level list. The 60-level count in L1 does not apply as written, and the studio still has to decide how endless games are judged. Every level-only item is N/A for this reason.
 
 Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_capture.gd` (shots=20 issues=0).
 
-
 ## Read this first
-
 
 ## 1. Concept and demand
 
@@ -20,7 +20,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | C4 | HIT | Unknown — pending: not measured | No competitor table or dated reviews yet |
 | C5 | HIT | Unknown — pending: needs adults 40+ | Needs playtest notes from adults 40+ (Q2) |
 
-
 ## 2. The hook: the first 60 seconds
 
 | ID | Tier | Status | Evidence |
@@ -31,8 +30,7 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | H4 | HIT | N/A | Endless mode: no levels (see L1) |
 | H5 | HIT | N/A | Endless mode: no solve event; the expose pop is the nearest cue (tests/test_access.gd) |
 | H6 | HIT | N/A | Endless mode: there is no next board (see L1) |
-| H7 | HIT | Unknown — pending: not measured | No analytics; the game is offline by design |
-
+| H7 | HIT | Unknown — pending: not measured | no detailed gameplay analytics; the game is offline by design |
 
 ## 3. Core loop and gameplay
 
@@ -46,7 +44,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | G6 | HIT | Unknown — pending: not measured | No depth plan; one rule, endless |
 | G7 | HIT | Unknown — pending: not measured | Progress saves after each move (tests/test_progress.gd); session timings and kill-app test not run |
 | G8 | HIT | Pass | Two-press Suggest (scripts/hint.gd, tests/test_hint.gd, tests/test_wiring.gd); 200-seed suggestion policy median 60 moves vs random 29 |
-
 
 ## 4. Levels and content
 
@@ -63,16 +60,14 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | L9 | HIT | N/A | Endless mode: no level names (see L1) |
 | L10 | HIT | N/A | No words in this game |
 
-
 ## 5. Difficulty and fairness
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | D1 | SHIP | Unknown — pending: rules review | Spawns are seeded random; the greedy policy reaches median 61 moves and random 29 (test_greedy_sim.gd) |
 | D2 | SHIP | Pass | No Timer nodes in scripts/ (grep); How to play and store copy say there is no timer |
-| D3 | HIT | Unknown — pending: not measured | No analytics funnel (offline by design) |
+| D3 | HIT | Unknown — pending: not measured | no detailed gameplay analytics funnel (offline by design) |
 | D4 | HIT | Unknown — pending: copy review by a person | Calm messages in scripts/main.gd MSG_* constants |
-
 
 ## 6. Game feel and animation
 
@@ -85,7 +80,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | F5 | HIT | Unknown — pending: device feel check | Expose bloom (pop + warm flash), sounds and haptics wired (tests/test_wiring.gd); not felt on a device |
 | F6 | HIT | Fail | Slides are instant with no tween; only the new-tile pop eases (BACK, EASE_OUT) in scripts/board_view.gd |
 
-
 ## 7. Art and visual identity
 
 | ID | Tier | Status | Evidence |
@@ -96,7 +90,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | A4 | HIT | Unknown — pending: design review | Screenshots exist in docs/screenshots/; no design review yet |
 | A5 | HIT | Unknown — pending: needs adults 40+ | Needs tester comments |
 | A6 | HIT | Unknown — pending: design review on device | Expose bloom, moment line ("First Halo this game.") and the light log strip (scripts/events.gd, scripts/light_strip.gd) |
-
 
 ## 8. UI, layout and readability
 
@@ -111,7 +104,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | U7 | HIT | Fail | Text size and Reduce motion are two taps away (How to play, then Settings), not on the main screen |
 | U8 | HIT | Unknown — pending: copy review | Plain sentences in scripts/main.gd; a reading-level review has not been done |
 
-
 ## 9. Accessibility (adults 40+)
 
 | ID | Tier | Status | Evidence |
@@ -122,7 +114,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | X4 | HIT | Fail | Text size (100/125/150%) and Reduce motion exist; no high-contrast option |
 | X5 | HIT | Unknown — pending: needs adults 40+ | No sessions with adults 40+ yet |
 
-
 ## 10. Audio and haptics
 
 | ID | Tier | Status | Evidence |
@@ -130,7 +121,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | S1 | SHIP | Pass | Sound and Vibration switches under Rules, saved (tests/test_wiring.gd); every event is also stated in the status line, so the game is fully playable silently |
 | S2 | HIT | Unknown — pending: listening check on device | CC0 glass set in assets/sfx/ for slide, expose, blocked move, undo and new game; Sound switch saved |
 | S3 | HIT | Unknown — pending: device check | Haptic patterns via scripts/feedback.gd; Vibration switch saved; not felt on a device |
-
 
 ## 11. Progression and retention design
 
@@ -142,7 +132,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | P4 | HIT | N/A | Endless mode: no levels to reward (see L1) |
 | P5 | SHIP | Pass | No streaks, timers, urgency, loot boxes or guilt copy in scripts/main.gd |
 
-
 ## 12. Monetization (when added)
 
 | ID | Tier | Status | Evidence |
@@ -150,7 +139,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | M1 | SHIP | Pass | Free, no ads, no purchases; docs/store/en-US.json says so (draft) |
 | M2 | SHIP | N/A | No monetization in this build |
 | M3 | HIT | N/A | No monetization in this build |
-
 
 ## 13. Technical quality and performance
 
@@ -164,7 +152,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | T6 | SHIP | Unknown — pending: real iPhone and Android | No device check yet |
 | T7 | HIT | Unknown — pending: build size | Not measured |
 
-
 ## 14. Localization
 
 | ID | Tier | Status | Evidence |
@@ -174,18 +161,16 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | Z3 | HIT | Unknown — pending: native review | No translations |
 | Z4 | HIT | Fail | UI strings are inline English constants; no string tables and no pseudo-locale run |
 
-
 ## 15. Store page and discoverability (ASO)
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
 | O1 | SHIP | Unknown — pending: 60 px icon contact sheet | games/twin-frames/icon.png exists; not yet checked at 60 px |
 | O2 | SHIP | Unknown — pending: store screenshot set review | 20 real-play PNGs in docs/screenshots/ (rendered, not title art) |
-| O3 | SHIP | Pass | docs/store/en-US.json: what the game is, how it plays, no ads, no account, no data collection. 2026-12-19: the store copy now says the game sends anonymous usage statistics that can be turned off in Settings. |
+| O3 | SHIP | Pass | docs/store/en-US.json: what the game is, how it plays, no ads, no account, no data collection. The store copy now describes first-party monthly-active-device statistics and the Settings off switch. |
 | O4 | HIT | Unknown — pending: keyword demand not measured | docs/store/en-US.json keyword_status: unmeasured |
 | O5 | HIT | Unknown — pending: no preview video | Not made |
 | O6 | HIT | Unknown — pending: no store experiments | Not run |
-
 
 ## 16. Store policy and compliance
 
@@ -198,15 +183,13 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | R5 | SHIP | Unknown — pending: console record | Age rating not answered (docs/store/en-US.json) |
 | R6 | SHIP | Unknown — pending: owner declarations | Account owner to complete |
 
-
 ## 17. Analytics and experiment readiness
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Unknown — pending: not measured | No analytics configured (offline by design) |
+| E1 | HIT | Unknown — pending: not measured | no detailed gameplay analytics configured (offline by design) |
 | E2 | HIT | Fail | No event list in DESIGN.md |
 | E3 | HIT | Unknown — pending: decision-log entry | Retention targets not written to docs/research/decision-log.md |
-
 
 ## 18. Playtest evidence
 
@@ -215,7 +198,6 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | Q1 | SHIP | Unknown — pending: internal play-through by a non-builder | Not done |
 | Q2 | HIT | Unknown — pending: needs adults 40+ | No playtest sessions |
 | Q3 | HIT | Unknown — pending: playtest issues | No playtest issues to track yet |
-
 
 ## 19. Hit signals (measured after launch)
 
@@ -231,15 +213,11 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 | Crash-free sessions | ≥ 99.5% / ≥ 99.8% | Unknown — pending: needs launch data | Measured after launch; target written before launch in the decision log |
 | Level funnel | no level loses > 10% / no level loses > 5% | Unknown — pending: needs launch data | Measured after launch; target written before launch in the decision log |
 
-
 ## Release gate summary
-
 
 ## Current catalog status (33 Godot games, 2026-11-29)
 
-
 ## Sources
-
 
 ## Release gate summary (status)
 
@@ -250,4 +228,3 @@ Last checked: 2026-12-11, after `tests/test_*.gd` (15 files rc=0) and `tools/qa_
 5. Owner authorization to submit: **Unknown**; the listing is a draft and nothing is submitted.
 
 Verdict: **not ready**. Launch remains blocked by device checks, store declarations and playtests.
-

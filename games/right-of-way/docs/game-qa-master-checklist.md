@@ -1,5 +1,7 @@
 # Game QA Master Checklist: Right of Way
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 Copy of `docs/game-qa-master-checklist.md` (2026-11-29) for Right of Way (GF-108, slug `right-of-way`). Every section and ID is kept. Columns: ID, tier, status and evidence.
 
 Status: **Pass** = evidence linked below. **Fail** = checked and not met. **Unknown** = not yet measured, with the reason. **N/A** = does not apply to this build, with the reason. Unknown counts as Fail for a Ship gate. Evidence paths are relative to `games/right-of-way/`.
@@ -60,7 +62,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 |---|---|---|---|
 | D1 | SHIP | Fail | Each spawn is a random draw from a seeded RNG (Scooter, E-Bike or Override), so outcomes depend partly on luck. A strict reading of D1 fails; owner decision needed |
 | D2 | SHIP | Pass | No timer in gameplay. grep: no Timer or create_timer outside the debug-only autoplay; DESIGN.md "no timer" |
-| D3 | HIT | Unknown | Unknown — pending: not measured (no analytics) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| D3 | HIT | Unknown | Unknown — pending: not measured (no detailed gameplay analytics)  |
 | D4 | HIT | Unknown | Unknown — pending: needs an independent copy review (status copy in scripts/main.gd is calm) |
 ## 6. Game feel and animation
 
@@ -169,7 +171,7 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Pass | No in-app analytics code (grep); nothing to disclose. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| E1 | HIT | Pass | no detailed gameplay analytics code (grep); see the shared telemetry disclosure above.  |
 | E2 | HIT | Pass | Event list in DESIGN.md "Key events (E2)". Nothing is logged or sent |
 | E3 | HIT | Fail | No retention targets written; the decision log is outside this game folder |
 ## 18. Playtest evidence
@@ -194,7 +196,6 @@ Read the checklist's own note first: no checklist guarantees a hit. Endless mode
 | Level funnel | HIT | N/A — endless mode: no levels | Measured after launch; target in the decision log (not written here) |
 
 Rule in the checklist (D1 below 25% or D7 below 8% after 1,000 installs: fix the first session) applies after launch; it is not yet triggered.
-
 
 ## Release gate summary
 

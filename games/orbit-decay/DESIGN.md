@@ -1,5 +1,7 @@
 # DESIGN: Orbit Decay (GF-107)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A calm, precise orbital puzzle for adults aged 40 and older who like planning a few moves ahead (audience hypothesis; age fit not validated). The planet stays still; the rings are the toy. Nothing is timed and nothing hurries the player.
@@ -96,7 +98,7 @@ The switch is saved with the game (`reduce_motion`). When on, the orbit sweep is
 
 ## 10. Events (local only)
 
-The game records no analytics and sends nothing. These are the player-visible events a future, consented measurement plan would name; today they exist only as status lines and save writes: `orbit_started`, `move_made` (dir, gain, kessler, broom), `move_refused`, `undo`, `suggest_shown` (dir or none), `first_tier` (tier), `orbit_locked` (score), `save_recovered`, `setting_changed` (reduce motion, high contrast, text size). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game sends no game-specific event funnel. These are the player-visible events a future, consented measurement plan would name; today they exist only as status lines and save writes: `orbit_started`, `move_made` (dir, gain, kessler, broom), `move_refused`, `undo`, `suggest_shown` (dir or none), `first_tier` (tier), `orbit_locked` (score), `save_recovered`, `setting_changed` (reduce motion, high contrast, text size).
 
 ## 11. QA checklist
 

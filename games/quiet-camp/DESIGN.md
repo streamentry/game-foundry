@@ -1,5 +1,7 @@
 # Quiet Camp — design system (v0.2 playtest, motion pass)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning & emotional promise
 
 A quiet Tents & Trees clearing where every pine has its own tent and nothing rushes you. The
@@ -299,7 +301,7 @@ line sweep. Tests in `tests/test_grass_lines.gd`.
 
 ## Events
 
-The checklist asks for these events. The game collects **no analytics**: nothing is sent off the device, and measurement uses App Store Connect and Play Console reports (installs, first opens, retention, crashes). The events below are the code paths where each would be recorded if an analytics plan is added later. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The checklist asks for these events. The game collects **no detailed gameplay analytics**: no user content is sent off the device, and Store reports provide installs, first opens, retention and crashes; shared first-party telemetry provides monthly active install counts. The events below are the code paths where each would be recorded if an analytics plan is added later.
 
 | Event | Where in code | Notes |
 | --- | --- | --- |

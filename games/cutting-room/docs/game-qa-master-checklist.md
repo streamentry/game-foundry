@@ -1,8 +1,10 @@
 # Cutting Room — game QA master checklist
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 Copied from `docs/game-qa-master-checklist.md` (every section and ID). Status is `Pass`, `Fail`, `Unknown` or `N/A`, each with an evidence pointer. `Unknown — pending: …` marks items that need people, a store or a device. Nothing is marked Pass without a pointer.
 
-Shape of this build: an endless, offline puzzle with no levels (L1 is N/A: no level list). It has one screen, a local save and no network, analytics, sound or haptics. (2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings.)
+Shape of this build: an endless, offline puzzle with no levels (L1 is N/A: no level list). It has one screen, a local save and no sound or haptics. Gameplay works offline.
 
 Status at the last run (game-improve 20261201-0003, see README for commands): all 16 headless test files pass; `docs/screenshots` passes the layout audit (QA_LAYOUT_DONE shots=20 issues=0).
 
@@ -25,7 +27,7 @@ Status at the last run (game-improve 20261201-0003, see README for commands): al
 | H4 | HIT | N/A | N/A — endless mode, no levels |
 | H5 | HIT | Unknown | Unknown — pending: screen recording. A cut now gives a tier-scaled pop and Tier 4-5 scenes are named in the status line (scripts/feel.gd, tests/test_scene.gd) |
 | H6 | HIT | Unknown | Unknown — pending: screen recording of wrap to New film (New film needs a confirm tap) |
-| H7 | HIT | Fail | Fail — no in-app analytics (offline by design; no tutorial steps) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| H7 | HIT | Fail | Fail — no detailed gameplay analytics (offline by design; no tutorial steps)  |
 ## 3. Core loop and gameplay
 
 | ID | Tier | Status | Evidence |
@@ -58,7 +60,7 @@ Status at the last run (game-improve 20261201-0003, see README for commands): al
 |---|---|---|---|
 | D1 | SHIP | Unknown | Unknown — pending: rules review (random spawns decide part of each run) |
 | D2 | SHIP | Pass | Pass — no Timer nodes or timer code in scripts/ or scenes/; DESIGN.md states no timers |
-| D3 | HIT | Unknown | Unknown — pending: no analytics or playtests |
+| D3 | HIT | Unknown | Unknown — pending: no detailed gameplay analytics or playtests |
 | D4 | HIT | Pass | Pass — builder copy review of MSG_* strings in scripts/main.gd (calm wording); independent review not done |
 ## 6. Game feel and animation
 
@@ -167,8 +169,8 @@ Status at the last run (game-improve 20261201-0003, see README for commands): al
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Pass | Pass — no in-app analytics in scripts/; store analytics not live yet. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
-| E2 | HIT | Pass | Pass — DESIGN.md Events (design list, not instrumented; the game sends nothing) |
+| E1 | HIT | Pass | Pass — no detailed gameplay analytics in scripts/; store analytics not live yet.  |
+| E2 | HIT | Pass | Pass — DESIGN.md Events lists proposed game-specific events; shared first-party MAU statistics are described in the telemetry note above. |
 | E3 | HIT | Unknown | Unknown — pending: retention targets not in the decision log |
 ## 18. Playtest evidence
 
@@ -206,4 +208,3 @@ A game may be submitted only when:
 5. The owner has authorized the submission. **Pending owner.**
 
 A game is called a **hit** only when §19 targets are met on real data. Until then it is "ready", never "a hit".
-

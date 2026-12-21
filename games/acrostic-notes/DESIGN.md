@@ -1,5 +1,7 @@
 # Acrostic Notes — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 > **Emotional promise:** the slow reveal of a hidden note — each answered clue lets a few more words of a lovely sentence surface, until you can read it whole.
 
 ## Why this game exists
@@ -47,7 +49,7 @@ Daily note + "Notebook" archive of collected passages (the reward is the passage
 | Note complete | note card lifts, letters `sweep` in reading order, the passage re-sets in full serif text (fade), sprig `pop`, `celebrate` blush/sage/cream, **Keep this note** (to Notebook) + **Next note** | solve |
 
 ## Key events (E2)
-No analytics are sent; these are the moments a future, consented measurement plan would name: first launch (coach step 0), note start (`level()`), note solve (`_ceremony()`), note left unfinished (another note opened), hint (`hint_letter()`), daily note (`daily()`), notebook open. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+No detailed gameplay analytics are sent; these are the moments a future, consented measurement plan would name: first launch (coach step 0), note start (`level()`), note solve (`_ceremony()`), note left unfinished (another note opened), hint (`hint_letter()`), daily note (`daily()`), notebook open.
 
 ## Audio
 Soft piano (generated).

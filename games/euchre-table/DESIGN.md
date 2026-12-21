@@ -1,5 +1,7 @@
 # Euchre Table — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Skills loaded for this build: `gamedev:card-game`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:godot-gdscript-headless-testing`.
 
 ## Why this game exists
@@ -56,7 +58,7 @@ Marks, never colour alone: the winning card is lifted with an amber edge; unplay
 | Hand end | chime (good) / error (bad) | stamp pops | "Hand over." |
 | Game won | solve | confetti (not with Reduce motion) | "Your team won 10–7." |
 
-No analytics events are recorded: the build has no network or data collection. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+No detailed gameplay events are recorded. Gameplay needs no network; configured native releases send shared MAU statistics.
 
 ## Evidence (headless, 2026-12-16)
 - `test_undo_stress`: 3,458 random-action undo comparisons and 50 save → relaunch comparisons, 0 mismatches.

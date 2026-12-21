@@ -68,7 +68,7 @@
       "test_evidence": "games/mancala-shore/tests/test_two_players.gd"
     },
     {
-      "claim": "Plays offline. No ads, no account and no tracking.",
+      "claim": "Plays offline, with no ads or account. Configured native releases send minimal first-party usage statistics to count monthly active devices; turn them off in Settings. Game content is not sent.",
       "build_evidence": "No ads or third-party analytics code; first-party usage telemetry since 2026-12-19 (App Privacy to update from Data Not Collected to Data Not Linked to You: Usage Data, Device ID)",
       "test_evidence": "not separately tested"
     },

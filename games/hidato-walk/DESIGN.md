@@ -1,5 +1,7 @@
 # Hidato Walk — design system (v0.2, icon-harmonized)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Promise
 
 Hidato Walk gives adults 40+ a calm number-path puzzle: every step is checked against one
@@ -352,10 +354,7 @@ and "Complete." text. Nothing flashes at any setting.
 
 ## Events (E2)
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-The game collects no analytics and sends nothing. Measurement uses App Store Connect and
-Play Console reports only. The events the checklist names, and where each one happens in code:
+The game sends no game-specific event funnel. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts. The events the checklist names, and where each one happens in code:
 
 | Event | Where in code | Recorded |
 | --- | --- | --- |

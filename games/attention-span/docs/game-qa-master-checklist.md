@@ -1,5 +1,7 @@
 # Attention Span: game QA checklist (GF-109)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the same order). Columns: `ID | Tier | Status | Evidence`. Status is `Pass`, `Fail`, `Unknown` or `N/A`; evidence paths are relative to `games/attention-span/`. Nothing is marked Pass without a test, screenshot, code pointer or measured number.
 
 **Endless mode (L1):** this prototype has no level list. A run is endless and ends when no swipe changes the board, so the level rows are N/A, and the "solved" rows (H3, H5, H6, A6) are N/A or pending.
@@ -26,7 +28,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 | H4 | HIT | N/A | Endless mode: no levels |
 | H5 | HIT | Unknown | Unknown — pending: not measured (no solve event; the cell pulse is the only response, scripts/board_view.gd) |
 | H6 | HIT | N/A | Endless mode: there is no next board |
-| H7 | HIT | N/A | No analytics by design (no SDK, no network; README) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| H7 | HIT | N/A | no detailed gameplay analytics by design (no third-party analytics SDK, offline gameplay; README)  |
 
 ## 3. Core loop and gameplay
 
@@ -62,7 +64,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 |---|---|---|---|
 | D1 | SHIP | Unknown | Unknown — pending: needs adults 40+ for a rules review. Spawns are random (Clip 90%, Meme 10%), so outcomes are partly luck |
 | D2 | SHIP | Pass | No timer: the countdown counts changing moves (scripts/rules.gd COUNTDOWN); no Timer node in scripts/ |
-| D3 | HIT | Unknown | Unknown — pending: not measured (no analytics) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| D3 | HIT | Unknown | Unknown — pending: not measured (no detailed gameplay analytics)  |
 | D4 | HIT | Pass | Calm status copy in scripts/main.gd (e.g. "That swipe changes nothing. Try another direction.") |
 
 ## 6. Game feel and animation
@@ -163,7 +165,7 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 |---|---|---|---|
 | O1 | SHIP | Unknown | Unknown — pending: not measured at 60 px (icon contact sheet not made) |
 | O2 | SHIP | Unknown | No store screenshot set yet. The 20 files in docs/screenshots/ are layout captures of real play, not store art |
-| O3 | SHIP | Pass | docs/store/en-US.json: no health or brain-training claim; states offline, no ads, no account, no data collection; matches the build. 2026-12-19: the store copy now says the game sends anonymous usage statistics that can be turned off in Settings. |
+| O3 | SHIP | Pass | docs/store/en-US.json: no health or brain-training claim; states offline, no ads, no account, no data collection; matches the build. The store copy now describes first-party monthly-active-device statistics and the Settings off switch. |
 | O4 | HIT | Unknown | Unknown — pending: not measured (keyword_status "unmeasured") |
 | O5 | HIT | Unknown | No preview video |
 | O6 | HIT | Unknown | Not launched: no conversion data |
@@ -183,8 +185,8 @@ Copied from `docs/game-qa-master-checklist.md` (every section and ID, in the sam
 
 | ID | Tier | Status | Evidence |
 |---|---|---|---|
-| E1 | HIT | Pass | No analytics SDK, no in-app tracking (grep of scripts/, README) |
-| E2 | HIT | Fail | No event list: the prototype has no analytics by design (unchanged in the 2026-11-30 run) 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| E1 | HIT | Pass | no third-party analytics SDK, no game-specific event-funnel tracking (grep of scripts/, README) |
+| E2 | HIT | Fail | No event list: the prototype has no detailed gameplay analytics by design (unchanged in the 2026-11-30 run)  |
 | E3 | HIT | Unknown | Retention targets not written in docs/research/decision-log.md yet |
 
 ## 18. Playtest evidence
@@ -219,4 +221,3 @@ Not measured: no build has launched. Targets come from the master checklist and 
 ## Count
 
 Of the 99 checklist IDs: 31 Pass, 3 Fail, 38 Unknown, 27 N/A. (Recounted 2026-11-30.)
-

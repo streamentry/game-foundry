@@ -1,5 +1,7 @@
 # Twin Target design
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Feel: a grown-up tabletop arithmetic ritual, not a school exam. Two round target motifs are the distinctive identity. Warm paper #F4F0E6, ink #193B3E, terracotta #A64B26, pale card #FFFAF0. Ink/paper contrast approximately 10:1 (verify captures). Use default Godot font in this slice; production candidate pairing OFL Source Serif 4 / Atkinson Hyperlegible, not bundled yet. 2-column large cards, minimum 54px control height, 17px helper text, adjustable card and feedback text. No color-only selection: arrow, dot, check. Scroll rather than hide controls. No forced timing, streak loss, audio or motion requirement.
 
 First session: two visible targets, a short instruction, three card combinations per target. Signature moment is both checkmarks and the joined twin rings (see Solve moment below); optional haptic not implemented. No claim of brain benefits. Native visual review, large text and accessibility tests required before release. Screenshots must be actual captures. Original geometric placeholder icon.
@@ -35,4 +37,4 @@ Route count = ordered legal move sequences reaching the target (`Rules.count_rou
 
 ## Events (E2, definitions only; nothing is collected)
 
-first_launch, hand_start (mode, hand id), target_solved (target index, hint level reached), both_solved, hint (level), undo, reset, daily_play, challenge_copied. No analytics SDK is present; these names exist so a future, disclosed, store-provided measure uses one vocabulary. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+first_launch, hand_start (mode, hand id), target_solved (target index, hint level reached), both_solved, hint (level), undo, reset, daily_play, challenge_copied. no third-party analytics SDK is present; these names exist so a future, disclosed, store-provided measure uses one vocabulary.

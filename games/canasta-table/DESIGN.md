@@ -1,5 +1,7 @@
 # Canasta Table — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Skills loaded for this build: `gamedev:card-game`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:game-ai`, `gamedev:godot-gdscript-headless-testing`.
 
 ## Why this game exists
@@ -32,7 +34,7 @@ Rules as built, all of them also in the "?" sheet and README:
 A running game score and "games won of played" in the menu. A quiet table ledger sits under it: hands played, canastas made and your best hand, kept on this device only and never reset by New game. No streaks, daily pressure, currency, energy, notifications or ads.
 
 ## Key events (local only, never transmitted)
-The game reacts to these moments in its own state: first launch, hand start, draw, meld, canasta made, hand end, game end, hint used, undo used. Nothing is sent anywhere, and nothing is logged beyond the game's own save. The ledger holds only three counters (hands, canastas, best hand). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game reacts to these moments in its own state: first launch, hand start, draw, meld, canasta made, hand end, game end, hint used, undo used. No user content is sent anywhere, and no user content is logged beyond the game's own save. The ledger holds only three counters (hands, canastas, best hand).
 
 ## Visual system
 | Token | Hex | Use |

@@ -1,5 +1,7 @@
 # Game QA Master Checklist — The Gateless Gate (MM-006)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../../docs/TELEMETRY.md).
+
 Filled for this prototype from the master checklist in the repository root. Each row ends with the status and the evidence (test, file or screenshot). `Pass` means the evidence is in this game folder; `Pending` needs adults 40+ or the owner; `Blocked` needs a physical device or the iOS Simulator (Godot 4.7.2 simulator library is x86_64-only); `Unknown` counts as a fail for a ship gate. Nothing here shows demand, benefit or retention.
 
 One checklist every Game Foundry game must pass before release, and the evidence that tells us whether it is becoming a hit. It applies to our puzzle, word, card and board games for adults 40+ (see `AGENTS.md`), and works for any casual mobile game.
@@ -35,7 +37,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 | H4 | HIT | An "aha" moment in the first 3 levels | Level 2 or 3 asks the player to use the rule in a way level 1 did not show. | Designer note per level; tester reaction. | Partial — room 2 (The Way In) adds a return, and every pass names what worked (Copy.reflection, tests/test_reflection.gd); no tester has reached it yet. |
 | H5 | HIT | The first win feels great | Solving triggers a distinct, satisfying response (motion, color, sound, haptic) within 100 ms. | Screen recording; §6. | Pass (code) — on a pass gold light spreads once from the exit and stays (tests/test_gate_light.gd, test_scene_journey.gd); not seen on a device. |
 | H6 | HIT | A reason to tap "next" | After the first win the next board is one tap away and visibly a little different (new size, new twist, new picture). | Screen recording of level 1 → 2. | Partial — NEXT ROOM appears after a solve; rooms differ by layout and koan. |
-| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a — no analytics by design (offline, no SDK; scripts contain no network or analytics calls). 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| H7 | HIT | Tutorial measured as a funnel | Every teaching step logs an event so drop-off per step can be seen (GameAnalytics, Unity FTUE guidance). | Analytics plan (§17). | n/a — no detailed gameplay analytics by design (offline, no third-party analytics SDK; scripts contain no gameplay network calls or game-specific analytics calls).  |
 
 ## 3. Core loop and gameplay
 
@@ -71,7 +73,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|
 | D1 | SHIP | No luck-based failure in logic games | Outcome depends on reasoning, not random draws or reflexes. | Rules review. | Pass — no randomness; same presses give the same state (test_rules.gd). |
 | D2 | SHIP | No timers by default | Timers, if any, are optional and off by default. | Settings screen. | Pass — no timers; the stillness ring is the koan itself and never ends the room. |
-| D3 | HIT | Measured completion curve | ≥ 90% of players who start level 1 finish it; no single level loses > 10% of players who reach it. | Analytics funnel per level (§17). | Pending — no completion data; no analytics by design. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| D3 | HIT | Measured completion curve | ≥ 90% of players who start level 1 finish it; no single level loses > 10% of players who reach it. | Analytics funnel per level (§17). | Pending — no completion data; no detailed gameplay analytics by design.  |
 | D4 | HIT | Challenge without humiliation | Error feedback is calm and specific ("two stars touch"), never mocking or loud. | Copy review. | Pass — refusals are neutral one-line reasons; copy review by the author only. |
 
 ## 6. Game feel and animation
@@ -172,7 +174,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 |---|---|---|---|---|
 | O1 | SHIP | Icon reads at 60 px | Recognizable at small size, no text, distinct from the other games we publish and from top competitors. | Icon contact sheet at 60 px. | Pending — no icon in this prototype. |
 | O2 | SHIP | Screenshots show real play | Real gameplay frames, not title art (Apple 2.3.3); the first screenshot sells the core promise in one look. | Screenshot set review. | Pending — no store screenshots yet; docs/screenshots are review captures, not store assets. |
-| O3 | SHIP | Honest description | Says what the game is, how it plays, and what it does not do (no ads, no account) truthfully. | Copy vs build. | Pass — copy describes the game and what it does not do (no account, ads or analytics). 2026-12-19: the store copy now says the game sends anonymous usage statistics that can be turned off in Settings. |
+| O3 | SHIP | Honest description | Says what the game is, how it plays, and what it does not do (no ads, no account) truthfully. | Copy vs build. | Pass — copy describes the game and what it does not do (no account, ads or analytics). The store copy now describes first-party monthly-active-device statistics and the Settings off switch. |
 | O4 | HIT | Keyword-targeted title and subtitle | Title or subtitle contains the target search term without stuffing. | ASO sheet. | Unknown — no keyword-demand evidence. |
 | O5 | HIT | Preview video | 15–30 s video of real play, first 3 seconds show a solve. Test it: video does not always win. | Product Page Optimization test. | Fail — no preview video. |
 | O6 | HIT | Tested conversion | Icon and first screenshot A/B tested (Apple Product Page Optimization, Play store listing experiments). Game page conversion benchmarks vary widely (about 1% to 5%); beat our own baseline. | Test results. | n/a — no store experiments yet. |
@@ -192,7 +194,7 @@ One checklist every Game Foundry game must pass before release, and the evidence
 
 | ID | Tier | Criterion | Pass when | Verify by |
 |---|---|---|---|---|
-| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a — no in-app analytics. 2026-12-19: the build now sends first-party usage telemetry (app opens, sessions, active days); on by default, switch in Settings. |
+| E1 | HIT | Privacy-respecting measurement | Store-provided analytics (App Store Connect, Play Console) reviewed weekly; any in-app analytics is disclosed, consented where required, and minimal. | Privacy review. | n/a — no detailed gameplay analytics.  |
 | E2 | HIT | Key events defined | First launch, level start, level solve, level quit, hint, daily play. | Event list in `DESIGN.md`. | Pass — event list in DESIGN.md (Events), none collected by design. |
 | E3 | HIT | Retention targets written before launch | Numeric D1, D7, D30 targets recorded in the decision log before data arrives (`AGENTS.md`). | Decision log entry. | Pending — owner to record D1/D7/D30 targets in the decision log before any data arrives. |
 
@@ -241,7 +243,7 @@ A game is called a **hit** only when §19 targets are met on real data. Until th
 Honest snapshot so the checklist is used, not admired:
 
 - **Passing today:** 60 verified levels per game with no duplicates (L1–L4); safe-area insets in code (U1, code half); text ≥ 16 px (U2); offline, no ads, no account (T4, M1); store copy in 76 locales matches 60 levels (Z1, Z2); no developer notes in player text (R1); all headless tests pass (T5).
-- **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); **no audio or haptics in any game (S2, S3)**; a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
+- **Failing or unknown (block a "ready" verdict):** no real-device check (T6) and no notched-device screenshot (U1); no 40+ playtests (Q2, X5); **no audio or haptics in any game (S2, S3)**; a hint button only in Takuzu Lab (G8); a daily mode only in Good Eye and Takuzu Lab (P3); no detailed gameplay analytics plan or written retention targets (E1–E3); screen-reader labels exist in all 33 games but are untested with VoiceOver and TalkBack (X3); difficulty ramps measured by solver, not players (D3); translations not native-reviewed (Z3); store preview videos and A/B tests not done (O5, O6); Apple 4.3 risk from 33 similar apps on one account remains (R3).
 
 ## Sources
 

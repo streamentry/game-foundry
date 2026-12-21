@@ -1,5 +1,7 @@
 # Word Search Shores: design system v0.2
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A calm, legible offline word search for competent adults: find three words on a shore of letters, with nothing hurrying you. The promise is clarity, not cleverness. Every letter is large, every found word is unmistakable, and nothing claims to train memory or health.
@@ -229,7 +231,7 @@ The checklist target (L7) is about 600 minutes (10 hours) for a player who plays
 
 ## Events
 
-The game collects no analytics. Nothing is sent from the device. Measurement uses App Store Connect and Play Console reports (installs, retention and crashes). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no detailed gameplay analytics. No user content is sent from the device. Store reports provide installs, crashes and any retention totals they expose; shared first-party telemetry provides monthly active install counts.
 
 | Event | Where it happens in code |
 | --- | --- |

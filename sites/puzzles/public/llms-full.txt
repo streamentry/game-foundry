@@ -2010,7 +2010,7 @@ Questions:
 URL: https://runlumi.app/games/mancala-shore/
 Available: App Store (https://apps.apple.com/us/app/id6842456921)
 
-Mancala Shore is a free sowing game played on a six-pit board with a store at each end, using Kalah rules. Play one of three computer neighbours, or two people passing one phone. Start with four stones per pit for a classic game or three for a quick one. It plays fully offline, with no ads, no account and no tracking.
+Mancala Shore is a free sowing game played on a six-pit board with a store at each end, using Kalah rules. Play one of three computer neighbours, or two people passing one phone. Start with four stones per pit for a classic game or three for a quick one. It plays fully offline, with no ads or account. Configured native releases send minimal first-party usage statistics to count monthly active devices; you can turn them off in Settings. Game content is not sent.
 
 How to play:
 1. Tap a pit with stones to lift them. Sow one stone into each pit in turn, counter-clockwise, skipping the opponent's store. Player 1 sows from the bottom row and Player 2 from the top.

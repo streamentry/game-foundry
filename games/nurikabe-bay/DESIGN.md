@@ -1,5 +1,7 @@
 # Nurikabe Bay — game design spec (upgrade v0.2)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A quiet sea-and-island deduction puzzle for adults who like reasoning on a small board. Every square is sea or island; islands match their numbers, sea stays connected, no 2×2 all-sea block. The promise: calm, legible progress with no timer, no penalty and no health claim.
@@ -254,7 +256,7 @@ Estimates, not measurements: 4×4 about 2 min, 5×5 about 5 min, 6×6 about 10 m
 
 ## Events
 
-The checklist events, with where each happens in code. Nothing is sent anywhere. The game collects no analytics; measurement uses App Store Connect and Play Console reports. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The checklist events, with where each happens in code. No user content is sent anywhere. The game collects no detailed gameplay analytics; Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts.
 
 | Event | Where in code | Notes |
 |---|---|---|
@@ -264,4 +266,3 @@ The checklist events, with where each happens in code. Nothing is sent anywhere.
 | Level quit | not instrumented | No quit hook; the last `_save()` is the only record. |
 | Hint | `scripts/main.gd` `_hint()` | Covers the nudge and the reveal, keyed by bay or by the daily key. |
 | Daily play | `scripts/main.gd` `_start_daily()` | Opening today's board. The solve is `Daily.record_solve`. |
-

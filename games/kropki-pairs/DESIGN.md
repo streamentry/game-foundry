@@ -1,5 +1,7 @@
 # Kropki Pairs — design spec (v0.2, upgrade)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Promise
 
 Kropki Pairs gives a calm 4×4 logic board to a player who likes exact rules: every dot is one
@@ -280,8 +282,8 @@ board is unique under the 8 grid symmetries. Board 1 is Pebble Dots.
 
 ## Events
 
-The checklist (E2) names six events. None is sent anywhere: the game has no analytics SDK and
-makes no network calls. Measurement comes from App Store Connect and Play Console reports. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The checklist (E2) names six events. None is sent anywhere: the game has no third-party analytics SDK and
+makes no gameplay network calls. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts.
 
 | Event | Where it happens in code |
 | --- | --- |

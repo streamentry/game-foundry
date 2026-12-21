@@ -15,7 +15,7 @@ Draft, not release approved. `en-US.json` is the English master; edit the JSON, 
 - **Subtitle:** Clear arrows before the centre
 - **Keywords:** `arrows,tap game,stages,offline,puzzle,slow pace,ridge,one button`
 
-> Tap the Second Arrows before they reach the centre of the ridge. First Arrows always arrive on their own schedule, so press ABSORB or DODGE during the countdown if you like, or let them land. Sixty original offline stages open one after another and get longer and faster. Choose Slow or Normal pace, text size up to 150 percent and reduce motion in Settings. No account, no ads, no network needed. Sends anonymous usage statistics, which you can turn off in Settings.
+> Tap the Second Arrows before they reach the centre of the ridge. First Arrows always arrive on their own schedule, so press ABSORB or DODGE during the countdown if you like, or let them land. Sixty original offline stages open one after another and get longer and faster. Choose Slow or Normal pace, text size up to 150 percent and reduce motion in Settings. No account or ads. No network is needed to play. Configured native releases send minimal first-party usage statistics to count monthly active devices; turn them off in Settings.
 
 ## Google Play (en-US)
 

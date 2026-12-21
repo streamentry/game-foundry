@@ -1,5 +1,7 @@
 # Odd Bloom — visual and motion design (v0.2)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A quiet garden on a late afternoon: one flower in the bed stands out, and noticing it feels
@@ -194,7 +196,6 @@ starts, and input is never blocked by a tween.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Odd Bloom gives you a calm, untimed test of noticing: one flower in a bed differs from the rest, and you find it. It is for adults 40+ (primary band to test: 50–64, unverified; the 40–49 and 65+ bands have no evidence yet).
@@ -295,9 +296,7 @@ Hidden on Today's board and in Practice.
 
 ## Events
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-Odd Bloom collects no analytics: no network calls, no identifiers, no tracking. Launch, level and daily counts come from App Store Connect and Play Console reports, not from in-game events. The points where each event happens in code are:
+Odd Bloom sends no game-specific event funnel. Configured native releases send minimal first-party usage statistics to count monthly active installs (a proxy for MAU), using a random install ID. They send no game content, typed text, hardware or advertising IDs. Level and daily event candidates below are not sent; store reports provide those totals.
 
 | Event | Where in code |
 | --- | --- |

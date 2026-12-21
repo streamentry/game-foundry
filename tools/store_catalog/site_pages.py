@@ -73,7 +73,7 @@ def privacy() -> str:
 <p>Last updated {human_date(PRIVACY_UPDATED)}. This policy covers every game listed on <a href="{MOUNT}">this site</a>,
 published by {PUBLISHER_LEGAL} on the App Store and Google Play, and this website.</p>
 <h2>What the games send, and why</h2><p>The games send anonymous usage statistics to our own server,
-to count monthly active players by game, see which games people open and for how long, and decide which games to improve.
+to count monthly active devices by game (a proxy for monthly active players), see which games people open and for how long, and decide which games to improve.
 This is on by default. You can turn it off at any time in each game's Settings with the switch
 "Share anonymous usage statistics".</p>
 <p>While it is on, a game sends:</p>

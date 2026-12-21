@@ -1,5 +1,7 @@
 # Dust & Gold: design
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Positioning
 
 **The player gets** a quiet garden-building puzzle with a clear target for each of sixty gardens. **It is for** adults 40+; the age bands (40–49, 50–64, 65+) are not yet tested, so fit is `not validated`.
@@ -117,7 +119,7 @@ Reduce motion shows every end state at once. Nothing flashes.
 
 ## Events (design only)
 
-This build records nothing and sends nothing. If store-provided analytics are ever not enough, these are the only events worth defining, and each would need a privacy review first: first launch, garden start, sweep (value banked), garden passed, garden taken as it stands, undo, hint shown, settings changed. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+This build does not record or send the game-specific event funnel listed below. If store-provided analytics are ever not enough, these are the only events worth defining, and each would need a privacy review first: first launch, garden start, sweep (value banked), garden passed, garden taken as it stands, undo, hint shown, settings changed.
 
 ## Accessibility notes
 

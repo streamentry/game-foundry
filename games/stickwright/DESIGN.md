@@ -1,5 +1,7 @@
 # Stickwright — the square workshop
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Positioning: one tactile, thoughtful geometry move, not another arithmetic app. Adults 40+ are the test audience, not a proven segment. Emotional promise: precision, warmth, discovery. Signature moment: one selected wooden stick becomes an exact solution and the board changes tone with an explicit success sentence.
 
 Palette: paper #F5F0E1, ink #233F40, wood #985125, highlight #C58A48, empty guide #77776F. Calculated contrast on paper: ink 9.93:1; wood 5.21:1; darkened empty guide above 3:1. Real device review still required. Empty guides are supplemented with dotted patterns, and selection is outlined; color is never the sole state signal. Type: engine default font for prototype; target OFL humanist sans + restrained slab-serif heading after real layout review. Sizes 16/18/20/29 logical px; larger text 22/24/34. 48px logical edge buttons, 50px other controls, 14px margins, 10px spacing. Board 350px square in a scrolling portrait layout. No drag required, no timer, no forced streak, free hint, reset and unrestricted practice. No audio/haptic/motion beyond board feedback in this slice; future subtle wood click, 150ms move, optional haptics and reduced motion. Icon: original geometric SVG placeholder, not production art.
@@ -18,4 +20,4 @@ Settings ("Workshop settings", below the shelf): Reduce motion (saved in `stickw
 
 Journey: "Workshop shelf: N of 24 squared" + today's daily state, and 24 numbered 48 px tiles that open any practice board.
 
-Key events (E2, defined only — no analytics is collected): first launch (no save file), level start (`load_round`), level solve (`completed[key]` set), level quit (next/shelf/daily before solve), hint (step 1 / step 2), daily play (`toggle_daily` on). Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+Key events (E2, defined only — no detailed gameplay analytics is collected): first launch (no save file), level start (`load_round`), level solve (`completed[key]` set), level quit (next/shelf/daily before solve), hint (step 1 / step 2), daily play (`toggle_daily` on).

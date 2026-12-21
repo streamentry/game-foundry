@@ -1,5 +1,7 @@
 # Shikaku Garden — design system (v0.3, motion and accessibility pass)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A quiet spatial puzzle where each number is given its own rectangular bed in a walled garden.
@@ -277,11 +279,8 @@ Estimates are **unmeasured**; they are a planning guess per board size: 4x4 abou
 
 ## Events
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-Measured by store reports only. The game sends no analytics events and makes no network calls
-(the web share link is text, not a request). Store measurement uses App Store Connect and Play
-Console reports.
+Store reports provide platform totals; shared first-party telemetry provides monthly active install counts. The game sends no detailed gameplay events and makes no gameplay network calls
+(the web share link is text, not a request).
 
 | Event | Where in code | Notes |
 | --- | --- | --- |
@@ -307,7 +306,6 @@ Console reports.
 | next / previous level | quiet slide | none |
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
-
 
 ## Content pipeline (L8)
 

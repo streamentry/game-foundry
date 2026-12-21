@@ -1,5 +1,7 @@
 # One Path — design spec (v0.2, upgrade pass)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 One Path is a quiet, untimed trail puzzle: trace every line of a dot graph exactly once. The promise is calm certainty. A correct move settles into place, a dead end asks you to step back, and nothing hurries you. No brain-health, memory, or "senior" claims.
@@ -82,7 +84,6 @@ System sans fallback, no custom font files (keeps the APK small).
 - **Panel:** `surface` board with 2 px `trail`-free `ink` outline at 30 % alpha, 12 px corners.
 - **Status banner:** `ink_muted` line below the progress count; errors (dead end) switch to `error` text with the same sentence, so meaning is in the words.
 - **Status line under the board:** the progress count, then the status line. The status line is empty unless there is something to report. On a fresh journey board after the first, the board's own tip (`graph_factory.gd`) shows while the trail is empty; board 1 shows none, because the help line covers it; errors (dead end, clash) switch to `error` text, and the solve sentence shows in `success`. Meaning is in the words.
-
 
 ## 6. States
 
@@ -234,7 +235,7 @@ The checklist target (L7) is about 600 minutes (10 hours at 15 minutes a day). T
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no detailed gameplay analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |
@@ -244,4 +245,3 @@ The game collects no analytics. Measurement uses App Store Connect and Play Cons
 | Level quit | No hook. The app has no quit handler, and Previous and Next change the board without a separate quit event. |
 | Hint | `main.gd` `_hint()`, with the `HintLog.step()` result: nudge, reveal or mistake. |
 | Daily play | `main.gd` `_enter_daily()` (start) and the daily branch of `_on_solved()` (solve, `Daily.record_solve`). |
-

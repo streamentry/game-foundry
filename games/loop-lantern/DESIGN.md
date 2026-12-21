@@ -1,5 +1,7 @@
 # Loop Lantern — visual and motion system (v0.3)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning, promise, signature
 
 **Positioning:** One line. One complete loop. A short, untimed Slitherlink-style deduction for competent adult players, lit like a lantern in a quiet plum night. It makes no claim to train, treat or improve memory or any cognitive or medical condition.
@@ -161,7 +163,6 @@ Signature moment: the solve sparks, which are the only large motion in the game.
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Adults 40+ get one calm, untimed Slitherlink-style loop puzzle with one hundred verified boards that works offline with no account; the primary age band to test is 50–64, unverified.
@@ -259,7 +260,7 @@ New boards: `python3 tools/levelgen/loop-lantern.py --fresh SEED [--count 20] [-
 
 ## Events
 
-Measured in App Store Connect and Play Console reports. The game collects no analytics and has no event-logging code. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+Measured in App Store Connect and Play Console reports. The game collects no detailed gameplay analytics and has no level-by-level event log.
 
 | Event (E2) | Where it happens in code |
 | --- | --- |

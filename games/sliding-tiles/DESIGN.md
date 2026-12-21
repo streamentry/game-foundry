@@ -1,5 +1,7 @@
 # Sliding Tiles: design system v0.2 (warm wood)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## 1. Positioning and emotional promise
 
 A calm wooden sliding-tile puzzle for adults who want a classic board they can read at a glance. Each tile is a physical block that slides into the open gap, and the board answers every move at once without ever hurrying the player. Nothing here claims to train memory or health; the promise is a tidy, honest puzzle.
@@ -141,7 +143,6 @@ Turning **Reduce motion** on makes every call instant: the tile lands on its slo
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
-
 ## Promise
 
 Sliding Tiles gives an adult a calm, honest wooden puzzle with one rule, no timer and one fair answer per board, for adults 40+ (primary band to test: 50–64, unverified).
@@ -223,7 +224,7 @@ The checklist target (L7) is about 600 minutes. **The runway falls short by abou
 
 ## Events
 
-The game collects no analytics. Measurement uses App Store Connect and Play Console reports. The events below are named by the checklist (E2); the game does not send any of them. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game collects no detailed gameplay analytics. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts. The events below are named by the checklist (E2); the game does not send any of them.
 
 | Event | Where it happens in code |
 | --- | --- |

@@ -1,5 +1,7 @@
 # Farkle Table — design system
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 > **Emotional promise:** the warm, slightly reckless *one more roll?* of dice night at a friend's kitchen table — honest odds, generous explanations, no casino.
 
 ## Why this game exists
@@ -67,11 +69,9 @@ Friendly table-mate, dry and brief. "Bank 650?" not "BANK NOW!!!". Fix "You's tu
 ## Not doing
 No coins, chips, betting, wagers, jackpots, loot, timers, ads, or win-streak pressure. Rules are documented house rules (see README) — keep them.
 
-## Key events (E2, definitions only — no analytics in the build)
+## Key events (E2, definitions only — no detailed gameplay analytics in the build)
 
-Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
-
-First launch (no save) · match start (`restart`) · roll · keep · bank · farkle · hot dice · Ask the table opened · match won/lost. These names are for future store-provided or consented measurement; the build sends nothing. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+First launch (no save) · match start (`restart`) · roll · keep · bank · farkle · hot dice · Ask the table opened · match won/lost. These names define candidate game-specific events that are not sent by the build.
 
 ## Open validation
 Age fit not validated. Need 10–15 adults 40+ comparing against two leading Farkle apps on readability, pace and opponent fairness perception.

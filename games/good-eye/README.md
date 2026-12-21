@@ -1,5 +1,7 @@
 # Good Eye — playable Godot prototype
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 **Status: original offline-first visual-game prototype for user research; not an App Store launch.** See [experiment evidence](../../docs/research/global-45plus-top-three-games-2026-11-21.md), [design](DESIGN.md) and the [playtest protocol](../../docs/playtest.md).
 
 ## Play
@@ -11,7 +13,7 @@
 
 Level shapes start as triangles and grow to twelve irregular sides. Rectangles and long, thin shapes appear along the way. Targets tighten in steps from 4.0 to 1.5 points.
 
-A web build accepts `?seed=12345` in its URL to open the same challenge in practice mode. The Share button prepares a seeded link **only when the Web export is hosted**; a local file, copied localhost address, or downloaded GitHub Actions artifact does not automatically provide a public shareable site. Clipboard access depends on host browser permissions. No analytics, account, ads, purchases or backend are included. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+A web build accepts `?seed=12345` in its URL to open the same challenge in practice mode. The Share button prepares a seeded link **only when the Web export is hosted**; a local file, copied localhost address, or downloaded GitHub Actions artifact does not automatically provide a public shareable site. Clipboard access depends on host browser permissions. No detailed gameplay analytics, account, ads, purchases or backend are included.
 
 ## Test
 
@@ -28,8 +30,6 @@ godot --headless --path games/good-eye --script res://tests/test_levels.gd
 Level data is generated, not hand-edited: `python3 tools/levelgen/good-eye.py` (from the repository root) rewrites `scripts/level_data.gd` deterministically.
 
 The main CI also runs these tests. The [Good Eye Web Playtest workflow](../../.github/workflows/good-eye-preview.yml) verifies the matching official export templates, exports a single-threaded WebGL2 build and uploads a downloadable `good-eye-web-playtest` artifact. **It does not publish a website.** To serve the exported build locally, extract it and run `python3 -m http.server 8000 --bind 127.0.0.1` inside the folder; open `http://127.0.0.1:8000/` in a WebGL2-capable browser. Do not use `file://`.
-
-
 
 **New artifacts contain `serve.py`:** Extract the entire ZIP, open a terminal in the same directory as `index.html`, run `python3 serve.py`, and visit `http://127.0.0.1:8000/`. Do not open the HTML file directly with `file://`. If loading fails, run `python3 serve.py --smoke` and follow [the browser NetworkError guide](../../docs/web-networkerror.md). Actions artifacts are downloads, not live websites.
 

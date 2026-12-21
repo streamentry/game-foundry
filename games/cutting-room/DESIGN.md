@@ -1,5 +1,7 @@
 # DESIGN.md: Cutting Room
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Positioning
 
 A quiet, tactile puzzle about cutting story beats into a film. Players merge beats only when a recipe makes a scene. The end-of-run "wrap" turns the leftover board into a poster.
@@ -108,7 +110,7 @@ Not captured. Visual QA on real phones is still required (portrait 414 x 896 bas
 
 ## Events (design list, not instrumented)
 
-The game has no analytics and sends nothing. This list fixes what a future, consented, on-device measurement would count, so it is decided before any code exists (checklist E2). Nothing below is collected today. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The game sends no game-specific event funnel. The event list below is a proposal; configured releases separately send only the shared MAU statistics described above.
 
 | Event | When | Fields |
 | --- | --- | --- |

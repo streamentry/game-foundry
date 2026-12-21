@@ -1,5 +1,7 @@
 # Ripple Rooms — design system (v0.2, feel pass)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 ## Promise
 
 Ripple Rooms gives a calm 4×4 puzzle of irregular rooms to a player who likes to reason about
@@ -267,8 +269,8 @@ breathers the pick rises from the 20th to the 80th percentile of a 12-board pool
 
 ## Events
 
-The checklist (E2) names six events. None is sent anywhere: the game has no analytics SDK and
-makes no network calls. Measurement comes from App Store Connect and Play Console reports. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The checklist (E2) names six events. None is sent anywhere: the game has no third-party analytics SDK and
+makes no gameplay network calls. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts.
 
 | Event | Where it happens in code |
 | --- | --- |
@@ -278,7 +280,6 @@ makes no network calls. Measurement comes from App Store Connect and Play Consol
 | Level quit | No single hook. Leaving a board happens in `_next()`, `_previous()` and `_toggle_daily()`. Closing the app has no handler. Not instrumented |
 | Hint | `main.gd` `_hint()`; `HintLog.step()` decides nudge, reveal or mistake |
 | Daily play | `main.gd` `_toggle_daily()` opens today's board; `_on_solved()` records a daily solve |
-
 
 ## Content pipeline (L8)
 

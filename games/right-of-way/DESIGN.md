@@ -1,5 +1,7 @@
 # DESIGN.md: Right of Way (GF-108)
 
+> **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
+
 Research prototype for the merge-grid variant GF-108 (`docs/ideas/merge-grid-variants-2026-11-29.md` section 3.8). Every name, color, glyph and sentence here is original. Store and product approval are out of scope.
 
 ## Positioning
@@ -131,7 +133,7 @@ Glyphs are drawn with `draw_line` and `draw_colored_polygon`, not font character
 
 ## Key events (E2)
 
-The build logs nothing and sends nothing. These are the moments a future, opt-in, privacy-reviewed measurement would name; today each one is only visible on screen. Update 2026-12-19: the game now also sends first-party usage telemetry (app opens, sessions, active days and a few coarse events) to our own server; it is on by default and can be turned off in Settings.
+The build sends no game-specific event funnel. These are the moments a future, opt-in, privacy-reviewed measurement would name; today each one is only visible on screen.
 
 | Event | Where in code | What the player sees |
 | --- | --- | --- |
