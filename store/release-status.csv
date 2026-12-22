@@ -201,3 +201,24 @@ Word Square Studio,iOS,Apple ID 6840301933,1.0.0,9,READY_FOR_SALE,AFTER_APPROVAL
 Nurikabe Bay,iOS,Apple ID 6840300266,1.0.2,9,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-22); prior CSV state was WAITING_FOR_REVIEW (2026-12-04),2026-12-22
 Long Acre,iOS,none,1.0.0,none,APP_NOT_CREATED,AFTER_APPROVAL,"Blocked: discovery release gate fails (demand not measured, no native review, no reviewed public page); native review plugin and device run missing; see games/long-acre/publishing_status.json",2026-12-23
 Long Acre,Android,package com.streamentry.longacre,1.0.0,none,APP_NOT_CREATED,n/a,"Blocked by the same gates; Play Console not checked; games already waiting for a Play record come first",2026-12-23
+Acrostic Notes,iOS,Apple ID 6841286993,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Acrostic Notes,Android,package com.streamentry.acrosticnotes,live,,production:completed,n/a,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Codeword Press,iOS,Apple ID 6841287037,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Codeword Press,Android,package com.streamentry.codewordpress,live,,production:completed,n/a,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Daily Fill-In,iOS,Apple ID 6841286355,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Daily Fill-In,Android,package com.streamentry.dailyfillin,live,,production:completed,n/a,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Daily Logic Mystery,iOS,Apple ID 6841286640,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Daily Logic Mystery,Android,package com.streamentry.dailylogicmystery,live,,production:completed,n/a,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+The Difficult Guest,iOS,Apple ID 6842236601,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Dust & Gold: Quiet Garden,iOS,Apple ID 6842234830,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Empty Boat: River Run,iOS,Apple ID 6842235613,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Farkle Table,iOS,Apple ID 6841286740,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Farkle Table,Android,package com.streamentry.farkletable,live,,production:completed,n/a,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Gateless Gate: Koan Rooms,iOS,Apple ID 6842235626,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Hanafuda Garden,iOS,Apple ID 6841286913,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Hanafuda Garden,Android,package com.streamentry.hanafudagarden,live,,production:completed,n/a,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Ripples: Cause and Effect,iOS,Apple ID 6842236104,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Note & Dissolve,iOS,Apple ID 6842235354,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Pinochle Parlor: Card Game,iOS,Apple ID 6841287404,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+The Second Arrow,iOS,Apple ID 6842235097,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Stillness Detective,Android,package com.streamentry.stillnessdetective,live,,production:completed,n/a,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22

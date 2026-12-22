@@ -113,6 +113,46 @@ class ReleaseAuditTests(unittest.TestCase):
         rep = release_audit.audit(ROOT)
         self.assertEqual(rep["stale_live_rows"], [])
 
+    def test_repository_ledger_has_zero_missing_live_rows(self):
+        rep = release_audit.audit(ROOT)
+        self.assertEqual(rep["missing_live_rows"], [])
+
+    def test_missing_live_rows_detected_and_suggested(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "store").mkdir(parents=True)
+            (root / "sites/puzzles/data").mkdir(parents=True)
+            (root / "games/delta/docs/store").mkdir(parents=True)
+            (root / "games/delta/docs/store/en-US.json").write_text(
+                json.dumps({"apple": {"name": "Delta Puzzle"}, "google_play": {"title": "Delta Play"}}),
+                encoding="utf-8",
+            )
+            (root / "store/release-status.csv").write_text(
+                "game,platform,store_id,version,build,state,release_setting,next_step,checked\n",
+                encoding="utf-8",
+            )
+            (root / "sites/puzzles/data/store_live.json").write_text(
+                json.dumps({
+                    "checked": "2026-12-22",
+                    "games": {
+                        "delta": {
+                            "apple": {"id": "4444444444", "live": True, "version": "1.0.1", "rating_count": 0},
+                            "play": {"live": True, "package": "com.example.delta"},
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+            rep = release_audit.audit(root)
+            self.assertEqual(len(rep["missing_live_rows"]), 2)
+            fixes = release_audit.suggest_stale_fixes(root, rep)
+            self.assertEqual(len(fixes), 2)
+            by_plat = {f["platform"]: f for f in fixes}
+            self.assertEqual(by_plat["iOS"]["reason"], "missing")
+            self.assertEqual(by_plat["iOS"]["game"], "Delta Puzzle")
+            self.assertEqual(by_plat["Android"]["reason"], "missing")
+            self.assertEqual(by_plat["Android"]["game"], "Delta Play")
+
     def test_same_day_tie_prefers_ready_for_sale(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

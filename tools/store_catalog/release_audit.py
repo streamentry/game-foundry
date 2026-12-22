@@ -5,9 +5,10 @@ sites/puzzles/data/store_live.json without network or credentials.
 Detects:
   1. Duplicate (store_id, platform) or (game, platform) rows in store/release-status.csv
   2. Stale ledger states (CSV says WAITING_FOR_REVIEW / DRAFT / APP_NOT_CREATED while store_live.json shows live)
-  3. Rejections (REJECTED) that need owner attention in Resolution Center
-  4. Stranded VALID builds mentioned in next_step notes
-  5. Live games missing ratings (rating_count == 0)
+  3. Missing live rows (store_live.json shows live with no matching row in store/release-status.csv)
+  4. Rejections (REJECTED) that need owner attention in Resolution Center
+  5. Stranded VALID builds mentioned in next_step notes
+  6. Live games missing ratings (rating_count == 0)
 
 Usage:
   python3 tools/store_catalog/release_audit.py
@@ -120,6 +121,7 @@ def audit(root: Path = ROOT) -> dict:
             })
 
     stale_live = []
+    missing_live = []
     zero_rating_ios = []
     ios_live_count = 0
     play_live_count = 0
@@ -145,6 +147,13 @@ def audit(root: Path = ROOT) -> dict:
                         "csv_checked": latest.get("checked", ""),
                         "live_version": apple.get("version", ""),
                     })
+            else:
+                missing_live.append({
+                    "slug": slug,
+                    "platform": "iOS",
+                    "store_id": aid,
+                    "live_version": apple.get("version", ""),
+                })
         if play.get("live"):
             play_live_count += 1
             pkg = str(play.get("package", "")).strip()
@@ -161,6 +170,13 @@ def audit(root: Path = ROOT) -> dict:
                         "csv_checked": latest.get("checked", ""),
                         "live_version": "live",
                     })
+            else:
+                missing_live.append({
+                    "slug": slug,
+                    "platform": "Android",
+                    "store_id": pkg,
+                    "live_version": "live",
+                })
 
     return {
         "store_live_checked": live_doc.get("checked", "unknown"),
@@ -171,6 +187,7 @@ def audit(root: Path = ROOT) -> dict:
         "duplicate_entries": duplicates,
         "exact_duplicate_rows": exact_duplicates,
         "stale_live_rows": stale_live,
+        "missing_live_rows": missing_live,
         "rejected_rows": rejected,
         "stranded_build_notes": stranded_notes,
     }
@@ -182,26 +199,40 @@ def _csv_line(values: list[str]) -> str:
     return buf.getvalue()
 
 
+def _canonical_game_name(root: Path, slug: str, platform: str) -> str:
+    master_path = root / "games" / slug / "docs" / "store" / "en-US.json"
+    if master_path.exists():
+        try:
+            master = json.loads(master_path.read_text(encoding="utf-8"))
+            if platform == "iOS":
+                name = (master.get("apple") or {}).get("name")
+            else:
+                name = (master.get("google_play") or {}).get("title") or (master.get("apple") or {}).get("name")
+            if name:
+                return str(name)
+        except (OSError, json.JSONDecodeError):
+            pass
+    return slug.replace("-", " ").title()
+
+
 def suggest_stale_fixes(root: Path = ROOT, report: dict | None = None) -> list[dict]:
-    """Generate non-destructive ledger row suggestions for stale_live_rows."""
+    """Generate non-destructive ledger row suggestions for stale_live_rows and missing_live_rows."""
     if report is None:
         report = audit(root)
     csv_path = root / "store" / "release-status.csv"
     with csv_path.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    by_key: dict[tuple[str, str], dict] = {}
+    groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for row in rows:
-        k = extract_key(row)
-        prev = by_key.get(k)
-        if prev is None or (row.get("checked") or "") >= (prev.get("checked") or ""):
-            by_key[k] = row
+        groups[extract_key(row)].append(row)
+    by_key: dict[tuple[str, str], dict] = {k: _latest_row(g) for k, g in groups.items()}
 
     checked = report.get("store_live_checked", "unknown")
     suggestions: list[dict] = []
-    for item in report.get("stale_live_rows", []):
+
+    def _build_suggestion(item: dict, reason: str) -> dict:
         platform = item["platform"]
         store_id = item["store_id"]
-        key = (platform.lower(), store_id)
         if platform == "iOS":
             key = ("ios", store_id)
             formatted_id = f"Apple ID {store_id}"
@@ -215,12 +246,15 @@ def suggest_stale_fixes(root: Path = ROOT, report: dict | None = None) -> list[d
             release_setting = "n/a"
             version = item.get("live_version") or "live"
         prev = by_key.get(key, {})
-        game_name = prev.get("game") or item["slug"].replace("-", " ").title()
+        game_name = prev.get("game") or _canonical_game_name(root, item["slug"], platform)
         build = prev.get("build") or ""
-        next_step = (
-            f"Reconciled from store_live.json ({checked}); "
-            f"prior CSV state was {item['csv_state']} ({item['csv_checked']})"
-        )
+        if reason == "missing":
+            next_step = f"Added from store_live.json ({checked}); previously absent from ledger"
+        else:
+            next_step = (
+                f"Reconciled from store_live.json ({checked}); "
+                f"prior CSV state was {item['csv_state']} ({item['csv_checked']})"
+            )
         csv_row = _csv_line([
             game_name,
             platform,
@@ -232,19 +266,25 @@ def suggest_stale_fixes(root: Path = ROOT, report: dict | None = None) -> list[d
             next_step,
             checked,
         ])
-        suggestions.append({
+        return {
+            "reason": reason,
             "slug": item["slug"],
             "game": game_name,
             "platform": platform,
             "store_id": formatted_id,
             "version": version,
             "build": build,
-            "prior_state": item["csv_state"],
+            "prior_state": item.get("csv_state", ""),
             "suggested_state": suggested_state,
             "checked": checked,
             "next_step": next_step,
             "csv_line": csv_row,
-        })
+        }
+
+    for item in report.get("stale_live_rows", []):
+        suggestions.append(_build_suggestion(item, "stale"))
+    for item in report.get("missing_live_rows", []):
+        suggestions.append(_build_suggestion(item, "missing"))
     return suggestions
 
 
@@ -265,7 +305,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.json:
             print(json.dumps({"store_live_checked": report["store_live_checked"], "suggestions": suggestions}, indent=2))
             return strict_rc
-        print(f"# Suggested reconciliation rows ({len(suggestions)} stale; store_live checked: {report['store_live_checked']})")
+        print(
+            f"# Suggested reconciliation rows ({len(report['stale_live_rows'])} stale, "
+            f"{len(report['missing_live_rows'])} missing; store_live checked: {report['store_live_checked']})"
+        )
         print("game,platform,store_id,version,build,state,release_setting,next_step,checked")
         for s in suggestions:
             print(s["csv_line"])
@@ -280,6 +323,9 @@ def main(argv: list[str] | None = None) -> int:
     for item in report["exact_duplicate_rows"]:
         print(f"  [EXACT-DUP] {item['game']} ({item['platform']} {item['version']} {item['state']}, {item['checked']}) x{item['count']}")
     print(f"  Stale CSV rows (live in store_live.json, not marked live in CSV): {len(report['stale_live_rows'])}")
+    print(f"  Missing live rows (live in store_live.json, absent from CSV): {len(report['missing_live_rows'])}")
+    for item in report["missing_live_rows"][:10]:
+        print(f"  [MISSING] {item['slug']} ({item['platform']}, {item['store_id']})")
     print(f"  Rejected rows requiring Resolution Center review: {len(report['rejected_rows'])}")
     print(f"  Uploaded/stranded build notes pending submission: {len(report['stranded_build_notes'])}")
     for item in report["rejected_rows"]:
