@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "pinochle-parlor",
+  "stage": "draft",
+  "player_job": "Play two-hand pinochle against a patient host with melds found and explained, legal cards ringed in brass, and 24 tricks played offline with no ads or stakes.",
+  "distinctness": "Our standalone art-deco two-hand pinochle card room; differs from Cribbage Table and Bridge Isles. Explains opening melds in plain words, offers a one-card Suggest button with reasoning, tracks remaining aces/tens/trumps, and supports four-color suits; no real money or wagering.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'pinochle card game' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "pinochle card game",
+      "secondary_queries": [
+        "two hand pinochle offline",
+        "pinochle melds practice",
+        "double deck trick taking"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/pinochle-parlor/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "pinochle card game",
+      "secondary_queries": [
+        "two hand pinochle offline",
+        "pinochle melds practice"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/pinochle-parlor/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/pinochle-parlor/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Two-hand 48-card pinochle with meld detection, trick counting, suggestion hints, high contrast and safe-area layout",
+      "build_evidence": "games/pinochle-parlor/scripts/",
+      "test_evidence": "games/pinochle-parlor/tests/test_rules.gd, test_meld_agreement.gd, test_count.gd, test_points_chip.gd, test_suggest.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/pinochle-parlor/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
