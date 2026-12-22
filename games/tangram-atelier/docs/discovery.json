@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "tangram-atelier",
+  "stage": "draft",
+  "player_job": "Assemble 99 classic seven-piece Chinese tangram silhouettes at an unhurried pace where any valid fit counts, offline with no ads or timer.",
+  "distinctness": "Our only seven-piece geometric tangram silhouette game (99 figures, any valid placement accepted, help sheet and collection seals); differs from grid logic and card titles. Original atelier visual system; no competitor names, art or puzzles used.",
+  "stop_test": "If 28 days after 1.3.0 is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'tangram puzzles for adults' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "tangram puzzles for adults",
+      "secondary_queries": [
+        "tangram offline",
+        "tangram shape puzzle",
+        "7 piece tangram"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/tangram-atelier/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "tangram puzzles for adults",
+      "secondary_queries": [
+        "tangram offline",
+        "tangram shape puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/tangram-atelier/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/tangram-atelier/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "99 silhouettes with undo, help sheet and any valid solution accepted",
+      "build_evidence": "games/tangram-atelier/scripts/",
+      "test_evidence": "tools/run_game_tests.sh games/tangram-atelier"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/tangram-atelier/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

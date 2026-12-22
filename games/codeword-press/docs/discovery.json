@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "codeword-press",
+  "stage": "draft",
+  "player_job": "Decode cipher crosswords where every number hides one letter, using a large on-screen keyboard, offline with no ads or timer.",
+  "distinctness": "Our only cipher codeword crossword puzzle; differs from Daily Fill-In (word-fit), Vowel Garden and Word Square Studio. Original dark-slate letterpress visual system and Literata + Atkinson Hyperlegible type pairing; no competitor names, art or puzzles used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'codeword crossword puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "codeword crossword puzzles",
+      "secondary_queries": [
+        "cipher crossword",
+        "codeword offline",
+        "codebreaker word puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/codeword-press/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "codeword crossword puzzles",
+      "secondary_queries": [
+        "cipher crossword",
+        "codeword offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/codeword-press/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/codeword-press/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Cipher codeword crossword puzzles with large keyboard and no timer",
+      "build_evidence": "games/codeword-press/scripts/",
+      "test_evidence": "tools/run_game_tests.sh games/codeword-press"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/codeword-press/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
