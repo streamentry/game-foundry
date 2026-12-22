@@ -52,7 +52,7 @@ Questions:
 ### Euchre Table (Euchre)
 
 URL: https://runlumi.app/games/euchre-table/
-Available: App Store (https://apps.apple.com/us/app/id6846702721)
+Available: App Store (https://apps.apple.com/us/app/id6846702721); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.euchretable)
 
 Euchre Table is a free, offline partnership euchre game. You and a computer partner play a 24-card euchre hand against two computer opponents, to 10 points or a short game to 5. Each hand has two rounds of trump calling, stick the dealer and the option to go alone. There are no ads, no timer, no wagers and no account.
 
@@ -91,7 +91,7 @@ Tips:
 Questions:
 - Is Euchre Table free? Yes. Euchre Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Euchre Table work offline? Yes. Euchre Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Euchre Table on? Euchre Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Euchre Table on? Euchre Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Euchre Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Euchre Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Euchre Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who is my partner in Euchre Table? A computer partner who sits across the table. You and your partner play together against the two computer opponents, West and East.
@@ -152,7 +152,7 @@ Questions:
 ### Hearts Table (Hearts)
 
 URL: https://runlumi.app/games/hearts-table/
-Available: App Store (https://apps.apple.com/us/app/id6846689784)
+Available: App Store (https://apps.apple.com/us/app/id6846689784); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.heartstable)
 
 Hearts Table is a free, offline Hearts card game for one player. You play against three computer players, each for itself, with no partners. Before each hand you pass three cards, and the lowest score wins when someone reaches 100 points, or 50 in a short game. Taking all 26 points shoots the moon. There are no ads, no timer, no wagers and no account.
 
@@ -191,7 +191,7 @@ Tips:
 Questions:
 - Is Hearts Table free? Yes. Hearts Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Hearts Table work offline? Yes. Hearts Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Hearts Table on? Hearts Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Hearts Table on? Hearts Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Hearts Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Hearts Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Hearts Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Hearts Table? Three computer players, West, North and East, each playing for itself. There are no teams, so the lowest score alone wins.
@@ -286,7 +286,7 @@ Questions:
 ### Pinochle Parlor (Two-hand pinochle)
 
 URL: https://runlumi.app/games/pinochle-parlor/
-Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.pinochleparlor)
+Available: App Store (https://apps.apple.com/us/app/id6841287404); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.pinochleparlor)
 
 Pinochle Parlor is a free, offline two-hand pinochle practice game for one player. You play 24 tricks against the computer Parlor Host with a 48-card deck, and your melds are found and scored once at the start of each deal. It is a practice variant, not standard or tournament pinochle. There are no ads, no timer, no wagers and no account.
 
@@ -319,7 +319,7 @@ Tips:
 Questions:
 - Is Pinochle Parlor free? Yes. Pinochle Parlor is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Pinochle Parlor work offline? Yes. Pinochle Parlor plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Pinochle Parlor on? Pinochle Parlor is available for Android from Google Play. It is not on the App Store yet.
+- Which devices can I play Pinochle Parlor on? Pinochle Parlor is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Pinochle Parlor collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Pinochle Parlor has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Pinochle Parlor? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Pinochle Parlor? The Parlor Host, a computer opponent on your device. It chooses from its legal cards and uses no information about your hand.
@@ -330,7 +330,7 @@ Questions:
 ### Crazy Eights Table (Crazy Eights)
 
 URL: https://runlumi.app/games/crazy-eights-table/
-Available: App Store (https://apps.apple.com/us/app/id6846762259)
+Available: App Store (https://apps.apple.com/us/app/id6846762259); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.crazyeightstable)
 
 Crazy Eights Table is a free, offline Crazy Eights card game for you against one to three computer players. You match the suit or rank of the top card, play an 8 to name the suit, and race to empty your hand. The match runs to 100 points with the lowest total winning, or you can play one hand only. There are no ads, no timer, no wagers and no account.
 
@@ -367,7 +367,7 @@ Tips:
 Questions:
 - Is Crazy Eights Table free? Yes. Crazy Eights Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Crazy Eights Table work offline? Yes. Crazy Eights Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Crazy Eights Table on? Crazy Eights Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Crazy Eights Table on? Crazy Eights Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Crazy Eights Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Crazy Eights Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Crazy Eights Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Crazy Eights Table? One to three computer players. They are named Computer when you play alone, and Ada, Ben and Eli when there are more. They see only their own cards and the pile.
@@ -474,7 +474,7 @@ Questions:
 ### Pyramid Table (Pyramid Solitaire)
 
 URL: https://runlumi.app/games/pyramid-table/
-Available: App Store (https://apps.apple.com/us/app/id6846721044)
+Available: App Store (https://apps.apple.com/us/app/id6846721044); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.pyramidtable)
 
 Pyramid Table is a free, offline Pyramid solitaire game for one player. You clear a pyramid of 28 cards by removing free pairs that add up to 13, and a King is removed alone. You can go through the stock three times in all, with unlimited undo and a hint for the next move of a winning line. By default it plays only deals the built-in solver can win. There are no ads, no timer, no wagers and no account.
 
@@ -512,7 +512,7 @@ Tips:
 Questions:
 - Is Pyramid Table free? Yes. Pyramid Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Pyramid Table work offline? Yes. Pyramid Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Pyramid Table on? Pyramid Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Pyramid Table on? Pyramid Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Pyramid Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Pyramid Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Pyramid Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is every deal winnable? With Only winnable deals on, which is the default, every deal has a winning line that the built-in solver has found. With it off, some deals cannot be cleared.
@@ -618,7 +618,7 @@ Questions:
 ### Killer Sudoku Table (Killer Sudoku)
 
 URL: https://runlumi.app/games/killer-sudoku-table/
-Available: App Store (https://apps.apple.com/us/app/id6846775022)
+Available: App Store (https://apps.apple.com/us/app/id6846775022); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.killersudokutable)
 
 Killer Sudoku Table is a free Killer Sudoku game that plays fully offline, with no ads, no timer and no account. It has 60 solver-checked numbered boards in Easy, Medium and Hard, then endless new boards, plus one Today's board each day. Each dashed cage shows a sum, and with Cage sums switched on the game lists the digit sets that still fit the cage you are on.
 
@@ -654,7 +654,7 @@ Tips:
 Questions:
 - Is Killer Sudoku Table free? Yes. Killer Sudoku Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Killer Sudoku Table work offline? Yes. Killer Sudoku Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Killer Sudoku Table on? Killer Sudoku Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Killer Sudoku Table on? Killer Sudoku Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Killer Sudoku Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Killer Sudoku Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Killer Sudoku Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Killer Sudoku Table? No one. It is a single-player puzzle. You solve each board at your own pace, and there is no countdown or opponent.
@@ -1179,7 +1179,7 @@ Questions:
 ### Mine Sweep Table (Minesweeper)
 
 URL: https://runlumi.app/games/mine-sweep-table/
-Available: App Store (https://apps.apple.com/us/app/id6846751544)
+Available: App Store (https://apps.apple.com/us/app/id6846751544); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.minesweeptable)
 
 Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on. Every board is checked by a solver so it can be cleared by deduction, without a lucky guess. There are three board sizes, a daily board for each size, and hints that open one square the numbers prove safe.
 
@@ -1217,7 +1217,7 @@ Tips:
 Questions:
 - Is Mine Sweep Table free? Yes. Mine Sweep Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Mine Sweep Table work offline? Yes. Mine Sweep Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Mine Sweep Table on? Mine Sweep Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Mine Sweep Table on? Mine Sweep Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Mine Sweep Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Mine Sweep Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Mine Sweep Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Can my first dig be a mine? No. The first dig is always safe and opens an area around the square you chose.
@@ -1260,7 +1260,7 @@ Questions:
 ### Nurikabe Bay (Nurikabe)
 
 URL: https://runlumi.app/games/nurikabe-bay/
-Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.nurikabebay)
+Available: App Store (https://apps.apple.com/us/app/id6840300266); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.nurikabebay)
 
 Nurikabe Bay is a free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original boards from 4×4 to 6×6. Mark every square as sea or island so each numbered island has exactly its number of squares, the sea stays in one connected body, and no 2×2 block is all sea. Each board has exactly one solution.
 
@@ -1283,7 +1283,7 @@ Tips:
 Questions:
 - Is Nurikabe Bay free? Yes. Nurikabe Bay is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Nurikabe Bay work offline? Yes. Nurikabe Bay plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Nurikabe Bay on? Nurikabe Bay is available for Android from Google Play. It is not on the App Store yet.
+- Which devices can I play Nurikabe Bay on? Nurikabe Bay is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Nurikabe Bay collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Nurikabe Bay has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Nurikabe Bay? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - How many boards are there? There are 100 original boards from 4×4 to 6×6, arranged in chapters of ten. Each board unlocks the next once it is solved.
@@ -1750,7 +1750,7 @@ Questions:
 ### Acrostic Notes (Acrostic)
 
 URL: https://runlumi.app/games/acrostic-notes/
-Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.acrosticnotes)
+Available: App Store (https://apps.apple.com/us/app/id6841286993); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.acrosticnotes)
 
 Acrostic Notes is a free acrostic word puzzle that plays fully offline, with no ads, no timer and no account. Answer each word clue, and its letters settle into a hidden note. Crossing words help you guess the rest. It has 12 original mini acrostics, and the puzzles are in English.
 
@@ -1781,7 +1781,7 @@ Tips:
 Questions:
 - Is Acrostic Notes free? Yes. Acrostic Notes is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Acrostic Notes work offline? Yes. Acrostic Notes plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Acrostic Notes on? Acrostic Notes is available for Android from Google Play. It is not on the App Store yet.
+- Which devices can I play Acrostic Notes on? Acrostic Notes is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Acrostic Notes collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Acrostic Notes has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Acrostic Notes? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Is there a penalty for Hint or Check? No. Hint is not counted and carries no penalty. Check only marks letters that need another look, and it does not give the answer.
@@ -1931,7 +1931,7 @@ Questions:
 ### Checkers Porch (Checkers)
 
 URL: https://runlumi.app/games/checkers-porch/
-Available: App Store (https://apps.apple.com/us/app/id6842455421)
+Available: App Store (https://apps.apple.com/us/app/id6842455421); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.checkersporch)
 
 Checkers Porch is a free American checkers game that plays fully offline, with no ads and no account. It is played on an 8×8 board against one of three computer neighbours, June, Walt or Rosa, or with two people sharing one phone. Jumps are required by default, and every capture you can make is shown on the board.
 
@@ -1964,7 +1964,7 @@ Tips:
 Questions:
 - Is Checkers Porch free? Yes. Checkers Porch is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Checkers Porch work offline? Yes. Checkers Porch plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Checkers Porch on? Checkers Porch is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Checkers Porch on? Checkers Porch is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Checkers Porch collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Checkers Porch has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Checkers Porch? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against? One of three computer neighbours, June (gentle), Walt (steady) or Rosa (sharp). You choose the neighbour in the Menu, and the choice applies to the next game.
@@ -1974,7 +1974,7 @@ Questions:
 ### Dominoes Table (Dominoes)
 
 URL: https://runlumi.app/games/dominoes-table/
-Available: App Store (https://apps.apple.com/us/app/id6846755596)
+Available: App Store (https://apps.apple.com/us/app/id6846755596); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.dominoestable)
 
 Dominoes Table is a free dominoes game that plays fully offline, with no ads, no timer and no account. It is double-six dominoes, played one player against the computer in Draw or Block mode, with matches to 100 points. Playable tiles are lifted and lit, hints show the tile and say why, and Undo takes back your last move in the round.
 
@@ -1998,7 +1998,7 @@ Tips:
 Questions:
 - Is Dominoes Table free? Yes. Dominoes Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Dominoes Table work offline? Yes. Dominoes Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Dominoes Table on? Dominoes Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Dominoes Table on? Dominoes Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Dominoes Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Dominoes Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Dominoes Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Dominoes Table? The computer. It plays a double while it holds more than three tiles, otherwise its heaviest tile, and it never reads your tiles.
@@ -2050,7 +2050,7 @@ Questions:
 ### Four in a Row Table (Four in a Row)
 
 URL: https://runlumi.app/games/four-in-a-row-table/
-Available: App Store (https://apps.apple.com/us/app/id6846748381)
+Available: App Store (https://apps.apple.com/us/app/id6846748381); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.fourinarowtable)
 
 Four in a Row Table is a free four in a row game played on a seven-column, six-row board. Drop discs to line up four across, up and down, or on a diagonal. Play the computer on Easy, Medium or Hard, or share one phone with another player. It plays fully offline, with no ads, no timer and no account.
 
@@ -2085,7 +2085,7 @@ Tips:
 Questions:
 - Is Four in a Row Table free? Yes. Four in a Row Table is free to download and play. There are no ads, no in-app purchases and no subscription.
 - Does Four in a Row Table work offline? Yes. Four in a Row Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
-- Which devices can I play Four in a Row Table on? Four in a Row Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
+- Which devices can I play Four in a Row Table on? Four in a Row Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store and for Android from Google Play.
 - Does Four in a Row Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Four in a Row Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Four in a Row Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Does the computer play the same way every game? Easy is random but seeded, so the same game number gives the same Easy replies. Medium and Hard always choose the same column in the same position.

@@ -122,6 +122,7 @@ p{margin:0 0 var(--space-2)}
 .btn{display:inline-flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.55rem 1.25rem;border-radius:var(--radius-m);background:var(--lumi-blue);color:var(--surface-white);box-shadow:var(--shadow-button);text-decoration:none;font-weight:600;line-height:1.15;transition:transform var(--duration-fast) var(--ease-out),background-color var(--duration-fast) var(--ease-out)}
 .btn:hover{transform:translateY(-1px);background:var(--lumi-blue-hover);color:var(--surface-white)}
 .btn:active{background:var(--lumi-blue-active)}
+.btn.soon,.btn.soon:hover{background:var(--card);color:var(--muted);border:1px solid var(--rule);box-shadow:none;transform:none}
 .btn small{display:block;font-weight:400;font-size:.875rem}
 .btn svg{width:1.5rem;height:1.5rem;flex:none}
 .status{margin:0;padding:.6rem .9rem;border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--card);border-radius:var(--radius-m);font-size:1rem}
