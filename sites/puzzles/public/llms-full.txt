@@ -1,5 +1,7 @@
 # Streamentry Puzzles: every game page in full
 
+Separate browser games from Lumi, playable without installing: https://runlumi.app/webgames
+
 ## Card games
 
 Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.

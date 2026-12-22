@@ -25,6 +25,9 @@ PUBLIC = ROOT / "sites" / "puzzles" / "public"
 DATA = ROOT / "sites" / "puzzles" / "data"
 BASE = "https://runlumi.app/games"
 MOUNT = "/games/"
+BROWSER_GAMES = "https://runlumi.app/webgames"
+# The only pages on our own host outside /games/ that this site may link to.
+SIBLING_PAGES = frozenset({BROWSER_GAMES})
 
 
 class Page(HTMLParser):
@@ -164,7 +167,7 @@ class PuzzleSiteTest(unittest.TestCase):
         for url, page in self.pages.items():
             for tag, attrs in page.tags:
                 ref = attrs.get("href") if tag in ("a", "link") else attrs.get("src") if tag == "img" else None
-                if not ref or ref.startswith(("mailto:", "#")):
+                if not ref or ref.startswith(("mailto:", "#")) or ref in SIBLING_PAGES:
                     continue
                 target = local_path(ref.split("#")[0])
                 if target is None:
@@ -178,6 +181,14 @@ class PuzzleSiteTest(unittest.TestCase):
                 if fragment and target.name == "index.html":
                     with self.subTest(url=url, fragment=ref):
                         self.assertIn(fragment, parse(target).ids)
+
+    def test_every_page_links_to_the_browser_games(self) -> None:
+        for url, page in self.pages.items():
+            with self.subTest(url=url):
+                self.assertIn(BROWSER_GAMES, [a.get("href") for t, a in page.tags if t == "a"])
+        for name in ("llms.txt", "llms-full.txt"):
+            with self.subTest(file=name):
+                self.assertIn(BROWSER_GAMES, (PUBLIC / name).read_text())
 
     def test_images_have_dimensions_and_alt(self) -> None:
         for url, page in self.pages.items():

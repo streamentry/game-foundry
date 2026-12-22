@@ -13,6 +13,7 @@ Facts that apply to every game on this site:
 
 About the publisher and how the games are tested: https://runlumi.app/games/about/
 Full text of every game page: https://runlumi.app/games/llms-full.txt
+Separate browser games from Lumi, playable without installing: https://runlumi.app/webgames
 
 ## Card games (https://runlumi.app/games/card-games/)
 
