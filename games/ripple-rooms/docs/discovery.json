@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "ripple-rooms",
+  "stage": "draft",
+  "player_job": "Fill each irregular room with digits 1 up to its size so repeated numbers k in a row or column stay at least k squares apart across 100 original boards, offline with no ads or timer.",
+  "distinctness": "Our standalone Ripple Effect spacing puzzle; differs from Cage Hearth (arithmetic cages) and Killer Sudoku Table (9x9 sums). Marks conflicting squares with '!', highlights spacing reach with '~', displays room letters/sizes and includes a house-plan chapter progress view; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'ripple effect puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "ripple effect puzzles",
+      "secondary_queries": [
+        "ripple rooms logic puzzle",
+        "number spacing grid",
+        "ripple effect offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/ripple-rooms/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "ripple effect puzzles",
+      "secondary_queries": [
+        "ripple rooms logic puzzle",
+        "number spacing grid"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/ripple-rooms/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/ripple-rooms/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "100 original Ripple Effect boards with reach markers, conflict flags, room letters, house plan, solver verification, high contrast and safe-area layout",
+      "build_evidence": "games/ripple-rooms/scripts/",
+      "test_evidence": "games/ripple-rooms/tests/test_rules.gd, test_levels.gd, test_reach.gd, test_conflict_cells.gd, test_room_letters.gd, test_house_plan.gd, test_solver.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/ripple-rooms/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

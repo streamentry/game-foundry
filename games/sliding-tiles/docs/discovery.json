@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "sliding-tiles",
+  "stage": "draft",
+  "player_job": "Slide numbered tiles on a 3x3 board into 1-8 order across 180 original boards ranging from 6 to 26 moves, offline with no ads or timer.",
+  "distinctness": "Our standalone classic 8-puzzle sliding tile game; differs from Right of Way (axis-locked merge) and Tangram Atelier (polygon fit). Marks tiles already in their home square, counts tiles home, tracks best vs shortest move count and stamps finished boards IN ORDER; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'sliding tile puzzle' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "sliding tile puzzle",
+      "secondary_queries": [
+        "eight puzzle offline",
+        "3x3 sliding numbers",
+        "quiet slide puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/sliding-tiles/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "sliding tile puzzle",
+      "secondary_queries": [
+        "eight puzzle offline",
+        "3x3 sliding numbers"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/sliding-tiles/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/sliding-tiles/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "180 original 3x3 sliding tile boards with move/best tracking, home markers, solve stamp, high contrast and safe-area layout",
+      "build_evidence": "games/sliding-tiles/scripts/",
+      "test_evidence": "games/sliding-tiles/tests/test_rules.gd, test_levels.gd, test_move_count.gd, test_best_moves.gd, test_tiles_home.gd, test_solve_stamp.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/sliding-tiles/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
