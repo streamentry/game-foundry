@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "hidato-walk",
+  "stage": "draft",
+  "player_job": "Place consecutive numbers into a grid so each number touches the next in one continuous chain, offline with no ads or timer.",
+  "distinctness": "Our only Hidato / Hidoku consecutive number-path puzzle; differs from Numberlink Paths (color pairs) and One Path (graph edges). Original walking-path visual system; no competitor names, art or puzzles used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'hidato number puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "hidato number puzzles",
+      "secondary_queries": [
+        "hidoku offline",
+        "number path puzzle",
+        "consecutive chain puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/hidato-walk/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "hidato number puzzles",
+      "secondary_queries": [
+        "hidoku offline",
+        "number path puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/hidato-walk/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/hidato-walk/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Consecutive number-path puzzles with chapters, daily board and high contrast",
+      "build_evidence": "games/hidato-walk/scripts/",
+      "test_evidence": "games/hidato-walk/tests/test_chapters.gd, test_daily_board.gd, test_contrast.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/hidato-walk/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
