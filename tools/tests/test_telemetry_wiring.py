@@ -66,6 +66,26 @@ class GodotGamesTests(unittest.TestCase):
                 broken[path.parent.parent.parent.name] = missing or ["remove the no-data claim"]
         self.assertEqual(broken, {}, "update release_decisions.privacy_and_data_safety to match qa_checks R4")
 
+    def test_live_store_descriptions_disclose_telemetry(self):
+        live_path = ROOT / "sites" / "puzzles" / "data" / "store_live.json"
+        live_games = json.loads(live_path.read_text(encoding="utf-8"))["games"]
+        missing = []
+        for slug, info in sorted(live_games.items()):
+            store_path = ROOT / "games" / slug / "docs" / "store" / "en-US.json"
+            if not store_path.exists():
+                continue
+            data = json.loads(store_path.read_text(encoding="utf-8"))
+            for plat, desc_key, live_key in (
+                ("apple", "description", "apple"),
+                ("google_play", "full_description", "play"),
+            ):
+                if not info.get(live_key, {}).get("live"):
+                    continue
+                desc = str(data.get(plat, {}).get(desc_key, "")).lower()
+                if not ("usage statistics" in desc or "usage data" in desc or "anonymous" in desc):
+                    missing.append(f"{slug}:{plat}.{desc_key}")
+        self.assertEqual(missing, [], "live store descriptions must disclose anonymous usage statistics per docs/TELEMETRY.md")
+
 
 class MosseloraTests(unittest.TestCase):
     GAME = ROOT / "games" / "evergrove"

@@ -8,7 +8,7 @@
   "apple": {
     "name": "Odd Bloom",
     "subtitle": "Find the different bloom",
-    "description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 25 flowers across 200 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak.",
+    "description": "Find the one original flower whose structure differs from the others. Boards grow from 6 to 25 flowers across 200 deterministic rounds. Tap to choose, revisit earlier rounds, replay a pattern, and save progress on this device. There is no timer, score penalty, or forced streak. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "flower,pattern,visual,logic,spot difference,puzzle",
     "support_url": "https://runlumi.app/games/odd-bloom/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
