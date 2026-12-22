@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "ledger-math",
+  "stage": "draft",
+  "player_job": "Solve calm math crossword puzzles where every horizontal and vertical equation balances, offline with no ads or timer.",
+  "distinctness": "Our only arithmetic math-crossword equation puzzle; differs from Kakuro Compass (cross sums), Killer Sudoku Table (sudoku cages) and Number Pyramid. Original ledger visual system; no competitor names, art or puzzles used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'math crossword puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "math crossword puzzles",
+      "secondary_queries": [
+        "math crossword offline",
+        "number crossword no ads",
+        "arithmetic puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/ledger-math/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "math crossword puzzles",
+      "secondary_queries": [
+        "math crossword offline",
+        "number crossword no ads"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/ledger-math/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/ledger-math/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Math crossword equations with help sheet and no timer",
+      "build_evidence": "games/ledger-math/scripts/",
+      "test_evidence": "games/ledger-math/tests/test_help_sheet.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/ledger-math/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

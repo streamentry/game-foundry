@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "hanafuda-garden",
+  "stage": "draft",
+  "player_job": "Learn and play calm Japanese Hanafuda Koi-Koi flower-card matching against the computer, offline with no ads or timer.",
+  "distinctness": "Our only twelve-month Japanese flower-card (Hanafuda Koi-Koi) game with original month emblems and gentle scoring explanations; differs from Western trick-taking and solitaire card games. Original lacquer, washi and gold-leaf visual system with Fraunces + Manrope type pairing; no competitor names, art or trade dress used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'hanafuda koi koi' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "hanafuda koi koi",
+      "secondary_queries": [
+        "hanafuda offline",
+        "japanese flower cards",
+        "koi-koi card game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/hanafuda-garden/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "hanafuda koi koi",
+      "secondary_queries": [
+        "hanafuda offline",
+        "japanese flower cards"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/hanafuda-garden/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/hanafuda-garden/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Hanafuda Koi-Koi matching rules with original twelve-month artwork",
+      "build_evidence": "games/hanafuda-garden/scripts/",
+      "test_evidence": "tools/run_game_tests.sh games/hanafuda-garden"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/hanafuda-garden/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
