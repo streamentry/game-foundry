@@ -34,6 +34,15 @@ class SyncFoundryKitTests(unittest.TestCase):
             (root / "games/demo/scripts/foundry/daily_share.gd").write_text("tampered\n", encoding="utf-8")
             self.assertEqual(mod.sync_slugs(["demo"], check=True, root=root), 1)
 
+    def test_catalog_siblings_matches_store_live_and_masters(self):
+        expected = mod.render_catalog_gd(mod.build_catalog_entries(ROOT))
+        actual = (ROOT / "shared/foundry-kit/catalog_siblings.gd").read_text(encoding="utf-8")
+        self.assertEqual(
+            actual,
+            expected,
+            "shared/foundry-kit/catalog_siblings.gd is stale; run python3 tools/sync_foundry_kit.py --refresh-catalog",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
