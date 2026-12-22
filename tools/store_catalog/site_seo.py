@@ -10,7 +10,7 @@ from __future__ import annotations
 import html
 import json
 
-from site_model import (BASE, EMAIL, PUBLISHER, PUBLISHER_COUNTRY, PUBLISHER_LEGAL, SITE_NAME,
+from site_model import (BASE, BROWSER_GAMES, EMAIL, PUBLISHER, PUBLISHER_COUNTRY, PUBLISHER_LEGAL, SITE_NAME,
                         Category, Game, human_date, megabytes)
 
 ORG_ID = f"{BASE}/#publisher"
@@ -174,6 +174,7 @@ def llms(categories: list[Category], games: dict[str, Game], checked: str) -> st
         "",
         f"About the publisher and how the games are tested: {BASE}/about/",
         f"Full text of every game page: {BASE}/llms-full.txt",
+        f"Separate browser games from Lumi, playable without installing: {BROWSER_GAMES}",
         "",
     ]
     for category in categories:
@@ -188,7 +189,8 @@ def llms(categories: list[Category], games: dict[str, Game], checked: str) -> st
 
 
 def llms_full(categories: list[Category], games: dict[str, Game], generic_faq) -> str:
-    out = [f"# {SITE_NAME}: every game page in full", ""]
+    out = [f"# {SITE_NAME}: every game page in full", "",
+           f"Separate browser games from Lumi, playable without installing: {BROWSER_GAMES}", ""]
     for category in categories:
         out += [f"## {category.name}", "", category.lead, ""]
         for slug in category.games:

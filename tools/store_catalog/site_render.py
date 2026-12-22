@@ -9,7 +9,7 @@ from html import escape
 from urllib.parse import quote
 
 from site_content import ROOT
-from site_model import (BASE, EMAIL, PUBLISHER, SITE_NAME, Category, Game, human_date, megabytes,
+from site_model import (BASE, BROWSER_GAMES, EMAIL, PUBLISHER, SITE_NAME, Category, Game, human_date, megabytes,
                         related)
 
 MOUNT = "/games/"
@@ -86,7 +86,8 @@ def colophon() -> str:
     cats = "".join(f'<li><a href="{MOUNT}{c.key}/">{e(c.name)}</a></li>' for c in _FOOTER_CATEGORIES)
     return f"""<footer class="colophon"><div class="wrap"><div class="cols">
 <section><h2>Games by type</h2><ul>{cats}</ul></section>
-<section><h2>{SITE_NAME}</h2><ul><li><a href="{MOUNT}">All games</a></li><li><a href="{MOUNT}about/">About us and how we test</a></li>
+<section><h2>{SITE_NAME}</h2><ul><li><a href="{MOUNT}">All games</a></li><li><a href="{BROWSER_GAMES}">Play free games in your browser</a></li>
+<li><a href="{MOUNT}about/">About us and how we test</a></li>
 <li><a href="{MOUNT}privacy/">Privacy policy</a></li><li><a href="{MOUNT}terms/">Terms of service</a></li></ul></section>
 <section><h2>Help</h2><p>Questions or a problem with a game? Email <a href="mailto:{EMAIL}">{EMAIL}</a>. We read every message.</p></section>
 </div><p class="legal">Published by {e(PUBLISHER)}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.</p></div></footer>"""

@@ -16,6 +16,7 @@ from site_content import DATA, ROOT, categories, load
 
 ORIGIN = "https://runlumi.app"
 BASE = ORIGIN + "/games"
+BROWSER_GAMES = ORIGIN + "/webgames"  # the browser games, built and deployed by the web_games repo
 SITE_NAME = "Streamentry Puzzles"
 PUBLISHER = "Cloudjet Solutions Pte. Ltd."
 PUBLISHER_LEGAL = "CLOUDJET SOLUTIONS PTE. LTD."
