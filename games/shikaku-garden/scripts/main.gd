@@ -148,6 +148,7 @@ const KIND_QUIET := "quiet"
 func _button(message: String, callback: Callable, kind: String = KIND_OUTLINE) -> Button:
     var button := Button.new()
     button.text = message
+    button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     button.accessibility_name = tr(message)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.custom_minimum_size = Vector2(0, 54)

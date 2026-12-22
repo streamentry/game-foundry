@@ -126,6 +126,7 @@ func _box(fill: Color, edge: Color, edge_px: int, shadow: bool = false) -> Style
 func _button(message: String, callback: Callable, style: String = STYLE_SECONDARY) -> Button:
     var item := Button.new()
     item.text = message
+    item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     item.accessibility_name = message
     item.custom_minimum_size = Vector2(0, 54)
     item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -155,8 +156,9 @@ func _button(message: String, callback: Callable, style: String = STYLE_SECONDAR
         disabled = _box(Color.TRANSPARENT, Color.TRANSPARENT, 0)
         text_color = INK_MUTED
         disabled_text = INK_DISABLED
-        # Shrink to the label so the quiet links share one centred row.
+        # Shrink to the label so the quiet links share one centred row; keep single-line so they never collapse narrow.
         item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+        item.autowrap_mode = TextServer.AUTOWRAP_OFF
         for box in [normal, hover, pressed, disabled]:
             box.content_margin_left = 12
             box.content_margin_right = 12
@@ -309,7 +311,10 @@ func _build_ui() -> void:
     nav.add_child(daily_button)
     daily_label = _label("", 16, INK_MUTED)
     column.add_child(daily_label)
-    column.add_child(_button(tr("Copy this challenge"), _share, STYLE_NAV))
+    var copy_btn := _button(tr("Copy this challenge"), _share, STYLE_NAV)
+    copy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    copy_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    column.add_child(copy_btn)
     reduce_motion_toggle = CheckButton.new()
     reduce_motion_toggle.text = tr("Reduce motion")
     reduce_motion_toggle.accessibility_name = tr("Reduce motion")

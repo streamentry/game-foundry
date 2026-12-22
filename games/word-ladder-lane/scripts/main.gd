@@ -159,6 +159,7 @@ func _style(item:Button,variant:String)->void:
 func _button(message:String,callback:Callable,variant:String="outline")->Button:
     var item:=Button.new()
     item.text=message
+    item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     item.custom_minimum_size=Vector2(0,58)
     item.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     item.add_theme_font_size_override("font_size",19)
@@ -324,6 +325,7 @@ func _build_ui()->void:
     daily_button.accessibility_description=tr("Plays the same board as everyone today. Does not change your progress.")
     for item in [prev_button,next_button,daily_button]:
         item.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+        item.autowrap_mode=TextServer.AUTOWRAP_OFF
         nav.add_child(item)
     column.add_child(nav)
     daily_label=_label("",16,SURFACE_ALT)
