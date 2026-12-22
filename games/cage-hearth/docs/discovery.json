@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "cage-hearth",
+  "stage": "draft",
+  "player_job": "Fill a Latin square grid so every outlined cage meets its arithmetic target (+, -, ×, ÷), offline with no ads or timer.",
+  "distinctness": "Our only arithmetic-cage Calcudoku/KenKen-style puzzle; differs from Killer Sudoku Table (9x9 sum cages) and Futoshiki Terrace (inequalities). Original hearth visual system; no competitor names, art or puzzles used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'arithmetic cage puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "arithmetic cage puzzles",
+      "secondary_queries": [
+        "calcudoku offline",
+        "math cage latin square",
+        "kenken style puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/cage-hearth/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "arithmetic cage puzzles",
+      "secondary_queries": [
+        "calcudoku offline",
+        "math cage latin square"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/cage-hearth/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/cage-hearth/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Arithmetic cage puzzles with conflict checks, chapters, daily board and high contrast",
+      "build_evidence": "games/cage-hearth/scripts/",
+      "test_evidence": "games/cage-hearth/tests/test_conflicts.gd, test_chapters.gd, test_daily_board.gd, test_contrast.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/cage-hearth/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
