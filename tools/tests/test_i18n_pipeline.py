@@ -47,6 +47,23 @@ class I18nPipelineTests(unittest.TestCase):
             self.assertIn(ord("A"), cps)
             self.assertGreater(len(cps), 100)
 
+    def test_font_audit_all_repo_localized_games(self):
+        games = mod.localized_games(ROOT)
+        self.assertGreaterEqual(len(games), 5)
+        issues = {g.name: missing for g in games if (missing := mod.audit_fonts(g))}
+        self.assertEqual(issues, {})
+
+    def test_uses_system_font_skips_bundled_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            game = Path(tmp) / "sysfont_game"
+            (game / "i18n/ui").mkdir(parents=True)
+            (game / "theme").mkdir(parents=True)
+            (game / "project.godot").write_text('config_version=5\n[gui]\ntheme/custom_font="res://theme/sys.tres"\n', encoding="utf-8")
+            (game / "theme/sys.tres").write_text('[gd_resource type="SystemFont" format=3]\n', encoding="utf-8")
+            (game / "i18n/ui/el.json").write_text(json.dumps({"Play": "Παίξε"}), encoding="utf-8")
+            self.assertTrue(mod.uses_system_font(game))
+            self.assertEqual(mod.audit_fonts(game), {})
+
 
 if __name__ == "__main__":
     unittest.main()
