@@ -12,6 +12,19 @@ Build **distinctive, accessible, mobile-first games for adults aged 40 and older
 - Record the comparison with real evidence (build captures, competitor observations, player feedback where available) in the PR or run log. State where we lead, where we lag, and why. Fix fixable gaps before calling the game done; if we lose on any point, either fix it or say so plainly.
 - Never claim we are better without evidence, and never weaken an existing quality, discovery, privacy, accessibility or release gate to appear better. Preserve all other criteria in this file.
 
+## Fix store rejections while you work (owner, 2026-12-22)
+
+**Required in every session that works on a game, not only release sessions.** A rejected game reaches nobody, so clearing rejections on the App Store and Google Play is part of the normal work.
+
+1. **Check both stores first.** Before choosing work, read the App Store and Google Play state of every game and compare it with `store/release-status.csv`; `python3 tools/store_catalog/release_audit.py` lists the rejected rows already recorded there. On the App Store look for `REJECTED`, `METADATA_REJECTED`, `DEVELOPER_REJECTED` and unresolved review submissions; on Google Play look for rejected or removed games and updates and for policy issues. If you cannot read a store, write "not checked" and why. Never report it as clear.
+2. **Fix them in this order.** Rejected updates to live games, then rejected first releases, then new work. If your task names one game, fix that game's rejection and record the others.
+3. **Read the real reason.** The APIs give the state, not the message. Open App Review in App Store Connect, and the policy status and email in Play Console, in a browser that is already signed in. Record the guideline or policy, the message and the date. Never guess a reason.
+4. **Fix the cause.** Change the game, listing, screenshots, privacy answers or review notes so that the reviewer's point is no longer true, and add a check that would have caught it. Look for the same cause in the other games and on the other store, and fix it there too. For Apple 4.3 (similar apps), make the game genuinely different or consolidate it; never just rename or reskin it. Never argue with, hide from or work around a review.
+5. **Resubmit through the normal release gates.** Follow [the store update release runbook](docs/store-update-release-runbook.md), with truthful answers. Do not resubmit an unchanged build with unchanged information. After a second rejection for the same reason, stop and report it to the owner with both messages.
+6. **Record it.** Update the game's row in `store/release-status.csv` and the run log with the store, reason, fix, submission and new state. "Resubmitted" is not "approved".
+
+Still the owner's: signing in, passwords, 2FA codes, CAPTCHAs, payments, account-level agreements and appeals. Mosselora (`games/evergrove/`) still needs explicit approval for each release. If a task's own limits forbid store submissions, prepare the fix and record the exact submission step.
+
 ## Long-tail publishing and offline ASO
 
 Plan toward **500 distinct experiences across four Foundries**, including substantive activities inside suites. The provisional share here is 250 experiences. Track standalone store listings separately. Follow the [portfolio roadmap](docs/roadmap.md#long-tail-portfolio-plan) before selecting work, changing a title or preparing a store update. Existing approval and release requirements apply.
