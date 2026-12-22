@@ -171,22 +171,17 @@ def category_page(c: Category, games: dict[str, Game]) -> str:
 # ---------------------------------------------------------------- game
 
 def store_buttons(game: Game) -> str:
-    buttons = []
-    if game.store.apple_live:
-        buttons.append(f'<a class="btn" href="{e(game.store.apple["url"])}" rel="noopener">{PHONE}'
-                       f'<span><small>Download on the</small>App Store</span></a>')
-    if game.store.play_live:
-        buttons.append(f'<a class="btn" href="{e(game.store.play["url"])}" rel="noopener">{PHONE}'
-                       f'<span><small>Get it on</small>Google Play</span></a>')
-    if not buttons:
-        return (f'<p class="status">{e(game.name)} is not available to download yet. '
-                f'This page will link to the store as soon as it is.</p>')
-    note = ""
-    if game.store.apple_live and not game.store.play_live:
-        note = '<p class="note">Not on Google Play yet.</p>'
-    elif game.store.play_live and not game.store.apple_live:
-        note = '<p class="note">Not on the App Store yet.</p>'
-    return f'<div class="get">{"".join(buttons)}</div>{note}'
+    """Always both stores: a button where the listing is public, plain text where it is not out yet."""
+    slots = []
+    for live, store, device, name in ((game.store.apple_live, game.store.apple, "iPhone", "App Store"),
+                                      (game.store.play_live, game.store.play, "Android", "Google Play")):
+        label = f"<span><small>{device}</small>{name}"
+        if live:
+            slots.append(f'<a class="btn" href="{e(store["url"])}" rel="noopener">{PHONE}{label}</span></a>')
+        else:
+            slots.append(f'<span class="btn soon">{PHONE}{label}: soon</span></span>')
+    note = "" if game.store.any_live else f'<p class="note">{e(game.name)} is not available to download yet.</p>'
+    return f'<div class="get">{"".join(slots)}</div>{note}'
 
 
 def generic_faq(game: Game) -> list[tuple[str, str]]:

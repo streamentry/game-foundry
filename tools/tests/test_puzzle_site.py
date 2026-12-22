@@ -201,6 +201,17 @@ class PuzzleSiteTest(unittest.TestCase):
                 self.assertLessEqual(len(apple_links), 1)
                 self.assertLessEqual(len(play_links), 1)
 
+    def test_every_game_page_shows_both_stores(self) -> None:
+        """A button where the listing is live, and "soon" where it is not, so neither platform is left out."""
+        for slug in self.slugs:
+            block = re.search(r'<div class="get">.*?</div>', (PUBLIC / slug / "index.html").read_text(), re.S)
+            with self.subTest(slug=slug):
+                self.assertIsNotNone(block)
+                for store, name in (("apple", "App Store"), ("play", "Google Play")):
+                    entry = self.live[slug][store]
+                    shown = f'href="{entry["url"]}"' if entry.get("live") else f"{name}: soon"
+                    self.assertIn(shown, block.group(0))
+
     def test_game_pages_answer_the_basics(self) -> None:
         for slug in self.slugs:
             text = (PUBLIC / slug / "index.html").read_text()

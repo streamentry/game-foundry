@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-19",
+ "checked": "2026-12-22",
  "country": "US",
  "developer": {
   "apple": "https://apps.apple.com/us/developer/id1857847432",
@@ -8,8 +8,22 @@
  "games": {
   "acrostic-notes": {
    "apple": {
+    "content_rating": "4+",
     "id": "6841286993",
-    "live": false
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-20",
+    "size_bytes": 72500224,
+    "store_name": "Acrostic Notes",
+    "updated": "2026-12-20",
+    "url": "https://apps.apple.com/us/app/id6841286993",
+    "version": "1.0.1"
    },
    "play": {
     "live": true,
@@ -138,14 +152,14 @@
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-03",
-    "size_bytes": 67339264,
-    "store_name": "Checkers Porch",
-    "updated": "2026-12-04",
+    "size_bytes": 67593216,
+    "store_name": "Checkers Porch: Offline",
+    "updated": "2026-12-21",
     "url": "https://apps.apple.com/us/app/id6842455421",
-    "version": "1.0.2"
+    "version": "1.0.3"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.checkersporch",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.checkersporch"
    }
@@ -213,14 +227,14 @@
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 68174848,
+    "size_bytes": 68391936,
     "store_name": "Crazy Eights Table: Offline",
-    "updated": "2026-12-16",
+    "updated": "2026-12-20",
     "url": "https://apps.apple.com/us/app/id6846762259",
-    "version": "1.0.1"
+    "version": "1.0.2"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.crazyeightstable",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.crazyeightstable"
    }
@@ -338,14 +352,14 @@
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 68490240,
+    "size_bytes": 68629504,
     "store_name": "Dominoes Table: Offline",
-    "updated": "2026-12-13",
+    "updated": "2026-12-20",
     "url": "https://apps.apple.com/us/app/id6846755596",
-    "version": "1.0.0"
+    "version": "1.0.1"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.dominoestable",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.dominoestable"
    }
@@ -420,7 +434,7 @@
     "version": "1.0.1"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.euchretable",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.euchretable"
    }
@@ -456,21 +470,57 @@
     "id": "6846748381",
     "ipad": true,
     "languages": [
-     "EN"
+     "AR",
+     "BG",
+     "BN",
+     "CA",
+     "CS",
+     "DA",
+     "DE",
+     "EL",
+     "EN",
+     "ES",
+     "FA",
+     "FI",
+     "FR",
+     "HE",
+     "HI",
+     "HR",
+     "HU",
+     "ID",
+     "IT",
+     "JA",
+     "KO",
+     "MS",
+     "NB",
+     "NL",
+     "PL",
+     "PT",
+     "RO",
+     "RU",
+     "SK",
+     "SV",
+     "TH",
+     "TR",
+     "UK",
+     "UR",
+     "VI",
+     "ZH",
+     "ZH"
     ],
     "live": true,
     "minimum_os": "15.0",
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 68215808,
+    "size_bytes": 74132480,
     "store_name": "Four in a Row Table: Offline",
-    "updated": "2026-12-13",
+    "updated": "2026-12-20",
     "url": "https://apps.apple.com/us/app/id6846748381",
-    "version": "1.0.0"
+    "version": "1.0.1"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.fourinarowtable",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.fourinarowtable"
    }
@@ -481,18 +531,54 @@
     "id": "6846711531",
     "ipad": true,
     "languages": [
-     "EN"
+     "AR",
+     "BG",
+     "BN",
+     "CA",
+     "CS",
+     "DA",
+     "DE",
+     "EL",
+     "EN",
+     "ES",
+     "FA",
+     "FI",
+     "FR",
+     "HE",
+     "HI",
+     "HR",
+     "HU",
+     "ID",
+     "IT",
+     "JA",
+     "KO",
+     "MS",
+     "NB",
+     "NL",
+     "PL",
+     "PT",
+     "RO",
+     "RU",
+     "SK",
+     "SV",
+     "TH",
+     "TR",
+     "UK",
+     "UR",
+     "VI",
+     "ZH",
+     "ZH"
     ],
     "live": true,
     "minimum_os": "15.0",
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 67494912,
+    "size_bytes": 73600000,
     "store_name": "FreeCell Table: Offline",
-    "updated": "2026-12-13",
+    "updated": "2026-12-19",
     "url": "https://apps.apple.com/us/app/id6846711531",
-    "version": "1.0.0"
+    "version": "1.0.1"
    },
    "play": {
     "live": true,
@@ -563,11 +649,11 @@
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 67277824,
+    "size_bytes": 67470336,
     "store_name": "Gin Rummy Table: Offline",
-    "updated": "2026-12-13",
+    "updated": "2026-12-19",
     "url": "https://apps.apple.com/us/app/id6846735723",
-    "version": "1.0.0"
+    "version": "1.0.1"
    },
    "play": {
     "live": false,
@@ -631,21 +717,92 @@
     "id": "6846689784",
     "ipad": true,
     "languages": [
-     "EN"
+     "AF",
+     "AM",
+     "AR",
+     "AZ",
+     "BE",
+     "BG",
+     "BN",
+     "CA",
+     "CS",
+     "DA",
+     "DE",
+     "EL",
+     "EN",
+     "ES",
+     "ET",
+     "EU",
+     "FA",
+     "FI",
+     "FR",
+     "GL",
+     "GU",
+     "HE",
+     "HI",
+     "HR",
+     "HU",
+     "HY",
+     "ID",
+     "IS",
+     "IT",
+     "JA",
+     "KA",
+     "KK",
+     "KM",
+     "KN",
+     "KO",
+     "KY",
+     "LO",
+     "LT",
+     "LV",
+     "MK",
+     "ML",
+     "MN",
+     "MR",
+     "MS",
+     "MY",
+     "NB",
+     "NE",
+     "NL",
+     "OR",
+     "PA",
+     "PL",
+     "PT",
+     "RM",
+     "RO",
+     "RU",
+     "SI",
+     "SK",
+     "SL",
+     "SQ",
+     "SR",
+     "SV",
+     "SW",
+     "TA",
+     "TE",
+     "TH",
+     "TR",
+     "UK",
+     "UR",
+     "VI",
+     "ZH",
+     "ZH",
+     "ZU"
     ],
     "live": true,
     "minimum_os": "15.0",
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 67372032,
+    "size_bytes": 74971136,
     "store_name": "Hearts Table: Offline",
-    "updated": "2026-12-13",
+    "updated": "2026-12-20",
     "url": "https://apps.apple.com/us/app/id6846689784",
-    "version": "1.0.0"
+    "version": "1.0.1"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.heartstable",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.heartstable"
    }
@@ -756,21 +913,92 @@
     "id": "6846775022",
     "ipad": true,
     "languages": [
-     "EN"
+     "AF",
+     "AM",
+     "AR",
+     "AZ",
+     "BE",
+     "BG",
+     "BN",
+     "CA",
+     "CS",
+     "DA",
+     "DE",
+     "EL",
+     "EN",
+     "ES",
+     "ET",
+     "EU",
+     "FA",
+     "FI",
+     "FR",
+     "GL",
+     "GU",
+     "HE",
+     "HI",
+     "HR",
+     "HU",
+     "HY",
+     "ID",
+     "IS",
+     "IT",
+     "JA",
+     "KA",
+     "KK",
+     "KM",
+     "KN",
+     "KO",
+     "KY",
+     "LO",
+     "LT",
+     "LV",
+     "MK",
+     "ML",
+     "MN",
+     "MR",
+     "MS",
+     "MY",
+     "NB",
+     "NE",
+     "NL",
+     "OR",
+     "PA",
+     "PL",
+     "PT",
+     "RM",
+     "RO",
+     "RU",
+     "SI",
+     "SK",
+     "SL",
+     "SQ",
+     "SR",
+     "SV",
+     "SW",
+     "TA",
+     "TE",
+     "TH",
+     "TR",
+     "UK",
+     "UR",
+     "VI",
+     "ZH",
+     "ZH",
+     "ZU"
     ],
     "live": true,
     "minimum_os": "15.0",
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 67625984,
+    "size_bytes": 75175936,
     "store_name": "Killer Sudoku Table: Offline",
-    "updated": "2026-12-13",
+    "updated": "2026-12-21",
     "url": "https://apps.apple.com/us/app/id6846775022",
-    "version": "1.0.0"
+    "version": "1.0.1"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.killersudokutable",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.killersudokutable"
    }
@@ -899,14 +1127,14 @@
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 67376128,
-    "store_name": "Mine Sweep Table: Offline",
-    "updated": "2026-12-13",
+    "size_bytes": 67576832,
+    "store_name": "Minesweeper Table: Offline",
+    "updated": "2026-12-21",
     "url": "https://apps.apple.com/us/app/id6846751544",
-    "version": "1.0.0"
+    "version": "1.0.1"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.minesweeptable",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.minesweeptable"
    }
@@ -1024,8 +1252,22 @@
   },
   "nurikabe-bay": {
    "apple": {
+    "content_rating": "4+",
     "id": "6840300266",
-    "live": false
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-21",
+    "size_bytes": 67269632,
+    "store_name": "Nurikabe Bay",
+    "updated": "2026-12-21",
+    "url": "https://apps.apple.com/us/app/id6840300266",
+    "version": "1.0.2"
    },
    "play": {
     "live": true,
@@ -1110,8 +1352,22 @@
   },
   "pinochle-parlor": {
    "apple": {
+    "content_rating": "4+",
     "id": "6841287404",
-    "live": false
+    "ipad": true,
+    "languages": [
+     "EN"
+    ],
+    "live": true,
+    "minimum_os": "15.0",
+    "price": 0.0,
+    "rating_count": 0,
+    "released": "2026-12-19",
+    "size_bytes": 69866496,
+    "store_name": "Pinochle Parlor: Card Game",
+    "updated": "2026-12-19",
+    "url": "https://apps.apple.com/us/app/id6841287404",
+    "version": "1.0.1"
    },
    "play": {
     "live": true,
@@ -1189,7 +1445,7 @@
     "version": "1.0.0"
    },
    "play": {
-    "live": false,
+    "live": true,
     "package": "com.streamentry.pyramidtable",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.pyramidtable"
    }
@@ -1504,11 +1760,11 @@
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-16",
-    "size_bytes": 67318784,
-    "store_name": "Takuzu Lab",
-    "updated": "2026-12-16",
+    "size_bytes": 67417088,
+    "store_name": "Takuzu Lab: Binary Puzzle",
+    "updated": "2026-12-19",
     "url": "https://apps.apple.com/us/app/id6840301583",
-    "version": "1.0.0"
+    "version": "1.0.3"
    },
    "play": {
     "live": true,
@@ -1761,11 +2017,11 @@
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-16",
-    "size_bytes": 67146752,
-    "store_name": "Word Search Shores",
-    "updated": "2026-12-16",
+    "size_bytes": 73659392,
+    "store_name": "Large Print Word Search Shores",
+    "updated": "2026-12-19",
     "url": "https://apps.apple.com/us/app/id6840302076",
-    "version": "1.0.0"
+    "version": "1.0.2"
    },
    "play": {
     "live": true,
