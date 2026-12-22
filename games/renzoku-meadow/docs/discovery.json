@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "renzoku-meadow",
+  "stage": "draft",
+  "player_job": "Fill a 4x4 grid with digits 1-4 so each row and column has one of each and barred edges mark consecutive neighbours, offline with no ads or timer.",
+  "distinctness": "Our standalone Renzoku consecutive-number Latin-square puzzle; differs from Kropki Pairs (dot ratio/difference clues) and Futoshiki Terrace (inequality signs). Original meadow palette, plain-language rule conflict messages, neighbour bar readout and blooming flower finish across 120 boards; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'renzoku puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "renzoku puzzles",
+      "secondary_queries": [
+        "consecutive number puzzle",
+        "renzoku offline",
+        "latin square edge marks"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/renzoku-meadow/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "renzoku puzzles",
+      "secondary_queries": [
+        "consecutive number puzzle",
+        "renzoku offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/renzoku-meadow/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/renzoku-meadow/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "120 original Renzoku boards with conflict explanations, neighbour bar text, bloom completion, high contrast and safe-area layout",
+      "build_evidence": "games/renzoku-meadow/scripts/",
+      "test_evidence": "games/renzoku-meadow/tests/test_rules.gd, test_levels.gd, test_conflict.gd, test_neighbours_text.gd, test_bloom.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/renzoku-meadow/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
