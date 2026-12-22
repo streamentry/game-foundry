@@ -39,7 +39,8 @@
   "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
   "category": "Games › Puzzle (primary), Games › Board (secondary)",
   "automatic_release": "not requested",
-  "audience_fit_40_plus": "unknown"
+  "audience_fit_40_plus": "unknown",
+  "apple_id": "6846751544"
  },
  "keyword_status": "1.0.1 (2026-12-18): retitled for 'minesweeper' (every U.S. top-10 title for it contains the word; ours did not and ranked nowhere in 182 iTunes Search API results); subtitle adds 'logic puzzle', 'no guess', 'no ads'. See docs/research/aso-daily/20261218.md. Search volume unknown.",
  "english_review": "not yet reviewed by the account owner"
