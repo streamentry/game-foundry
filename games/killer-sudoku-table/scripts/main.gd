@@ -32,10 +32,9 @@ const COACH := [
 	"Groups add up to their corner number.",
 ]
 const UNDO_CAP := 400
-## Raise with every store version (1.0.0 was 1). The review request is made at most once per number.
+## Raise with every store release (1.0.0 was 1, 1.1.0 is 3, as the build number): the review request is
+## limited to one per release.
 const RELEASE := 3
-## How long the solved screen must rest untouched before the store may be asked for its review prompt.
-const REVIEW_REST := 3.0
 ## The page is laid out 896 or more units tall and scaled down on short phones (0.71 at 360x640),
 ## so a tab needs this much to stay 44 pt there.
 const TAB_HEIGHT := 62.0
@@ -68,12 +67,11 @@ var solved: Dictionary = {}
 var progress: Dictionary = {}
 var undo_stack: Array = []
 var redo_stack: Array = []
+## This finish is already counted; false again once an unfinished board is on screen.
 var celebrated := false
+## Boards finished on this device in every mode, for the review request only.
+var finished := 0
 var review := ReviewBridge.new()
-## Set while a finished, saved board waits for its one chance at a review request.
-var review_waiting := false
-## Counts finished boards, so a timer started by an earlier one cannot speak for a later one.
-var review_turn := 0
 var instant := false
 ## True while today's shared board is on screen. The working p/vals/notes/undo/redo are then
 ## the daily board's; the journey board keeps its progress and solved record untouched.
@@ -122,6 +120,7 @@ func _ready() -> void:
 	instant = DisplayServer.get_name() == "headless"
 	_load()
 	review.load_state()
+	finished = maxi(finished, review.completions())
 	I18n.apply(lang)
 	_fonts()
 	motion.reduced_motion = reduced_motion
@@ -168,6 +167,7 @@ func _clean_array(v: Variant, hi: int) -> Array:
 func _load() -> void:
 	var s := read_data()
 	board_no = _int_or(s.get("board_no"), 1, 99999, 1)
+	finished = _int_or(s.get("finished"), 0, 999999999, 0)
 	reduced_motion = s.get("reduced_motion", false) == true
 	check_go = s.get("check_go", false) == true
 	cage_help = s.get("cage_help", true) == true
@@ -309,7 +309,7 @@ func persist() -> void:
 		progress[board_no] = {"v": vals.duplicate(), "n": notes.duplicate()}
 	var data := _write_slot("cages")
 	data.merge({"reduced_motion": reduced_motion, "check_go": check_go, "cage_help": cage_help, "notes_mode": notes_mode,
-		"coach": coach_step, "lang": lang, "mode": daily_from if daily_mode else mode, "tips_done": tips_done,
+		"coach": coach_step, "lang": lang, "mode": daily_from if daily_mode else mode, "tips_done": tips_done, "finished": finished,
 		"modes": {"dots": _write_slot("dots"), "ops": _write_slot("ops")}})
 	save_data(data)
 
@@ -1057,6 +1057,8 @@ func _after_move() -> void:
 	if R.is_solved(p, vals):
 		sel = -1
 		solve_note = ""
+		var first_time := not celebrated
+		celebrated = true
 		if daily_mode:
 			# Today's board counts for the day, not toward journey milestones (badges track boards 1..J.COUNT).
 			Daily.record_solve(daily_date)
@@ -1064,10 +1066,11 @@ func _after_move() -> void:
 			solved[board_no] = true
 			if board_no <= M.COUNT:
 				solve_note = Milestones.record(M.badge_key(mode, board_no), M.TOTAL)
+		if first_time:
+			finished += 1
 		persist()
-		review.record_round()
-		review_waiting = true
-		review_turn += 1
+		if first_time:
+			review.record_completion(finished)
 		render()
 		_celebrate.call_deferred()
 		return
@@ -1078,31 +1081,14 @@ func _after_move() -> void:
 	render()
 
 
+## A finished board is on screen and nothing is happening: the one pause where the system review
+## request may appear. The bridge decides; without the native plugin it does nothing.
+func at_rest() -> void:
+	review.maybe_request_review(RELEASE, is_done())
+
+
 func _celebrate() -> void:
-	celebrated = true
 	sheets.show_solved()
-	if not instant:
-		get_tree().create_timer(REVIEW_REST).timeout.connect(review_pause.bind(review_turn))
-
-
-## The solved screen has rested untouched: the only moment a review request may be made. The bridge
-## decides (three boards on three days, once a version, once in 120 days) and the store shows it or not.
-func review_pause(turn: int = review_turn) -> bool:
-	if not review_waiting or turn != review_turn:
-		return false
-	review_waiting = false
-	return review.maybe_request_review(RELEASE, is_done() and sheets.solved_showing())
-
-
-## Any touch or key after solving means the player is busy, so this board's chance is gone.
-func _input(event: InputEvent) -> void:
-	if review_waiting and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton) and event.is_pressed():
-		review_waiting = false
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		review_waiting = false
 
 
 # ── hints ───────────────────────────────────────────────────────────────────

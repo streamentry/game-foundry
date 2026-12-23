@@ -24,6 +24,9 @@ Three tabs on the first screen: **Cages** (the original game), **Dots** and **Op
 - `data/journey.json` holds the 60 baked boards. Boards 1-36 are Easy, Medium and Hard (12 each, gentler to harder) and come from `dev/bake.gd` (`Godot --headless --path games/killer-sudoku-table --script res://dev/bake.gd`, about a minute). Boards 37-60 alternate Medium and Hard and come from `dev/bake_extra.gd`, which appends exactly the boards the runtime deals from seed 9000 + board number, so saved progress still matches. Benchmark with `dev/bench_generator.gd -- <diff 0..2> <count> <ramp 0..1>`.
 - Boards 61 and up are generated at runtime from seed 9000 + board number.
 
+## Review request
+`scripts/foundry/review_bridge.gd` (vendored, sync with `tools/sync_foundry_kit.py`) decides when the system review request may appear; `at_rest()` in `main.gd` is the only place that asks. It does nothing until the native plugins are built. Raise `RELEASE` with every store release.
+
 ## Copy voice
 Short, plain and adult. The status line holds at most 10 words.
 
@@ -31,7 +34,7 @@ Short, plain and adult. The status line holds at most 10 words.
 `tools/qa_shot.gd` modes: `launch, mid, win, help, menu, journey, wrong, notes, hint, large, contrast`, and `dots` or `ops` alone or with `_start, _hint, _help, _boards, _win, _large, _contrast`.
 
 ## Tests
-`bash tools/run_game_tests.sh games/killer-sudoku-table` runs the modes (`test_clues`, `test_modes`, `test_mode_boards`, `test_locales_modes`), rules/solver/generator/hint soundness (`test_rules`), the journey as shipped (`tests/test_levels.gd`: 60 boards valid, uniquely solved, finished by logic alone, boards 37-60 matching the runtime deal, no duplicates under the square's symmetries), the scene flow (`test_scene`), `test_help_sheet`, `test_text_budget`, `test_contrast`, `test_text_size` (16 px floor), `test_safe_area`, `test_fit` (375x667 and 414x896 on the first and last board, Larger text on and off) and `test_ui_sweep` (3,000 random taps, six sizes, Larger text on and off).
+`bash tools/run_game_tests.sh games/killer-sudoku-table` runs the modes (`test_clues`, `test_modes`, `test_mode_boards`, `test_locales_modes`), rules/solver/generator/hint soundness (`test_rules`), the journey as shipped (`tests/test_levels.gd`: 60 boards valid, uniquely solved, finished by logic alone, boards 37-60 matching the runtime deal, no duplicates under the square's symmetries), the scene flow (`test_scene`), `test_help_sheet`, `test_text_budget`, `test_contrast`, `test_text_size` (16 px floor), `test_safe_area`, `test_fit` (375x667 and 414x896 on the first and last board, Larger text on and off) and `test_ui_sweep` (3,000 random taps, six sizes, Larger text on and off). `test_review_request` covers when the review request may appear.
 
 ## Icon
 `icon.png`, `icon_fg.png` and `icon_bg.png` are placeholders drawn by `dev/make_icons.py` for the engineering build. Replace them through the brand pipeline before any store submission.

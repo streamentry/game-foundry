@@ -1,5 +1,14 @@
 # AGENTS.md — Game Foundry
 
+## First priority: complete all 250 games
+
+Bring every entry in the [ranked queue](docs/portfolio/top-250.md) ([CSV](docs/portfolio/top-250.csv)) to store review readiness. This takes priority over earlier portfolio allocations, shortlists, unrelated new ideas and discretionary polish. Protect live users and address urgent defects and store rejections promptly.
+
+- Follow the [strategy](strategy.md) in rank order. Resume the lowest unfinished rank that can advance. Record a blocker, the next action and the condition for resuming before moving on.
+- Check the existing catalog and store state first. Count a shared feature or mode only when it delivers the entry’s full task in a review-ready host. Never count an idea, scaffold, parked item or duplicate listing as complete.
+- Demonstrate a complete round, tested rules, readable controls for adults 40+, offline resume and recovery. Require player evidence, passing checks, signed builds and the applicable device and store QA. Follow the [store update runbook](docs/store-update-release-runbook.md) and existing approval rules. Record readiness, submission and live status separately by platform.
+- In each delivery PR, update the matching CSV and Markdown entry together with status, host, evidence and next action. Keep a summary of completed entries out of 250, blockers and next ranks in the Markdown queue.
+
 ## Mission
 
 Read [Game Foundry strategy](strategy.md) before choosing which games to improve, testing distribution or expanding the portfolio. It explains how we adapt PlaySimple’s model and when to stop.
@@ -115,7 +124,7 @@ Founder strategy: **evergreen, offline-first, accessible, local-first games for 
 - Treat ASO, SEO and GEO as distinct but reinforcing: accurate localized store metadata; useful crawlable web pages with stable URLs, canonicals, sitemap and actual language variants; clear, citable product facts and honest limitations for AI-mediated search. No keyword stuffing, doorway pages, invented demand/ratings, fake citations, unsupported health claims or AI-ranking guarantees.
 - Localize search research, listing and gameplay separately; require native review and real-language support before claiming a localized experience. Offline, no account, ad-free, untimed and accessibility claims require build evidence.
 - Run `python3 tools/check_discovery.py` in CI and `python3 tools/check_discovery.py --release <slug>` before a new/materially upgraded submission. Structural checks supplement, never waive, existing human, native build, player evidence, privacy and authorization gates. Existing prototypes may remain unvalidated; do not mass-submit them.
-- For the next seven-day cycle, research diversified families, shortlist 20, and test at most three distinct games; measure actual organic acquisition and retention. No paid campaigns without explicit approval. Prioritize real player feedback over additional scaffolding.
+- For each seven-day cycle, advance the ranked queue above and test at most three distinct games at once; measure actual organic acquisition and retention. No paid campaigns without explicit approval. Prioritize real player feedback over additional scaffolding.
 
 ## Primary strategic case study: PlaySimple
 

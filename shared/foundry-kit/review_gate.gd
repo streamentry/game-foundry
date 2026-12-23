@@ -28,8 +28,7 @@ func restore(snapshot: Dictionary) -> bool:
 	return true
 
 
-## Finished rounds so far.
-func count() -> int:
+func completions() -> int:
 	return int(_state.get("count", 0))
 
 

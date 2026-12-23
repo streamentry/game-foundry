@@ -1916,3 +1916,7 @@ Stop rollout on any interrupted turn, duplicate request, lost state or inaccessi
 Read in App Store Connect on 2026-12-23 after the owner signed in. **4.3(a):** Battleship Harbor, Cage Hearth, Number Pyramid, Quiet Shot (similar to other developers' apps), Kropki Pairs (duplicates another app of ours), Word Ladder Lane (similar to our other apps). **4.2:** Shikaku Garden. **2.3.7:** Akari Evening (Apple says the subtitle refers to price; no live subtitle does, but nine locales use a word for an empty square that also means free). **2.3.6:** Spades Table 1.0.1 (simulated gambling age rating). Each 4.3 message warns of removal from the Developer Program after repeated submissions.
 
 **Effect:** the launch-factory task submits nothing new to any store until the owner responds. **Open for the owner:** what to do with the six games, and whether other automations keep submitting from this account.
+
+## 2026-12-23 — The plan to merge the spam-rejected games is approved
+
+The owner approved the whole plan and allowed updates to the four host games, one at a time, once every release check passes. New games stay stopped. Quiet Shot is retired. Details: [the decision](../decisions/2026-12-23-merge-spam-rejected-games.md#owners-decisions-2026-12-23).

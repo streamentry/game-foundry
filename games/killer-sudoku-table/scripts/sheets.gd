@@ -16,7 +16,6 @@ const I18n = preload("res://scripts/i18n.gd")
 
 var host = null
 var help_root: Control = null
-var solved_root: Control = null
 var help_return: Control = null
 
 
@@ -43,11 +42,6 @@ class BoardBtn extends Button:
 
 func _init(h) -> void:
 	host = h
-
-
-## The solved screen itself is up, not another sheet opened after it.
-func solved_showing() -> bool:
-	return is_instance_valid(solved_root) and solved_root.is_inside_tree()
 
 
 func close_sheets() -> void:
@@ -124,6 +118,8 @@ func _close_and_return() -> void:
 	close_sheets()
 	if back != null and is_instance_valid(back) and back.is_inside_tree():
 		back.grab_focus()
+	if host.is_done():
+		host.at_rest()
 
 
 func _heading(v: Control, text: String, size: int = 22) -> Label:
@@ -394,6 +390,8 @@ func open_boards(m: String = "") -> void:
 		from = ends[t] + 1
 	_button(v, I18n.t("Close"), _close_and_return, true)
 	_focus_later(tabs[m])
+	if host.is_done():
+		host.at_rest()
 
 
 ## The one primary entry to today's board, with a tick once it is solved and a calm status line.
@@ -448,8 +446,8 @@ func show_solved() -> void:
 	if not host.is_done():
 		return
 	var daily: bool = host.daily_mode
+	help_return = host.next_btn
 	var v := _sheet(true, 0.8, 520.0)
-	solved_root = v
 	var seal := _art("seal", Vector2(96, 96))
 	seal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(seal)
@@ -473,7 +471,7 @@ func show_solved() -> void:
 	nx.accessibility_name = nx.text
 	_focus_later(nx)
 	_button(v, I18n.t("Boards"), func() -> void: open_boards())
-	_button(v, I18n.t("View the board"), close_sheets)
+	_button(v, I18n.t("View the board"), _close_and_return)
 	if not host.motion.reduced_motion:
 		host.motion.celebrate(host.fx_layer, host.board.get_global_rect().get_center(), [P.VIOLET, P.HILITE, P.INK, P.CELL])
 	Feedback.play("solve", host)

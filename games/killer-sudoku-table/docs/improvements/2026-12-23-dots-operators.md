@@ -1,6 +1,6 @@
 # Dots and Operators (step 1 of the merge plan)
 
-The owner approved building this step on 2026-12-23, then approved submitting it once its checks pass. **It is not submitted.** The stop on new submissions stays.
+Built on 2026-12-23. Later that day the owner approved the whole merge plan and allowed this update to be submitted once its checks pass. **It is not submitted.** New games stay stopped.
 
 ## Compared with similar games
 
@@ -30,7 +30,11 @@ In `docs/store/` for 1.1.0, in English and 75 machine-drafted languages. It desc
 
 ## Review request
 
-`scripts/main.gd` asks only while the solved screen rests untouched for three seconds, after boards finished on three different days, once a version and once in 120 days. The native part is `addons/foundry_review` (source and what was verified: `shared/foundry-kit/native/README.md`).
+- **Counted:** every finished board in any mode, today's board included. A restarted board counts again when it is finished.
+- **Asked:** once at least three boards were finished on three different days, when a finished board is at rest: when a sheet closes over it, or Boards opens from it. Never at launch, over the solved sheet, on the way to the next board or during a board.
+- **Limits:** one per release (`RELEASE` in `scripts/main.gd`, raise it with every store release) and one per 120 days, shared by all modes.
+- **Native part:** `addons/foundry_review`; source and what was verified are in `shared/foundry-kit/native/README.md`. The system prompt itself has not been reported as seen.
+- **Tests:** `tests/test_review_request.gd` and `tests/test_release_config.gd`.
 
 ## Before it can be submitted
 
@@ -39,7 +43,7 @@ Asked whether the player, translation and demand checks should hold back this up
 - [x] The owner allows this update during the stop (2026-12-23, this game only)
 - [x] The native review request, built and tested without a phone
 - [x] Version 1.1.0, build 3
-- [x] A run on a real iPhone: the owner reports "It works" (2026-12-23, test build of `6b2e036`). Phone model, iOS version and whether the review prompt appeared were not stated
+- [x] A run on a real iPhone: the owner reports "It works" (2026-12-23, test build of `6b2e036`, which asked for a review three seconds after the solved sheet appeared; the trigger above replaced that later). Phone model, iOS version and whether the review prompt appeared were not stated
 - [ ] A run on a real Android phone, before any Google Play release. The owner's yes covers Apple only
 - [ ] **Waived once by the owner, 2026-12-23.** Five players aged 40+ find and start a mode without help
 - [ ] **Waived once by the owner, 2026-12-23.** Native review of the new text, in the game and the store
