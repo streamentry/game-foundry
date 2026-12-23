@@ -30,7 +30,7 @@
     "territories": "not decided",
     "age_rating": "not answered; owner to complete the questionnaire",
     "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
-    "automatic_release": "not requested",
+    "automatic_release": "AFTER_APPROVAL",
     "audience_fit_45_plus": "age fit not validated (studio audience is adults 40+; this key name predates that change)",
     "apple_id": "6840933359",
     "play_app_id": null
