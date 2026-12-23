@@ -151,6 +151,16 @@ The 2026 MTG releases show continued investment: [Q1 Casual District UA spending
 
 Use $10/MAU as a conditional planning illustration only if supported by normalized profit; build a standalone sustainable business rather than pursuing the historical $51/MAU deal multiple.
 
+### Founder-provided app-intelligence snapshot — 2026-12-22
+
+A screenshot shared by the founder lists 27 PlaySimple apps (26 active, one inactive), with 1.7M downloads and $1.1M revenue for the displayed last-30-day period. The table estimates $217.4K revenue and 108.4K downloads for Daily Themed Crossword Puzzles. Word Search Explorer leads downloads at 604.4K, with $50.4K estimated revenue. The visible catalog also includes jigsaw, tile, solitaire, Mahjong and other puzzle formats; it is not limited to crosswords, Sudoku and word search.
+
+These are unverified third-party estimates: the provider and exact period end date are not visible. They are not audited results, net profit, or evidence of acquisition cost, retention, channel mix or player age. The figures support studying portfolio economics and familiar puzzle formats; they do **not** show that older adults drive this revenue or that targeting them always works.
+
+A second founder-provided image shows Nintendo DS *Brain Training* packaging promoting daily exercises and stating “more than 10 million users worldwide.” Treat that as historical product positioning, not proof of current demand or cognitive benefit. Avoid health claims without suitable evidence.
+
+**Test implication:** choose one existing 45+ research candidate and validate one exact storefront query, the top organic listings and repeated recent player complaints before making a game. Then observe intended-age players with the closest prototype. Do not multiply near-duplicate apps from this portfolio example.
+
 ## Primary sources and review notes
 
 - [1] [MTG acquisition announcement, July 2, 2021][1] — historical transaction, scale, financials, buyer rationale.
@@ -162,7 +172,7 @@ Use $10/MAU as a conditional planning illustration only if supported by normaliz
 - [7] [PlaySimple company overview][7] — current genre and title portfolio; company self-description.
 - [8] [MTG Q1 2026 results][8] — Casual District user acquisition spending growth.
 
-Reviewed 2026-12-01. Transaction figures and management statements are historical, company-reported information; no private PlaySimple financial records or app-level analytics were available. The proposed flywheel, metrics, gates and M&A readiness plan are Game Foundry hypotheses and recommendations, not claims about PlaySimple's undisclosed operations.
+Reviewed 2026-12-01; founder-provided screenshot note added 2026-12-22. Transaction figures and management statements are historical, company-reported information; no private PlaySimple financial records or app-level analytics were available. Screenshot estimates are not independently verified. The proposed flywheel, metrics, gates and M&A readiness plan are Game Foundry hypotheses and recommendations, not claims about PlaySimple's undisclosed operations.
 
 [1]: https://www.mtg.com/press-releases/mtg-acquires-leading-word-games-developer-playsimple-and-discloses-pro-forma-figures-for-its-gaming-vertical/
 [2]: https://www.mtg.com/press-releases/mtg-increases-ownership-in-playsimple-to-100/
