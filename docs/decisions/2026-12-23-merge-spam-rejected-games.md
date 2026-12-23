@@ -1,6 +1,6 @@
 # Plan: merge the six spam-rejected games
 
-**Status: approved by the owner on 2026-12-23.** See [the owner's decisions](#owners-decisions-2026-12-23). Step 1 (Killer Sudoku Table) is built and merged, not submitted: what is missing is listed in `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. New games stay stopped.
+**Status: approved by the owner on 2026-12-23.** See [the owner's decisions](#owners-decisions-2026-12-23). Step 1 (Killer Sudoku Table 1.1.0) was submitted to Apple on 2026-12-24 and waits for review; do not start step 3 before the answer. Its checks are listed in `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. New games stay stopped.
 
 ## In short
 

@@ -1,0 +1,35 @@
+{
+  "product": "Killer Sudoku Table",
+  "type": "game",
+  "bundle_id": "com.streamentry.killersudokutable",
+  "version": "1.1.0",
+  "build": "3",
+  "commit": "16015af166c61e6505313642d0203f285f329b14",
+  "stage": "submitted",
+  "demand_validated": false,
+  "updated_at": "2026-12-24T00:45:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "submitted",
+      "published": false,
+      "store_id": "6846775022",
+      "reason_code": null,
+      "reason": "1.1.0 (3) is WAITING_FOR_REVIEW, submission 8ec3b330-42bb-4ff1-82ec-ab36ff670772. 1.0.1 (2) stays live meanwhile.",
+      "next_action": "Read Apple's answer. Approved: it goes on sale by itself, then refresh the website data. Rejected under 4.3 or 4.2: stop all merge-plan work and tell the owner.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-24T00:40:43+07:00"
+    },
+    "google_play": {
+      "status": "not_started",
+      "published": false,
+      "store_id": "com.streamentry.killersudokutable",
+      "reason_code": "gate_failed",
+      "reason": "1.1.0 was not sent to Google Play: the owner's approval covers Apple only, and no real Android phone has run it. The live state of 1.0.1 was not checked.",
+      "next_action": "Run it on an Android phone installed from a Play test track, including the review prompt, then ask the owner.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": null
+    }
+  }
+}

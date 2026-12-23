@@ -1925,6 +1925,10 @@ Asked in chat at about 21:45 "May launch-factory submit new products again?", th
 
 The owner approved the whole plan and allowed updates to the four host games, one at a time, once every release check passes. New games stay stopped. Quiet Shot is retired. Details: [the decision](../decisions/2026-12-23-merge-spam-rejected-games.md#owners-decisions-2026-12-23).
 
+## 2026-12-24: Killer Sudoku Table 1.1.0 submitted to Apple
+
+Step 1 of the merge plan is waiting for App Review (build 3, submission `8ec3b330`). The owner waived the player test, native text review, the discovery release check and return reminders once, for this update; those were not done. iPhone statistics now use only Apple's encryption, and the owner confirmed the encryption answer. Apple's answer is the test: do not submit another host game before it, and stop on a 4.3 or 4.2 rejection.
+
 ## 2026-12-24 — New Apple spam citation (Billable for Mac): submissions by launch-factory are stopped again
 
 Read in App Store Connect on 2026-12-24 at about 01:35. Apple rejected **Billable: Time to Invoice 1.0 (2)**, a Mac app from mac-foundry, under **4.3(a) spam** on 2026-12-23 at 23:03: similar to apps "submitted to the App Store by other developers". The message repeats the warning about removal from the Developer Program. It came after the owner allowed new apps again (about 21:45 the same day), so that permission no longer applies.

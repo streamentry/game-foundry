@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "skyline-steps",
+  "stage": "draft",
+  "player_job": "Fill a 4x4 grid with building heights 1-4 without repeats so every edge clue matches the count of visible towers, offline with no ads or timer.",
+  "distinctness": "Our standalone Skyscrapers visibility logic puzzle; differs from Kuromasu Windows (visible floor tiles from inside) and Futoshiki Terrace (adjacent inequalities). Features city-map thumbnails, live clue marks, deduction hint traces and 100 handcrafted boards; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'skyscraper logic puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "skyscraper logic puzzles",
+      "secondary_queries": [
+        "tower height puzzle",
+        "skyscrapers offline",
+        "visibility latin square"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/skyline-steps/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "skyscraper logic puzzles",
+      "secondary_queries": [
+        "tower height puzzle",
+        "skyscrapers offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/skyline-steps/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/skyline-steps/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "100 original Skyscrapers boards with city map, clue marks, hint trace, rule messages, high contrast and safe-area layout",
+      "build_evidence": "games/skyline-steps/scripts/",
+      "test_evidence": "games/skyline-steps/tests/test_rules.gd, test_levels.gd, test_city_map.gd, test_clue_marks.gd, test_hint_trace.gd, test_rule_messages.gd, test_skyline_thumb.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/skyline-steps/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
