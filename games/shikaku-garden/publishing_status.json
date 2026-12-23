@@ -7,18 +7,18 @@
   "commit": null,
   "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-23T11:10:10+07:00",
+  "updated_at": "2026-12-23T12:45:22+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
       "published": false,
       "store_id": "6840299526",
       "reason_code": "rejected",
-      "reason": "App Store Connect API: version 1.0.0 is REJECTED and its review submission is UNRESOLVED_ISSUES. Apple's message is only on the App Review page, which asks for a sign-in, so the guideline is not known.",
-      "next_action": "Read the App Review message, then fix the cause and resubmit through the release gates.",
+      "reason": "Guideline 4.2 Minimum Functionality (2026-12-16): not enough content and features.",
+      "next_action": "Add substantial content or merge it into another game. Hold the resubmission until the owner answers the 4.3 stop.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-23T10:36:00+07:00"
+      "checked_at": "2026-12-23T12:45:22+07:00"
     },
     "google_play": {
       "status": "blocked",

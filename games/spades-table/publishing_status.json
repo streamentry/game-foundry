@@ -7,18 +7,18 @@
   "commit": null,
   "stage": "live",
   "demand_validated": false,
-  "updated_at": "2026-12-23T11:10:10+07:00",
+  "updated_at": "2026-12-23T12:45:22+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
       "published": true,
       "store_id": "6846689756",
       "reason_code": "rejected",
-      "reason": "App Store Connect API: version 1.0.1 is REJECTED and its review submission is UNRESOLVED_ISSUES. Apple's message is only on the App Review page, which asks for a sign-in, so the guideline is not known. Version 1.0.0 is READY_FOR_SALE.",
-      "next_action": "Read the App Review message, then fix the cause and resubmit through the release gates.",
+      "reason": "Guideline 2.3.6 Accurate Metadata (2026-12-22, 1.0.1): Apple treats the game as frequent simulated gambling, wants that age rating, and says apps with gambling services must come from an organization account. 1.0.0 stays live.",
+      "next_action": "Owner decides the age-rating answer. The build has no betting or prizes, so a reply to App Review may be better than selecting Frequent. Check the other card and dice games for the same answer.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-23T10:36:00+07:00"
+      "checked_at": "2026-12-23T12:45:22+07:00"
     },
     "google_play": {
       "status": "live",
