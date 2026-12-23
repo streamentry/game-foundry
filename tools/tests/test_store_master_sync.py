@@ -46,6 +46,29 @@ class StoreMasterSyncTests(unittest.TestCase):
                     issues.append(f"{slug}: live Play missing support_url or privacy_policy_url")
         self.assertEqual(issues, [])
 
+    def test_non_card_games_are_not_categorized_as_card_primary(self):
+        non_card = (
+            "backgammon-table",
+            "checkers-porch",
+            "chess-puzzles-table",
+            "dominoes-table",
+            "four-in-a-row-table",
+            "long-acre",
+            "mancala-shore",
+            "reversi-table",
+            "ten-pair-table",
+        )
+        bad = []
+        for slug in non_card:
+            master_path = ROOT / "games" / slug / "docs" / "store" / "en-US.json"
+            if not master_path.exists():
+                continue
+            master = json.loads(master_path.read_text(encoding="utf-8"))
+            cat = str((master.get("release_decisions") or {}).get("category") or "")
+            if "Card (primary)" in cat:
+                bad.append(f"{slug}: {cat}")
+        self.assertEqual(bad, [])
+
 
 if __name__ == "__main__":
     unittest.main()
