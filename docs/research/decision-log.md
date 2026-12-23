@@ -1924,3 +1924,9 @@ Asked in chat at about 21:45 "May launch-factory submit new products again?", th
 ## 2026-12-23 — The plan to merge the spam-rejected games is approved
 
 The owner approved the whole plan and allowed updates to the four host games, one at a time, once every release check passes. New games stay stopped. Quiet Shot is retired. Details: [the decision](../decisions/2026-12-23-merge-spam-rejected-games.md#owners-decisions-2026-12-23).
+
+## 2026-12-24 — New Apple spam citation (Billable for Mac): submissions by launch-factory are stopped again
+
+Read in App Store Connect on 2026-12-24 at about 01:35. Apple rejected **Billable: Time to Invoice 1.0 (2)**, a Mac app from mac-foundry, under **4.3(a) spam** on 2026-12-23 at 23:03: similar to apps "submitted to the App Store by other developers". The message repeats the warning about removal from the Developer Program. It came after the owner allowed new apps again (about 21:45 the same day), so that permission no longer applies.
+
+**Effect:** the launch-factory task submits nothing to any store, new apps and host-game updates included, until the owner responds. **Already with Apple, left alone:** 20 versions are waiting for review, among them Killer Sudoku Table 1.1.0 and ColdHold 1.1.0. **Good news the same day:** Legal Binder, Form Merge and Typecase were approved and are on sale. **Open for the owner:** what to do with Billable, and whether new apps may still be submitted.
