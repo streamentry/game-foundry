@@ -1,9 +1,10 @@
 """Set an app's owner-confirmed App Store declarations through the API — no listing text.
 
 Founder-confirmed answers for the evergreen eight (2026-12-02): content rights = no third-party
-content, age rating = every item none (4+), manual release after approval, review contact reused
-from an existing app, free price where none is set, availability in all territories except those in
-asc_listing.EXCLUDED_TERRITORIES. App Privacy has no public API and is set in App Store Connect.
+content, age rating = every item none (4+), review contact reused from an existing
+app, free price where none is set, availability in all territories except those in
+asc_listing.EXCLUDED_TERRITORIES. The release type is always automatic after approval (owner,
+2026-12-23). App Privacy has no public API and is set in App Store Connect.
 Usage: python3 tools/store_catalog/asc_declarations.py <apple_apps.json> <slug> [slug ...]
 Env: ASC_* plus REVIEW_SOURCE_APP (an app whose review contact is reused).
 """
@@ -36,7 +37,7 @@ def set_rights_and_age(app_id: str) -> None:
 def set_release_and_review(app_id: str, contact: dict) -> None:
     vid = [v for v in asc.get(f"/v1/apps/{app_id}/appStoreVersions")["data"]
            if v["attributes"]["appStoreState"] in EDITABLE][0]["id"]
-    asc.patch("appStoreVersions", f"/v1/appStoreVersions/{vid}", vid, {"releaseType": "MANUAL"})
+    asc.patch("appStoreVersions", f"/v1/appStoreVersions/{vid}", vid, {"releaseType": "AFTER_APPROVAL"})
     detail = asc.request("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail", ok=(200, 404)).get("data")
     attrs = {**contact, "demoAccountRequired": False, "notes": NOTES}
     if detail:
