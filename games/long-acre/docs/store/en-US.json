@@ -1,0 +1,46 @@
+{
+ "schema_version": 1,
+ "game_slug": "long-acre",
+ "source_commit": "pending",
+ "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+ "status": "draft — owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Long Acre: Dots and Boxes",
+  "subtitle": "Offline, no ads, fair computer",
+  "promotional_text": "Plant hedges, close fields and learn why the computer left two of them open.",
+  "description": "Dots and Boxes as a map of fields. Plant a hedge between two posts. Close the fourth side and the field is yours, then plant again. More fields wins.\n\nPlay three neighbours: Wren is gentle, Bram is steady and Maud counts lanes. Or pass one phone between two people. Boards run from 4 by 4 to 7 by 7.\n\nNothing is hidden. Every hedge the computer plants since your turn is marked and numbered. When it leaves fields open on purpose, the game marks them and tells you why.\n\nLanes shows how many fields each corridor gives away. Hint points at a hedge and explains it. Undo goes all the way back to your first hedge.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "keywords": "dots boxes,squares,lines,paper game,pen,strategy,two player,no wifi,board,classic,pass and play",
+  "release_notes": "First release.",
+  "support_url": "https://runlumi.app/games/long-acre/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "review_items": {
+   "purpose": "Long Acre is an original offline Dots and Boxes game for one player against the computer or two people on one phone, with no ads, purchases or sign-in.",
+   "setup": "no account, login, sample file or configuration. Launch the app and a game starts with three short coach lines.",
+   "material": "not applicable. Traditional public-domain pencil-and-paper game. No real money, wagering, prizes or purchases. All art and text are original to this app; sounds are CC0 and fonts are SIL OFL."
+  }
+ },
+ "google_play": {
+  "title": "Long Acre: Dots and Boxes",
+  "short_description": "Offline Dots and Boxes. No ads, no timer, undo, and a computer that explains.",
+  "full_description": "Dots and Boxes as a map of fields. Plant a hedge between two posts. Close the fourth side and the field is yours, then plant again. More fields wins.\n\nPlay three neighbours: Wren is gentle, Bram is steady and Maud counts lanes. Or pass one phone between two people. Boards run from 4 by 4 to 7 by 7.\n\nNothing is hidden. Every hedge the computer plants since your turn is marked and numbered. When it leaves fields open on purpose, the game marks them and tells you why.\n\nLanes shows how many fields each corridor gives away. Hint points at a hedge and explains it. Undo goes all the way back to your first hedge.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "support_url": "https://runlumi.app/games/long-acre/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.longacre",
+  "package_id": "com.streamentry.longacre",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+  "category": "Games › Board (primary), Games › Puzzle (secondary)",
+  "automatic_release": "AFTER_APPROVAL",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'dots and boxes offline'; iTunes Search API read 2026-12-23; no search volume (unknown)",
+ "english_review": "not yet reviewed by the account owner"
+}
