@@ -1,0 +1,251 @@
+rank,priority,family,family_rank,game,proposed_format,compare_project,comparison_project_2w_downloads,search_hypothesis,US_scan_reference_term,US_scan_top10_under_1k_ratings,play,proposed_difference,source
+1,Compare first,Card / board / dice,1,King and pawn endgames,Existing game mode,chess-puzzles-table,15,chess endgame puzzles,chess puzzles,5,Solve king-and-pawn endgame positions,Explain opposition by replaying the losing move.,IR-547
+2,Compare first,Card / board / dice,2,Mexican Train Dominoes,New concept,dominoes-table,11,mexican train dominoes offline,dominoes,1,Build matching trains from a shared double-12 hub,Mark open trains with symbols and show why a move is legal.,IR-229
+3,Compare first,Card / board / dice,3,All Fives Dominoes,Existing game mode,dominoes-table,11,all fives dominoes offline,dominoes,1,Score when exposed ends sum to a multiple of five,Preview the end sum before committing a tile.,IR-228
+4,Audit next,Card / board / dice,4,Hand and Foot Canasta,Existing game mode,canasta-table,10,hand and foot card game,canasta,1,Meld your first hand to unlock a second packet.,Show the exact meld needed to pick up the foot.,Dec 13 top 20
+5,Audit next,Card / board / dice,5,Shut the Box with live dice,Existing game mode,box-forecast,,shut the box offline,shut the box,8,Roll dice and flip numbered tiles to close the board,Highlight legal sums without giving away the best choice.,IR-204
+6,Audit next,Card / board / dice,6,Golf Solitaire,Suite candidate,freecell-table,10,golf solitaire offline,golf solitaire,5,Clear tableau columns onto an ascending or descending waste pile,Preview both next ranks without exposing hidden cards.,IR-129
+7,Audit next,Word / logic,1,Daily Cryptograms,New concept,,,cryptogram offline,cryptogram,2,Decode a quote by mapping symbols or numbers to letters.,Use original sayings and show every matching letter at once.,IR-046
+8,Audit next,Card / board / dice,7,Dots and Boxes,New concept,,,dots and boxes offline,dots and boxes,8,Claim edges and complete boxes while denying openings.,Notebook-style board with a capable offline opponent.,IR-028
+9,Audit next,Card / board / dice,8,Spider Solitaire,Suite candidate,freecell-table,10,spider solitaire offline,spider solitaire,0,Build suited runs from king to ace.,Preview which stacks can move together.,IR-042
+10,Audit next,Card / board / dice,9,Chinese Checkers,New concept,,,chinese checkers offline,chinese checkers,6,Hop pieces across a six-point star board,Play against one to five bots.,IR-181
+11,Audit next,Word / logic,2,Mini Crosswords,New concept,daily-fill-in,,mini crossword offline,crossword,0,Fill compact crossword grids from short clues.,Two-minute 5x5 and 7x7 sessions with offline clues.,IR-092
+12,Audit next,Card / board / dice,10,Chicken Foot Dominoes,Existing game mode,dominoes-table,11,chicken foot dominoes,dominoes,1,Branch matching chains from a double tile,Show which branches must be filled before play resumes.,IR-230
+13,Audit next,Card / board / dice,11,Contract Rummy,New concept,gin-rummy-table,5,rummy card game offline,rummy,0,Complete a different card contract each round across a fixed ladder.,Progressive ten-round offline campaign.,IR-018
+14,Audit next,Card / board / dice,12,Mahjong Solitaire,New concept,tile-relay,,mahjong large tiles offline,mahjong solitaire,0,Match free tile pairs until the board is cleared.,"Large, high-contrast tile symbols.",IR-045
+15,Audit next,Other,1,Gentle Jigsaw Puzzles (Offline Packs),New concept,,,jigsaw puzzles for seniors,jigsaw puzzles,1,Assemble pictures from movable puzzle pieces.,Larger pieces and an edge-only tray option.,IR-043
+16,Audit next,Card / board / dice,13,Pass-and-play chess,Existing game mode,chess-puzzles-table,15,2 player chess offline,chess,1,Play chess face-to-face with a shared board and clock,Flip-screen dual timer.,IR-580
+17,Audit next,Card / board / dice,14,Offline Rubber Bridge,New concept,,,bridge card game offline,bridge card game,1,Bid and play rubber bridge hands against AI,Practice conventions and replay bidding decisions.,IR-154
+18,Audit next,Word / logic,3,Anagram Wheel,New concept,vowel-garden,,word games for seniors offline,anagram,6,Make words from a shared set of letters.,Relaxed play with a bundled offline dictionary.,IR-047
+19,Audit next,Card / board / dice,15,Nine Men's Morris (Mill / Mühle),New concept,,,nine mens morris offline,nine mens morris,9,"Form mills by placing and moving pieces, then capture opponents.",Classic strategy in a clean mobile board format.,IR-027
+20,Audit next,Card / board / dice,16,Klondike Solitaire,Suite candidate,freecell-table,10,klondike solitaire offline,klondike solitaire,0,Alternate colors to uncover cards and build foundations.,Show buried ranks without shrinking the cards.,IR-042
+21,Research,Word / logic,4,Masyu (Pearl Loops),New concept,loop-lantern,,masyu puzzle offline,,,Draw a single pearl-constrained loop,Black and white pearls enforce distinct turn and straight-through rules.,IR-101
+22,Research,Card / board / dice,17,Ludo,New concept,,,ludo offline no ads,ludo,3,Race pieces home by rolling and moving around a track,Avoid loud slot-style popups and offer fast bot speed.,IR-179
+23,Research,Other,2,Botanical & Travel Memory Match,New concept,,,memory game for seniors,,,Reveal and match pairs of themed images.,Adult-oriented botanical and travel art.,IR-049
+24,Research,Word / logic,5,Suguru / Tectonic,New concept,,,suguru tectonic puzzle,,,Fill small regions with unique digits,"Equal digits may not touch, including diagonally.",IR-118
+25,Research,Card / board / dice,18,Peg Solitaire,New concept,,,peg solitaire offline,peg solitaire,8,Jump one peg at a time to leave a single survivor.,Offer a hint that still leaves a route to one peg.,IR-029
+26,Research,Word / logic,6,Mosaic Number Pictures,Existing game mode,nonogram-canvas,,mosaic logic puzzle,,,Reveal a pixel image using neighboring-cell counts,Combine Minesweeper-style clues with a picture reveal.,IR-119
+27,Research,Card / board / dice,19,9x9 Go / Baduk + Tsumego Trainer,New concept,,,go board game offline,,,Play on a compact board and solve life-and-death positions.,Bite-sized 9x9 games plus offline tsumego drills.,IR-024
+28,Research,Other,3,Large-Zone Color-by-Number,New concept,,,color by number offline,,,Fill outlined regions with their assigned colors.,Larger zones designed to reduce microscopic taps.,IR-048
+29,Research,Word / logic,7,Cryptic Crossword Coach,New concept,,,cryptic crossword trainer,,,Solve compact British cryptic crossword clues,Step-by-step parse hints teach clue structure.,IR-251
+30,Research,Card / board / dice,20,Oh Hell (Exact Bid),New concept,spades-table,,oh hell card game offline,,,Bid and win the exact number of tricks,Hand sizes shrink and grow across rounds.,IR-152
+31,Research,Word / logic,8,Fillomino (Polyomino Regions),New concept,,,fillomino puzzle,,,Partition cells into connected numbered regions,Each region's area must equal its repeated digit.,IR-105
+32,Research,Card / board / dice,21,Tile Rummy,New concept,,,tile rummy offline,,,Rearrange numbered tiles into runs and sets,Drag-and-split interactions designed for small screens.,IR-237
+33,Research,Other,4,Nostalgia Decade Trivia (1950s–1990s),New concept,,,nostalgia trivia offline,,,"Answer music, film, and history questions by decade.",Offline decade-based quiz packs.,IR-050
+34,Research,Word / logic,9,Yajilin (Arrow Loops),New concept,loop-lantern,,yajilin puzzle,,,Use arrow clues to shade cells and draw a single loop,Directional counts constrain shaded cells while preserving one loop.,IR-112
+35,Research,Card / board / dice,22,Yukon Solitaire,Suite candidate,freecell-table,10,yukon solitaire offline,,,Build suit foundations and move face-up card groups,Any face-up group can move regardless of sequence order.,IR-128
+36,Research,Word / logic,10,Unlimited 5-to-7 Letter Word Guess,New concept,,,unlimited wordle offline,,,Guess a hidden five-to-seven-letter word in a limited number of tries.,Offline unlimited play without a daily lockout.,IR-091
+37,Research,Card / board / dice,23,Pitch / Setback,New concept,spades-table,,pitch setback offline,,,"Bid and score high, low, jack, and game points",Regional trick-taking rules for a US card-table staple.,IR-155
+38,Research,Other,5,"World Map, Flag & Capital Pin Quiz",New concept,,,world geography quiz offline,,,"Identify a country, flag, or capital by interacting with a map.",Offline vector-map quiz mode.,IR-096
+39,Research,Word / logic,11,Arrowwords (Swedish Crosswords),New concept,daily-fill-in,,arrowwords offline,,,Fill crossword answers from clues inside grid cells,Direct clue placement keeps the grid legible.,IR-252
+40,Research,Card / board / dice,24,Scopa,Suite candidate,,,scopa offline,,,Capture table cards matching a played value.,Show which captures earn a sweep.,IR-019
+41,Research,Word / logic,12,Magnets (Polarity Grid),New concept,,,magnets logic puzzle,,,Place positive and negative domino halves,Neighboring polarity rules and row or column tallies constrain placements.,IR-122
+42,Research,Card / board / dice,25,Briscola,Suite candidate,,,briscola offline,,,Win point cards with the trump suit.,Explain each trick winner.,IR-019
+43,Research,Other,6,Offline 8-Ball Pool,New concept,,,8 ball pool offline,,,Pocket solids or stripes and sink the eight ball,Spin physics and smart AI without coin tables.,IR-301
+44,Research,Word / logic,13,4x4 Category Grouping,New concept,,,word grouping puzzle offline,,,Sort sixteen words into four hidden themes,Untangle thematic groups in a compact board.,IR-261
+45,Research,Card / board / dice,26,500 Card Game,New concept,spades-table,,500 card game offline,,,Bid and take tricks with joker-trump rules,Offline tables for a game popular in Australia and North America.,IR-157
+46,Research,Word / logic,14,Adjacent Letter Hunt,Existing game mode,word-search-shores,,word hunt offline,,,Swipe adjacent letters to form words,Three-minute offline sprints.,IR-256
+47,Research,Card / board / dice,27,Liar's Dice AI,New concept,,,liars dice offline,liars dice,9,Raise bids on the total of hidden dice or challenge,Bluff against AI under shaken-cup presentation.,IR-203
+48,Research,Other,7,Offline Darts (501 & Cricket),New concept,,,darts 501 offline,,,Aim and throw darts to finish 501 or close Cricket numbers,Swipe throws with checkout prompts.,IR-313
+49,Research,Word / logic,15,Classic Hangman (Zero Ads),New concept,,,hangman offline no ads,hangman,3,Guess letters to reveal themed words,Chalkboard art and offline word lists.,IR-259
+50,Research,Card / board / dice,28,Xiangqi (Chinese Chess),New concept,,,chinese chess offline,,,Move Chinese-chess pieces to capture the opposing general.,Offline play aimed at both local players and diaspora.,IR-026
+51,Research,Word / logic,16,Klotski / Wooden Sliding Block,New concept,sliding-tiles,,klotski sliding block,,,Slide blocks through a constrained board to free the target piece.,Boards with verified minimum-move solutions.,IR-030
+52,Research,Card / board / dice,29,Forty Thieves,Suite candidate,freecell-table,10,forty thieves solitaire,,,Build suit foundations across a challenging two-deck tableau,Veteran-focused patience with strict moves.,IR-130
+53,Research,Other,8,Pocket Mini-Golf (100 Holes),New concept,,,mini golf offline,,,Putt through compact obstacle courses,"Isometric windmills, banks, and moving hazards.",IR-307
+54,Research,Word / logic,17,Clean Water / Color Tube Sort,New concept,,,water sort offline no ads,water sort,0,Pour colored liquid between tubes until each tube is sorted.,Avoid forced ads after every level; verify monetization and policy before making any claim.,IR-081
+55,Research,Card / board / dice,30,Shogi (Western Piece Option),New concept,,,shogi offline,,,Move and drop captured pieces to create checkmate threats.,Westernized piece symbols as an optional aid.,IR-025
+56,Research,Word / logic,18,Laser & Prism Mirror Puzzle,New concept,,,laser mirror puzzle,,,Rotate mirrors and prisms to route beams to receivers.,Split beams and mix colors as explicit puzzle rules.,IR-085
+57,Research,Card / board / dice,31,Solo Whist,New concept,hearts-table,,solo whist offline,,,Bid and play classic British whist contracts,Includes abundance and misère calls.,IR-153
+58,Research,Other,9,10-Pin Bowling Hook Sim,New concept,,,bowling offline,,,Roll a ball with directional spin toward ten pins,Swipe hook and lane oil patterns.,IR-309
+59,Research,Word / logic,19,Classic Sokoban Warehouse,New concept,,,sokoban classic offline,,,Push crates onto goal squares without blocking routes,Large verified set with deadlock-aware level design.,IR-573
+60,Research,Card / board / dice,32,French Tarot (78-Card),New concept,,,tarot francais hors ligne,,,Bid and play tarot with three to five bot players,Supports Oudlers and petit au bout scoring.,IR-169
+61,Reserve,Word / logic,20,Lights-Out Grid Toggle,New concept,,,lights out puzzle offline,,,Toggle cells to switch off all lights,Each move flips an orthogonal cross.,IR-574
+62,Reserve,Card / board / dice,33,Big Two (Pusoy Dos),New concept,,,big two pusoy dos offline,,,Shed poker-combination hands before three opponents,Sharp offline bots and fast turn flow.,IR-158
+63,Reserve,Other,10,Offline Carrom Striker,New concept,,,carrom offline,,,Flick a striker to pocket discs and cover the queen,Powder-friction physics and smooth aim guides.,IR-180
+64,Reserve,Word / logic,21,Tentai Show (Galaxies),New concept,,,spiral galaxies puzzle,,,Partition a grid into rotationally symmetric regions,Each dot is the center of a symmetric galaxy.,IR-114
+65,Reserve,Card / board / dice,34,Truco (Argentine & Brazilian),New concept,,,truco offline,,,Bluff and bid across envido and truco rounds,AI behavior tailored to regional rules.,IR-165
+66,Reserve,Word / logic,22,Heyawake (Shaded Rooms),New concept,,,heyawake logic,,,Shade cells within rooms while preserving valid paths,Room clues and connectivity constrain the shaded pattern.,IR-106
+67,Reserve,Card / board / dice,35,Poker Squares,Suite candidate,cribbage-table,,poker squares offline,,,Place 25 cards into a 5x5 grid to score poker hands,Maximize ten row and column poker hands.,IR-144
+68,Reserve,Other,11,Tabletop Shuffleboard,New concept,,,shuffleboard offline,,,Slide pucks toward scoring zones and knock rivals away,Board friction and knockout strategy against a bot.,IR-310
+69,Reserve,Word / logic,23,Country Road,New concept,loop-lantern,,country road puzzle,,,Draw one loop through the regions under adjacency rules,Visit every region once without leaving empty gaps.,IR-113
+70,Reserve,Card / board / dice,36,American Mahjong Trainer,New concept,,,american mahjong offline,,,Practice hands using annual-style pattern cards,Offline Charleston practice.,IR-235
+71,Reserve,Word / logic,24,Unlimited Spelling Hive,New concept,,,spelling bee hive offline,,,Build words using a required center letter,Hex-letter constraint supports unlimited offline rounds.,IR-260
+72,Reserve,Card / board / dice,37,Riichi Mahjong (Offline + Helper),New concept,tile-relay,,riichi mahjong offline,,,Build winning sets under Japanese mahjong rules,Built-in yaku and furiten coach.,IR-233
+73,Reserve,Other,12,Bocce & Pétanque Gravel,New concept,,,bocce petanque offline,,,Roll balls toward the pallino target,Gravel-roll physics alter the line.,IR-319
+74,Reserve,Word / logic,25,Offline Crossword Board vs. Bot,New concept,,,crossword board game offline,,,Place words on a premium-square board against AI,Adjustable AI lexicon.,IR-264
+75,Reserve,Card / board / dice,38,Okey 101 Offline,New concept,,,okey 101 offline,,,Play numbered tile runs and sets across rounds,A clean Turkish ruleset without fake-chip paywalls.,IR-238
+76,Reserve,Word / logic,26,Syllacrostic (Syllable Tiles),New concept,,,syllable word puzzle,,,Arrange syllable tiles to answer clues,Use two- and three-letter syllable chunks.,IR-275
+77,Reserve,Card / board / dice,39,Durak (Throw-In & Transfer),New concept,,,durak offline,,,Attack and defend with cards until one player remains,Supports throw-in and transfer rules.,IR-161
+78,Reserve,Other,13,Ice Curling Curl & Sweep,New concept,,,curling game offline,,,Deliver stones toward the house and sweep to tune distance,Control spin and sweep speed.,IR-311
+79,Reserve,Word / logic,27,Proverb & Idiom Restorer,New concept,phrasebridge,,idiom puzzle offline,,,Rebuild scrambled proverbs and sayings,Includes sayings from different cultures.,IR-269
+80,Reserve,Card / board / dice,40,Tiến Lên Miền Nam,New concept,,,tien len mien nam offline,,,Shed Vietnamese card combinations before opponents,Offline play without coin prompts.,IR-159
+81,Reserve,Word / logic,28,Prefix-Suffix Word Factory,New concept,,,vocabulary builder game offline,,,Attach affixes to word stems before the conveyor fills,A light word-building time challenge.,IR-271
+82,Reserve,Card / board / dice,41,Belote,Suite candidate,,,belote hors ligne,,,Declare trump and score tricks in pairs.,Explain mandatory overtrumps.,IR-020
+83,Reserve,Other,14,Offline Snooker Sim,New concept,,,snooker offline,,,Clear reds and colors under snooker scoring rules,Fifteen-red table with safety-aware AI.,IR-303
+84,Reserve,Word / logic,29,Solo Letter-Tile Sprint,New concept,,,solo word tile game,,,Rearrange a growing set of letter tiles into crosswords,Single-player tile drafting and word placement.,IR-263
+85,Reserve,Card / board / dice,42,Skat,Suite candidate,,,skat offline,,,Bid for a solo contract against two defenders.,Walk through the bid value.,IR-020
+86,Reserve,Word / logic,30,Palindrome Forge,New concept,,,palindrome puzzle,,,Arrange letters into phrases that read both ways,Symmetric backward-and-forward phrases.,IR-267
+87,Reserve,Card / board / dice,43,Doppelkopf,Suite candidate,,,doppelkopf offline,,,Infer partners during trick play.,Explain the partnership after each hand.,IR-020
+88,Reserve,Other,15,2-Player Tabletop Air Hockey,New concept,,,2 player air hockey offline,,,Control two strikers and score goals on a shared screen.,Responsive multi-touch puck physics.,IR-032
+89,Reserve,Word / logic,31,Latin & Greek Root Matcher,New concept,,,etymology word game,,,Combine roots and affixes to infer definitions,Unlock uncommon word meanings through morphology.,IR-270
+90,Reserve,Card / board / dice,44,Schnapsen / Sixty-Six,New concept,,,schnapsen offline,,,Play a fast two-player duel with a 20-card deck,A compact Austrian/German ruleset.,IR-170
+91,Reserve,Word / logic,32,Rhyme & Meter Verse Puzzle,New concept,,,rhyming word game,,,Complete rhyming lines and meter patterns,Offline poem and limerick puzzles.,IR-272
+92,Reserve,Card / board / dice,45,Phỏm (Tá Lả),New concept,,,phom ta la offline,,,Draw and discard to form melds and minimize unmatched cards,Clean offline Vietnamese meld strategy.,IR-160
+93,Reserve,Other,16,Pass-and-Play Trivia Deck,New concept,,,trivia game offline 2 player,,,Take turns answering trivia questions on one device.,Curated offline packs for couples and groups.,IR-039
+94,Reserve,Word / logic,33,Bilingual Word-Pair Match,New concept,,,bilingual word match,,,Match equivalent words across two languages,"Offline language pairs include EN/ES, EN/JP, and EN/FR.",IR-274
+95,Reserve,Card / board / dice,46,Cassino (Fishing Card),New concept,,,cassino card game offline,,,Capture cards and build table sums,Clear visual stacks for capture decisions.,IR-172
+96,Reserve,Word / logic,34,Crosswordese Speed Drill,New concept,,,crossword trivia drill,,,Recall recurring short crossword entries,Practice common three-to-five-letter answers.,IR-273
+97,Reserve,Card / board / dice,47,10x10 International Draughts,Existing game mode,checkers-porch,9,international draughts 10x10,,,Capture pieces under international draughts rules,Flying kings and mandatory maximum capture.,IR-196
+98,Reserve,Other,17,Offline Charades (Custom Decks),New concept,,,charades offline,,,Act out prompts while others guess the word or phrase.,Custom prompt decks usable without signal.,IR-036
+99,Reserve,Word / logic,35,Morse Code & Cipher Decoder,New concept,,,cipher decoding game offline,,,"Decode short messages with Morse, Caesar, and Vigenere ciphers.",Puzzle-led practice across several classical codes.,IR-098
+100,Reserve,Card / board / dice,48,Turkish Checkers (Dama),Existing game mode,checkers-porch,9,turkish checkers dama,,,Advance and capture orthogonally across the board,Forward and sideways movement with jumps.,IR-197
+101,Reserve,Word / logic,36,Mental Arithmetic Arcade,Existing game mode,ledger-math,4,mental math game offline,,,Solve increasingly difficult arithmetic questions in timed rounds.,Short escalating rounds with optional streak tracking.,IR-094
+102,Reserve,Card / board / dice,49,Makruk (Thai Chess),New concept,,,makruk thai chess offline,,,Play Thai chess with region-specific piece moves,Unique pawn promotion ranks.,IR-198
+103,Reserve,Other,18,Road Trip Bingo & Scavenger Deck,New concept,,,road trip games offline,,,Mark sights and objects from a travel bingo or scavenger list.,Offline family travel activities for different ages.,IR-037
+104,Reserve,Word / logic,37,3D Mental Rotation Quiz,New concept,tangram-atelier,3,spatial reasoning game,,,Choose which polycube matches a rotated shape,Visual rotation questions; IQ improvement is not established.,IR-504
+105,Reserve,Card / board / dice,50,Janggi (Korean Chess),New concept,,,janggi korean chess offline,,,Move Korean chess pieces through palace and cannon tactics,"Palace diagonals, jumping cannons, and pass turns.",IR-199
+106,Reserve,Word / logic,38,Matrix Pattern Puzzles,New concept,,,matrix pattern puzzle,,,Choose a missing image from a visual sequence,Offline matrix puzzles; avoid unsupported IQ claims.,IR-505
+107,Reserve,Card / board / dice,51,Go-Stop (Hwatu),New concept,,,gostop matgo offline,,,Collect Korean flower-card sets and choose whether to stop,Push-your-luck scoring in offline play.,IR-174
+108,Reserve,Other,19,Birdsong Audio Field Quiz,New concept,,,bird call quiz offline,,,Identify bird species from bundled audio clips,Offline regional birdsong quizzes.,IR-517
+109,Reserve,Word / logic,39,Boolean Logic Gate Sandbox,New concept,,,logic gate puzzle offline,,,Connect logic gates to satisfy truth-table outputs,"Build AND, OR, and XOR circuits.",IR-508
+110,Reserve,Card / board / dice,52,Sueca,New concept,,,sueca jogo offline,,,Play four-player partner trick-taking,Offline partner and opponent bots.,IR-167
+111,Reserve,Word / logic,40,Regex Pattern Crossword,New concept,,,regex puzzle game,,,Fill a letter grid that satisfies multiple regular expressions,Crossword-like constraints teach pattern matching.,IR-510
+112,Reserve,Card / board / dice,53,Tute (Spanish Trick-Taking),New concept,,,tute juego offline,,,Win tricks with a 40-card Spanish deck,Cantes declarations are supported.,IR-166
+113,Reserve,Other,20,"Leaf, Bark & Tree Field Quiz",New concept,,,tree identification quiz,,,Match leaf silhouettes and bark patterns to trees,Offline tree-identification practice.,IR-518
+114,Reserve,Word / logic,41,Kanji Radical Assembler,New concept,,,kanji radical game,,,Combine semantic components into target kanji,Build characters from radicals.,IR-532
+115,Reserve,Card / board / dice,54,Tressette,New concept,,,tressette offline,,,Win tricks in a classic Italian no-trump game,Silent signal icons support table communication.,IR-168
+116,Reserve,Word / logic,42,Hangul Syllable Block Builder,New concept,,,hangul game offline,,,Combine Korean jamo into syllable blocks,Read and assemble spoken syllables.,IR-533
+117,Reserve,Card / board / dice,55,Sheepshead (Schafkopf),New concept,,,sheepshead offline,,,Call partners and play under a queen-and-jack trump hierarchy,Clear partner-call UI for a regional ruleset.,IR-156
+118,Reserve,Other,21,World History Timeline Sorter,New concept,,,history timeline game offline,,,Place events before or after timeline anchors,Scroll through historical eras and sourced events.,IR-519
+119,Reserve,Word / logic,43,Knot-Tying Step Puzzle,New concept,,,knot tying game offline,,,Arrange steps to form practical knots,"Visual bowline, clove-hitch, and figure-eight guides.",IR-543
+120,Reserve,Card / board / dice,56,President / Daifugō,New concept,,,president card game offline,,,Shed cards over rounds while social ranks change,Multi-round rank progression against offline opponents.,IR-162
+121,Reserve,Word / logic,44,Domino-Topple Layout Puzzle,New concept,,,domino topple puzzle,,,Place directional tiles so a single flick topples every piece,Plan a complete chain reaction.,IR-568
+122,Reserve,Card / board / dice,57,Hnefatafl (Viking Chess),New concept,,,hnefatafl viking chess,,,Move an asymmetric army to help the king escape,11x11 wooden boards with attacker and defender roles.,IR-176
+123,Reserve,Other,22,Fine Art Painting & Artist Quiz,New concept,,,art history quiz offline,,,"Identify artworks, artists, movements, and dates",Offline art-history question packs.,IR-520
+124,Reserve,Word / logic,45,Clockwork Gear Meshing,New concept,,,gear mechanism puzzle,,,Connect a drive shaft to target gears,Choose gear sizes and connect rotations.,IR-569
+125,Reserve,Card / board / dice,58,Royal Game of Ur,New concept,,,royal game of ur offline,,,Race pieces along the Mesopotamian rosette path,Rules inspired by an ancient race board.,IR-178
+126,Reserve,Word / logic,46,Pulley & Counterweight Lift,New concept,,,pulley physics puzzle,,,Route ropes and weights to balance cargo platforms,Solve force and balance arrangements.,IR-570
+127,Reserve,Card / board / dice,59,Hex (Connection Grid),New concept,,,hex board game offline,,,Connect opposite sides of a rhombus with unbroken path,Swap rule supports fair first-player balance.,IR-183
+128,Reserve,Other,23,Classical Composer Ear Quiz,New concept,,,classical music quiz offline,,,Identify a composer or era from a short excerpt,Ten-second offline audio clips; rights must be cleared.,IR-521
+129,Reserve,Word / logic,47,Ice-Floor Sliding Maze,New concept,,,ice sliding puzzle offline,,,Slide wall-to-wall on frictionless ice,Use obstacles to reach the exit.,IR-572
+130,Reserve,Card / board / dice,60,Fox and Geese,New concept,,,fox and geese offline,,,Use geese to corner one fox across a board,Classic Northern European asymmetric chase.,IR-192
+131,Reserve,Word / logic,48,2D Torus Row-Slide (Zipper),New concept,,,row slide logic puzzle,,,Slide full rows or columns around a wrapping board,Align shapes on a toroidal grid.,IR-575
+132,Reserve,Card / board / dice,61,Bagh-Chal (Tigers & Goats),New concept,,,bagh chal offline,,,Use goats to block tigers or tigers to capture goats,Asymmetric hunt across 25 intersections.,IR-191
+133,Reserve,Other,24,Cross-Stitch Embroidery Sim,New concept,,,cross stitch offline,,,Place thread stitches to complete patterns,Thread-pull audio and botanical designs.,IR-427
+134,Reserve,Word / logic,49,Tangled Rope Untier,New concept,,,untangle rope offline,,,Move pins until overlapping ropes are untangled,Clear visual knot feedback.,IR-557
+135,Reserve,Card / board / dice,62,Fanorona,New concept,,,fanorona offline,,,Capture pieces by approach or withdrawal,A Madagascar-origin capture system.,IR-190
+136,Reserve,Word / logic,50,Nut & Bolt Color Sorter,New concept,,,nut bolt sort offline,,,Unscrew and sort nuts onto matching bolts,Threaded interactions and color matching.,IR-551
+137,Reserve,Card / board / dice,63,Konane (Hawaiian Checkers),New concept,,,konane hawaiian checkers,,,Remove pieces by orthogonal jumps until no moves remain,Endgame puzzle-like capture sequence.,IR-194
+138,Reserve,Other,25,Stained-Glass Window Maker,New concept,,,stained glass puzzle offline,,,Fit colored glass pieces into a window pattern,Cut shards and connect them with lead lines.,IR-430
+139,Reserve,Word / logic,51,Shelf Goods Triple-Match,New concept,,,goods sort offline no wifi,,,Select matching sets of three goods to clear shelves,Cozy grocery sorting without timers.,IR-553
+140,Reserve,Card / board / dice,64,Surakarta,New concept,,,surakarta board game,,,Capture pieces by moving around curved corner tracks,Javanese loop-track movement.,IR-195
+141,Reserve,Word / logic,52,Lines 98 (Color Lines Retro),New concept,,,lines 98 offline,,,Move balls through open paths to form lines,Classic five-in-a-row clearing.,IR-565
+142,Reserve,Card / board / dice,65,Alquerque,New concept,,,alquerque board game,,,Jump and capture opposing pieces on a cross-pattern board,Medieval Spanish precursor to checkers.,IR-193
+143,Reserve,Other,26,Mediterranean Patio Mosaic,New concept,,,mosaic designer offline,,,Arrange colored tiles into a patio mosaic,"Terracotta, cobalt, and grout sound design.",IR-431
+144,Reserve,Word / logic,53,SameGame / Clickomania,New concept,,,samegame block pop offline,,,Remove connected same-color clusters,Plan clears to empty the board.,IR-566
+145,Reserve,Card / board / dice,66,Senet,New concept,,,senet ancient game,,,Race pieces across an ancient Egyptian board,Throwing-stick outcomes drive movement probability.,IR-177
+146,Reserve,Word / logic,54,Chain-Reaction Orb Grid,New concept,,,chain reaction game offline,,,Overload cells to trigger cascading captures,Corner and edge positions change propagation.,IR-567
+147,Reserve,Card / board / dice,67,Halma Square,New concept,,,halma board game,,,Jump chains of pieces from one corner to the other,Victorian corner-to-corner board strategy.,IR-182
+148,Reserve,Other,27,Symmetry Mandala Drawer,New concept,,,mandala drawing relaxing,,,Draw mirrored shapes using rotating brush patterns,Kaleidoscope symmetry and soothing chimes.,IR-449
+149,Reserve,Word / logic,55,Hexa Tile Stack & Merge,New concept,,,hexa sort offline,,,Drop hex stacks that flip or merge with neighbors,Cascade effects change adjacent tiles.,IR-559
+150,Reserve,Card / board / dice,68,Hong Kong Mahjong,New concept,tile-relay,,hong kong mahjong offline,,,Form a winning hand under Cantonese fan-scoring rules,Offline tables without online wait time.,IR-234
+151,Reserve,Word / logic,56,Screw & Bolt Unfastening Puzzle,New concept,,,screw puzzle offline,,,Remove screws and bolts in an order that frees the panels.,Mechanical interactions without pay-to-win progression.,IR-082
+152,Reserve,Card / board / dice,69,Sichuan Bloody Mahjong,New concept,tile-relay,,sichuan mahjong offline,,,Play void-suit mahjong after choosing a suit to discard,Play continues after the first player wins.,IR-236
+153,Reserve,Other,28,Pocket Bonsai & Terrarium Grower,New concept,,,cozy plant game offline,,,"Trim, mist, and shape a small plant or terrarium.",Growth can use the device clock without a network service.,IR-051
+154,Reserve,Word / logic,57,Unblock / Traffic Jam Escape,New concept,sliding-tiles,,unblock car puzzle,,,Slide vehicles to clear a path for the target vehicle.,"Board goals, move-par challenges, and a crisp visual style.",IR-083
+155,Reserve,Card / board / dice,70,Cuban Double-Nine Dominoes,Existing game mode,dominoes-table,11,domino cubano offline,,,Play partner dominoes from a 55-tile double-nine set,Tables tuned for LatAm and US Hispanic players.,IR-231
+156,Reserve,Word / logic,58,Minimalist Bridge Truss Physics,New concept,,,bridge builder offline,,,Place structural beams and test whether a bridge supports a load.,Blueprint visuals with stress feedback.,IR-088
+157,Reserve,Card / board / dice,71,Matador Dominoes,Existing game mode,dominoes-table,11,matador dominoes,,,Match pips that sum to seven or use a matador tile,Wild matador tiles alter the matching rule.,IR-232
+158,Reserve,Other,29,Quiet Birdwatching Sanctuary,New concept,,,cozy bird game offline,,,Place feeders and record visiting birds in a sanctuary.,Rare visitor log that works offline.,IR-059
+159,Reserve,Word / logic,59,Marble Contraption & Bumper Logic,New concept,,,physics ball puzzle offline,,,Place angled bumpers to guide a rolling marble to the goal.,Build-and-test routing with simple physics.,IR-090
+160,Reserve,Card / board / dice,72,Canfield Solitaire,Suite candidate,freecell-table,10,canfield solitaire offline,,,Move reserve and tableau cards to suit foundations,Casino-origin reserve-pile rules and quick deals.,IR-131
+161,Reserve,Word / logic,60,Pocket Conveyor & Factory Grid,New concept,,,factory game offline,,,Place conveyors and route resources across a small grid.,A lightweight automation puzzle with idle progression.,IR-063
+162,Reserve,Card / board / dice,73,Scorpion Solitaire,Suite candidate,freecell-table,10,scorpion solitaire,,,Build descending suit sequences in tableau stacks,Spider-like play with unrestricted deep-stack moves.,IR-134
+163,Reserve,Other,30,Offline Koi Pond & Aquarium,New concept,,,virtual aquarium game offline,,,"Feed fish, breed them, and decorate a small pond or tank.",A pocket aquarium that runs offline.,IR-054
+164,Reserve,Word / logic,61,Maze-Building Tower Defense (No Energy Caps),New concept,,,offline tower defense no wifi,tower defense,0,Place defenses and shape paths to stop enemy waves.,Open-grid mazing without energy caps.,IR-078
+165,Reserve,Card / board / dice,74,Gaps / Montana Solitaire,Suite candidate,freecell-table,10,montana gaps solitaire,,,Slide cards into empty spaces to order suit rows,Align 2-through-King runs across the tableau.,IR-147
+166,Reserve,Word / logic,62,Bouldering Route Puzzle,New concept,,,rock climbing puzzle game,,,Sequence hand and foot holds to reach a finish,Plan routes without forearm-stamina depletion.,IR-346
+167,Reserve,Card / board / dice,75,Accordion Solitaire,Suite candidate,freecell-table,10,accordion solitaire,,,Collapse a card ribbon by matching rank or suit,Move cards left across a 52-card line.,IR-132
+168,Reserve,Other,31,Zen Sand Garden & Rock Stacker,New concept,,,zen garden game offline,,,Rake sand patterns and stack stones in a small garden.,Tactile rake physics with ambient rain audio.,IR-052
+169,Reserve,Word / logic,63,Courier Parcel Route Optimizer,New concept,,,delivery route puzzle,,,Plan parcel delivery loops through changing city traffic,Optimize route length and timing.,IR-372
+170,Reserve,Card / board / dice,76,Aces Up (Idiot's Delight),Suite candidate,freecell-table,10,aces up solitaire,,,Remove lower cards from four active piles,Clear down to four Aces in a quick round.,IR-143
+171,Reserve,Word / logic,64,Origami Paper-Fold Puzzle,New concept,,,origami puzzle offline,,,Fold a square through a sequence to match a shape,Exact fold order creates geometric silhouettes.,IR-428
+172,Reserve,Card / board / dice,77,Clock Patience,Suite candidate,freecell-table,10,clock solitaire offline,,,Flip cards around a twelve-hour dial,Fast card-reveal relaxation loop.,IR-133
+173,Reserve,Other,32,Tactile Pottery Wheel & Glaze Studio,New concept,,,pottery game offline,,,"Shape clay with a finger, then choose and apply a glaze.",One-finger sculpting with a firing/finish step.,IR-058
+174,Reserve,Word / logic,65,Cozy Knitting Stitch Puzzle,New concept,,,knitting game offline,,,Follow knit and purl rows to complete garments,Pattern-following puzzle with finished clothing.,IR-442
+175,Reserve,Card / board / dice,78,La Belle Lucie (Fan),Suite candidate,freecell-table,10,la belle lucie solitaire,,,Build foundations from three-card fan piles,One final merci draw adds a constrained extra deal.,IR-140
+176,Reserve,Word / logic,66,Locked-Room Text Escape,New concept,,,text escape room offline,,,Inspect objects and combine clues to escape a room,Parser and tap interactions with concise prose.,IR-451
+177,Reserve,Card / board / dice,79,Beleaguered Castle,Suite candidate,freecell-table,10,beleaguered castle solitaire,,,Move open-information tableau cards to four central foundations,All cards are visible around four central Aces.,IR-138
+178,Reserve,Other,33,Botanical Nursery Greenhouse,New concept,,,plant shop tycoon offline,,,Grow rare plants and fulfill florist orders,Cross-pollinate succulents and manage inventory.,IR-414
+179,Reserve,Word / logic,67,Noir Murder Deduction Board,Existing game mode,daily-logic-mystery,,detective board game offline,,,"Connect suspects, motives, and evidence to solve a case",A visual evidence board supports deduction.,IR-452
+180,Reserve,Card / board / dice,80,Calculation (Broken Intervals),Suite candidate,freecell-table,10,calculation solitaire,,,Build foundations in fixed arithmetic sequences,"Use +1, +2, +3, and +4 intervals from each starting rank.",IR-137
+181,Reserve,Word / logic,68,Cold-Case Evidence Sorter,Existing game mode,daily-logic-mystery,,cold case detective offline,,,"Cross-reference transcripts, receipts, and maps",Identify a culprit by linking documents.,IR-453
+182,Reserve,Card / board / dice,81,Seahaven Towers,Suite candidate,freecell-table,10,seahaven towers solitaire,,,Move cards among ten columns and four reserve towers,High-solvability layout with open planning.,IR-149
+183,Reserve,Other,34,Beekeeping & Honey Apiary,New concept,,,beekeeping game offline,,,Place hives and bottle honey varieties,Wildflower locations shape honey output.,IR-415
+184,Reserve,Word / logic,69,Lost-Language Ruin Translator,New concept,,,language decoding mystery,,,Infer a glyph alphabet from murals and context,Translation puzzle without an external dictionary.,IR-464
+185,Reserve,Card / board / dice,82,Monte Carlo Pairs,Suite candidate,freecell-table,10,monte carlo solitaire,,,Remove adjacent same-rank pairs and compact the grid,A 5x5 layout creates new matching opportunities after each clear.,IR-145
+186,Reserve,Word / logic,70,Museum Heist Blueprint,New concept,,,heist planning puzzle,,,Plan routes around patrols and alarms,Time patrol loops to attempt a zero-trace theft.,IR-465
+187,Reserve,Card / board / dice,83,Bisley Solitaire,Suite candidate,freecell-table,10,bisley solitaire,,,Build Aces upward and Kings downward by suit,Opposing foundations meet near the middle ranks.,IR-148
+188,Reserve,Other,35,Butterfly Sanctuary Garden,New concept,,,butterfly garden offline,,,Plant host and nectar flowers to attract species,Catalog seasonal visitors.,IR-437
+189,Reserve,Word / logic,71,Alibi Timeline Contradiction,Existing game mode,daily-logic-mystery,,alibi logic mystery,,,Compare witness timelines and identify an inconsistency,Clock clues reveal who lied about a specific time.,IR-466
+190,Reserve,Card / board / dice,84,Australian Patience,Suite candidate,freecell-table,10,australian patience,,,Build foundations using Yukon-like tableau moves,Klondike-Yukon hybrid with single-card waste draws.,IR-141
+191,Reserve,Word / logic,72,Pirate Cipher Map Hunt,New concept,,,treasure riddle game offline,,,Use bearings and riddles to locate treasure,Cipher clues on aged maps.,IR-472
+192,Reserve,Card / board / dice,85,Osmosis (Treasure Trove),Suite candidate,freecell-table,10,osmosis solitaire,,,Move cards onto suit-mirrored foundations,Foundation access unlocks only after rank matches.,IR-142
+193,Reserve,Other,36,Model Train Table Sandbox,New concept,,,model train builder offline,,,Lay miniature tracks and build a small landscape,Tunnels and alpine villages decorate the train table.,IR-434
+194,Reserve,Word / logic,73,Cozy Village Gossip Sleuth,Existing game mode,daily-logic-mystery,,cozy mystery game offline,,,Solve gentle local theft and missing-item cases,Warm humor and low-stakes mysteries.,IR-473
+195,Reserve,Card / board / dice,86,Alhambra Solitaire,Suite candidate,freecell-table,10,alhambra solitaire,,,Build ascending and descending foundations across two decks,Dual-direction foundations share the card layout.,IR-146
+196,Reserve,Word / logic,74,1-Minute Daily Whodunit,Existing game mode,daily-logic-mystery,,short detective puzzles,,,Solve a compact crime logic card,Bite-sized cases designed for a short break.,IR-475
+197,Reserve,Card / board / dice,87,Cruel Solitaire,Suite candidate,freecell-table,10,cruel solitaire offline,,,Build suit foundations using fixed-order redeals,"Redeals preserve card order, rewarding planning.",IR-139
+198,Reserve,Other,37,Quiet Florist Bouquet Shop,New concept,,,flower arranging game offline,,,Arrange stems to match a client's mood card,No-timer bouquet requests.,IR-432
+199,Reserve,Word / logic,75,Stuck-Elevator Escape Micros,New concept,,,quick escape room offline,,,Solve a mechanical escape puzzle in a short session,Ten self-contained five-minute rooms.,IR-474
+200,Reserve,Card / board / dice,88,Bezique,New concept,pinochle-parlor,,bezique card game,,,Meld combinations and win tricks in a two-player duel,Classic 19th-century card play.,IR-171
+201,Reserve,Word / logic,76,Pocket Courtroom Cross-Exam,New concept,,,courtroom detective offline,,,Spot contradictions and present exhibits in court,Testimony logic drives each case.,IR-457
+202,Reserve,Card / board / dice,89,"Ship, Captain & Crew",New concept,,,ship captain crew dice,,,"Roll in sequence to secure ship, captain, and crew",Roll for 6-5-4 before banking cargo points.,IR-219
+203,Reserve,Other,38,Used Bookstore Curator,New concept,,,bookstore simulator offline,,,"Buy book lots, price rare editions, and arrange shelves",Estate-crate discovery and book curation.,IR-405
+204,Reserve,Word / logic,77,10-Minute Time-Loop Fiction,New concept,,,time loop text adventure,,,Repeat a short story loop while carrying learned knowledge,A brief loop puzzle whose solution changes over repeats.,IR-462
+205,Reserve,Card / board / dice,90,Pig / Greed Dice,New concept,,,pig dice game offline,,,Roll and bank points before a bust wipes the turn,Risk-profiled bots race to 100.,IR-205
+206,Reserve,Word / logic,78,Medieval Apothecary Mystery,New concept,,,herbalist mystery game,,,Match plants and symptoms to solve village cases,Ailment clues guide plant identification.,IR-471
+207,Reserve,Card / board / dice,91,Offline Bunco Party,New concept,,,bunco dice offline,,,Play target-number rounds and total team scores,Automated table rotations and quick tallying.,IR-206
+208,Reserve,Other,39,Fossil Dig & Museum Curator,New concept,,,museum tycoon offline,,,Excavate fossils and design museum exhibits,Arrange skeletons to attract visitors.,IR-424
+209,Reserve,Word / logic,79,Haunted Lighthouse Mystery,New concept,,,lighthouse escape offline,,,Explore static scenes and solve room puzzles,Atmospheric point-and-click setting.,IR-454
+210,Reserve,Card / board / dice,92,Classic Poker Dice,Existing game mode,yatzy-veranda,5,poker dice offline,,,Roll five dice to form poker combinations,Play against AI bankrolls.,IR-221
+211,Reserve,Word / logic,80,Midnight Express Compartment,New concept,,,train mystery game offline,,,Search train cars and question passengers,Solve a mystery before the train reaches Paris.,IR-455
+212,Reserve,Card / board / dice,93,Threes / Tripps (Low-Score),New concept,,,threes dice game offline,,,Keep a die each roll and minimize the total,Threes count as zero under the scoring rules.,IR-222
+213,Reserve,Other,40,Pure Bubble Shooter,New concept,,,bubble shooter offline no ads,,,Aim and pop groups of matching bubbles,Bank shots without forced interstitials.,IR-561
+214,Reserve,Word / logic,81,Submarine Black-Box Mystery,New concept,,,mystery log game offline,,,Reconstruct a crew's final hours from sonar records,Investigate logs from a sunken submarine.,IR-459
+215,Reserve,Card / board / dice,94,Balut Dice,Existing game mode,yatzy-veranda,5,balut dice game,,,Roll five dice into a variant scorecard,Strategic expatriate-club scorecard rules.,IR-220
+216,Reserve,Word / logic,82,Derelict Station Terminal,New concept,,,sci fi text mystery offline,,,Read crew messages and logs to uncover sabotage,Offline terminal interface exposes evidence gradually.,IR-460
+217,Reserve,Card / board / dice,95,2-Player Sprouts (Pen-Paper),New concept,,,sprouts pen paper game,,,Draw curves between dots and add new dots,Continue until no legal move remains.,IR-581
+218,Reserve,Other,41,Classic Match-3 (No Lives),New concept,,,match 3 offline no lives,match 3,0,Swap neighboring gems to form matches,Endless play without heart timers.,IR-564
+219,Reserve,Word / logic,83,Found-Phone Text Mystery,New concept,,,found phone mystery offline,,,Search a simulated phone for clues in photos and drafts,An offline phone interface reveals a story.,IR-470
+220,Reserve,Card / board / dice,96,2-Player Nim Matchsticks,New concept,,,nim matchstick game,,,Remove sticks from rows without taking the final one,Choose one to N sticks per row.,IR-582
+221,Reserve,Word / logic,84,Forensic Lab Crime Matcher,New concept,,,forensic detective game,,,"Compare fibers, shoe prints, and fingerprints",Offline evidence matching.,IR-456
+222,Reserve,Card / board / dice,97,Roll-and-Write City Grid,New concept,,,roll and write city offline,,,"Draft dice to draw parks, shops, and transit lines",Build a city plan on a compact grid.,IR-208
+223,Reserve,Other,42,Clean Neon Brick Breaker,New concept,,,brick breaker offline no ads,,,Bounce a ball to break bricks and clear levels,Target 60fps with no energy timers or popups.,IR-276
+224,Reserve,Word / logic,85,Cold-War Dead-Drop Thriller,New concept,,,spy mystery game offline,,,Decode messages and verify identities using dossiers,Microdots and identity evidence.,IR-458
+225,Reserve,Card / board / dice,98,Roll-and-Write Rail Network,New concept,,,railroad roll and write,,,Connect exits using rolled track shapes,Route tracks across a 7x7 grid.,IR-210
+226,Reserve,Word / logic,86,Victorian Occult Investigator,New concept,,,victorian mystery offline,,,Catalog folklore clues across London houses,Foggy setting with clue-led investigation.,IR-463
+227,Reserve,Card / board / dice,99,Roll-and-Write Greenhouse,New concept,,,cozy roll and write,,,Use seasonal dice to plant matching flower rows,Plant planning with seasonal constraints.,IR-211
+228,Reserve,Other,43,Haptic Retro Snake,New concept,,,classic snake offline,,,Steer a growing snake around a board,Swipe or D-pad control with optional wall-wrap modes.,IR-278
+229,Reserve,Word / logic,87,Classic Fantasy Gamebook,New concept,,,fantasy gamebook offline,,,"Roll dice, manage inventory, and choose story branches",A 400-section branching adventure.,IR-461
+230,Reserve,Card / board / dice,100,Countryside Tile Placement,New concept,,,tile placement board game offline,,,"Place landscape tiles to extend roads, castles, and cloisters",Compete against bots in a countryside tile world.,IR-239
+231,Reserve,Word / logic,88,Arrow-Block Robot Coding,New concept,,,kids coding puzzle offline,,,Arrange direction tiles to guide a robot,"Left, right, and forward sequences teach basic commands.",IR-491
+232,Reserve,Other,44,Classic Mechanical Pinball,New concept,,,classic pinball offline,,,Use flippers to keep a steel ball in play,"Ramps, drop targets, and tilt physics.",IR-305
+233,Reserve,Word / logic,89,Vector Trajectory Physics Lab,New concept,,,physics trajectory puzzle,,,Adjust launch vectors to pass through gravity wells,Solve trajectories using vector and gravity constraints.,IR-513
+234,Reserve,Word / logic,90,Optics Lens & Prism Lab,New concept,,,optics puzzle offline,,,Place lenses and prisms to focus a light ray,"Convex, concave, and refractive pieces.",IR-514
+235,Reserve,Other,45,Tabletop Foosball AI,New concept,,,foosball offline,,,Slide rods and flick players to score goals,Smooth rod movement and bank shots.,IR-315
+236,Reserve,Word / logic,91,Top-Down Parallel Parking,New concept,,,parallel parking game offline,,,Steer into tight parking spaces,Wheel-angle guides and zero-scrape scoring.,IR-351
+237,Reserve,Word / logic,92,Warehouse Forklift Operator,New concept,,,forklift simulator offline,,,"Lift, tilt, and stack pallets",Par scoring for time and damage.,IR-353
+238,Reserve,Other,46,Wind & Gravity Archery,New concept,,,archery game offline,,,Aim and release arrows at distant targets,Wind and gravity shape each shot.,IR-317
+239,Reserve,Word / logic,93,2D Air Traffic Control,New concept,,,air traffic control offline,,,Route aircraft into holding patterns and landing paths,Draw vectors while avoiding mid-air conflicts.,IR-361
+240,Reserve,Word / logic,94,Harbor Traffic Control,New concept,,,harbor control game offline,,,Guide ships to matching color-coded piers,"Coordinate ferries, yachts, and tankers.",IR-362
+241,Reserve,Other,47,Disc Golf Course Sim,New concept,,,disc golf offline,,,Choose a disc and throw toward a basket,Hyzer and anhyzer flight options.,IR-318
+242,Reserve,Word / logic,95,Retro Grid Taxi Dispatch,New concept,,,taxi driver game offline,,,Plan a taxi route through one-way streets,Memorize the street grid while meeting fare timers.,IR-364
+243,Reserve,Word / logic,96,Snowplow Winter Clearing,New concept,,,snowplow simulator offline,,,Clear snowdrifts from mountain roads,Finish road sections before dawn.,IR-365
+244,Reserve,Other,48,Backyard Croquet,New concept,,,croquet game offline,,,Route balls through wickets and knock opponents away,Offline tactical roquet play.,IR-320
+245,Reserve,Word / logic,97,Port Container Crane Sim,New concept,,,crane operator offline,,,Lift and stack cargo containers,Manage cable pendulum sway.,IR-366
+246,Reserve,Word / logic,98,Ocean Shipping Container Sim,New concept,,,shipping tycoon offline,,,Charter cargo vessels and manage routes,Global commodity rates affect shipping choices.,IR-418
+247,Reserve,Other,49,Backyard Cornhole Toss,New concept,,,cornhole offline,,,Toss beanbags onto or through a raised board,Wind gauges affect slide and air-mail shots.,IR-312
+248,Reserve,Word / logic,99,Solar & Wind Power Grid Sim,New concept,,,power grid simulator offline,,,"Balance renewable production, storage, and demand",Daylight peaks interact with battery capacity.,IR-420
+249,Reserve,Word / logic,100,Cinema Multiplex Scheduler,New concept,,,cinema tycoon offline,,,Assign films to screens and choose showtimes and prices,Match screen size and schedule to audience demand.,IR-409
+250,Reserve,Other,50,Sailing Regatta Tactics,New concept,,,sailing regatta offline,,,Tack upwind and round buoys under changing wind,Read wind shifts and choose race lines.,IR-347

@@ -2,6 +2,8 @@
 
 ## Mission
 
+Read [Game Foundry strategy](strategy.md) before choosing which games to improve, testing distribution or expanding the portfolio. It explains how we adapt PlaySimple’s model and when to stop.
+
 Build **distinctive, accessible, mobile-first games for adults aged 40 and older** from **verified user-search demand and observed player needs**. The optimization target is validated long-term portfolio value, not game count or lines of code.
 
 ## Key criterion: better than similar games in the market (founder, 2026-12-15)
