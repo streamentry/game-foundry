@@ -8,7 +8,7 @@
   "apple": {
     "name": "Quiet Shot",
     "subtitle": "One-shot mirror puzzle",
-    "description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 200 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached.",
+    "description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 200 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "ricochet,ray,mirror,aim,physics,puzzle,spatial",
     "release_notes": "Version 1.0.2: after a miss, a faint dashed line keeps your last shot on the board while you aim again. A short note lists the angles you already tried on this board. A solved board now lights up: rings around each target and a glow on the mirrors the ball touched. Screen readers now describe the board and your last shot. Text now names the cream mirror bars and the amber trail correctly.",
     "support_url": "https://runlumi.app/games/quiet-shot/",
@@ -17,7 +17,7 @@
   "google_play": {
     "title": "Quiet Shot",
     "short_description": "Aim once, predict reflections, and clear each board.",
-    "full_description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 200 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached.",
+    "full_description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 200 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": "https://runlumi.app/games/quiet-shot/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"

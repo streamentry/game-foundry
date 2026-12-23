@@ -23,7 +23,7 @@
  "google_play": {
   "title": "Backgammon Table: Offline",
   "short_description": "Offline Backgammon vs the computer. No ads, no timer, no account.",
-  "full_description": "Play classic backgammon against the computer, offline, with no ads, no timer and no account.\n\nThree levels, a clear board with lit legal moves, drawn dice, hints that show the move and say why, optional automatic single moves, and unlimited undo within your turn. Large points, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device.",
+  "full_description": "Play classic backgammon against the computer, offline, with no ads, no timer and no account.\n\nThree levels, a clear board with lit legal moves, drawn dice, hints that show the move and say why, optional automatic single moves, and unlimited undo within your turn. Large points, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
   "support_url": "https://runlumi.app/games/backgammon-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
