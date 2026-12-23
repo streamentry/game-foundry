@@ -5,7 +5,10 @@
    (which shelf a game sits on), never decoration alone. Games keep their own design; this file
    styles only the catalog site. Body text is 18 px and up. */
 
-@font-face{font-family:"Geist";src:url("fonts/geist-wght.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+/* One file per script group; a browser fetches only those a page needs. Ranges match site_fonts.py. */
+@font-face{font-family:"Geist";src:url("fonts/geist-wght.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2032-2033,U+203A,U+2190-2193,U+2212}
+@font-face{font-family:"Geist";src:url("fonts/geist-latin-ext.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+0100-0113,U+0116-012B,U+012E-0137,U+0139-013E,U+0141-0148,U+014A-014D,U+0150-017E,U+018F,U+0192,U+01A0-01A1,U+01AF-01B0,U+01CD-01CE,U+01E4-01E9,U+0218-021B,U+0237,U+0259,U+0300-0304,U+0306-030C,U+0312,U+031B,U+0323,U+0326-0328,U+0335-0338,U+1E20-1E21,U+1E80-1E85,U+1E9E,U+1EA0-1EF9,U+20AA,U+20AC,U+20B1,U+20B4,U+20B9,U+20BD,U+A78B-A78C}
+@font-face{font-family:"Geist";src:url("fonts/geist-cyrillic.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+0400-045F,U+0462-0463,U+046A-046B,U+0472-0475,U+0490-0493,U+0496-0497,U+049A-049B,U+04A2-04A3,U+04AE-04B3,U+04B6-04B7,U+04BA-04BB,U+04C0,U+04CF,U+04D8-04D9,U+04E2-04E3,U+04E8-04E9,U+04EE-04EF,U+2116}
 
 :root{
   /* Canonical Lumi colors; do not change these values here. */
@@ -39,8 +42,8 @@ img{max-width:100%;height:auto}
 a{color:var(--link);text-underline-offset:.18em;text-decoration-thickness:1px}
 a:hover{color:var(--lumi-blue-hover);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:var(--radius-s)}
-.skip{position:absolute;left:-999px;top:0;background:var(--heading);color:var(--surface-white);padding:.6rem 1rem;border-radius:var(--radius-m);z-index:30}
-.skip:focus{left:1rem;top:1rem}
+.skip{position:absolute;inset-inline-start:0;top:0;transform:translateY(-200%);background:var(--heading);color:var(--surface-white);padding:.6rem 1rem;border-radius:var(--radius-m);z-index:30}
+.skip:focus{inset-inline-start:1rem;top:1rem;transform:none}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.12;letter-spacing:-.025em;color:var(--heading);text-wrap:balance;overflow-wrap:break-word}
 h1{font-weight:560;letter-spacing:-.05em;line-height:1.08}
 h1{font-size:var(--step-3);margin:.25rem 0 .5rem}
@@ -68,7 +71,7 @@ p{margin:0 0 var(--space-2)}
 /* Breadcrumbs and kickers */
 .crumbs{margin:var(--space-3) 0 0;font-size:1rem;color:var(--muted)}
 .crumbs ol{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem;margin:0;padding:0}
-.crumbs li+li::before{content:"›";margin-right:.35rem;color:var(--muted)}
+.crumbs li+li::before{content:"›";margin-inline-end:.35rem;color:var(--muted)}
 .crumbs a{color:var(--muted)}
 .kicker{font:600 .9rem/1.3 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
 
@@ -89,7 +92,7 @@ p{margin:0 0 var(--space-2)}
 .promise strong{display:block;font:600 var(--step-1)/1.2 var(--display);color:var(--heading)}
 .promise span{display:block;color:var(--muted);font-size:1rem;line-height:1.45;margin-top:.2rem}
 .jump{display:flex;flex-wrap:wrap;gap:.5rem;margin:var(--space-3) 0 0;padding:0;list-style:none}
-.jump a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.35rem .95rem;background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:var(--radius-m);color:var(--heading);font-weight:600;font-size:1rem;text-decoration:none;transition:box-shadow var(--duration-fast) var(--ease-out)}
+.jump a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.35rem .95rem;background:var(--card);border:1px solid var(--rule);border-inline-start:3px solid var(--accent);border-radius:var(--radius-m);color:var(--heading);font-weight:600;font-size:1rem;text-decoration:none;transition:box-shadow var(--duration-fast) var(--ease-out)}
 .jump a:hover{box-shadow:var(--shadow);color:var(--heading)}
 .jump small{font-weight:400;font-size:.9rem;color:var(--muted)}
 
@@ -117,7 +120,7 @@ p{margin:0 0 var(--space-2)}
 .answer{font-size:var(--step-1);line-height:1.5;margin:0}
 .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.45rem;margin:0;padding:0}
 .chips li{padding:.3rem .75rem;border-radius:999px;background:var(--card);border:1px solid var(--rule);font-size:.95rem;font-weight:600;color:var(--heading)}
-.chips li::before{content:"✓";color:var(--accent);margin-right:.4rem}
+.chips li::before{content:"✓";color:var(--accent);margin-inline-end:.4rem}
 .get{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:.55rem 1.25rem;border-radius:var(--radius-m);background:var(--lumi-blue);color:var(--surface-white);box-shadow:var(--shadow-button);text-decoration:none;font-weight:600;line-height:1.15;transition:transform var(--duration-fast) var(--ease-out),background-color var(--duration-fast) var(--ease-out)}
 .btn:hover{transform:translateY(-1px);background:var(--lumi-blue-hover);color:var(--surface-white)}
@@ -137,8 +140,8 @@ p{margin:0 0 var(--space-2)}
 .section>h2{padding-top:.75rem;border-top:1px solid var(--rule-strong)}
 .steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:1rem}
 .steps li{counter-increment:step;display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;align-items:start}
-.steps li::before{content:counter(step);font:500 2.1rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--accent);text-align:right}
-.ticks{margin:0;padding-left:1.25rem}
+.steps li::before{content:counter(step);font:500 2.1rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--accent);text-align:end}
+.ticks{margin:0;padding-inline-start:1.25rem}
 .ticks li{margin-bottom:.5rem}
 .ticks li::marker{color:var(--accent)}
 .facts{display:grid;grid-template-columns:minmax(8rem,auto) 1fr;margin:0;border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong)}
@@ -158,7 +161,7 @@ p{margin:0 0 var(--space-2)}
 .prose{padding:var(--space-3) 0 var(--space-4)}
 .prose.hub-intro{margin-inline:0;padding-bottom:var(--space-3)}
 .prose h2{margin-top:var(--space-4)}
-.prose ul{padding-left:1.25rem}
+.prose ul{padding-inline-start:1.25rem}
 .prose li{margin-bottom:.4rem}
 .lede{font-size:var(--step-1);line-height:1.45}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.75rem;margin:var(--space-3) 0;padding:0;list-style:none}
@@ -175,8 +178,24 @@ p{margin:0 0 var(--space-2)}
 .colophon a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
 .colophon .legal{margin-top:var(--space-3);font-size:.95rem}
 
-@media (max-width:36rem){.masthead{position:relative;top:auto}}
-@media (max-width:23rem){.masthead .wrap{flex-wrap:wrap;row-gap:0;padding-block:.25rem}.masthead nav{margin-left:-.45rem}}
+/* Languages: the footer links on every page, and the note on machine-translated pages. */
+.langs{margin-top:var(--space-3)}
+/* System fonts here: these names use many scripts, and Geist would fetch every subset on every page. */
+.colophon .langs ul{display:flex;flex-wrap:wrap;gap:0 1.1rem;font-family:"Noto Sans",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.colophon .langs li{margin:0}
+.colophon .langs a{min-width:44px}
+.colophon .langs a[aria-current="true"]{color:var(--heading);font-weight:600;text-decoration:none}
+.mt-note{width:min(100% - 2rem,72rem);margin:var(--space-2) auto 0;padding:.6rem .9rem;border:1px solid var(--rule);border-inline-start:3px solid var(--accent);border-radius:var(--radius-m);background:var(--card);font-size:1rem;line-height:1.5}
+
+/* Scripts without capitals or Latin tracking, and scripts with tall marks, need their own rhythm. */
+:is(:lang(zh),:lang(ja),:lang(ko),:lang(ar),:lang(hi)) :is(h1,h2,h3,.kicker,.brand,.promise strong){letter-spacing:normal}
+:is(:lang(zh),:lang(ja),:lang(ko)) :is(h1,h2,h3){line-height:1.25}
+:lang(ja) :is(h1,h2,h3){word-break:auto-phrase}
+:is(:lang(ar),:lang(hi)) :is(h1,h2,h3,.promise strong){line-height:1.4}
+:lang(vi) :is(h1,h2,h3,.promise strong){line-height:1.25}
+
+@media (max-width:36rem){.masthead{position:relative;top:auto}.masthead .wrap{flex-wrap:wrap;row-gap:0}.masthead nav a{white-space:nowrap}}
+@media (max-width:23rem){.masthead .wrap{flex-wrap:wrap;row-gap:0;padding-block:.25rem}.masthead nav{margin-inline-start:-.45rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.btn:hover,.cards a:hover{transform:none}}
 @media (forced-colors:active){.chips li,.cards a,.btn,.masthead,.jump a,.why,.help{border:1px solid CanvasText}}
 @media print{.masthead nav,.get,.shots,.colophon{display:none}body{background:#fff;color:#000}}

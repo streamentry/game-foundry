@@ -1,0 +1,1221 @@
+{
+ "lang": "fr-FR",
+ "review": "machine",
+ "entries": {
+  "shell.skip": {
+   "en": "Skip to content",
+   "text": "Aller au contenu"
+  },
+  "shell.llms_title": {
+   "en": "Summary for AI assistants",
+   "text": "Résumé pour les assistants IA"
+  },
+  "nav.main": {
+   "en": "Main",
+   "text": "Principal"
+  },
+  "nav.games": {
+   "en": "Games",
+   "text": "Jeux"
+  },
+  "nav.about": {
+   "en": "About",
+   "text": "À propos"
+  },
+  "nav.breadcrumb": {
+   "en": "Breadcrumb",
+   "text": "Fil d’Ariane"
+  },
+  "footer.types": {
+   "en": "Games by type",
+   "text": "Jeux par type"
+  },
+  "footer.all": {
+   "en": "All games",
+   "text": "Tous les jeux"
+  },
+  "footer.browser": {
+   "en": "Play free games in your browser",
+   "text": "Jouez à des jeux gratuits dans votre navigateur"
+  },
+  "footer.about": {
+   "en": "About us and how we test",
+   "text": "Qui nous sommes et comment nous testons"
+  },
+  "footer.privacy": {
+   "en": "Privacy policy",
+   "text": "Politique de confidentialité"
+  },
+  "footer.terms": {
+   "en": "Terms of service",
+   "text": "Conditions d’utilisation"
+  },
+  "footer.help": {
+   "en": "Help",
+   "text": "Aide"
+  },
+  "footer.help_text": {
+   "en": "Questions or a problem with a game? Email {email}. We read every message.",
+   "text": "Une question ou un problème avec un jeu ? Écrivez à {email}. Nous lisons tous les messages."
+  },
+  "footer.legal": {
+   "en": "Published by {publisher}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.",
+   "text": "Édité par {publisher}, Singapour. Jeux gratuits, sans publicité ni achats. Les jeux envoient des statistiques d’utilisation anonymes que vous pouvez désactiver."
+  },
+  "footer.languages": {
+   "en": "Languages",
+   "text": "Langues"
+  },
+  "machine.note": {
+   "en": "This page was translated by AI and has not been reviewed by a person. {a}Read the English page{/a}.",
+   "text": "Cette page a été traduite par une IA et n’a pas été relue par une personne. {a}Lire la page en anglais{/a}."
+  },
+  "analytics.note": {
+   "en": "This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. {a}Google privacy policy{/a}.",
+   "text": "Ce site utilise Google Analytics sur toutes les pages pour compter les visites. Les URL des pages sont envoyées sans paramètres de requête ni fragment. Google peut utiliser des cookies et traiter des données sur l’appareil et l’utilisation. {a}Politique de confidentialité de Google{/a}."
+  },
+  "card.in_review": {
+   "en": "In store review",
+   "text": "En cours de validation par la boutique"
+  },
+  "date.full": {
+   "en": "{day} {month} {year}",
+   "text": "{day} {month} {year}"
+  },
+  "month.1": {
+   "en": "January",
+   "text": "janvier"
+  },
+  "month.2": {
+   "en": "February",
+   "text": "février"
+  },
+  "month.3": {
+   "en": "March",
+   "text": "mars"
+  },
+  "month.4": {
+   "en": "April",
+   "text": "avril"
+  },
+  "month.5": {
+   "en": "May",
+   "text": "mai"
+  },
+  "month.6": {
+   "en": "June",
+   "text": "juin"
+  },
+  "month.7": {
+   "en": "July",
+   "text": "juillet"
+  },
+  "month.8": {
+   "en": "August",
+   "text": "août"
+  },
+  "month.9": {
+   "en": "September",
+   "text": "septembre"
+  },
+  "month.10": {
+   "en": "October",
+   "text": "octobre"
+  },
+  "month.11": {
+   "en": "November",
+   "text": "novembre"
+  },
+  "month.12": {
+   "en": "December",
+   "text": "décembre"
+  },
+  "home.title": {
+   "en": "Offline Puzzle, Card and Board Games, No Ads | Streamentry",
+   "text": "Puzzles, cartes et plateau hors ligne sans pub | Streamentry"
+  },
+  "home.description": {
+   "en": "{count} free offline games for iPhone, iPad and Android. No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
+   "text": "{count} jeux gratuits hors ligne, iPhone, iPad et Android. Sans pub ni compte. Nos statistiques comptent les appareils actifs par mois ; désactivables."
+  },
+  "home.og_alt": {
+   "en": "{site} game icons",
+   "text": "Icônes des jeux {site}"
+  },
+  "home.list_name": {
+   "en": "{site} games",
+   "text": "Jeux {site}"
+  },
+  "home.kicker": {
+   "en": "{count} free games · iPhone, iPad and Android",
+   "text": "{count} jeux gratuits · iPhone, iPad et Android"
+  },
+  "home.h1": {
+   "en": "Puzzle, card and board games that work offline",
+   "text": "Puzzles, jeux de cartes et de plateau qui fonctionnent hors ligne"
+  },
+  "home.lede": {
+   "en": "Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.",
+   "text": "Des jeux classiques rendus calmes et lisibles : sans publicité, sans pression du chronomètre et sans compte. Chaque page explique les règles appliquées par le jeu, pour que vous sachiez ce que vous obtenez avant de télécharger."
+  },
+  "home.p1.title": {
+   "en": "No ads, ever",
+   "text": "Jamais de publicité"
+  },
+  "home.p1.text": {
+   "en": "Free to play, with no in-app purchases or subscriptions.",
+   "text": "Gratuits, sans achats intégrés ni abonnements."
+  },
+  "home.p2.title": {
+   "en": "Works offline",
+   "text": "Fonctionne hors ligne"
+  },
+  "home.p2.text": {
+   "en": "On a plane, on a train, with Wi-Fi off.",
+   "text": "En avion, en train, avec le Wi-Fi coupé."
+  },
+  "home.p3.title": {
+   "en": "No accounts",
+   "text": "Aucun compte"
+  },
+  "home.p3.text": {
+   "en": "Games send anonymous usage statistics you can switch off in Settings. {a}Privacy policy{/a}",
+   "text": "Les jeux envoient des statistiques d’utilisation anonymes que vous pouvez désactiver dans les réglages. {a}Politique de confidentialité{/a}"
+  },
+  "home.types": {
+   "en": "Game types",
+   "text": "Types de jeux"
+  },
+  "hub.kicker": {
+   "en": "{count} free games",
+   "text": "{count} jeux gratuits"
+  },
+  "hub.og_alt": {
+   "en": "{name} icons",
+   "text": "Icônes : {name}"
+  },
+  "about.title": {
+   "en": "About Streamentry Puzzles: Who Makes the Games and How We Test",
+   "text": "À propos de Streamentry Puzzles : nos jeux et nos tests"
+  },
+  "about.description": {
+   "en": "Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) and the automated tests each game passes before release.",
+   "text": "Qui crée les jeux Streamentry Puzzles, ce que promet chaque jeu (sans pub, hors ligne, sans compte) et les tests automatisés réussis avant publication."
+  },
+  "about.crumb": {
+   "en": "About",
+   "text": "À propos"
+  },
+  "about.page_name": {
+   "en": "About {site}",
+   "text": "À propos de {site}"
+  },
+  "about.kicker": {
+   "en": "About us",
+   "text": "Qui nous sommes"
+  },
+  "about.h1": {
+   "en": "Calm, readable games that respect your time",
+   "text": "Des jeux calmes et lisibles qui respectent votre temps"
+  },
+  "about.lede": {
+   "en": "{site} is a small catalog of familiar puzzle, card, board and word games, made by {publisher}, a software company in Singapore. We make the classic games people already love, and we make them quieter, clearer and kinder to play.",
+   "text": "{site} est un petit catalogue de jeux familiers de puzzle, de cartes, de plateau et de mots, créés par {publisher}, une société de logiciels à Singapour. Nous reprenons les classiques que les gens aiment déjà et nous les rendons plus calmes, plus clairs et plus agréables à jouer."
+  },
+  "about.stat_total": {
+   "en": "free games across {types} types",
+   "text": "jeux gratuits répartis en {types} types"
+  },
+  "about.stat_apple": {
+   "en": "on the App Store (US), checked {date}",
+   "text": "sur l’App Store (États-Unis), vérifié le {date}"
+  },
+  "about.stat_play": {
+   "en": "on Google Play (US), checked {date}",
+   "text": "sur Google Play (États-Unis), vérifié le {date}"
+  },
+  "about.stat_zero": {
+   "en": "ads, purchases or third-party trackers in any of them",
+   "text": "publicité, achat ou traqueur tiers dans l’ensemble des jeux"
+  },
+  "about.promise_h2": {
+   "en": "What every game promises",
+   "text": "Ce que promet chaque jeu"
+  },
+  "about.promise1": {
+   "en": "{b}No ads and nothing to buy.{/b} Every game is free, with no in-app purchases, subscriptions or advertising.",
+   "text": "{b}Pas de publicité et rien à acheter.{/b} Tous les jeux sont gratuits, sans achats intégrés, abonnements ni publicité."
+  },
+  "about.promise2": {
+   "en": "{b}Works offline.{/b} No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.",
+   "text": "{b}Fonctionne hors ligne.{/b} Sans compte ni connexion. Tous les jeux fonctionnent avec le Wi-Fi et les données mobiles désactivés."
+  },
+  "about.promise3": {
+   "en": "{b}Anonymous statistics you can switch off.{/b} Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the {a}privacy policy{/a}.",
+   "text": "{b}Des statistiques anonymes que vous pouvez désactiver.{/b} Les jeux envoient à notre propre serveur des statistiques d’utilisation anonymes, par exemple le moment où un jeu est ouvert et la durée d’une session, pour que nous sachions à quels jeux les gens jouent. Ces statistiques ne vont qu’à notre serveur ; vous pouvez les désactiver dans les réglages. Votre progression reste sur votre appareil. Lisez la {a}politique de confidentialité{/a}."
+  },
+  "about.promise4": {
+   "en": "{b}No clock on the classics.{/b} None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.",
+   "text": "{b}Pas de chronomètre sur les classiques.{/b} Aucun des jeux de puzzle, de cartes, de plateau ou de mots n’a de compte à rebours ni de pénalité de temps. Minesweeper Table propose un chronomètre facultatif, désactivé tant que vous ne l’activez pas."
+  },
+  "about.promise5": {
+   "en": "{b}Rules you can check.{/b} Every game page lists the rules the game actually uses, including any house rules or simplified variants.",
+   "text": "{b}Des règles vérifiables.{/b} Chaque page de jeu présente les règles réellement appliquées, y compris les variantes locales ou les versions simplifiées."
+  },
+  "about.test_h2": {
+   "en": "How we test the games",
+   "text": "Comment nous testons les jeux"
+  },
+  "about.test_intro": {
+   "en": "Before a game ships, automated tests run on the real game scene, not on a mock-up. Across the {total} games on this site:",
+   "text": "Avant la sortie d’un jeu, des tests automatisés s’exécutent sur la véritable scène de jeu, et non sur une maquette. Sur les {total} jeux de ce site :"
+  },
+  "about.gate_rules": {
+   "en": "{b}{n}{/b} have deterministic tests for their rules and puzzle generators, such as checking that every puzzle has exactly one solution.",
+   "text": "{b}{n}{/b} ont des tests déterministes pour leurs règles et leurs générateurs de puzzles, par exemple pour vérifier que chaque puzzle a exactement une solution."
+  },
+  "about.gate_contrast": {
+   "en": "{b}{n}{/b} check text contrast against WCAG: at least 4.5:1 for normal text, and 7:1 in games with a High contrast setting.",
+   "text": "{b}{n}{/b} vérifient le contraste du texte selon les WCAG : au moins 4,5:1 pour le texte normal, et 7:1 dans les jeux dotés d’un réglage de contraste élevé."
+  },
+  "about.gate_text": {
+   "en": "{b}{n}{/b} check that every label and button renders at 16 px or larger.",
+   "text": "{b}{n}{/b} vérifient que chaque libellé et chaque bouton s’affiche en 16 px ou plus."
+  },
+  "about.gate_sweep": {
+   "en": "{b}{n}{/b} check that buttons are at least 44 points, that nothing runs off the screen at six phone and tablet sizes with Larger text on and off, and that 3,000 random taps leave the game running with its progress intact.",
+   "text": "{b}{n}{/b} vérifient que les boutons mesurent au moins 44 points, que rien ne sort de l’écran sur six tailles de téléphones et de tablettes avec le texte agrandi activé ou non, et que 3 000 touchers aléatoires laissent le jeu en marche avec la progression intacte."
+  },
+  "about.gate_help": {
+   "en": "{b}{n}{/b} test their in-game \"?\" help sheet: the rules, a key to every mark, and the reason behind the last hint.",
+   "text": "{b}{n}{/b} testent leur fiche d’aide « ? » intégrée au jeu : les règles, la légende de chaque symbole et la raison du dernier indice."
+  },
+  "about.test_outro": {
+   "en": "Tests are not the whole story, so we also play every game ourselves on phones and tablets and look at real screenshots before release.",
+   "text": "Les tests ne disent pas tout : nous jouons donc aussi à chaque jeu sur des téléphones et des tablettes, et nous examinons de vraies captures d’écran avant la publication."
+  },
+  "about.decide_h2": {
+   "en": "How we decide what to make",
+   "text": "Comment nous choisissons les jeux à créer"
+  },
+  "about.decide": {
+   "en": "We start from games people already search for, such as {types}. Then we read the recent one- to three-star reviews of the most popular apps for that game and build around the problems players keep reporting: ads that interrupt play, tiny text, timers, crashes and rules that are never explained.",
+   "text": "Nous partons de jeux que les gens recherchent déjà, comme {types}. Ensuite, nous lisons les avis récents à une, deux ou trois étoiles sur les applications les plus populaires pour ce jeu, puis nous concevons le nôtre autour des problèmes signalés à répétition : publicités qui interrompent la partie, texte minuscule, chronomètres, plantages et règles jamais expliquées."
+  },
+  "about.why_intro": {
+   "en": "Some examples, each with the numbers on its own page:",
+   "text": "Quelques exemples, avec les chiffres sur la page de chaque jeu :"
+  },
+  "about.write_h2": {
+   "en": "How this site is written",
+   "text": "Comment ce site est rédigé"
+  },
+  "about.write1": {
+   "en": "Rules and features on each page come from the game's own code and store listing, and we update the page when the game changes.",
+   "text": "Les règles et les fonctions indiquées sur chaque page proviennent du code du jeu et de sa fiche dans la boutique, et nous mettons la page à jour quand le jeu change."
+  },
+  "about.write2": {
+   "en": "Store details (version, size, age rating, availability) are read from the App Store and Google Play; each page says when they were last checked.",
+   "text": "Les informations des boutiques (version, taille, classification par âge, disponibilité) sont relevées sur l’App Store et Google Play ; chaque page indique la date de leur dernière vérification."
+  },
+  "about.write3": {
+   "en": "We do not publish ratings, reviews or player numbers we cannot show, and we do not claim that any game improves memory or health.",
+   "text": "Nous ne publions pas de notes, d’avis ni de nombres de joueurs que nous ne pouvons pas montrer, et nous n’affirmons pas qu’un jeu améliore la mémoire ou la santé."
+  },
+  "about.mistake": {
+   "en": "Spotted a mistake? Email {email} and we will fix it.",
+   "text": "Vous avez repéré une erreur ? Écrivez à {email} et nous la corrigerons."
+  },
+  "about.company_h2": {
+   "en": "Company",
+   "text": "Société"
+  },
+  "about.company": {
+   "en": "{legal}, Singapore. Contact: {email}.",
+   "text": "{legal}, Singapour. Contact : {email}."
+  },
+  "nf.title": {
+   "en": "Page not found | Streamentry Puzzles",
+   "text": "Page introuvable | Streamentry Puzzles"
+  },
+  "nf.description": {
+   "en": "This page is not part of the game catalog.",
+   "text": "Cette page ne fait pas partie du catalogue de jeux. Parcourez tous les jeux."
+  },
+  "nf.h1": {
+   "en": "Page not found",
+   "text": "Page introuvable"
+  },
+  "nf.lede": {
+   "en": "This address is not part of the game catalog. It may have moved, or the link may have a typo.",
+   "text": "Cette adresse ne fait pas partie du catalogue de jeux. La page a peut-être été déplacée, ou le lien contient une faute de frappe."
+  },
+  "nf.browse": {
+   "en": "Browse {a}all games{/a}, or go straight to a type of game:",
+   "text": "Parcourez {a}tous les jeux{/a}, ou accédez directement à un type de jeu :"
+  },
+  "cat.card-games.name": {
+   "en": "Card games",
+   "text": "Jeux de cartes"
+  },
+  "cat.card-games.name_inline": {
+   "en": "card games",
+   "text": "les jeux de cartes"
+  },
+  "cat.card-games.h1": {
+   "en": "Offline card games and solitaire",
+   "text": "Jeux de cartes et solitaires hors ligne"
+  },
+  "cat.card-games.seo_title": {
+   "en": "Offline Card Games and Solitaire, No Ads | Streamentry",
+   "text": "Jeux de cartes et solitaires hors ligne, sans pub"
+  },
+  "cat.card-games.meta_description": {
+   "en": "Free offline card games against a patient computer: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle and solitaire. No ads, no timer.",
+   "text": "Jeux de cartes gratuits hors ligne contre un ordinateur patient : cribbage, euchre, spades, dame de pique, gin-rami, canasta, solitaire. Sans pub."
+  },
+  "cat.card-games.lead": {
+   "en": "Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.",
+   "text": "Des jeux de cartes classiques contre un ordinateur qui vous attend, plus trois solitaires. Chaque jeu distribue les cartes sur votre appareil, garde les règles à l’écran et ne chronomètre jamais votre tour."
+  },
+  "cat.card-games.body.0": {
+   "en": "Euchre, spades and hearts seat you with computer players, so you can play a full table alone. Cribbage, gin rummy, canasta, pinochle and Hanafuda play one against one, and Crazy Eights plays against one to three computer players. FreeCell, Pyramid and TriPeaks are solitaire: you play alone, at your own pace.",
+   "text": "À l’euchre, au spades et à la dame de pique, des joueurs contrôlés par l’ordinateur complètent la table : vous pouvez jouer seul une partie complète. Le cribbage, le gin-rami, la canasta, le pinochle et le Hanafuda se jouent à un contre un, et le huit américain contre un à trois joueurs contrôlés par l’ordinateur. FreeCell, Pyramid et TriPeaks sont des solitaires : vous jouez seul, à votre rythme."
+  },
+  "cat.card-games.body.1": {
+   "en": "Each game page lists the exact rules the game uses, including any house rules, so you know what to expect before you deal.",
+   "text": "Chaque page de jeu présente les règles exactes appliquées, y compris les variantes locales, pour que vous sachiez à quoi vous attendre avant de distribuer."
+  },
+  "cat.number-puzzles.name": {
+   "en": "Number puzzles",
+   "text": "Puzzles de chiffres"
+  },
+  "cat.number-puzzles.name_inline": {
+   "en": "number puzzles",
+   "text": "les puzzles de chiffres"
+  },
+  "cat.number-puzzles.h1": {
+   "en": "Offline number puzzles",
+   "text": "Puzzles de chiffres hors ligne"
+  },
+  "cat.number-puzzles.seo_title": {
+   "en": "Offline Number Puzzles: Kakuro, Killer Sudoku, No Ads",
+   "text": "Puzzles de chiffres hors ligne : Kakuro, Sudoku, sans pub"
+  },
+  "cat.number-puzzles.meta_description": {
+   "en": "Free offline number puzzles with no ads and no timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, number match and more.",
+   "text": "Puzzles de chiffres gratuits hors ligne, sans pub ni chronomètre : Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, paires de chiffres et plus."
+  },
+  "cat.number-puzzles.lead": {
+   "en": "Logic with digits, at your own pace: no timer and no arithmetic under pressure. Each game page explains the rules in a few steps and lists the help the game gives you.",
+   "text": "De la logique avec des chiffres, à votre rythme : sans chronomètre ni calcul sous pression. Chaque page de jeu explique les règles en quelques étapes et indique l’aide que le jeu vous apporte."
+  },
+  "cat.number-puzzles.body.0": {
+   "en": "If you enjoy Sudoku, start with Killer Sudoku or Futoshiki. If you like crosswords and sums, try Kakuro. Takuzu uses only 0 and 1, and Hidato asks you to draw a path of consecutive numbers.",
+   "text": "Si vous aimez le Sudoku, commencez par le Killer Sudoku ou le Futoshiki. Si vous aimez les mots croisés et les additions, essayez le Kakuro. Le Takuzu n’utilise que 0 et 1, et le Hidato vous demande de tracer un chemin de nombres consécutifs."
+  },
+  "cat.number-puzzles.body.1": {
+   "en": "Every board plays offline, keeps your progress on your device and can be undone one step at a time.",
+   "text": "Toutes les grilles se jouent hors ligne, conservent votre progression sur votre appareil et permettent d’annuler les coups un par un."
+  },
+  "cat.logic-puzzles.name": {
+   "en": "Logic puzzles",
+   "text": "Puzzles de logique"
+  },
+  "cat.logic-puzzles.name_inline": {
+   "en": "logic puzzles",
+   "text": "les puzzles de logique"
+  },
+  "cat.logic-puzzles.h1": {
+   "en": "Offline logic puzzles",
+   "text": "Puzzles de logique hors ligne"
+  },
+  "cat.logic-puzzles.seo_title": {
+   "en": "Offline Logic Puzzles: Nonograms, Bridges, No Ads",
+   "text": "Puzzles de logique hors ligne : logimages, ponts, sans pub"
+  },
+  "cat.logic-puzzles.meta_description": {
+   "en": "Free offline logic puzzles with no ads and no timer: nonograms, Hashi bridges, Slitherlink loops, Nurikabe, Akari, Star Battle, minesweeper and logic grids.",
+   "text": "Puzzles de logique gratuits hors ligne, sans pub ni chronomètre : logimages, ponts Hashi, Slitherlink, Nurikabe, Akari, Star Battle, démineur et grilles."
+  },
+  "cat.logic-puzzles.lead": {
+   "en": "Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction. Each game page explains the rules in a few steps before you start.",
+   "text": "Des puzzles sur grille issus de la tradition japonaise et d’ailleurs, qui se résolvent par déduction. Chaque page de jeu explique les règles en quelques étapes avant de commencer."
+  },
+  "cat.logic-puzzles.body.0": {
+   "en": "Nonograms reveal a picture, Bridge Isles links islands, Loop Lantern draws one closed loop, and the logic-grid mysteries turn clues into a solved case. Minesweeper Table checks every board with a solver, so it can be cleared without a lucky guess.",
+   "text": "Les logimages révèlent une image, Bridge Isles relie des îles, Loop Lantern trace une boucle fermée unique, et les énigmes à grille logique transforment des indices en affaire résolue. Minesweeper Table vérifie chaque grille avec un solveur : elle peut être déminée sans avoir à deviner au hasard."
+  },
+  "cat.logic-puzzles.body.1": {
+   "en": "All of them play offline, with progress saved on your device.",
+   "text": "Tous se jouent hors ligne, avec la progression enregistrée sur votre appareil."
+  },
+  "cat.word-puzzles.name": {
+   "en": "Word puzzles",
+   "text": "Jeux de mots"
+  },
+  "cat.word-puzzles.name_inline": {
+   "en": "word puzzles",
+   "text": "les jeux de mots"
+  },
+  "cat.word-puzzles.h1": {
+   "en": "Offline word puzzles",
+   "text": "Jeux de mots hors ligne en anglais"
+  },
+  "cat.word-puzzles.seo_title": {
+   "en": "Offline Word Puzzles: Word Search, Fill-In, Codeword",
+   "text": "Jeux de mots hors ligne : mots mêlés, mots codés"
+  },
+  "cat.word-puzzles.meta_description": {
+   "en": "Free offline word puzzles with no ads and no timer: large-print word search, fill-in crosswords, codewords, acrostics, word ladders and word squares.",
+   "text": "Jeux de mots en anglais, gratuits et hors ligne, sans pub ni chronomètre : mots mêlés en gros caractères, mots casés, mots codés, échelles de mots."
+  },
+  "cat.word-puzzles.lead": {
+   "en": "Newspaper-page word games on a phone, with large letters and no clock. The puzzles are in English.",
+   "text": "Les jeux de mots des pages de journal sur un téléphone, avec de grandes lettres et sans chronomètre. Les grilles sont en anglais."
+  },
+  "cat.word-puzzles.body.0": {
+   "en": "Word Search Shores keeps the grid large and the word list readable. Daily Fill-In fits words into a crossword grid, Codeword Press cracks a number cipher, and Acrostic Notes reveals a hidden note as you solve the clues.",
+   "text": "Word Search Shores garde une grille grande et une liste de mots lisible. Daily Fill-In place des mots dans une grille de mots croisés, Codeword Press fait déchiffrer un code numérique, et Acrostic Notes révèle un message caché à mesure que vous résolvez les définitions."
+  },
+  "cat.word-puzzles.body.1": {
+   "en": "Each game plays offline and keeps your place on your device.",
+   "text": "Chaque jeu se joue hors ligne et garde votre position sur votre appareil."
+  },
+  "cat.board-and-dice-games.name": {
+   "en": "Board and dice games",
+   "text": "Jeux de plateau et de dés"
+  },
+  "cat.board-and-dice-games.name_inline": {
+   "en": "board and dice games",
+   "text": "les jeux de plateau et de dés"
+  },
+  "cat.board-and-dice-games.h1": {
+   "en": "Offline board and dice games",
+   "text": "Jeux de plateau et de dés hors ligne"
+  },
+  "cat.board-and-dice-games.seo_title": {
+   "en": "Offline Board and Dice Games: Backgammon, Farkle, Yatzy",
+   "text": "Jeux de plateau et de dés hors ligne : backgammon, Yatzy"
+  },
+  "cat.board-and-dice-games.meta_description": {
+   "en": "Free offline board and dice games with no ads: backgammon, checkers, dominoes, mancala, four in a row, chess puzzles, Farkle and Yatzy.",
+   "text": "Jeux de plateau et de dés gratuits hors ligne, sans pub : backgammon, dames, dominos, mancala, quatre en ligne, problèmes d’échecs, Farkle et Yatzy."
+  },
+  "cat.board-and-dice-games.lead": {
+   "en": "Familiar table games against a computer opponent, and some for two people on one device. No accounts, no lobbies and no waiting for a stranger to move.",
+   "text": "Des jeux de table familiers contre un adversaire géré par l’ordinateur, et certains à deux sur un seul appareil. Sans compte, sans salon d’attente et sans attendre qu’un inconnu joue."
+  },
+  "cat.board-and-dice-games.body.0": {
+   "en": "Backgammon, checkers, dominoes, mancala and four in a row play against the computer. Chess Puzzles Table is a set of positions to solve at your own pace. Farkle and Yatzy are dice games with the scoring shown on screen.",
+   "text": "Le backgammon, les dames, les dominos, le mancala et le jeu Quatre en ligne se jouent contre l’ordinateur. Chess Puzzles Table est un ensemble de positions à résoudre à votre rythme. Farkle et Yatzy sont des jeux de dés dont le décompte des points s’affiche à l’écran."
+  },
+  "cat.board-and-dice-games.body.1": {
+   "en": "Each page lists the rules the game uses and whether it has a two-player mode.",
+   "text": "Chaque page présente les règles appliquées par le jeu et indique s’il propose un mode à deux joueurs."
+  },
+  "cat.shape-and-picture-puzzles.name": {
+   "en": "Shape and picture puzzles",
+   "text": "Puzzles de formes et d’images"
+  },
+  "cat.shape-and-picture-puzzles.name_inline": {
+   "en": "shape and picture puzzles",
+   "text": "les puzzles de formes et d’images"
+  },
+  "cat.shape-and-picture-puzzles.h1": {
+   "en": "Offline shape and picture puzzles",
+   "text": "Puzzles de formes et d’images hors ligne"
+  },
+  "cat.shape-and-picture-puzzles.seo_title": {
+   "en": "Offline Shape Puzzles: Tangram, Sliding Tiles, No Ads",
+   "text": "Puzzles de formes hors ligne : tangram, taquin, sans pub"
+  },
+  "cat.shape-and-picture-puzzles.meta_description": {
+   "en": "Free offline shape and picture puzzles with no ads: tangrams, sliding tiles, pipe connecting, mirror shots, shape splitting and spot the odd one out.",
+   "text": "Puzzles de formes et d’images gratuits hors ligne, sans pub : tangram, taquin, tuyaux à relier, tirs de miroir, découpage de formes et intrus."
+  },
+  "cat.shape-and-picture-puzzles.lead": {
+   "en": "Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.",
+   "text": "Des puzzles qui se résolvent autant avec les yeux qu’avec la logique : ajuster des formes, faire glisser des tuiles, relier des tuyaux et repérer l’élément différent."
+  },
+  "cat.shape-and-picture-puzzles.body.0": {
+   "en": "Tangram Atelier and Sliding Tiles are classic spatial puzzles. Pipe Garden connects flow tiles, Quiet Shot reflects one ray off fixed mirrors to clear every target, Good Eye asks you to split a shape into two equal areas by eye, and Odd Bloom asks you to find the odd one out.",
+   "text": "Tangram Atelier et Sliding Tiles sont des puzzles spatiaux classiques. Pipe Garden relie des tuiles pour faire circuler un flux, Quiet Shot fait rebondir un rayon sur des miroirs fixes pour toucher toutes les cibles, Good Eye vous demande de partager à l’œil une forme en deux surfaces égales, et Odd Bloom de trouver l’intrus."
+  },
+  "cat.shape-and-picture-puzzles.body.1": {
+   "en": "All of them play offline, with no ads and nothing to sign up for.",
+   "text": "Tous se jouent hors ligne, sans publicité et sans aucune inscription."
+  },
+  "cat.calm-games.name": {
+   "en": "Calm games",
+   "text": "Jeux calmes"
+  },
+  "cat.calm-games.name_inline": {
+   "en": "calm games",
+   "text": "les jeux calmes"
+  },
+  "cat.calm-games.h1": {
+   "en": "Calm, short offline games",
+   "text": "Jeux calmes et courts hors ligne"
+  },
+  "cat.calm-games.seo_title": {
+   "en": "Calm Offline Games: Merge Puzzles and Quiet Stories",
+   "text": "Jeux calmes hors ligne : fusion et histoires paisibles"
+  },
+  "cat.calm-games.meta_description": {
+   "en": "Free calm offline games with no ads: merge puzzles, quiet story games, a paper kite, a river run and small detective rooms. Short sessions, no pressure.",
+   "text": "Jeux calmes gratuits hors ligne, sans pub : puzzles de fusion, récits paisibles, cerf-volant, descente de rivière et enquêtes. Parties courtes."
+  },
+  "cat.calm-games.lead": {
+   "en": "Small, original games for a quiet ten minutes: merge puzzles, short stories told through choices, and gentle games of steering and timing.",
+   "text": "De petits jeux originaux pour dix minutes au calme : puzzles de fusion, courtes histoires racontées à travers vos choix et jeux doux de pilotage et de rythme."
+  },
+  "cat.calm-games.body.0": {
+   "en": "Monsoon Arcology, Orbit Decay and Stomplands are merge puzzles. The Difficult Guest, Stillness Detective and Gateless Gate are short story and reasoning games. Pneuma, Empty Boat and Slowstep are about steering, timing and walking.",
+   "text": "Monsoon Arcology, Orbit Decay et Stomplands sont des puzzles de fusion. The Difficult Guest, Stillness Detective et Gateless Gate sont de courts jeux de récit et de raisonnement. Pneuma, Empty Boat et Slowstep portent sur le pilotage, le rythme et la marche."
+  },
+  "cat.calm-games.body.1": {
+   "en": "Like every game here, they play offline with no ads and no account.",
+   "text": "Comme tous les jeux de ce site, ils se jouent hors ligne, sans publicité ni compte."
+  },
+  "game.cribbage-table.type": {
+   "en": "Cribbage",
+   "text": "Cribbage",
+   "keep": true
+  },
+  "game.cribbage-table.blurb": {
+   "en": "A free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121.",
+   "text": "Un jeu de cribbage gratuit et hors ligne à deux, où vous jouez au cribbage classique à six cartes contre un ordinateur patient, jusqu’à 121 points."
+  },
+  "game.euchre-table.type": {
+   "en": "Euchre",
+   "text": "Euchre",
+   "keep": true
+  },
+  "game.euchre-table.blurb": {
+   "en": "A free, offline partnership euchre game.",
+   "text": "Un jeu d’euchre par équipes, gratuit et hors ligne."
+  },
+  "game.spades-table.type": {
+   "en": "Spades",
+   "text": "Spades",
+   "keep": true
+  },
+  "game.spades-table.blurb": {
+   "en": "A free, offline partnership spades game.",
+   "text": "Un jeu de spades par équipes, gratuit et hors ligne."
+  },
+  "game.hearts-table.type": {
+   "en": "Hearts",
+   "text": "Dame de pique"
+  },
+  "game.hearts-table.blurb": {
+   "en": "A free, offline Hearts card game for one player.",
+   "text": "Un jeu de cartes Hearts (dame de pique) gratuit et hors ligne pour un joueur."
+  },
+  "game.gin-rummy-table.type": {
+   "en": "Gin Rummy",
+   "text": "Gin-rami"
+  },
+  "game.gin-rummy-table.blurb": {
+   "en": "A free, offline gin rummy game for one player against the computer.",
+   "text": "Un jeu de gin-rami gratuit et hors ligne pour un joueur contre l’ordinateur."
+  },
+  "game.canasta-table.type": {
+   "en": "Canasta",
+   "text": "Canasta",
+   "keep": true
+  },
+  "game.canasta-table.blurb": {
+   "en": "A free, offline two-player canasta game.",
+   "text": "Un jeu de canasta à deux, gratuit et hors ligne."
+  },
+  "game.pinochle-parlor.type": {
+   "en": "Two-hand pinochle",
+   "text": "Pinochle à deux"
+  },
+  "game.pinochle-parlor.blurb": {
+   "en": "A free, offline two-hand pinochle practice game for one player.",
+   "text": "Un jeu d’entraînement au pinochle à deux, gratuit et hors ligne, pour un joueur."
+  },
+  "game.crazy-eights-table.type": {
+   "en": "Crazy Eights",
+   "text": "Huit américain"
+  },
+  "game.crazy-eights-table.blurb": {
+   "en": "A free, offline Crazy Eights card game for you against one to three computer players.",
+   "text": "Un jeu de huit américain gratuit et hors ligne, pour vous contre un à trois joueurs contrôlés par l’ordinateur."
+  },
+  "game.hanafuda-garden.type": {
+   "en": "Hanafuda",
+   "text": "Hanafuda",
+   "keep": true
+  },
+  "game.hanafuda-garden.blurb": {
+   "en": "A free, offline hanafuda card game in a koi-koi style.",
+   "text": "Un jeu de cartes hanafuda gratuit et hors ligne, dans le style koi-koi."
+  },
+  "game.freecell-table.type": {
+   "en": "FreeCell",
+   "text": "FreeCell",
+   "keep": true
+  },
+  "game.freecell-table.blurb": {
+   "en": "A free, offline FreeCell solitaire game.",
+   "text": "Un solitaire FreeCell gratuit et hors ligne."
+  },
+  "game.pyramid-table.type": {
+   "en": "Pyramid Solitaire",
+   "text": "Solitaire Pyramide"
+  },
+  "game.pyramid-table.blurb": {
+   "en": "A free, offline Pyramid solitaire game for one player.",
+   "text": "Un solitaire Pyramide gratuit et hors ligne pour un joueur."
+  },
+  "game.tripeaks-table.type": {
+   "en": "TriPeaks Solitaire",
+   "text": "Solitaire TriPeaks"
+  },
+  "game.tripeaks-table.blurb": {
+   "en": "A free, offline TriPeaks solitaire game for one player.",
+   "text": "Un solitaire TriPeaks gratuit et hors ligne pour un joueur."
+  },
+  "game.kakuro-compass.type": {
+   "en": "Kakuro",
+   "text": "Kakuro",
+   "keep": true
+  },
+  "game.kakuro-compass.blurb": {
+   "en": "A free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Kakuro (sommes croisées) gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.kakuro-compass.why": {
+   "en": "In a December 2026 read of the top 10 Kakuro apps on the US App Store, 17 of 63 recent one- to three-star reviews complained about ads, 16 about crashes or bugs and 10 about the controls.",
+   "text": "Dans un relevé de décembre 2026 portant sur les 10 principales applications de Kakuro de l’App Store américain, 17 des 63 avis récents à une, deux ou trois étoiles se plaignaient de la publicité, 16 de plantages ou de bugs et 10 des commandes."
+  },
+  "game.killer-sudoku-table.type": {
+   "en": "Killer Sudoku",
+   "text": "Killer Sudoku",
+   "keep": true
+  },
+  "game.killer-sudoku-table.blurb": {
+   "en": "A free Killer Sudoku game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Killer Sudoku gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.futoshiki-terrace.type": {
+   "en": "Futoshiki",
+   "text": "Futoshiki",
+   "keep": true
+  },
+  "game.futoshiki-terrace.blurb": {
+   "en": "A free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Futoshiki (inégalités) gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.cage-hearth.type": {
+   "en": "Arithmetic cage puzzle",
+   "text": "Puzzle à cages de calcul"
+  },
+  "game.cage-hearth.blurb": {
+   "en": "A free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle gratuit à cages de calcul, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.hidato-walk.type": {
+   "en": "Hidato",
+   "text": "Hidato",
+   "keep": true
+  },
+  "game.hidato-walk.blurb": {
+   "en": "A free Hidato puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Hidato gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.kropki-pairs.type": {
+   "en": "Kropki",
+   "text": "Kropki",
+   "keep": true
+  },
+  "game.kropki-pairs.blurb": {
+   "en": "A free Kropki puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Kropki gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.renzoku-meadow.type": {
+   "en": "Renzoku",
+   "text": "Renzoku",
+   "keep": true
+  },
+  "game.renzoku-meadow.blurb": {
+   "en": "A free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Renzoku gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.takuzu-lab.type": {
+   "en": "Takuzu",
+   "text": "Takuzu",
+   "keep": true
+  },
+  "game.takuzu-lab.blurb": {
+   "en": "A free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Takuzu (Binairo) gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.ripple-rooms.type": {
+   "en": "Ripple Effect",
+   "text": "Ripple Effect",
+   "keep": true
+  },
+  "game.ripple-rooms.blurb": {
+   "en": "A free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Ripple Effect gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.number-pyramid.type": {
+   "en": "Number Pyramid",
+   "text": "Pyramide de nombres"
+  },
+  "game.number-pyramid.blurb": {
+   "en": "A free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle gratuit de pyramide des sommes, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.ledger-math.type": {
+   "en": "Math crossword",
+   "text": "Mots croisés mathématiques"
+  },
+  "game.ledger-math.blurb": {
+   "en": "Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Math Crossword Puzzle: Ledger est un jeu gratuit de mots croisés mathématiques, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.ten-pair-table.type": {
+   "en": "Number match",
+   "text": "Paires de chiffres"
+  },
+  "game.ten-pair-table.blurb": {
+   "en": "Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Ten Pair est un puzzle gratuit de paires de chiffres, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.nonogram-canvas.type": {
+   "en": "Nonogram",
+   "text": "Logimage"
+  },
+  "game.nonogram-canvas.blurb": {
+   "en": "A free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de logimage (nonogramme) gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.daily-logic-mystery.type": {
+   "en": "Logic Grid Puzzle",
+   "text": "Grille logique"
+  },
+  "game.daily-logic-mystery.blurb": {
+   "en": "A free logic grid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu gratuit de grilles logiques, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.bridge-isles.type": {
+   "en": "Hashi (Bridges)",
+   "text": "Hashi (ponts)"
+  },
+  "game.bridge-isles.blurb": {
+   "en": "A free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Hashi (ponts) gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.loop-lantern.type": {
+   "en": "Slitherlink",
+   "text": "Slitherlink",
+   "keep": true
+  },
+  "game.loop-lantern.blurb": {
+   "en": "A free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Slitherlink gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.mine-sweep-table.type": {
+   "en": "Minesweeper",
+   "text": "Démineur"
+  },
+  "game.mine-sweep-table.blurb": {
+   "en": "Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on.",
+   "text": "Minesweeper Table est un jeu de démineur gratuit, entièrement jouable hors ligne, sans publicité, sans compte et sans chronomètre sauf si vous l’activez."
+  },
+  "game.akari-evening.type": {
+   "en": "Akari (Light Up)",
+   "text": "Akari (Light Up)",
+   "keep": true
+  },
+  "game.akari-evening.blurb": {
+   "en": "A free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu d’Akari (Light Up) gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.nurikabe-bay.type": {
+   "en": "Nurikabe",
+   "text": "Nurikabe",
+   "keep": true
+  },
+  "game.nurikabe-bay.blurb": {
+   "en": "A free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Nurikabe gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.shikaku-garden.type": {
+   "en": "Shikaku",
+   "text": "Shikaku",
+   "keep": true
+  },
+  "game.shikaku-garden.blurb": {
+   "en": "A free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Shikaku gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.star-atlas.type": {
+   "en": "Star Battle",
+   "text": "Star Battle",
+   "keep": true
+  },
+  "game.star-atlas.blurb": {
+   "en": "A free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de Star Battle gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.hitori-grove.type": {
+   "en": "Hitori",
+   "text": "Hitori",
+   "keep": true
+  },
+  "game.hitori-grove.blurb": {
+   "en": "A free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle de logique Hitori gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.kuromasu-windows.type": {
+   "en": "Kuromasu",
+   "text": "Kuromasu",
+   "keep": true
+  },
+  "game.kuromasu-windows.blurb": {
+   "en": "A free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle de logique Kuromasu (Kurodoko) gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.numberlink-paths.type": {
+   "en": "Numberlink",
+   "text": "Numberlink",
+   "keep": true
+  },
+  "game.numberlink-paths.blurb": {
+   "en": "A free Numberlink puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle Numberlink gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.skyline-steps.type": {
+   "en": "Skyscrapers",
+   "text": "Gratte-ciel"
+  },
+  "game.skyline-steps.blurb": {
+   "en": "A free Skyscrapers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle Gratte-ciel gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.thermometer-studio.type": {
+   "en": "Thermometers",
+   "text": "Thermomètres"
+  },
+  "game.thermometer-studio.blurb": {
+   "en": "A free Thermometers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle Thermomètres gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.quiet-camp.type": {
+   "en": "Tents and Trees",
+   "text": "Tentes et arbres"
+  },
+  "game.quiet-camp.blurb": {
+   "en": "A free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle Tentes et arbres gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.battleship-harbor.type": {
+   "en": "Battleship Solitaire",
+   "text": "Bataille navale solitaire"
+  },
+  "game.battleship-harbor.blurb": {
+   "en": "A free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle de bataille navale en solitaire gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.one-path.type": {
+   "en": "One-Stroke Path",
+   "text": "Tracé d’un seul trait"
+  },
+  "game.one-path.blurb": {
+   "en": "A free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle gratuit à tracer d’un seul trait (chemin eulérien), entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.word-search-shores.type": {
+   "en": "Word Search",
+   "text": "Mots mêlés"
+  },
+  "game.word-search-shores.blurb": {
+   "en": "A free large print word search in English that plays fully offline, with no ads, no timer and no account.",
+   "text": "Des mots mêlés en anglais, gratuits et en gros caractères, entièrement jouables hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.daily-fill-in.type": {
+   "en": "Fill-In Crossword",
+   "text": "Mots casés"
+  },
+  "game.daily-fill-in.blurb": {
+   "en": "A free fill-in crossword that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de mots casés gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.codeword-press.type": {
+   "en": "Codeword",
+   "text": "Mots codés"
+  },
+  "game.codeword-press.blurb": {
+   "en": "A free codeword puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de mots codés gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.acrostic-notes.type": {
+   "en": "Acrostic",
+   "text": "Acrostiche"
+  },
+  "game.acrostic-notes.blurb": {
+   "en": "A free acrostic word puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de mots en acrostiche gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.word-ladder-lane.type": {
+   "en": "Word Ladder",
+   "text": "Échelle de mots"
+  },
+  "game.word-ladder-lane.blurb": {
+   "en": "A free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu d’échelle de mots gratuit, aussi appelé Doublets, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.word-square-studio.type": {
+   "en": "Word Square",
+   "text": "Carré de mots"
+  },
+  "game.word-square-studio.blurb": {
+   "en": "A free word square puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de carré de mots gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.vowel-garden.type": {
+   "en": "Missing Vowels",
+   "text": "Voyelles manquantes"
+  },
+  "game.vowel-garden.blurb": {
+   "en": "A free missing vowels puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de voyelles manquantes gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.backgammon-table.type": {
+   "en": "Backgammon",
+   "text": "Backgammon",
+   "keep": true
+  },
+  "game.backgammon-table.blurb": {
+   "en": "A free backgammon game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de backgammon gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.checkers-porch.type": {
+   "en": "Checkers",
+   "text": "Dames américaines"
+  },
+  "game.checkers-porch.blurb": {
+   "en": "A free American checkers game that plays fully offline, with no ads and no account.",
+   "text": "Un jeu de dames américaines gratuit, entièrement jouable hors ligne, sans publicité et sans compte."
+  },
+  "game.dominoes-table.type": {
+   "en": "Dominoes",
+   "text": "Dominos"
+  },
+  "game.dominoes-table.blurb": {
+   "en": "A free dominoes game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un jeu de dominos gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.mancala-shore.type": {
+   "en": "Mancala",
+   "text": "Mancala",
+   "keep": true
+  },
+  "game.mancala-shore.blurb": {
+   "en": "A free sowing game played on a six-pit board with a store at each end, using Kalah rules.",
+   "text": "Un jeu de semailles gratuit sur un plateau à six cases par camp, avec un grenier à chaque extrémité, selon les règles du Kalah."
+  },
+  "game.four-in-a-row-table.type": {
+   "en": "Four in a Row",
+   "text": "Quatre en ligne"
+  },
+  "game.four-in-a-row-table.blurb": {
+   "en": "A free four in a row game played on a seven-column, six-row board.",
+   "text": "Un jeu gratuit où il faut aligner quatre pions, sur un plateau de sept colonnes et six rangées."
+  },
+  "game.chess-puzzles-table.type": {
+   "en": "Chess Puzzles",
+   "text": "Problèmes d’échecs"
+  },
+  "game.chess-puzzles-table.blurb": {
+   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
+   "text": "Un jeu gratuit de problèmes d’échecs hors ligne avec 60 positions originales : mat en un, mat en deux et fourchettes qui gagnent du matériel."
+  },
+  "game.farkle-table.type": {
+   "en": "Farkle",
+   "text": "Farkle",
+   "keep": true
+  },
+  "game.farkle-table.blurb": {
+   "en": "A free, offline Farkle dice game.",
+   "text": "Un jeu de dés Farkle gratuit et hors ligne."
+  },
+  "game.yatzy-veranda.type": {
+   "en": "Yatzy",
+   "text": "Yatzy",
+   "keep": true
+  },
+  "game.yatzy-veranda.blurb": {
+   "en": "A free, offline Yatzy dice game.",
+   "text": "Un jeu de dés Yatzy gratuit et hors ligne."
+  },
+  "game.tangram-atelier.type": {
+   "en": "Tangram",
+   "text": "Tangram",
+   "keep": true
+  },
+  "game.tangram-atelier.blurb": {
+   "en": "A free, offline tangram puzzle game for one player.",
+   "text": "Un jeu de tangram gratuit et hors ligne pour un joueur."
+  },
+  "game.sliding-tiles.type": {
+   "en": "Sliding Puzzle",
+   "text": "Taquin"
+  },
+  "game.sliding-tiles.blurb": {
+   "en": "A free, offline sliding puzzle for one player.",
+   "text": "Un taquin gratuit et hors ligne pour un joueur."
+  },
+  "game.pipe-garden.type": {
+   "en": "Pipe Puzzle",
+   "text": "Puzzle de tuyaux"
+  },
+  "game.pipe-garden.blurb": {
+   "en": "A free, offline pipe puzzle for one player.",
+   "text": "Un puzzle de tuyaux gratuit et hors ligne pour un joueur."
+  },
+  "game.quiet-shot.type": {
+   "en": "Mirror Puzzle",
+   "text": "Puzzle de miroirs"
+  },
+  "game.quiet-shot.blurb": {
+   "en": "A free, offline mirror puzzle for one player.",
+   "text": "Un puzzle de miroirs gratuit et hors ligne pour un joueur."
+  },
+  "game.good-eye.type": {
+   "en": "Shape Splitting Puzzle",
+   "text": "Découpage de formes"
+  },
+  "game.good-eye.blurb": {
+   "en": "A free, offline shape splitting puzzle for one player.",
+   "text": "Un puzzle de découpage de formes gratuit et hors ligne pour un joueur."
+  },
+  "game.odd-bloom.type": {
+   "en": "Odd One Out",
+   "text": "Trouver l’intrus"
+  },
+  "game.odd-bloom.blurb": {
+   "en": "A free, offline odd one out puzzle for one player.",
+   "text": "Un jeu gratuit et hors ligne où il faut trouver l’intrus, pour un joueur."
+  },
+  "game.monsoon-arcology.type": {
+   "en": "Merge puzzle",
+   "text": "Puzzle de fusion"
+  },
+  "game.monsoon-arcology.blurb": {
+   "en": "A free merge puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Un puzzle de fusion gratuit, entièrement jouable hors ligne, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.orbit-decay.type": {
+   "en": "Merge puzzle",
+   "text": "Puzzle de fusion"
+  },
+  "game.orbit-decay.blurb": {
+   "en": "An offline merge puzzle played around a planet, with no ads, no timer and no account.",
+   "text": "Un puzzle de fusion hors ligne autour d’une planète, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.stomplands.type": {
+   "en": "City merge puzzle",
+   "text": "Fusion urbaine"
+  },
+  "game.stomplands.blurb": {
+   "en": "An offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account.",
+   "text": "Un puzzle de fusion urbaine hors ligne sur une grille de 5 sur 5, sans publicité, sans chronomètre et sans compte."
+  },
+  "game.stillness-detective.type": {
+   "en": "Detective puzzle",
+   "text": "Énigme policière"
+  },
+  "game.stillness-detective.blurb": {
+   "en": "An offline detective puzzle set in five small rooms, with no ads and no account.",
+   "text": "Une énigme policière hors ligne dans cinq petites pièces, sans publicité et sans compte."
+  },
+  "game.difficult-guest.type": {
+   "en": "Conversation story game",
+   "text": "Récit à dialogues"
+  },
+  "game.difficult-guest.blurb": {
+   "en": "A free, offline conversation story game set at a late-night tea stall, with no ads and no account.",
+   "text": "Un jeu narratif à dialogues gratuit et hors ligne, dans une échoppe de thé tard le soir, sans publicité et sans compte."
+  },
+  "game.gateless-gate.type": {
+   "en": "Koan puzzle game",
+   "text": "Énigmes de kōans"
+  },
+  "game.gateless-gate.blurb": {
+   "en": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account.",
+   "text": "Gateless Gate est un jeu d’énigmes de kōans hors ligne avec 24 salles originales, sans publicité et sans compte."
+  },
+  "game.karma-ripples.type": {
+   "en": "Cause and effect puzzle",
+   "text": "Puzzle de cause à effet"
+  },
+  "game.karma-ripples.blurb": {
+   "en": "An offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account.",
+   "text": "Un puzzle de cause à effet hors ligne sur une place de village, avec 63 scènes originales, sans publicité et sans compte."
+  },
+  "game.dust-and-gold.type": {
+   "en": "Tile placement puzzle",
+   "text": "Puzzle de pose de tuiles"
+  },
+  "game.dust-and-gold.blurb": {
+   "en": "Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers.",
+   "text": "Dust and Gold est un puzzle de pose de tuiles hors ligne avec 60 jardins, sans publicité, sans compte et sans chronomètre."
+  },
+  "game.pneuma.type": {
+   "en": "Kite flying game",
+   "text": "Jeu de cerf-volant"
+  },
+  "game.pneuma.blurb": {
+   "en": "A free, offline kite flying game with 60 original courses, no ads and no account.",
+   "text": "Un jeu de cerf-volant gratuit et hors ligne avec 60 parcours originaux, sans publicité et sans compte."
+  },
+  "game.empty-boat.type": {
+   "en": "Boat steering game",
+   "text": "Pilotage de barque"
+  },
+  "game.empty-boat.blurb": {
+   "en": "An offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account.",
+   "text": "Un jeu de pilotage hors ligne où vous guidez une petite barque sur une rivière à travers soixante tronçons, sans publicité et sans compte."
+  },
+  "game.slowstep.type": {
+   "en": "Walking drawing game",
+   "text": "Jeu de marche et de dessin"
+  },
+  "game.slowstep.blurb": {
+   "en": "An offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape.",
+   "text": "Un jeu de marche et de dessin hors ligne : vous touchez Step à chaque pas, et chaque pas trace un coup de pinceau sur un paysage à l’encre."
+  },
+  "game.note-and-dissolve.type": {
+   "en": "Sorting puzzle game",
+   "text": "Jeu de tri"
+  },
+  "game.note-and-dissolve.blurb": {
+   "en": "Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads.",
+   "text": "Note & Dissolve est un jeu de tri hors ligne dans une cour paisible, sans compte et sans publicité."
+  },
+  "game.second-arrow.type": {
+   "en": "Tap reaction puzzle",
+   "text": "Puzzle de réaction tactile"
+  },
+  "game.second-arrow.blurb": {
+   "en": "An offline tap puzzle with 60 stages, no account and no ads.",
+   "text": "Un puzzle tactile hors ligne avec 60 niveaux, sans compte et sans publicité."
+  },
+  "game.unfollow.type": {
+   "en": "Crowd walking game",
+   "text": "Marche dans la foule"
+  },
+  "game.unfollow.blurb": {
+   "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
+   "text": "Un jeu de marche de 60 secondes gratuit et hors ligne, dans une rue fictive de marché de nuit, sans publicité, sans achats et sans compte."
+  }
+ }
+}

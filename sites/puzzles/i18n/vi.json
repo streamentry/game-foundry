@@ -1,0 +1,1225 @@
+{
+ "lang": "vi-VN",
+ "review": "machine",
+ "entries": {
+  "shell.skip": {
+   "en": "Skip to content",
+   "text": "Chuyển đến nội dung"
+  },
+  "shell.llms_title": {
+   "en": "Summary for AI assistants",
+   "text": "Bản tóm tắt cho trợ lý AI"
+  },
+  "nav.main": {
+   "en": "Main",
+   "text": "Chính"
+  },
+  "nav.games": {
+   "en": "Games",
+   "text": "Trò chơi"
+  },
+  "nav.about": {
+   "en": "About",
+   "text": "Giới thiệu"
+  },
+  "nav.breadcrumb": {
+   "en": "Breadcrumb",
+   "text": "Đường dẫn điều hướng"
+  },
+  "footer.types": {
+   "en": "Games by type",
+   "text": "Trò chơi theo thể loại"
+  },
+  "footer.all": {
+   "en": "All games",
+   "text": "Tất cả trò chơi"
+  },
+  "footer.browser": {
+   "en": "Play free games in your browser",
+   "text": "Chơi trò chơi miễn phí trên trình duyệt"
+  },
+  "footer.about": {
+   "en": "About us and how we test",
+   "text": "Về chúng tôi và cách chúng tôi kiểm thử"
+  },
+  "footer.privacy": {
+   "en": "Privacy policy",
+   "text": "Chính sách quyền riêng tư"
+  },
+  "footer.terms": {
+   "en": "Terms of service",
+   "text": "Điều khoản dịch vụ"
+  },
+  "footer.help": {
+   "en": "Help",
+   "text": "Trợ giúp"
+  },
+  "footer.help_text": {
+   "en": "Questions or a problem with a game? Email {email}. We read every message.",
+   "text": "Bạn có câu hỏi hoặc gặp sự cố với trò chơi? Gửi email đến {email}. Chúng tôi đọc mọi tin nhắn."
+  },
+  "footer.legal": {
+   "en": "Published by {publisher}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.",
+   "text": "Phát hành bởi {publisher}, Singapore. Trò chơi miễn phí, không quảng cáo và không mua hàng. Trò chơi gửi số liệu sử dụng ẩn danh mà bạn có thể tắt."
+  },
+  "footer.languages": {
+   "en": "Languages",
+   "text": "Ngôn ngữ"
+  },
+  "machine.note": {
+   "en": "This page was translated by AI and has not been reviewed by a person. {a}Read the English page{/a}.",
+   "text": "Trang này do AI dịch và chưa được người xem lại. {a}Đọc trang tiếng Anh{/a}."
+  },
+  "analytics.note": {
+   "en": "This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. {a}Google privacy policy{/a}.",
+   "text": "Trang web này dùng Google Analytics trên mọi trang để đếm lượt truy cập. URL của trang được gửi đi mà không kèm giá trị truy vấn hay phân đoạn. Google có thể dùng cookie và xử lý dữ liệu về thiết bị và cách sử dụng. {a}Chính sách quyền riêng tư của Google{/a}."
+  },
+  "card.in_review": {
+   "en": "In store review",
+   "text": "Đang chờ cửa hàng duyệt"
+  },
+  "date.full": {
+   "en": "{day} {month} {year}",
+   "text": "{day} {month}, {year}"
+  },
+  "month.1": {
+   "en": "January",
+   "text": "tháng 1"
+  },
+  "month.2": {
+   "en": "February",
+   "text": "tháng 2"
+  },
+  "month.3": {
+   "en": "March",
+   "text": "tháng 3"
+  },
+  "month.4": {
+   "en": "April",
+   "text": "tháng 4"
+  },
+  "month.5": {
+   "en": "May",
+   "text": "tháng 5"
+  },
+  "month.6": {
+   "en": "June",
+   "text": "tháng 6"
+  },
+  "month.7": {
+   "en": "July",
+   "text": "tháng 7"
+  },
+  "month.8": {
+   "en": "August",
+   "text": "tháng 8"
+  },
+  "month.9": {
+   "en": "September",
+   "text": "tháng 9"
+  },
+  "month.10": {
+   "en": "October",
+   "text": "tháng 10"
+  },
+  "month.11": {
+   "en": "November",
+   "text": "tháng 11"
+  },
+  "month.12": {
+   "en": "December",
+   "text": "tháng 12"
+  },
+  "home.title": {
+   "en": "Offline Puzzle, Card and Board Games, No Ads | Streamentry",
+   "text": "Game đố, bài, cờ offline, không quảng cáo | Streamentry"
+  },
+  "home.description": {
+   "en": "{count} free offline games for iPhone, iPad and Android. No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
+   "text": "{count} trò chơi ngoại tuyến miễn phí cho iPhone, iPad và Android. Không quảng cáo, không tài khoản. Số liệu riêng đếm thiết bị theo tháng; tắt được trong Cài đặt."
+  },
+  "home.og_alt": {
+   "en": "{site} game icons",
+   "text": "Biểu tượng trò chơi {site}"
+  },
+  "home.list_name": {
+   "en": "{site} games",
+   "text": "Trò chơi {site}"
+  },
+  "home.kicker": {
+   "en": "{count} free games · iPhone, iPad and Android",
+   "text": "{count} trò chơi miễn phí · iPhone, iPad và Android"
+  },
+  "home.h1": {
+   "en": "Puzzle, card and board games that work offline",
+   "text": "Trò chơi giải đố, bài và cờ chơi được ngoại tuyến"
+  },
+  "home.lede": {
+   "en": "Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.",
+   "text": "Những trò chơi kinh điển được làm cho êm dịu và dễ đọc: không quảng cáo, không áp lực thời gian và không cần tài khoản. Mỗi trang giải thích luật mà trò chơi áp dụng, để bạn biết mình sẽ nhận được gì trước khi tải về."
+  },
+  "home.p1.title": {
+   "en": "No ads, ever",
+   "text": "Không bao giờ có quảng cáo"
+  },
+  "home.p1.text": {
+   "en": "Free to play, with no in-app purchases or subscriptions.",
+   "text": "Chơi miễn phí, không mua trong ứng dụng hay gói đăng ký."
+  },
+  "home.p2.title": {
+   "en": "Works offline",
+   "text": "Chơi được ngoại tuyến"
+  },
+  "home.p2.text": {
+   "en": "On a plane, on a train, with Wi-Fi off.",
+   "text": "Trên máy bay, trên tàu, khi đã tắt Wi-Fi."
+  },
+  "home.p3.title": {
+   "en": "No accounts",
+   "text": "Không cần tài khoản"
+  },
+  "home.p3.text": {
+   "en": "Games send anonymous usage statistics you can switch off in Settings. {a}Privacy policy{/a}",
+   "text": "Trò chơi gửi số liệu sử dụng ẩn danh mà bạn có thể tắt trong Cài đặt. {a}Chính sách quyền riêng tư{/a}"
+  },
+  "home.types": {
+   "en": "Game types",
+   "text": "Thể loại trò chơi"
+  },
+  "hub.kicker": {
+   "en": "{count} free games",
+   "text": "{count} trò chơi miễn phí"
+  },
+  "hub.og_alt": {
+   "en": "{name} icons",
+   "text": "Biểu tượng {name}"
+  },
+  "about.title": {
+   "en": "About Streamentry Puzzles: Who Makes the Games and How We Test",
+   "text": "Về Streamentry Puzzles: ai làm và kiểm thử ra sao"
+  },
+  "about.description": {
+   "en": "Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) and the automated tests each game passes before release.",
+   "text": "Ai làm các trò chơi Streamentry Puzzles, mỗi trò cam kết gì (không quảng cáo, ngoại tuyến, không tài khoản) và các bài kiểm thử tự động trước khi phát hành."
+  },
+  "about.crumb": {
+   "en": "About",
+   "text": "Giới thiệu"
+  },
+  "about.page_name": {
+   "en": "About {site}",
+   "text": "Giới thiệu về {site}"
+  },
+  "about.kicker": {
+   "en": "About us",
+   "text": "Về chúng tôi"
+  },
+  "about.h1": {
+   "en": "Calm, readable games that respect your time",
+   "text": "Trò chơi êm dịu, dễ đọc và tôn trọng thời gian của bạn"
+  },
+  "about.lede": {
+   "en": "{site} is a small catalog of familiar puzzle, card, board and word games, made by {publisher}, a software company in Singapore. We make the classic games people already love, and we make them quieter, clearer and kinder to play.",
+   "text": "{site} là một danh mục nhỏ gồm các trò chơi giải đố, bài, cờ và chữ quen thuộc, do {publisher}, một công ty phần mềm ở Singapore, thực hiện. Chúng tôi làm những trò chơi kinh điển mà mọi người vốn yêu thích, và làm cho chúng yên tĩnh hơn, rõ ràng hơn, nhẹ nhàng hơn khi chơi."
+  },
+  "about.stat_total": {
+   "en": "free games across {types} types",
+   "text": "trò chơi miễn phí thuộc {types} thể loại"
+  },
+  "about.stat_apple": {
+   "en": "on the App Store (US), checked {date}",
+   "text": "trên App Store (Mỹ), kiểm tra ngày {date}"
+  },
+  "about.stat_play": {
+   "en": "on Google Play (US), checked {date}",
+   "text": "trên Google Play (Mỹ), kiểm tra ngày {date}"
+  },
+  "about.stat_zero": {
+   "en": "ads, purchases or third-party trackers in any of them",
+   "text": "quảng cáo, khoản mua hay trình theo dõi của bên thứ ba trong mọi trò chơi"
+  },
+  "about.promise_h2": {
+   "en": "What every game promises",
+   "text": "Cam kết của mọi trò chơi"
+  },
+  "about.promise1": {
+   "en": "{b}No ads and nothing to buy.{/b} Every game is free, with no in-app purchases, subscriptions or advertising.",
+   "text": "{b}Không quảng cáo, không có gì phải mua.{/b} Mọi trò chơi đều miễn phí, không mua trong ứng dụng, không gói đăng ký, không quảng cáo."
+  },
+  "about.promise2": {
+   "en": "{b}Works offline.{/b} No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.",
+   "text": "{b}Chơi được ngoại tuyến.{/b} Không cần tài khoản, không cần đăng nhập. Trò nào cũng chơi được khi đã tắt Wi-Fi và dữ liệu di động."
+  },
+  "about.promise3": {
+   "en": "{b}Anonymous statistics you can switch off.{/b} Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the {a}privacy policy{/a}.",
+   "text": "{b}Số liệu ẩn danh mà bạn có thể tắt.{/b} Trò chơi gửi số liệu sử dụng ẩn danh, chẳng hạn khi nào một trò được mở và một phiên chơi kéo dài bao lâu, đến máy chủ của chúng tôi, để chúng tôi biết mọi người chơi trò nào. Số liệu chỉ được gửi đến máy chủ của chúng tôi; bạn có thể tắt trong Cài đặt. Tiến trình chơi nằm lại trên thiết bị của bạn. Đọc {a}chính sách quyền riêng tư{/a}."
+  },
+  "about.promise4": {
+   "en": "{b}No clock on the classics.{/b} None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.",
+   "text": "{b}Các trò kinh điển không tính giờ.{/b} Không trò giải đố, bài, cờ hay chữ nào có đếm ngược hoặc phạt thời gian. Minesweeper Table có đồng hồ tùy chọn, chỉ chạy khi bạn bật."
+  },
+  "about.promise5": {
+   "en": "{b}Rules you can check.{/b} Every game page lists the rules the game actually uses, including any house rules or simplified variants.",
+   "text": "{b}Luật chơi bạn xem được.{/b} Trang của mỗi trò liệt kê đúng luật mà trò đó áp dụng, kể cả luật biến thể riêng hoặc bản đơn giản hóa."
+  },
+  "about.test_h2": {
+   "en": "How we test the games",
+   "text": "Cách chúng tôi kiểm thử trò chơi"
+  },
+  "about.test_intro": {
+   "en": "Before a game ships, automated tests run on the real game scene, not on a mock-up. Across the {total} games on this site:",
+   "text": "Trước khi một trò chơi được phát hành, các bài kiểm thử tự động chạy trên chính màn chơi thật, không phải bản dựng mô phỏng. Trong {total} trò chơi trên trang web này:"
+  },
+  "about.gate_rules": {
+   "en": "{b}{n}{/b} have deterministic tests for their rules and puzzle generators, such as checking that every puzzle has exactly one solution.",
+   "text": "{b}{n}{/b} trò có kiểm thử tất định cho luật chơi và bộ tạo câu đố, chẳng hạn kiểm tra rằng mỗi câu đố chỉ có đúng một lời giải."
+  },
+  "about.gate_contrast": {
+   "en": "{b}{n}{/b} check text contrast against WCAG: at least 4.5:1 for normal text, and 7:1 in games with a High contrast setting.",
+   "text": "{b}{n}{/b} trò kiểm tra độ tương phản chữ theo WCAG: tối thiểu 4,5:1 cho chữ thường và 7:1 ở những trò có cài đặt Độ tương phản cao."
+  },
+  "about.gate_text": {
+   "en": "{b}{n}{/b} check that every label and button renders at 16 px or larger.",
+   "text": "{b}{n}{/b} trò kiểm tra rằng mọi nhãn và nút đều hiển thị chữ từ 16 px trở lên."
+  },
+  "about.gate_sweep": {
+   "en": "{b}{n}{/b} check that buttons are at least 44 points, that nothing runs off the screen at six phone and tablet sizes with Larger text on and off, and that 3,000 random taps leave the game running with its progress intact.",
+   "text": "{b}{n}{/b} trò kiểm tra rằng các nút rộng ít nhất 44 point, không có gì tràn ra ngoài màn hình ở sáu cỡ điện thoại và máy tính bảng khi bật cũng như tắt Chữ lớn hơn, và sau 3.000 lần chạm ngẫu nhiên trò chơi vẫn chạy với tiến trình còn nguyên."
+  },
+  "about.gate_help": {
+   "en": "{b}{n}{/b} test their in-game \"?\" help sheet: the rules, a key to every mark, and the reason behind the last hint.",
+   "text": "{b}{n}{/b} trò kiểm thử bảng trợ giúp \"?\" trong trò chơi: luật, chú giải cho mọi ký hiệu và lý do của gợi ý gần nhất."
+  },
+  "about.test_outro": {
+   "en": "Tests are not the whole story, so we also play every game ourselves on phones and tablets and look at real screenshots before release.",
+   "text": "Kiểm thử chưa phải là tất cả, nên chúng tôi cũng tự chơi mọi trò trên điện thoại và máy tính bảng, và xem ảnh chụp màn hình thật trước khi phát hành."
+  },
+  "about.decide_h2": {
+   "en": "How we decide what to make",
+   "text": "Cách chúng tôi chọn trò để làm"
+  },
+  "about.decide": {
+   "en": "We start from games people already search for, such as {types}. Then we read the recent one- to three-star reviews of the most popular apps for that game and build around the problems players keep reporting: ads that interrupt play, tiny text, timers, crashes and rules that are never explained.",
+   "text": "Chúng tôi bắt đầu từ những trò mà mọi người vốn đang tìm kiếm, như {types}. Sau đó, chúng tôi đọc các đánh giá gần đây từ một đến ba sao của những ứng dụng phổ biến cho trò đó, rồi xây dựng quanh các vấn đề người chơi liên tục phản ánh: quảng cáo cắt ngang lúc chơi, chữ quá nhỏ, tính giờ, ứng dụng bị văng và luật không bao giờ được giải thích."
+  },
+  "about.why_intro": {
+   "en": "Some examples, each with the numbers on its own page:",
+   "text": "Một vài ví dụ, con số của từng ví dụ có trên trang riêng:"
+  },
+  "about.write_h2": {
+   "en": "How this site is written",
+   "text": "Trang web này được viết thế nào"
+  },
+  "about.write1": {
+   "en": "Rules and features on each page come from the game's own code and store listing, and we update the page when the game changes.",
+   "text": "Luật và tính năng trên mỗi trang lấy từ chính mã nguồn và trang giới thiệu trên cửa hàng của trò chơi, và chúng tôi cập nhật trang khi trò chơi thay đổi."
+  },
+  "about.write2": {
+   "en": "Store details (version, size, age rating, availability) are read from the App Store and Google Play; each page says when they were last checked.",
+   "text": "Thông tin cửa hàng (phiên bản, dung lượng, phân loại độ tuổi, tình trạng phát hành) được đọc từ App Store và Google Play; mỗi trang ghi rõ lần kiểm tra gần nhất."
+  },
+  "about.write3": {
+   "en": "We do not publish ratings, reviews or player numbers we cannot show, and we do not claim that any game improves memory or health.",
+   "text": "Chúng tôi không công bố điểm đánh giá, nhận xét hay số người chơi mà chúng tôi không thể dẫn chứng, và không khẳng định rằng bất kỳ trò chơi nào cải thiện trí nhớ hay sức khỏe."
+  },
+  "about.mistake": {
+   "en": "Spotted a mistake? Email {email} and we will fix it.",
+   "text": "Bạn phát hiện lỗi sai? Gửi email đến {email} và chúng tôi sẽ sửa."
+  },
+  "about.company_h2": {
+   "en": "Company",
+   "text": "Công ty"
+  },
+  "about.company": {
+   "en": "{legal}, Singapore. Contact: {email}.",
+   "text": "{legal}, Singapore. Liên hệ: {email}."
+  },
+  "nf.title": {
+   "en": "Page not found | Streamentry Puzzles",
+   "text": "Không tìm thấy trang | Streamentry Puzzles"
+  },
+  "nf.description": {
+   "en": "This page is not part of the game catalog.",
+   "text": "Trang này không thuộc danh mục trò chơi."
+  },
+  "nf.h1": {
+   "en": "Page not found",
+   "text": "Không tìm thấy trang"
+  },
+  "nf.lede": {
+   "en": "This address is not part of the game catalog. It may have moved, or the link may have a typo.",
+   "text": "Địa chỉ này không thuộc danh mục trò chơi. Có thể trang đã được chuyển đi, hoặc liên kết bị gõ sai."
+  },
+  "nf.browse": {
+   "en": "Browse {a}all games{/a}, or go straight to a type of game:",
+   "text": "Xem {a}tất cả trò chơi{/a}, hoặc đến thẳng một thể loại:"
+  },
+  "cat.card-games.name": {
+   "en": "Card games",
+   "text": "Trò chơi bài"
+  },
+  "cat.card-games.name_inline": {
+   "en": "card games",
+   "text": "trò chơi bài"
+  },
+  "cat.card-games.h1": {
+   "en": "Offline card games and solitaire",
+   "text": "Game bài và solitaire ngoại tuyến"
+  },
+  "cat.card-games.seo_title": {
+   "en": "Offline Card Games and Solitaire, No Ads | Streamentry",
+   "text": "Game bài, solitaire offline, không quảng cáo | Streamentry"
+  },
+  "cat.card-games.meta_description": {
+   "en": "Free offline card games against a patient computer: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle and solitaire. No ads, no timer.",
+   "text": "Game bài ngoại tuyến miễn phí, máy kiên nhẫn đợi: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle, solitaire. Không quảng cáo, không tính giờ."
+  },
+  "cat.card-games.lead": {
+   "en": "Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.",
+   "text": "Những trò bài kinh điển đấu với máy biết chờ bạn, cùng ba kiểu solitaire. Trò nào cũng chia bài ngay trên thiết bị, luôn hiển thị luật trên màn hình và không bao giờ tính giờ lượt của bạn."
+  },
+  "cat.card-games.body.0": {
+   "en": "Euchre, spades and hearts seat you with computer players, so you can play a full table alone. Cribbage, gin rummy, canasta, pinochle and Hanafuda play one against one, and Crazy Eights plays against one to three computer players. FreeCell, Pyramid and TriPeaks are solitaire: you play alone, at your own pace.",
+   "text": "Euchre, spades và hearts xếp người chơi máy cùng bàn, nên một mình bạn vẫn chơi được đủ bàn. Cribbage, gin rummy, canasta, pinochle và Hanafuda chơi một đấu một, còn Crazy Eights đấu với một đến ba người chơi máy. FreeCell, Pyramid và TriPeaks là solitaire: bạn chơi một mình, theo nhịp của mình."
+  },
+  "cat.card-games.body.1": {
+   "en": "Each game page lists the exact rules the game uses, including any house rules, so you know what to expect before you deal.",
+   "text": "Trang của mỗi trò liệt kê chính xác luật mà trò đó áp dụng, kể cả luật biến thể riêng, để bạn biết trước khi chia bài."
+  },
+  "cat.number-puzzles.name": {
+   "en": "Number puzzles",
+   "text": "Câu đố số"
+  },
+  "cat.number-puzzles.name_inline": {
+   "en": "number puzzles",
+   "text": "câu đố số"
+  },
+  "cat.number-puzzles.h1": {
+   "en": "Offline number puzzles",
+   "text": "Câu đố số ngoại tuyến"
+  },
+  "cat.number-puzzles.seo_title": {
+   "en": "Offline Number Puzzles: Kakuro, Killer Sudoku, No Ads",
+   "text": "Câu đố số ngoại tuyến: Kakuro, không quảng cáo"
+  },
+  "cat.number-puzzles.meta_description": {
+   "en": "Free offline number puzzles with no ads and no timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, number match and more.",
+   "text": "Câu đố số ngoại tuyến miễn phí, không quảng cáo, không tính giờ: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, nối số và hơn thế nữa."
+  },
+  "cat.number-puzzles.lead": {
+   "en": "Logic with digits, at your own pace: no timer and no arithmetic under pressure. Each game page explains the rules in a few steps and lists the help the game gives you.",
+   "text": "Suy luận với con số theo nhịp của bạn: không tính giờ, không phải làm toán trong áp lực. Trang của mỗi trò giải thích luật qua vài bước và liệt kê các trợ giúp mà trò chơi có."
+  },
+  "cat.number-puzzles.body.0": {
+   "en": "If you enjoy Sudoku, start with Killer Sudoku or Futoshiki. If you like crosswords and sums, try Kakuro. Takuzu uses only 0 and 1, and Hidato asks you to draw a path of consecutive numbers.",
+   "text": "Nếu bạn thích Sudoku, hãy bắt đầu với Killer Sudoku hoặc Futoshiki. Nếu bạn thích ô chữ và phép cộng, hãy thử Kakuro. Takuzu chỉ dùng 0 và 1, còn Hidato yêu cầu bạn vẽ một đường đi qua các số liên tiếp."
+  },
+  "cat.number-puzzles.body.1": {
+   "en": "Every board plays offline, keeps your progress on your device and can be undone one step at a time.",
+   "text": "Ván nào cũng chơi được ngoại tuyến, lưu tiến trình trên thiết bị của bạn và cho phép hoàn tác từng bước."
+  },
+  "cat.logic-puzzles.name": {
+   "en": "Logic puzzles",
+   "text": "Câu đố logic"
+  },
+  "cat.logic-puzzles.name_inline": {
+   "en": "logic puzzles",
+   "text": "câu đố logic"
+  },
+  "cat.logic-puzzles.h1": {
+   "en": "Offline logic puzzles",
+   "text": "Câu đố logic ngoại tuyến"
+  },
+  "cat.logic-puzzles.seo_title": {
+   "en": "Offline Logic Puzzles: Nonograms, Bridges, No Ads",
+   "text": "Câu đố logic ngoại tuyến: Nonogram, không quảng cáo"
+  },
+  "cat.logic-puzzles.meta_description": {
+   "en": "Free offline logic puzzles with no ads and no timer: nonograms, Hashi bridges, Slitherlink loops, Nurikabe, Akari, Star Battle, minesweeper and logic grids.",
+   "text": "Câu đố logic ngoại tuyến miễn phí, không quảng cáo, không tính giờ: nonogram, Hashi, Slitherlink, Nurikabe, Akari, Star Battle, dò mìn và lưới logic."
+  },
+  "cat.logic-puzzles.lead": {
+   "en": "Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction. Each game page explains the rules in a few steps before you start.",
+   "text": "Những câu đố trên lưới, từ truyền thống giải đố Nhật Bản và nhiều nơi khác, giải bằng suy luận. Trang của mỗi trò giải thích luật qua vài bước trước khi bạn bắt đầu."
+  },
+  "cat.logic-puzzles.body.0": {
+   "en": "Nonograms reveal a picture, Bridge Isles links islands, Loop Lantern draws one closed loop, and the logic-grid mysteries turn clues into a solved case. Minesweeper Table checks every board with a solver, so it can be cleared without a lucky guess.",
+   "text": "Nonogram làm hiện ra một bức tranh, Bridge Isles nối các hòn đảo, Loop Lantern vẽ một vòng khép kín, còn các vụ án lưới logic biến manh mối thành lời giải. Minesweeper Table kiểm tra mọi ván bằng trình giải, nên bạn có thể gỡ hết mà không phải đoán may."
+  },
+  "cat.logic-puzzles.body.1": {
+   "en": "All of them play offline, with progress saved on your device.",
+   "text": "Tất cả đều chơi được ngoại tuyến, tiến trình được lưu trên thiết bị của bạn."
+  },
+  "cat.word-puzzles.name": {
+   "en": "Word puzzles",
+   "text": "Câu đố chữ"
+  },
+  "cat.word-puzzles.name_inline": {
+   "en": "word puzzles",
+   "text": "câu đố chữ"
+  },
+  "cat.word-puzzles.h1": {
+   "en": "Offline word puzzles",
+   "text": "Câu đố chữ ngoại tuyến"
+  },
+  "cat.word-puzzles.seo_title": {
+   "en": "Offline Word Puzzles: Word Search, Fill-In, Codeword",
+   "text": "Câu đố chữ ngoại tuyến: tìm từ, ô chữ, mật mã"
+  },
+  "cat.word-puzzles.meta_description": {
+   "en": "Free offline word puzzles with no ads and no timer: large-print word search, fill-in crosswords, codewords, acrostics, word ladders and word squares.",
+   "text": "Câu đố chữ tiếng Anh ngoại tuyến miễn phí, không quảng cáo, không tính giờ: tìm từ chữ lớn, ô chữ điền từ, ô chữ mật mã, acrostic, thang từ, hình vuông chữ."
+  },
+  "cat.word-puzzles.lead": {
+   "en": "Newspaper-page word games on a phone, with large letters and no clock. The puzzles are in English.",
+   "text": "Những trò chữ kiểu trang báo ngay trên điện thoại, chữ lớn và không tính giờ. Các câu đố bằng tiếng Anh."
+  },
+  "cat.word-puzzles.body.0": {
+   "en": "Word Search Shores keeps the grid large and the word list readable. Daily Fill-In fits words into a crossword grid, Codeword Press cracks a number cipher, and Acrostic Notes reveals a hidden note as you solve the clues.",
+   "text": "Word Search Shores giữ cho lưới chữ lớn và danh sách từ dễ đọc. Daily Fill-In xếp từ vào lưới ô chữ, Codeword Press giải mật mã số, còn Acrostic Notes hé lộ một lời nhắn ẩn khi bạn giải các gợi ý."
+  },
+  "cat.word-puzzles.body.1": {
+   "en": "Each game plays offline and keeps your place on your device.",
+   "text": "Trò nào cũng chơi được ngoại tuyến và lưu chỗ bạn đang chơi trên thiết bị."
+  },
+  "cat.board-and-dice-games.name": {
+   "en": "Board and dice games",
+   "text": "Cờ và xúc xắc"
+  },
+  "cat.board-and-dice-games.name_inline": {
+   "en": "board and dice games",
+   "text": "trò chơi cờ và xúc xắc"
+  },
+  "cat.board-and-dice-games.h1": {
+   "en": "Offline board and dice games",
+   "text": "Trò chơi cờ và xúc xắc ngoại tuyến"
+  },
+  "cat.board-and-dice-games.seo_title": {
+   "en": "Offline Board and Dice Games: Backgammon, Farkle, Yatzy",
+   "text": "Cờ và xúc xắc ngoại tuyến: Backgammon, Farkle, Yatzy"
+  },
+  "cat.board-and-dice-games.meta_description": {
+   "en": "Free offline board and dice games with no ads: backgammon, checkers, dominoes, mancala, four in a row, chess puzzles, Farkle and Yatzy.",
+   "text": "Trò cờ và xúc xắc ngoại tuyến miễn phí, không quảng cáo: backgammon, cờ đam, domino, mancala, cờ thả bốn quân, câu đố cờ vua, Farkle và Yatzy."
+  },
+  "cat.board-and-dice-games.lead": {
+   "en": "Familiar table games against a computer opponent, and some for two people on one device. No accounts, no lobbies and no waiting for a stranger to move.",
+   "text": "Những trò bàn quen thuộc đấu với máy, và một số trò cho hai người trên cùng một thiết bị. Không tài khoản, không phòng chờ, không phải đợi người lạ đi nước."
+  },
+  "cat.board-and-dice-games.body.0": {
+   "en": "Backgammon, checkers, dominoes, mancala and four in a row play against the computer. Chess Puzzles Table is a set of positions to solve at your own pace. Farkle and Yatzy are dice games with the scoring shown on screen.",
+   "text": "Backgammon, cờ đam, domino, mancala và cờ thả bốn quân đấu với máy. Chess Puzzles Table là bộ thế cờ để bạn giải theo nhịp của mình. Farkle và Yatzy là trò xúc xắc có cách tính điểm hiển thị trên màn hình."
+  },
+  "cat.board-and-dice-games.body.1": {
+   "en": "Each page lists the rules the game uses and whether it has a two-player mode.",
+   "text": "Mỗi trang liệt kê luật mà trò chơi áp dụng và cho biết có chế độ hai người hay không."
+  },
+  "cat.shape-and-picture-puzzles.name": {
+   "en": "Shape and picture puzzles",
+   "text": "Câu đố hình khối và tranh"
+  },
+  "cat.shape-and-picture-puzzles.name_inline": {
+   "en": "shape and picture puzzles",
+   "text": "câu đố hình khối và tranh"
+  },
+  "cat.shape-and-picture-puzzles.h1": {
+   "en": "Offline shape and picture puzzles",
+   "text": "Câu đố hình khối và tranh ngoại tuyến"
+  },
+  "cat.shape-and-picture-puzzles.seo_title": {
+   "en": "Offline Shape Puzzles: Tangram, Sliding Tiles, No Ads",
+   "text": "Câu đố hình ngoại tuyến: Tangram, không quảng cáo"
+  },
+  "cat.shape-and-picture-puzzles.meta_description": {
+   "en": "Free offline shape and picture puzzles with no ads: tangrams, sliding tiles, pipe connecting, mirror shots, shape splitting and spot the odd one out.",
+   "text": "Câu đố hình khối và tranh ngoại tuyến miễn phí, không quảng cáo: tangram, xếp ô trượt, nối ống nước, chiếu gương, chia hình và tìm hình khác biệt."
+  },
+  "cat.shape-and-picture-puzzles.lead": {
+   "en": "Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.",
+   "text": "Những câu đố giải bằng mắt nhiều chẳng kém bằng logic: ghép hình, trượt ô, nối ống nước và tìm ra điểm khác biệt duy nhất."
+  },
+  "cat.shape-and-picture-puzzles.body.0": {
+   "en": "Tangram Atelier and Sliding Tiles are classic spatial puzzles. Pipe Garden connects flow tiles, Quiet Shot reflects one ray off fixed mirrors to clear every target, Good Eye asks you to split a shape into two equal areas by eye, and Odd Bloom asks you to find the odd one out.",
+   "text": "Tangram Atelier và Sliding Tiles là những câu đố không gian kinh điển. Pipe Garden nối các ô dòng chảy, Quiet Shot phản chiếu một tia qua các gương cố định để xóa mọi mục tiêu, Good Eye yêu cầu bạn ước lượng bằng mắt để chia một hình thành hai phần bằng diện tích, còn Odd Bloom yêu cầu bạn tìm ra cái khác loại."
+  },
+  "cat.shape-and-picture-puzzles.body.1": {
+   "en": "All of them play offline, with no ads and nothing to sign up for.",
+   "text": "Tất cả đều chơi được ngoại tuyến, không quảng cáo và không phải đăng ký gì."
+  },
+  "cat.calm-games.name": {
+   "en": "Calm games",
+   "text": "Trò chơi thư thả"
+  },
+  "cat.calm-games.name_inline": {
+   "en": "calm games",
+   "text": "trò chơi thư thả"
+  },
+  "cat.calm-games.h1": {
+   "en": "Calm, short offline games",
+   "text": "Trò chơi ngoại tuyến ngắn và thư thả"
+  },
+  "cat.calm-games.seo_title": {
+   "en": "Calm Offline Games: Merge Puzzles and Quiet Stories",
+   "text": "Game thư thả ngoại tuyến: ghép khối, truyện êm dịu"
+  },
+  "cat.calm-games.meta_description": {
+   "en": "Free calm offline games with no ads: merge puzzles, quiet story games, a paper kite, a river run and small detective rooms. Short sessions, no pressure.",
+   "text": "Trò chơi thư thả ngoại tuyến miễn phí, không quảng cáo: câu đố hợp nhất, truyện êm dịu, con diều giấy, chuyến xuôi sông, phòng thám tử. Ngắn, không áp lực."
+  },
+  "cat.calm-games.lead": {
+   "en": "Small, original games for a quiet ten minutes: merge puzzles, short stories told through choices, and gentle games of steering and timing.",
+   "text": "Những trò chơi nhỏ, nguyên bản cho mười phút yên tĩnh: câu đố hợp nhất, truyện ngắn kể qua các lựa chọn và những trò nhẹ nhàng về điều khiển và canh nhịp."
+  },
+  "cat.calm-games.body.0": {
+   "en": "Monsoon Arcology, Orbit Decay and Stomplands are merge puzzles. The Difficult Guest, Stillness Detective and Gateless Gate are short story and reasoning games. Pneuma, Empty Boat and Slowstep are about steering, timing and walking.",
+   "text": "Monsoon Arcology, Orbit Decay và Stomplands là câu đố hợp nhất. The Difficult Guest, Stillness Detective và Gateless Gate là trò truyện ngắn và suy luận. Pneuma, Empty Boat và Slowstep xoay quanh điều khiển, canh nhịp và bước đi."
+  },
+  "cat.calm-games.body.1": {
+   "en": "Like every game here, they play offline with no ads and no account.",
+   "text": "Như mọi trò ở đây, chúng chơi được ngoại tuyến, không quảng cáo và không cần tài khoản."
+  },
+  "game.cribbage-table.type": {
+   "en": "Cribbage",
+   "text": "Cribbage",
+   "keep": true
+  },
+  "game.cribbage-table.blurb": {
+   "en": "A free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121.",
+   "text": "Trò cribbage hai người miễn phí, ngoại tuyến: bạn chơi cribbage sáu lá kinh điển với máy kiên nhẫn chờ bạn, đua đến 121 điểm."
+  },
+  "game.euchre-table.type": {
+   "en": "Euchre",
+   "text": "Euchre",
+   "keep": true
+  },
+  "game.euchre-table.blurb": {
+   "en": "A free, offline partnership euchre game.",
+   "text": "Trò euchre đánh cặp miễn phí, ngoại tuyến."
+  },
+  "game.spades-table.type": {
+   "en": "Spades",
+   "text": "Spades",
+   "keep": true
+  },
+  "game.spades-table.blurb": {
+   "en": "A free, offline partnership spades game.",
+   "text": "Trò spades đánh cặp miễn phí, ngoại tuyến."
+  },
+  "game.hearts-table.type": {
+   "en": "Hearts",
+   "text": "Hearts",
+   "keep": true
+  },
+  "game.hearts-table.blurb": {
+   "en": "A free, offline Hearts card game for one player.",
+   "text": "Trò bài Hearts một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.gin-rummy-table.type": {
+   "en": "Gin Rummy",
+   "text": "Gin Rummy",
+   "keep": true
+  },
+  "game.gin-rummy-table.blurb": {
+   "en": "A free, offline gin rummy game for one player against the computer.",
+   "text": "Trò gin rummy một người chơi đấu với máy, miễn phí và ngoại tuyến."
+  },
+  "game.canasta-table.type": {
+   "en": "Canasta",
+   "text": "Canasta",
+   "keep": true
+  },
+  "game.canasta-table.blurb": {
+   "en": "A free, offline two-player canasta game.",
+   "text": "Trò canasta hai người miễn phí, ngoại tuyến."
+  },
+  "game.pinochle-parlor.type": {
+   "en": "Two-hand pinochle",
+   "text": "Pinochle hai người"
+  },
+  "game.pinochle-parlor.blurb": {
+   "en": "A free, offline two-hand pinochle practice game for one player.",
+   "text": "Trò luyện pinochle hai người dành cho một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.crazy-eights-table.type": {
+   "en": "Crazy Eights",
+   "text": "Crazy Eights",
+   "keep": true
+  },
+  "game.crazy-eights-table.blurb": {
+   "en": "A free, offline Crazy Eights card game for you against one to three computer players.",
+   "text": "Trò bài Crazy Eights miễn phí, ngoại tuyến, bạn đấu với một đến ba người chơi máy."
+  },
+  "game.hanafuda-garden.type": {
+   "en": "Hanafuda",
+   "text": "Hanafuda",
+   "keep": true
+  },
+  "game.hanafuda-garden.blurb": {
+   "en": "A free, offline hanafuda card game in a koi-koi style.",
+   "text": "Trò bài hanafuda kiểu koi-koi, miễn phí và ngoại tuyến."
+  },
+  "game.freecell-table.type": {
+   "en": "FreeCell",
+   "text": "FreeCell",
+   "keep": true
+  },
+  "game.freecell-table.blurb": {
+   "en": "A free, offline FreeCell solitaire game.",
+   "text": "Trò FreeCell solitaire miễn phí, ngoại tuyến."
+  },
+  "game.pyramid-table.type": {
+   "en": "Pyramid Solitaire",
+   "text": "Solitaire Kim tự tháp"
+  },
+  "game.pyramid-table.blurb": {
+   "en": "A free, offline Pyramid solitaire game for one player.",
+   "text": "Trò Pyramid solitaire một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.tripeaks-table.type": {
+   "en": "TriPeaks Solitaire",
+   "text": "Solitaire TriPeaks"
+  },
+  "game.tripeaks-table.blurb": {
+   "en": "A free, offline TriPeaks solitaire game for one player.",
+   "text": "Trò TriPeaks solitaire một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.kakuro-compass.type": {
+   "en": "Kakuro",
+   "text": "Kakuro",
+   "keep": true
+  },
+  "game.kakuro-compass.blurb": {
+   "en": "A free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Kakuro (ô chữ cộng số) miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.kakuro-compass.why": {
+   "en": "In a December 2026 read of the top 10 Kakuro apps on the US App Store, 17 of 63 recent one- to three-star reviews complained about ads, 16 about crashes or bugs and 10 about the controls.",
+   "text": "Khi đọc đánh giá của 10 ứng dụng Kakuro hàng đầu trên App Store Mỹ vào tháng 12 năm 2026, trong 63 đánh giá gần đây từ một đến ba sao có 17 đánh giá phàn nàn về quảng cáo, 16 về lỗi hoặc văng ứng dụng và 10 về thao tác điều khiển."
+  },
+  "game.killer-sudoku-table.type": {
+   "en": "Killer Sudoku",
+   "text": "Killer Sudoku",
+   "keep": true
+  },
+  "game.killer-sudoku-table.blurb": {
+   "en": "A free Killer Sudoku game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò Killer Sudoku miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.futoshiki-terrace.type": {
+   "en": "Futoshiki",
+   "text": "Futoshiki",
+   "keep": true
+  },
+  "game.futoshiki-terrace.blurb": {
+   "en": "A free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Futoshiki (bất đẳng thức) miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.cage-hearth.type": {
+   "en": "Arithmetic cage puzzle",
+   "text": "Câu đố phép tính theo khung"
+  },
+  "game.cage-hearth.blurb": {
+   "en": "A free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố phép tính theo khung miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.hidato-walk.type": {
+   "en": "Hidato",
+   "text": "Hidato",
+   "keep": true
+  },
+  "game.hidato-walk.blurb": {
+   "en": "A free Hidato puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Hidato miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.kropki-pairs.type": {
+   "en": "Kropki",
+   "text": "Kropki",
+   "keep": true
+  },
+  "game.kropki-pairs.blurb": {
+   "en": "A free Kropki puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Kropki miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.renzoku-meadow.type": {
+   "en": "Renzoku",
+   "text": "Renzoku",
+   "keep": true
+  },
+  "game.renzoku-meadow.blurb": {
+   "en": "A free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Renzoku miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.takuzu-lab.type": {
+   "en": "Takuzu",
+   "text": "Takuzu",
+   "keep": true
+  },
+  "game.takuzu-lab.blurb": {
+   "en": "A free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Takuzu (Binairo) miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.ripple-rooms.type": {
+   "en": "Ripple Effect",
+   "text": "Ripple Effect",
+   "keep": true
+  },
+  "game.ripple-rooms.blurb": {
+   "en": "A free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Ripple Effect miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.number-pyramid.type": {
+   "en": "Number Pyramid",
+   "text": "Tháp số"
+  },
+  "game.number-pyramid.blurb": {
+   "en": "A free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố tháp cộng số miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.ledger-math.type": {
+   "en": "Math crossword",
+   "text": "Ô chữ toán học"
+  },
+  "game.ledger-math.blurb": {
+   "en": "Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Math Crossword Puzzle: Ledger là trò ô chữ toán học miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.ten-pair-table.type": {
+   "en": "Number match",
+   "text": "Nối số"
+  },
+  "game.ten-pair-table.blurb": {
+   "en": "Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Ten Pair là câu đố nối số miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.nonogram-canvas.type": {
+   "en": "Nonogram",
+   "text": "Nonogram",
+   "keep": true
+  },
+  "game.nonogram-canvas.blurb": {
+   "en": "A free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Nonogram (vẽ tranh bằng logic) miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.daily-logic-mystery.type": {
+   "en": "Logic Grid Puzzle",
+   "text": "Câu đố lưới logic"
+  },
+  "game.daily-logic-mystery.blurb": {
+   "en": "A free logic grid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố lưới logic miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.bridge-isles.type": {
+   "en": "Hashi (Bridges)",
+   "text": "Hashi (Bắc cầu)"
+  },
+  "game.bridge-isles.blurb": {
+   "en": "A free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Hashi (Bắc cầu) miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.loop-lantern.type": {
+   "en": "Slitherlink",
+   "text": "Slitherlink",
+   "keep": true
+  },
+  "game.loop-lantern.blurb": {
+   "en": "A free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Slitherlink miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.mine-sweep-table.type": {
+   "en": "Minesweeper",
+   "text": "Dò mìn"
+  },
+  "game.mine-sweep-table.blurb": {
+   "en": "Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on.",
+   "text": "Minesweeper Table là trò dò mìn miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tài khoản và không tính giờ trừ khi bạn bật."
+  },
+  "game.akari-evening.type": {
+   "en": "Akari (Light Up)",
+   "text": "Akari (Thắp đèn)"
+  },
+  "game.akari-evening.blurb": {
+   "en": "A free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Akari (Thắp đèn) miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.nurikabe-bay.type": {
+   "en": "Nurikabe",
+   "text": "Nurikabe",
+   "keep": true
+  },
+  "game.nurikabe-bay.blurb": {
+   "en": "A free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Nurikabe miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.shikaku-garden.type": {
+   "en": "Shikaku",
+   "text": "Shikaku",
+   "keep": true
+  },
+  "game.shikaku-garden.blurb": {
+   "en": "A free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Shikaku miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.star-atlas.type": {
+   "en": "Star Battle",
+   "text": "Star Battle",
+   "keep": true
+  },
+  "game.star-atlas.blurb": {
+   "en": "A free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò giải đố Star Battle miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.hitori-grove.type": {
+   "en": "Hitori",
+   "text": "Hitori",
+   "keep": true
+  },
+  "game.hitori-grove.blurb": {
+   "en": "A free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố logic Hitori miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.kuromasu-windows.type": {
+   "en": "Kuromasu",
+   "text": "Kuromasu",
+   "keep": true
+  },
+  "game.kuromasu-windows.blurb": {
+   "en": "A free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố logic Kuromasu (Kurodoko) miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.numberlink-paths.type": {
+   "en": "Numberlink",
+   "text": "Numberlink",
+   "keep": true
+  },
+  "game.numberlink-paths.blurb": {
+   "en": "A free Numberlink puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố Numberlink miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.skyline-steps.type": {
+   "en": "Skyscrapers",
+   "text": "Nhà cao tầng"
+  },
+  "game.skyline-steps.blurb": {
+   "en": "A free Skyscrapers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố Nhà cao tầng miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.thermometer-studio.type": {
+   "en": "Thermometers",
+   "text": "Nhiệt kế"
+  },
+  "game.thermometer-studio.blurb": {
+   "en": "A free Thermometers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố Nhiệt kế miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.quiet-camp.type": {
+   "en": "Tents and Trees",
+   "text": "Lều và cây"
+  },
+  "game.quiet-camp.blurb": {
+   "en": "A free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố Lều và cây miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.battleship-harbor.type": {
+   "en": "Battleship Solitaire",
+   "text": "Hải chiến một người"
+  },
+  "game.battleship-harbor.blurb": {
+   "en": "A free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố hải chiến một người chơi miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.one-path.type": {
+   "en": "One-Stroke Path",
+   "text": "Vẽ một nét"
+  },
+  "game.one-path.blurb": {
+   "en": "A free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố vẽ một nét (đường đi Euler) miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.word-search-shores.type": {
+   "en": "Word Search",
+   "text": "Tìm từ"
+  },
+  "game.word-search-shores.blurb": {
+   "en": "A free large print word search in English that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò tìm từ tiếng Anh chữ lớn miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.daily-fill-in.type": {
+   "en": "Fill-In Crossword",
+   "text": "Ô chữ điền từ"
+  },
+  "game.daily-fill-in.blurb": {
+   "en": "A free fill-in crossword that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò ô chữ điền từ miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.codeword-press.type": {
+   "en": "Codeword",
+   "text": "Ô chữ mật mã"
+  },
+  "game.codeword-press.blurb": {
+   "en": "A free codeword puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố ô chữ mật mã miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.acrostic-notes.type": {
+   "en": "Acrostic",
+   "text": "Acrostic",
+   "keep": true
+  },
+  "game.acrostic-notes.blurb": {
+   "en": "A free acrostic word puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố chữ acrostic miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.word-ladder-lane.type": {
+   "en": "Word Ladder",
+   "text": "Thang từ"
+  },
+  "game.word-ladder-lane.blurb": {
+   "en": "A free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố thang từ miễn phí, còn gọi là Doublets, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.word-square-studio.type": {
+   "en": "Word Square",
+   "text": "Hình vuông chữ"
+  },
+  "game.word-square-studio.blurb": {
+   "en": "A free word square puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố hình vuông chữ miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.vowel-garden.type": {
+   "en": "Missing Vowels",
+   "text": "Điền nguyên âm"
+  },
+  "game.vowel-garden.blurb": {
+   "en": "A free missing vowels puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố điền nguyên âm còn thiếu miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.backgammon-table.type": {
+   "en": "Backgammon",
+   "text": "Backgammon",
+   "keep": true
+  },
+  "game.backgammon-table.blurb": {
+   "en": "A free backgammon game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò backgammon miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.checkers-porch.type": {
+   "en": "Checkers",
+   "text": "Cờ đam"
+  },
+  "game.checkers-porch.blurb": {
+   "en": "A free American checkers game that plays fully offline, with no ads and no account.",
+   "text": "Trò cờ đam kiểu Mỹ miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo và không tài khoản."
+  },
+  "game.dominoes-table.type": {
+   "en": "Dominoes",
+   "text": "Domino"
+  },
+  "game.dominoes-table.blurb": {
+   "en": "A free dominoes game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Trò domino miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.mancala-shore.type": {
+   "en": "Mancala",
+   "text": "Mancala",
+   "keep": true
+  },
+  "game.mancala-shore.blurb": {
+   "en": "A free sowing game played on a six-pit board with a store at each end, using Kalah rules.",
+   "text": "Trò rải quân miễn phí trên bàn mỗi bên sáu lỗ, có kho ở mỗi đầu, dùng luật Kalah."
+  },
+  "game.four-in-a-row-table.type": {
+   "en": "Four in a Row",
+   "text": "Cờ thả bốn quân"
+  },
+  "game.four-in-a-row-table.blurb": {
+   "en": "A free four in a row game played on a seven-column, six-row board.",
+   "text": "Trò cờ thả bốn quân miễn phí trên bàn bảy cột, sáu hàng."
+  },
+  "game.chess-puzzles-table.type": {
+   "en": "Chess Puzzles",
+   "text": "Câu đố cờ vua"
+  },
+  "game.chess-puzzles-table.blurb": {
+   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
+   "text": "Trò câu đố cờ vua ngoại tuyến miễn phí với 60 thế cờ nguyên bản: chiếu hết sau một nước, sau hai nước và đòn bắt đôi ăn quân."
+  },
+  "game.farkle-table.type": {
+   "en": "Farkle",
+   "text": "Farkle",
+   "keep": true
+  },
+  "game.farkle-table.blurb": {
+   "en": "A free, offline Farkle dice game.",
+   "text": "Trò xúc xắc Farkle miễn phí, ngoại tuyến."
+  },
+  "game.yatzy-veranda.type": {
+   "en": "Yatzy",
+   "text": "Yatzy",
+   "keep": true
+  },
+  "game.yatzy-veranda.blurb": {
+   "en": "A free, offline Yatzy dice game.",
+   "text": "Trò xúc xắc Yatzy miễn phí, ngoại tuyến."
+  },
+  "game.tangram-atelier.type": {
+   "en": "Tangram",
+   "text": "Tangram",
+   "keep": true
+  },
+  "game.tangram-atelier.blurb": {
+   "en": "A free, offline tangram puzzle game for one player.",
+   "text": "Câu đố tangram một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.sliding-tiles.type": {
+   "en": "Sliding Puzzle",
+   "text": "Xếp hình trượt"
+  },
+  "game.sliding-tiles.blurb": {
+   "en": "A free, offline sliding puzzle for one player.",
+   "text": "Câu đố xếp hình trượt một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.pipe-garden.type": {
+   "en": "Pipe Puzzle",
+   "text": "Nối ống nước"
+  },
+  "game.pipe-garden.blurb": {
+   "en": "A free, offline pipe puzzle for one player.",
+   "text": "Câu đố nối ống nước một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.quiet-shot.type": {
+   "en": "Mirror Puzzle",
+   "text": "Câu đố gương"
+  },
+  "game.quiet-shot.blurb": {
+   "en": "A free, offline mirror puzzle for one player.",
+   "text": "Câu đố gương một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.good-eye.type": {
+   "en": "Shape Splitting Puzzle",
+   "text": "Câu đố chia hình"
+  },
+  "game.good-eye.blurb": {
+   "en": "A free, offline shape splitting puzzle for one player.",
+   "text": "Câu đố chia hình một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.odd-bloom.type": {
+   "en": "Odd One Out",
+   "text": "Tìm hình khác biệt"
+  },
+  "game.odd-bloom.blurb": {
+   "en": "A free, offline odd one out puzzle for one player.",
+   "text": "Câu đố tìm hình khác biệt một người chơi, miễn phí và ngoại tuyến."
+  },
+  "game.monsoon-arcology.type": {
+   "en": "Merge puzzle",
+   "text": "Câu đố hợp nhất"
+  },
+  "game.monsoon-arcology.blurb": {
+   "en": "A free merge puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Câu đố hợp nhất miễn phí, chơi hoàn toàn ngoại tuyến, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.orbit-decay.type": {
+   "en": "Merge puzzle",
+   "text": "Câu đố hợp nhất"
+  },
+  "game.orbit-decay.blurb": {
+   "en": "An offline merge puzzle played around a planet, with no ads, no timer and no account.",
+   "text": "Câu đố hợp nhất ngoại tuyến chơi quanh một hành tinh, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.stomplands.type": {
+   "en": "City merge puzzle",
+   "text": "Câu đố hợp nhất thành phố"
+  },
+  "game.stomplands.blurb": {
+   "en": "An offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account.",
+   "text": "Câu đố hợp nhất thành phố ngoại tuyến trên lưới 5 × 5, không quảng cáo, không tính giờ, không tài khoản."
+  },
+  "game.stillness-detective.type": {
+   "en": "Detective puzzle",
+   "text": "Câu đố thám tử"
+  },
+  "game.stillness-detective.blurb": {
+   "en": "An offline detective puzzle set in five small rooms, with no ads and no account.",
+   "text": "Câu đố thám tử ngoại tuyến diễn ra trong năm căn phòng nhỏ, không quảng cáo và không tài khoản."
+  },
+  "game.difficult-guest.type": {
+   "en": "Conversation story game",
+   "text": "Game truyện hội thoại"
+  },
+  "game.difficult-guest.blurb": {
+   "en": "A free, offline conversation story game set at a late-night tea stall, with no ads and no account.",
+   "text": "Trò truyện hội thoại miễn phí, ngoại tuyến, lấy bối cảnh một quán trà vỉa hè lúc đêm khuya, không quảng cáo và không tài khoản."
+  },
+  "game.gateless-gate.type": {
+   "en": "Koan puzzle game",
+   "text": "Game giải công án"
+  },
+  "game.gateless-gate.blurb": {
+   "en": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account.",
+   "text": "Gateless Gate là trò giải công án ngoại tuyến với 24 căn phòng nguyên bản, không quảng cáo và không tài khoản."
+  },
+  "game.karma-ripples.type": {
+   "en": "Cause and effect puzzle",
+   "text": "Câu đố nhân quả"
+  },
+  "game.karma-ripples.blurb": {
+   "en": "An offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account.",
+   "text": "Câu đố nhân quả ngoại tuyến tại một quảng trường làng, với 63 cảnh nguyên bản, không quảng cáo và không tài khoản."
+  },
+  "game.dust-and-gold.type": {
+   "en": "Tile placement puzzle",
+   "text": "Câu đố đặt ô"
+  },
+  "game.dust-and-gold.blurb": {
+   "en": "Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers.",
+   "text": "Dust and Gold là câu đố đặt ô ngoại tuyến với 60 khu vườn, không quảng cáo, không tài khoản và không tính giờ."
+  },
+  "game.pneuma.type": {
+   "en": "Kite flying game",
+   "text": "Game thả diều"
+  },
+  "game.pneuma.blurb": {
+   "en": "A free, offline kite flying game with 60 original courses, no ads and no account.",
+   "text": "Trò thả diều miễn phí, ngoại tuyến với 60 đường bay nguyên bản, không quảng cáo và không tài khoản."
+  },
+  "game.empty-boat.type": {
+   "en": "Boat steering game",
+   "text": "Game lái thuyền"
+  },
+  "game.empty-boat.blurb": {
+   "en": "An offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account.",
+   "text": "Trò lái thuyền ngoại tuyến: bạn đưa con thuyền nhỏ xuôi dòng qua sáu mươi chặng sông, không quảng cáo và không tài khoản."
+  },
+  "game.slowstep.type": {
+   "en": "Walking drawing game",
+   "text": "Game đi bộ vẽ tranh"
+  },
+  "game.slowstep.blurb": {
+   "en": "An offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape.",
+   "text": "Trò đi bộ vẽ tranh ngoại tuyến: bạn chạm Step mỗi khi đặt chân xuống, và mỗi bước để lại một nét cọ trên bức tranh phong cảnh thủy mặc."
+  },
+  "game.note-and-dissolve.type": {
+   "en": "Sorting puzzle game",
+   "text": "Game giải đố phân loại"
+  },
+  "game.note-and-dissolve.blurb": {
+   "en": "Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads.",
+   "text": "Note & Dissolve là trò giải đố phân loại ngoại tuyến trong một khoảng sân yên tĩnh, không tài khoản và không quảng cáo."
+  },
+  "game.second-arrow.type": {
+   "en": "Tap reaction puzzle",
+   "text": "Câu đố phản xạ chạm"
+  },
+  "game.second-arrow.blurb": {
+   "en": "An offline tap puzzle with 60 stages, no account and no ads.",
+   "text": "Câu đố chạm ngoại tuyến với 60 màn, không tài khoản và không quảng cáo."
+  },
+  "game.unfollow.type": {
+   "en": "Crowd walking game",
+   "text": "Game đi giữa đám đông"
+  },
+  "game.unfollow.blurb": {
+   "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
+   "text": "Trò đi bộ 60 giây miễn phí, ngoại tuyến trên một con phố chợ đêm hư cấu, không quảng cáo, không mua hàng và không tài khoản."
+  }
+ }
+}

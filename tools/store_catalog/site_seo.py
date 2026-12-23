@@ -23,11 +23,15 @@ def esc(text: str) -> str:
 
 def head(*, title: str, description: str, url: str, image: str, image_alt: str,
          og_type: str = "website", large_image: bool = True, noindex: bool = False,
-         graph: list[dict] | None = None) -> str:
+         graph: list[dict] | None = None, og_locale: str = "en_US",
+         alternates: list[tuple[str, str]] | None = None, og_alternates: list[str] | None = None) -> str:
+    """`alternates` is the page set's (hreflang code, URL) list, the same on every page of the set."""
+    hreflang = [f'<link rel="alternate" hreflang="{code}" href="{esc(href)}">' for code, href in alternates or []]
     lines = [
         f"<title>{html.escape(title, quote=False)}</title>",
         f'<meta name="description" content="{esc(description)}">',
         f'<link rel="canonical" href="{esc(url)}">',
+        *hreflang,
         '<meta name="robots" content="noindex">' if noindex else
         '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">',
         f'<meta property="og:type" content="{og_type}">',
@@ -37,7 +41,8 @@ def head(*, title: str, description: str, url: str, image: str, image_alt: str,
         f'<meta property="og:url" content="{esc(url)}">',
         f'<meta property="og:image" content="{esc(image)}">',
         f'<meta property="og:image:alt" content="{esc(image_alt)}">',
-        '<meta property="og:locale" content="en_US">',
+        f'<meta property="og:locale" content="{og_locale}">',
+        *[f'<meta property="og:locale:alternate" content="{other}">' for other in og_alternates or []],
         f'<meta name="twitter:card" content="{"summary_large_image" if large_image else "summary"}">',
     ]
     if graph:
@@ -125,11 +130,14 @@ def software(game: Game, category: Category, image: str) -> dict:
 def sitemap(entries: list[dict]) -> str:
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
+           'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" '
+           'xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for entry in entries:
         out.append("  <url>")
         out.append(f"    <loc>{html.escape(entry['url'], quote=False)}</loc>")
         out.append(f"    <lastmod>{entry['lastmod']}</lastmod>")
+        for code, href in entry.get("alternates", []):
+            out.append(f'    <xhtml:link rel="alternate" hreflang="{code}" href="{html.escape(href)}"/>')
         for image in entry.get("images", []):
             out.append(f"    <image:image><image:loc>{html.escape(image, quote=False)}</image:loc></image:image>")
         out.append("  </url>")
@@ -152,7 +160,7 @@ def availability(game: Game) -> str:
     return "; ".join(stores) if stores else "not available to download yet"
 
 
-def llms(categories: list[Category], games: dict[str, Game], checked: str) -> str:
+def llms(categories: list[Category], games: dict[str, Game], checked: str, locales: list = ()) -> str:
     lines = [
         f"# {SITE_NAME}",
         "",
@@ -177,6 +185,12 @@ def llms(categories: list[Category], games: dict[str, Game], checked: str) -> st
         f"Separate browser games from Lumi, playable without installing: {BROWSER_GAMES}",
         "",
     ]
+    if locales:
+        lines += ["Other languages: the home page, the game-type pages and the about page are also published in "
+                  "these languages. They are AI translations that no person has reviewed yet; the English pages "
+                  "are the reference. Game pages, the privacy policy and the terms are in English only.", ""]
+        lines += [f"- {loc.autonym} ({loc.lang}): {loc.url()}" for loc in locales]
+        lines.append("")
     for category in categories:
         lines.append(f"## {category.name} ({category.url})")
         lines.append("")

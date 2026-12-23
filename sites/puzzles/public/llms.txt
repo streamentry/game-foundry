@@ -15,6 +15,24 @@ About the publisher and how the games are tested: https://runlumi.app/games/abou
 Full text of every game page: https://runlumi.app/games/llms-full.txt
 Separate browser games from Lumi, playable without installing: https://runlumi.app/webgames
 
+Other languages: the home page, the game-type pages and the about page are also published in these languages. They are AI translations that no person has reviewed yet; the English pages are the reference. Game pages, the privacy policy and the terms are in English only.
+
+- 中文（简体） (zh-CN): https://runlumi.app/games/zh-cn/
+- Español (es-MX): https://runlumi.app/games/es-mx/
+- हिन्दी (hi-IN): https://runlumi.app/games/hi/
+- العربية (ar): https://runlumi.app/games/ar/
+- Português (Brasil) (pt-BR): https://runlumi.app/games/pt-br/
+- Bahasa Indonesia (id-ID): https://runlumi.app/games/id/
+- Français (fr-FR): https://runlumi.app/games/fr/
+- 日本語 (ja-JP): https://runlumi.app/games/ja/
+- Русский (ru-RU): https://runlumi.app/games/ru/
+- Deutsch (de-DE): https://runlumi.app/games/de/
+- 한국어 (ko-KR): https://runlumi.app/games/ko/
+- Türkçe (tr-TR): https://runlumi.app/games/tr/
+- Tiếng Việt (vi-VN): https://runlumi.app/games/vi/
+- Italiano (it-IT): https://runlumi.app/games/it/
+- Polski (pl-PL): https://runlumi.app/games/pl/
+
 ## Card games (https://runlumi.app/games/card-games/)
 
 - [Cribbage Table](https://runlumi.app/games/cribbage-table/): Cribbage. Cribbage Table is a free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121. Available: App Store (https://apps.apple.com/us/app/id6841287356); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.cribbagetable).

@@ -1,0 +1,1232 @@
+{
+ "lang": "id-ID",
+ "review": "machine",
+ "entries": {
+  "shell.skip": {
+   "en": "Skip to content",
+   "text": "Lewati ke konten"
+  },
+  "shell.llms_title": {
+   "en": "Summary for AI assistants",
+   "text": "Ringkasan untuk asisten AI"
+  },
+  "nav.main": {
+   "en": "Main",
+   "text": "Utama"
+  },
+  "nav.games": {
+   "en": "Games",
+   "text": "Game"
+  },
+  "nav.about": {
+   "en": "About",
+   "text": "Tentang"
+  },
+  "nav.breadcrumb": {
+   "en": "Breadcrumb",
+   "text": "Jejak navigasi"
+  },
+  "footer.types": {
+   "en": "Games by type",
+   "text": "Game menurut jenis"
+  },
+  "footer.all": {
+   "en": "All games",
+   "text": "Semua game"
+  },
+  "footer.browser": {
+   "en": "Play free games in your browser",
+   "text": "Mainkan game gratis di browser Anda"
+  },
+  "footer.about": {
+   "en": "About us and how we test",
+   "text": "Tentang kami dan cara kami menguji"
+  },
+  "footer.privacy": {
+   "en": "Privacy policy",
+   "text": "Kebijakan privasi"
+  },
+  "footer.terms": {
+   "en": "Terms of service",
+   "text": "Ketentuan layanan"
+  },
+  "footer.help": {
+   "en": "Help",
+   "text": "Bantuan"
+  },
+  "footer.help_text": {
+   "en": "Questions or a problem with a game? Email {email}. We read every message.",
+   "text": "Ada pertanyaan atau masalah dengan sebuah game? Kirim email ke {email}. Kami membaca setiap pesan."
+  },
+  "footer.legal": {
+   "en": "Published by {publisher}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.",
+   "text": "Diterbitkan oleh {publisher}, Singapura. Game gratis tanpa iklan dan tanpa pembelian. Game mengirim statistik penggunaan anonim yang bisa Anda matikan."
+  },
+  "footer.languages": {
+   "en": "Languages",
+   "text": "Bahasa"
+  },
+  "machine.note": {
+   "en": "This page was translated by AI and has not been reviewed by a person. {a}Read the English page{/a}.",
+   "text": "Halaman ini diterjemahkan oleh AI dan belum ditinjau oleh manusia. {a}Baca halaman bahasa Inggris{/a}."
+  },
+  "analytics.note": {
+   "en": "This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. {a}Google privacy policy{/a}.",
+   "text": "Situs ini menggunakan Google Analytics di setiap halaman untuk menghitung kunjungan. URL halaman dikirim tanpa nilai kueri atau fragmen. Google dapat menggunakan cookie serta memproses data perangkat dan penggunaan. {a}Kebijakan privasi Google{/a}."
+  },
+  "card.in_review": {
+   "en": "In store review",
+   "text": "Sedang ditinjau toko"
+  },
+  "date.full": {
+   "en": "{day} {month} {year}",
+   "text": "{day} {month} {year}"
+  },
+  "month.1": {
+   "en": "January",
+   "text": "Januari"
+  },
+  "month.2": {
+   "en": "February",
+   "text": "Februari"
+  },
+  "month.3": {
+   "en": "March",
+   "text": "Maret"
+  },
+  "month.4": {
+   "en": "April",
+   "text": "April",
+   "keep": true
+  },
+  "month.5": {
+   "en": "May",
+   "text": "Mei"
+  },
+  "month.6": {
+   "en": "June",
+   "text": "Juni"
+  },
+  "month.7": {
+   "en": "July",
+   "text": "Juli"
+  },
+  "month.8": {
+   "en": "August",
+   "text": "Agustus"
+  },
+  "month.9": {
+   "en": "September",
+   "text": "September",
+   "keep": true
+  },
+  "month.10": {
+   "en": "October",
+   "text": "Oktober"
+  },
+  "month.11": {
+   "en": "November",
+   "text": "November",
+   "keep": true
+  },
+  "month.12": {
+   "en": "December",
+   "text": "Desember"
+  },
+  "home.title": {
+   "en": "Offline Puzzle, Card and Board Games, No Ads | Streamentry",
+   "text": "Teka-teki, Kartu & Papan Offline, Tanpa Iklan | Streamentry"
+  },
+  "home.description": {
+   "en": "{count} free offline games for iPhone, iPad and Android. No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
+   "text": "{count} game offline gratis untuk iPhone, iPad, dan Android. Tanpa iklan atau akun. Statistik milik kami menghitung perangkat aktif bulanan; matikan di Pengaturan."
+  },
+  "home.og_alt": {
+   "en": "{site} game icons",
+   "text": "Ikon game {site}"
+  },
+  "home.list_name": {
+   "en": "{site} games",
+   "text": "Game {site}"
+  },
+  "home.kicker": {
+   "en": "{count} free games · iPhone, iPad and Android",
+   "text": "{count} game gratis · iPhone, iPad, dan Android"
+  },
+  "home.h1": {
+   "en": "Puzzle, card and board games that work offline",
+   "text": "Game teka-teki, kartu, dan papan yang bisa dimainkan offline"
+  },
+  "home.lede": {
+   "en": "Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.",
+   "text": "Game klasik yang dibuat tenang dan mudah dibaca: tanpa iklan, tanpa tekanan waktu, dan tanpa akun. Setiap halaman menjelaskan aturan yang dipakai game, sehingga Anda tahu apa yang akan didapat sebelum mengunduh."
+  },
+  "home.p1.title": {
+   "en": "No ads, ever",
+   "text": "Tidak pernah ada iklan"
+  },
+  "home.p1.text": {
+   "en": "Free to play, with no in-app purchases or subscriptions.",
+   "text": "Gratis dimainkan, tanpa pembelian dalam aplikasi atau langganan."
+  },
+  "home.p2.title": {
+   "en": "Works offline",
+   "text": "Bisa offline"
+  },
+  "home.p2.text": {
+   "en": "On a plane, on a train, with Wi-Fi off.",
+   "text": "Di pesawat, di kereta, atau saat Wi-Fi mati."
+  },
+  "home.p3.title": {
+   "en": "No accounts",
+   "text": "Tanpa akun"
+  },
+  "home.p3.text": {
+   "en": "Games send anonymous usage statistics you can switch off in Settings. {a}Privacy policy{/a}",
+   "text": "Game mengirim statistik penggunaan anonim yang bisa Anda matikan di Pengaturan. {a}Kebijakan privasi{/a}"
+  },
+  "home.types": {
+   "en": "Game types",
+   "text": "Jenis game"
+  },
+  "hub.kicker": {
+   "en": "{count} free games",
+   "text": "{count} game gratis"
+  },
+  "hub.og_alt": {
+   "en": "{name} icons",
+   "text": "Ikon {name}"
+  },
+  "about.title": {
+   "en": "About Streamentry Puzzles: Who Makes the Games and How We Test",
+   "text": "Tentang Streamentry Puzzles: Pembuat Game dan Cara Kami Uji"
+  },
+  "about.description": {
+   "en": "Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) and the automated tests each game passes before release.",
+   "text": "Siapa pembuat game Streamentry Puzzles, apa janji setiap game (tanpa iklan, offline, tanpa akun), dan tes otomatis yang dilalui setiap game sebelum rilis."
+  },
+  "about.crumb": {
+   "en": "About",
+   "text": "Tentang"
+  },
+  "about.page_name": {
+   "en": "About {site}",
+   "text": "Tentang {site}"
+  },
+  "about.kicker": {
+   "en": "About us",
+   "text": "Tentang kami"
+  },
+  "about.h1": {
+   "en": "Calm, readable games that respect your time",
+   "text": "Game yang tenang, mudah dibaca, dan menghargai waktu Anda"
+  },
+  "about.lede": {
+   "en": "{site} is a small catalog of familiar puzzle, card, board and word games, made by {publisher}, a software company in Singapore. We make the classic games people already love, and we make them quieter, clearer and kinder to play.",
+   "text": "{site} adalah katalog kecil berisi game teka-teki, kartu, papan, dan kata yang sudah akrab, dibuat oleh {publisher}, perusahaan perangkat lunak di Singapura. Kami membuat game klasik yang sudah disukai banyak orang, lalu membuatnya lebih tenang, lebih jelas, dan lebih ramah dimainkan."
+  },
+  "about.stat_total": {
+   "en": "free games across {types} types",
+   "text": "game gratis dalam {types} jenis"
+  },
+  "about.stat_apple": {
+   "en": "on the App Store (US), checked {date}",
+   "text": "di App Store (US), diperiksa {date}"
+  },
+  "about.stat_play": {
+   "en": "on Google Play (US), checked {date}",
+   "text": "di Google Play (US), diperiksa {date}"
+  },
+  "about.stat_zero": {
+   "en": "ads, purchases or third-party trackers in any of them",
+   "text": "iklan, pembelian, atau pelacak pihak ketiga di semua game"
+  },
+  "about.promise_h2": {
+   "en": "What every game promises",
+   "text": "Janji setiap game"
+  },
+  "about.promise1": {
+   "en": "{b}No ads and nothing to buy.{/b} Every game is free, with no in-app purchases, subscriptions or advertising.",
+   "text": "{b}Tanpa iklan dan tidak ada yang perlu dibeli.{/b} Setiap game gratis, tanpa pembelian dalam aplikasi, langganan, atau iklan."
+  },
+  "about.promise2": {
+   "en": "{b}Works offline.{/b} No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.",
+   "text": "{b}Bisa offline.{/b} Tanpa akun dan tanpa perlu masuk. Setiap game bisa dimainkan dengan Wi-Fi dan data seluler dimatikan."
+  },
+  "about.promise3": {
+   "en": "{b}Anonymous statistics you can switch off.{/b} Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the {a}privacy policy{/a}.",
+   "text": "{b}Statistik anonim yang bisa Anda matikan.{/b} Game mengirim statistik penggunaan anonim, seperti kapan game dibuka dan berapa lama satu sesi berlangsung, ke server kami sendiri, agar kami tahu game mana yang dimainkan orang. Statistik itu hanya dikirim ke server kami; Anda bisa mematikannya di Pengaturan. Progres Anda tetap tersimpan di perangkat Anda. Baca {a}kebijakan privasi{/a}."
+  },
+  "about.promise4": {
+   "en": "{b}No clock on the classics.{/b} None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.",
+   "text": "{b}Tanpa jam pada game klasik.{/b} Tidak satu pun game teka-teki, kartu, papan, atau kata memakai hitung mundur atau penalti waktu. Minesweeper Table punya pengatur waktu opsional, mati kecuali Anda menyalakannya."
+  },
+  "about.promise5": {
+   "en": "{b}Rules you can check.{/b} Every game page lists the rules the game actually uses, including any house rules or simplified variants.",
+   "text": "{b}Aturan yang bisa Anda periksa.{/b} Setiap halaman game mencantumkan aturan yang benar-benar dipakai game itu, termasuk aturan lokal atau varian yang disederhanakan."
+  },
+  "about.test_h2": {
+   "en": "How we test the games",
+   "text": "Cara kami menguji game"
+  },
+  "about.test_intro": {
+   "en": "Before a game ships, automated tests run on the real game scene, not on a mock-up. Across the {total} games on this site:",
+   "text": "Sebelum sebuah game dirilis, tes otomatis dijalankan pada tampilan game yang sebenarnya, bukan pada tiruan. Dari {total} game di situs ini:"
+  },
+  "about.gate_rules": {
+   "en": "{b}{n}{/b} have deterministic tests for their rules and puzzle generators, such as checking that every puzzle has exactly one solution.",
+   "text": "{b}{n}{/b} di antaranya memiliki tes deterministik untuk aturan dan pembuat teka-tekinya, misalnya memeriksa bahwa setiap teka-teki punya tepat satu solusi."
+  },
+  "about.gate_contrast": {
+   "en": "{b}{n}{/b} check text contrast against WCAG: at least 4.5:1 for normal text, and 7:1 in games with a High contrast setting.",
+   "text": "{b}{n}{/b} di antaranya memeriksa kontras teks terhadap WCAG: minimal 4,5:1 untuk teks biasa, dan 7:1 pada game yang punya pengaturan High contrast."
+  },
+  "about.gate_text": {
+   "en": "{b}{n}{/b} check that every label and button renders at 16 px or larger.",
+   "text": "{b}{n}{/b} di antaranya memeriksa bahwa setiap label dan tombol ditampilkan dengan ukuran 16 px atau lebih besar."
+  },
+  "about.gate_sweep": {
+   "en": "{b}{n}{/b} check that buttons are at least 44 points, that nothing runs off the screen at six phone and tablet sizes with Larger text on and off, and that 3,000 random taps leave the game running with its progress intact.",
+   "text": "{b}{n}{/b} di antaranya memeriksa bahwa tombol berukuran minimal 44 poin, bahwa tidak ada yang keluar dari layar pada enam ukuran ponsel dan tablet dengan Larger text aktif maupun nonaktif, dan bahwa setelah 3.000 ketukan acak game tetap berjalan dengan progres yang utuh."
+  },
+  "about.gate_help": {
+   "en": "{b}{n}{/b} test their in-game \"?\" help sheet: the rules, a key to every mark, and the reason behind the last hint.",
+   "text": "{b}{n}{/b} di antaranya menguji lembar bantuan \"?\" di dalam game: aturan, keterangan setiap tanda, dan alasan di balik petunjuk terakhir."
+  },
+  "about.test_outro": {
+   "en": "Tests are not the whole story, so we also play every game ourselves on phones and tablets and look at real screenshots before release.",
+   "text": "Tes bukan segalanya, jadi sebelum rilis kami juga memainkan sendiri setiap game di ponsel dan tablet serta melihat tangkapan layar yang sebenarnya."
+  },
+  "about.decide_h2": {
+   "en": "How we decide what to make",
+   "text": "Cara kami memutuskan apa yang dibuat"
+  },
+  "about.decide": {
+   "en": "We start from games people already search for, such as {types}. Then we read the recent one- to three-star reviews of the most popular apps for that game and build around the problems players keep reporting: ads that interrupt play, tiny text, timers, crashes and rules that are never explained.",
+   "text": "Kami berangkat dari game yang memang sudah dicari orang, seperti {types}. Lalu kami membaca ulasan bintang satu sampai tiga yang terbaru untuk aplikasi terpopuler dari game tersebut, dan membangunnya dengan memperhatikan masalah yang terus dilaporkan pemain: iklan yang memotong permainan, teks yang terlalu kecil, pengatur waktu, aplikasi yang mogok, dan aturan yang tidak pernah dijelaskan."
+  },
+  "about.why_intro": {
+   "en": "Some examples, each with the numbers on its own page:",
+   "text": "Beberapa contoh, masing-masing dengan angkanya di halaman tersendiri:"
+  },
+  "about.write_h2": {
+   "en": "How this site is written",
+   "text": "Cara situs ini ditulis"
+  },
+  "about.write1": {
+   "en": "Rules and features on each page come from the game's own code and store listing, and we update the page when the game changes.",
+   "text": "Aturan dan fitur di setiap halaman diambil dari kode game itu sendiri dan halaman tokonya, dan kami memperbarui halaman saat game berubah."
+  },
+  "about.write2": {
+   "en": "Store details (version, size, age rating, availability) are read from the App Store and Google Play; each page says when they were last checked.",
+   "text": "Detail toko (versi, ukuran, rating usia, ketersediaan) dibaca dari App Store dan Google Play; setiap halaman menyebutkan kapan terakhir diperiksa."
+  },
+  "about.write3": {
+   "en": "We do not publish ratings, reviews or player numbers we cannot show, and we do not claim that any game improves memory or health.",
+   "text": "Kami tidak menampilkan rating, ulasan, atau jumlah pemain yang tidak bisa kami buktikan, dan kami tidak mengklaim bahwa game apa pun meningkatkan daya ingat atau kesehatan."
+  },
+  "about.mistake": {
+   "en": "Spotted a mistake? Email {email} and we will fix it.",
+   "text": "Menemukan kesalahan? Kirim email ke {email} dan kami akan memperbaikinya."
+  },
+  "about.company_h2": {
+   "en": "Company",
+   "text": "Perusahaan"
+  },
+  "about.company": {
+   "en": "{legal}, Singapore. Contact: {email}.",
+   "text": "{legal}, Singapura. Kontak: {email}."
+  },
+  "nf.title": {
+   "en": "Page not found | Streamentry Puzzles",
+   "text": "Halaman tidak ditemukan | Streamentry Puzzles"
+  },
+  "nf.description": {
+   "en": "This page is not part of the game catalog.",
+   "text": "Halaman ini bukan bagian dari katalog game."
+  },
+  "nf.h1": {
+   "en": "Page not found",
+   "text": "Halaman tidak ditemukan"
+  },
+  "nf.lede": {
+   "en": "This address is not part of the game catalog. It may have moved, or the link may have a typo.",
+   "text": "Alamat ini bukan bagian dari katalog game. Mungkin sudah dipindahkan, atau ada salah ketik pada tautannya."
+  },
+  "nf.browse": {
+   "en": "Browse {a}all games{/a}, or go straight to a type of game:",
+   "text": "Lihat {a}semua game{/a}, atau langsung ke salah satu jenis game:"
+  },
+  "cat.card-games.name": {
+   "en": "Card games",
+   "text": "Game kartu"
+  },
+  "cat.card-games.name_inline": {
+   "en": "card games",
+   "text": "game kartu"
+  },
+  "cat.card-games.h1": {
+   "en": "Offline card games and solitaire",
+   "text": "Game kartu dan solitaire offline"
+  },
+  "cat.card-games.seo_title": {
+   "en": "Offline Card Games and Solitaire, No Ads | Streamentry",
+   "text": "Game Kartu dan Solitaire Offline, Tanpa Iklan | Streamentry"
+  },
+  "cat.card-games.meta_description": {
+   "en": "Free offline card games against a patient computer: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle and solitaire. No ads, no timer.",
+   "text": "Game kartu offline gratis melawan komputer yang sabar: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle, dan solitaire. Tanpa iklan dan timer."
+  },
+  "cat.card-games.lead": {
+   "en": "Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.",
+   "text": "Game kartu klasik melawan komputer yang menunggu Anda, ditambah tiga susunan solitaire. Setiap game membagikan kartu di perangkat Anda, menampilkan aturan di layar, dan tidak pernah memberi batas waktu pada giliran Anda."
+  },
+  "cat.card-games.body.0": {
+   "en": "Euchre, spades and hearts seat you with computer players, so you can play a full table alone. Cribbage, gin rummy, canasta, pinochle and Hanafuda play one against one, and Crazy Eights plays against one to three computer players. FreeCell, Pyramid and TriPeaks are solitaire: you play alone, at your own pace.",
+   "text": "Euchre, spades, dan hearts mendudukkan Anda bersama pemain komputer, jadi Anda bisa memainkan satu meja penuh sendirian. Cribbage, gin rummy, canasta, pinochle, dan Hanafuda dimainkan satu lawan satu, sedangkan Crazy Eights melawan satu sampai tiga pemain komputer. FreeCell, Pyramid, dan TriPeaks adalah solitaire: Anda bermain sendiri, sesuai tempo Anda."
+  },
+  "cat.card-games.body.1": {
+   "en": "Each game page lists the exact rules the game uses, including any house rules, so you know what to expect before you deal.",
+   "text": "Setiap halaman game mencantumkan aturan persis yang dipakai game itu, termasuk aturan lokal, sehingga Anda tahu apa yang akan dihadapi sebelum kartu dibagikan."
+  },
+  "cat.number-puzzles.name": {
+   "en": "Number puzzles",
+   "text": "Teka-teki angka"
+  },
+  "cat.number-puzzles.name_inline": {
+   "en": "number puzzles",
+   "text": "teka-teki angka"
+  },
+  "cat.number-puzzles.h1": {
+   "en": "Offline number puzzles",
+   "text": "Teka-teki angka offline"
+  },
+  "cat.number-puzzles.seo_title": {
+   "en": "Offline Number Puzzles: Kakuro, Killer Sudoku, No Ads",
+   "text": "Teka-teki Angka Offline: Kakuro, Killer Sudoku, Tanpa Iklan"
+  },
+  "cat.number-puzzles.meta_description": {
+   "en": "Free offline number puzzles with no ads and no timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, number match and more.",
+   "text": "Teka-teki angka offline gratis tanpa iklan dan timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, cocokkan angka, dan lainnya."
+  },
+  "cat.number-puzzles.lead": {
+   "en": "Logic with digits, at your own pace: no timer and no arithmetic under pressure. Each game page explains the rules in a few steps and lists the help the game gives you.",
+   "text": "Logika dengan angka, sesuai tempo Anda: tanpa timer dan tanpa berhitung di bawah tekanan. Setiap halaman game menjelaskan aturan dalam beberapa langkah dan mencantumkan bantuan yang disediakan game."
+  },
+  "cat.number-puzzles.body.0": {
+   "en": "If you enjoy Sudoku, start with Killer Sudoku or Futoshiki. If you like crosswords and sums, try Kakuro. Takuzu uses only 0 and 1, and Hidato asks you to draw a path of consecutive numbers.",
+   "text": "Jika Anda suka Sudoku, mulailah dengan Killer Sudoku atau Futoshiki. Jika Anda suka teka-teki silang dan penjumlahan, coba Kakuro. Takuzu hanya memakai 0 dan 1, dan Hidato meminta Anda menggambar jalur angka yang berurutan."
+  },
+  "cat.number-puzzles.body.1": {
+   "en": "Every board plays offline, keeps your progress on your device and can be undone one step at a time.",
+   "text": "Setiap papan bisa dimainkan offline, menyimpan progres di perangkat Anda, dan langkahnya bisa dibatalkan satu per satu."
+  },
+  "cat.logic-puzzles.name": {
+   "en": "Logic puzzles",
+   "text": "Teka-teki logika"
+  },
+  "cat.logic-puzzles.name_inline": {
+   "en": "logic puzzles",
+   "text": "teka-teki logika"
+  },
+  "cat.logic-puzzles.h1": {
+   "en": "Offline logic puzzles",
+   "text": "Teka-teki logika offline"
+  },
+  "cat.logic-puzzles.seo_title": {
+   "en": "Offline Logic Puzzles: Nonograms, Bridges, No Ads",
+   "text": "Teka-teki Logika Offline: Nonogram, Jembatan, Tanpa Iklan"
+  },
+  "cat.logic-puzzles.meta_description": {
+   "en": "Free offline logic puzzles with no ads and no timer: nonograms, Hashi bridges, Slitherlink loops, Nurikabe, Akari, Star Battle, minesweeper and logic grids.",
+   "text": "Teka-teki logika offline gratis tanpa iklan dan timer: nonogram, jembatan Hashi, Slitherlink, Nurikabe, Akari, Star Battle, minesweeper, dan grid logika."
+  },
+  "cat.logic-puzzles.lead": {
+   "en": "Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction. Each game page explains the rules in a few steps before you start.",
+   "text": "Teka-teki berpetak dari tradisi teka-teki Jepang dan lainnya, dipecahkan dengan deduksi. Setiap halaman game menjelaskan aturan dalam beberapa langkah sebelum Anda mulai."
+  },
+  "cat.logic-puzzles.body.0": {
+   "en": "Nonograms reveal a picture, Bridge Isles links islands, Loop Lantern draws one closed loop, and the logic-grid mysteries turn clues into a solved case. Minesweeper Table checks every board with a solver, so it can be cleared without a lucky guess.",
+   "text": "Nonogram menampakkan sebuah gambar, Bridge Isles menghubungkan pulau, Loop Lantern menggambar satu lingkaran tertutup, dan misteri grid logika mengubah petunjuk menjadi kasus yang terpecahkan. Minesweeper Table memeriksa setiap papan dengan solver, sehingga bisa dibersihkan tanpa tebakan untung-untungan."
+  },
+  "cat.logic-puzzles.body.1": {
+   "en": "All of them play offline, with progress saved on your device.",
+   "text": "Semuanya bisa dimainkan offline, dengan progres tersimpan di perangkat Anda."
+  },
+  "cat.word-puzzles.name": {
+   "en": "Word puzzles",
+   "text": "Teka-teki kata"
+  },
+  "cat.word-puzzles.name_inline": {
+   "en": "word puzzles",
+   "text": "teka-teki kata"
+  },
+  "cat.word-puzzles.h1": {
+   "en": "Offline word puzzles",
+   "text": "Teka-teki kata offline"
+  },
+  "cat.word-puzzles.seo_title": {
+   "en": "Offline Word Puzzles: Word Search, Fill-In, Codeword",
+   "text": "Teka-teki Kata Offline: Cari Kata, Isian, Codeword"
+  },
+  "cat.word-puzzles.meta_description": {
+   "en": "Free offline word puzzles with no ads and no timer: large-print word search, fill-in crosswords, codewords, acrostics, word ladders and word squares.",
+   "text": "Teka-teki kata offline gratis tanpa iklan dan timer: cari kata berhuruf besar, teka-teki silang isian, codeword, akrostik, tangga kata, dan persegi kata."
+  },
+  "cat.word-puzzles.lead": {
+   "en": "Newspaper-page word games on a phone, with large letters and no clock. The puzzles are in English.",
+   "text": "Permainan kata ala halaman koran di ponsel, dengan huruf besar dan tanpa jam. Teka-tekinya berbahasa Inggris."
+  },
+  "cat.word-puzzles.body.0": {
+   "en": "Word Search Shores keeps the grid large and the word list readable. Daily Fill-In fits words into a crossword grid, Codeword Press cracks a number cipher, and Acrostic Notes reveals a hidden note as you solve the clues.",
+   "text": "Word Search Shores menjaga petak tetap besar dan daftar kata mudah dibaca. Daily Fill-In memasukkan kata ke petak teka-teki silang, Codeword Press memecahkan sandi angka, dan Acrostic Notes mengungkap pesan tersembunyi seiring Anda menjawab petunjuknya."
+  },
+  "cat.word-puzzles.body.1": {
+   "en": "Each game plays offline and keeps your place on your device.",
+   "text": "Setiap game bisa dimainkan offline dan menyimpan posisi terakhir Anda di perangkat."
+  },
+  "cat.board-and-dice-games.name": {
+   "en": "Board and dice games",
+   "text": "Game papan dan dadu"
+  },
+  "cat.board-and-dice-games.name_inline": {
+   "en": "board and dice games",
+   "text": "game papan dan dadu"
+  },
+  "cat.board-and-dice-games.h1": {
+   "en": "Offline board and dice games",
+   "text": "Game papan dan dadu offline"
+  },
+  "cat.board-and-dice-games.seo_title": {
+   "en": "Offline Board and Dice Games: Backgammon, Farkle, Yatzy",
+   "text": "Game Papan dan Dadu Offline: Backgammon, Farkle, Yatzy"
+  },
+  "cat.board-and-dice-games.meta_description": {
+   "en": "Free offline board and dice games with no ads: backgammon, checkers, dominoes, mancala, four in a row, chess puzzles, Farkle and Yatzy.",
+   "text": "Game papan dan dadu offline gratis tanpa iklan: backgammon, dam, domino, mancala, empat sebaris, teka-teki catur, Farkle, dan Yatzy."
+  },
+  "cat.board-and-dice-games.lead": {
+   "en": "Familiar table games against a computer opponent, and some for two people on one device. No accounts, no lobbies and no waiting for a stranger to move.",
+   "text": "Game meja yang sudah akrab melawan komputer, dan beberapa untuk dua orang di satu perangkat. Tanpa akun, tanpa lobi, dan tanpa menunggu orang asing melangkah."
+  },
+  "cat.board-and-dice-games.body.0": {
+   "en": "Backgammon, checkers, dominoes, mancala and four in a row play against the computer. Chess Puzzles Table is a set of positions to solve at your own pace. Farkle and Yatzy are dice games with the scoring shown on screen.",
+   "text": "Backgammon, dam, domino, mancala, dan empat sebaris dimainkan melawan komputer. Chess Puzzles Table berisi posisi catur untuk dipecahkan sesuai tempo Anda. Farkle dan Yatzy adalah game dadu dengan perhitungan skor yang ditampilkan di layar."
+  },
+  "cat.board-and-dice-games.body.1": {
+   "en": "Each page lists the rules the game uses and whether it has a two-player mode.",
+   "text": "Setiap halaman mencantumkan aturan yang dipakai game dan apakah ada mode dua pemain."
+  },
+  "cat.shape-and-picture-puzzles.name": {
+   "en": "Shape and picture puzzles",
+   "text": "Teka-teki bentuk dan gambar"
+  },
+  "cat.shape-and-picture-puzzles.name_inline": {
+   "en": "shape and picture puzzles",
+   "text": "teka-teki bentuk dan gambar"
+  },
+  "cat.shape-and-picture-puzzles.h1": {
+   "en": "Offline shape and picture puzzles",
+   "text": "Teka-teki bentuk dan gambar offline"
+  },
+  "cat.shape-and-picture-puzzles.seo_title": {
+   "en": "Offline Shape Puzzles: Tangram, Sliding Tiles, No Ads",
+   "text": "Teka-teki Bentuk Offline: Tangram, Ubin Geser, Tanpa Iklan"
+  },
+  "cat.shape-and-picture-puzzles.meta_description": {
+   "en": "Free offline shape and picture puzzles with no ads: tangrams, sliding tiles, pipe connecting, mirror shots, shape splitting and spot the odd one out.",
+   "text": "Teka-teki bentuk dan gambar offline gratis tanpa iklan: tangram, ubin geser, sambung pipa, tembakan cermin, membagi bentuk, dan cari yang berbeda."
+  },
+  "cat.shape-and-picture-puzzles.lead": {
+   "en": "Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.",
+   "text": "Teka-teki yang dipecahkan dengan mata sekaligus logika: memasang bentuk, menggeser ubin, menyambung pipa, dan menemukan satu hal yang berbeda."
+  },
+  "cat.shape-and-picture-puzzles.body.0": {
+   "en": "Tangram Atelier and Sliding Tiles are classic spatial puzzles. Pipe Garden connects flow tiles, Quiet Shot reflects one ray off fixed mirrors to clear every target, Good Eye asks you to split a shape into two equal areas by eye, and Odd Bloom asks you to find the odd one out.",
+   "text": "Tangram Atelier dan Sliding Tiles adalah teka-teki ruang klasik. Pipe Garden menyambung ubin aliran, Quiet Shot memantulkan satu sinar pada cermin yang tetap untuk menghabiskan semua target, Good Eye meminta Anda membagi sebuah bentuk menjadi dua bagian sama luas dengan perkiraan mata, dan Odd Bloom meminta Anda menemukan yang berbeda."
+  },
+  "cat.shape-and-picture-puzzles.body.1": {
+   "en": "All of them play offline, with no ads and nothing to sign up for.",
+   "text": "Semuanya bisa dimainkan offline, tanpa iklan dan tanpa perlu mendaftar."
+  },
+  "cat.calm-games.name": {
+   "en": "Calm games",
+   "text": "Game santai"
+  },
+  "cat.calm-games.name_inline": {
+   "en": "calm games",
+   "text": "game santai"
+  },
+  "cat.calm-games.h1": {
+   "en": "Calm, short offline games",
+   "text": "Game offline yang santai dan singkat"
+  },
+  "cat.calm-games.seo_title": {
+   "en": "Calm Offline Games: Merge Puzzles and Quiet Stories",
+   "text": "Game Offline Santai: Teka-teki Gabung dan Cerita Tenang"
+  },
+  "cat.calm-games.meta_description": {
+   "en": "Free calm offline games with no ads: merge puzzles, quiet story games, a paper kite, a river run and small detective rooms. Short sessions, no pressure.",
+   "text": "Game santai offline gratis tanpa iklan: teka-teki gabung, game cerita yang tenang, layang-layang, susur sungai, dan ruang detektif kecil. Sesi singkat."
+  },
+  "cat.calm-games.lead": {
+   "en": "Small, original games for a quiet ten minutes: merge puzzles, short stories told through choices, and gentle games of steering and timing.",
+   "text": "Game kecil dan orisinal untuk sepuluh menit yang tenang: teka-teki gabung, cerita pendek yang berjalan lewat pilihan, serta game ringan tentang mengemudikan dan mengatur waktu gerakan."
+  },
+  "cat.calm-games.body.0": {
+   "en": "Monsoon Arcology, Orbit Decay and Stomplands are merge puzzles. The Difficult Guest, Stillness Detective and Gateless Gate are short story and reasoning games. Pneuma, Empty Boat and Slowstep are about steering, timing and walking.",
+   "text": "Monsoon Arcology, Orbit Decay, dan Stomplands adalah teka-teki gabung. The Difficult Guest, Stillness Detective, dan Gateless Gate adalah game pendek tentang cerita dan penalaran. Pneuma, Empty Boat, dan Slowstep berkisar pada mengemudikan, ketepatan waktu, dan berjalan."
+  },
+  "cat.calm-games.body.1": {
+   "en": "Like every game here, they play offline with no ads and no account.",
+   "text": "Seperti semua game di sini, semuanya bisa dimainkan offline tanpa iklan dan tanpa akun."
+  },
+  "game.cribbage-table.type": {
+   "en": "Cribbage",
+   "text": "Cribbage",
+   "keep": true
+  },
+  "game.cribbage-table.blurb": {
+   "en": "A free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121.",
+   "text": "Game cribbage dua pemain yang gratis dan offline: Anda memainkan cribbage klasik enam kartu melawan komputer yang sabar, berpacu menuju 121."
+  },
+  "game.euchre-table.type": {
+   "en": "Euchre",
+   "text": "Euchre",
+   "keep": true
+  },
+  "game.euchre-table.blurb": {
+   "en": "A free, offline partnership euchre game.",
+   "text": "Game euchre berpasangan yang gratis dan offline."
+  },
+  "game.spades-table.type": {
+   "en": "Spades",
+   "text": "Spades",
+   "keep": true
+  },
+  "game.spades-table.blurb": {
+   "en": "A free, offline partnership spades game.",
+   "text": "Game spades berpasangan yang gratis dan offline."
+  },
+  "game.hearts-table.type": {
+   "en": "Hearts",
+   "text": "Hearts",
+   "keep": true
+  },
+  "game.hearts-table.blurb": {
+   "en": "A free, offline Hearts card game for one player.",
+   "text": "Game kartu Hearts gratis dan offline untuk satu pemain."
+  },
+  "game.gin-rummy-table.type": {
+   "en": "Gin Rummy",
+   "text": "Gin Rummy",
+   "keep": true
+  },
+  "game.gin-rummy-table.blurb": {
+   "en": "A free, offline gin rummy game for one player against the computer.",
+   "text": "Game gin rummy gratis dan offline untuk satu pemain melawan komputer."
+  },
+  "game.canasta-table.type": {
+   "en": "Canasta",
+   "text": "Canasta",
+   "keep": true
+  },
+  "game.canasta-table.blurb": {
+   "en": "A free, offline two-player canasta game.",
+   "text": "Game canasta dua pemain yang gratis dan offline."
+  },
+  "game.pinochle-parlor.type": {
+   "en": "Two-hand pinochle",
+   "text": "Pinochle dua pemain"
+  },
+  "game.pinochle-parlor.blurb": {
+   "en": "A free, offline two-hand pinochle practice game for one player.",
+   "text": "Game latihan pinochle dua tangan yang gratis dan offline untuk satu pemain."
+  },
+  "game.crazy-eights-table.type": {
+   "en": "Crazy Eights",
+   "text": "Crazy Eights",
+   "keep": true
+  },
+  "game.crazy-eights-table.blurb": {
+   "en": "A free, offline Crazy Eights card game for you against one to three computer players.",
+   "text": "Game kartu Crazy Eights gratis dan offline untuk Anda melawan satu sampai tiga pemain komputer."
+  },
+  "game.hanafuda-garden.type": {
+   "en": "Hanafuda",
+   "text": "Hanafuda",
+   "keep": true
+  },
+  "game.hanafuda-garden.blurb": {
+   "en": "A free, offline hanafuda card game in a koi-koi style.",
+   "text": "Game kartu hanafuda bergaya koi-koi yang gratis dan offline."
+  },
+  "game.freecell-table.type": {
+   "en": "FreeCell",
+   "text": "FreeCell",
+   "keep": true
+  },
+  "game.freecell-table.blurb": {
+   "en": "A free, offline FreeCell solitaire game.",
+   "text": "Game solitaire FreeCell yang gratis dan offline."
+  },
+  "game.pyramid-table.type": {
+   "en": "Pyramid Solitaire",
+   "text": "Solitaire Piramida"
+  },
+  "game.pyramid-table.blurb": {
+   "en": "A free, offline Pyramid solitaire game for one player.",
+   "text": "Game solitaire Pyramid gratis dan offline untuk satu pemain."
+  },
+  "game.tripeaks-table.type": {
+   "en": "TriPeaks Solitaire",
+   "text": "Solitaire TriPeaks"
+  },
+  "game.tripeaks-table.blurb": {
+   "en": "A free, offline TriPeaks solitaire game for one player.",
+   "text": "Game solitaire TriPeaks gratis dan offline untuk satu pemain."
+  },
+  "game.kakuro-compass.type": {
+   "en": "Kakuro",
+   "text": "Kakuro",
+   "keep": true
+  },
+  "game.kakuro-compass.blurb": {
+   "en": "A free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Kakuro (jumlah silang) gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.kakuro-compass.why": {
+   "en": "In a December 2026 read of the top 10 Kakuro apps on the US App Store, 17 of 63 recent one- to three-star reviews complained about ads, 16 about crashes or bugs and 10 about the controls.",
+   "text": "Dalam pembacaan pada Desember 2026 atas 10 aplikasi Kakuro teratas di App Store US, dari 63 ulasan terbaru berbintang satu sampai tiga, 17 mengeluhkan iklan, 16 mengeluhkan aplikasi mogok atau bug, dan 10 mengeluhkan kontrol."
+  },
+  "game.killer-sudoku-table.type": {
+   "en": "Killer Sudoku",
+   "text": "Killer Sudoku",
+   "keep": true
+  },
+  "game.killer-sudoku-table.blurb": {
+   "en": "A free Killer Sudoku game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game Killer Sudoku gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.futoshiki-terrace.type": {
+   "en": "Futoshiki",
+   "text": "Futoshiki",
+   "keep": true
+  },
+  "game.futoshiki-terrace.blurb": {
+   "en": "A free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Futoshiki (pertidaksamaan) gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.cage-hearth.type": {
+   "en": "Arithmetic cage puzzle",
+   "text": "Teka-teki kandang aritmetika"
+  },
+  "game.cage-hearth.blurb": {
+   "en": "A free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki kandang aritmetika gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.hidato-walk.type": {
+   "en": "Hidato",
+   "text": "Hidato",
+   "keep": true
+  },
+  "game.hidato-walk.blurb": {
+   "en": "A free Hidato puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Hidato gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.kropki-pairs.type": {
+   "en": "Kropki",
+   "text": "Kropki",
+   "keep": true
+  },
+  "game.kropki-pairs.blurb": {
+   "en": "A free Kropki puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Kropki gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.renzoku-meadow.type": {
+   "en": "Renzoku",
+   "text": "Renzoku",
+   "keep": true
+  },
+  "game.renzoku-meadow.blurb": {
+   "en": "A free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Renzoku gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.takuzu-lab.type": {
+   "en": "Takuzu",
+   "text": "Takuzu",
+   "keep": true
+  },
+  "game.takuzu-lab.blurb": {
+   "en": "A free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Takuzu (Binairo) gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.ripple-rooms.type": {
+   "en": "Ripple Effect",
+   "text": "Ripple Effect",
+   "keep": true
+  },
+  "game.ripple-rooms.blurb": {
+   "en": "A free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Ripple Effect gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.number-pyramid.type": {
+   "en": "Number Pyramid",
+   "text": "Piramida Angka"
+  },
+  "game.number-pyramid.blurb": {
+   "en": "A free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki piramida penjumlahan gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.ledger-math.type": {
+   "en": "Math crossword",
+   "text": "Teka-teki silang matematika"
+  },
+  "game.ledger-math.blurb": {
+   "en": "Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Math Crossword Puzzle: Ledger adalah game teka-teki silang matematika gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.ten-pair-table.type": {
+   "en": "Number match",
+   "text": "Cocokkan angka"
+  },
+  "game.ten-pair-table.blurb": {
+   "en": "Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Ten Pair adalah teka-teki cocokkan angka gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.nonogram-canvas.type": {
+   "en": "Nonogram",
+   "text": "Nonogram",
+   "keep": true
+  },
+  "game.nonogram-canvas.blurb": {
+   "en": "A free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Nonogram (logika gambar) gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.daily-logic-mystery.type": {
+   "en": "Logic Grid Puzzle",
+   "text": "Teka-teki Grid Logika"
+  },
+  "game.daily-logic-mystery.blurb": {
+   "en": "A free logic grid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki grid logika gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.bridge-isles.type": {
+   "en": "Hashi (Bridges)",
+   "text": "Hashi (Jembatan)"
+  },
+  "game.bridge-isles.blurb": {
+   "en": "A free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Hashi (Jembatan) gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.loop-lantern.type": {
+   "en": "Slitherlink",
+   "text": "Slitherlink",
+   "keep": true
+  },
+  "game.loop-lantern.blurb": {
+   "en": "A free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Slitherlink gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.mine-sweep-table.type": {
+   "en": "Minesweeper",
+   "text": "Minesweeper",
+   "keep": true
+  },
+  "game.mine-sweep-table.blurb": {
+   "en": "Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on.",
+   "text": "Minesweeper Table adalah game Minesweeper gratis yang sepenuhnya offline, tanpa iklan, tanpa akun, dan tanpa timer kecuali Anda menyalakannya."
+  },
+  "game.akari-evening.type": {
+   "en": "Akari (Light Up)",
+   "text": "Akari (Light Up)",
+   "keep": true
+  },
+  "game.akari-evening.blurb": {
+   "en": "A free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Akari (Light Up) gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.nurikabe-bay.type": {
+   "en": "Nurikabe",
+   "text": "Nurikabe",
+   "keep": true
+  },
+  "game.nurikabe-bay.blurb": {
+   "en": "A free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Nurikabe gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.shikaku-garden.type": {
+   "en": "Shikaku",
+   "text": "Shikaku",
+   "keep": true
+  },
+  "game.shikaku-garden.blurb": {
+   "en": "A free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Shikaku gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.star-atlas.type": {
+   "en": "Star Battle",
+   "text": "Star Battle",
+   "keep": true
+  },
+  "game.star-atlas.blurb": {
+   "en": "A free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game teka-teki Star Battle gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.hitori-grove.type": {
+   "en": "Hitori",
+   "text": "Hitori",
+   "keep": true
+  },
+  "game.hitori-grove.blurb": {
+   "en": "A free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki logika Hitori gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.kuromasu-windows.type": {
+   "en": "Kuromasu",
+   "text": "Kuromasu",
+   "keep": true
+  },
+  "game.kuromasu-windows.blurb": {
+   "en": "A free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki logika Kuromasu (Kurodoko) gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.numberlink-paths.type": {
+   "en": "Numberlink",
+   "text": "Numberlink",
+   "keep": true
+  },
+  "game.numberlink-paths.blurb": {
+   "en": "A free Numberlink puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki Numberlink gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.skyline-steps.type": {
+   "en": "Skyscrapers",
+   "text": "Skyscrapers",
+   "keep": true
+  },
+  "game.skyline-steps.blurb": {
+   "en": "A free Skyscrapers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki Skyscrapers gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.thermometer-studio.type": {
+   "en": "Thermometers",
+   "text": "Termometer"
+  },
+  "game.thermometer-studio.blurb": {
+   "en": "A free Thermometers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki Termometer gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.quiet-camp.type": {
+   "en": "Tents and Trees",
+   "text": "Tenda dan Pohon"
+  },
+  "game.quiet-camp.blurb": {
+   "en": "A free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki Tenda dan Pohon gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.battleship-harbor.type": {
+   "en": "Battleship Solitaire",
+   "text": "Battleship Solitaire",
+   "keep": true
+  },
+  "game.battleship-harbor.blurb": {
+   "en": "A free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki Battleship Solitaire gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.one-path.type": {
+   "en": "One-Stroke Path",
+   "text": "Jalur Satu Goresan"
+  },
+  "game.one-path.blurb": {
+   "en": "A free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki satu goresan (lintasan Euler) gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.word-search-shores.type": {
+   "en": "Word Search",
+   "text": "Cari Kata"
+  },
+  "game.word-search-shores.blurb": {
+   "en": "A free large print word search in English that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game cari kata bahasa Inggris berhuruf besar, gratis dan sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.daily-fill-in.type": {
+   "en": "Fill-In Crossword",
+   "text": "Teka-teki Silang Isian"
+  },
+  "game.daily-fill-in.blurb": {
+   "en": "A free fill-in crossword that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki silang isian gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.codeword-press.type": {
+   "en": "Codeword",
+   "text": "Codeword",
+   "keep": true
+  },
+  "game.codeword-press.blurb": {
+   "en": "A free codeword puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki codeword gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.acrostic-notes.type": {
+   "en": "Acrostic",
+   "text": "Akrostik"
+  },
+  "game.acrostic-notes.blurb": {
+   "en": "A free acrostic word puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki kata akrostik gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.word-ladder-lane.type": {
+   "en": "Word Ladder",
+   "text": "Tangga Kata"
+  },
+  "game.word-ladder-lane.blurb": {
+   "en": "A free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki tangga kata gratis, disebut juga Doublets, yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.word-square-studio.type": {
+   "en": "Word Square",
+   "text": "Persegi Kata"
+  },
+  "game.word-square-studio.blurb": {
+   "en": "A free word square puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki persegi kata gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.vowel-garden.type": {
+   "en": "Missing Vowels",
+   "text": "Huruf Vokal Hilang"
+  },
+  "game.vowel-garden.blurb": {
+   "en": "A free missing vowels puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki huruf vokal hilang gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.backgammon-table.type": {
+   "en": "Backgammon",
+   "text": "Backgammon",
+   "keep": true
+  },
+  "game.backgammon-table.blurb": {
+   "en": "A free backgammon game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game backgammon gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.checkers-porch.type": {
+   "en": "Checkers",
+   "text": "Dam"
+  },
+  "game.checkers-porch.blurb": {
+   "en": "A free American checkers game that plays fully offline, with no ads and no account.",
+   "text": "Game dam Amerika gratis yang sepenuhnya offline, tanpa iklan dan tanpa akun."
+  },
+  "game.dominoes-table.type": {
+   "en": "Dominoes",
+   "text": "Domino"
+  },
+  "game.dominoes-table.blurb": {
+   "en": "A free dominoes game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Game domino gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.mancala-shore.type": {
+   "en": "Mancala",
+   "text": "Mancala",
+   "keep": true
+  },
+  "game.mancala-shore.blurb": {
+   "en": "A free sowing game played on a six-pit board with a store at each end, using Kalah rules.",
+   "text": "Game menabur biji gratis di papan berlubang enam per sisi dengan lumbung di tiap ujung, memakai aturan Kalah."
+  },
+  "game.four-in-a-row-table.type": {
+   "en": "Four in a Row",
+   "text": "Empat Sebaris"
+  },
+  "game.four-in-a-row-table.blurb": {
+   "en": "A free four in a row game played on a seven-column, six-row board.",
+   "text": "Game empat sebaris gratis di papan berisi tujuh kolom dan enam baris."
+  },
+  "game.chess-puzzles-table.type": {
+   "en": "Chess Puzzles",
+   "text": "Teka-teki Catur"
+  },
+  "game.chess-puzzles-table.blurb": {
+   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
+   "text": "Game teka-teki catur offline gratis dengan 60 teka-teki orisinal: skakmat satu langkah, skakmat dua langkah, dan garpu yang memenangkan materi."
+  },
+  "game.farkle-table.type": {
+   "en": "Farkle",
+   "text": "Farkle",
+   "keep": true
+  },
+  "game.farkle-table.blurb": {
+   "en": "A free, offline Farkle dice game.",
+   "text": "Game dadu Farkle yang gratis dan offline."
+  },
+  "game.yatzy-veranda.type": {
+   "en": "Yatzy",
+   "text": "Yatzy",
+   "keep": true
+  },
+  "game.yatzy-veranda.blurb": {
+   "en": "A free, offline Yatzy dice game.",
+   "text": "Game dadu Yatzy yang gratis dan offline."
+  },
+  "game.tangram-atelier.type": {
+   "en": "Tangram",
+   "text": "Tangram",
+   "keep": true
+  },
+  "game.tangram-atelier.blurb": {
+   "en": "A free, offline tangram puzzle game for one player.",
+   "text": "Game teka-teki tangram gratis dan offline untuk satu pemain."
+  },
+  "game.sliding-tiles.type": {
+   "en": "Sliding Puzzle",
+   "text": "Teka-teki Geser"
+  },
+  "game.sliding-tiles.blurb": {
+   "en": "A free, offline sliding puzzle for one player.",
+   "text": "Teka-teki geser gratis dan offline untuk satu pemain."
+  },
+  "game.pipe-garden.type": {
+   "en": "Pipe Puzzle",
+   "text": "Teka-teki Pipa"
+  },
+  "game.pipe-garden.blurb": {
+   "en": "A free, offline pipe puzzle for one player.",
+   "text": "Teka-teki pipa gratis dan offline untuk satu pemain."
+  },
+  "game.quiet-shot.type": {
+   "en": "Mirror Puzzle",
+   "text": "Teka-teki Cermin"
+  },
+  "game.quiet-shot.blurb": {
+   "en": "A free, offline mirror puzzle for one player.",
+   "text": "Teka-teki cermin gratis dan offline untuk satu pemain."
+  },
+  "game.good-eye.type": {
+   "en": "Shape Splitting Puzzle",
+   "text": "Teka-teki Membagi Bentuk"
+  },
+  "game.good-eye.blurb": {
+   "en": "A free, offline shape splitting puzzle for one player.",
+   "text": "Teka-teki membagi bentuk gratis dan offline untuk satu pemain."
+  },
+  "game.odd-bloom.type": {
+   "en": "Odd One Out",
+   "text": "Cari yang Berbeda"
+  },
+  "game.odd-bloom.blurb": {
+   "en": "A free, offline odd one out puzzle for one player.",
+   "text": "Teka-teki cari yang berbeda, gratis dan offline, untuk satu pemain."
+  },
+  "game.monsoon-arcology.type": {
+   "en": "Merge puzzle",
+   "text": "Teka-teki gabung"
+  },
+  "game.monsoon-arcology.blurb": {
+   "en": "A free merge puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Teka-teki gabung gratis yang sepenuhnya offline, tanpa iklan, timer, atau akun."
+  },
+  "game.orbit-decay.type": {
+   "en": "Merge puzzle",
+   "text": "Teka-teki gabung"
+  },
+  "game.orbit-decay.blurb": {
+   "en": "An offline merge puzzle played around a planet, with no ads, no timer and no account.",
+   "text": "Teka-teki gabung offline yang dimainkan mengelilingi sebuah planet, tanpa iklan, timer, atau akun."
+  },
+  "game.stomplands.type": {
+   "en": "City merge puzzle",
+   "text": "Teka-teki gabung kota"
+  },
+  "game.stomplands.blurb": {
+   "en": "An offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account.",
+   "text": "Teka-teki gabung kota offline pada petak 5 kali 5, tanpa iklan, timer, atau akun."
+  },
+  "game.stillness-detective.type": {
+   "en": "Detective puzzle",
+   "text": "Teka-teki detektif"
+  },
+  "game.stillness-detective.blurb": {
+   "en": "An offline detective puzzle set in five small rooms, with no ads and no account.",
+   "text": "Teka-teki detektif offline berlatar lima ruangan kecil, tanpa iklan dan tanpa akun."
+  },
+  "game.difficult-guest.type": {
+   "en": "Conversation story game",
+   "text": "Game cerita percakapan"
+  },
+  "game.difficult-guest.blurb": {
+   "en": "A free, offline conversation story game set at a late-night tea stall, with no ads and no account.",
+   "text": "Game cerita percakapan gratis dan offline berlatar kedai teh larut malam, tanpa iklan dan tanpa akun."
+  },
+  "game.gateless-gate.type": {
+   "en": "Koan puzzle game",
+   "text": "Game teka-teki koan"
+  },
+  "game.gateless-gate.blurb": {
+   "en": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account.",
+   "text": "Gateless Gate adalah game teka-teki koan offline dengan 24 ruangan orisinal, tanpa iklan dan tanpa akun."
+  },
+  "game.karma-ripples.type": {
+   "en": "Cause and effect puzzle",
+   "text": "Teka-teki sebab akibat"
+  },
+  "game.karma-ripples.blurb": {
+   "en": "An offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account.",
+   "text": "Teka-teki sebab akibat offline berlatar satu alun-alun desa, dengan 63 adegan orisinal, tanpa iklan dan tanpa akun."
+  },
+  "game.dust-and-gold.type": {
+   "en": "Tile placement puzzle",
+   "text": "Teka-teki penempatan ubin"
+  },
+  "game.dust-and-gold.blurb": {
+   "en": "Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers.",
+   "text": "Dust and Gold adalah teka-teki penempatan ubin offline dengan 60 taman, tanpa iklan, tanpa akun, dan tanpa timer."
+  },
+  "game.pneuma.type": {
+   "en": "Kite flying game",
+   "text": "Game menerbangkan layang-layang"
+  },
+  "game.pneuma.blurb": {
+   "en": "A free, offline kite flying game with 60 original courses, no ads and no account.",
+   "text": "Game menerbangkan layang-layang gratis dan offline dengan 60 lintasan orisinal, tanpa iklan dan tanpa akun."
+  },
+  "game.empty-boat.type": {
+   "en": "Boat steering game",
+   "text": "Game mengemudikan perahu"
+  },
+  "game.empty-boat.blurb": {
+   "en": "An offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account.",
+   "text": "Game mengemudikan perahu offline: Anda memandu perahu kecil menyusuri sungai melewati enam puluh ruas, tanpa iklan dan tanpa akun."
+  },
+  "game.slowstep.type": {
+   "en": "Walking drawing game",
+   "text": "Game berjalan sambil melukis"
+  },
+  "game.slowstep.blurb": {
+   "en": "An offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape.",
+   "text": "Game berjalan sambil melukis yang offline: Anda mengetuk Step setiap kali kaki menapak, dan tiap langkah menorehkan sapuan kuas pada lukisan tinta pemandangan."
+  },
+  "game.note-and-dissolve.type": {
+   "en": "Sorting puzzle game",
+   "text": "Game teka-teki memilah"
+  },
+  "game.note-and-dissolve.blurb": {
+   "en": "Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads.",
+   "text": "Note & Dissolve adalah game teka-teki memilah offline berlatar halaman yang tenang, tanpa akun dan tanpa iklan."
+  },
+  "game.second-arrow.type": {
+   "en": "Tap reaction puzzle",
+   "text": "Teka-teki reaksi ketuk"
+  },
+  "game.second-arrow.blurb": {
+   "en": "An offline tap puzzle with 60 stages, no account and no ads.",
+   "text": "Teka-teki ketuk offline dengan 60 tahap, tanpa akun dan tanpa iklan."
+  },
+  "game.unfollow.type": {
+   "en": "Crowd walking game",
+   "text": "Game berjalan di keramaian"
+  },
+  "game.unfollow.blurb": {
+   "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
+   "text": "Game berjalan 60 detik gratis dan offline berlatar jalan pasar malam rekaan, tanpa iklan, tanpa pembelian, dan tanpa akun."
+  }
+ }
+}

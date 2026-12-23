@@ -21,10 +21,13 @@ import re
 import shutil
 import sys
 
+import site_i18n
 import site_pages
 import site_render as render
 import site_seo as seo
 from site_content import DATA, ROOT, check_all, site_slugs
+from site_i18n import Translator
+from site_locales import SOURCE, published
 from site_model import (BASE, SITE_NAME, TERMS_UPDATED, Game, human_date, load_categories, load_games,
                         store_live)
 
@@ -58,9 +61,15 @@ def write(path, text: str) -> None:
     path.write_text(text)
 
 
-def clean_public(slugs: list[str], category_keys: list[str], indexnow_file: str) -> None:
+def clean_public(slugs: list[str], category_keys: list[str], indexnow_file: str, lang_paths: list[str]) -> None:
     """Remove pages and files the build does not produce, keeping images it reuses."""
-    keep_dirs = set(slugs) | set(category_keys) | {"about", "privacy", "terms", "fonts"}
+    keep_dirs = set(slugs) | set(category_keys) | {"about", "privacy", "terms", "fonts"} | set(lang_paths)
+    for path in lang_paths:
+        for child in (PUBLIC / path).glob("*"):
+            if child.is_dir() and child.name not in set(category_keys) | {"about"}:
+                shutil.rmtree(child)
+            elif child.is_file() and child.name not in ("index.html", "404.html"):
+                child.unlink()
     for child in PUBLIC.iterdir():
         if child.name.startswith("."):
             continue
@@ -159,7 +168,8 @@ def main(argv: list[str]) -> int:
     checked = snapshot["checked"]
     PUBLIC.mkdir(parents=True, exist_ok=True)
     key = (THEME / "indexnow-key.txt").read_text().strip()
-    clean_public(site_slugs(), [c.key for c in load_categories()], f"{key}.txt")
+    clean_public(site_slugs(), [c.key for c in load_categories()], f"{key}.txt", [loc.path for loc in published()
+                                                                               if not loc.is_source])
     shutil.copytree(THEME / "fonts", PUBLIC / "fonts", dirs_exist_ok=True)
     shutil.copy(THEME / "site.css", PUBLIC / "style.css")
     write(PUBLIC / f"{key}.txt", key)
@@ -171,36 +181,77 @@ def main(argv: list[str]) -> int:
     org = seo.organization(snapshot["developer"])
     pages: dict[str, str] = {}
     images: dict[str, list[str]] = {}
+    not_found: dict[str, str] = {}
 
-    # Home
+    # Home, category hubs, about and 404 in every published language. Each of the first three is a
+    # page set: one URL per language, all listing each other (hreflang) and English as x-default.
+    langs = published()
+    table = site_i18n.english(categories, games)
+    problems = site_i18n.check_all(table, sorted({g.name for g in games.values()}))
+    if problems:
+        for problem in problems:
+            print(problem)
+        print(f"{len(problems)} translation problems: fix them before building (tools/store_catalog/site_i18n.py)")
+        return 1
     listed = [games[s] for c in categories for s in c.games]
     site_assets.collage(PUBLIC / "og.jpg", SITE_NAME, f"{len(games)} offline games. No ads, no account.",
                         [s for s in FEATURED if s in games] + [s for s in games if s not in FEATURED])
-    home_head = seo.head(
-        title="Offline Puzzle, Card and Board Games, No Ads | Streamentry",
-        description=f"{len(games)} free offline games for iPhone, iPad and Android. "
-                    "No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
-        url=f"{BASE}/", image=f"{BASE}/og.jpg", image_alt=f"{SITE_NAME} game icons",
-        graph=[seo.website(), org, {"@type": "CollectionPage", "@id": f"{BASE}/#page", "url": f"{BASE}/",
-                                    "name": SITE_NAME, "isPartOf": {"@id": seo.SITE_ID}, "about": {"@id": seo.ORG_ID},
-                                    "mainEntity": seo.item_list(f"{SITE_NAME} games", listed)}])
-    pages[f"{BASE}/"] = render.shell(head=home_head, nav="home",
-                                     body=render.home(categories, games, [s for s in FEATURED if s in games], {"games": len(games)}))
-    images[f"{BASE}/"] = [f"{BASE}/og.jpg"]
-
-    # Category hubs
     for c in categories:
-        members = [games[s] for s in c.games]
-        site_assets.collage(PUBLIC / c.key / "og.jpg", c.name, f"{len(members)} free offline games. No ads.", list(c.games))
-        head = seo.head(title=c.seo_title, description=c.meta_description, url=c.url, image=f"{c.url}og.jpg",
-                        image_alt=f"{c.name} icons",
-                        graph=[{"@type": "CollectionPage", "@id": f"{c.url}#page", "url": c.url, "name": c.h1,
-                                "description": c.meta_description, "isPartOf": {"@id": seo.SITE_ID},
-                                "mainEntity": seo.item_list(c.h1, members)},
-                               seo.breadcrumbs([(SITE_NAME, f"{BASE}/"), (c.name, c.url)]), org])
-        pages[c.url] = render.shell(head=head, body=render.category_page(c, games), accent=c.accent)
-        images[c.url] = [f"{c.url}og.jpg"]
+        site_assets.collage(PUBLIC / c.key / "og.jpg", c.name, f"{len(c.games)} free offline games. No ads.",
+                            list(c.games))
+    gates = quality_gates(list(games))
+    page_sets = [""] + [f"{c.key}/" for c in categories] + ["about/"]
+    alternates = {sub: [(code, loc.url(sub)) for loc in langs for code in loc.hreflang] for sub in page_sets}
+    for loc in langs:
+        T = Translator(loc, table)
+        render.use(T)
+        home_url, about_url = loc.url(), loc.url("about/")
+        in_lang = {} if loc.is_source else {"inLanguage": loc.lang}
 
+        def page(sub: str, *, head: dict, body: str, accent: str = "", nav: str = "") -> None:
+            url = loc.url(sub)
+            others = [other.og for other in langs if other != loc]
+            pages[url] = render.shell(
+                head=seo.head(url=url, og_locale=loc.og, og_alternates=others, alternates=alternates[sub], **head),
+                body=body, accent=accent, nav=nav, english_href=f"{render.MOUNT}{sub}",
+                alternates={other.path: other.href(sub) for other in langs})
+            images[url] = [head["image"]]
+
+        page("", nav="home", head=dict(
+            title=T.text("home.title"), description=T.text("home.description", count=len(games)),
+            image=f"{BASE}/og.jpg", image_alt=T.text("home.og_alt", site=SITE_NAME),
+            graph=[seo.website(), org, {"@type": "CollectionPage", "@id": f"{home_url}#page", "url": home_url,
+                                        "name": SITE_NAME, "isPartOf": {"@id": seo.SITE_ID}, "about": {"@id": seo.ORG_ID},
+                                        **in_lang,
+                                        "mainEntity": seo.item_list(T.text("home.list_name", site=SITE_NAME), listed)}]),
+             body=render.home(categories, games, [s for s in FEATURED if s in games], {"games": len(games)}))
+        for c in categories:
+            members = [games[s] for s in c.games]
+            url, name, h1 = loc.url(f"{c.key}/"), render.cat_name(c), T.text(f"cat.{c.key}.h1")
+            description = T.text(f"cat.{c.key}.meta_description")
+            page(f"{c.key}/", accent=c.accent, head=dict(
+                title=T.text(f"cat.{c.key}.seo_title"), description=description, image=f"{c.url}og.jpg",
+                image_alt=T.text("hub.og_alt", name=name),
+                graph=[{"@type": "CollectionPage", "@id": f"{url}#page", "url": url, "name": h1,
+                        "description": description, "isPartOf": {"@id": seo.SITE_ID}, **in_lang,
+                        "mainEntity": seo.item_list(h1, members)},
+                       seo.breadcrumbs([(SITE_NAME, home_url), (name, url)]), org]),
+                 body=render.category_page(c, games))
+        page("about/", nav="about", head=dict(
+            title=T.text("about.title"), description=T.text("about.description"),
+            image=f"{BASE}/og.jpg", image_alt=T.text("home.og_alt", site=SITE_NAME),
+            graph=[{"@type": "AboutPage", "@id": f"{about_url}#page", "url": about_url,
+                    "name": T.text("about.page_name", site=SITE_NAME), **in_lang,
+                    "isPartOf": {"@id": seo.SITE_ID}, "about": {"@id": seo.ORG_ID}},
+                   seo.breadcrumbs([(SITE_NAME, home_url), (T.text("about.crumb"), about_url)]), org]),
+             body=site_pages.about(categories, games, gates, checked))
+        not_found[loc.path] = render.shell(
+            head=seo.head(title=T.text("nf.title"), description=T.text("nf.description"), url=home_url,
+                          image=f"{BASE}/og.jpg", image_alt=SITE_NAME, noindex=True, og_locale=loc.og),
+            body=site_pages.not_found(categories), english_href=render.MOUNT)
+
+    # Game pages, privacy and terms stay English in phase 1; their language links go to each home.
+    render.use(Translator(SOURCE, table))
     # Game pages
     for game in games.values():
         c = by_key[game.category]
@@ -220,18 +271,7 @@ def main(argv: list[str]) -> int:
         pages[game.url] = render.shell(head=head, body=render.game_page(game, c, games, checked), accent=c.accent)
         images[game.url] = [f"{game.url}icon.png"] + [f"{game.url}{s.path}" for s in game.shots]
 
-    # About, privacy, terms
-    gates = quality_gates(list(games))
-    about_url = f"{BASE}/about/"
-    pages[about_url] = render.shell(nav="about", head=seo.head(
-        title="About Streamentry Puzzles: Who Makes the Games and How We Test",
-        description="Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) "
-                    "and the automated tests each game passes before release.",
-        url=about_url, image=f"{BASE}/og.jpg", image_alt=f"{SITE_NAME} game icons",
-        graph=[{"@type": "AboutPage", "@id": f"{about_url}#page", "url": about_url, "name": f"About {SITE_NAME}",
-                "isPartOf": {"@id": seo.SITE_ID}, "about": {"@id": seo.ORG_ID}},
-               seo.breadcrumbs([(SITE_NAME, f"{BASE}/"), ("About", about_url)]), org]),
-        body=site_pages.about(categories, games, gates, checked))
+    # Privacy, terms
     privacy_url, terms_url = f"{BASE}/privacy/", f"{BASE}/terms/"
     pages[privacy_url] = render.shell(head=seo.head(
         title="Privacy Policy | Streamentry Puzzles",
@@ -252,19 +292,20 @@ def main(argv: list[str]) -> int:
     for url, text in pages.items():
         relative = url[len(BASE) + 1:]
         write(PUBLIC / relative / "index.html", text)
-    write(PUBLIC / "404.html", render.shell(
-        head=seo.head(title="Page not found | Streamentry Puzzles", description="This page is not part of the game catalog.",
-                      url=f"{BASE}/", image=f"{BASE}/og.jpg", image_alt=SITE_NAME, noindex=True),
-        body=site_pages.not_found(categories)))
+    for path, text in not_found.items():
+        write(PUBLIC / path / "404.html", text)
 
     site_assets.save_manifest()
     stamps = lastmod_for(pages, images)
     order = [f"{BASE}/"] + [c.url for c in categories] + [games[s].url for c in categories for s in c.games] \
-        + [about_url, privacy_url, terms_url]
-    write(PUBLIC / "sitemap.xml", seo.sitemap([{"url": u, "lastmod": stamps[u], "images": images.get(u, [])}
+        + [f"{BASE}/about/", privacy_url, terms_url]
+    order += [loc.url(sub) for loc in langs if not loc.is_source for sub in page_sets]
+    set_of = {loc.url(sub): sub for loc in langs for sub in page_sets}
+    write(PUBLIC / "sitemap.xml", seo.sitemap([{"url": u, "lastmod": stamps[u], "images": images.get(u, []),
+                                                "alternates": alternates.get(set_of.get(u), [])}
                                                for u in order]))
     write(PUBLIC / "robots.txt", seo.robots())
-    write(PUBLIC / "llms.txt", seo.llms(categories, games, checked))
+    write(PUBLIC / "llms.txt", seo.llms(categories, games, checked, [loc for loc in langs if not loc.is_source]))
     write(PUBLIC / "llms-full.txt", seo.llms_full(categories, games, render.generic_faq))
     print(f"pages {len(pages)} (+404), games {len(games)}, categories {len(categories)}, gates {gates}")
     return 0

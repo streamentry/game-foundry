@@ -3,66 +3,66 @@
 The stores link to the privacy and terms pages. Change their text only with a new "Last updated"
 date (PRIVACY_UPDATED and TERMS_UPDATED in site_model.py). Since 2026-12-19 the games send anonymous
 usage statistics (owner decision; kit in shared/foundry-telemetry), and both pages say so.
+About and 404 are translated (their English is in site_i18n.UI); privacy and terms stay English.
 """
 from __future__ import annotations
 
 from site_model import (EMAIL, PRIVACY_UPDATED, PUBLISHER, PUBLISHER_LEGAL, SITE_NAME, Category, Game,
                         human_date)
+import site_render as render
 from site_render import CHECKED_MARK, MOUNT, crumbs, e
 
 
 def about(categories: list[Category], games: dict[str, Game], gates: dict[str, int], checked: str) -> str:
+    T, home = render.T, render.LOC.mount
     total = len(games)
     apple = sum(1 for g in games.values() if g.store.apple_live)
     play = sum(1 for g in games.values() if g.store.play_live)
+    en = "" if render.LOC.is_source else render.HREFLANG_EN
     why_links = "".join(
-        f'<li><a href="{MOUNT}{g.slug}/#why">{e(g.name)}</a>: {e(g.content["why"]["text"].split(". ")[0])}.</li>'
+        f'<li><a href="{MOUNT}{g.slug}/#why"{en}>{e(g.name)}</a>: {e(T.text(f"game.{g.slug}.why"))}</li>'
         for g in games.values() if g.content.get("why"))
-    why_block = (f"<p>Some examples, each with the numbers on its own page:</p><ul>{why_links}</ul>"
+    why_block = (f"<p>{T.html('about.why_intro')}</p><ul>{why_links}</ul>"
                  if why_links else "")
-    type_list = ", ".join(f'<a href="{MOUNT}{c.key}/">{e(c.name.lower())}</a>' for c in categories)
+    type_list = ", ".join(f'<a href="{home}{c.key}/">{e(T.text(f"cat.{c.key}.name_inline"))}</a>' for c in categories)
+    date = f"{CHECKED_MARK}{T.date(checked)}{CHECKED_MARK}"
+    email = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
+    privacy = {"a": f'<a href="{MOUNT}privacy/"{en}>', "/a": "</a>"}
+    gate_items = "".join(f"<li>{T.html(f'about.gate_{name}', n=gates[gate])}</li>\n" for name, gate in
+                         (("rules", "rules"), ("contrast", "contrast"), ("text", "text_size"), ("sweep", "ui_sweep"),
+                          ("help", "help")))
+    promises = "".join(f"<li>{T.html(f'about.promise{i}', markup=privacy if i == 3 else None)}</li>\n"
+                       for i in range(1, 6))
+    writes = "".join(f"<li>{T.html(f'about.write{i}')}</li>\n" for i in range(1, 4))
     return f"""<main id="main"><div class="read">
-{crumbs([(SITE_NAME, MOUNT), ("About", "")])}
+{crumbs([(SITE_NAME, home), (T.text("about.crumb"), "")])}
 <article class="prose">
-<p class="kicker">About us</p>
-<h1>Calm, readable games that respect your time</h1>
-<p class="lede">{SITE_NAME} is a small catalog of familiar puzzle, card, board and word games, made by {e(PUBLISHER)}, a software company in Singapore. We make the classic games people already love, and we make them quieter, clearer and kinder to play.</p>
+<p class="kicker">{T.html("about.kicker")}</p>
+<h1>{T.html("about.h1")}</h1>
+<p class="lede">{T.html("about.lede", quote=True, site=SITE_NAME, publisher=PUBLISHER)}</p>
 <ul class="stats">
-<li><strong>{total}</strong><span>free games across {len(categories)} types</span></li>
-<li><strong>{apple}</strong><span>on the App Store (US), checked {CHECKED_MARK}{human_date(checked)}{CHECKED_MARK}</span></li>
-<li><strong>{play}</strong><span>on Google Play (US), checked {CHECKED_MARK}{human_date(checked)}{CHECKED_MARK}</span></li>
-<li><strong>0</strong><span>ads, purchases or third-party trackers in any of them</span></li>
+<li><strong>{total}</strong><span>{T.html("about.stat_total", types=len(categories))}</span></li>
+<li><strong>{apple}</strong><span>{T.html("about.stat_apple", markup={"date": date})}</span></li>
+<li><strong>{play}</strong><span>{T.html("about.stat_play", markup={"date": date})}</span></li>
+<li><strong>0</strong><span>{T.html("about.stat_zero")}</span></li>
 </ul>
-<h2>What every game promises</h2>
+<h2>{T.html("about.promise_h2")}</h2>
 <ul>
-<li><strong>No ads and nothing to buy.</strong> Every game is free, with no in-app purchases, subscriptions or advertising.</li>
-<li><strong>Works offline.</strong> No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.</li>
-<li><strong>Anonymous statistics you can switch off.</strong> Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the <a href="{MOUNT}privacy/">privacy policy</a>.</li>
-<li><strong>No clock on the classics.</strong> None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.</li>
-<li><strong>Rules you can check.</strong> Every game page lists the rules the game actually uses, including any house rules or simplified variants.</li>
-</ul>
-<h2>How we test the games</h2>
-<p>Before a game ships, automated tests run on the real game scene, not on a mock-up. Across the {total} games on this site:</p>
+{promises}</ul>
+<h2>{T.html("about.test_h2")}</h2>
+<p>{T.html("about.test_intro", total=total)}</p>
 <ul>
-<li><strong>{gates['rules']}</strong> have deterministic tests for their rules and puzzle generators, such as checking that every puzzle has exactly one solution.</li>
-<li><strong>{gates['contrast']}</strong> check text contrast against WCAG: at least 4.5:1 for normal text, and 7:1 in games with a High contrast setting.</li>
-<li><strong>{gates['text_size']}</strong> check that every label and button renders at 16 px or larger.</li>
-<li><strong>{gates['ui_sweep']}</strong> check that buttons are at least 44 points, that nothing runs off the screen at six phone and tablet sizes with Larger text on and off, and that 3,000 random taps leave the game running with its progress intact.</li>
-<li><strong>{gates['help']}</strong> test their in-game "?" help sheet: the rules, a key to every mark, and the reason behind the last hint.</li>
-</ul>
-<p>Tests are not the whole story, so we also play every game ourselves on phones and tablets and look at real screenshots before release.</p>
-<h2>How we decide what to make</h2>
-<p>We start from games people already search for, such as {type_list}. Then we read the recent one- to three-star reviews of the most popular apps for that game and build around the problems players keep reporting: ads that interrupt play, tiny text, timers, crashes and rules that are never explained.</p>
+{gate_items}</ul>
+<p>{T.html("about.test_outro")}</p>
+<h2>{T.html("about.decide_h2")}</h2>
+<p>{T.html("about.decide", markup={"types": type_list})}</p>
 {why_block}
-<h2>How this site is written</h2>
+<h2>{T.html("about.write_h2")}</h2>
 <ul>
-<li>Rules and features on each page come from the game's own code and store listing, and we update the page when the game changes.</li>
-<li>Store details (version, size, age rating, availability) are read from the App Store and Google Play; each page says when they were last checked.</li>
-<li>We do not publish ratings, reviews or player numbers we cannot show, and we do not claim that any game improves memory or health.</li>
-</ul>
-<p>Spotted a mistake? Email <a href="mailto:{EMAIL}">{EMAIL}</a> and we will fix it.</p>
-<h2>Company</h2>
-<p>{e(PUBLISHER_LEGAL)}, Singapore. Contact: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+{writes}</ul>
+<p>{T.html("about.mistake", markup={"email": email})}</p>
+<h2>{T.html("about.company_h2")}</h2>
+<p>{T.html("about.company", quote=True, legal=PUBLISHER_LEGAL, markup={"email": email})}</p>
 </article></div></main>"""
 
 
@@ -148,10 +148,12 @@ date. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 
 
 def not_found(categories: list[Category]) -> str:
-    links = "".join(f'<li class="accent-{c.accent}"><a href="{MOUNT}{c.key}/">{e(c.name)}</a></li>' for c in categories)
+    T, home = render.T, render.LOC.mount
+    links = "".join(f'<li class="accent-{c.accent}"><a href="{home}{c.key}/">{e(T.text(f"cat.{c.key}.name"))}</a></li>'
+                    for c in categories)
     return f"""<main id="main"><div class="read"><article class="prose">
-<p class="kicker">{SITE_NAME}</p><h1>Page not found</h1>
-<p class="lede">This address is not part of the game catalog. It may have moved, or the link may have a typo.</p>
-<p>Browse <a href="{MOUNT}">all games</a>, or go straight to a type of game:</p>
+<p class="kicker">{SITE_NAME}</p><h1>{T.html("nf.h1")}</h1>
+<p class="lede">{T.html("nf.lede")}</p>
+<p>{T.html("nf.browse", markup={"a": f'<a href="{home}">', "/a": "</a>"})}</p>
 <ul class="jump">{links}</ul>
 </article></div></main>"""
