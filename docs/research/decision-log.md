@@ -1924,3 +1924,7 @@ Asked in chat at about 21:45 "May launch-factory submit new products again?", th
 ## 2026-12-23 — The plan to merge the spam-rejected games is approved
 
 The owner approved the whole plan and allowed updates to the four host games, one at a time, once every release check passes. New games stay stopped. Quiet Shot is retired. Details: [the decision](../decisions/2026-12-23-merge-spam-rejected-games.md#owners-decisions-2026-12-23).
+
+## 2026-12-24: Killer Sudoku Table 1.1.0 submitted to Apple
+
+Step 1 of the merge plan is waiting for App Review (build 3, submission `8ec3b330`). The owner waived the player test, native text review, the discovery release check and return reminders once, for this update; those were not done. iPhone statistics now use only Apple's encryption, and the owner confirmed the encryption answer. Apple's answer is the test: do not submit another host game before it, and stop on a 4.3 or 4.2 rejection.

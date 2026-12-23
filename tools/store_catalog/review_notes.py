@@ -28,6 +28,19 @@ SETUP_MERGE = ("no account, login, sample file or configuration. Launch the app 
                "score is saved on the device only.")
 
 
+SERVICES_NONE = ("none. The app makes no network requests and contains no third-party SDKs, analytics, advertising, "
+                 "authentication, payment or AI services. It is built with the Godot engine.")
+SERVICES_STATISTICS = ("only our own anonymous usage statistics (app opens, session length and feature counts, with a random "
+                       "install ID), sent to our own server. They are on by default and can be switched off with \"Share "
+                       "anonymous usage statistics\" in the game's menu. The game plays fully offline. There are no third-party "
+                       "SDKs, advertising, authentication, payment or AI services. It is built with the Godot engine.")
+
+
+def sends_statistics(game: Game) -> bool:
+    """True when the listing declares usage data, as every build with telemetry must."""
+    return "Usage Data" in str(game.metadata().get("release_decisions", {}).get("privacy_and_data_safety", ""))
+
+
 def build_notes(game: Game, video_url: str | None) -> str:
     apple = game.metadata()["apple"]
     rec = (f"Physical-device screen recording (launch and typical play): {video_url}" if video_url
@@ -40,8 +53,7 @@ def build_notes(game: Game, video_url: str | None) -> str:
             f"{'merge' if game.slug in MERGE_GAMES else 'logic and word'} puzzles. It offers readable, "
             "large-touch boards, no timers, and fair rules with no ads or purchases.") + " " + apple["description"],
         "3. Setup and access: " + own.get("setup", SETUP_MERGE if game.slug in MERGE_GAMES else SETUP_LEVELS),
-        "4. External services: none. The app makes no network requests and contains no third-party SDKs, "
-        "analytics, advertising, authentication, payment or AI services. It is built with the Godot engine.",
+        "4. External services: " + (SERVICES_STATISTICS if sends_statistics(game) else SERVICES_NONE),
         "5. Regional differences: none. The app and its content are identical in every region.",
         "6. Regulated industry or protected third-party material: " + own.get("material",
             "not applicable. All puzzles and art are original to this app."),
