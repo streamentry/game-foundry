@@ -37,6 +37,7 @@ func _run() -> void:
 	await _gift_survives(s)
 	await _marks_stay(s)
 	_spoken(s)
+	await _touch_focus(s)
 	await _restore_mid_turn(s)
 	await _end_under_sheet(s)
 	s.queue_free()
@@ -156,6 +157,20 @@ func _spoken(s: Node) -> void:
 	expect(told.contains("Planted since your turn") and told.contains("Left open on purpose"), "so are the computer's hedges and what it left")
 	s.hint()
 	expect(s.field.fences[s.hint_edge].accessibility_name.begins_with("Hint: "), "the hinted hedge says so")
+
+
+## Seen on the iOS simulator: planting by touch drew a focus box on the next hedge.
+func _touch_focus(s: Node) -> void:
+	for keys in [false, true]:
+		s.qa_mode("mid")
+		await process_frame
+		s.using_keys = keys
+		var e: int = R.open_edges(s.st)[0]
+		s.field.fences[e].grab_focus(not keys)
+		s.tap_edge(e)
+		var f := root.gui_get_focus_owner()
+		expect(f != null and f != s.field.fences[e] and f.has_focus(true) == keys, "the next hedge shows focus only for keyboard players (%s)" % keys)
+	s.using_keys = false
 
 
 func _restore_mid_turn(s: Node) -> void:

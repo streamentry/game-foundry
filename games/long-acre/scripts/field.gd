@@ -102,7 +102,7 @@ func _pass_focus(from: Control) -> void:
 			if best == null or f.position.distance_squared_to(from.position) < best.position.distance_squared_to(from.position):
 				best = f
 	if best != null:
-		best.grab_focus()
+		best.grab_focus(not host.using_keys)  # no focus box after a touch
 
 
 func spoken(st: Dictionary, e: int) -> String:
