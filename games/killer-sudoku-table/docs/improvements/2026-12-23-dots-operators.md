@@ -1,0 +1,45 @@
+# Dots and Operators (step 1 of the merge plan)
+
+The owner approved building this step on 2026-12-23, **without submitting it**. The stop on new submissions stays.
+
+## Compared with similar games
+
+Not done beyond our own rejected games. No rival build was played for this change, so no claim of being better is made. Do this before release.
+
+| | Kropki Pairs, Cage Hearth (rejected) | This build |
+|---|---|---|
+| Grid | 4x4 | 9x9 |
+| No dot | Carries no information | Is a clue |
+| After the built-in boards | Nothing | Endless boards |
+
+## What was checked
+
+- All game tests pass, old and new. A save written by the 1.0.1 code opens with its board, notes, undo, solved boards and settings.
+- 120 new boards: one answer each, proved by `dev/pick_modes.py --verify`, which shares no code with the game. All are finished by logic alone. No two are the same grid turned, mirrored or renumbered.
+- 76 languages on the new screens at 375x667 and 414x896, Larger text on and off: no overflow, no missing letters, no English left. This checks fit, not wording.
+- An independent review found 13 points and two suspicions. Every hinted number was right, but half of the Dots "one place left" reasons were incomplete, dots covered some notes, Larger text was lost on the tabs, and 1 beside 2 was not explained. Fixed, with tests for the main ones.
+- The debug build of the final code for the iOS simulator compiles. It was not opened.
+
+Not checked: a simulator or real device, touch, VoiceOver or TalkBack, players, Android.
+
+Left as is: number keys and corner totals are small on 375x667 phones (true before this change); only Cages has step-by-step coaching and today's board; the app keeps the title Killer Sudoku Table in all modes.
+
+## Draft store text (not in the live store files)
+
+`docs/store/en-US.json` still describes the live version on purpose: it must not promise modes the shipped build lacks. Use this when the update is released, then translate it.
+
+- **Promotional text:** Three ways to play on one calm 9x9 grid: classic cages, dots, and cages with + − × ÷. Every hint explains itself. No ads, no timer.
+- **New lines for the description:**
+  - Dots: a white dot joins numbers one apart, a black dot joins a number and its double, and no dot is a clue too. Sixty boards, then endless new ones
+  - Operators: cages that use + − × ÷ to make their corner number. Sixty boards, then endless new ones
+- **What's new:** Two new ways to play, each with sixty boards and endless new ones after that: Dots and Operators. Find them in the tabs above the board. Your boards and badges are kept.
+
+## Before it can be submitted
+
+1. The owner decides whether updates to live games are allowed during the stop.
+2. A run on a real iPhone and a real Android phone.
+3. Five players aged 40+ find and start a mode without help.
+4. Native review of the new text; it is a machine draft in every language.
+5. New store screenshots from the signed build, and the store text above in every language.
+6. Version 1.1.0 with new build numbers. This change leaves the version at 1.0.1.
+7. The native review request that `AGENTS.md` requires. The game does not have one.

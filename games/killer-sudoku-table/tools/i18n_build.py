@@ -22,7 +22,7 @@ GAME = Path(__file__).resolve().parents[1]
 UI = GAME / "i18n" / "ui"
 PLACEHOLDER = re.compile(r"%0?\d*[ds]")
 # Words that may stay the same as English in a translation (names, symbols, loanwords).
-SAME_OK = {"Killer Sudoku Table", "Status", "Vibration", "Menu", "Notes", "OK"}
+SAME_OK = {"Killer Sudoku Table", "Cages", "Cage %s.", "Status", "Vibration", "Menu", "Notes", "OK"}
 # Literal string arguments of the translation calls in scripts/ (I18n.t, the _t helper of
 # daily.gd and milestones.gd). A runtime key (COACH, DIFFS, badge names) is listed in en.json by hand.
 CALL = re.compile(r'(?<![A-Za-z0-9_])(?:I18n\.t|_t)\("((?:[^"\\]|\\.)*)"\)')

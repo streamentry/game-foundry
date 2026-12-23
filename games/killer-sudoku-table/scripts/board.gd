@@ -6,6 +6,8 @@ extends Control
 
 const R = preload("res://scripts/rules.gd")
 const P = preload("res://scripts/palette.gd")
+const C = preload("res://scripts/clues.gd")
+const M = preload("res://scripts/modes.gd")
 const Display = preload("res://scripts/kit/display.gd")
 const I18n = preload("res://scripts/i18n.gd")
 
@@ -104,6 +106,8 @@ func _draw() -> void:
 			fill = P.HILITE_SOFT
 		elif sel >= 0 and (R.row(i) == R.row(sel) or R.col(i) == R.col(sel) or R.box(i) == R.box(sel)):
 			fill = P.VIOLET_TINT
+		elif host.is_given(i):
+			fill = P.PAPER_DEEP
 		_fills[i] = fill
 		if fill.a > 0.0:
 			draw_rect(rc, fill)
@@ -114,9 +118,14 @@ func _draw() -> void:
 		var col := ink if k % 3 == 0 else hair
 		draw_line(Vector2(k * s, 0), Vector2(k * s, size.y), col, w)
 		draw_line(Vector2(0, k * s), Vector2(size.x, k * s), col, w)
-	_draw_cages(cage, s)
-	for i in 81:
-		_draw_cell(i, s, vals, sel_digit, wrong)
+	if host.p.has("links"):
+		for i in 81:
+			_draw_cell(i, s, vals, sel_digit, wrong)
+		_draw_dots(s)
+	else:
+		_draw_cages(cage, s)
+		for i in 81:
+			_draw_cell(i, s, vals, sel_digit, wrong)
 	draw_rect(Rect2(Vector2.ZERO, size).grow(-1.5), ink, false, 3.0)
 	if target >= 0:
 		var tr := cell_rect(target).grow(-1.0)
@@ -131,11 +140,13 @@ func _draw_cell(i: int, s: float, vals: Array, sel_digit: int, wrong: Array) -> 
 	var d := int(vals[i])
 	var anchor: bool = host.is_anchor(i)
 	if d > 0:
-		var size_px := int(s * 0.56)
-		var col: Color = P.RED if i in wrong else P.VIOLET
+		# Signs make the corner text longer, so numbers under it are a little smaller and lower.
+		var tight: bool = anchor and host.p.has("ops")
+		var size_px := int(s * (0.44 if tight else 0.56))
+		var col: Color = P.RED if i in wrong else (P.INK if host.is_given(i) else P.VIOLET)
 		if Display.high_contrast:
 			col = Color("#000000") if i not in wrong else Color("#8A0F0A")
-		var pos := rc.position + Vector2(s * 0.5, s * 0.82)
+		var pos := rc.position + Vector2(s * (0.56 if tight else 0.5), s * (0.87 if tight else 0.82))
 		var scale_pop := 1.0
 		if i == _pop_cell and _pop_t < 1.0:
 			scale_pop = 1.0 + 0.28 * sin(_pop_t * PI)
@@ -143,13 +154,17 @@ func _draw_cell(i: int, s: float, vals: Array, sel_digit: int, wrong: Array) -> 
 		var w: float = host.f_num.get_string_size(str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		draw_string(host.f_num, Vector2(pos.x - w / 2.0, pos.y), str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 		if sel_digit > 0 and d == sel_digit and i != host.sel:
-			draw_arc(rc.get_center() + Vector2(0, s * 0.06), s * 0.33, 0.0, TAU, 28, _ink(), 2.0, true)
+			draw_arc(rc.get_center() + (Vector2(s * 0.06, s * 0.21) if tight else Vector2(0, s * 0.06)), s * (0.22 if tight else 0.33), 0.0, TAU, 28, _ink(), 2.0, true)
 		if i in wrong:
 			draw_line(rc.position + Vector2(s * 0.14, s * 0.86), rc.position + Vector2(s * 0.86, s * 0.14), col, 2.6)
 	else:
 		var m: int = host.notes[i]
 		if m != 0:
 			_draw_notes(rc, m, anchor)
+	if host.is_given(i):
+		# A folded corner marks a starting number whatever is highlighted, also in High contrast.
+		var at := rc.position + Vector2(2.0, 2.0)
+		draw_colored_polygon(PackedVector2Array([at, at + Vector2(s * 0.2, 0), at + Vector2(0, s * 0.2)]), _ink())
 	if anchor:
 		_draw_sum(i, rc, s)
 
@@ -169,11 +184,17 @@ func _draw_notes(rc: Rect2, mask: int, anchor: bool) -> void:
 			var idx := (dgt - 1) if dgt <= 5 else (dgt - 6)
 			var slots := 5.0 if dgt <= 5 else 4.0
 			cx = rc.position.x + s * (0.5 + (idx - (slots - 1.0) / 2.0) / 5.0)
-			cy = rc.position.y + s * (0.50 + 0.25 * row)
+			cy = rc.position.y + (s * (0.59 + 0.24 * row) if host.p.has("ops") else s * (0.50 + 0.25 * row))
 			px = maxi(int(s * 0.27), 10)
 		else:
-			cx = rc.position.x + s * ((((dgt - 1) % 3) + 0.5) / 3.0)
-			cy = rc.position.y + s * ((((dgt - 1) / 3) + 0.5) / 3.0)
+			# Dots sit mid-border, so the notes nearest them (2, 4, 6, 8) move in.
+			var gx := 1.0 / 3.0
+			var gy := gx
+			if host.p.has("links") and dgt % 2 == 0:
+				gx = 0.24
+				gy = 0.24
+			cx = rc.position.x + s * (0.5 + ((dgt - 1) % 3 - 1) * gx)
+			cy = rc.position.y + s * (0.5 + ((dgt - 1) / 3 - 1) * gy)
 			px = maxi(int(s * 0.28), 10)
 		var f: Font = host.f_ui_bold
 		var w := f.get_string_size(str(dgt), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
@@ -181,17 +202,36 @@ func _draw_notes(rc: Rect2, mask: int, anchor: bool) -> void:
 
 
 func _draw_sum(i: int, rc: Rect2, s: float) -> void:
-	var total: int = host.p["sums"][int(host.p["cage"][i])]
+	var total := M.corner(host.p, i)
 	var px: int = 18 if Display.large_text else 16
 	var f: Font = host.f_ui_bold
 	var inset := _inset(s)
+	# A long corner such as 378× shrinks to stay inside its own square.
+	while px > 12 and f.get_string_size(total, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > s - inset - 4.0:
+		px -= 1
 	var pos := rc.position + Vector2(inset + 2.0, inset + 1.0 + f.get_ascent(px) * 0.86)
-	var w := f.get_string_size(str(total), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var w := f.get_string_size(total, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	# A paper chip under the total keeps the dashed line from running through it.
 	var fill := P.CELL
 	var back: Color = _fills[i] if _fills.size() == 81 and (_fills[i] as Color).a > 0.0 else fill
 	draw_rect(Rect2(rc.position + Vector2(inset - 0.5, inset - 1.0), Vector2(w + 4.0, px * 0.98 + 2.0)), back)
-	draw_string(f, pos, str(total), HORIZONTAL_ALIGNMENT_LEFT, -1, px, _ink())
+	draw_string(f, pos, total, HORIZONTAL_ALIGNMENT_LEFT, -1, px, _ink())
+
+
+## White dots are open circles and black dots are filled, so they differ without colour.
+func _draw_dots(s: float) -> void:
+	var radius := maxf(5.0, s * 0.135)
+	var ink := _ink()
+	for i in 81:
+		for link in host.p["links"][i]:
+			if link[0] < i or link[1] == C.GAP:
+				continue
+			var at := (cell_rect(i).get_center() + cell_rect(link[0]).get_center()) / 2.0
+			draw_circle(at, radius + 1.5, P.CELL, true, -1.0, true)
+			if link[1] == C.BLACK:
+				draw_circle(at, radius, ink, true, -1.0, true)
+			else:
+				draw_arc(at, radius - 1.0, 0.0, TAU, 24, ink, 2.0, true)
 
 
 func _inset(s: float) -> float:

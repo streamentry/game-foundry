@@ -121,6 +121,8 @@ static func cage_cells(p: Dictionary) -> Array:
 	var out: Array = []
 	for _k in cage_count(p):
 		out.append([])
+	if out.is_empty():
+		return out  # a dots board has no cages
 	var cage: Array = p["cage"]
 	for i in CELLS:
 		out[int(cage[i])].append(i)
