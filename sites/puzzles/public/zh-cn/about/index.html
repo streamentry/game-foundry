@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f0e8">
+<link rel="preload" href="/games/fonts/geist-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/games/style.css">
+<link rel="icon" href="/games/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/games/logo.png">
+<link rel="alternate" type="text/plain" title="供AI助手阅读的摘要" href="/games/llms.txt">
+<title>关于Streamentry Puzzles：开发者与测试方法</title>
+<meta name="description" content="Streamentry Puzzles的游戏由谁开发，每款游戏的承诺（无广告、离线可玩、无需账号），以及每款游戏上线前要通过的自动化测试。">
+<link rel="canonical" href="https://runlumi.app/games/zh-cn/about/">
+<link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/">
+<link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/">
+<link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/">
+<link rel="alternate" hreflang="zh" href="https://runlumi.app/games/zh-cn/about/">
+<link rel="alternate" hreflang="es-MX" href="https://runlumi.app/games/es-mx/about/">
+<link rel="alternate" hreflang="es-US" href="https://runlumi.app/games/es-mx/about/">
+<link rel="alternate" hreflang="es" href="https://runlumi.app/games/es-mx/about/">
+<link rel="alternate" hreflang="hi" href="https://runlumi.app/games/hi/about/">
+<link rel="alternate" hreflang="ar" href="https://runlumi.app/games/ar/about/">
+<link rel="alternate" hreflang="pt-BR" href="https://runlumi.app/games/pt-br/about/">
+<link rel="alternate" hreflang="pt" href="https://runlumi.app/games/pt-br/about/">
+<link rel="alternate" hreflang="id" href="https://runlumi.app/games/id/about/">
+<link rel="alternate" hreflang="fr" href="https://runlumi.app/games/fr/about/">
+<link rel="alternate" hreflang="ja" href="https://runlumi.app/games/ja/about/">
+<link rel="alternate" hreflang="ru" href="https://runlumi.app/games/ru/about/">
+<link rel="alternate" hreflang="de" href="https://runlumi.app/games/de/about/">
+<link rel="alternate" hreflang="ko" href="https://runlumi.app/games/ko/about/">
+<link rel="alternate" hreflang="tr" href="https://runlumi.app/games/tr/about/">
+<link rel="alternate" hreflang="vi" href="https://runlumi.app/games/vi/about/">
+<link rel="alternate" hreflang="it" href="https://runlumi.app/games/it/about/">
+<link rel="alternate" hreflang="pl" href="https://runlumi.app/games/pl/about/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Streamentry Puzzles">
+<meta property="og:title" content="关于Streamentry Puzzles：开发者与测试方法">
+<meta property="og:description" content="Streamentry Puzzles的游戏由谁开发，每款游戏的承诺（无广告、离线可玩、无需账号），以及每款游戏上线前要通过的自动化测试。">
+<meta property="og:url" content="https://runlumi.app/games/zh-cn/about/">
+<meta property="og:image" content="https://runlumi.app/games/og.jpg">
+<meta property="og:image:alt" content="Streamentry Puzzles游戏图标">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_MX">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AboutPage","@id":"https://runlumi.app/games/zh-cn/about/#page","url":"https://runlumi.app/games/zh-cn/about/","name":"关于Streamentry Puzzles","inLanguage":"zh-CN","isPartOf":{"@id":"https://runlumi.app/games/#website"},"about":{"@id":"https://runlumi.app/games/#publisher"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Streamentry Puzzles","item":"https://runlumi.app/games/zh-cn/"},{"@type":"ListItem","position":2,"name":"关于","item":"https://runlumi.app/games/zh-cn/about/"}]},{"@type":"Organization","@id":"https://runlumi.app/games/#publisher","name":"Cloudjet Solutions Pte. Ltd.","legalName":"CLOUDJET SOLUTIONS PTE. LTD.","url":"https://runlumi.app/games/about/","email":"hi@mosselora.com","logo":"https://runlumi.app/games/logo.png","address":{"@type":"PostalAddress","addressCountry":"SG"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"hi@mosselora.com","availableLanguage":"English"},"brand":{"@type":"Brand","name":"Streamentry Puzzles"},"sameAs":["https://apps.apple.com/us/developer/id1857847432","https://play.google.com/store/apps/dev?id=8959600245071053925"]}]}</script>
+<script defer src="/games/landing-analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="masthead"><div class="wrap"><a class="brand" href="/games/zh-cn/"><svg width="500" height="500" viewBox="0 0 500 500" fill="none" aria-hidden="true" focusable="false">
+  <g transform="translate(91.5 51.5)">
+    <path d="M99.4558 0C99.4558 99.4558 99.3907 198.912 99.3257 298.302C66.2171 331.151 33.1086 363.934 0 396.782C0 297.327 0 197.871 0 98.4801C33.1086 65.6317 66.2822 32.8484 99.3907 0H99.4558Z" fill="#019EDD"/>
+    <path d="M126.71 298.302C189.935 298.302 253.16 298.302 316.45 298.302C283.406 331.086 250.363 363.934 217.385 396.717C154.355 396.717 91.3248 396.717 28.2949 396.717C61.1433 363.869 93.9266 331.086 126.775 298.237L126.71 298.302Z" fill="#0162A4"/>
+  </g>
+</svg><span translate="no">Streamentry Puzzles</span></a><nav aria-label="主导航"><ul><li><a href="/games/zh-cn/#games">游戏</a></li><li><a href="/games/zh-cn/about/" aria-current="page">关于</a></li></ul></nav></div></header>
+<main id="main"><p class="mt-note">本页由AI翻译，未经人工审校。<a href="/games/about/" hreflang="en" lang="en">查看英文原文</a>。</p>
+<div class="read">
+<nav class="crumbs" aria-label="面包屑导航"><ol><li><a href="/games/zh-cn/">Streamentry Puzzles</a></li><li><span aria-current="page">关于</span></li></ol></nav>
+<article class="prose">
+<p class="kicker">关于我们</p>
+<h1>安静、清晰、尊重你时间的游戏</h1>
+<p class="lede">Streamentry Puzzles是一个小型游戏目录，收录大家熟悉的益智、纸牌、棋类和文字游戏，由新加坡软件公司Cloudjet Solutions Pte. Ltd.开发。我们制作大家早已喜爱的经典游戏，并让它们玩起来更安静、更清晰、更友好。</p>
+<ul class="stats">
+<li><strong>76</strong><span>款免费游戏，共7种类型</span></li>
+<li><strong>68</strong><span>款在App Store（美国区）上架，核对于<!--checked-->2026年12月22日<!--checked--></span></li>
+<li><strong>45</strong><span>款在Google Play（美国区）上架，核对于<!--checked-->2026年12月22日<!--checked--></span></li>
+<li><strong>0</strong><span>个广告、内购或第三方跟踪器，每款游戏都是如此</span></li>
+</ul>
+<h2>每款游戏的承诺</h2>
+<ul>
+<li><strong>无广告，无需付费。</strong>所有游戏均免费，没有应用内购买、订阅或广告。</li>
+<li><strong>离线可玩。</strong>无需账号，无需登录。关闭Wi-Fi和移动数据后，每款游戏都能照常玩。</li>
+<li><strong>匿名统计，可以关闭。</strong>游戏会向我们自己的服务器发送匿名使用统计数据，例如游戏何时打开、每次玩了多久，让我们了解大家在玩哪些游戏。这些数据只发送到我们的服务器；你可以在设置中关闭。你的进度只保存在你的设备上。请阅读<a href="/games/privacy/" hreflang="en">隐私政策</a>。</li>
+<li><strong>经典游戏不计时。</strong>所有益智、纸牌、棋类和文字游戏都没有倒计时，也没有超时惩罚。Minesweeper Table有一个可选计时器，默认关闭，只有你打开才会启用。</li>
+<li><strong>规则可以核对。</strong>每个游戏页面都列出了游戏实际采用的规则，包括任何家庭规则或简化玩法。</li>
+</ul>
+<h2>我们如何测试游戏</h2>
+<p>游戏发布前，自动化测试会在真实的游戏场景中运行，而不是在模拟界面上。本站的76款游戏中：</p>
+<ul>
+<li><strong>72</strong>款对规则和谜题生成器做了确定性测试，例如检查每道谜题都恰好只有一个解。</li>
+<li><strong>73</strong>款按WCAG检查文字对比度：普通文字至少为4.5:1，带“高对比度”设置的游戏为7:1。</li>
+<li><strong>62</strong>款检查每个标签和按钮的字号都不小于16 px。</li>
+<li><strong>62</strong>款检查按钮至少44点大小；在六种手机和平板尺寸下，开启和关闭“更大字体”时都没有内容超出屏幕；随机点按3,000次后游戏仍在运行，进度完好。</li>
+<li><strong>26</strong>款测试了游戏内的“?”帮助页：规则说明、每种标记的图例，以及上一条提示的理由。</li>
+</ul>
+<p>测试并不能说明一切，所以发布前我们还会在手机和平板上亲自玩每一款游戏，并查看真实截图。</p>
+<h2>我们如何决定做什么游戏</h2>
+<p>我们从大家已经在搜索的游戏入手，例如<a href="/games/zh-cn/card-games/">纸牌游戏</a>, <a href="/games/zh-cn/number-puzzles/">数字谜题</a>, <a href="/games/zh-cn/logic-puzzles/">逻辑谜题</a>, <a href="/games/zh-cn/word-puzzles/">文字谜题</a>, <a href="/games/zh-cn/board-and-dice-games/">棋类与骰子游戏</a>, <a href="/games/zh-cn/shape-and-picture-puzzles/">图形与图片谜题</a>, <a href="/games/zh-cn/calm-games/">休闲放松游戏</a>。然后阅读该游戏热门应用近期的一到三星评价，围绕玩家反复反映的问题来开发：打断游戏的广告、过小的文字、计时器、闪退，以及从不解释的规则。</p>
+<p>一些例子，具体数字见各自的页面：</p><ul><li><a href="/games/kakuro-compass/#why" hreflang="en">Kakuro Compass</a>: 2026年十二月，我们查看了美国App Store排名前10的Kakuro应用，在63条近期一到三星评价中，17条抱怨广告，16条抱怨闪退或bug，10条抱怨操作。</li></ul>
+<h2>本站内容如何撰写</h2>
+<ul>
+<li>每个页面上的规则和功能都来自游戏本身的代码和商店页面，游戏有变动时我们会更新页面。</li>
+<li>商店信息（版本、大小、年龄分级、上架情况）读取自App Store和Google Play；每个页面都注明了上次核对的时间。</li>
+<li>我们不发布无法证实的评分、评价或玩家人数，也不声称任何游戏能改善记忆力或健康。</li>
+</ul>
+<p>发现错误？请发邮件至 <a href="mailto:hi@mosselora.com">hi@mosselora.com</a>，我们会修正。</p>
+<h2>公司</h2>
+<p>CLOUDJET SOLUTIONS PTE. LTD.，新加坡。联系方式：<a href="mailto:hi@mosselora.com">hi@mosselora.com</a>。</p>
+</article></div><p class="analytics-disclosure">本网站在每个页面上使用 Google Analytics 统计访问量。发送的页面网址不含查询参数和片段值。Google 可能会使用 Cookie，并处理设备和使用数据。<a href="https://policies.google.com/privacy">Google 隐私权政策</a>。</p></main>
+
+<footer class="colophon"><div class="wrap"><div class="cols">
+<section><h2>按类型浏览游戏</h2><ul><li><a href="/games/zh-cn/card-games/">纸牌游戏</a></li><li><a href="/games/zh-cn/number-puzzles/">数字谜题</a></li><li><a href="/games/zh-cn/logic-puzzles/">逻辑谜题</a></li><li><a href="/games/zh-cn/word-puzzles/">文字谜题</a></li><li><a href="/games/zh-cn/board-and-dice-games/">棋类与骰子游戏</a></li><li><a href="/games/zh-cn/shape-and-picture-puzzles/">图形与图片谜题</a></li><li><a href="/games/zh-cn/calm-games/">休闲放松游戏</a></li></ul></section>
+<section><h2>Streamentry Puzzles</h2><ul><li><a href="/games/zh-cn/">全部游戏</a></li><li><a href="https://runlumi.app/webgames" hreflang="en">在浏览器中玩免费游戏</a></li>
+<li><a href="/games/zh-cn/about/">关于我们与测试方法</a></li>
+<li><a href="/games/privacy/" hreflang="en">隐私政策</a></li><li><a href="/games/terms/" hreflang="en">服务条款</a></li></ul></section>
+<section><h2>帮助</h2><p>对游戏有疑问或遇到问题？请发邮件至 <a href="mailto:hi@mosselora.com">hi@mosselora.com</a>。每封邮件我们都会阅读。</p></section>
+</div><nav class="langs" aria-label="语言"><h2>语言</h2><ul><li><a href="/games/about/" lang="en" hreflang="en">English</a></li><li><a href="/games/zh-cn/about/" lang="zh-CN" hreflang="zh-CN" aria-current="true">中文（简体）</a></li><li><a href="/games/es-mx/about/" lang="es-MX" hreflang="es-MX">Español</a></li><li><a href="/games/hi/about/" lang="hi-IN" hreflang="hi">हिन्दी</a></li><li><a href="/games/ar/about/" lang="ar" hreflang="ar" dir="rtl">العربية</a></li><li><a href="/games/pt-br/about/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/games/id/about/" lang="id-ID" hreflang="id">Bahasa Indonesia</a></li><li><a href="/games/fr/about/" lang="fr-FR" hreflang="fr">Français</a></li><li><a href="/games/ja/about/" lang="ja-JP" hreflang="ja">日本語</a></li><li><a href="/games/ru/about/" lang="ru-RU" hreflang="ru">Русский</a></li><li><a href="/games/de/about/" lang="de-DE" hreflang="de">Deutsch</a></li><li><a href="/games/ko/about/" lang="ko-KR" hreflang="ko">한국어</a></li><li><a href="/games/tr/about/" lang="tr-TR" hreflang="tr">Türkçe</a></li><li><a href="/games/vi/about/" lang="vi-VN" hreflang="vi">Tiếng Việt</a></li><li><a href="/games/it/about/" lang="it-IT" hreflang="it">Italiano</a></li><li><a href="/games/pl/about/" lang="pl-PL" hreflang="pl">Polski</a></li></ul></nav><p class="legal">由新加坡 Cloudjet Solutions Pte. Ltd. 发行。免费游戏，无广告、无内购。游戏会发送匿名使用统计数据，你可以关闭。</p></div></footer>
+</body>
+</html>

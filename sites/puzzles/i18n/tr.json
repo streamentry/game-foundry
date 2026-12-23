@@ -1,0 +1,1221 @@
+{
+ "lang": "tr-TR",
+ "review": "machine",
+ "entries": {
+  "shell.skip": {
+   "en": "Skip to content",
+   "text": "İçeriğe geç"
+  },
+  "shell.llms_title": {
+   "en": "Summary for AI assistants",
+   "text": "Yapay zekâ asistanları için özet"
+  },
+  "nav.main": {
+   "en": "Main",
+   "text": "Ana menü"
+  },
+  "nav.games": {
+   "en": "Games",
+   "text": "Oyunlar"
+  },
+  "nav.about": {
+   "en": "About",
+   "text": "Hakkımızda"
+  },
+  "nav.breadcrumb": {
+   "en": "Breadcrumb",
+   "text": "Sayfa yolu"
+  },
+  "footer.types": {
+   "en": "Games by type",
+   "text": "Türlerine göre oyunlar"
+  },
+  "footer.all": {
+   "en": "All games",
+   "text": "Tüm oyunlar"
+  },
+  "footer.browser": {
+   "en": "Play free games in your browser",
+   "text": "Tarayıcınızda ücretsiz oyun oynayın"
+  },
+  "footer.about": {
+   "en": "About us and how we test",
+   "text": "Hakkımızda ve nasıl test ettiğimiz"
+  },
+  "footer.privacy": {
+   "en": "Privacy policy",
+   "text": "Gizlilik politikası"
+  },
+  "footer.terms": {
+   "en": "Terms of service",
+   "text": "Hizmet şartları"
+  },
+  "footer.help": {
+   "en": "Help",
+   "text": "Yardım"
+  },
+  "footer.help_text": {
+   "en": "Questions or a problem with a game? Email {email}. We read every message.",
+   "text": "Bir sorunuz mu var veya bir oyunda sorun mu yaşıyorsunuz? Bize yazın: {email}. Her mesajı okuyoruz."
+  },
+  "footer.legal": {
+   "en": "Published by {publisher}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.",
+   "text": "Yayıncı: {publisher}, Singapur. Reklamsız ve satın alma içermeyen ücretsiz oyunlar. Oyunlar, kapatabileceğiniz anonim kullanım istatistikleri gönderir."
+  },
+  "footer.languages": {
+   "en": "Languages",
+   "text": "Diller"
+  },
+  "machine.note": {
+   "en": "This page was translated by AI and has not been reviewed by a person. {a}Read the English page{/a}.",
+   "text": "Bu sayfa yapay zekâ tarafından çevrildi ve bir insan tarafından gözden geçirilmedi. {a}İngilizce sayfayı okuyun{/a}."
+  },
+  "analytics.note": {
+   "en": "This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. {a}Google privacy policy{/a}.",
+   "text": "Bu site, ziyaretleri saymak için her sayfada Google Analytics kullanır. Sayfa adresleri sorgu veya parça değerleri olmadan gönderilir. Google çerez kullanabilir ve cihaz ile kullanım verilerini işleyebilir. {a}Google gizlilik politikası{/a}."
+  },
+  "card.in_review": {
+   "en": "In store review",
+   "text": "Mağaza incelemesinde"
+  },
+  "date.full": {
+   "en": "{day} {month} {year}",
+   "text": "{day} {month} {year}"
+  },
+  "month.1": {
+   "en": "January",
+   "text": "Ocak"
+  },
+  "month.2": {
+   "en": "February",
+   "text": "Şubat"
+  },
+  "month.3": {
+   "en": "March",
+   "text": "Mart"
+  },
+  "month.4": {
+   "en": "April",
+   "text": "Nisan"
+  },
+  "month.5": {
+   "en": "May",
+   "text": "Mayıs"
+  },
+  "month.6": {
+   "en": "June",
+   "text": "Haziran"
+  },
+  "month.7": {
+   "en": "July",
+   "text": "Temmuz"
+  },
+  "month.8": {
+   "en": "August",
+   "text": "Ağustos"
+  },
+  "month.9": {
+   "en": "September",
+   "text": "Eylül"
+  },
+  "month.10": {
+   "en": "October",
+   "text": "Ekim"
+  },
+  "month.11": {
+   "en": "November",
+   "text": "Kasım"
+  },
+  "month.12": {
+   "en": "December",
+   "text": "Aralık"
+  },
+  "home.title": {
+   "en": "Offline Puzzle, Card and Board Games, No Ads | Streamentry",
+   "text": "Reklamsız Çevrimdışı Bulmaca ve Kart Oyunları | Streamentry"
+  },
+  "home.description": {
+   "en": "{count} free offline games for iPhone, iPad and Android. No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
+   "text": "iPhone, iPad ve Android için {count} ücretsiz çevrimdışı oyun. Reklam ve hesap yok. Kendi istatistiğimiz aylık aktif cihazı sayar; Ayarlar'dan kapatılır."
+  },
+  "home.og_alt": {
+   "en": "{site} game icons",
+   "text": "{site} oyun simgeleri"
+  },
+  "home.list_name": {
+   "en": "{site} games",
+   "text": "{site} oyunları"
+  },
+  "home.kicker": {
+   "en": "{count} free games · iPhone, iPad and Android",
+   "text": "{count} ücretsiz oyun · iPhone, iPad ve Android"
+  },
+  "home.h1": {
+   "en": "Puzzle, card and board games that work offline",
+   "text": "Çevrimdışı oynanan bulmaca, kart ve masa oyunları"
+  },
+  "home.lede": {
+   "en": "Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.",
+   "text": "Sakin ve okunaklı klasik oyunlar: reklam yok, süre baskısı yok, hesap yok. Her sayfa oyunun kullandığı kuralları açıklar; böylece indirmeden önce ne alacağınızı bilirsiniz."
+  },
+  "home.p1.title": {
+   "en": "No ads, ever",
+   "text": "Hiçbir zaman reklam yok"
+  },
+  "home.p1.text": {
+   "en": "Free to play, with no in-app purchases or subscriptions.",
+   "text": "Oynaması ücretsiz; uygulama içi satın alma veya abonelik yok."
+  },
+  "home.p2.title": {
+   "en": "Works offline",
+   "text": "Çevrimdışı çalışır"
+  },
+  "home.p2.text": {
+   "en": "On a plane, on a train, with Wi-Fi off.",
+   "text": "Uçakta, trende, Wi-Fi kapalıyken."
+  },
+  "home.p3.title": {
+   "en": "No accounts",
+   "text": "Hesap yok"
+  },
+  "home.p3.text": {
+   "en": "Games send anonymous usage statistics you can switch off in Settings. {a}Privacy policy{/a}",
+   "text": "Oyunlar, Ayarlar'dan kapatabileceğiniz anonim kullanım istatistikleri gönderir. {a}Gizlilik politikası{/a}"
+  },
+  "home.types": {
+   "en": "Game types",
+   "text": "Oyun türleri"
+  },
+  "hub.kicker": {
+   "en": "{count} free games",
+   "text": "{count} ücretsiz oyun"
+  },
+  "hub.og_alt": {
+   "en": "{name} icons",
+   "text": "{name} simgeleri"
+  },
+  "about.title": {
+   "en": "About Streamentry Puzzles: Who Makes the Games and How We Test",
+   "text": "Streamentry Puzzles Hakkında: Yapımcı ve Testlerimiz"
+  },
+  "about.description": {
+   "en": "Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) and the automated tests each game passes before release.",
+   "text": "Streamentry Puzzles oyunlarını kim yapıyor, her oyun ne vaat ediyor (reklamsız, çevrimdışı, hesapsız) ve yayından önce hangi otomatik testlerden geçiyor."
+  },
+  "about.crumb": {
+   "en": "About",
+   "text": "Hakkımızda"
+  },
+  "about.page_name": {
+   "en": "About {site}",
+   "text": "{site} hakkında"
+  },
+  "about.kicker": {
+   "en": "About us",
+   "text": "Hakkımızda"
+  },
+  "about.h1": {
+   "en": "Calm, readable games that respect your time",
+   "text": "Zamanınıza saygı duyan, sakin ve okunaklı oyunlar"
+  },
+  "about.lede": {
+   "en": "{site} is a small catalog of familiar puzzle, card, board and word games, made by {publisher}, a software company in Singapore. We make the classic games people already love, and we make them quieter, clearer and kinder to play.",
+   "text": "{site}, Singapur'daki bir yazılım şirketi olan {publisher} tarafından yapılan, tanıdık bulmaca, kart, masa ve kelime oyunlarından oluşan küçük bir katalogdur. İnsanların zaten sevdiği klasik oyunları yapıyor, onları daha sakin, daha anlaşılır ve oynaması daha rahat hâle getiriyoruz."
+  },
+  "about.stat_total": {
+   "en": "free games across {types} types",
+   "text": "ücretsiz oyun, tür sayısı: {types}"
+  },
+  "about.stat_apple": {
+   "en": "on the App Store (US), checked {date}",
+   "text": "App Store'da (ABD), kontrol tarihi: {date}"
+  },
+  "about.stat_play": {
+   "en": "on Google Play (US), checked {date}",
+   "text": "Google Play'de (ABD), kontrol tarihi: {date}"
+  },
+  "about.stat_zero": {
+   "en": "ads, purchases or third-party trackers in any of them",
+   "text": "reklam, satın alma veya üçüncü taraf izleyici: hiçbir oyunda yok"
+  },
+  "about.promise_h2": {
+   "en": "What every game promises",
+   "text": "Her oyunun vaadi"
+  },
+  "about.promise1": {
+   "en": "{b}No ads and nothing to buy.{/b} Every game is free, with no in-app purchases, subscriptions or advertising.",
+   "text": "{b}Reklam yok, satın alınacak bir şey yok.{/b} Her oyun ücretsiz; uygulama içi satın alma, abonelik veya reklam yok."
+  },
+  "about.promise2": {
+   "en": "{b}Works offline.{/b} No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.",
+   "text": "{b}Çevrimdışı çalışır.{/b} Hesap ve oturum açma yok. Her oyun Wi-Fi ve mobil veri kapalıyken oynanır."
+  },
+  "about.promise3": {
+   "en": "{b}Anonymous statistics you can switch off.{/b} Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the {a}privacy policy{/a}.",
+   "text": "{b}Kapatabileceğiniz anonim istatistikler.{/b} Oyunlar, insanların hangi oyunları oynadığını görebilmemiz için bir oyunun ne zaman açıldığı ve bir oturumun ne kadar sürdüğü gibi anonim kullanım istatistiklerini kendi sunucumuza gönderir. İstatistikler yalnızca bizim sunucumuza gider; bunları Ayarlar'dan kapatabilirsiniz. İlerlemeniz cihazınızda kalır. {a}Gizlilik politikasını{/a} okuyun."
+  },
+  "about.promise4": {
+   "en": "{b}No clock on the classics.{/b} None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.",
+   "text": "{b}Klasiklerde saat yok.{/b} Bulmaca, kart, masa ve kelime oyunlarının hiçbirinde geri sayım veya süre cezası yoktur. Minesweeper Table oyununda isteğe bağlı bir süre sayacı vardır; siz açmadıkça kapalıdır."
+  },
+  "about.promise5": {
+   "en": "{b}Rules you can check.{/b} Every game page lists the rules the game actually uses, including any house rules or simplified variants.",
+   "text": "{b}Kontrol edebileceğiniz kurallar.{/b} Her oyun sayfası, varsa yerel kural farkları ve sadeleştirilmiş çeşitler dahil, oyunun gerçekten kullandığı kuralları listeler."
+  },
+  "about.test_h2": {
+   "en": "How we test the games",
+   "text": "Oyunları nasıl test ediyoruz"
+  },
+  "about.test_intro": {
+   "en": "Before a game ships, automated tests run on the real game scene, not on a mock-up. Across the {total} games on this site:",
+   "text": "Bir oyun yayımlanmadan önce otomatik testler, bir maket üzerinde değil, gerçek oyun sahnesinde çalışır. Bu sitedeki {total} oyun arasında:"
+  },
+  "about.gate_rules": {
+   "en": "{b}{n}{/b} have deterministic tests for their rules and puzzle generators, such as checking that every puzzle has exactly one solution.",
+   "text": "{b}{n}{/b} oyunda, kuralları ve bulmaca üreticilerini sınayan belirlenimci testler var; örneğin her bulmacanın tam olarak tek bir çözümü olduğu denetlenir."
+  },
+  "about.gate_contrast": {
+   "en": "{b}{n}{/b} check text contrast against WCAG: at least 4.5:1 for normal text, and 7:1 in games with a High contrast setting.",
+   "text": "{b}{n}{/b} oyunda testler metin karşıtlığını WCAG'ye göre denetler: normal metin için en az 4,5:1, Yüksek karşıtlık ayarı olan oyunlarda 7:1."
+  },
+  "about.gate_text": {
+   "en": "{b}{n}{/b} check that every label and button renders at 16 px or larger.",
+   "text": "{b}{n}{/b} oyunda testler, her etiketin ve düğmenin 16 px veya daha büyük göründüğünü denetler."
+  },
+  "about.gate_sweep": {
+   "en": "{b}{n}{/b} check that buttons are at least 44 points, that nothing runs off the screen at six phone and tablet sizes with Larger text on and off, and that 3,000 random taps leave the game running with its progress intact.",
+   "text": "{b}{n}{/b} oyunda testler, düğmelerin en az 44 punto olduğunu, Daha büyük metin açıkken de kapalıyken de altı telefon ve tablet boyutunda hiçbir şeyin ekrandan taşmadığını ve 3.000 rastgele dokunuştan sonra oyunun ilerlemesi korunarak çalışmaya devam ettiğini denetler."
+  },
+  "about.gate_help": {
+   "en": "{b}{n}{/b} test their in-game \"?\" help sheet: the rules, a key to every mark, and the reason behind the last hint.",
+   "text": "{b}{n}{/b} oyunda testler, oyun içi \"?\" yardım sayfasını sınar: kurallar, her işaretin açıklaması ve son ipucunun gerekçesi."
+  },
+  "about.test_outro": {
+   "en": "Tests are not the whole story, so we also play every game ourselves on phones and tablets and look at real screenshots before release.",
+   "text": "Testler her şey demek değil; bu yüzden yayından önce her oyunu telefonlarda ve tabletlerde kendimiz de oynuyor ve gerçek ekran görüntülerine bakıyoruz."
+  },
+  "about.decide_h2": {
+   "en": "How we decide what to make",
+   "text": "Ne yapacağımıza nasıl karar veriyoruz"
+  },
+  "about.decide": {
+   "en": "We start from games people already search for, such as {types}. Then we read the recent one- to three-star reviews of the most popular apps for that game and build around the problems players keep reporting: ads that interrupt play, tiny text, timers, crashes and rules that are never explained.",
+   "text": "İnsanların zaten aradığı oyunlardan yola çıkıyoruz; örneğin {types}. Sonra o oyunun en popüler uygulamalarına yakın zamanda bir ila üç yıldız veren yorumları okuyor ve oyuncuların tekrar tekrar bildirdiği sorunları gözeterek geliştiriyoruz: oyunu bölen reklamlar, küçücük yazılar, süre sayaçları, çökmeler ve hiç açıklanmayan kurallar."
+  },
+  "about.why_intro": {
+   "en": "Some examples, each with the numbers on its own page:",
+   "text": "Birkaç örnek; her birinin rakamları kendi sayfasında:"
+  },
+  "about.write_h2": {
+   "en": "How this site is written",
+   "text": "Bu site nasıl yazılıyor"
+  },
+  "about.write1": {
+   "en": "Rules and features on each page come from the game's own code and store listing, and we update the page when the game changes.",
+   "text": "Her sayfadaki kurallar ve özellikler oyunun kendi kodundan ve mağaza sayfasından alınır; oyun değiştiğinde sayfayı güncelliyoruz."
+  },
+  "about.write2": {
+   "en": "Store details (version, size, age rating, availability) are read from the App Store and Google Play; each page says when they were last checked.",
+   "text": "Mağaza bilgileri (sürüm, boyut, yaş sınıflandırması, kullanılabilirlik) App Store ve Google Play üzerinden okunur; her sayfa bunların en son ne zaman kontrol edildiğini belirtir."
+  },
+  "about.write3": {
+   "en": "We do not publish ratings, reviews or player numbers we cannot show, and we do not claim that any game improves memory or health.",
+   "text": "Gösteremeyeceğimiz puanları, yorumları veya oyuncu sayılarını yayımlamıyoruz ve hiçbir oyunun hafızayı veya sağlığı iyileştirdiğini öne sürmüyoruz."
+  },
+  "about.mistake": {
+   "en": "Spotted a mistake? Email {email} and we will fix it.",
+   "text": "Bir hata mı fark ettiniz? {email} adresine yazın, düzeltelim."
+  },
+  "about.company_h2": {
+   "en": "Company",
+   "text": "Şirket"
+  },
+  "about.company": {
+   "en": "{legal}, Singapore. Contact: {email}.",
+   "text": "{legal}, Singapur. İletişim: {email}."
+  },
+  "nf.title": {
+   "en": "Page not found | Streamentry Puzzles",
+   "text": "Sayfa bulunamadı | Streamentry Puzzles"
+  },
+  "nf.description": {
+   "en": "This page is not part of the game catalog.",
+   "text": "Bu sayfa oyun kataloğumuzun bir parçası değil. Kataloğumuzda böyle bir sayfa bulunmuyor."
+  },
+  "nf.h1": {
+   "en": "Page not found",
+   "text": "Sayfa bulunamadı"
+  },
+  "nf.lede": {
+   "en": "This address is not part of the game catalog. It may have moved, or the link may have a typo.",
+   "text": "Bu adres oyun kataloğunun bir parçası değil. Sayfa taşınmış veya bağlantıda bir yazım hatası olabilir."
+  },
+  "nf.browse": {
+   "en": "Browse {a}all games{/a}, or go straight to a type of game:",
+   "text": "{a}Tüm oyunlara{/a} göz atın veya doğrudan bir oyun türüne gidin:"
+  },
+  "cat.card-games.name": {
+   "en": "Card games",
+   "text": "Kart oyunları"
+  },
+  "cat.card-games.name_inline": {
+   "en": "card games",
+   "text": "kart oyunları"
+  },
+  "cat.card-games.h1": {
+   "en": "Offline card games and solitaire",
+   "text": "Çevrimdışı kart oyunları ve solitaire"
+  },
+  "cat.card-games.seo_title": {
+   "en": "Offline Card Games and Solitaire, No Ads | Streamentry",
+   "text": "Reklamsız Çevrimdışı Kart Oyunları, Solitaire | Streamentry"
+  },
+  "cat.card-games.meta_description": {
+   "en": "Free offline card games against a patient computer: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle and solitaire. No ads, no timer.",
+   "text": "Ücretsiz çevrimdışı kart oyunları: cribbage, euchre, spades, kupa almaz, gin rummy, kanasta, pinochle, solitaire. Sabırlı rakip; reklam ve süre yok."
+  },
+  "cat.card-games.lead": {
+   "en": "Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.",
+   "text": "Sizi bekleyen bir bilgisayara karşı klasik kart oyunları ve üç solitaire dizilişi. Her oyun kartları cihazınızda dağıtır, kuralları ekranda tutar ve sıranıza asla süre koymaz."
+  },
+  "cat.card-games.body.0": {
+   "en": "Euchre, spades and hearts seat you with computer players, so you can play a full table alone. Cribbage, gin rummy, canasta, pinochle and Hanafuda play one against one, and Crazy Eights plays against one to three computer players. FreeCell, Pyramid and TriPeaks are solitaire: you play alone, at your own pace.",
+   "text": "Euchre, Spades ve Kupa Almaz sizi bilgisayar oyuncularıyla aynı masaya oturtur; böylece dolu bir masada tek başınıza oynayabilirsiniz. Cribbage, Gin Rummy, Kanasta, Pinochle ve Hanafuda bire bir oynanır; Crazy Eights ise bir ila üç bilgisayar oyuncusuna karşı oynanır. FreeCell, Pyramid ve TriPeaks solitaire oyunlarıdır: tek başınıza, kendi hızınızda oynarsınız."
+  },
+  "cat.card-games.body.1": {
+   "en": "Each game page lists the exact rules the game uses, including any house rules, so you know what to expect before you deal.",
+   "text": "Her oyun sayfası, varsa yerel kural farkları dahil, oyunun kullandığı kuralları tam olarak listeler; böylece kartları dağıtmadan önce ne bekleyeceğinizi bilirsiniz."
+  },
+  "cat.number-puzzles.name": {
+   "en": "Number puzzles",
+   "text": "Sayı bulmacaları"
+  },
+  "cat.number-puzzles.name_inline": {
+   "en": "number puzzles",
+   "text": "sayı bulmacaları"
+  },
+  "cat.number-puzzles.h1": {
+   "en": "Offline number puzzles",
+   "text": "Çevrimdışı sayı bulmacaları"
+  },
+  "cat.number-puzzles.seo_title": {
+   "en": "Offline Number Puzzles: Kakuro, Killer Sudoku, No Ads",
+   "text": "Reklamsız Çevrimdışı Sayı Bulmacaları, Killer Sudoku"
+  },
+  "cat.number-puzzles.meta_description": {
+   "en": "Free offline number puzzles with no ads and no timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, number match and more.",
+   "text": "Reklamsız ve süresiz, ücretsiz çevrimdışı sayı bulmacaları: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, sayı eşleştirme ve daha fazlası."
+  },
+  "cat.number-puzzles.lead": {
+   "en": "Logic with digits, at your own pace: no timer and no arithmetic under pressure. Each game page explains the rules in a few steps and lists the help the game gives you.",
+   "text": "Kendi hızınızda rakamlarla mantık: süre yok, baskı altında hesap yok. Her oyun sayfası kuralları birkaç adımda açıklar ve oyunun sunduğu yardımları listeler."
+  },
+  "cat.number-puzzles.body.0": {
+   "en": "If you enjoy Sudoku, start with Killer Sudoku or Futoshiki. If you like crosswords and sums, try Kakuro. Takuzu uses only 0 and 1, and Hidato asks you to draw a path of consecutive numbers.",
+   "text": "Sudoku seviyorsanız Killer Sudoku veya Futoshiki ile başlayın. Çapraz bulmacaları ve toplama işlemlerini seviyorsanız Kakuro'yu deneyin. Takuzu yalnızca 0 ve 1 kullanır; Hidato ise ardışık sayılardan bir yol çizmenizi ister."
+  },
+  "cat.number-puzzles.body.1": {
+   "en": "Every board plays offline, keeps your progress on your device and can be undone one step at a time.",
+   "text": "Her tahta çevrimdışı oynanır, ilerlemenizi cihazınızda saklar ve hamleleriniz teker teker geri alınabilir."
+  },
+  "cat.logic-puzzles.name": {
+   "en": "Logic puzzles",
+   "text": "Mantık bulmacaları"
+  },
+  "cat.logic-puzzles.name_inline": {
+   "en": "logic puzzles",
+   "text": "mantık bulmacaları"
+  },
+  "cat.logic-puzzles.h1": {
+   "en": "Offline logic puzzles",
+   "text": "Çevrimdışı mantık bulmacaları"
+  },
+  "cat.logic-puzzles.seo_title": {
+   "en": "Offline Logic Puzzles: Nonograms, Bridges, No Ads",
+   "text": "Reklamsız Çevrimdışı Mantık Bulmacaları: Köprüler"
+  },
+  "cat.logic-puzzles.meta_description": {
+   "en": "Free offline logic puzzles with no ads and no timer: nonograms, Hashi bridges, Slitherlink loops, Nurikabe, Akari, Star Battle, minesweeper and logic grids.",
+   "text": "Reklamsız, süresiz ücretsiz çevrimdışı mantık bulmacaları: kare karalamaca, Hashi, Slitherlink, Nurikabe, Akari, Star Battle, mayın tarlası, mantık tabloları."
+  },
+  "cat.logic-puzzles.lead": {
+   "en": "Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction. Each game page explains the rules in a few steps before you start.",
+   "text": "Japon bulmaca geleneğinden ve ötesinden, çıkarımla çözülen kare bulmacalar. Her oyun sayfası, başlamadan önce kuralları birkaç adımda açıklar."
+  },
+  "cat.logic-puzzles.body.0": {
+   "en": "Nonograms reveal a picture, Bridge Isles links islands, Loop Lantern draws one closed loop, and the logic-grid mysteries turn clues into a solved case. Minesweeper Table checks every board with a solver, so it can be cleared without a lucky guess.",
+   "text": "Kare karalamacalar bir resim ortaya çıkarır, Bridge Isles adaları birbirine bağlar, Loop Lantern tek bir kapalı halka çizer, mantık tablosu gizemleri de ipuçlarını çözülmüş bir olaya dönüştürür. Minesweeper Table her tahtayı bir çözücüyle denetler; böylece tahta, şansa dayalı bir tahmin gerekmeden temizlenebilir."
+  },
+  "cat.logic-puzzles.body.1": {
+   "en": "All of them play offline, with progress saved on your device.",
+   "text": "Hepsi çevrimdışı oynanır ve ilerleme cihazınıza kaydedilir."
+  },
+  "cat.word-puzzles.name": {
+   "en": "Word puzzles",
+   "text": "Kelime bulmacaları"
+  },
+  "cat.word-puzzles.name_inline": {
+   "en": "word puzzles",
+   "text": "kelime bulmacaları"
+  },
+  "cat.word-puzzles.h1": {
+   "en": "Offline word puzzles",
+   "text": "Çevrimdışı kelime bulmacaları"
+  },
+  "cat.word-puzzles.seo_title": {
+   "en": "Offline Word Puzzles: Word Search, Fill-In, Codeword",
+   "text": "Çevrimdışı İngilizce Kelime Bulmacaları: Kelime Avı, Şifre"
+  },
+  "cat.word-puzzles.meta_description": {
+   "en": "Free offline word puzzles with no ads and no timer: large-print word search, fill-in crosswords, codewords, acrostics, word ladders and word squares.",
+   "text": "Reklamsız ve süresiz, ücretsiz İngilizce kelime bulmacaları: büyük harfli kelime avı, yerleştirme, şifreli bulmaca, akrostiş, kelime merdiveni ve karesi."
+  },
+  "cat.word-puzzles.lead": {
+   "en": "Newspaper-page word games on a phone, with large letters and no clock. The puzzles are in English.",
+   "text": "Gazete sayfasındaki kelime oyunları telefonunuzda; büyük harflerle ve saat olmadan. Bulmacalar İngilizcedir."
+  },
+  "cat.word-puzzles.body.0": {
+   "en": "Word Search Shores keeps the grid large and the word list readable. Daily Fill-In fits words into a crossword grid, Codeword Press cracks a number cipher, and Acrostic Notes reveals a hidden note as you solve the clues.",
+   "text": "Word Search Shores ızgarayı büyük, kelime listesini okunaklı tutar. Daily Fill-In kelimeleri bir çapraz bulmaca ızgarasına yerleştirir, Codeword Press bir sayı şifresini çözer, Acrostic Notes ise ipuçlarını çözdükçe gizli bir notu ortaya çıkarır."
+  },
+  "cat.word-puzzles.body.1": {
+   "en": "Each game plays offline and keeps your place on your device.",
+   "text": "Her oyun çevrimdışı oynanır ve kaldığınız yeri cihazınızda saklar."
+  },
+  "cat.board-and-dice-games.name": {
+   "en": "Board and dice games",
+   "text": "Masa ve zar oyunları"
+  },
+  "cat.board-and-dice-games.name_inline": {
+   "en": "board and dice games",
+   "text": "masa ve zar oyunları"
+  },
+  "cat.board-and-dice-games.h1": {
+   "en": "Offline board and dice games",
+   "text": "Çevrimdışı masa ve zar oyunları"
+  },
+  "cat.board-and-dice-games.seo_title": {
+   "en": "Offline Board and Dice Games: Backgammon, Farkle, Yatzy",
+   "text": "Çevrimdışı Masa ve Zar Oyunları: Tavla, Farkle, Yatzy"
+  },
+  "cat.board-and-dice-games.meta_description": {
+   "en": "Free offline board and dice games with no ads: backgammon, checkers, dominoes, mancala, four in a row, chess puzzles, Farkle and Yatzy.",
+   "text": "Reklamsız, ücretsiz çevrimdışı masa ve zar oyunları: tavla, dama, domino, mankala, dörtlü sıralama, satranç bulmacaları, Farkle ve Yatzy."
+  },
+  "cat.board-and-dice-games.lead": {
+   "en": "Familiar table games against a computer opponent, and some for two people on one device. No accounts, no lobbies and no waiting for a stranger to move.",
+   "text": "Bilgisayar rakibe karşı tanıdık masa oyunları ve tek cihazda iki kişilik bazı oyunlar. Hesap yok, bekleme odası yok, bir yabancının hamlesini beklemek yok."
+  },
+  "cat.board-and-dice-games.body.0": {
+   "en": "Backgammon, checkers, dominoes, mancala and four in a row play against the computer. Chess Puzzles Table is a set of positions to solve at your own pace. Farkle and Yatzy are dice games with the scoring shown on screen.",
+   "text": "Tavla, dama, domino, mankala ve dörtlü sıralama bilgisayara karşı oynanır. Chess Puzzles Table, kendi hızınızda çözeceğiniz bir konum setidir. Farkle ve Yatzy, puanlaması ekranda gösterilen zar oyunlarıdır."
+  },
+  "cat.board-and-dice-games.body.1": {
+   "en": "Each page lists the rules the game uses and whether it has a two-player mode.",
+   "text": "Her sayfa oyunun kullandığı kuralları ve iki kişilik modu olup olmadığını listeler."
+  },
+  "cat.shape-and-picture-puzzles.name": {
+   "en": "Shape and picture puzzles",
+   "text": "Şekil ve resim bulmacaları"
+  },
+  "cat.shape-and-picture-puzzles.name_inline": {
+   "en": "shape and picture puzzles",
+   "text": "şekil ve resim bulmacaları"
+  },
+  "cat.shape-and-picture-puzzles.h1": {
+   "en": "Offline shape and picture puzzles",
+   "text": "Çevrimdışı şekil ve resim bulmacaları"
+  },
+  "cat.shape-and-picture-puzzles.seo_title": {
+   "en": "Offline Shape Puzzles: Tangram, Sliding Tiles, No Ads",
+   "text": "Çevrimdışı Şekil Bulmacaları: Tangram, Kaydırma, Reklamsız"
+  },
+  "cat.shape-and-picture-puzzles.meta_description": {
+   "en": "Free offline shape and picture puzzles with no ads: tangrams, sliding tiles, pipe connecting, mirror shots, shape splitting and spot the odd one out.",
+   "text": "Reklamsız, ücretsiz çevrimdışı şekil ve resim bulmacaları: tangram, kayan karolar, boru bağlama, ayna atışları, şekil bölme ve farklı olanı bulma."
+  },
+  "cat.shape-and-picture-puzzles.lead": {
+   "en": "Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.",
+   "text": "Mantık kadar gözlerinizle de çözdüğünüz bulmacalar: şekilleri yerine oturtmak, karoları kaydırmak, boruları bağlamak ve farklı olan tek şeyi fark etmek."
+  },
+  "cat.shape-and-picture-puzzles.body.0": {
+   "en": "Tangram Atelier and Sliding Tiles are classic spatial puzzles. Pipe Garden connects flow tiles, Quiet Shot reflects one ray off fixed mirrors to clear every target, Good Eye asks you to split a shape into two equal areas by eye, and Odd Bloom asks you to find the odd one out.",
+   "text": "Tangram Atelier ve Sliding Tiles klasik uzamsal bulmacalardır. Pipe Garden akış karolarını bağlar, Quiet Shot tüm hedefleri temizlemek için tek bir ışını sabit aynalardan yansıtır, Good Eye bir şekli göz kararıyla iki eşit alana bölmenizi, Odd Bloom ise farklı olanı bulmanızı ister."
+  },
+  "cat.shape-and-picture-puzzles.body.1": {
+   "en": "All of them play offline, with no ads and nothing to sign up for.",
+   "text": "Hepsi çevrimdışı oynanır; reklam yok, kaydolunacak bir şey yok."
+  },
+  "cat.calm-games.name": {
+   "en": "Calm games",
+   "text": "Sakin oyunlar"
+  },
+  "cat.calm-games.name_inline": {
+   "en": "calm games",
+   "text": "sakin oyunlar"
+  },
+  "cat.calm-games.h1": {
+   "en": "Calm, short offline games",
+   "text": "Sakin ve kısa çevrimdışı oyunlar"
+  },
+  "cat.calm-games.seo_title": {
+   "en": "Calm Offline Games: Merge Puzzles and Quiet Stories",
+   "text": "Sakin Çevrimdışı Oyunlar: Birleştirme ve Sessiz Hikâyeler"
+  },
+  "cat.calm-games.meta_description": {
+   "en": "Free calm offline games with no ads: merge puzzles, quiet story games, a paper kite, a river run and small detective rooms. Short sessions, no pressure.",
+   "text": "Reklamsız, ücretsiz sakin çevrimdışı oyunlar: birleştirme bulmacaları, sessiz hikâyeler, uçurtma, nehir yolculuğu ve küçük dedektif odaları. Baskı yok."
+  },
+  "cat.calm-games.lead": {
+   "en": "Small, original games for a quiet ten minutes: merge puzzles, short stories told through choices, and gentle games of steering and timing.",
+   "text": "Sakin bir on dakika için küçük, özgün oyunlar: birleştirme bulmacaları, seçimlerle anlatılan kısa hikâyeler ve yönlendirme ile zamanlamaya dayalı yumuşak oyunlar."
+  },
+  "cat.calm-games.body.0": {
+   "en": "Monsoon Arcology, Orbit Decay and Stomplands are merge puzzles. The Difficult Guest, Stillness Detective and Gateless Gate are short story and reasoning games. Pneuma, Empty Boat and Slowstep are about steering, timing and walking.",
+   "text": "Monsoon Arcology, Orbit Decay ve Stomplands birleştirme bulmacalarıdır. The Difficult Guest, Stillness Detective ve Gateless Gate kısa hikâye ve akıl yürütme oyunlarıdır. Pneuma, Empty Boat ve Slowstep ise yönlendirme, zamanlama ve yürüme üzerinedir."
+  },
+  "cat.calm-games.body.1": {
+   "en": "Like every game here, they play offline with no ads and no account.",
+   "text": "Buradaki her oyun gibi bunlar da reklamsız ve hesapsız, çevrimdışı oynanır."
+  },
+  "game.cribbage-table.type": {
+   "en": "Cribbage",
+   "text": "Cribbage",
+   "keep": true
+  },
+  "game.cribbage-table.blurb": {
+   "en": "A free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121.",
+   "text": "Sizi bekleyen bir bilgisayara karşı 121 puana yarışarak klasik altı kartlı cribbage oynadığınız, ücretsiz, çevrimdışı, iki kişilik bir cribbage oyunu."
+  },
+  "game.euchre-table.type": {
+   "en": "Euchre",
+   "text": "Euchre",
+   "keep": true
+  },
+  "game.euchre-table.blurb": {
+   "en": "A free, offline partnership euchre game.",
+   "text": "Ücretsiz, çevrimdışı, eşli bir euchre oyunu."
+  },
+  "game.spades-table.type": {
+   "en": "Spades",
+   "text": "Spades",
+   "keep": true
+  },
+  "game.spades-table.blurb": {
+   "en": "A free, offline partnership spades game.",
+   "text": "Ücretsiz, çevrimdışı, eşli bir spades oyunu."
+  },
+  "game.hearts-table.type": {
+   "en": "Hearts",
+   "text": "Kupa Almaz"
+  },
+  "game.hearts-table.blurb": {
+   "en": "A free, offline Hearts card game for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir Kupa Almaz (Hearts) kart oyunu."
+  },
+  "game.gin-rummy-table.type": {
+   "en": "Gin Rummy",
+   "text": "Gin Rummy",
+   "keep": true
+  },
+  "game.gin-rummy-table.blurb": {
+   "en": "A free, offline gin rummy game for one player against the computer.",
+   "text": "Bilgisayara karşı tek oyuncu için ücretsiz, çevrimdışı bir gin rummy oyunu."
+  },
+  "game.canasta-table.type": {
+   "en": "Canasta",
+   "text": "Kanasta"
+  },
+  "game.canasta-table.blurb": {
+   "en": "A free, offline two-player canasta game.",
+   "text": "Ücretsiz, çevrimdışı, iki kişilik bir kanasta oyunu."
+  },
+  "game.pinochle-parlor.type": {
+   "en": "Two-hand pinochle",
+   "text": "İki kişilik pinochle"
+  },
+  "game.pinochle-parlor.blurb": {
+   "en": "A free, offline two-hand pinochle practice game for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir iki kişilik pinochle alıştırma oyunu."
+  },
+  "game.crazy-eights-table.type": {
+   "en": "Crazy Eights",
+   "text": "Crazy Eights",
+   "keep": true
+  },
+  "game.crazy-eights-table.blurb": {
+   "en": "A free, offline Crazy Eights card game for you against one to three computer players.",
+   "text": "Bir ila üç bilgisayar oyuncusuna karşı oynadığınız ücretsiz, çevrimdışı bir Crazy Eights kart oyunu."
+  },
+  "game.hanafuda-garden.type": {
+   "en": "Hanafuda",
+   "text": "Hanafuda",
+   "keep": true
+  },
+  "game.hanafuda-garden.blurb": {
+   "en": "A free, offline hanafuda card game in a koi-koi style.",
+   "text": "Koi-koi tarzında ücretsiz, çevrimdışı bir hanafuda kart oyunu."
+  },
+  "game.freecell-table.type": {
+   "en": "FreeCell",
+   "text": "FreeCell",
+   "keep": true
+  },
+  "game.freecell-table.blurb": {
+   "en": "A free, offline FreeCell solitaire game.",
+   "text": "Ücretsiz, çevrimdışı bir FreeCell solitaire oyunu."
+  },
+  "game.pyramid-table.type": {
+   "en": "Pyramid Solitaire",
+   "text": "Piramit Solitaire"
+  },
+  "game.pyramid-table.blurb": {
+   "en": "A free, offline Pyramid solitaire game for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir Piramit solitaire oyunu."
+  },
+  "game.tripeaks-table.type": {
+   "en": "TriPeaks Solitaire",
+   "text": "TriPeaks Solitaire",
+   "keep": true
+  },
+  "game.tripeaks-table.blurb": {
+   "en": "A free, offline TriPeaks solitaire game for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir TriPeaks solitaire oyunu."
+  },
+  "game.kakuro-compass.type": {
+   "en": "Kakuro",
+   "text": "Kakuro",
+   "keep": true
+  },
+  "game.kakuro-compass.blurb": {
+   "en": "A free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Kakuro (çapraz toplam) bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.kakuro-compass.why": {
+   "en": "In a December 2026 read of the top 10 Kakuro apps on the US App Store, 17 of 63 recent one- to three-star reviews complained about ads, 16 about crashes or bugs and 10 about the controls.",
+   "text": "ABD App Store'daki ilk 10 Kakuro uygulamasını Aralık 2026'da incelediğimizde, bir ila üç yıldızlı 63 yeni yorumun 17'si reklamlardan, 16'sı çökme veya hatalardan, 10'u ise kontrollerden şikâyet ediyordu."
+  },
+  "game.killer-sudoku-table.type": {
+   "en": "Killer Sudoku",
+   "text": "Killer Sudoku",
+   "keep": true
+  },
+  "game.killer-sudoku-table.blurb": {
+   "en": "A free Killer Sudoku game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Killer Sudoku oyunu; reklam, süre ve hesap yok."
+  },
+  "game.futoshiki-terrace.type": {
+   "en": "Futoshiki",
+   "text": "Futoshiki",
+   "keep": true
+  },
+  "game.futoshiki-terrace.blurb": {
+   "en": "A free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Futoshiki (eşitsizlik) bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.cage-hearth.type": {
+   "en": "Arithmetic cage puzzle",
+   "text": "Aritmetik kafes bulmacası"
+  },
+  "game.cage-hearth.blurb": {
+   "en": "A free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir aritmetik kafes bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.hidato-walk.type": {
+   "en": "Hidato",
+   "text": "Hidato",
+   "keep": true
+  },
+  "game.hidato-walk.blurb": {
+   "en": "A free Hidato puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Hidato bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.kropki-pairs.type": {
+   "en": "Kropki",
+   "text": "Kropki",
+   "keep": true
+  },
+  "game.kropki-pairs.blurb": {
+   "en": "A free Kropki puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Kropki bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.renzoku-meadow.type": {
+   "en": "Renzoku",
+   "text": "Renzoku",
+   "keep": true
+  },
+  "game.renzoku-meadow.blurb": {
+   "en": "A free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Renzoku bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.takuzu-lab.type": {
+   "en": "Takuzu",
+   "text": "Takuzu",
+   "keep": true
+  },
+  "game.takuzu-lab.blurb": {
+   "en": "A free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Takuzu (Binairo) bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.ripple-rooms.type": {
+   "en": "Ripple Effect",
+   "text": "Ripple Effect",
+   "keep": true
+  },
+  "game.ripple-rooms.blurb": {
+   "en": "A free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Ripple Effect bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.number-pyramid.type": {
+   "en": "Number Pyramid",
+   "text": "Sayı piramidi"
+  },
+  "game.number-pyramid.blurb": {
+   "en": "A free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir toplama piramidi bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.ledger-math.type": {
+   "en": "Math crossword",
+   "text": "Matematik kare bulmaca"
+  },
+  "game.ledger-math.blurb": {
+   "en": "Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Math Crossword Puzzle: Ledger, tamamen çevrimdışı oynanan ücretsiz bir matematik kare bulmaca oyunudur; reklam, süre ve hesap yok."
+  },
+  "game.ten-pair-table.type": {
+   "en": "Number match",
+   "text": "Sayı eşleştirme"
+  },
+  "game.ten-pair-table.blurb": {
+   "en": "Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Ten Pair, tamamen çevrimdışı oynanan ücretsiz bir sayı eşleştirme bulmacasıdır; reklam, süre ve hesap yok."
+  },
+  "game.nonogram-canvas.type": {
+   "en": "Nonogram",
+   "text": "Kare karalamaca"
+  },
+  "game.nonogram-canvas.blurb": {
+   "en": "A free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir kare karalamaca (Nonogram) bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.daily-logic-mystery.type": {
+   "en": "Logic Grid Puzzle",
+   "text": "Mantık tablosu bulmacası"
+  },
+  "game.daily-logic-mystery.blurb": {
+   "en": "A free logic grid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir mantık tablosu bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.bridge-isles.type": {
+   "en": "Hashi (Bridges)",
+   "text": "Hashi (Köprüler)"
+  },
+  "game.bridge-isles.blurb": {
+   "en": "A free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Hashi (Köprüler) bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.loop-lantern.type": {
+   "en": "Slitherlink",
+   "text": "Slitherlink",
+   "keep": true
+  },
+  "game.loop-lantern.blurb": {
+   "en": "A free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Slitherlink bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.mine-sweep-table.type": {
+   "en": "Minesweeper",
+   "text": "Mayın Tarlası"
+  },
+  "game.mine-sweep-table.blurb": {
+   "en": "Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on.",
+   "text": "Minesweeper Table, tamamen çevrimdışı oynanan ücretsiz bir Mayın Tarlası oyunudur; reklam ve hesap yok, siz açmadıkça süre de yok."
+  },
+  "game.akari-evening.type": {
+   "en": "Akari (Light Up)",
+   "text": "Akari (Light Up)",
+   "keep": true
+  },
+  "game.akari-evening.blurb": {
+   "en": "A free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Akari (Light Up) bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.nurikabe-bay.type": {
+   "en": "Nurikabe",
+   "text": "Nurikabe",
+   "keep": true
+  },
+  "game.nurikabe-bay.blurb": {
+   "en": "A free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Nurikabe bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.shikaku-garden.type": {
+   "en": "Shikaku",
+   "text": "Shikaku",
+   "keep": true
+  },
+  "game.shikaku-garden.blurb": {
+   "en": "A free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Shikaku bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.star-atlas.type": {
+   "en": "Star Battle",
+   "text": "Star Battle",
+   "keep": true
+  },
+  "game.star-atlas.blurb": {
+   "en": "A free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Star Battle bulmaca oyunu; reklam, süre ve hesap yok."
+  },
+  "game.hitori-grove.type": {
+   "en": "Hitori",
+   "text": "Hitori",
+   "keep": true
+  },
+  "game.hitori-grove.blurb": {
+   "en": "A free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Hitori mantık bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.kuromasu-windows.type": {
+   "en": "Kuromasu",
+   "text": "Kuromasu",
+   "keep": true
+  },
+  "game.kuromasu-windows.blurb": {
+   "en": "A free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Kuromasu (Kurodoko) mantık bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.numberlink-paths.type": {
+   "en": "Numberlink",
+   "text": "Numberlink",
+   "keep": true
+  },
+  "game.numberlink-paths.blurb": {
+   "en": "A free Numberlink puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Numberlink bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.skyline-steps.type": {
+   "en": "Skyscrapers",
+   "text": "Gökdelenler"
+  },
+  "game.skyline-steps.blurb": {
+   "en": "A free Skyscrapers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Gökdelenler bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.thermometer-studio.type": {
+   "en": "Thermometers",
+   "text": "Termometreler"
+  },
+  "game.thermometer-studio.blurb": {
+   "en": "A free Thermometers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Termometreler bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.quiet-camp.type": {
+   "en": "Tents and Trees",
+   "text": "Çadırlar ve Ağaçlar"
+  },
+  "game.quiet-camp.blurb": {
+   "en": "A free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Çadırlar ve Ağaçlar bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.battleship-harbor.type": {
+   "en": "Battleship Solitaire",
+   "text": "Amiral Battı"
+  },
+  "game.battleship-harbor.blurb": {
+   "en": "A free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz, tek kişilik bir Amiral Battı bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.one-path.type": {
+   "en": "One-Stroke Path",
+   "text": "Tek çizgi bulmacası"
+  },
+  "game.one-path.blurb": {
+   "en": "A free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir tek çizgi (Euler yolu) bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.word-search-shores.type": {
+   "en": "Word Search",
+   "text": "Kelime avı"
+  },
+  "game.word-search-shores.blurb": {
+   "en": "A free large print word search in English that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan, büyük harfli, ücretsiz bir İngilizce kelime avı; reklam, süre ve hesap yok."
+  },
+  "game.daily-fill-in.type": {
+   "en": "Fill-In Crossword",
+   "text": "Kelime yerleştirme bulmacası"
+  },
+  "game.daily-fill-in.blurb": {
+   "en": "A free fill-in crossword that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir kelime yerleştirme bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.codeword-press.type": {
+   "en": "Codeword",
+   "text": "Şifreli bulmaca"
+  },
+  "game.codeword-press.blurb": {
+   "en": "A free codeword puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir şifreli kelime bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.acrostic-notes.type": {
+   "en": "Acrostic",
+   "text": "Akrostiş"
+  },
+  "game.acrostic-notes.blurb": {
+   "en": "A free acrostic word puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir akrostiş kelime bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.word-ladder-lane.type": {
+   "en": "Word Ladder",
+   "text": "Kelime merdiveni"
+  },
+  "game.word-ladder-lane.blurb": {
+   "en": "A free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan, Doublets adıyla da bilinen ücretsiz bir kelime merdiveni bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.word-square-studio.type": {
+   "en": "Word Square",
+   "text": "Kelime karesi"
+  },
+  "game.word-square-studio.blurb": {
+   "en": "A free word square puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir kelime karesi bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.vowel-garden.type": {
+   "en": "Missing Vowels",
+   "text": "Eksik sesli harfler"
+  },
+  "game.vowel-garden.blurb": {
+   "en": "A free missing vowels puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir eksik sesli harfler bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.backgammon-table.type": {
+   "en": "Backgammon",
+   "text": "Tavla"
+  },
+  "game.backgammon-table.blurb": {
+   "en": "A free backgammon game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir tavla oyunu; reklam, süre ve hesap yok."
+  },
+  "game.checkers-porch.type": {
+   "en": "Checkers",
+   "text": "Dama"
+  },
+  "game.checkers-porch.blurb": {
+   "en": "A free American checkers game that plays fully offline, with no ads and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir Amerikan daması oyunu; reklam ve hesap yok."
+  },
+  "game.dominoes-table.type": {
+   "en": "Dominoes",
+   "text": "Domino"
+  },
+  "game.dominoes-table.blurb": {
+   "en": "A free dominoes game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir domino oyunu; reklam, süre ve hesap yok."
+  },
+  "game.mancala-shore.type": {
+   "en": "Mancala",
+   "text": "Mankala"
+  },
+  "game.mancala-shore.blurb": {
+   "en": "A free sowing game played on a six-pit board with a store at each end, using Kalah rules.",
+   "text": "Her tarafta altı çukur ve iki uçta birer hazne bulunan tahtada, Kalah kurallarıyla oynanan ücretsiz bir taş dağıtma oyunu."
+  },
+  "game.four-in-a-row-table.type": {
+   "en": "Four in a Row",
+   "text": "Dörtlü sıralama"
+  },
+  "game.four-in-a-row-table.blurb": {
+   "en": "A free four in a row game played on a seven-column, six-row board.",
+   "text": "Yedi sütunlu, altı satırlı bir tahtada oynanan ücretsiz bir dörtlü sıralama oyunu."
+  },
+  "game.chess-puzzles-table.type": {
+   "en": "Chess Puzzles",
+   "text": "Satranç bulmacaları"
+  },
+  "game.chess-puzzles-table.blurb": {
+   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
+   "text": "60 özgün bulmacalı ücretsiz, çevrimdışı bir satranç bulmaca oyunu: bir hamlede mat, iki hamlede mat ve taş kazandıran çatallar."
+  },
+  "game.farkle-table.type": {
+   "en": "Farkle",
+   "text": "Farkle",
+   "keep": true
+  },
+  "game.farkle-table.blurb": {
+   "en": "A free, offline Farkle dice game.",
+   "text": "Ücretsiz, çevrimdışı bir Farkle zar oyunu."
+  },
+  "game.yatzy-veranda.type": {
+   "en": "Yatzy",
+   "text": "Yatzy",
+   "keep": true
+  },
+  "game.yatzy-veranda.blurb": {
+   "en": "A free, offline Yatzy dice game.",
+   "text": "Ücretsiz, çevrimdışı bir Yatzy zar oyunu."
+  },
+  "game.tangram-atelier.type": {
+   "en": "Tangram",
+   "text": "Tangram",
+   "keep": true
+  },
+  "game.tangram-atelier.blurb": {
+   "en": "A free, offline tangram puzzle game for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir tangram bulmaca oyunu."
+  },
+  "game.sliding-tiles.type": {
+   "en": "Sliding Puzzle",
+   "text": "Kaydırmalı bulmaca"
+  },
+  "game.sliding-tiles.blurb": {
+   "en": "A free, offline sliding puzzle for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir kaydırmalı bulmaca."
+  },
+  "game.pipe-garden.type": {
+   "en": "Pipe Puzzle",
+   "text": "Boru bulmacası"
+  },
+  "game.pipe-garden.blurb": {
+   "en": "A free, offline pipe puzzle for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir boru bulmacası."
+  },
+  "game.quiet-shot.type": {
+   "en": "Mirror Puzzle",
+   "text": "Ayna bulmacası"
+  },
+  "game.quiet-shot.blurb": {
+   "en": "A free, offline mirror puzzle for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir ayna bulmacası."
+  },
+  "game.good-eye.type": {
+   "en": "Shape Splitting Puzzle",
+   "text": "Şekil bölme bulmacası"
+  },
+  "game.good-eye.blurb": {
+   "en": "A free, offline shape splitting puzzle for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir şekil bölme bulmacası."
+  },
+  "game.odd-bloom.type": {
+   "en": "Odd One Out",
+   "text": "Farklı olanı bulma"
+  },
+  "game.odd-bloom.blurb": {
+   "en": "A free, offline odd one out puzzle for one player.",
+   "text": "Tek oyuncu için ücretsiz, çevrimdışı bir farklı olanı bulma bulmacası."
+  },
+  "game.monsoon-arcology.type": {
+   "en": "Merge puzzle",
+   "text": "Birleştirme bulmacası"
+  },
+  "game.monsoon-arcology.blurb": {
+   "en": "A free merge puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Tamamen çevrimdışı oynanan ücretsiz bir birleştirme bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.orbit-decay.type": {
+   "en": "Merge puzzle",
+   "text": "Birleştirme bulmacası"
+  },
+  "game.orbit-decay.blurb": {
+   "en": "An offline merge puzzle played around a planet, with no ads, no timer and no account.",
+   "text": "Bir gezegenin çevresinde oynanan çevrimdışı bir birleştirme bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.stomplands.type": {
+   "en": "City merge puzzle",
+   "text": "Şehir birleştirme bulmacası"
+  },
+  "game.stomplands.blurb": {
+   "en": "An offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account.",
+   "text": "5'e 5 bir ızgarada çevrimdışı bir şehir birleştirme bulmacası; reklam, süre ve hesap yok."
+  },
+  "game.stillness-detective.type": {
+   "en": "Detective puzzle",
+   "text": "Dedektif bulmacası"
+  },
+  "game.stillness-detective.blurb": {
+   "en": "An offline detective puzzle set in five small rooms, with no ads and no account.",
+   "text": "Beş küçük odada geçen çevrimdışı bir dedektif bulmacası; reklam ve hesap yok."
+  },
+  "game.difficult-guest.type": {
+   "en": "Conversation story game",
+   "text": "Diyaloglu hikâye oyunu"
+  },
+  "game.difficult-guest.blurb": {
+   "en": "A free, offline conversation story game set at a late-night tea stall, with no ads and no account.",
+   "text": "Gece geç saatte bir çay tezgâhında geçen ücretsiz, çevrimdışı bir diyaloglu hikâye oyunu; reklam ve hesap yok."
+  },
+  "game.gateless-gate.type": {
+   "en": "Koan puzzle game",
+   "text": "Koan bulmaca oyunu"
+  },
+  "game.gateless-gate.blurb": {
+   "en": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account.",
+   "text": "Gateless Gate, 24 özgün odalı çevrimdışı bir koan bulmaca oyunudur; reklam ve hesap yok."
+  },
+  "game.karma-ripples.type": {
+   "en": "Cause and effect puzzle",
+   "text": "Neden-sonuç bulmacası"
+  },
+  "game.karma-ripples.blurb": {
+   "en": "An offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account.",
+   "text": "Tek bir köy meydanında geçen, 63 özgün sahneli çevrimdışı bir neden-sonuç bulmacası; reklam ve hesap yok."
+  },
+  "game.dust-and-gold.type": {
+   "en": "Tile placement puzzle",
+   "text": "Karo yerleştirme bulmacası"
+  },
+  "game.dust-and-gold.blurb": {
+   "en": "Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers.",
+   "text": "Dust and Gold, 60 bahçeli çevrimdışı bir karo yerleştirme bulmacasıdır; reklam, hesap ve süre sayacı yok."
+  },
+  "game.pneuma.type": {
+   "en": "Kite flying game",
+   "text": "Uçurtma uçurma oyunu"
+  },
+  "game.pneuma.blurb": {
+   "en": "A free, offline kite flying game with 60 original courses, no ads and no account.",
+   "text": "60 özgün parkurlu ücretsiz, çevrimdışı bir uçurtma uçurma oyunu; reklam ve hesap yok."
+  },
+  "game.empty-boat.type": {
+   "en": "Boat steering game",
+   "text": "Tekne yönlendirme oyunu"
+  },
+  "game.empty-boat.blurb": {
+   "en": "An offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account.",
+   "text": "Küçük bir tekneyi altmış etap boyunca nehir aşağı yönlendirdiğiniz çevrimdışı bir tekne oyunu; reklam ve hesap yok."
+  },
+  "game.slowstep.type": {
+   "en": "Walking drawing game",
+   "text": "Yürüyerek çizim oyunu"
+  },
+  "game.slowstep.blurb": {
+   "en": "An offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape.",
+   "text": "Her ayak yere bastığında Step düğmesine dokunduğunuz, her adımın mürekkep bir manzaraya fırça izi bıraktığı çevrimdışı bir yürüme ve çizim oyunu."
+  },
+  "game.note-and-dissolve.type": {
+   "en": "Sorting puzzle game",
+   "text": "Ayıklama bulmaca oyunu"
+  },
+  "game.note-and-dissolve.blurb": {
+   "en": "Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads.",
+   "text": "Note & Dissolve, sessiz bir avluda geçen çevrimdışı bir ayıklama bulmaca oyunudur; hesap ve reklam yok."
+  },
+  "game.second-arrow.type": {
+   "en": "Tap reaction puzzle",
+   "text": "Dokunma ve tepki bulmacası"
+  },
+  "game.second-arrow.blurb": {
+   "en": "An offline tap puzzle with 60 stages, no account and no ads.",
+   "text": "60 aşamalı çevrimdışı bir dokunma bulmacası; hesap ve reklam yok."
+  },
+  "game.unfollow.type": {
+   "en": "Crowd walking game",
+   "text": "Kalabalıkta yürüme oyunu"
+  },
+  "game.unfollow.blurb": {
+   "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
+   "text": "Kurgusal bir gece pazarı sokağında geçen, 60 saniyelik ücretsiz, çevrimdışı bir yürüme oyunu; reklam, satın alma ve hesap yok."
+  }
+ }
+}

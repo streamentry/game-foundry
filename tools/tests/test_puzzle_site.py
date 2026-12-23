@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "store_catalog"))
 
 import site_content  # noqa: E402
+import site_i18n  # noqa: E402
+from site_locales import MOUNT as LOCALE_MOUNT, SOURCE, Locale, published  # noqa: E402
 
 PUBLIC = ROOT / "sites" / "puzzles" / "public"
 DATA = ROOT / "sites" / "puzzles" / "data"
@@ -41,6 +43,7 @@ class Page(HTMLParser):
         self.jsonld: list[str] = []
         self._in_jsonld = False
         self.html_lang = ""
+        self.html_dir = ""
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         attributes = dict(attrs)
@@ -51,6 +54,7 @@ class Page(HTMLParser):
             self.h1 += 1
         if tag == "html":
             self.html_lang = attributes.get("lang", "")
+            self.html_dir = attributes.get("dir", "ltr")
         if tag == "title":
             self._in_title = True
         if tag == "script" and attributes.get("type") == "application/ld+json":
@@ -80,6 +84,16 @@ class Page(HTMLParser):
             if tag == "link" and attrs.get("rel") == rel:
                 return attrs.get("href")
         return None
+
+    def alternates(self) -> list[tuple[str, str]]:
+        return [(a["hreflang"], a["href"]) for t, a in self.tags
+                if t == "link" and a.get("rel") == "alternate" and a.get("hreflang")]
+
+
+def locale_of(url: str) -> Locale:
+    """The published language a page URL belongs to; English pages have no language segment."""
+    first = url[len(BASE) + 1:].split("/")[0]
+    return next((loc for loc in published() if loc.path and loc.path == first), SOURCE)
 
 
 def parse(path: Path) -> Page:
@@ -112,6 +126,8 @@ class PuzzleSiteTest(unittest.TestCase):
         cls.live = json.loads((DATA / "store_live.json").read_text())["games"]
         cls.slugs = site_content.site_slugs()
         cls.urls = sitemap_urls()
+        # The pages that exist in every published language, as paths under a language's home.
+        cls.translated = ["", "about/"] + [f"{key}/" for key in cls.categories["categories"]]
         cls.pages = {url: parse(local_path(url)) for url in cls.urls}
 
     def test_content_passes_checker(self) -> None:
@@ -122,6 +138,7 @@ class PuzzleSiteTest(unittest.TestCase):
         expected = {f"{BASE}/", f"{BASE}/about/", f"{BASE}/privacy/", f"{BASE}/terms/"}
         expected |= {f"{BASE}/{key}/" for key in self.categories["categories"]}
         expected |= {f"{BASE}/{slug}/" for slug in self.slugs}
+        expected |= {loc.url(sub) for loc in published() for sub in self.translated}
         self.assertEqual(expected, set(self.urls))
         self.assertEqual(len(self.urls), len(set(self.urls)), "sitemap has duplicates")
         for url in self.urls:
@@ -130,15 +147,67 @@ class PuzzleSiteTest(unittest.TestCase):
     def test_head_metadata(self) -> None:
         for url, page in self.pages.items():
             with self.subTest(url=url):
-                self.assertEqual("en", page.html_lang)
+                loc = locale_of(url)
+                self.assertEqual((loc.lang, loc.dir), (page.html_lang, page.html_dir))
                 self.assertEqual(1, page.h1, "exactly one h1")
-                self.assertTrue(10 <= len(page.title) <= 70, f"title length {len(page.title)}: {page.title}")
+                title_width = site_i18n.width(page.title)  # CJK characters count double
+                self.assertTrue(10 <= title_width <= 70, f"title width {title_width}: {page.title}")
                 description = page.meta("name", "description") or ""
-                self.assertTrue(70 <= len(description) <= 160, f"description length {len(description)}")
+                description_width = site_i18n.width(description)
+                self.assertTrue(70 <= description_width <= 160, f"description width {description_width}")
                 self.assertEqual(url, page.link("canonical"))
                 self.assertEqual(url, page.meta("property", "og:url"))
                 image = page.meta("property", "og:image")
                 self.assertTrue(image and local_path(image) and local_path(image).is_file(), image)
+
+    def test_translations_are_complete_and_current(self) -> None:
+        table, names = site_i18n.context()
+        self.assertEqual([], site_i18n.check_all(table, names))
+
+    def test_language_alternates_are_reciprocal(self) -> None:
+        """Every translated page set lists all its languages, itself and x-default, the same way on each page."""
+        for sub in self.translated:
+            expected = sorted((code, loc.url(sub)) for loc in published() for code in loc.hreflang)
+            for loc in published():
+                with self.subTest(url=loc.url(sub)):
+                    self.assertEqual(expected, sorted(self.pages[loc.url(sub)].alternates()))
+        for url in set(self.urls) - {loc.url(sub) for loc in published() for sub in self.translated}:
+            with self.subTest(url=url):
+                self.assertEqual([], self.pages[url].alternates(), "an English-only page has no alternates")
+
+    def test_every_page_links_to_every_language(self) -> None:
+        for url, page in self.pages.items():
+            loc = locale_of(url)
+            sub = url[len(loc.url()):]
+            sub = sub if sub in self.translated else ""
+            links = {a["href"]: a for t, a in page.tags if t == "a" and a.get("hreflang") and a.get("lang")}
+            for other in published():
+                with self.subTest(url=url, language=other.lang):
+                    link = links.get(other.href(sub))
+                    self.assertIsNotNone(link, f"no link to {other.href(sub)}")
+                    self.assertEqual(other.lang, link["lang"])
+                    self.assertEqual("true" if other == loc else None, link.get("aria-current"))
+
+    def test_machine_translations_say_so_and_link_to_english(self) -> None:
+        for loc in published():
+            for sub in self.translated:
+                text = local_path(loc.url(sub)).read_text()
+                with self.subTest(url=loc.url(sub)):
+                    self.assertEqual(loc.review == "machine", '<p class="mt-note">' in text)
+                    if loc.review == "machine":
+                        note = text.split('<p class="mt-note">')[1].split("</p>")[0]
+                        self.assertIn(f'href="{LOCALE_MOUNT}{sub}"', note)
+
+    def test_font_ranges_match_the_font_files(self) -> None:
+        css = (PUBLIC / "style.css").read_text()
+        source = (ROOT / "tools" / "store_catalog" / "site_fonts.py").read_text()
+        source = re.sub(r'"\s*\n\s*"', "", source)
+        faces = re.findall(r'src:url\("fonts/([\w-]+\.woff2)"\)[^}]*unicode-range:([^}]+)\}', css)
+        self.assertEqual(3, len(faces))
+        for name, unicodes in faces:
+            with self.subTest(font=name):
+                self.assertTrue((PUBLIC / "fonts" / name).is_file())
+                self.assertIn(f'"{unicodes}"', source)
 
     def test_titles_and_descriptions_are_unique(self) -> None:
         titles = [p.title for p in self.pages.values()]

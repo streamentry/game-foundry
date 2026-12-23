@@ -1,0 +1,1194 @@
+{
+ "lang": "zh-CN",
+ "review": "machine",
+ "entries": {
+  "shell.skip": {
+   "en": "Skip to content",
+   "text": "跳到正文"
+  },
+  "shell.llms_title": {
+   "en": "Summary for AI assistants",
+   "text": "供AI助手阅读的摘要"
+  },
+  "nav.main": {
+   "en": "Main",
+   "text": "主导航"
+  },
+  "nav.games": {
+   "en": "Games",
+   "text": "游戏"
+  },
+  "nav.about": {
+   "en": "About",
+   "text": "关于"
+  },
+  "nav.breadcrumb": {
+   "en": "Breadcrumb",
+   "text": "面包屑导航"
+  },
+  "footer.types": {
+   "en": "Games by type",
+   "text": "按类型浏览游戏"
+  },
+  "footer.all": {
+   "en": "All games",
+   "text": "全部游戏"
+  },
+  "footer.browser": {
+   "en": "Play free games in your browser",
+   "text": "在浏览器中玩免费游戏"
+  },
+  "footer.about": {
+   "en": "About us and how we test",
+   "text": "关于我们与测试方法"
+  },
+  "footer.privacy": {
+   "en": "Privacy policy",
+   "text": "隐私政策"
+  },
+  "footer.terms": {
+   "en": "Terms of service",
+   "text": "服务条款"
+  },
+  "footer.help": {
+   "en": "Help",
+   "text": "帮助"
+  },
+  "footer.help_text": {
+   "en": "Questions or a problem with a game? Email {email}. We read every message.",
+   "text": "对游戏有疑问或遇到问题？请发邮件至 {email}。每封邮件我们都会阅读。"
+  },
+  "footer.legal": {
+   "en": "Published by {publisher}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.",
+   "text": "由新加坡 {publisher} 发行。免费游戏，无广告、无内购。游戏会发送匿名使用统计数据，你可以关闭。"
+  },
+  "footer.languages": {
+   "en": "Languages",
+   "text": "语言"
+  },
+  "machine.note": {
+   "en": "This page was translated by AI and has not been reviewed by a person. {a}Read the English page{/a}.",
+   "text": "本页由AI翻译，未经人工审校。{a}查看英文原文{/a}。"
+  },
+  "analytics.note": {
+   "en": "This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. {a}Google privacy policy{/a}.",
+   "text": "本网站在每个页面上使用 Google Analytics 统计访问量。发送的页面网址不含查询参数和片段值。Google 可能会使用 Cookie，并处理设备和使用数据。{a}Google 隐私权政策{/a}。"
+  },
+  "card.in_review": {
+   "en": "In store review",
+   "text": "商店审核中"
+  },
+  "date.full": {
+   "en": "{day} {month} {year}",
+   "text": "{year}年{month}{day}日"
+  },
+  "month.1": {
+   "en": "January",
+   "text": "1月"
+  },
+  "month.2": {
+   "en": "February",
+   "text": "2月"
+  },
+  "month.3": {
+   "en": "March",
+   "text": "3月"
+  },
+  "month.4": {
+   "en": "April",
+   "text": "4月"
+  },
+  "month.5": {
+   "en": "May",
+   "text": "5月"
+  },
+  "month.6": {
+   "en": "June",
+   "text": "6月"
+  },
+  "month.7": {
+   "en": "July",
+   "text": "7月"
+  },
+  "month.8": {
+   "en": "August",
+   "text": "8月"
+  },
+  "month.9": {
+   "en": "September",
+   "text": "9月"
+  },
+  "month.10": {
+   "en": "October",
+   "text": "10月"
+  },
+  "month.11": {
+   "en": "November",
+   "text": "11月"
+  },
+  "month.12": {
+   "en": "December",
+   "text": "12月"
+  },
+  "home.title": {
+   "en": "Offline Puzzle, Card and Board Games, No Ads | Streamentry",
+   "text": "离线益智、纸牌和棋类游戏，无广告 | Streamentry"
+  },
+  "home.description": {
+   "en": "{count} free offline games for iPhone, iPad and Android. No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
+   "text": "{count}款免费离线游戏，支持iPhone、iPad和Android。无广告，无需账号。我们自己的使用统计只用于计算每月活跃设备数，可在设置中关闭。"
+  },
+  "home.og_alt": {
+   "en": "{site} game icons",
+   "text": "{site}游戏图标"
+  },
+  "home.list_name": {
+   "en": "{site} games",
+   "text": "{site}游戏"
+  },
+  "home.kicker": {
+   "en": "{count} free games · iPhone, iPad and Android",
+   "text": "{count}款免费游戏 · iPhone、iPad和Android"
+  },
+  "home.h1": {
+   "en": "Puzzle, card and board games that work offline",
+   "text": "无需联网的益智、纸牌和棋类游戏"
+  },
+  "home.lede": {
+   "en": "Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.",
+   "text": "经典游戏，节奏舒缓、界面清晰：无广告，无计时压力，无需账号。每个游戏页面都写明了游戏采用的规则，下载之前就能知道玩的是什么。"
+  },
+  "home.p1.title": {
+   "en": "No ads, ever",
+   "text": "永远没有广告"
+  },
+  "home.p1.text": {
+   "en": "Free to play, with no in-app purchases or subscriptions.",
+   "text": "免费畅玩，没有应用内购买，也没有订阅。"
+  },
+  "home.p2.title": {
+   "en": "Works offline",
+   "text": "离线可玩"
+  },
+  "home.p2.text": {
+   "en": "On a plane, on a train, with Wi-Fi off.",
+   "text": "在飞机上、火车上，或关掉Wi-Fi时都能玩。"
+  },
+  "home.p3.title": {
+   "en": "No accounts",
+   "text": "无需账号"
+  },
+  "home.p3.text": {
+   "en": "Games send anonymous usage statistics you can switch off in Settings. {a}Privacy policy{/a}",
+   "text": "游戏会发送匿名使用统计数据，你可以在设置中关闭。{a}隐私政策{/a}"
+  },
+  "home.types": {
+   "en": "Game types",
+   "text": "游戏类型"
+  },
+  "hub.kicker": {
+   "en": "{count} free games",
+   "text": "{count}款免费游戏"
+  },
+  "hub.og_alt": {
+   "en": "{name} icons",
+   "text": "{name}图标"
+  },
+  "about.title": {
+   "en": "About Streamentry Puzzles: Who Makes the Games and How We Test",
+   "text": "关于Streamentry Puzzles：开发者与测试方法"
+  },
+  "about.description": {
+   "en": "Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) and the automated tests each game passes before release.",
+   "text": "Streamentry Puzzles的游戏由谁开发，每款游戏的承诺（无广告、离线可玩、无需账号），以及每款游戏上线前要通过的自动化测试。"
+  },
+  "about.crumb": {
+   "en": "About",
+   "text": "关于"
+  },
+  "about.page_name": {
+   "en": "About {site}",
+   "text": "关于{site}"
+  },
+  "about.kicker": {
+   "en": "About us",
+   "text": "关于我们"
+  },
+  "about.h1": {
+   "en": "Calm, readable games that respect your time",
+   "text": "安静、清晰、尊重你时间的游戏"
+  },
+  "about.lede": {
+   "en": "{site} is a small catalog of familiar puzzle, card, board and word games, made by {publisher}, a software company in Singapore. We make the classic games people already love, and we make them quieter, clearer and kinder to play.",
+   "text": "{site}是一个小型游戏目录，收录大家熟悉的益智、纸牌、棋类和文字游戏，由新加坡软件公司{publisher}开发。我们制作大家早已喜爱的经典游戏，并让它们玩起来更安静、更清晰、更友好。"
+  },
+  "about.stat_total": {
+   "en": "free games across {types} types",
+   "text": "款免费游戏，共{types}种类型"
+  },
+  "about.stat_apple": {
+   "en": "on the App Store (US), checked {date}",
+   "text": "款在App Store（美国区）上架，核对于{date}"
+  },
+  "about.stat_play": {
+   "en": "on Google Play (US), checked {date}",
+   "text": "款在Google Play（美国区）上架，核对于{date}"
+  },
+  "about.stat_zero": {
+   "en": "ads, purchases or third-party trackers in any of them",
+   "text": "个广告、内购或第三方跟踪器，每款游戏都是如此"
+  },
+  "about.promise_h2": {
+   "en": "What every game promises",
+   "text": "每款游戏的承诺"
+  },
+  "about.promise1": {
+   "en": "{b}No ads and nothing to buy.{/b} Every game is free, with no in-app purchases, subscriptions or advertising.",
+   "text": "{b}无广告，无需付费。{/b}所有游戏均免费，没有应用内购买、订阅或广告。"
+  },
+  "about.promise2": {
+   "en": "{b}Works offline.{/b} No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.",
+   "text": "{b}离线可玩。{/b}无需账号，无需登录。关闭Wi-Fi和移动数据后，每款游戏都能照常玩。"
+  },
+  "about.promise3": {
+   "en": "{b}Anonymous statistics you can switch off.{/b} Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the {a}privacy policy{/a}.",
+   "text": "{b}匿名统计，可以关闭。{/b}游戏会向我们自己的服务器发送匿名使用统计数据，例如游戏何时打开、每次玩了多久，让我们了解大家在玩哪些游戏。这些数据只发送到我们的服务器；你可以在设置中关闭。你的进度只保存在你的设备上。请阅读{a}隐私政策{/a}。"
+  },
+  "about.promise4": {
+   "en": "{b}No clock on the classics.{/b} None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.",
+   "text": "{b}经典游戏不计时。{/b}所有益智、纸牌、棋类和文字游戏都没有倒计时，也没有超时惩罚。Minesweeper Table有一个可选计时器，默认关闭，只有你打开才会启用。"
+  },
+  "about.promise5": {
+   "en": "{b}Rules you can check.{/b} Every game page lists the rules the game actually uses, including any house rules or simplified variants.",
+   "text": "{b}规则可以核对。{/b}每个游戏页面都列出了游戏实际采用的规则，包括任何家庭规则或简化玩法。"
+  },
+  "about.test_h2": {
+   "en": "How we test the games",
+   "text": "我们如何测试游戏"
+  },
+  "about.test_intro": {
+   "en": "Before a game ships, automated tests run on the real game scene, not on a mock-up. Across the {total} games on this site:",
+   "text": "游戏发布前，自动化测试会在真实的游戏场景中运行，而不是在模拟界面上。本站的{total}款游戏中："
+  },
+  "about.gate_rules": {
+   "en": "{b}{n}{/b} have deterministic tests for their rules and puzzle generators, such as checking that every puzzle has exactly one solution.",
+   "text": "{b}{n}{/b}款对规则和谜题生成器做了确定性测试，例如检查每道谜题都恰好只有一个解。"
+  },
+  "about.gate_contrast": {
+   "en": "{b}{n}{/b} check text contrast against WCAG: at least 4.5:1 for normal text, and 7:1 in games with a High contrast setting.",
+   "text": "{b}{n}{/b}款按WCAG检查文字对比度：普通文字至少为4.5:1，带“高对比度”设置的游戏为7:1。"
+  },
+  "about.gate_text": {
+   "en": "{b}{n}{/b} check that every label and button renders at 16 px or larger.",
+   "text": "{b}{n}{/b}款检查每个标签和按钮的字号都不小于16 px。"
+  },
+  "about.gate_sweep": {
+   "en": "{b}{n}{/b} check that buttons are at least 44 points, that nothing runs off the screen at six phone and tablet sizes with Larger text on and off, and that 3,000 random taps leave the game running with its progress intact.",
+   "text": "{b}{n}{/b}款检查按钮至少44点大小；在六种手机和平板尺寸下，开启和关闭“更大字体”时都没有内容超出屏幕；随机点按3,000次后游戏仍在运行，进度完好。"
+  },
+  "about.gate_help": {
+   "en": "{b}{n}{/b} test their in-game \"?\" help sheet: the rules, a key to every mark, and the reason behind the last hint.",
+   "text": "{b}{n}{/b}款测试了游戏内的“?”帮助页：规则说明、每种标记的图例，以及上一条提示的理由。"
+  },
+  "about.test_outro": {
+   "en": "Tests are not the whole story, so we also play every game ourselves on phones and tablets and look at real screenshots before release.",
+   "text": "测试并不能说明一切，所以发布前我们还会在手机和平板上亲自玩每一款游戏，并查看真实截图。"
+  },
+  "about.decide_h2": {
+   "en": "How we decide what to make",
+   "text": "我们如何决定做什么游戏"
+  },
+  "about.decide": {
+   "en": "We start from games people already search for, such as {types}. Then we read the recent one- to three-star reviews of the most popular apps for that game and build around the problems players keep reporting: ads that interrupt play, tiny text, timers, crashes and rules that are never explained.",
+   "text": "我们从大家已经在搜索的游戏入手，例如{types}。然后阅读该游戏热门应用近期的一到三星评价，围绕玩家反复反映的问题来开发：打断游戏的广告、过小的文字、计时器、闪退，以及从不解释的规则。"
+  },
+  "about.why_intro": {
+   "en": "Some examples, each with the numbers on its own page:",
+   "text": "一些例子，具体数字见各自的页面："
+  },
+  "about.write_h2": {
+   "en": "How this site is written",
+   "text": "本站内容如何撰写"
+  },
+  "about.write1": {
+   "en": "Rules and features on each page come from the game's own code and store listing, and we update the page when the game changes.",
+   "text": "每个页面上的规则和功能都来自游戏本身的代码和商店页面，游戏有变动时我们会更新页面。"
+  },
+  "about.write2": {
+   "en": "Store details (version, size, age rating, availability) are read from the App Store and Google Play; each page says when they were last checked.",
+   "text": "商店信息（版本、大小、年龄分级、上架情况）读取自App Store和Google Play；每个页面都注明了上次核对的时间。"
+  },
+  "about.write3": {
+   "en": "We do not publish ratings, reviews or player numbers we cannot show, and we do not claim that any game improves memory or health.",
+   "text": "我们不发布无法证实的评分、评价或玩家人数，也不声称任何游戏能改善记忆力或健康。"
+  },
+  "about.mistake": {
+   "en": "Spotted a mistake? Email {email} and we will fix it.",
+   "text": "发现错误？请发邮件至 {email}，我们会修正。"
+  },
+  "about.company_h2": {
+   "en": "Company",
+   "text": "公司"
+  },
+  "about.company": {
+   "en": "{legal}, Singapore. Contact: {email}.",
+   "text": "{legal}，新加坡。联系方式：{email}。"
+  },
+  "nf.title": {
+   "en": "Page not found | Streamentry Puzzles",
+   "text": "页面未找到 | Streamentry Puzzles"
+  },
+  "nf.description": {
+   "en": "This page is not part of the game catalog.",
+   "text": "此页面不属于本游戏目录。"
+  },
+  "nf.h1": {
+   "en": "Page not found",
+   "text": "页面未找到"
+  },
+  "nf.lede": {
+   "en": "This address is not part of the game catalog. It may have moved, or the link may have a typo.",
+   "text": "此地址不属于本游戏目录。页面可能已经移动，或者链接有拼写错误。"
+  },
+  "nf.browse": {
+   "en": "Browse {a}all games{/a}, or go straight to a type of game:",
+   "text": "浏览{a}全部游戏{/a}，或直接前往某一类游戏："
+  },
+  "cat.card-games.name": {
+   "en": "Card games",
+   "text": "纸牌游戏"
+  },
+  "cat.card-games.name_inline": {
+   "en": "card games",
+   "text": "纸牌游戏"
+  },
+  "cat.card-games.h1": {
+   "en": "Offline card games and solitaire",
+   "text": "离线纸牌游戏与纸牌接龙"
+  },
+  "cat.card-games.seo_title": {
+   "en": "Offline Card Games and Solitaire, No Ads | Streamentry",
+   "text": "离线纸牌游戏与纸牌接龙，无广告 | Streamentry"
+  },
+  "cat.card-games.meta_description": {
+   "en": "Free offline card games against a patient computer: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle and solitaire. No ads, no timer.",
+   "text": "免费离线纸牌游戏，电脑对手耐心等你出牌：克里比奇、尤克牌、黑桃王、红心大战、金拉米、卡纳斯塔、皮诺克尔和纸牌接龙。无广告，不计时。"
+  },
+  "cat.card-games.lead": {
+   "en": "Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.",
+   "text": "与会等你出牌的电脑对手玩经典纸牌游戏，另有三种纸牌接龙玩法。每款游戏都在你的设备上发牌，规则随时显示在屏幕上，你的回合从不计时。"
+  },
+  "cat.card-games.body.0": {
+   "en": "Euchre, spades and hearts seat you with computer players, so you can play a full table alone. Cribbage, gin rummy, canasta, pinochle and Hanafuda play one against one, and Crazy Eights plays against one to three computer players. FreeCell, Pyramid and TriPeaks are solitaire: you play alone, at your own pace.",
+   "text": "尤克牌、黑桃王和红心大战会安排电脑玩家与你同桌，一个人也能凑满一桌。克里比奇、金拉米、卡纳斯塔、皮诺克尔和花札是一对一对局，疯狂八点则可以对战一到三名电脑玩家。空当接龙、金字塔和三峰属于纸牌接龙：你一个人玩，节奏由你决定。"
+  },
+  "cat.card-games.body.1": {
+   "en": "Each game page lists the exact rules the game uses, including any house rules, so you know what to expect before you deal.",
+   "text": "每个游戏页面都列出了游戏采用的确切规则，包括任何家庭规则，开局前就知道会怎么玩。"
+  },
+  "cat.number-puzzles.name": {
+   "en": "Number puzzles",
+   "text": "数字谜题"
+  },
+  "cat.number-puzzles.name_inline": {
+   "en": "number puzzles",
+   "text": "数字谜题"
+  },
+  "cat.number-puzzles.h1": {
+   "en": "Offline number puzzles",
+   "text": "离线数字谜题"
+  },
+  "cat.number-puzzles.seo_title": {
+   "en": "Offline Number Puzzles: Kakuro, Killer Sudoku, No Ads",
+   "text": "离线数字谜题：数和、杀手数独，无广告"
+  },
+  "cat.number-puzzles.meta_description": {
+   "en": "Free offline number puzzles with no ads and no timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, number match and more.",
+   "text": "免费离线数字谜题，无广告，不计时：数和（Kakuro）、杀手数独、不等号数独、数字连线（Hidato）、二进制数独、黑白点数独、数字配对消除等。"
+  },
+  "cat.number-puzzles.lead": {
+   "en": "Logic with digits, at your own pace: no timer and no arithmetic under pressure. Each game page explains the rules in a few steps and lists the help the game gives you.",
+   "text": "用数字做逻辑推理，按自己的节奏来：没有计时，也不用在压力下算数。每个游戏页面都用几步讲清规则，并列出游戏提供的帮助。"
+  },
+  "cat.number-puzzles.body.0": {
+   "en": "If you enjoy Sudoku, start with Killer Sudoku or Futoshiki. If you like crosswords and sums, try Kakuro. Takuzu uses only 0 and 1, and Hidato asks you to draw a path of consecutive numbers.",
+   "text": "如果你喜欢数独，可以先试试杀手数独或不等号数独。如果你喜欢填字和加法，可以试试数和（Kakuro）。二进制数独只用0和1，Hidato则要你画出一条由连续数字组成的路径。"
+  },
+  "cat.number-puzzles.body.1": {
+   "en": "Every board plays offline, keeps your progress on your device and can be undone one step at a time.",
+   "text": "每个盘面都能离线玩，进度保存在你的设备上，并且可以一步一步撤销。"
+  },
+  "cat.logic-puzzles.name": {
+   "en": "Logic puzzles",
+   "text": "逻辑谜题"
+  },
+  "cat.logic-puzzles.name_inline": {
+   "en": "logic puzzles",
+   "text": "逻辑谜题"
+  },
+  "cat.logic-puzzles.h1": {
+   "en": "Offline logic puzzles",
+   "text": "离线逻辑谜题"
+  },
+  "cat.logic-puzzles.seo_title": {
+   "en": "Offline Logic Puzzles: Nonograms, Bridges, No Ads",
+   "text": "离线逻辑谜题：数织、数桥，无广告"
+  },
+  "cat.logic-puzzles.meta_description": {
+   "en": "Free offline logic puzzles with no ads and no timer: nonograms, Hashi bridges, Slitherlink loops, Nurikabe, Akari, Star Battle, minesweeper and logic grids.",
+   "text": "免费离线逻辑谜题，无广告，不计时：数织、数桥（Hashi）、数回（Slitherlink）、数墙、美术馆（Akari）、星战、扫雷和逻辑推理表格。"
+  },
+  "cat.logic-puzzles.lead": {
+   "en": "Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction. Each game page explains the rules in a few steps before you start.",
+   "text": "源自日本谜题传统及其他地方的格子谜题，靠推理来解。每个游戏页面都会在开始前用几步讲清规则。"
+  },
+  "cat.logic-puzzles.body.0": {
+   "en": "Nonograms reveal a picture, Bridge Isles links islands, Loop Lantern draws one closed loop, and the logic-grid mysteries turn clues into a solved case. Minesweeper Table checks every board with a solver, so it can be cleared without a lucky guess.",
+   "text": "数织会揭示一幅图画，Bridge Isles要把岛屿连起来，Loop Lantern要画出一个闭合回路，逻辑推理表格谜案则把线索变成破解的案件。Minesweeper Table的每个盘面都经过求解器检查，不靠运气猜测也能扫完。"
+  },
+  "cat.logic-puzzles.body.1": {
+   "en": "All of them play offline, with progress saved on your device.",
+   "text": "所有游戏都能离线玩，进度保存在你的设备上。"
+  },
+  "cat.word-puzzles.name": {
+   "en": "Word puzzles",
+   "text": "文字谜题"
+  },
+  "cat.word-puzzles.name_inline": {
+   "en": "word puzzles",
+   "text": "文字谜题"
+  },
+  "cat.word-puzzles.h1": {
+   "en": "Offline word puzzles",
+   "text": "离线文字谜题"
+  },
+  "cat.word-puzzles.seo_title": {
+   "en": "Offline Word Puzzles: Word Search, Fill-In, Codeword",
+   "text": "离线英文字谜：找单词、填词、密码填字"
+  },
+  "cat.word-puzzles.meta_description": {
+   "en": "Free offline word puzzles with no ads and no timer: large-print word search, fill-in crosswords, codewords, acrostics, word ladders and word squares.",
+   "text": "免费离线英文文字谜题，无广告，不计时：大字体找单词、填词游戏、密码填字、离合字谜、单词阶梯和单词方阵。"
+  },
+  "cat.word-puzzles.lead": {
+   "en": "Newspaper-page word games on a phone, with large letters and no clock. The puzzles are in English.",
+   "text": "报纸版面上的文字游戏搬到手机上，字母大，不计时。谜题为英文。"
+  },
+  "cat.word-puzzles.body.0": {
+   "en": "Word Search Shores keeps the grid large and the word list readable. Daily Fill-In fits words into a crossword grid, Codeword Press cracks a number cipher, and Acrostic Notes reveals a hidden note as you solve the clues.",
+   "text": "Word Search Shores的字母格子很大，单词列表清晰易读。Daily Fill-In把单词填进填字格，Codeword Press破解数字密码，Acrostic Notes则会随着你解开线索揭示一段隐藏的文字。"
+  },
+  "cat.word-puzzles.body.1": {
+   "en": "Each game plays offline and keeps your place on your device.",
+   "text": "每款游戏都能离线玩，并在你的设备上记住你玩到哪里。"
+  },
+  "cat.board-and-dice-games.name": {
+   "en": "Board and dice games",
+   "text": "棋类与骰子游戏"
+  },
+  "cat.board-and-dice-games.name_inline": {
+   "en": "board and dice games",
+   "text": "棋类与骰子游戏"
+  },
+  "cat.board-and-dice-games.h1": {
+   "en": "Offline board and dice games",
+   "text": "离线棋类与骰子游戏"
+  },
+  "cat.board-and-dice-games.seo_title": {
+   "en": "Offline Board and Dice Games: Backgammon, Farkle, Yatzy",
+   "text": "离线棋类与骰子游戏：双陆棋、快艇骰子"
+  },
+  "cat.board-and-dice-games.meta_description": {
+   "en": "Free offline board and dice games with no ads: backgammon, checkers, dominoes, mancala, four in a row, chess puzzles, Farkle and Yatzy.",
+   "text": "免费离线棋类与骰子游戏，无广告：双陆棋、西洋跳棋、多米诺骨牌、播棋、四子棋、国际象棋谜题、Farkle和快艇骰子（Yatzy）。"
+  },
+  "cat.board-and-dice-games.lead": {
+   "en": "Familiar table games against a computer opponent, and some for two people on one device. No accounts, no lobbies and no waiting for a stranger to move.",
+   "text": "熟悉的桌面游戏，与电脑对手对战，部分游戏还支持两人在同一台设备上玩。无需账号，没有大厅，也不用等陌生人走棋。"
+  },
+  "cat.board-and-dice-games.body.0": {
+   "en": "Backgammon, checkers, dominoes, mancala and four in a row play against the computer. Chess Puzzles Table is a set of positions to solve at your own pace. Farkle and Yatzy are dice games with the scoring shown on screen.",
+   "text": "双陆棋、西洋跳棋、多米诺骨牌、播棋和四子棋都是与电脑对战。Chess Puzzles Table是一组国际象棋局面，按自己的节奏来解。Farkle和快艇骰子是骰子游戏，计分方式显示在屏幕上。"
+  },
+  "cat.board-and-dice-games.body.1": {
+   "en": "Each page lists the rules the game uses and whether it has a two-player mode.",
+   "text": "每个页面都列出了游戏采用的规则，以及是否有双人模式。"
+  },
+  "cat.shape-and-picture-puzzles.name": {
+   "en": "Shape and picture puzzles",
+   "text": "图形与图片谜题"
+  },
+  "cat.shape-and-picture-puzzles.name_inline": {
+   "en": "shape and picture puzzles",
+   "text": "图形与图片谜题"
+  },
+  "cat.shape-and-picture-puzzles.h1": {
+   "en": "Offline shape and picture puzzles",
+   "text": "离线图形与图片谜题"
+  },
+  "cat.shape-and-picture-puzzles.seo_title": {
+   "en": "Offline Shape Puzzles: Tangram, Sliding Tiles, No Ads",
+   "text": "离线图形谜题：七巧板、数字华容道，无广告"
+  },
+  "cat.shape-and-picture-puzzles.meta_description": {
+   "en": "Free offline shape and picture puzzles with no ads: tangrams, sliding tiles, pipe connecting, mirror shots, shape splitting and spot the odd one out.",
+   "text": "免费离线图形与图片谜题，无广告：七巧板、滑块拼图、接水管、镜面反射、图形等分和找出不一样的那个。"
+  },
+  "cat.shape-and-picture-puzzles.lead": {
+   "en": "Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.",
+   "text": "既靠逻辑也靠眼力的谜题：拼合图形、滑动方块、连接水管，找出唯一不同的那个。"
+  },
+  "cat.shape-and-picture-puzzles.body.0": {
+   "en": "Tangram Atelier and Sliding Tiles are classic spatial puzzles. Pipe Garden connects flow tiles, Quiet Shot reflects one ray off fixed mirrors to clear every target, Good Eye asks you to split a shape into two equal areas by eye, and Odd Bloom asks you to find the odd one out.",
+   "text": "Tangram Atelier和Sliding Tiles是经典的空间谜题。Pipe Garden要连通水流方块，Quiet Shot要让一道光线在固定的镜子间反射、击中所有目标，Good Eye要你凭眼力把图形分成面积相等的两块，Odd Bloom则要你找出不一样的那个。"
+  },
+  "cat.shape-and-picture-puzzles.body.1": {
+   "en": "All of them play offline, with no ads and nothing to sign up for.",
+   "text": "所有游戏都能离线玩，没有广告，也无需注册。"
+  },
+  "cat.calm-games.name": {
+   "en": "Calm games",
+   "text": "休闲放松游戏"
+  },
+  "cat.calm-games.name_inline": {
+   "en": "calm games",
+   "text": "休闲放松游戏"
+  },
+  "cat.calm-games.h1": {
+   "en": "Calm, short offline games",
+   "text": "轻松简短的离线游戏"
+  },
+  "cat.calm-games.seo_title": {
+   "en": "Calm Offline Games: Merge Puzzles and Quiet Stories",
+   "text": "离线休闲游戏：合成谜题与安静的故事"
+  },
+  "cat.calm-games.meta_description": {
+   "en": "Free calm offline games with no ads: merge puzzles, quiet story games, a paper kite, a river run and small detective rooms. Short sessions, no pressure.",
+   "text": "免费离线休闲游戏，无广告：合成谜题、安静的故事游戏、纸风筝、顺流而下的小船和小小的侦探房间。每局时间短，没有压力。"
+  },
+  "cat.calm-games.lead": {
+   "en": "Small, original games for a quiet ten minutes: merge puzzles, short stories told through choices, and gentle games of steering and timing.",
+   "text": "小巧的原创游戏，适合安静的十分钟：合成谜题、通过选择展开的短篇故事，以及轻松的操控和节奏游戏。"
+  },
+  "cat.calm-games.body.0": {
+   "en": "Monsoon Arcology, Orbit Decay and Stomplands are merge puzzles. The Difficult Guest, Stillness Detective and Gateless Gate are short story and reasoning games. Pneuma, Empty Boat and Slowstep are about steering, timing and walking.",
+   "text": "Monsoon Arcology、Orbit Decay和Stomplands是合成谜题。The Difficult Guest、Stillness Detective和Gateless Gate是简短的故事与推理游戏。Pneuma、Empty Boat和Slowstep则关于操控、节奏和行走。"
+  },
+  "cat.calm-games.body.1": {
+   "en": "Like every game here, they play offline with no ads and no account.",
+   "text": "和这里的所有游戏一样，它们都能离线玩，无广告，无需账号。"
+  },
+  "game.cribbage-table.type": {
+   "en": "Cribbage",
+   "text": "克里比奇"
+  },
+  "game.cribbage-table.blurb": {
+   "en": "A free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121.",
+   "text": "免费离线的双人克里比奇纸牌游戏，与耐心的电脑对手玩经典六张牌克里比奇，率先拿到121分者获胜。"
+  },
+  "game.euchre-table.type": {
+   "en": "Euchre",
+   "text": "尤克牌"
+  },
+  "game.euchre-table.blurb": {
+   "en": "A free, offline partnership euchre game.",
+   "text": "免费离线的搭档制尤克牌游戏。"
+  },
+  "game.spades-table.type": {
+   "en": "Spades",
+   "text": "黑桃王"
+  },
+  "game.spades-table.blurb": {
+   "en": "A free, offline partnership spades game.",
+   "text": "免费离线的搭档制黑桃王游戏。"
+  },
+  "game.hearts-table.type": {
+   "en": "Hearts",
+   "text": "红心大战"
+  },
+  "game.hearts-table.blurb": {
+   "en": "A free, offline Hearts card game for one player.",
+   "text": "免费离线的单人红心大战纸牌游戏。"
+  },
+  "game.gin-rummy-table.type": {
+   "en": "Gin Rummy",
+   "text": "金拉米"
+  },
+  "game.gin-rummy-table.blurb": {
+   "en": "A free, offline gin rummy game for one player against the computer.",
+   "text": "免费离线的金拉米游戏，一个人与电脑对战。"
+  },
+  "game.canasta-table.type": {
+   "en": "Canasta",
+   "text": "卡纳斯塔"
+  },
+  "game.canasta-table.blurb": {
+   "en": "A free, offline two-player canasta game.",
+   "text": "免费离线的双人卡纳斯塔游戏。"
+  },
+  "game.pinochle-parlor.type": {
+   "en": "Two-hand pinochle",
+   "text": "双人皮诺克尔"
+  },
+  "game.pinochle-parlor.blurb": {
+   "en": "A free, offline two-hand pinochle practice game for one player.",
+   "text": "免费离线的双人皮诺克尔练习游戏，供一人游玩。"
+  },
+  "game.crazy-eights-table.type": {
+   "en": "Crazy Eights",
+   "text": "疯狂八点"
+  },
+  "game.crazy-eights-table.blurb": {
+   "en": "A free, offline Crazy Eights card game for you against one to three computer players.",
+   "text": "免费离线的疯狂八点纸牌游戏，你与一到三名电脑玩家对战。"
+  },
+  "game.hanafuda-garden.type": {
+   "en": "Hanafuda",
+   "text": "花札"
+  },
+  "game.hanafuda-garden.blurb": {
+   "en": "A free, offline hanafuda card game in a koi-koi style.",
+   "text": "免费离线的花札纸牌游戏，采用“来来”（koi-koi）玩法。"
+  },
+  "game.freecell-table.type": {
+   "en": "FreeCell",
+   "text": "空当接龙"
+  },
+  "game.freecell-table.blurb": {
+   "en": "A free, offline FreeCell solitaire game.",
+   "text": "免费离线的空当接龙纸牌游戏。"
+  },
+  "game.pyramid-table.type": {
+   "en": "Pyramid Solitaire",
+   "text": "金字塔纸牌接龙"
+  },
+  "game.pyramid-table.blurb": {
+   "en": "A free, offline Pyramid solitaire game for one player.",
+   "text": "免费离线的单人金字塔纸牌接龙游戏。"
+  },
+  "game.tripeaks-table.type": {
+   "en": "TriPeaks Solitaire",
+   "text": "三峰纸牌接龙"
+  },
+  "game.tripeaks-table.blurb": {
+   "en": "A free, offline TriPeaks solitaire game for one player.",
+   "text": "免费离线的单人三峰纸牌接龙游戏。"
+  },
+  "game.kakuro-compass.type": {
+   "en": "Kakuro",
+   "text": "数和（Kakuro）"
+  },
+  "game.kakuro-compass.blurb": {
+   "en": "A free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的数和（Kakuro，交叉和）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.kakuro-compass.why": {
+   "en": "In a December 2026 read of the top 10 Kakuro apps on the US App Store, 17 of 63 recent one- to three-star reviews complained about ads, 16 about crashes or bugs and 10 about the controls.",
+   "text": "2026年十二月，我们查看了美国App Store排名前10的Kakuro应用，在63条近期一到三星评价中，17条抱怨广告，16条抱怨闪退或bug，10条抱怨操作。"
+  },
+  "game.killer-sudoku-table.type": {
+   "en": "Killer Sudoku",
+   "text": "杀手数独"
+  },
+  "game.killer-sudoku-table.blurb": {
+   "en": "A free Killer Sudoku game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的杀手数独游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.futoshiki-terrace.type": {
+   "en": "Futoshiki",
+   "text": "不等号数独"
+  },
+  "game.futoshiki-terrace.blurb": {
+   "en": "A free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的不等号数独（Futoshiki）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.cage-hearth.type": {
+   "en": "Arithmetic cage puzzle",
+   "text": "算术笼子谜题"
+  },
+  "game.cage-hearth.blurb": {
+   "en": "A free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的算术笼子谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.hidato-walk.type": {
+   "en": "Hidato",
+   "text": "数字连线（Hidato）"
+  },
+  "game.hidato-walk.blurb": {
+   "en": "A free Hidato puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的Hidato数字连线谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.kropki-pairs.type": {
+   "en": "Kropki",
+   "text": "黑白点数独"
+  },
+  "game.kropki-pairs.blurb": {
+   "en": "A free Kropki puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的黑白点数独（Kropki）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.renzoku-meadow.type": {
+   "en": "Renzoku",
+   "text": "连续数独"
+  },
+  "game.renzoku-meadow.blurb": {
+   "en": "A free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的连续数独（Renzoku）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.takuzu-lab.type": {
+   "en": "Takuzu",
+   "text": "二进制数独"
+  },
+  "game.takuzu-lab.blurb": {
+   "en": "A free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的二进制数独（Takuzu，又称Binairo）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.ripple-rooms.type": {
+   "en": "Ripple Effect",
+   "text": "涟漪效应"
+  },
+  "game.ripple-rooms.blurb": {
+   "en": "A free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的涟漪效应（Ripple Effect）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.number-pyramid.type": {
+   "en": "Number Pyramid",
+   "text": "数字金字塔"
+  },
+  "game.number-pyramid.blurb": {
+   "en": "A free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的数字金字塔求和谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.ledger-math.type": {
+   "en": "Math crossword",
+   "text": "数学填字"
+  },
+  "game.ledger-math.blurb": {
+   "en": "Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Math Crossword Puzzle: Ledger是一款免费的数学填字游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.ten-pair-table.type": {
+   "en": "Number match",
+   "text": "数字配对消除"
+  },
+  "game.ten-pair-table.blurb": {
+   "en": "Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Ten Pair是一款免费的数字配对消除谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.nonogram-canvas.type": {
+   "en": "Nonogram",
+   "text": "数织"
+  },
+  "game.nonogram-canvas.blurb": {
+   "en": "A free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的数织（Nonogram，图画逻辑）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.daily-logic-mystery.type": {
+   "en": "Logic Grid Puzzle",
+   "text": "逻辑推理表格"
+  },
+  "game.daily-logic-mystery.blurb": {
+   "en": "A free logic grid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的逻辑推理表格谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.bridge-isles.type": {
+   "en": "Hashi (Bridges)",
+   "text": "数桥（Hashi）"
+  },
+  "game.bridge-isles.blurb": {
+   "en": "A free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的数桥（Hashi，搭桥）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.loop-lantern.type": {
+   "en": "Slitherlink",
+   "text": "数回"
+  },
+  "game.loop-lantern.blurb": {
+   "en": "A free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的数回（Slitherlink）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.mine-sweep-table.type": {
+   "en": "Minesweeper",
+   "text": "扫雷"
+  },
+  "game.mine-sweep-table.blurb": {
+   "en": "Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on.",
+   "text": "Minesweeper Table是一款免费的扫雷游戏，完全离线可玩，无广告，无需账号，除非你自己打开计时器，否则不计时。"
+  },
+  "game.akari-evening.type": {
+   "en": "Akari (Light Up)",
+   "text": "美术馆（Akari）"
+  },
+  "game.akari-evening.blurb": {
+   "en": "A free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的美术馆（Akari，又称Light Up）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.nurikabe-bay.type": {
+   "en": "Nurikabe",
+   "text": "数墙"
+  },
+  "game.nurikabe-bay.blurb": {
+   "en": "A free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的数墙（Nurikabe）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.shikaku-garden.type": {
+   "en": "Shikaku",
+   "text": "数方"
+  },
+  "game.shikaku-garden.blurb": {
+   "en": "A free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的数方（Shikaku）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.star-atlas.type": {
+   "en": "Star Battle",
+   "text": "星战"
+  },
+  "game.star-atlas.blurb": {
+   "en": "A free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的星战（Star Battle）谜题游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.hitori-grove.type": {
+   "en": "Hitori",
+   "text": "数字涂黑（Hitori）"
+  },
+  "game.hitori-grove.blurb": {
+   "en": "A free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的Hitori数字涂黑逻辑谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.kuromasu-windows.type": {
+   "en": "Kuromasu",
+   "text": "黑白视线（Kuromasu）"
+  },
+  "game.kuromasu-windows.blurb": {
+   "en": "A free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的Kuromasu（又称Kurodoko）逻辑谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.numberlink-paths.type": {
+   "en": "Numberlink",
+   "text": "数字连线"
+  },
+  "game.numberlink-paths.blurb": {
+   "en": "A free Numberlink puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的数字连线（Numberlink）谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.skyline-steps.type": {
+   "en": "Skyscrapers",
+   "text": "摩天楼"
+  },
+  "game.skyline-steps.blurb": {
+   "en": "A free Skyscrapers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的摩天楼（Skyscrapers）谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.thermometer-studio.type": {
+   "en": "Thermometers",
+   "text": "温度计"
+  },
+  "game.thermometer-studio.blurb": {
+   "en": "A free Thermometers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的温度计（Thermometers）谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.quiet-camp.type": {
+   "en": "Tents and Trees",
+   "text": "帐篷与树"
+  },
+  "game.quiet-camp.blurb": {
+   "en": "A free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的帐篷与树谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.battleship-harbor.type": {
+   "en": "Battleship Solitaire",
+   "text": "战舰谜题"
+  },
+  "game.battleship-harbor.blurb": {
+   "en": "A free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的单人战舰谜题（Battleship Solitaire），完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.one-path.type": {
+   "en": "One-Stroke Path",
+   "text": "一笔画"
+  },
+  "game.one-path.blurb": {
+   "en": "A free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的一笔画（欧拉路径）谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.word-search-shores.type": {
+   "en": "Word Search",
+   "text": "找单词"
+  },
+  "game.word-search-shores.blurb": {
+   "en": "A free large print word search in English that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的大字体英文找单词游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.daily-fill-in.type": {
+   "en": "Fill-In Crossword",
+   "text": "填词游戏"
+  },
+  "game.daily-fill-in.blurb": {
+   "en": "A free fill-in crossword that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的英文填词游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.codeword-press.type": {
+   "en": "Codeword",
+   "text": "密码填字"
+  },
+  "game.codeword-press.blurb": {
+   "en": "A free codeword puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的密码填字谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.acrostic-notes.type": {
+   "en": "Acrostic",
+   "text": "离合字谜"
+  },
+  "game.acrostic-notes.blurb": {
+   "en": "A free acrostic word puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的离合字谜（Acrostic）文字谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.word-ladder-lane.type": {
+   "en": "Word Ladder",
+   "text": "单词阶梯"
+  },
+  "game.word-ladder-lane.blurb": {
+   "en": "A free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的单词阶梯谜题（又称Doublets），完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.word-square-studio.type": {
+   "en": "Word Square",
+   "text": "单词方阵"
+  },
+  "game.word-square-studio.blurb": {
+   "en": "A free word square puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的单词方阵谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.vowel-garden.type": {
+   "en": "Missing Vowels",
+   "text": "补全元音"
+  },
+  "game.vowel-garden.blurb": {
+   "en": "A free missing vowels puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的补全元音谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.backgammon-table.type": {
+   "en": "Backgammon",
+   "text": "双陆棋"
+  },
+  "game.backgammon-table.blurb": {
+   "en": "A free backgammon game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的双陆棋游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.checkers-porch.type": {
+   "en": "Checkers",
+   "text": "西洋跳棋"
+  },
+  "game.checkers-porch.blurb": {
+   "en": "A free American checkers game that plays fully offline, with no ads and no account.",
+   "text": "免费的美式西洋跳棋游戏，完全离线可玩，无广告，无需账号。"
+  },
+  "game.dominoes-table.type": {
+   "en": "Dominoes",
+   "text": "多米诺骨牌"
+  },
+  "game.dominoes-table.blurb": {
+   "en": "A free dominoes game that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的多米诺骨牌游戏，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.mancala-shore.type": {
+   "en": "Mancala",
+   "text": "播棋（Mancala）"
+  },
+  "game.mancala-shore.blurb": {
+   "en": "A free sowing game played on a six-pit board with a store at each end, using Kalah rules.",
+   "text": "免费的播棋游戏，使用六坑棋盘，两端各有一个仓，采用Kalah规则。"
+  },
+  "game.four-in-a-row-table.type": {
+   "en": "Four in a Row",
+   "text": "四子棋"
+  },
+  "game.four-in-a-row-table.blurb": {
+   "en": "A free four in a row game played on a seven-column, six-row board.",
+   "text": "免费的四子棋游戏，棋盘为七列六行。"
+  },
+  "game.chess-puzzles-table.type": {
+   "en": "Chess Puzzles",
+   "text": "国际象棋谜题"
+  },
+  "game.chess-puzzles-table.blurb": {
+   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
+   "text": "免费离线的国际象棋谜题游戏，收录60道原创谜题：一步杀、两步杀，以及赢得子力的捉双。"
+  },
+  "game.farkle-table.type": {
+   "en": "Farkle",
+   "text": "Farkle骰子"
+  },
+  "game.farkle-table.blurb": {
+   "en": "A free, offline Farkle dice game.",
+   "text": "免费离线的Farkle骰子游戏。"
+  },
+  "game.yatzy-veranda.type": {
+   "en": "Yatzy",
+   "text": "快艇骰子"
+  },
+  "game.yatzy-veranda.blurb": {
+   "en": "A free, offline Yatzy dice game.",
+   "text": "免费离线的快艇骰子（Yatzy）游戏。"
+  },
+  "game.tangram-atelier.type": {
+   "en": "Tangram",
+   "text": "七巧板"
+  },
+  "game.tangram-atelier.blurb": {
+   "en": "A free, offline tangram puzzle game for one player.",
+   "text": "免费离线的单人七巧板谜题游戏。"
+  },
+  "game.sliding-tiles.type": {
+   "en": "Sliding Puzzle",
+   "text": "滑块拼图"
+  },
+  "game.sliding-tiles.blurb": {
+   "en": "A free, offline sliding puzzle for one player.",
+   "text": "免费离线的单人滑块拼图。"
+  },
+  "game.pipe-garden.type": {
+   "en": "Pipe Puzzle",
+   "text": "接水管"
+  },
+  "game.pipe-garden.blurb": {
+   "en": "A free, offline pipe puzzle for one player.",
+   "text": "免费离线的单人接水管谜题。"
+  },
+  "game.quiet-shot.type": {
+   "en": "Mirror Puzzle",
+   "text": "镜面反射谜题"
+  },
+  "game.quiet-shot.blurb": {
+   "en": "A free, offline mirror puzzle for one player.",
+   "text": "免费离线的单人镜面反射谜题。"
+  },
+  "game.good-eye.type": {
+   "en": "Shape Splitting Puzzle",
+   "text": "图形等分谜题"
+  },
+  "game.good-eye.blurb": {
+   "en": "A free, offline shape splitting puzzle for one player.",
+   "text": "免费离线的单人图形等分谜题。"
+  },
+  "game.odd-bloom.type": {
+   "en": "Odd One Out",
+   "text": "找不一样"
+  },
+  "game.odd-bloom.blurb": {
+   "en": "A free, offline odd one out puzzle for one player.",
+   "text": "免费离线的单人谜题，找出不一样的那个。"
+  },
+  "game.monsoon-arcology.type": {
+   "en": "Merge puzzle",
+   "text": "合成谜题"
+  },
+  "game.monsoon-arcology.blurb": {
+   "en": "A free merge puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "免费的合成谜题，完全离线可玩，无广告，不计时，无需账号。"
+  },
+  "game.orbit-decay.type": {
+   "en": "Merge puzzle",
+   "text": "合成谜题"
+  },
+  "game.orbit-decay.blurb": {
+   "en": "An offline merge puzzle played around a planet, with no ads, no timer and no account.",
+   "text": "围绕一颗行星进行的离线合成谜题，无广告，不计时，无需账号。"
+  },
+  "game.stomplands.type": {
+   "en": "City merge puzzle",
+   "text": "城市合成谜题"
+  },
+  "game.stomplands.blurb": {
+   "en": "An offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account.",
+   "text": "在5×5网格上进行的离线城市合成谜题，无广告，不计时，无需账号。"
+  },
+  "game.stillness-detective.type": {
+   "en": "Detective puzzle",
+   "text": "侦探解谜"
+  },
+  "game.stillness-detective.blurb": {
+   "en": "An offline detective puzzle set in five small rooms, with no ads and no account.",
+   "text": "以五个小房间为场景的离线侦探解谜，无广告，无需账号。"
+  },
+  "game.difficult-guest.type": {
+   "en": "Conversation story game",
+   "text": "对话故事游戏"
+  },
+  "game.difficult-guest.blurb": {
+   "en": "A free, offline conversation story game set at a late-night tea stall, with no ads and no account.",
+   "text": "以深夜茶摊为场景的免费离线对话故事游戏，无广告，无需账号。"
+  },
+  "game.gateless-gate.type": {
+   "en": "Koan puzzle game",
+   "text": "公案解谜游戏"
+  },
+  "game.gateless-gate.blurb": {
+   "en": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account.",
+   "text": "Gateless Gate是一款离线公案解谜游戏，有24个原创房间，无广告，无需账号。"
+  },
+  "game.karma-ripples.type": {
+   "en": "Cause and effect puzzle",
+   "text": "因果谜题"
+  },
+  "game.karma-ripples.blurb": {
+   "en": "An offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account.",
+   "text": "以一座村庄广场为场景的离线因果谜题，有63个原创场景，无广告，无需账号。"
+  },
+  "game.dust-and-gold.type": {
+   "en": "Tile placement puzzle",
+   "text": "拼块摆放谜题"
+  },
+  "game.dust-and-gold.blurb": {
+   "en": "Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers.",
+   "text": "Dust and Gold是一款离线拼块摆放谜题，有60座花园，无广告，无需账号，不计时。"
+  },
+  "game.pneuma.type": {
+   "en": "Kite flying game",
+   "text": "放风筝游戏"
+  },
+  "game.pneuma.blurb": {
+   "en": "A free, offline kite flying game with 60 original courses, no ads and no account.",
+   "text": "免费离线的放风筝游戏，有60条原创路线，无广告，无需账号。"
+  },
+  "game.empty-boat.type": {
+   "en": "Boat steering game",
+   "text": "划船游戏"
+  },
+  "game.empty-boat.blurb": {
+   "en": "An offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account.",
+   "text": "离线划船游戏，你驾着一只小船顺流而下，穿过六十段河道，无广告，无需账号。"
+  },
+  "game.slowstep.type": {
+   "en": "Walking drawing game",
+   "text": "行走绘画游戏"
+  },
+  "game.slowstep.blurb": {
+   "en": "An offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape.",
+   "text": "离线行走绘画游戏，每只脚落地时点按Step，每一步都会在水墨风景上留下一道笔触。"
+  },
+  "game.note-and-dissolve.type": {
+   "en": "Sorting puzzle game",
+   "text": "整理归类谜题"
+  },
+  "game.note-and-dissolve.blurb": {
+   "en": "Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads.",
+   "text": "Note & Dissolve是一款以安静庭院为场景的离线整理归类谜题游戏，无需账号，无广告。"
+  },
+  "game.second-arrow.type": {
+   "en": "Tap reaction puzzle",
+   "text": "点按反应谜题"
+  },
+  "game.second-arrow.blurb": {
+   "en": "An offline tap puzzle with 60 stages, no account and no ads.",
+   "text": "离线点按谜题，有60个关卡，无需账号，无广告。"
+  },
+  "game.unfollow.type": {
+   "en": "Crowd walking game",
+   "text": "人群行走游戏"
+  },
+  "game.unfollow.blurb": {
+   "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
+   "text": "免费离线的60秒行走游戏，场景是一条虚构的夜市街道，无广告，无内购，无需账号。"
+  }
+ }
+}

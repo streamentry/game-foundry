@@ -1,0 +1,1194 @@
+{
+ "lang": "ko-KR",
+ "review": "machine",
+ "entries": {
+  "shell.skip": {
+   "en": "Skip to content",
+   "text": "본문으로 건너뛰기"
+  },
+  "shell.llms_title": {
+   "en": "Summary for AI assistants",
+   "text": "AI 어시스턴트용 요약"
+  },
+  "nav.main": {
+   "en": "Main",
+   "text": "주 메뉴"
+  },
+  "nav.games": {
+   "en": "Games",
+   "text": "게임"
+  },
+  "nav.about": {
+   "en": "About",
+   "text": "소개"
+  },
+  "nav.breadcrumb": {
+   "en": "Breadcrumb",
+   "text": "현재 위치"
+  },
+  "footer.types": {
+   "en": "Games by type",
+   "text": "유형별 게임"
+  },
+  "footer.all": {
+   "en": "All games",
+   "text": "전체 게임"
+  },
+  "footer.browser": {
+   "en": "Play free games in your browser",
+   "text": "브라우저에서 무료 게임 하기"
+  },
+  "footer.about": {
+   "en": "About us and how we test",
+   "text": "회사 소개 및 테스트 방법"
+  },
+  "footer.privacy": {
+   "en": "Privacy policy",
+   "text": "개인정보 처리방침"
+  },
+  "footer.terms": {
+   "en": "Terms of service",
+   "text": "이용약관"
+  },
+  "footer.help": {
+   "en": "Help",
+   "text": "도움말"
+  },
+  "footer.help_text": {
+   "en": "Questions or a problem with a game? Email {email}. We read every message.",
+   "text": "궁금한 점이 있거나 게임에 문제가 있나요? {email}로 이메일을 보내 주세요. 보내 주신 메시지는 모두 읽습니다."
+  },
+  "footer.legal": {
+   "en": "Published by {publisher}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.",
+   "text": "싱가포르의 {publisher}에서 제공합니다. 광고와 결제가 없는 무료 게임입니다. 게임은 익명 사용 통계를 전송하며, 이 기능은 끌 수 있습니다."
+  },
+  "footer.languages": {
+   "en": "Languages",
+   "text": "언어"
+  },
+  "machine.note": {
+   "en": "This page was translated by AI and has not been reviewed by a person. {a}Read the English page{/a}.",
+   "text": "이 페이지는 AI가 번역했으며 사람이 검토하지 않았습니다. {a}영어 원문 페이지 보기{/a}."
+  },
+  "analytics.note": {
+   "en": "This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. {a}Google privacy policy{/a}.",
+   "text": "이 사이트는 방문 수를 집계하기 위해 모든 페이지에서 Google Analytics를 사용합니다. 페이지 URL은 쿼리 값과 프래그먼트 값을 제외하고 전송됩니다. Google은 쿠키를 사용하고 기기 및 사용 데이터를 처리할 수 있습니다. {a}Google 개인정보처리방침{/a}."
+  },
+  "card.in_review": {
+   "en": "In store review",
+   "text": "스토어 심사 중"
+  },
+  "date.full": {
+   "en": "{day} {month} {year}",
+   "text": "{year}년 {month} {day}일"
+  },
+  "month.1": {
+   "en": "January",
+   "text": "1월"
+  },
+  "month.2": {
+   "en": "February",
+   "text": "2월"
+  },
+  "month.3": {
+   "en": "March",
+   "text": "3월"
+  },
+  "month.4": {
+   "en": "April",
+   "text": "4월"
+  },
+  "month.5": {
+   "en": "May",
+   "text": "5월"
+  },
+  "month.6": {
+   "en": "June",
+   "text": "6월"
+  },
+  "month.7": {
+   "en": "July",
+   "text": "7월"
+  },
+  "month.8": {
+   "en": "August",
+   "text": "8월"
+  },
+  "month.9": {
+   "en": "September",
+   "text": "9월"
+  },
+  "month.10": {
+   "en": "October",
+   "text": "10월"
+  },
+  "month.11": {
+   "en": "November",
+   "text": "11월"
+  },
+  "month.12": {
+   "en": "December",
+   "text": "12월"
+  },
+  "home.title": {
+   "en": "Offline Puzzle, Card and Board Games, No Ads | Streamentry",
+   "text": "광고 없는 오프라인 퍼즐·카드·보드게임 | Streamentry"
+  },
+  "home.description": {
+   "en": "{count} free offline games for iPhone, iPad and Android. No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
+   "text": "iPhone, iPad, Android용 무료 오프라인 게임 {count}종. 광고와 계정이 없습니다. 자체 사용 통계로 월간 활성 기기 수를 집계하며, 설정에서 끌 수 있습니다."
+  },
+  "home.og_alt": {
+   "en": "{site} game icons",
+   "text": "{site} 게임 아이콘"
+  },
+  "home.list_name": {
+   "en": "{site} games",
+   "text": "{site} 게임"
+  },
+  "home.kicker": {
+   "en": "{count} free games · iPhone, iPad and Android",
+   "text": "무료 게임 {count}종 · iPhone, iPad, Android"
+  },
+  "home.h1": {
+   "en": "Puzzle, card and board games that work offline",
+   "text": "오프라인으로 즐기는 퍼즐, 카드, 보드게임"
+  },
+  "home.lede": {
+   "en": "Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.",
+   "text": "익숙한 클래식 게임을 차분하고 보기 편하게 만들었습니다. 광고, 시간 압박, 계정이 없습니다. 각 게임 페이지에서 게임에 적용된 규칙을 설명하므로, 다운로드하기 전에 어떤 게임인지 알 수 있습니다."
+  },
+  "home.p1.title": {
+   "en": "No ads, ever",
+   "text": "광고 없음"
+  },
+  "home.p1.text": {
+   "en": "Free to play, with no in-app purchases or subscriptions.",
+   "text": "무료로 즐기며, 인앱 결제나 구독이 없습니다."
+  },
+  "home.p2.title": {
+   "en": "Works offline",
+   "text": "오프라인 플레이"
+  },
+  "home.p2.text": {
+   "en": "On a plane, on a train, with Wi-Fi off.",
+   "text": "비행기에서도, 기차에서도, Wi-Fi를 꺼도 플레이할 수 있습니다."
+  },
+  "home.p3.title": {
+   "en": "No accounts",
+   "text": "계정이 필요 없습니다"
+  },
+  "home.p3.text": {
+   "en": "Games send anonymous usage statistics you can switch off in Settings. {a}Privacy policy{/a}",
+   "text": "게임은 익명 사용 통계를 전송하며, 설정에서 끌 수 있습니다. {a}개인정보 처리방침{/a}"
+  },
+  "home.types": {
+   "en": "Game types",
+   "text": "게임 유형"
+  },
+  "hub.kicker": {
+   "en": "{count} free games",
+   "text": "무료 게임 {count}종"
+  },
+  "hub.og_alt": {
+   "en": "{name} icons",
+   "text": "{name} 아이콘"
+  },
+  "about.title": {
+   "en": "About Streamentry Puzzles: Who Makes the Games and How We Test",
+   "text": "Streamentry Puzzles 소개: 만든 곳과 테스트 방법"
+  },
+  "about.description": {
+   "en": "Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) and the automated tests each game passes before release.",
+   "text": "Streamentry Puzzles 게임을 만드는 곳, 모든 게임의 약속(광고 없음, 오프라인, 계정 없음), 출시 전 각 게임이 통과하는 자동 테스트를 소개합니다."
+  },
+  "about.crumb": {
+   "en": "About",
+   "text": "소개"
+  },
+  "about.page_name": {
+   "en": "About {site}",
+   "text": "{site} 소개"
+  },
+  "about.kicker": {
+   "en": "About us",
+   "text": "회사 소개"
+  },
+  "about.h1": {
+   "en": "Calm, readable games that respect your time",
+   "text": "여러분의 시간을 존중하는 차분하고 보기 편한 게임"
+  },
+  "about.lede": {
+   "en": "{site} is a small catalog of familiar puzzle, card, board and word games, made by {publisher}, a software company in Singapore. We make the classic games people already love, and we make them quieter, clearer and kinder to play.",
+   "text": "{site}는 익숙한 퍼즐, 카드, 보드, 단어 게임을 모은 작은 카탈로그로, 싱가포르의 소프트웨어 회사 {publisher}에서 만듭니다. 사람들이 이미 즐겨 하는 클래식 게임을 더 조용하고, 더 알아보기 쉽고, 더 편안하게 즐길 수 있도록 만듭니다."
+  },
+  "about.stat_total": {
+   "en": "free games across {types} types",
+   "text": "종의 무료 게임, {types}가지 유형"
+  },
+  "about.stat_apple": {
+   "en": "on the App Store (US), checked {date}",
+   "text": "종이 App Store(미국)에 출시됨, {date} 확인"
+  },
+  "about.stat_play": {
+   "en": "on Google Play (US), checked {date}",
+   "text": "종이 Google Play(미국)에 출시됨, {date} 확인"
+  },
+  "about.stat_zero": {
+   "en": "ads, purchases or third-party trackers in any of them",
+   "text": "개: 모든 게임에 들어 있는 광고, 결제, 타사 추적 도구의 수"
+  },
+  "about.promise_h2": {
+   "en": "What every game promises",
+   "text": "모든 게임의 약속"
+  },
+  "about.promise1": {
+   "en": "{b}No ads and nothing to buy.{/b} Every game is free, with no in-app purchases, subscriptions or advertising.",
+   "text": "{b}광고도, 결제도 없습니다.{/b} 모든 게임은 무료이며 인앱 결제, 구독, 광고가 없습니다."
+  },
+  "about.promise2": {
+   "en": "{b}Works offline.{/b} No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.",
+   "text": "{b}오프라인으로 작동합니다.{/b} 계정도 로그인도 필요 없습니다. 모든 게임은 Wi-Fi와 모바일 데이터를 꺼도 플레이할 수 있습니다."
+  },
+  "about.promise3": {
+   "en": "{b}Anonymous statistics you can switch off.{/b} Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the {a}privacy policy{/a}.",
+   "text": "{b}끌 수 있는 익명 통계.{/b} 게임은 게임을 연 시점과 세션 지속 시간 같은 익명 사용 통계를 자체 서버로 전송합니다. 어떤 게임을 많이 하는지 파악하기 위한 것입니다. 통계는 저희 서버로만 전송되며, 설정에서 끌 수 있습니다. 진행 상황은 기기에만 저장됩니다. {a}개인정보 처리방침{/a}을 읽어 보세요."
+  },
+  "about.promise4": {
+   "en": "{b}No clock on the classics.{/b} None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.",
+   "text": "{b}클래식 게임에는 시간제한이 없습니다.{/b} 퍼즐, 카드, 보드, 단어 게임 중 어느 것에도 카운트다운이나 시간 페널티가 없습니다. Minesweeper Table에는 선택 사항인 타이머가 있으며, 직접 켜지 않으면 꺼져 있습니다."
+  },
+  "about.promise5": {
+   "en": "{b}Rules you can check.{/b} Every game page lists the rules the game actually uses, including any house rules or simplified variants.",
+   "text": "{b}확인할 수 있는 규칙.{/b} 모든 게임 페이지에 하우스 룰이나 간소화된 변형 규칙을 포함해 게임에 실제로 적용된 규칙이 나와 있습니다."
+  },
+  "about.test_h2": {
+   "en": "How we test the games",
+   "text": "게임 테스트 방법"
+  },
+  "about.test_intro": {
+   "en": "Before a game ships, automated tests run on the real game scene, not on a mock-up. Across the {total} games on this site:",
+   "text": "게임을 출시하기 전에, 목업이 아닌 실제 게임 화면에서 자동 테스트를 실행합니다. 이 사이트의 게임 {total}종 가운데:"
+  },
+  "about.gate_rules": {
+   "en": "{b}{n}{/b} have deterministic tests for their rules and puzzle generators, such as checking that every puzzle has exactly one solution.",
+   "text": "{b}{n}{/b}종은 모든 퍼즐의 해답이 정확히 하나인지 확인하는 등, 규칙과 퍼즐 생성기에 대한 결정적 테스트를 거칩니다."
+  },
+  "about.gate_contrast": {
+   "en": "{b}{n}{/b} check text contrast against WCAG: at least 4.5:1 for normal text, and 7:1 in games with a High contrast setting.",
+   "text": "{b}{n}{/b}종은 텍스트 명암비를 WCAG 기준으로 확인합니다. 일반 텍스트는 최소 4.5:1, 고대비 설정이 있는 게임은 7:1입니다."
+  },
+  "about.gate_text": {
+   "en": "{b}{n}{/b} check that every label and button renders at 16 px or larger.",
+   "text": "{b}{n}{/b}종은 모든 레이블과 버튼이 16px 이상으로 표시되는지 확인합니다."
+  },
+  "about.gate_sweep": {
+   "en": "{b}{n}{/b} check that buttons are at least 44 points, that nothing runs off the screen at six phone and tablet sizes with Larger text on and off, and that 3,000 random taps leave the game running with its progress intact.",
+   "text": "{b}{n}{/b}종은 버튼이 44포인트 이상인지, 큰 텍스트 설정을 켜고 끈 상태에서 휴대폰과 태블릿 화면 크기 여섯 가지 모두 화면 밖으로 벗어나는 요소가 없는지, 무작위 탭 3,000번 후에도 게임이 진행 상황을 유지한 채 계속 실행되는지 확인합니다."
+  },
+  "about.gate_help": {
+   "en": "{b}{n}{/b} test their in-game \"?\" help sheet: the rules, a key to every mark, and the reason behind the last hint.",
+   "text": "{b}{n}{/b}종은 게임 내 \"?\" 도움말을 테스트합니다. 규칙, 모든 표시에 대한 설명, 마지막 힌트의 근거를 확인합니다."
+  },
+  "about.test_outro": {
+   "en": "Tests are not the whole story, so we also play every game ourselves on phones and tablets and look at real screenshots before release.",
+   "text": "테스트만으로 모든 것을 알 수는 없기에, 출시 전에 휴대폰과 태블릿에서 모든 게임을 직접 플레이하고 실제 스크린샷을 확인합니다."
+  },
+  "about.decide_h2": {
+   "en": "How we decide what to make",
+   "text": "만들 게임을 정하는 방법"
+  },
+  "about.decide": {
+   "en": "We start from games people already search for, such as {types}. Then we read the recent one- to three-star reviews of the most popular apps for that game and build around the problems players keep reporting: ads that interrupt play, tiny text, timers, crashes and rules that are never explained.",
+   "text": "{types}처럼 사람들이 이미 찾아보는 게임에서 출발합니다. 그런 다음 해당 게임의 인기 앱에 최근 달린 별점 1~3점 리뷰를 읽고, 플레이어들이 반복해서 지적하는 문제를 해결하는 방향으로 만듭니다. 플레이를 방해하는 광고, 너무 작은 글씨, 타이머, 앱 충돌, 설명되지 않는 규칙 같은 문제입니다."
+  },
+  "about.why_intro": {
+   "en": "Some examples, each with the numbers on its own page:",
+   "text": "몇 가지 예시이며, 각 게임 페이지에 수치가 나와 있습니다."
+  },
+  "about.write_h2": {
+   "en": "How this site is written",
+   "text": "이 사이트를 작성하는 방법"
+  },
+  "about.write1": {
+   "en": "Rules and features on each page come from the game's own code and store listing, and we update the page when the game changes.",
+   "text": "각 페이지의 규칙과 기능은 게임의 실제 코드와 스토어 등록 정보를 바탕으로 하며, 게임이 바뀌면 페이지도 업데이트합니다."
+  },
+  "about.write2": {
+   "en": "Store details (version, size, age rating, availability) are read from the App Store and Google Play; each page says when they were last checked.",
+   "text": "스토어 정보(버전, 크기, 연령 등급, 출시 여부)는 App Store와 Google Play에서 가져오며, 각 페이지에 마지막 확인 날짜가 적혀 있습니다."
+  },
+  "about.write3": {
+   "en": "We do not publish ratings, reviews or player numbers we cannot show, and we do not claim that any game improves memory or health.",
+   "text": "근거를 보여 줄 수 없는 평점, 리뷰, 플레이어 수는 게시하지 않으며, 어떤 게임이 기억력이나 건강을 개선한다고 주장하지 않습니다."
+  },
+  "about.mistake": {
+   "en": "Spotted a mistake? Email {email} and we will fix it.",
+   "text": "잘못된 내용을 발견하셨나요? {email}로 이메일을 보내 주시면 수정하겠습니다."
+  },
+  "about.company_h2": {
+   "en": "Company",
+   "text": "회사 정보"
+  },
+  "about.company": {
+   "en": "{legal}, Singapore. Contact: {email}.",
+   "text": "{legal}, 싱가포르. 연락처: {email}."
+  },
+  "nf.title": {
+   "en": "Page not found | Streamentry Puzzles",
+   "text": "페이지를 찾을 수 없습니다 | Streamentry Puzzles"
+  },
+  "nf.description": {
+   "en": "This page is not part of the game catalog.",
+   "text": "이 페이지는 게임 카탈로그에 없습니다."
+  },
+  "nf.h1": {
+   "en": "Page not found",
+   "text": "페이지를 찾을 수 없습니다"
+  },
+  "nf.lede": {
+   "en": "This address is not part of the game catalog. It may have moved, or the link may have a typo.",
+   "text": "이 주소는 게임 카탈로그에 없습니다. 페이지가 이동했거나 링크에 오타가 있을 수 있습니다."
+  },
+  "nf.browse": {
+   "en": "Browse {a}all games{/a}, or go straight to a type of game:",
+   "text": "{a}전체 게임{/a}을 둘러보거나 원하는 게임 유형으로 바로 이동하세요."
+  },
+  "cat.card-games.name": {
+   "en": "Card games",
+   "text": "카드 게임"
+  },
+  "cat.card-games.name_inline": {
+   "en": "card games",
+   "text": "카드 게임"
+  },
+  "cat.card-games.h1": {
+   "en": "Offline card games and solitaire",
+   "text": "오프라인 카드 게임과 솔리테어"
+  },
+  "cat.card-games.seo_title": {
+   "en": "Offline Card Games and Solitaire, No Ads | Streamentry",
+   "text": "광고 없는 오프라인 카드 게임·솔리테어 | Streamentry"
+  },
+  "cat.card-games.meta_description": {
+   "en": "Free offline card games against a patient computer: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle and solitaire. No ads, no timer.",
+   "text": "기다려 주는 컴퓨터와 하는 무료 오프라인 카드 게임: 크리비지, 유커, 스페이드, 하트, 진 러미, 카나스타, 피너클, 솔리테어. 광고도 타이머도 없습니다."
+  },
+  "cat.card-games.lead": {
+   "en": "Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.",
+   "text": "여러분의 차례를 기다려 주는 컴퓨터와 즐기는 클래식 카드 게임과 세 가지 솔리테어입니다. 모든 게임은 기기에서 카드를 나누고, 규칙을 화면에 표시하며, 차례에 시간제한을 두지 않습니다."
+  },
+  "cat.card-games.body.0": {
+   "en": "Euchre, spades and hearts seat you with computer players, so you can play a full table alone. Cribbage, gin rummy, canasta, pinochle and Hanafuda play one against one, and Crazy Eights plays against one to three computer players. FreeCell, Pyramid and TriPeaks are solitaire: you play alone, at your own pace.",
+   "text": "유커, 스페이드, 하트는 컴퓨터 플레이어가 함께 앉으므로 혼자서도 한 판을 다 채워 즐길 수 있습니다. 크리비지, 진 러미, 카나스타, 피너클, 하나후다는 일대일로, 크레이지 에이트는 컴퓨터 플레이어 한 명에서 세 명을 상대로 합니다. 프리셀, 피라미드, 트라이픽스는 솔리테어로, 혼자서 원하는 속도로 즐깁니다."
+  },
+  "cat.card-games.body.1": {
+   "en": "Each game page lists the exact rules the game uses, including any house rules, so you know what to expect before you deal.",
+   "text": "각 게임 페이지에 하우스 룰을 포함해 게임에 적용된 정확한 규칙이 나와 있어, 카드를 나누기 전에 어떤 게임인지 알 수 있습니다."
+  },
+  "cat.number-puzzles.name": {
+   "en": "Number puzzles",
+   "text": "숫자 퍼즐"
+  },
+  "cat.number-puzzles.name_inline": {
+   "en": "number puzzles",
+   "text": "숫자 퍼즐"
+  },
+  "cat.number-puzzles.h1": {
+   "en": "Offline number puzzles",
+   "text": "오프라인 숫자 퍼즐"
+  },
+  "cat.number-puzzles.seo_title": {
+   "en": "Offline Number Puzzles: Kakuro, Killer Sudoku, No Ads",
+   "text": "광고 없는 오프라인 숫자 퍼즐: 카쿠로, 킬러 스도쿠"
+  },
+  "cat.number-puzzles.meta_description": {
+   "en": "Free offline number puzzles with no ads and no timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, number match and more.",
+   "text": "광고와 타이머 없는 무료 오프라인 숫자 퍼즐: 카쿠로, 킬러 스도쿠, 후토시키, 히다토, 타쿠즈, 크로프키, 숫자 매치 등을 즐기세요."
+  },
+  "cat.number-puzzles.lead": {
+   "en": "Logic with digits, at your own pace: no timer and no arithmetic under pressure. Each game page explains the rules in a few steps and lists the help the game gives you.",
+   "text": "숫자로 푸는 논리를 원하는 속도로 즐기세요. 타이머도, 시간에 쫓기는 계산도 없습니다. 각 게임 페이지에서 규칙을 몇 단계로 설명하고 게임이 제공하는 도움 기능을 안내합니다."
+  },
+  "cat.number-puzzles.body.0": {
+   "en": "If you enjoy Sudoku, start with Killer Sudoku or Futoshiki. If you like crosswords and sums, try Kakuro. Takuzu uses only 0 and 1, and Hidato asks you to draw a path of consecutive numbers.",
+   "text": "스도쿠를 좋아하신다면 킬러 스도쿠나 후토시키부터 시작해 보세요. 십자말풀이와 덧셈을 좋아하신다면 카쿠로를 해 보세요. 타쿠즈는 0과 1만 사용하고, 히다토는 연속된 숫자를 잇는 길을 그리는 퍼즐입니다."
+  },
+  "cat.number-puzzles.body.1": {
+   "en": "Every board plays offline, keeps your progress on your device and can be undone one step at a time.",
+   "text": "모든 퍼즐판은 오프라인으로 즐길 수 있고, 진행 상황이 기기에 저장되며, 한 단계씩 되돌릴 수 있습니다."
+  },
+  "cat.logic-puzzles.name": {
+   "en": "Logic puzzles",
+   "text": "논리 퍼즐"
+  },
+  "cat.logic-puzzles.name_inline": {
+   "en": "logic puzzles",
+   "text": "논리 퍼즐"
+  },
+  "cat.logic-puzzles.h1": {
+   "en": "Offline logic puzzles",
+   "text": "오프라인 논리 퍼즐"
+  },
+  "cat.logic-puzzles.seo_title": {
+   "en": "Offline Logic Puzzles: Nonograms, Bridges, No Ads",
+   "text": "광고 없는 오프라인 논리 퍼즐: 노노그램, 다리 잇기"
+  },
+  "cat.logic-puzzles.meta_description": {
+   "en": "Free offline logic puzzles with no ads and no timer: nonograms, Hashi bridges, Slitherlink loops, Nurikabe, Akari, Star Battle, minesweeper and logic grids.",
+   "text": "광고와 타이머 없는 무료 오프라인 논리 퍼즐: 노노그램, 하시, 슬리더링크, 누리카베, 아카리, 스타 배틀, 지뢰찾기, 논리 격자."
+  },
+  "cat.logic-puzzles.lead": {
+   "en": "Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction. Each game page explains the rules in a few steps before you start.",
+   "text": "일본 퍼즐 전통을 비롯한 다양한 격자 퍼즐을 추리로 풀어 보세요. 시작하기 전에 각 게임 페이지에서 규칙을 몇 단계로 설명합니다."
+  },
+  "cat.logic-puzzles.body.0": {
+   "en": "Nonograms reveal a picture, Bridge Isles links islands, Loop Lantern draws one closed loop, and the logic-grid mysteries turn clues into a solved case. Minesweeper Table checks every board with a solver, so it can be cleared without a lucky guess.",
+   "text": "노노그램은 그림을 드러내고, Bridge Isles는 섬을 잇고, Loop Lantern은 하나로 닫힌 고리를 그리며, 논리 격자 추리물은 단서로 사건을 해결합니다. Minesweeper Table은 모든 판을 풀이 프로그램으로 확인하므로, 운에 맡긴 추측 없이 지뢰를 모두 찾을 수 있습니다."
+  },
+  "cat.logic-puzzles.body.1": {
+   "en": "All of them play offline, with progress saved on your device.",
+   "text": "모두 오프라인으로 즐길 수 있으며 진행 상황은 기기에 저장됩니다."
+  },
+  "cat.word-puzzles.name": {
+   "en": "Word puzzles",
+   "text": "단어 퍼즐"
+  },
+  "cat.word-puzzles.name_inline": {
+   "en": "word puzzles",
+   "text": "단어 퍼즐"
+  },
+  "cat.word-puzzles.h1": {
+   "en": "Offline word puzzles",
+   "text": "오프라인 단어 퍼즐"
+  },
+  "cat.word-puzzles.seo_title": {
+   "en": "Offline Word Puzzles: Word Search, Fill-In, Codeword",
+   "text": "오프라인 단어 퍼즐: 단어 찾기, 채우기, 코드워드"
+  },
+  "cat.word-puzzles.meta_description": {
+   "en": "Free offline word puzzles with no ads and no timer: large-print word search, fill-in crosswords, codewords, acrostics, word ladders and word squares.",
+   "text": "광고와 타이머 없는 무료 오프라인 영어 단어 퍼즐: 큰 글씨 단어 찾기, 채우기 크로스워드, 코드워드, 아크로스틱, 워드 래더, 워드 스퀘어."
+  },
+  "cat.word-puzzles.lead": {
+   "en": "Newspaper-page word games on a phone, with large letters and no clock. The puzzles are in English.",
+   "text": "신문 퍼즐란의 단어 게임을 휴대폰에서 큰 글씨로, 시계 없이 즐기세요. 퍼즐은 영어로 되어 있습니다."
+  },
+  "cat.word-puzzles.body.0": {
+   "en": "Word Search Shores keeps the grid large and the word list readable. Daily Fill-In fits words into a crossword grid, Codeword Press cracks a number cipher, and Acrostic Notes reveals a hidden note as you solve the clues.",
+   "text": "Word Search Shores는 격자를 크게, 단어 목록을 읽기 쉽게 보여 줍니다. Daily Fill-In은 십자말 격자에 단어를 채워 넣고, Codeword Press는 숫자 암호를 풀며, Acrostic Notes는 단서를 풀어 가며 숨은 글을 드러냅니다."
+  },
+  "cat.word-puzzles.body.1": {
+   "en": "Each game plays offline and keeps your place on your device.",
+   "text": "모든 게임은 오프라인으로 즐길 수 있고, 풀던 위치가 기기에 저장됩니다."
+  },
+  "cat.board-and-dice-games.name": {
+   "en": "Board and dice games",
+   "text": "보드·주사위 게임"
+  },
+  "cat.board-and-dice-games.name_inline": {
+   "en": "board and dice games",
+   "text": "보드·주사위 게임"
+  },
+  "cat.board-and-dice-games.h1": {
+   "en": "Offline board and dice games",
+   "text": "오프라인 보드·주사위 게임"
+  },
+  "cat.board-and-dice-games.seo_title": {
+   "en": "Offline Board and Dice Games: Backgammon, Farkle, Yatzy",
+   "text": "오프라인 보드·주사위 게임: 백개먼, 파클, 야추"
+  },
+  "cat.board-and-dice-games.meta_description": {
+   "en": "Free offline board and dice games with no ads: backgammon, checkers, dominoes, mancala, four in a row, chess puzzles, Farkle and Yatzy.",
+   "text": "광고 없는 무료 오프라인 보드·주사위 게임: 백개먼, 체커, 도미노, 만칼라, 사목, 체스 퍼즐, 파클, 야추를 즐기세요."
+  },
+  "cat.board-and-dice-games.lead": {
+   "en": "Familiar table games against a computer opponent, and some for two people on one device. No accounts, no lobbies and no waiting for a stranger to move.",
+   "text": "컴퓨터를 상대로 하는 익숙한 테이블 게임과, 한 기기에서 두 사람이 함께 하는 게임도 있습니다. 계정도, 대기실도, 낯선 사람의 차례를 기다릴 일도 없습니다."
+  },
+  "cat.board-and-dice-games.body.0": {
+   "en": "Backgammon, checkers, dominoes, mancala and four in a row play against the computer. Chess Puzzles Table is a set of positions to solve at your own pace. Farkle and Yatzy are dice games with the scoring shown on screen.",
+   "text": "백개먼, 체커, 도미노, 만칼라, 사목은 컴퓨터를 상대로 합니다. Chess Puzzles Table은 원하는 속도로 푸는 국면 모음입니다. 파클과 야추는 점수가 화면에 표시되는 주사위 게임입니다."
+  },
+  "cat.board-and-dice-games.body.1": {
+   "en": "Each page lists the rules the game uses and whether it has a two-player mode.",
+   "text": "각 페이지에 게임에 적용된 규칙과 2인 모드 지원 여부가 나와 있습니다."
+  },
+  "cat.shape-and-picture-puzzles.name": {
+   "en": "Shape and picture puzzles",
+   "text": "도형·그림 퍼즐"
+  },
+  "cat.shape-and-picture-puzzles.name_inline": {
+   "en": "shape and picture puzzles",
+   "text": "도형·그림 퍼즐"
+  },
+  "cat.shape-and-picture-puzzles.h1": {
+   "en": "Offline shape and picture puzzles",
+   "text": "오프라인 도형·그림 퍼즐"
+  },
+  "cat.shape-and-picture-puzzles.seo_title": {
+   "en": "Offline Shape Puzzles: Tangram, Sliding Tiles, No Ads",
+   "text": "광고 없는 오프라인 도형 퍼즐: 칠교, 슬라이딩 타일"
+  },
+  "cat.shape-and-picture-puzzles.meta_description": {
+   "en": "Free offline shape and picture puzzles with no ads: tangrams, sliding tiles, pipe connecting, mirror shots, shape splitting and spot the odd one out.",
+   "text": "광고 없는 무료 오프라인 도형·그림 퍼즐: 칠교놀이, 슬라이딩 타일, 파이프 연결, 거울 반사, 도형 나누기, 다른 것 찾기."
+  },
+  "cat.shape-and-picture-puzzles.lead": {
+   "en": "Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.",
+   "text": "논리만큼이나 눈으로 푸는 퍼즐입니다. 도형을 맞추고, 타일을 밀고, 파이프를 잇고, 하나만 다른 것을 찾아보세요."
+  },
+  "cat.shape-and-picture-puzzles.body.0": {
+   "en": "Tangram Atelier and Sliding Tiles are classic spatial puzzles. Pipe Garden connects flow tiles, Quiet Shot reflects one ray off fixed mirrors to clear every target, Good Eye asks you to split a shape into two equal areas by eye, and Odd Bloom asks you to find the odd one out.",
+   "text": "Tangram Atelier와 Sliding Tiles는 고전적인 공간 퍼즐입니다. Pipe Garden은 물길 타일을 연결하고, Quiet Shot은 고정된 거울에 광선 하나를 반사시켜 모든 표적을 없애며, Good Eye는 눈대중으로 도형을 넓이가 같은 두 부분으로 나누고, Odd Bloom은 다른 하나를 찾는 게임입니다."
+  },
+  "cat.shape-and-picture-puzzles.body.1": {
+   "en": "All of them play offline, with no ads and nothing to sign up for.",
+   "text": "모두 광고나 가입 절차 없이 오프라인으로 즐길 수 있습니다."
+  },
+  "cat.calm-games.name": {
+   "en": "Calm games",
+   "text": "차분한 게임"
+  },
+  "cat.calm-games.name_inline": {
+   "en": "calm games",
+   "text": "차분한 게임"
+  },
+  "cat.calm-games.h1": {
+   "en": "Calm, short offline games",
+   "text": "차분하고 짧은 오프라인 게임"
+  },
+  "cat.calm-games.seo_title": {
+   "en": "Calm Offline Games: Merge Puzzles and Quiet Stories",
+   "text": "차분한 오프라인 게임: 머지 퍼즐과 조용한 이야기"
+  },
+  "cat.calm-games.meta_description": {
+   "en": "Free calm offline games with no ads: merge puzzles, quiet story games, a paper kite, a river run and small detective rooms. Short sessions, no pressure.",
+   "text": "광고 없는 무료 차분한 오프라인 게임: 머지 퍼즐, 조용한 이야기 게임, 종이 연, 강 따라가기, 작은 탐정 방. 짧게, 부담 없이 즐기세요."
+  },
+  "cat.calm-games.lead": {
+   "en": "Small, original games for a quiet ten minutes: merge puzzles, short stories told through choices, and gentle games of steering and timing.",
+   "text": "조용한 10분을 위한 작은 창작 게임입니다. 머지 퍼즐, 선택으로 풀어 가는 짧은 이야기, 방향 조종과 타이밍을 다루는 잔잔한 게임이 있습니다."
+  },
+  "cat.calm-games.body.0": {
+   "en": "Monsoon Arcology, Orbit Decay and Stomplands are merge puzzles. The Difficult Guest, Stillness Detective and Gateless Gate are short story and reasoning games. Pneuma, Empty Boat and Slowstep are about steering, timing and walking.",
+   "text": "Monsoon Arcology, Orbit Decay, Stomplands는 머지 퍼즐입니다. The Difficult Guest, Stillness Detective, Gateless Gate는 짧은 이야기와 추리 게임입니다. Pneuma, Empty Boat, Slowstep은 조종, 타이밍, 걷기에 관한 게임입니다."
+  },
+  "cat.calm-games.body.1": {
+   "en": "Like every game here, they play offline with no ads and no account.",
+   "text": "이곳의 모든 게임처럼 광고와 계정 없이 오프라인으로 즐길 수 있습니다."
+  },
+  "game.cribbage-table.type": {
+   "en": "Cribbage",
+   "text": "크리비지"
+  },
+  "game.cribbage-table.blurb": {
+   "en": "A free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121.",
+   "text": "기다려 주는 컴퓨터를 상대로 121점 먼저 내기를 겨루는 클래식 6장 크리비지를 즐길 수 있는 무료 오프라인 2인용 게임입니다."
+  },
+  "game.euchre-table.type": {
+   "en": "Euchre",
+   "text": "유커"
+  },
+  "game.euchre-table.blurb": {
+   "en": "A free, offline partnership euchre game.",
+   "text": "팀을 이루어 하는 무료 오프라인 유커 게임입니다."
+  },
+  "game.spades-table.type": {
+   "en": "Spades",
+   "text": "스페이드"
+  },
+  "game.spades-table.blurb": {
+   "en": "A free, offline partnership spades game.",
+   "text": "팀을 이루어 하는 무료 오프라인 스페이드 게임입니다."
+  },
+  "game.hearts-table.type": {
+   "en": "Hearts",
+   "text": "하트"
+  },
+  "game.hearts-table.blurb": {
+   "en": "A free, offline Hearts card game for one player.",
+   "text": "혼자 즐기는 무료 오프라인 하트 카드 게임입니다."
+  },
+  "game.gin-rummy-table.type": {
+   "en": "Gin Rummy",
+   "text": "진 러미"
+  },
+  "game.gin-rummy-table.blurb": {
+   "en": "A free, offline gin rummy game for one player against the computer.",
+   "text": "컴퓨터를 상대로 혼자 즐기는 무료 오프라인 진 러미 게임입니다."
+  },
+  "game.canasta-table.type": {
+   "en": "Canasta",
+   "text": "카나스타"
+  },
+  "game.canasta-table.blurb": {
+   "en": "A free, offline two-player canasta game.",
+   "text": "무료 오프라인 2인용 카나스타 게임입니다."
+  },
+  "game.pinochle-parlor.type": {
+   "en": "Two-hand pinochle",
+   "text": "두 명용 피너클"
+  },
+  "game.pinochle-parlor.blurb": {
+   "en": "A free, offline two-hand pinochle practice game for one player.",
+   "text": "혼자서 연습하는 무료 오프라인 두 명용 피너클 게임입니다."
+  },
+  "game.crazy-eights-table.type": {
+   "en": "Crazy Eights",
+   "text": "크레이지 에이트"
+  },
+  "game.crazy-eights-table.blurb": {
+   "en": "A free, offline Crazy Eights card game for you against one to three computer players.",
+   "text": "컴퓨터 플레이어 한 명에서 세 명을 상대하는 무료 오프라인 크레이지 에이트 카드 게임입니다."
+  },
+  "game.hanafuda-garden.type": {
+   "en": "Hanafuda",
+   "text": "하나후다"
+  },
+  "game.hanafuda-garden.blurb": {
+   "en": "A free, offline hanafuda card game in a koi-koi style.",
+   "text": "코이코이 방식의 무료 오프라인 하나후다 카드 게임입니다."
+  },
+  "game.freecell-table.type": {
+   "en": "FreeCell",
+   "text": "프리셀"
+  },
+  "game.freecell-table.blurb": {
+   "en": "A free, offline FreeCell solitaire game.",
+   "text": "무료 오프라인 프리셀 솔리테어 게임입니다."
+  },
+  "game.pyramid-table.type": {
+   "en": "Pyramid Solitaire",
+   "text": "피라미드 솔리테어"
+  },
+  "game.pyramid-table.blurb": {
+   "en": "A free, offline Pyramid solitaire game for one player.",
+   "text": "혼자 즐기는 무료 오프라인 피라미드 솔리테어 게임입니다."
+  },
+  "game.tripeaks-table.type": {
+   "en": "TriPeaks Solitaire",
+   "text": "트라이픽스 솔리테어"
+  },
+  "game.tripeaks-table.blurb": {
+   "en": "A free, offline TriPeaks solitaire game for one player.",
+   "text": "혼자 즐기는 무료 오프라인 트라이픽스 솔리테어 게임입니다."
+  },
+  "game.kakuro-compass.type": {
+   "en": "Kakuro",
+   "text": "카쿠로"
+  },
+  "game.kakuro-compass.blurb": {
+   "en": "A free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 카쿠로(덧셈 크로스워드) 퍼즐 게임입니다."
+  },
+  "game.kakuro-compass.why": {
+   "en": "In a December 2026 read of the top 10 Kakuro apps on the US App Store, 17 of 63 recent one- to three-star reviews complained about ads, 16 about crashes or bugs and 10 about the controls.",
+   "text": "2026년 12월에 App Store(미국)의 상위 10개 카쿠로 앱을 살펴본 결과, 최근 별점 1~3점 리뷰 63건 중 17건은 광고, 16건은 앱 충돌이나 버그, 10건은 조작 방식에 대한 불만이었습니다."
+  },
+  "game.killer-sudoku-table.type": {
+   "en": "Killer Sudoku",
+   "text": "킬러 스도쿠"
+  },
+  "game.killer-sudoku-table.blurb": {
+   "en": "A free Killer Sudoku game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 킬러 스도쿠 게임입니다."
+  },
+  "game.futoshiki-terrace.type": {
+   "en": "Futoshiki",
+   "text": "후토시키"
+  },
+  "game.futoshiki-terrace.blurb": {
+   "en": "A free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 후토시키(부등호) 퍼즐 게임입니다."
+  },
+  "game.cage-hearth.type": {
+   "en": "Arithmetic cage puzzle",
+   "text": "연산 케이지 퍼즐"
+  },
+  "game.cage-hearth.blurb": {
+   "en": "A free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 연산 케이지 퍼즐입니다."
+  },
+  "game.hidato-walk.type": {
+   "en": "Hidato",
+   "text": "히다토"
+  },
+  "game.hidato-walk.blurb": {
+   "en": "A free Hidato puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 히다토 퍼즐 게임입니다."
+  },
+  "game.kropki-pairs.type": {
+   "en": "Kropki",
+   "text": "크로프키"
+  },
+  "game.kropki-pairs.blurb": {
+   "en": "A free Kropki puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 크로프키 퍼즐 게임입니다."
+  },
+  "game.renzoku-meadow.type": {
+   "en": "Renzoku",
+   "text": "렌조쿠"
+  },
+  "game.renzoku-meadow.blurb": {
+   "en": "A free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 렌조쿠 퍼즐 게임입니다."
+  },
+  "game.takuzu-lab.type": {
+   "en": "Takuzu",
+   "text": "타쿠즈"
+  },
+  "game.takuzu-lab.blurb": {
+   "en": "A free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 타쿠즈(비나이로) 퍼즐 게임입니다."
+  },
+  "game.ripple-rooms.type": {
+   "en": "Ripple Effect",
+   "text": "리플 이펙트"
+  },
+  "game.ripple-rooms.blurb": {
+   "en": "A free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 리플 이펙트 퍼즐 게임입니다."
+  },
+  "game.number-pyramid.type": {
+   "en": "Number Pyramid",
+   "text": "숫자 피라미드"
+  },
+  "game.number-pyramid.blurb": {
+   "en": "A free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 덧셈 피라미드 퍼즐 게임입니다."
+  },
+  "game.ledger-math.type": {
+   "en": "Math crossword",
+   "text": "수학 크로스워드"
+  },
+  "game.ledger-math.blurb": {
+   "en": "Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Math Crossword Puzzle: Ledger는 광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 수학 크로스워드 게임입니다."
+  },
+  "game.ten-pair-table.type": {
+   "en": "Number match",
+   "text": "숫자 매치"
+  },
+  "game.ten-pair-table.blurb": {
+   "en": "Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Ten Pair는 광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 숫자 매치 퍼즐입니다."
+  },
+  "game.nonogram-canvas.type": {
+   "en": "Nonogram",
+   "text": "노노그램"
+  },
+  "game.nonogram-canvas.blurb": {
+   "en": "A free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 노노그램(그림 논리) 퍼즐 게임입니다."
+  },
+  "game.daily-logic-mystery.type": {
+   "en": "Logic Grid Puzzle",
+   "text": "논리 격자 퍼즐"
+  },
+  "game.daily-logic-mystery.blurb": {
+   "en": "A free logic grid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 논리 격자 퍼즐 게임입니다."
+  },
+  "game.bridge-isles.type": {
+   "en": "Hashi (Bridges)",
+   "text": "하시(다리 잇기)"
+  },
+  "game.bridge-isles.blurb": {
+   "en": "A free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 하시(다리 잇기) 퍼즐 게임입니다."
+  },
+  "game.loop-lantern.type": {
+   "en": "Slitherlink",
+   "text": "슬리더링크"
+  },
+  "game.loop-lantern.blurb": {
+   "en": "A free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 슬리더링크 퍼즐 게임입니다."
+  },
+  "game.mine-sweep-table.type": {
+   "en": "Minesweeper",
+   "text": "지뢰찾기"
+  },
+  "game.mine-sweep-table.blurb": {
+   "en": "Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on.",
+   "text": "Minesweeper Table은 광고와 계정 없이 완전히 오프라인으로 즐기는 무료 지뢰찾기 게임이며, 타이머는 직접 켜지 않으면 작동하지 않습니다."
+  },
+  "game.akari-evening.type": {
+   "en": "Akari (Light Up)",
+   "text": "아카리(전구 켜기)"
+  },
+  "game.akari-evening.blurb": {
+   "en": "A free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 아카리(전구 켜기) 퍼즐 게임입니다."
+  },
+  "game.nurikabe-bay.type": {
+   "en": "Nurikabe",
+   "text": "누리카베"
+  },
+  "game.nurikabe-bay.blurb": {
+   "en": "A free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 누리카베 퍼즐 게임입니다."
+  },
+  "game.shikaku-garden.type": {
+   "en": "Shikaku",
+   "text": "시카쿠"
+  },
+  "game.shikaku-garden.blurb": {
+   "en": "A free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 시카쿠 퍼즐 게임입니다."
+  },
+  "game.star-atlas.type": {
+   "en": "Star Battle",
+   "text": "스타 배틀"
+  },
+  "game.star-atlas.blurb": {
+   "en": "A free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 스타 배틀 퍼즐 게임입니다."
+  },
+  "game.hitori-grove.type": {
+   "en": "Hitori",
+   "text": "히토리"
+  },
+  "game.hitori-grove.blurb": {
+   "en": "A free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 히토리 논리 퍼즐입니다."
+  },
+  "game.kuromasu-windows.type": {
+   "en": "Kuromasu",
+   "text": "쿠로마스"
+  },
+  "game.kuromasu-windows.blurb": {
+   "en": "A free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 쿠로마스(쿠로도코) 논리 퍼즐입니다."
+  },
+  "game.numberlink-paths.type": {
+   "en": "Numberlink",
+   "text": "넘버링크"
+  },
+  "game.numberlink-paths.blurb": {
+   "en": "A free Numberlink puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 넘버링크 퍼즐입니다."
+  },
+  "game.skyline-steps.type": {
+   "en": "Skyscrapers",
+   "text": "빌딩 퍼즐"
+  },
+  "game.skyline-steps.blurb": {
+   "en": "A free Skyscrapers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 빌딩 퍼즐입니다."
+  },
+  "game.thermometer-studio.type": {
+   "en": "Thermometers",
+   "text": "온도계 퍼즐"
+  },
+  "game.thermometer-studio.blurb": {
+   "en": "A free Thermometers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 온도계 퍼즐입니다."
+  },
+  "game.quiet-camp.type": {
+   "en": "Tents and Trees",
+   "text": "텐트와 나무"
+  },
+  "game.quiet-camp.blurb": {
+   "en": "A free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 텐트와 나무 퍼즐입니다."
+  },
+  "game.battleship-harbor.type": {
+   "en": "Battleship Solitaire",
+   "text": "배틀십 솔리테어"
+  },
+  "game.battleship-harbor.blurb": {
+   "en": "A free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 배틀십 솔리테어 퍼즐입니다."
+  },
+  "game.one-path.type": {
+   "en": "One-Stroke Path",
+   "text": "한붓그리기"
+  },
+  "game.one-path.blurb": {
+   "en": "A free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 한붓그리기(오일러 경로) 퍼즐입니다."
+  },
+  "game.word-search-shores.type": {
+   "en": "Word Search",
+   "text": "단어 찾기"
+  },
+  "game.word-search-shores.blurb": {
+   "en": "A free large print word search in English that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 큰 글씨 영어 단어 찾기입니다."
+  },
+  "game.daily-fill-in.type": {
+   "en": "Fill-In Crossword",
+   "text": "채우기 크로스워드"
+  },
+  "game.daily-fill-in.blurb": {
+   "en": "A free fill-in crossword that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 채우기 크로스워드입니다."
+  },
+  "game.codeword-press.type": {
+   "en": "Codeword",
+   "text": "코드워드"
+  },
+  "game.codeword-press.blurb": {
+   "en": "A free codeword puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 코드워드 퍼즐입니다."
+  },
+  "game.acrostic-notes.type": {
+   "en": "Acrostic",
+   "text": "아크로스틱"
+  },
+  "game.acrostic-notes.blurb": {
+   "en": "A free acrostic word puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 아크로스틱 단어 퍼즐입니다."
+  },
+  "game.word-ladder-lane.type": {
+   "en": "Word Ladder",
+   "text": "워드 래더"
+  },
+  "game.word-ladder-lane.blurb": {
+   "en": "A free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account.",
+   "text": "Doublets라고도 하는 무료 워드 래더 퍼즐로, 광고, 타이머, 계정 없이 완전히 오프라인으로 즐길 수 있습니다."
+  },
+  "game.word-square-studio.type": {
+   "en": "Word Square",
+   "text": "워드 스퀘어"
+  },
+  "game.word-square-studio.blurb": {
+   "en": "A free word square puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 워드 스퀘어 퍼즐입니다."
+  },
+  "game.vowel-garden.type": {
+   "en": "Missing Vowels",
+   "text": "빠진 모음 찾기"
+  },
+  "game.vowel-garden.blurb": {
+   "en": "A free missing vowels puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 빠진 모음 찾기 퍼즐입니다."
+  },
+  "game.backgammon-table.type": {
+   "en": "Backgammon",
+   "text": "백개먼"
+  },
+  "game.backgammon-table.blurb": {
+   "en": "A free backgammon game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 백개먼 게임입니다."
+  },
+  "game.checkers-porch.type": {
+   "en": "Checkers",
+   "text": "체커"
+  },
+  "game.checkers-porch.blurb": {
+   "en": "A free American checkers game that plays fully offline, with no ads and no account.",
+   "text": "광고와 계정 없이 완전히 오프라인으로 즐기는 무료 미국식 체커 게임입니다."
+  },
+  "game.dominoes-table.type": {
+   "en": "Dominoes",
+   "text": "도미노"
+  },
+  "game.dominoes-table.blurb": {
+   "en": "A free dominoes game that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 도미노 게임입니다."
+  },
+  "game.mancala-shore.type": {
+   "en": "Mancala",
+   "text": "만칼라"
+  },
+  "game.mancala-shore.blurb": {
+   "en": "A free sowing game played on a six-pit board with a store at each end, using Kalah rules.",
+   "text": "양 끝에 저장소가 있고 한쪽에 구멍이 여섯 개인 판에서 칼라 규칙으로 하는 무료 씨 뿌리기 게임입니다."
+  },
+  "game.four-in-a-row-table.type": {
+   "en": "Four in a Row",
+   "text": "사목"
+  },
+  "game.four-in-a-row-table.blurb": {
+   "en": "A free four in a row game played on a seven-column, six-row board.",
+   "text": "가로 일곱 칸, 세로 여섯 줄의 판에서 하는 무료 사목 게임입니다."
+  },
+  "game.chess-puzzles-table.type": {
+   "en": "Chess Puzzles",
+   "text": "체스 퍼즐"
+  },
+  "game.chess-puzzles-table.blurb": {
+   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
+   "text": "창작 퍼즐 60개가 담긴 무료 오프라인 체스 퍼즐 게임입니다. 한 수 메이트, 두 수 메이트, 기물을 얻는 포크 문제가 있습니다."
+  },
+  "game.farkle-table.type": {
+   "en": "Farkle",
+   "text": "파클"
+  },
+  "game.farkle-table.blurb": {
+   "en": "A free, offline Farkle dice game.",
+   "text": "무료 오프라인 파클 주사위 게임입니다."
+  },
+  "game.yatzy-veranda.type": {
+   "en": "Yatzy",
+   "text": "야추"
+  },
+  "game.yatzy-veranda.blurb": {
+   "en": "A free, offline Yatzy dice game.",
+   "text": "무료 오프라인 야추 주사위 게임입니다."
+  },
+  "game.tangram-atelier.type": {
+   "en": "Tangram",
+   "text": "칠교놀이"
+  },
+  "game.tangram-atelier.blurb": {
+   "en": "A free, offline tangram puzzle game for one player.",
+   "text": "혼자 즐기는 무료 오프라인 칠교놀이 퍼즐 게임입니다."
+  },
+  "game.sliding-tiles.type": {
+   "en": "Sliding Puzzle",
+   "text": "슬라이딩 퍼즐"
+  },
+  "game.sliding-tiles.blurb": {
+   "en": "A free, offline sliding puzzle for one player.",
+   "text": "혼자 즐기는 무료 오프라인 슬라이딩 퍼즐입니다."
+  },
+  "game.pipe-garden.type": {
+   "en": "Pipe Puzzle",
+   "text": "파이프 퍼즐"
+  },
+  "game.pipe-garden.blurb": {
+   "en": "A free, offline pipe puzzle for one player.",
+   "text": "혼자 즐기는 무료 오프라인 파이프 퍼즐입니다."
+  },
+  "game.quiet-shot.type": {
+   "en": "Mirror Puzzle",
+   "text": "거울 퍼즐"
+  },
+  "game.quiet-shot.blurb": {
+   "en": "A free, offline mirror puzzle for one player.",
+   "text": "혼자 즐기는 무료 오프라인 거울 퍼즐입니다."
+  },
+  "game.good-eye.type": {
+   "en": "Shape Splitting Puzzle",
+   "text": "도형 나누기 퍼즐"
+  },
+  "game.good-eye.blurb": {
+   "en": "A free, offline shape splitting puzzle for one player.",
+   "text": "혼자 즐기는 무료 오프라인 도형 나누기 퍼즐입니다."
+  },
+  "game.odd-bloom.type": {
+   "en": "Odd One Out",
+   "text": "다른 것 찾기"
+  },
+  "game.odd-bloom.blurb": {
+   "en": "A free, offline odd one out puzzle for one player.",
+   "text": "혼자 즐기는 무료 오프라인 다른 것 찾기 퍼즐입니다."
+  },
+  "game.monsoon-arcology.type": {
+   "en": "Merge puzzle",
+   "text": "머지 퍼즐"
+  },
+  "game.monsoon-arcology.blurb": {
+   "en": "A free merge puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 완전히 오프라인으로 즐기는 무료 머지 퍼즐입니다."
+  },
+  "game.orbit-decay.type": {
+   "en": "Merge puzzle",
+   "text": "머지 퍼즐"
+  },
+  "game.orbit-decay.blurb": {
+   "en": "An offline merge puzzle played around a planet, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 행성 둘레에서 즐기는 오프라인 머지 퍼즐입니다."
+  },
+  "game.stomplands.type": {
+   "en": "City merge puzzle",
+   "text": "도시 머지 퍼즐"
+  },
+  "game.stomplands.blurb": {
+   "en": "An offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account.",
+   "text": "광고, 타이머, 계정 없이 5×5 격자에서 즐기는 오프라인 도시 머지 퍼즐입니다."
+  },
+  "game.stillness-detective.type": {
+   "en": "Detective puzzle",
+   "text": "탐정 퍼즐"
+  },
+  "game.stillness-detective.blurb": {
+   "en": "An offline detective puzzle set in five small rooms, with no ads and no account.",
+   "text": "광고와 계정 없이 다섯 개의 작은 방을 무대로 하는 오프라인 탐정 퍼즐입니다."
+  },
+  "game.difficult-guest.type": {
+   "en": "Conversation story game",
+   "text": "대화형 이야기 게임"
+  },
+  "game.difficult-guest.blurb": {
+   "en": "A free, offline conversation story game set at a late-night tea stall, with no ads and no account.",
+   "text": "광고와 계정 없이 즐기는 무료 오프라인 대화형 이야기 게임으로, 늦은 밤의 찻집 노점이 무대입니다."
+  },
+  "game.gateless-gate.type": {
+   "en": "Koan puzzle game",
+   "text": "공안 퍼즐 게임"
+  },
+  "game.gateless-gate.blurb": {
+   "en": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account.",
+   "text": "Gateless Gate는 24개의 창작 방이 있는 오프라인 공안 퍼즐 게임이며, 광고와 계정이 없습니다."
+  },
+  "game.karma-ripples.type": {
+   "en": "Cause and effect puzzle",
+   "text": "원인과 결과 퍼즐"
+  },
+  "game.karma-ripples.blurb": {
+   "en": "An offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account.",
+   "text": "63개의 창작 장면이 담긴, 마을 광장 하나를 무대로 한 오프라인 원인과 결과 퍼즐입니다. 광고와 계정이 없습니다."
+  },
+  "game.dust-and-gold.type": {
+   "en": "Tile placement puzzle",
+   "text": "타일 배치 퍼즐"
+  },
+  "game.dust-and-gold.blurb": {
+   "en": "Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers.",
+   "text": "Dust and Gold는 60개의 정원이 있는 오프라인 타일 배치 퍼즐로, 광고, 계정, 타이머가 없습니다."
+  },
+  "game.pneuma.type": {
+   "en": "Kite flying game",
+   "text": "연날리기 게임"
+  },
+  "game.pneuma.blurb": {
+   "en": "A free, offline kite flying game with 60 original courses, no ads and no account.",
+   "text": "60개의 창작 코스가 있는 무료 오프라인 연날리기 게임입니다. 광고와 계정이 없습니다."
+  },
+  "game.empty-boat.type": {
+   "en": "Boat steering game",
+   "text": "배 조종 게임"
+  },
+  "game.empty-boat.blurb": {
+   "en": "An offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account.",
+   "text": "작은 배를 조종해 예순 개의 구간을 지나 강을 내려가는 오프라인 게임입니다. 광고와 계정이 없습니다."
+  },
+  "game.slowstep.type": {
+   "en": "Walking drawing game",
+   "text": "걸으며 그리는 게임"
+  },
+  "game.slowstep.blurb": {
+   "en": "An offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape.",
+   "text": "발이 땅에 닿을 때마다 Step을 누르면 걸음마다 수묵 풍경에 붓 자국이 남는 오프라인 걷기 그림 게임입니다."
+  },
+  "game.note-and-dissolve.type": {
+   "en": "Sorting puzzle game",
+   "text": "분류 퍼즐 게임"
+  },
+  "game.note-and-dissolve.blurb": {
+   "en": "Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads.",
+   "text": "Note & Dissolve는 계정과 광고 없이 조용한 안뜰을 무대로 하는 오프라인 분류 퍼즐 게임입니다."
+  },
+  "game.second-arrow.type": {
+   "en": "Tap reaction puzzle",
+   "text": "탭 반응 퍼즐"
+  },
+  "game.second-arrow.blurb": {
+   "en": "An offline tap puzzle with 60 stages, no account and no ads.",
+   "text": "60개의 스테이지가 있는 오프라인 탭 퍼즐입니다. 계정과 광고가 없습니다."
+  },
+  "game.unfollow.type": {
+   "en": "Crowd walking game",
+   "text": "군중 속 걷기 게임"
+  },
+  "game.unfollow.blurb": {
+   "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
+   "text": "가상의 야시장 거리를 무대로 한 60초짜리 무료 오프라인 걷기 게임입니다. 광고, 결제, 계정이 없습니다."
+  }
+ }
+}

@@ -9,11 +9,13 @@ from html import escape
 from urllib.parse import quote
 
 from site_content import ROOT
+from site_i18n import Translator
+from site_locales import MOUNT, SOURCE, Locale, published
 from site_model import (BASE, BROWSER_GAMES, EMAIL, PUBLISHER, SITE_NAME, Category, Game, human_date, megabytes,
                         related)
 
-MOUNT = "/games/"
 CHECKED_MARK = "<!--checked-->"  # wraps the snapshot date so lastmod ignores it
+HREFLANG_EN = ' hreflang="en"'  # on links from a translated page to an English-only page
 
 # The Lumi folded-L mark, read unchanged from the brand file (Cloudjet property; see
 # sites/puzzles/theme/BRAND-NOTICE.md). The catalog site follows the Lumi brand; the games do not.
@@ -28,11 +30,56 @@ def e(text: str) -> str:
     return escape(str(text), quote=True)
 
 
-def shell(*, head: str, body: str, accent: str = "", nav: str = "") -> str:
+# The language being rendered. site.py calls use() before each page; English is the default.
+T: Translator | None = None
+LOC: Locale = SOURCE
+
+
+def use(translator: Translator) -> None:
+    global T, LOC
+    T, LOC = translator, translator.loc
+
+
+def no_translate() -> str:
+    """translate="no" on names in translated pages, so browser translation leaves them alone."""
+    return "" if LOC.is_source else ' translate="no"'
+
+
+def lang_attrs(loc: Locale) -> str:
+    return f' lang="{loc.lang}" dir="{loc.dir}"'
+
+
+def languages(alternates: dict[str, str] | None) -> str:
+    """Footer language links. `alternates` maps a locale path to this page in that language;
+    without it (an English-only page) every link goes to that language's home."""
+    items = []
+    for loc in published():
+        href = (alternates or {}).get(loc.path, loc.mount)
+        current = ' aria-current="true"' if loc == LOC else ""
+        rtl = ' dir="rtl"' if loc.dir == "rtl" else ""
+        items.append(f'<li><a href="{href}" lang="{loc.lang}" hreflang="{loc.hreflang[0]}"{rtl}{current}>'
+                     f'{e(loc.autonym)}</a></li>')
+    label = e(T.text("footer.languages"))
+    return f'<nav class="langs" aria-label="{label}"><h2>{label}</h2><ul>{"".join(items)}</ul></nav>'
+
+
+def machine_note(english_href: str) -> str:
+    if LOC.review != "machine":
+        return ""
+    link = f'<a href="{english_href}" hreflang="en" lang="en">'
+    return f'<p class="mt-note">{T.html("machine.note", markup={"a": link, "/a": "</a>"})}</p>\n'
+
+
+def shell(*, head: str, body: str, accent: str = "", nav: str = "", alternates: dict[str, str] | None = None,
+          english_href: str = "") -> str:
     body_class = f' class="accent-{accent}"' if accent else ""
-    disclosure = ('<p class="analytics-disclosure">This site uses Google Analytics on every page to count visits. '
-                  'Page URLs are sent without query or fragment values. Google may use cookies and process device '
-                  'and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>')
+    extra_font = (f'<link rel="preload" href="{MOUNT}fonts/geist-{LOC.font}.woff2" as="font" type="font/woff2" '
+                  f'crossorigin>\n') if LOC.font else ""
+    note = machine_note(english_href or MOUNT)
+    if note:
+        body = body.replace('<main id="main">', '<main id="main">' + note, 1)
+    disclosure = '<p class="analytics-disclosure">' + T.html("analytics.note", markup={
+        "a": '<a href="https://policies.google.com/privacy">', "/a": "</a>"}) + "</p>"
     start = body.find('<p class="analytics-disclosure">')
     if start >= 0:
         end = body.find('</p>', start)
@@ -40,26 +87,26 @@ def shell(*, head: str, body: str, accent: str = "", nav: str = "") -> str:
     else:
         body = body.replace('</main>', disclosure + '</main>', 1)
     return f"""<!doctype html>
-<html lang="en">
+<html{lang_attrs(LOC)}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f4f0e8">
 <link rel="preload" href="{MOUNT}fonts/geist-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{MOUNT}style.css">
+{extra_font}<link rel="stylesheet" href="{MOUNT}style.css">
 <link rel="icon" href="{MOUNT}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{MOUNT}logo.png">
-<link rel="alternate" type="text/plain" title="Summary for AI assistants" href="{MOUNT}llms.txt">
+<link rel="alternate" type="text/plain" title="{e(T.text("shell.llms_title"))}" href="{MOUNT}llms.txt">
 {head}
 <script defer src="/games/landing-analytics.js"></script>
 </head>
 <body{body_class}>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{T.html("shell.skip")}</a>
 {masthead(nav)}
 {body}
 
-{colophon()}
+{colophon(alternates)}
 </body>
 </html>
 """
@@ -69,9 +116,10 @@ def masthead(active: str) -> str:
     def item(key: str, href: str, label: str) -> str:
         current = ' aria-current="page"' if key == active else ""
         return f'<li><a href="{href}"{current}>{label}</a></li>'
-    return (f'<header class="masthead"><div class="wrap"><a class="brand" href="{MOUNT}">{BRAND_MARK}'
-            f'<span>{SITE_NAME}</span></a><nav aria-label="Main"><ul>'
-            f'{item("home", MOUNT + "#games", "Games")}{item("about", MOUNT + "about/", "About")}'
+    home = LOC.mount
+    return (f'<header class="masthead"><div class="wrap"><a class="brand" href="{home}">{BRAND_MARK}'
+            f'<span{no_translate()}>{SITE_NAME}</span></a><nav aria-label="{e(T.text("nav.main"))}"><ul>'
+            f'{item("home", home + "#games", T.html("nav.games"))}{item("about", home + "about/", T.html("nav.about"))}'
             f"</ul></nav></div></header>")
 
 
@@ -82,34 +130,42 @@ def set_footer_categories(categories: list[Category]) -> None:
     _FOOTER_CATEGORIES[:] = categories
 
 
-def colophon() -> str:
-    cats = "".join(f'<li><a href="{MOUNT}{c.key}/">{e(c.name)}</a></li>' for c in _FOOTER_CATEGORIES)
+def cat_name(c: Category) -> str:
+    return T.text(f"cat.{c.key}.name")
+
+
+def colophon(alternates: dict[str, str] | None = None) -> str:
+    home = LOC.mount
+    en = "" if LOC.is_source else ' hreflang="en"'
+    cats = "".join(f'<li><a href="{home}{c.key}/">{e(cat_name(c))}</a></li>' for c in _FOOTER_CATEGORIES)
+    email = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
     return f"""<footer class="colophon"><div class="wrap"><div class="cols">
-<section><h2>Games by type</h2><ul>{cats}</ul></section>
-<section><h2>{SITE_NAME}</h2><ul><li><a href="{MOUNT}">All games</a></li><li><a href="{BROWSER_GAMES}">Play free games in your browser</a></li>
-<li><a href="{MOUNT}about/">About us and how we test</a></li>
-<li><a href="{MOUNT}privacy/">Privacy policy</a></li><li><a href="{MOUNT}terms/">Terms of service</a></li></ul></section>
-<section><h2>Help</h2><p>Questions or a problem with a game? Email <a href="mailto:{EMAIL}">{EMAIL}</a>. We read every message.</p></section>
-</div><p class="legal">Published by {e(PUBLISHER)}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.</p></div></footer>"""
+<section><h2>{T.html("footer.types")}</h2><ul>{cats}</ul></section>
+<section><h2>{SITE_NAME}</h2><ul><li><a href="{home}">{T.html("footer.all")}</a></li><li><a href="{BROWSER_GAMES}"{en}>{T.html("footer.browser")}</a></li>
+<li><a href="{home}about/">{T.html("footer.about")}</a></li>
+<li><a href="{MOUNT}privacy/"{en}>{T.html("footer.privacy")}</a></li><li><a href="{MOUNT}terms/"{en}>{T.html("footer.terms")}</a></li></ul></section>
+<section><h2>{T.html("footer.help")}</h2><p>{T.html("footer.help_text", markup={"email": email})}</p></section>
+</div>{languages(alternates)}<p class="legal">{T.html("footer.legal", quote=True, publisher=PUBLISHER)}</p></div></footer>"""
 
 
 def where(game: Game) -> str:
     devices = game.store.devices()
-    return " · ".join(devices) if devices else "In store review"
+    return " · ".join(devices) if devices else T.text("card.in_review")
+
+
+def game_type(game: Game) -> str:
+    return T.text(f"game.{game.slug}.type")
 
 
 def card(game: Game, *, lazy: bool, blurb: bool = False) -> str:
     loading = 'loading="lazy" decoding="async"' if lazy else 'decoding="async"'
     extra = ""
     if blurb:
-        first = game.content["answer"].split(". ")[0].rstrip(".")
-        if first.startswith(game.name + " is "):
-            first = first[len(game.name) + 4:]
-            first = first[:1].upper() + first[1:]
-        extra = f'<span class="blurb">{e(first)}.</span>'
-    return (f'<li><a href="{MOUNT}{game.slug}/"><img src="{MOUNT}{game.slug}/icon-192.webp" width="68" height="68" '
-            f'alt="" {loading}><span><span class="type">{e(game.game_type)}</span><span class="name">{e(game.name)}</span>'
-            f'{extra}<span class="where">{e(where(game))}</span></span></a></li>')
+        extra = f'<span class="blurb">{e(T.text(f"game.{game.slug}.blurb"))}</span>'
+    en = "" if LOC.is_source else ' hreflang="en"'
+    return (f'<li><a href="{MOUNT}{game.slug}/"{en}><img src="{MOUNT}{game.slug}/icon-192.webp" width="68" height="68" '
+            f'alt="" {loading}><span><span class="type">{e(game_type(game))}</span><span class="name"{no_translate()}>'
+            f'{e(game.name)}</span>{extra}<span class="where">{e(where(game))}</span></span></a></li>')
 
 
 def crumbs(trail: list[tuple[str, str]]) -> str:
@@ -118,15 +174,16 @@ def crumbs(trail: list[tuple[str, str]]) -> str:
         last = i == len(trail) - 1
         items.append(f'<li><span aria-current="page">{e(name)}</span></li>' if last
                      else f'<li><a href="{href}">{e(name)}</a></li>')
-    return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{"".join(items)}</ol></nav>'
+    return f'<nav class="crumbs" aria-label="{e(T.text("nav.breadcrumb"))}"><ol>{"".join(items)}</ol></nav>'
 
 
 # ---------------------------------------------------------------- home
 
 def home(categories: list[Category], games: dict[str, Game], featured: list[str], counts: dict) -> str:
+    base = LOC.mount
     fan = "".join(f'<img src="{MOUNT}{slug}/icon-192.webp" width="152" height="152" alt="" decoding="async">'
                   for slug in featured)
-    jump = "".join(f'<li class="accent-{c.accent}"><a href="#{c.key}">{e(c.name)} <small>{len(c.games)}</small></a></li>'
+    jump = "".join(f'<li class="accent-{c.accent}"><a href="#{c.key}">{e(cat_name(c))} <small>{len(c.games)}</small></a></li>'
                    for c in categories)
     shelves = []
     seen = 0
@@ -136,20 +193,21 @@ def home(categories: list[Category], games: dict[str, Game], featured: list[str]
             items.append(card(games[slug], lazy=seen >= 8))
             seen += 1
         shelves.append(f"""<section class="shelf accent-{c.accent}" id="{c.key}" aria-labelledby="h-{c.key}">
-<div class="shelf-head"><div><h2 id="h-{c.key}"><a href="{MOUNT}{c.key}/">{e(c.name)}</a></h2></div><p>{e(c.lead)}</p></div>
+<div class="shelf-head"><div><h2 id="h-{c.key}"><a href="{base}{c.key}/">{e(cat_name(c))}</a></h2></div><p>{e(T.text(f"cat.{c.key}.lead"))}</p></div>
 <ul class="cards">{"".join(items)}</ul></section>""")
+    privacy = f'<a href="{MOUNT}privacy/"{"" if LOC.is_source else HREFLANG_EN}>'
     return f"""<main id="main"><div class="wrap">
 <section class="home-hero" aria-labelledby="h-home"><div>
-<p class="kicker">{counts['games']} free games · iPhone, iPad and Android</p>
-<h1 id="h-home">Puzzle, card and board games that work offline</h1>
-<p class="lede">Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.</p>
+<p class="kicker">{T.html("home.kicker", count=counts['games'])}</p>
+<h1 id="h-home">{T.html("home.h1")}</h1>
+<p class="lede">{T.html("home.lede")}</p>
 <ul class="promise">
-<li><strong>No ads, ever</strong><span>Free to play, with no in-app purchases or subscriptions.</span></li>
-<li><strong>Works offline</strong><span>On a plane, on a train, with Wi-Fi off.</span></li>
-<li><strong>No accounts</strong><span>Games send anonymous usage statistics you can switch off in Settings. <a href="{MOUNT}privacy/">Privacy policy</a></span></li>
+<li><strong>{T.html("home.p1.title")}</strong><span>{T.html("home.p1.text")}</span></li>
+<li><strong>{T.html("home.p2.title")}</strong><span>{T.html("home.p2.text")}</span></li>
+<li><strong>{T.html("home.p3.title")}</strong><span>{T.html("home.p3.text", markup={"a": privacy, "/a": "</a>"})}</span></li>
 </ul></div>
 <div class="fan" aria-hidden="true">{fan}</div></section>
-<nav aria-label="Game types"><ul class="jump" id="games">{jump}</ul></nav>
+<nav aria-label="{e(T.text("home.types"))}"><ul class="jump" id="games">{jump}</ul></nav>
 {"".join(shelves)}
 <p class="analytics-disclosure">This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>
 </div></main>"""
@@ -159,12 +217,12 @@ def home(categories: list[Category], games: dict[str, Game], featured: list[str]
 
 def category_page(c: Category, games: dict[str, Game]) -> str:
     items = "".join(card(games[slug], lazy=i >= 6, blurb=True) for i, slug in enumerate(c.games))
-    body = "".join(f"<p>{e(p)}</p>" for p in c.body)
+    body = "".join(f"<p>{e(T.text(f'cat.{c.key}.body.{i}'))}</p>" for i in range(len(c.body)))
     return f"""<main id="main"><div class="wrap">
-{crumbs([(SITE_NAME, MOUNT), (c.name, "")])}
+{crumbs([(SITE_NAME, LOC.mount), (cat_name(c), "")])}
 <section class="prose read hub-intro">
-<p class="kicker">{len(c.games)} free games</p>
-<h1>{e(c.h1)}</h1><p class="lede">{e(c.lead)}</p>{body}</section>
+<p class="kicker">{T.html("hub.kicker", count=len(c.games))}</p>
+<h1>{e(T.text(f"cat.{c.key}.h1"))}</h1><p class="lede">{e(T.text(f"cat.{c.key}.lead"))}</p>{body}</section>
 <ul class="cards wide">{items}</ul>
 </div></main>"""
 

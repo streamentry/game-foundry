@@ -1,0 +1,1194 @@
+{
+ "lang": "hi-IN",
+ "review": "machine",
+ "entries": {
+  "shell.skip": {
+   "en": "Skip to content",
+   "text": "मुख्य सामग्री पर जाएँ"
+  },
+  "shell.llms_title": {
+   "en": "Summary for AI assistants",
+   "text": "AI असिस्टेंट के लिए सारांश"
+  },
+  "nav.main": {
+   "en": "Main",
+   "text": "मुख्य"
+  },
+  "nav.games": {
+   "en": "Games",
+   "text": "गेम"
+  },
+  "nav.about": {
+   "en": "About",
+   "text": "हमारे बारे में"
+  },
+  "nav.breadcrumb": {
+   "en": "Breadcrumb",
+   "text": "ब्रेडक्रंब"
+  },
+  "footer.types": {
+   "en": "Games by type",
+   "text": "प्रकार के अनुसार गेम"
+  },
+  "footer.all": {
+   "en": "All games",
+   "text": "सभी गेम"
+  },
+  "footer.browser": {
+   "en": "Play free games in your browser",
+   "text": "अपने ब्राउज़र में मुफ़्त गेम खेलें"
+  },
+  "footer.about": {
+   "en": "About us and how we test",
+   "text": "हमारे बारे में और हम कैसे टेस्ट करते हैं"
+  },
+  "footer.privacy": {
+   "en": "Privacy policy",
+   "text": "प्राइवेसी पॉलिसी"
+  },
+  "footer.terms": {
+   "en": "Terms of service",
+   "text": "सेवा की शर्तें"
+  },
+  "footer.help": {
+   "en": "Help",
+   "text": "सहायता"
+  },
+  "footer.help_text": {
+   "en": "Questions or a problem with a game? Email {email}. We read every message.",
+   "text": "कोई सवाल है या किसी गेम में दिक्कत आ रही है? {email} पर ईमेल करें। हम हर संदेश पढ़ते हैं।"
+  },
+  "footer.legal": {
+   "en": "Published by {publisher}, Singapore. Free games with no ads and no purchases. Games send anonymous usage statistics you can switch off.",
+   "text": "{publisher}, सिंगापुर द्वारा प्रकाशित। मुफ़्त गेम, जिनमें न विज्ञापन हैं, न कोई खरीदारी। गेम गुमनाम इस्तेमाल के आँकड़े भेजते हैं, जिन्हें आप बंद कर सकते हैं।"
+  },
+  "footer.languages": {
+   "en": "Languages",
+   "text": "भाषाएँ"
+  },
+  "machine.note": {
+   "en": "This page was translated by AI and has not been reviewed by a person. {a}Read the English page{/a}.",
+   "text": "इस पेज का अनुवाद AI ने किया है और किसी व्यक्ति ने इसकी समीक्षा नहीं की है। {a}अंग्रेज़ी पेज पढ़ें{/a}।"
+  },
+  "analytics.note": {
+   "en": "This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. {a}Google privacy policy{/a}.",
+   "text": "यह साइट विज़िट गिनने के लिए हर पेज पर Google Analytics का इस्तेमाल करती है। पेज के URL क्वेरी या फ़्रैगमेंट वैल्यू के बिना भेजे जाते हैं। Google कुकी का इस्तेमाल कर सकता है और डिवाइस व इस्तेमाल से जुड़ा डेटा प्रोसेस कर सकता है। {a}Google की प्राइवेसी पॉलिसी{/a}।"
+  },
+  "card.in_review": {
+   "en": "In store review",
+   "text": "स्टोर समीक्षा में"
+  },
+  "date.full": {
+   "en": "{day} {month} {year}",
+   "text": "{day} {month} {year}"
+  },
+  "month.1": {
+   "en": "January",
+   "text": "जनवरी"
+  },
+  "month.2": {
+   "en": "February",
+   "text": "फ़रवरी"
+  },
+  "month.3": {
+   "en": "March",
+   "text": "मार्च"
+  },
+  "month.4": {
+   "en": "April",
+   "text": "अप्रैल"
+  },
+  "month.5": {
+   "en": "May",
+   "text": "मई"
+  },
+  "month.6": {
+   "en": "June",
+   "text": "जून"
+  },
+  "month.7": {
+   "en": "July",
+   "text": "जुलाई"
+  },
+  "month.8": {
+   "en": "August",
+   "text": "अगस्त"
+  },
+  "month.9": {
+   "en": "September",
+   "text": "सितंबर"
+  },
+  "month.10": {
+   "en": "October",
+   "text": "अक्टूबर"
+  },
+  "month.11": {
+   "en": "November",
+   "text": "नवंबर"
+  },
+  "month.12": {
+   "en": "December",
+   "text": "दिसंबर"
+  },
+  "home.title": {
+   "en": "Offline Puzzle, Card and Board Games, No Ads | Streamentry",
+   "text": "ऑफ़लाइन पज़ल, कार्ड, बोर्ड गेम, बिना विज्ञापन | Streamentry"
+  },
+  "home.description": {
+   "en": "{count} free offline games for iPhone, iPad and Android. No ads or accounts. First-party usage stats count monthly active devices; turn them off in Settings.",
+   "text": "iPhone, iPad और Android के लिए {count} मुफ़्त ऑफ़लाइन गेम। न विज्ञापन, न अकाउंट। हमारे अपने आँकड़े हर महीने के सक्रिय डिवाइस गिनते हैं; सेटिंग में बंद करें।"
+  },
+  "home.og_alt": {
+   "en": "{site} game icons",
+   "text": "{site} गेम आइकन"
+  },
+  "home.list_name": {
+   "en": "{site} games",
+   "text": "{site} गेम"
+  },
+  "home.kicker": {
+   "en": "{count} free games · iPhone, iPad and Android",
+   "text": "{count} मुफ़्त गेम · iPhone, iPad और Android"
+  },
+  "home.h1": {
+   "en": "Puzzle, card and board games that work offline",
+   "text": "पज़ल, कार्ड और बोर्ड गेम जो ऑफ़लाइन चलते हैं"
+  },
+  "home.lede": {
+   "en": "Classic games made calm and readable: no ads, no timer pressure and no account. Each page explains the rules the game uses, so you know what you are getting before you download.",
+   "text": "जाने-पहचाने क्लासिक गेम, शांत और पढ़ने में आसान: न विज्ञापन, न टाइमर का दबाव और न अकाउंट। हर पेज बताता है कि गेम कौन-से नियम इस्तेमाल करता है, ताकि डाउनलोड करने से पहले ही आपको पता हो कि क्या मिलेगा।"
+  },
+  "home.p1.title": {
+   "en": "No ads, ever",
+   "text": "कभी कोई विज्ञापन नहीं"
+  },
+  "home.p1.text": {
+   "en": "Free to play, with no in-app purchases or subscriptions.",
+   "text": "खेलना मुफ़्त है, कोई इन-ऐप खरीदारी या सब्सक्रिप्शन नहीं।"
+  },
+  "home.p2.title": {
+   "en": "Works offline",
+   "text": "ऑफ़लाइन चलते हैं"
+  },
+  "home.p2.text": {
+   "en": "On a plane, on a train, with Wi-Fi off.",
+   "text": "हवाई जहाज़ में, ट्रेन में, या Wi-Fi बंद होने पर भी।"
+  },
+  "home.p3.title": {
+   "en": "No accounts",
+   "text": "कोई अकाउंट नहीं"
+  },
+  "home.p3.text": {
+   "en": "Games send anonymous usage statistics you can switch off in Settings. {a}Privacy policy{/a}",
+   "text": "गेम गुमनाम इस्तेमाल के आँकड़े भेजते हैं, जिन्हें आप सेटिंग में बंद कर सकते हैं। {a}प्राइवेसी पॉलिसी{/a}"
+  },
+  "home.types": {
+   "en": "Game types",
+   "text": "गेम के प्रकार"
+  },
+  "hub.kicker": {
+   "en": "{count} free games",
+   "text": "{count} मुफ़्त गेम"
+  },
+  "hub.og_alt": {
+   "en": "{name} icons",
+   "text": "{name} आइकन"
+  },
+  "about.title": {
+   "en": "About Streamentry Puzzles: Who Makes the Games and How We Test",
+   "text": "Streamentry Puzzles के बारे में: निर्माता और हमारी टेस्टिंग"
+  },
+  "about.description": {
+   "en": "Who makes the Streamentry Puzzles games, what every game promises (no ads, offline, no account) and the automated tests each game passes before release.",
+   "text": "Streamentry Puzzles के गेम कौन बनाता है, हर गेम क्या वादा करता है (न विज्ञापन, ऑफ़लाइन, न अकाउंट) और रिलीज़ से पहले हर गेम कौन-से ऑटोमेटेड टेस्ट पास करता है।"
+  },
+  "about.crumb": {
+   "en": "About",
+   "text": "हमारे बारे में"
+  },
+  "about.page_name": {
+   "en": "About {site}",
+   "text": "{site} के बारे में"
+  },
+  "about.kicker": {
+   "en": "About us",
+   "text": "हमारे बारे में"
+  },
+  "about.h1": {
+   "en": "Calm, readable games that respect your time",
+   "text": "शांत, पढ़ने में आसान गेम जो आपके समय की कद्र करते हैं"
+  },
+  "about.lede": {
+   "en": "{site} is a small catalog of familiar puzzle, card, board and word games, made by {publisher}, a software company in Singapore. We make the classic games people already love, and we make them quieter, clearer and kinder to play.",
+   "text": "{site} जाने-पहचाने पज़ल, कार्ड, बोर्ड और शब्द गेम का एक छोटा कैटलॉग है, जिसे सिंगापुर की सॉफ़्टवेयर कंपनी {publisher} बनाती है। हम वही क्लासिक गेम बनाते हैं जो लोग पहले से पसंद करते हैं, बस उन्हें ज़्यादा शांत, ज़्यादा साफ़ और खेलने में ज़्यादा सहज बनाते हैं।"
+  },
+  "about.stat_total": {
+   "en": "free games across {types} types",
+   "text": "मुफ़्त गेम, {types} प्रकारों में"
+  },
+  "about.stat_apple": {
+   "en": "on the App Store (US), checked {date}",
+   "text": "App Store (US) पर, {date} को जाँचा गया"
+  },
+  "about.stat_play": {
+   "en": "on Google Play (US), checked {date}",
+   "text": "Google Play (US) पर, {date} को जाँचा गया"
+  },
+  "about.stat_zero": {
+   "en": "ads, purchases or third-party trackers in any of them",
+   "text": "विज्ञापन, खरीदारी या थर्ड-पार्टी ट्रैकर, किसी भी गेम में"
+  },
+  "about.promise_h2": {
+   "en": "What every game promises",
+   "text": "हर गेम का वादा"
+  },
+  "about.promise1": {
+   "en": "{b}No ads and nothing to buy.{/b} Every game is free, with no in-app purchases, subscriptions or advertising.",
+   "text": "{b}न विज्ञापन, न कुछ खरीदना।{/b} हर गेम मुफ़्त है, उसमें कोई इन-ऐप खरीदारी, सब्सक्रिप्शन या विज्ञापन नहीं है।"
+  },
+  "about.promise2": {
+   "en": "{b}Works offline.{/b} No account and no sign-in. Every game plays with Wi-Fi and mobile data turned off.",
+   "text": "{b}ऑफ़लाइन चलता है।{/b} न अकाउंट, न साइन-इन। हर गेम Wi-Fi और मोबाइल डेटा बंद होने पर भी खेला जा सकता है।"
+  },
+  "about.promise3": {
+   "en": "{b}Anonymous statistics you can switch off.{/b} Games send anonymous usage statistics, such as when a game is opened and how long a session lasts, to our own server, so we can see which games people play. The statistics go only to our server; you can turn them off in Settings. Your progress stays on your device. Read the {a}privacy policy{/a}.",
+   "text": "{b}गुमनाम आँकड़े, जिन्हें आप बंद कर सकते हैं।{/b} गेम हमारे अपने सर्वर पर गुमनाम इस्तेमाल के आँकड़े भेजते हैं, जैसे गेम कब खोला गया और सेशन कितनी देर चला, ताकि हम देख सकें कि लोग कौन-से गेम खेलते हैं। ये आँकड़े सिर्फ़ हमारे सर्वर पर जाते हैं; आप इन्हें सेटिंग में बंद कर सकते हैं। आपकी प्रोग्रेस आपके डिवाइस पर ही रहती है। {a}प्राइवेसी पॉलिसी{/a} पढ़ें।"
+  },
+  "about.promise4": {
+   "en": "{b}No clock on the classics.{/b} None of the puzzle, card, board or word games has a countdown or a time penalty. Minesweeper Table has an optional timer, off unless you turn it on.",
+   "text": "{b}क्लासिक गेम में कोई घड़ी नहीं।{/b} किसी भी पज़ल, कार्ड, बोर्ड या शब्द गेम में न उलटी गिनती है, न समय की कोई पेनल्टी। Minesweeper Table में एक वैकल्पिक टाइमर है, जो तब तक बंद रहता है जब तक आप उसे चालू न करें।"
+  },
+  "about.promise5": {
+   "en": "{b}Rules you can check.{/b} Every game page lists the rules the game actually uses, including any house rules or simplified variants.",
+   "text": "{b}नियम जिन्हें आप जाँच सकते हैं।{/b} हर गेम पेज पर वे नियम लिखे हैं जो गेम असल में इस्तेमाल करता है, जिनमें कोई भी हाउस रूल या आसान किए गए वेरिएंट भी शामिल हैं।"
+  },
+  "about.test_h2": {
+   "en": "How we test the games",
+   "text": "हम गेम कैसे टेस्ट करते हैं"
+  },
+  "about.test_intro": {
+   "en": "Before a game ships, automated tests run on the real game scene, not on a mock-up. Across the {total} games on this site:",
+   "text": "कोई गेम रिलीज़ होने से पहले, ऑटोमेटेड टेस्ट असली गेम सीन पर चलते हैं, किसी नकली मॉक-अप पर नहीं। इस साइट के {total} गेम में से:"
+  },
+  "about.gate_rules": {
+   "en": "{b}{n}{/b} have deterministic tests for their rules and puzzle generators, such as checking that every puzzle has exactly one solution.",
+   "text": "{b}{n}{/b} गेम के नियमों और पज़ल जनरेटर के लिए डिटर्मिनिस्टिक टेस्ट हैं, जैसे यह जाँचना कि हर पज़ल का ठीक एक ही हल हो।"
+  },
+  "about.gate_contrast": {
+   "en": "{b}{n}{/b} check text contrast against WCAG: at least 4.5:1 for normal text, and 7:1 in games with a High contrast setting.",
+   "text": "{b}{n}{/b} गेम WCAG के अनुसार टेक्स्ट का कंट्रास्ट जाँचते हैं: सामान्य टेक्स्ट के लिए कम से कम 4.5:1, और जिन गेम में High contrast सेटिंग है उनमें 7:1।"
+  },
+  "about.gate_text": {
+   "en": "{b}{n}{/b} check that every label and button renders at 16 px or larger.",
+   "text": "{b}{n}{/b} गेम जाँचते हैं कि हर लेबल और बटन 16 px या उससे बड़े आकार में दिखे।"
+  },
+  "about.gate_sweep": {
+   "en": "{b}{n}{/b} check that buttons are at least 44 points, that nothing runs off the screen at six phone and tablet sizes with Larger text on and off, and that 3,000 random taps leave the game running with its progress intact.",
+   "text": "{b}{n}{/b} गेम जाँचते हैं कि बटन कम से कम 44 पॉइंट के हों, फ़ोन और टैबलेट के छह साइज़ पर Larger text चालू और बंद दोनों में कुछ भी स्क्रीन से बाहर न जाए, और 3,000 रैंडम टैप के बाद भी गेम चलता रहे और उसकी प्रोग्रेस सुरक्षित रहे।"
+  },
+  "about.gate_help": {
+   "en": "{b}{n}{/b} test their in-game \"?\" help sheet: the rules, a key to every mark, and the reason behind the last hint.",
+   "text": "{b}{n}{/b} गेम अपनी इन-गेम \"?\" सहायता शीट टेस्ट करते हैं: नियम, हर निशान का मतलब, और पिछले हिंट के पीछे की वजह।"
+  },
+  "about.test_outro": {
+   "en": "Tests are not the whole story, so we also play every game ourselves on phones and tablets and look at real screenshots before release.",
+   "text": "सिर्फ़ टेस्ट से पूरी तस्वीर नहीं मिलती, इसलिए रिलीज़ से पहले हम हर गेम को खुद फ़ोन और टैबलेट पर खेलते हैं और असली स्क्रीनशॉट देखते हैं।"
+  },
+  "about.decide_h2": {
+   "en": "How we decide what to make",
+   "text": "हम कैसे तय करते हैं कि क्या बनाना है"
+  },
+  "about.decide": {
+   "en": "We start from games people already search for, such as {types}. Then we read the recent one- to three-star reviews of the most popular apps for that game and build around the problems players keep reporting: ads that interrupt play, tiny text, timers, crashes and rules that are never explained.",
+   "text": "हम उन गेम से शुरुआत करते हैं जिन्हें लोग पहले से खोजते हैं, जैसे {types}। फिर उस गेम के सबसे लोकप्रिय ऐप्स के हाल के एक से तीन स्टार वाले रिव्यू पढ़ते हैं और उन समस्याओं को ध्यान में रखकर गेम बनाते हैं जिनकी शिकायत खिलाड़ी बार-बार करते हैं: खेल के बीच आने वाले विज्ञापन, बहुत छोटा टेक्स्ट, टाइमर, क्रैश और ऐसे नियम जो कभी समझाए ही नहीं जाते।"
+  },
+  "about.why_intro": {
+   "en": "Some examples, each with the numbers on its own page:",
+   "text": "कुछ उदाहरण, हर एक के आँकड़े उसके अपने पेज पर:"
+  },
+  "about.write_h2": {
+   "en": "How this site is written",
+   "text": "यह साइट कैसे लिखी जाती है"
+  },
+  "about.write1": {
+   "en": "Rules and features on each page come from the game's own code and store listing, and we update the page when the game changes.",
+   "text": "हर पेज पर दिए नियम और फ़ीचर गेम के अपने कोड और स्टोर लिस्टिंग से लिए जाते हैं, और गेम बदलने पर हम पेज अपडेट करते हैं।"
+  },
+  "about.write2": {
+   "en": "Store details (version, size, age rating, availability) are read from the App Store and Google Play; each page says when they were last checked.",
+   "text": "स्टोर की जानकारी (वर्शन, साइज़, आयु रेटिंग, उपलब्धता) App Store और Google Play से ली जाती है; हर पेज बताता है कि इसे आखिरी बार कब जाँचा गया।"
+  },
+  "about.write3": {
+   "en": "We do not publish ratings, reviews or player numbers we cannot show, and we do not claim that any game improves memory or health.",
+   "text": "हम ऐसी रेटिंग, रिव्यू या खिलाड़ियों की संख्या प्रकाशित नहीं करते जिन्हें हम दिखा न सकें, और हम यह दावा नहीं करते कि कोई भी गेम याददाश्त या सेहत को बेहतर बनाता है।"
+  },
+  "about.mistake": {
+   "en": "Spotted a mistake? Email {email} and we will fix it.",
+   "text": "कोई गलती दिखी? {email} पर ईमेल करें, हम उसे ठीक कर देंगे।"
+  },
+  "about.company_h2": {
+   "en": "Company",
+   "text": "कंपनी"
+  },
+  "about.company": {
+   "en": "{legal}, Singapore. Contact: {email}.",
+   "text": "{legal}, सिंगापुर। संपर्क: {email}।"
+  },
+  "nf.title": {
+   "en": "Page not found | Streamentry Puzzles",
+   "text": "पेज नहीं मिला | Streamentry Puzzles"
+  },
+  "nf.description": {
+   "en": "This page is not part of the game catalog.",
+   "text": "यह पेज गेम कैटलॉग का हिस्सा नहीं है।"
+  },
+  "nf.h1": {
+   "en": "Page not found",
+   "text": "पेज नहीं मिला"
+  },
+  "nf.lede": {
+   "en": "This address is not part of the game catalog. It may have moved, or the link may have a typo.",
+   "text": "यह पता गेम कैटलॉग का हिस्सा नहीं है। हो सकता है पेज कहीं और चला गया हो, या लिंक में कोई टाइपो हो।"
+  },
+  "nf.browse": {
+   "en": "Browse {a}all games{/a}, or go straight to a type of game:",
+   "text": "{a}सभी गेम{/a} देखें, या सीधे किसी गेम प्रकार पर जाएँ:"
+  },
+  "cat.card-games.name": {
+   "en": "Card games",
+   "text": "कार्ड गेम"
+  },
+  "cat.card-games.name_inline": {
+   "en": "card games",
+   "text": "कार्ड गेम"
+  },
+  "cat.card-games.h1": {
+   "en": "Offline card games and solitaire",
+   "text": "ऑफ़लाइन कार्ड गेम और सॉलिटेयर"
+  },
+  "cat.card-games.seo_title": {
+   "en": "Offline Card Games and Solitaire, No Ads | Streamentry",
+   "text": "ऑफ़लाइन कार्ड गेम और सॉलिटेयर, बिना विज्ञापन | Streamentry"
+  },
+  "cat.card-games.meta_description": {
+   "en": "Free offline card games against a patient computer: cribbage, euchre, spades, hearts, gin rummy, canasta, pinochle and solitaire. No ads, no timer.",
+   "text": "धैर्य रखने वाले कंप्यूटर के साथ मुफ़्त ऑफ़लाइन कार्ड गेम: क्रिबेज, यूकर, स्पेड्स, हार्ट्स, जिन रमी, कनास्ता, पिनोकल और सॉलिटेयर। न विज्ञापन, न टाइमर।"
+  },
+  "cat.card-games.lead": {
+   "en": "Classic card games against a computer that waits for you, plus three solitaire layouts. Every game deals on your device, keeps the rules on screen and never puts a timer on your turn.",
+   "text": "क्लासिक कार्ड गेम, ऐसे कंप्यूटर के साथ जो आपकी चाल का इंतज़ार करता है, और साथ में तीन सॉलिटेयर लेआउट। हर गेम आपके डिवाइस पर ही पत्ते बाँटता है, नियम स्क्रीन पर रखता है और आपकी बारी पर कभी टाइमर नहीं लगाता।"
+  },
+  "cat.card-games.body.0": {
+   "en": "Euchre, spades and hearts seat you with computer players, so you can play a full table alone. Cribbage, gin rummy, canasta, pinochle and Hanafuda play one against one, and Crazy Eights plays against one to three computer players. FreeCell, Pyramid and TriPeaks are solitaire: you play alone, at your own pace.",
+   "text": "यूकर, स्पेड्स और हार्ट्स में आपके साथ कंप्यूटर खिलाड़ी बैठते हैं, ताकि आप अकेले भी पूरी टेबल पर खेल सकें। क्रिबेज, जिन रमी, कनास्ता, पिनोकल और हानाफ़ुदा एक के मुकाबले एक खेले जाते हैं, और क्रेज़ी एट्स एक से तीन कंप्यूटर खिलाड़ियों के साथ। फ़्रीसेल, पिरामिड और ट्राईपीक्स सॉलिटेयर हैं: आप अकेले, अपनी रफ़्तार से खेलते हैं।"
+  },
+  "cat.card-games.body.1": {
+   "en": "Each game page lists the exact rules the game uses, including any house rules, so you know what to expect before you deal.",
+   "text": "हर गेम पेज पर वे सटीक नियम लिखे हैं जो गेम इस्तेमाल करता है, कोई भी हाउस रूल समेत, ताकि पत्ते बाँटने से पहले ही आपको पता हो कि क्या होने वाला है।"
+  },
+  "cat.number-puzzles.name": {
+   "en": "Number puzzles",
+   "text": "नंबर पज़ल"
+  },
+  "cat.number-puzzles.name_inline": {
+   "en": "number puzzles",
+   "text": "नंबर पज़ल"
+  },
+  "cat.number-puzzles.h1": {
+   "en": "Offline number puzzles",
+   "text": "ऑफ़लाइन नंबर पज़ल"
+  },
+  "cat.number-puzzles.seo_title": {
+   "en": "Offline Number Puzzles: Kakuro, Killer Sudoku, No Ads",
+   "text": "ऑफ़लाइन नंबर पज़ल: काकुरो, किलर सुडोकू, बिना विज्ञापन"
+  },
+  "cat.number-puzzles.meta_description": {
+   "en": "Free offline number puzzles with no ads and no timer: Kakuro, Killer Sudoku, Futoshiki, Hidato, Takuzu, Kropki, number match and more.",
+   "text": "मुफ़्त ऑफ़लाइन नंबर पज़ल, न विज्ञापन, न टाइमर: काकुरो, किलर सुडोकू, फ़ुतोशिकी, हिदातो, ताकुज़ू, क्रोपकी, नंबर मैच और भी बहुत कुछ।"
+  },
+  "cat.number-puzzles.lead": {
+   "en": "Logic with digits, at your own pace: no timer and no arithmetic under pressure. Each game page explains the rules in a few steps and lists the help the game gives you.",
+   "text": "अंकों का तर्क, अपनी रफ़्तार से: न टाइमर, न दबाव में हिसाब लगाना। हर गेम पेज कुछ आसान चरणों में नियम समझाता है और बताता है कि गेम आपको क्या मदद देता है।"
+  },
+  "cat.number-puzzles.body.0": {
+   "en": "If you enjoy Sudoku, start with Killer Sudoku or Futoshiki. If you like crosswords and sums, try Kakuro. Takuzu uses only 0 and 1, and Hidato asks you to draw a path of consecutive numbers.",
+   "text": "अगर आपको सुडोकू पसंद है, तो किलर सुडोकू या फ़ुतोशिकी से शुरू करें। अगर आपको क्रॉसवर्ड और जोड़ अच्छे लगते हैं, तो काकुरो आज़माएँ। ताकुज़ू में सिर्फ़ 0 और 1 होते हैं, और हिदातो में आपको लगातार आने वाले अंकों का रास्ता बनाना होता है।"
+  },
+  "cat.number-puzzles.body.1": {
+   "en": "Every board plays offline, keeps your progress on your device and can be undone one step at a time.",
+   "text": "हर बोर्ड ऑफ़लाइन चलता है, आपकी प्रोग्रेस आपके डिवाइस पर रखता है और एक-एक कदम करके चाल वापस ली जा सकती है।"
+  },
+  "cat.logic-puzzles.name": {
+   "en": "Logic puzzles",
+   "text": "लॉजिक पज़ल"
+  },
+  "cat.logic-puzzles.name_inline": {
+   "en": "logic puzzles",
+   "text": "लॉजिक पज़ल"
+  },
+  "cat.logic-puzzles.h1": {
+   "en": "Offline logic puzzles",
+   "text": "ऑफ़लाइन लॉजिक पज़ल"
+  },
+  "cat.logic-puzzles.seo_title": {
+   "en": "Offline Logic Puzzles: Nonograms, Bridges, No Ads",
+   "text": "ऑफ़लाइन लॉजिक पज़ल: नोनोग्राम, पुल, बिना विज्ञापन"
+  },
+  "cat.logic-puzzles.meta_description": {
+   "en": "Free offline logic puzzles with no ads and no timer: nonograms, Hashi bridges, Slitherlink loops, Nurikabe, Akari, Star Battle, minesweeper and logic grids.",
+   "text": "मुफ़्त ऑफ़लाइन लॉजिक पज़ल, न विज्ञापन, न टाइमर: नोनोग्राम, हाशी पुल, स्लिदरलिंक लूप, नुरिकाबे, अकारी, स्टार बैटल, माइनस्वीपर और लॉजिक ग्रिड।"
+  },
+  "cat.logic-puzzles.lead": {
+   "en": "Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction. Each game page explains the rules in a few steps before you start.",
+   "text": "जापानी पज़ल परंपरा और उससे आगे की ग्रिड पहेलियाँ, जो तर्क से हल होती हैं। हर गेम पेज शुरू करने से पहले कुछ आसान चरणों में नियम समझाता है।"
+  },
+  "cat.logic-puzzles.body.0": {
+   "en": "Nonograms reveal a picture, Bridge Isles links islands, Loop Lantern draws one closed loop, and the logic-grid mysteries turn clues into a solved case. Minesweeper Table checks every board with a solver, so it can be cleared without a lucky guess.",
+   "text": "नोनोग्राम में एक तस्वीर उभरती है, Bridge Isles द्वीपों को जोड़ता है, Loop Lantern एक बंद लूप बनाता है, और लॉजिक ग्रिड वाली रहस्य पहेलियाँ सुरागों से केस सुलझाती हैं। Minesweeper Table हर बोर्ड को एक सॉल्वर से जाँचता है, इसलिए बिना किस्मत वाले अंदाज़े के उसे साफ़ किया जा सकता है।"
+  },
+  "cat.logic-puzzles.body.1": {
+   "en": "All of them play offline, with progress saved on your device.",
+   "text": "ये सभी ऑफ़लाइन चलती हैं और प्रोग्रेस आपके डिवाइस पर सेव रहती है।"
+  },
+  "cat.word-puzzles.name": {
+   "en": "Word puzzles",
+   "text": "शब्द पहेलियाँ"
+  },
+  "cat.word-puzzles.name_inline": {
+   "en": "word puzzles",
+   "text": "शब्द पहेलियाँ"
+  },
+  "cat.word-puzzles.h1": {
+   "en": "Offline word puzzles",
+   "text": "ऑफ़लाइन शब्द पहेलियाँ"
+  },
+  "cat.word-puzzles.seo_title": {
+   "en": "Offline Word Puzzles: Word Search, Fill-In, Codeword",
+   "text": "ऑफ़लाइन शब्द पहेलियाँ: वर्ड सर्च, फ़िल-इन, कोडवर्ड"
+  },
+  "cat.word-puzzles.meta_description": {
+   "en": "Free offline word puzzles with no ads and no timer: large-print word search, fill-in crosswords, codewords, acrostics, word ladders and word squares.",
+   "text": "मुफ़्त ऑफ़लाइन शब्द पहेलियाँ, न विज्ञापन, न टाइमर: बड़े अक्षरों वाली वर्ड सर्च, फ़िल-इन क्रॉसवर्ड, कोडवर्ड, एक्रोस्टिक, वर्ड लैडर और वर्ड स्क्वेयर।"
+  },
+  "cat.word-puzzles.lead": {
+   "en": "Newspaper-page word games on a phone, with large letters and no clock. The puzzles are in English.",
+   "text": "अखबार के पन्ने वाले शब्द गेम अब फ़ोन पर, बड़े अक्षरों के साथ और बिना घड़ी के। पहेलियाँ अंग्रेज़ी में हैं।"
+  },
+  "cat.word-puzzles.body.0": {
+   "en": "Word Search Shores keeps the grid large and the word list readable. Daily Fill-In fits words into a crossword grid, Codeword Press cracks a number cipher, and Acrostic Notes reveals a hidden note as you solve the clues.",
+   "text": "Word Search Shores ग्रिड को बड़ा और शब्दों की सूची को पढ़ने में आसान रखता है। Daily Fill-In में शब्दों को क्रॉसवर्ड ग्रिड में बैठाया जाता है, Codeword Press में अंकों का कोड तोड़ा जाता है, और Acrostic Notes में सुराग हल करते-करते एक छिपा संदेश सामने आता है।"
+  },
+  "cat.word-puzzles.body.1": {
+   "en": "Each game plays offline and keeps your place on your device.",
+   "text": "हर गेम ऑफ़लाइन चलता है और आप जहाँ थे, वह जगह आपके डिवाइस पर याद रहती है।"
+  },
+  "cat.board-and-dice-games.name": {
+   "en": "Board and dice games",
+   "text": "बोर्ड और पासे वाले गेम"
+  },
+  "cat.board-and-dice-games.name_inline": {
+   "en": "board and dice games",
+   "text": "बोर्ड और पासे वाले गेम"
+  },
+  "cat.board-and-dice-games.h1": {
+   "en": "Offline board and dice games",
+   "text": "ऑफ़लाइन बोर्ड और पासे वाले गेम"
+  },
+  "cat.board-and-dice-games.seo_title": {
+   "en": "Offline Board and Dice Games: Backgammon, Farkle, Yatzy",
+   "text": "ऑफ़लाइन बोर्ड और पासे के गेम: बैकगैमन, फ़ार्कल, यात्ज़ी"
+  },
+  "cat.board-and-dice-games.meta_description": {
+   "en": "Free offline board and dice games with no ads: backgammon, checkers, dominoes, mancala, four in a row, chess puzzles, Farkle and Yatzy.",
+   "text": "मुफ़्त ऑफ़लाइन बोर्ड और पासे वाले गेम, बिना विज्ञापन: बैकगैमन, चेकर्स, डोमिनोज़, मनकाला, फ़ोर इन अ रो, शतरंज पहेलियाँ, फ़ार्कल और यात्ज़ी।"
+  },
+  "cat.board-and-dice-games.lead": {
+   "en": "Familiar table games against a computer opponent, and some for two people on one device. No accounts, no lobbies and no waiting for a stranger to move.",
+   "text": "जाने-पहचाने टेबल गेम, कंप्यूटर प्रतिद्वंद्वी के साथ, और कुछ एक ही डिवाइस पर दो लोगों के लिए। न अकाउंट, न लॉबी और न किसी अनजान की चाल का इंतज़ार।"
+  },
+  "cat.board-and-dice-games.body.0": {
+   "en": "Backgammon, checkers, dominoes, mancala and four in a row play against the computer. Chess Puzzles Table is a set of positions to solve at your own pace. Farkle and Yatzy are dice games with the scoring shown on screen.",
+   "text": "बैकगैमन, चेकर्स, डोमिनोज़, मनकाला और फ़ोर इन अ रो कंप्यूटर के साथ खेले जाते हैं। Chess Puzzles Table में कुछ स्थितियाँ हैं जिन्हें आप अपनी रफ़्तार से हल करते हैं। फ़ार्कल और यात्ज़ी पासे वाले गेम हैं, जिनका स्कोरिंग स्क्रीन पर दिखता है।"
+  },
+  "cat.board-and-dice-games.body.1": {
+   "en": "Each page lists the rules the game uses and whether it has a two-player mode.",
+   "text": "हर पेज पर गेम के नियम लिखे हैं और यह भी कि उसमें दो खिलाड़ियों वाला मोड है या नहीं।"
+  },
+  "cat.shape-and-picture-puzzles.name": {
+   "en": "Shape and picture puzzles",
+   "text": "आकृति और तस्वीर पहेलियाँ"
+  },
+  "cat.shape-and-picture-puzzles.name_inline": {
+   "en": "shape and picture puzzles",
+   "text": "आकृति और तस्वीर पहेलियाँ"
+  },
+  "cat.shape-and-picture-puzzles.h1": {
+   "en": "Offline shape and picture puzzles",
+   "text": "ऑफ़लाइन आकृति और तस्वीर पहेलियाँ"
+  },
+  "cat.shape-and-picture-puzzles.seo_title": {
+   "en": "Offline Shape Puzzles: Tangram, Sliding Tiles, No Ads",
+   "text": "ऑफ़लाइन आकृति पहेलियाँ: टैनग्राम, स्लाइडिंग, बिना विज्ञापन"
+  },
+  "cat.shape-and-picture-puzzles.meta_description": {
+   "en": "Free offline shape and picture puzzles with no ads: tangrams, sliding tiles, pipe connecting, mirror shots, shape splitting and spot the odd one out.",
+   "text": "मुफ़्त ऑफ़लाइन आकृति और तस्वीर पहेलियाँ, बिना विज्ञापन: टैनग्राम, स्लाइडिंग टाइल, पाइप जोड़ना, मिरर शॉट, आकृति बाँटना और अलग चीज़ पहचानना।"
+  },
+  "cat.shape-and-picture-puzzles.lead": {
+   "en": "Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.",
+   "text": "ऐसी पहेलियाँ जिन्हें आप तर्क जितना ही आँखों से भी हल करते हैं: आकृतियाँ बैठाना, टाइल खिसकाना, पाइप जोड़ना और वह एक चीज़ ढूँढना जो अलग है।"
+  },
+  "cat.shape-and-picture-puzzles.body.0": {
+   "en": "Tangram Atelier and Sliding Tiles are classic spatial puzzles. Pipe Garden connects flow tiles, Quiet Shot reflects one ray off fixed mirrors to clear every target, Good Eye asks you to split a shape into two equal areas by eye, and Odd Bloom asks you to find the odd one out.",
+   "text": "Tangram Atelier और Sliding Tiles क्लासिक स्थानिक पहेलियाँ हैं। Pipe Garden में बहाव वाली टाइलें जोड़ी जाती हैं, Quiet Shot में एक किरण को स्थिर आईनों से टकराकर हर निशाना साफ़ किया जाता है, Good Eye में आपको आँख के अंदाज़े से एक आकृति को दो बराबर हिस्सों में बाँटना होता है, और Odd Bloom में सबसे अलग चीज़ ढूँढनी होती है।"
+  },
+  "cat.shape-and-picture-puzzles.body.1": {
+   "en": "All of them play offline, with no ads and nothing to sign up for.",
+   "text": "ये सभी ऑफ़लाइन चलती हैं, इनमें कोई विज्ञापन नहीं और कहीं साइन अप नहीं करना पड़ता।"
+  },
+  "cat.calm-games.name": {
+   "en": "Calm games",
+   "text": "शांत गेम"
+  },
+  "cat.calm-games.name_inline": {
+   "en": "calm games",
+   "text": "शांत गेम"
+  },
+  "cat.calm-games.h1": {
+   "en": "Calm, short offline games",
+   "text": "शांत, छोटे ऑफ़लाइन गेम"
+  },
+  "cat.calm-games.seo_title": {
+   "en": "Calm Offline Games: Merge Puzzles and Quiet Stories",
+   "text": "शांत ऑफ़लाइन गेम: मर्ज पज़ल और शांत कहानियाँ"
+  },
+  "cat.calm-games.meta_description": {
+   "en": "Free calm offline games with no ads: merge puzzles, quiet story games, a paper kite, a river run and small detective rooms. Short sessions, no pressure.",
+   "text": "मुफ़्त शांत ऑफ़लाइन गेम, बिना विज्ञापन: मर्ज पज़ल, शांत कहानी वाले गेम, कागज़ की पतंग, नदी का सफ़र और छोटे जासूसी कमरे। छोटे सत्र, कोई दबाव नहीं।"
+  },
+  "cat.calm-games.lead": {
+   "en": "Small, original games for a quiet ten minutes: merge puzzles, short stories told through choices, and gentle games of steering and timing.",
+   "text": "दस शांत मिनटों के लिए छोटे, मौलिक गेम: मर्ज पज़ल, आपके चुनावों से आगे बढ़ती छोटी कहानियाँ, और दिशा व टाइमिंग वाले हल्के-फुल्के गेम।"
+  },
+  "cat.calm-games.body.0": {
+   "en": "Monsoon Arcology, Orbit Decay and Stomplands are merge puzzles. The Difficult Guest, Stillness Detective and Gateless Gate are short story and reasoning games. Pneuma, Empty Boat and Slowstep are about steering, timing and walking.",
+   "text": "Monsoon Arcology, Orbit Decay और Stomplands मर्ज पज़ल हैं। The Difficult Guest, Stillness Detective और Gateless Gate कहानी और तर्क वाले छोटे गेम हैं। Pneuma, Empty Boat और Slowstep दिशा देने, टाइमिंग और चलने पर आधारित हैं।"
+  },
+  "cat.calm-games.body.1": {
+   "en": "Like every game here, they play offline with no ads and no account.",
+   "text": "यहाँ के हर गेम की तरह, ये भी ऑफ़लाइन चलते हैं, बिना विज्ञापन और बिना अकाउंट।"
+  },
+  "game.cribbage-table.type": {
+   "en": "Cribbage",
+   "text": "क्रिबेज"
+  },
+  "game.cribbage-table.blurb": {
+   "en": "A free, offline two-player cribbage game in which you play classic six-card cribbage against a patient computer, racing to 121.",
+   "text": "दो खिलाड़ियों वाला मुफ़्त, ऑफ़लाइन क्रिबेज गेम, जिसमें आप धैर्य रखने वाले कंप्यूटर के साथ छह पत्तों वाला क्लासिक क्रिबेज खेलते हैं, 121 तक पहुँचने की होड़ में।"
+  },
+  "game.euchre-table.type": {
+   "en": "Euchre",
+   "text": "यूकर"
+  },
+  "game.euchre-table.blurb": {
+   "en": "A free, offline partnership euchre game.",
+   "text": "जोड़ी में खेला जाने वाला मुफ़्त, ऑफ़लाइन यूकर गेम।"
+  },
+  "game.spades-table.type": {
+   "en": "Spades",
+   "text": "स्पेड्स"
+  },
+  "game.spades-table.blurb": {
+   "en": "A free, offline partnership spades game.",
+   "text": "जोड़ी में खेला जाने वाला मुफ़्त, ऑफ़लाइन स्पेड्स गेम।"
+  },
+  "game.hearts-table.type": {
+   "en": "Hearts",
+   "text": "हार्ट्स"
+  },
+  "game.hearts-table.blurb": {
+   "en": "A free, offline Hearts card game for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन हार्ट्स कार्ड गेम।"
+  },
+  "game.gin-rummy-table.type": {
+   "en": "Gin Rummy",
+   "text": "जिन रमी"
+  },
+  "game.gin-rummy-table.blurb": {
+   "en": "A free, offline gin rummy game for one player against the computer.",
+   "text": "कंप्यूटर के साथ एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन जिन रमी गेम।"
+  },
+  "game.canasta-table.type": {
+   "en": "Canasta",
+   "text": "कनास्ता"
+  },
+  "game.canasta-table.blurb": {
+   "en": "A free, offline two-player canasta game.",
+   "text": "दो खिलाड़ियों वाला मुफ़्त, ऑफ़लाइन कनास्ता गेम।"
+  },
+  "game.pinochle-parlor.type": {
+   "en": "Two-hand pinochle",
+   "text": "दो खिलाड़ियों वाला पिनोकल"
+  },
+  "game.pinochle-parlor.blurb": {
+   "en": "A free, offline two-hand pinochle practice game for one player.",
+   "text": "एक खिलाड़ी के अभ्यास के लिए मुफ़्त, ऑफ़लाइन दो-हाथ वाला पिनोकल गेम।"
+  },
+  "game.crazy-eights-table.type": {
+   "en": "Crazy Eights",
+   "text": "क्रेज़ी एट्स"
+  },
+  "game.crazy-eights-table.blurb": {
+   "en": "A free, offline Crazy Eights card game for you against one to three computer players.",
+   "text": "मुफ़्त, ऑफ़लाइन क्रेज़ी एट्स कार्ड गेम, जिसमें आप एक से तीन कंप्यूटर खिलाड़ियों के साथ खेलते हैं।"
+  },
+  "game.hanafuda-garden.type": {
+   "en": "Hanafuda",
+   "text": "हानाफ़ुदा"
+  },
+  "game.hanafuda-garden.blurb": {
+   "en": "A free, offline hanafuda card game in a koi-koi style.",
+   "text": "कोई-कोई शैली का मुफ़्त, ऑफ़लाइन हानाफ़ुदा कार्ड गेम।"
+  },
+  "game.freecell-table.type": {
+   "en": "FreeCell",
+   "text": "फ़्रीसेल"
+  },
+  "game.freecell-table.blurb": {
+   "en": "A free, offline FreeCell solitaire game.",
+   "text": "मुफ़्त, ऑफ़लाइन फ़्रीसेल सॉलिटेयर गेम।"
+  },
+  "game.pyramid-table.type": {
+   "en": "Pyramid Solitaire",
+   "text": "पिरामिड सॉलिटेयर"
+  },
+  "game.pyramid-table.blurb": {
+   "en": "A free, offline Pyramid solitaire game for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन पिरामिड सॉलिटेयर गेम।"
+  },
+  "game.tripeaks-table.type": {
+   "en": "TriPeaks Solitaire",
+   "text": "ट्राईपीक्स सॉलिटेयर"
+  },
+  "game.tripeaks-table.blurb": {
+   "en": "A free, offline TriPeaks solitaire game for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन ट्राईपीक्स सॉलिटेयर गेम।"
+  },
+  "game.kakuro-compass.type": {
+   "en": "Kakuro",
+   "text": "काकुरो"
+  },
+  "game.kakuro-compass.blurb": {
+   "en": "A free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त काकुरो (क्रॉस सम) पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.kakuro-compass.why": {
+   "en": "In a December 2026 read of the top 10 Kakuro apps on the US App Store, 17 of 63 recent one- to three-star reviews complained about ads, 16 about crashes or bugs and 10 about the controls.",
+   "text": "दिसंबर 2026 में हमने US App Store के शीर्ष 10 काकुरो ऐप्स के रिव्यू पढ़े: एक से तीन स्टार वाले 63 हाल के रिव्यू में से 17 में विज्ञापनों की शिकायत थी, 16 में क्रैश या बग की और 10 में कंट्रोल की।"
+  },
+  "game.killer-sudoku-table.type": {
+   "en": "Killer Sudoku",
+   "text": "किलर सुडोकू"
+  },
+  "game.killer-sudoku-table.blurb": {
+   "en": "A free Killer Sudoku game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त किलर सुडोकू गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.futoshiki-terrace.type": {
+   "en": "Futoshiki",
+   "text": "फ़ुतोशिकी"
+  },
+  "game.futoshiki-terrace.blurb": {
+   "en": "A free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त फ़ुतोशिकी (असमानता) पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.cage-hearth.type": {
+   "en": "Arithmetic cage puzzle",
+   "text": "अंकगणितीय केज पज़ल"
+  },
+  "game.cage-hearth.blurb": {
+   "en": "A free arithmetic cage puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त अंकगणितीय केज पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.hidato-walk.type": {
+   "en": "Hidato",
+   "text": "हिदातो"
+  },
+  "game.hidato-walk.blurb": {
+   "en": "A free Hidato puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त हिदातो पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.kropki-pairs.type": {
+   "en": "Kropki",
+   "text": "क्रोपकी"
+  },
+  "game.kropki-pairs.blurb": {
+   "en": "A free Kropki puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त क्रोपकी पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.renzoku-meadow.type": {
+   "en": "Renzoku",
+   "text": "रेनज़ोकू"
+  },
+  "game.renzoku-meadow.blurb": {
+   "en": "A free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त रेनज़ोकू पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.takuzu-lab.type": {
+   "en": "Takuzu",
+   "text": "ताकुज़ू"
+  },
+  "game.takuzu-lab.blurb": {
+   "en": "A free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त ताकुज़ू (बिनाइरो) पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.ripple-rooms.type": {
+   "en": "Ripple Effect",
+   "text": "रिपल इफ़ेक्ट"
+  },
+  "game.ripple-rooms.blurb": {
+   "en": "A free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त रिपल इफ़ेक्ट पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.number-pyramid.type": {
+   "en": "Number Pyramid",
+   "text": "नंबर पिरामिड"
+  },
+  "game.number-pyramid.blurb": {
+   "en": "A free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त जोड़ वाली पिरामिड पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.ledger-math.type": {
+   "en": "Math crossword",
+   "text": "गणित क्रॉसवर्ड"
+  },
+  "game.ledger-math.blurb": {
+   "en": "Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account.",
+   "text": "Math Crossword Puzzle: Ledger एक मुफ़्त गणित क्रॉसवर्ड गेम है, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.ten-pair-table.type": {
+   "en": "Number match",
+   "text": "नंबर मैच"
+  },
+  "game.ten-pair-table.blurb": {
+   "en": "Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "Ten Pair एक मुफ़्त नंबर मैच पज़ल है, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.nonogram-canvas.type": {
+   "en": "Nonogram",
+   "text": "नोनोग्राम"
+  },
+  "game.nonogram-canvas.blurb": {
+   "en": "A free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त नोनोग्राम (तस्वीर लॉजिक) पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.daily-logic-mystery.type": {
+   "en": "Logic Grid Puzzle",
+   "text": "लॉजिक ग्रिड पज़ल"
+  },
+  "game.daily-logic-mystery.blurb": {
+   "en": "A free logic grid puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त लॉजिक ग्रिड पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.bridge-isles.type": {
+   "en": "Hashi (Bridges)",
+   "text": "हाशी (पुल)"
+  },
+  "game.bridge-isles.blurb": {
+   "en": "A free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त हाशी (पुल) पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.loop-lantern.type": {
+   "en": "Slitherlink",
+   "text": "स्लिदरलिंक"
+  },
+  "game.loop-lantern.blurb": {
+   "en": "A free Slitherlink puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त स्लिदरलिंक पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.mine-sweep-table.type": {
+   "en": "Minesweeper",
+   "text": "माइनस्वीपर"
+  },
+  "game.mine-sweep-table.blurb": {
+   "en": "Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on.",
+   "text": "Minesweeper Table एक मुफ़्त माइनस्वीपर गेम है, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न अकाउंट, और टाइमर तभी जब आप खुद चालू करें।"
+  },
+  "game.akari-evening.type": {
+   "en": "Akari (Light Up)",
+   "text": "अकारी (लाइट अप)"
+  },
+  "game.akari-evening.blurb": {
+   "en": "A free Akari (Light Up) puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त अकारी (लाइट अप) पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.nurikabe-bay.type": {
+   "en": "Nurikabe",
+   "text": "नुरिकाबे"
+  },
+  "game.nurikabe-bay.blurb": {
+   "en": "A free Nurikabe puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त नुरिकाबे पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.shikaku-garden.type": {
+   "en": "Shikaku",
+   "text": "शिकाकु"
+  },
+  "game.shikaku-garden.blurb": {
+   "en": "A free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त शिकाकु पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.star-atlas.type": {
+   "en": "Star Battle",
+   "text": "स्टार बैटल"
+  },
+  "game.star-atlas.blurb": {
+   "en": "A free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त स्टार बैटल पज़ल गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.hitori-grove.type": {
+   "en": "Hitori",
+   "text": "हितोरी"
+  },
+  "game.hitori-grove.blurb": {
+   "en": "A free Hitori logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त हितोरी लॉजिक पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.kuromasu-windows.type": {
+   "en": "Kuromasu",
+   "text": "कुरोमासु"
+  },
+  "game.kuromasu-windows.blurb": {
+   "en": "A free Kuromasu (Kurodoko) logic puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त कुरोमासु (कुरोदोको) लॉजिक पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.numberlink-paths.type": {
+   "en": "Numberlink",
+   "text": "नंबरलिंक"
+  },
+  "game.numberlink-paths.blurb": {
+   "en": "A free Numberlink puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त नंबरलिंक पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.skyline-steps.type": {
+   "en": "Skyscrapers",
+   "text": "स्काईस्क्रेपर्स"
+  },
+  "game.skyline-steps.blurb": {
+   "en": "A free Skyscrapers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त स्काईस्क्रेपर्स पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.thermometer-studio.type": {
+   "en": "Thermometers",
+   "text": "थर्मामीटर"
+  },
+  "game.thermometer-studio.blurb": {
+   "en": "A free Thermometers puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त थर्मामीटर पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.quiet-camp.type": {
+   "en": "Tents and Trees",
+   "text": "टेंट और पेड़"
+  },
+  "game.quiet-camp.blurb": {
+   "en": "A free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त टेंट और पेड़ पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.battleship-harbor.type": {
+   "en": "Battleship Solitaire",
+   "text": "बैटलशिप सॉलिटेयर"
+  },
+  "game.battleship-harbor.blurb": {
+   "en": "A free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त बैटलशिप सॉलिटेयर पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.one-path.type": {
+   "en": "One-Stroke Path",
+   "text": "एक स्ट्रोक वाला रास्ता"
+  },
+  "game.one-path.blurb": {
+   "en": "A free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त एक-स्ट्रोक (ऑयलर ट्रेल) पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.word-search-shores.type": {
+   "en": "Word Search",
+   "text": "वर्ड सर्च"
+  },
+  "game.word-search-shores.blurb": {
+   "en": "A free large print word search in English that plays fully offline, with no ads, no timer and no account.",
+   "text": "अंग्रेज़ी में बड़े अक्षरों वाली मुफ़्त वर्ड सर्च, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.daily-fill-in.type": {
+   "en": "Fill-In Crossword",
+   "text": "फ़िल-इन क्रॉसवर्ड"
+  },
+  "game.daily-fill-in.blurb": {
+   "en": "A free fill-in crossword that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त फ़िल-इन क्रॉसवर्ड, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.codeword-press.type": {
+   "en": "Codeword",
+   "text": "कोडवर्ड"
+  },
+  "game.codeword-press.blurb": {
+   "en": "A free codeword puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त कोडवर्ड पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.acrostic-notes.type": {
+   "en": "Acrostic",
+   "text": "एक्रोस्टिक"
+  },
+  "game.acrostic-notes.blurb": {
+   "en": "A free acrostic word puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त एक्रोस्टिक शब्द पहेली, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.word-ladder-lane.type": {
+   "en": "Word Ladder",
+   "text": "वर्ड लैडर"
+  },
+  "game.word-ladder-lane.blurb": {
+   "en": "A free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त वर्ड लैडर पज़ल, जिसे Doublets भी कहते हैं, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.word-square-studio.type": {
+   "en": "Word Square",
+   "text": "वर्ड स्क्वेयर"
+  },
+  "game.word-square-studio.blurb": {
+   "en": "A free word square puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त वर्ड स्क्वेयर पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.vowel-garden.type": {
+   "en": "Missing Vowels",
+   "text": "गायब वावेल"
+  },
+  "game.vowel-garden.blurb": {
+   "en": "A free missing vowels puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "गायब वावेल वाली मुफ़्त पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.backgammon-table.type": {
+   "en": "Backgammon",
+   "text": "बैकगैमन"
+  },
+  "game.backgammon-table.blurb": {
+   "en": "A free backgammon game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त बैकगैमन गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.checkers-porch.type": {
+   "en": "Checkers",
+   "text": "चेकर्स"
+  },
+  "game.checkers-porch.blurb": {
+   "en": "A free American checkers game that plays fully offline, with no ads and no account.",
+   "text": "मुफ़्त अमेरिकन चेकर्स गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न अकाउंट।"
+  },
+  "game.dominoes-table.type": {
+   "en": "Dominoes",
+   "text": "डोमिनोज़"
+  },
+  "game.dominoes-table.blurb": {
+   "en": "A free dominoes game that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त डोमिनोज़ गेम, जो पूरी तरह ऑफ़लाइन चलता है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.mancala-shore.type": {
+   "en": "Mancala",
+   "text": "मनकाला"
+  },
+  "game.mancala-shore.blurb": {
+   "en": "A free sowing game played on a six-pit board with a store at each end, using Kalah rules.",
+   "text": "बीज बोने वाला मुफ़्त गेम, जो हर तरफ़ छह गड्ढों वाले बोर्ड पर खेला जाता है, दोनों सिरों पर एक-एक स्टोर के साथ, Kalah नियमों से।"
+  },
+  "game.four-in-a-row-table.type": {
+   "en": "Four in a Row",
+   "text": "फ़ोर इन अ रो"
+  },
+  "game.four-in-a-row-table.blurb": {
+   "en": "A free four in a row game played on a seven-column, six-row board.",
+   "text": "सात कॉलम और छह पंक्तियों वाले बोर्ड पर खेला जाने वाला मुफ़्त फ़ोर इन अ रो गेम।"
+  },
+  "game.chess-puzzles-table.type": {
+   "en": "Chess Puzzles",
+   "text": "शतरंज पहेलियाँ"
+  },
+  "game.chess-puzzles-table.blurb": {
+   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
+   "text": "60 मौलिक पहेलियों वाला मुफ़्त ऑफ़लाइन शतरंज पज़ल गेम: एक चाल में मात, दो चाल में मात और मोहरा जिताने वाले फ़ोर्क।"
+  },
+  "game.farkle-table.type": {
+   "en": "Farkle",
+   "text": "फ़ार्कल"
+  },
+  "game.farkle-table.blurb": {
+   "en": "A free, offline Farkle dice game.",
+   "text": "मुफ़्त, ऑफ़लाइन फ़ार्कल पासे वाला गेम।"
+  },
+  "game.yatzy-veranda.type": {
+   "en": "Yatzy",
+   "text": "यात्ज़ी"
+  },
+  "game.yatzy-veranda.blurb": {
+   "en": "A free, offline Yatzy dice game.",
+   "text": "मुफ़्त, ऑफ़लाइन यात्ज़ी पासे वाला गेम।"
+  },
+  "game.tangram-atelier.type": {
+   "en": "Tangram",
+   "text": "टैनग्राम"
+  },
+  "game.tangram-atelier.blurb": {
+   "en": "A free, offline tangram puzzle game for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन टैनग्राम पज़ल गेम।"
+  },
+  "game.sliding-tiles.type": {
+   "en": "Sliding Puzzle",
+   "text": "स्लाइडिंग पज़ल"
+  },
+  "game.sliding-tiles.blurb": {
+   "en": "A free, offline sliding puzzle for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन स्लाइडिंग पज़ल।"
+  },
+  "game.pipe-garden.type": {
+   "en": "Pipe Puzzle",
+   "text": "पाइप पज़ल"
+  },
+  "game.pipe-garden.blurb": {
+   "en": "A free, offline pipe puzzle for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन पाइप पज़ल।"
+  },
+  "game.quiet-shot.type": {
+   "en": "Mirror Puzzle",
+   "text": "मिरर पज़ल"
+  },
+  "game.quiet-shot.blurb": {
+   "en": "A free, offline mirror puzzle for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन मिरर पज़ल।"
+  },
+  "game.good-eye.type": {
+   "en": "Shape Splitting Puzzle",
+   "text": "आकृति बाँटने वाली पज़ल"
+  },
+  "game.good-eye.blurb": {
+   "en": "A free, offline shape splitting puzzle for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन आकृति बाँटने वाली पज़ल।"
+  },
+  "game.odd-bloom.type": {
+   "en": "Odd One Out",
+   "text": "अलग चीज़ पहचानें"
+  },
+  "game.odd-bloom.blurb": {
+   "en": "A free, offline odd one out puzzle for one player.",
+   "text": "एक खिलाड़ी के लिए मुफ़्त, ऑफ़लाइन अलग चीज़ पहचानने वाली पज़ल।"
+  },
+  "game.monsoon-arcology.type": {
+   "en": "Merge puzzle",
+   "text": "मर्ज पज़ल"
+  },
+  "game.monsoon-arcology.blurb": {
+   "en": "A free merge puzzle that plays fully offline, with no ads, no timer and no account.",
+   "text": "मुफ़्त मर्ज पज़ल, जो पूरी तरह ऑफ़लाइन चलती है, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.orbit-decay.type": {
+   "en": "Merge puzzle",
+   "text": "मर्ज पज़ल"
+  },
+  "game.orbit-decay.blurb": {
+   "en": "An offline merge puzzle played around a planet, with no ads, no timer and no account.",
+   "text": "एक ग्रह के चारों ओर खेली जाने वाली ऑफ़लाइन मर्ज पज़ल, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.stomplands.type": {
+   "en": "City merge puzzle",
+   "text": "सिटी मर्ज पज़ल"
+  },
+  "game.stomplands.blurb": {
+   "en": "An offline city merge puzzle on a 5 by 5 grid, with no ads, no timer and no account.",
+   "text": "5 गुणा 5 की ग्रिड पर ऑफ़लाइन सिटी मर्ज पज़ल, न विज्ञापन, न टाइमर, न अकाउंट।"
+  },
+  "game.stillness-detective.type": {
+   "en": "Detective puzzle",
+   "text": "जासूसी पज़ल"
+  },
+  "game.stillness-detective.blurb": {
+   "en": "An offline detective puzzle set in five small rooms, with no ads and no account.",
+   "text": "पाँच छोटे कमरों में रची गई ऑफ़लाइन जासूसी पज़ल, न विज्ञापन, न अकाउंट।"
+  },
+  "game.difficult-guest.type": {
+   "en": "Conversation story game",
+   "text": "बातचीत वाली कहानी का गेम"
+  },
+  "game.difficult-guest.blurb": {
+   "en": "A free, offline conversation story game set at a late-night tea stall, with no ads and no account.",
+   "text": "देर रात की एक चाय की दुकान पर रची गई मुफ़्त, ऑफ़लाइन बातचीत वाली कहानी का गेम, न विज्ञापन, न अकाउंट।"
+  },
+  "game.gateless-gate.type": {
+   "en": "Koan puzzle game",
+   "text": "कोआन पज़ल गेम"
+  },
+  "game.gateless-gate.blurb": {
+   "en": "Gateless Gate is an offline koan puzzle game with 24 original rooms, and it has no ads and no account.",
+   "text": "Gateless Gate 24 मौलिक कमरों वाला ऑफ़लाइन कोआन पज़ल गेम है, और इसमें न विज्ञापन हैं, न अकाउंट।"
+  },
+  "game.karma-ripples.type": {
+   "en": "Cause and effect puzzle",
+   "text": "कारण और परिणाम की पज़ल"
+  },
+  "game.karma-ripples.blurb": {
+   "en": "An offline cause and effect puzzle set in one village square, with 63 original scenes, no ads and no account.",
+   "text": "गाँव के एक चौक में रची गई ऑफ़लाइन कारण और परिणाम की पज़ल, 63 मौलिक दृश्यों के साथ, न विज्ञापन, न अकाउंट।"
+  },
+  "game.dust-and-gold.type": {
+   "en": "Tile placement puzzle",
+   "text": "टाइल रखने वाली पज़ल"
+  },
+  "game.dust-and-gold.blurb": {
+   "en": "Dust and Gold is an offline tile placement puzzle with 60 gardens, no ads, no account and no timers.",
+   "text": "Dust and Gold 60 बगीचों वाली ऑफ़लाइन टाइल रखने वाली पज़ल है, न विज्ञापन, न अकाउंट, न टाइमर।"
+  },
+  "game.pneuma.type": {
+   "en": "Kite flying game",
+   "text": "पतंग उड़ाने का गेम"
+  },
+  "game.pneuma.blurb": {
+   "en": "A free, offline kite flying game with 60 original courses, no ads and no account.",
+   "text": "60 मौलिक कोर्स वाला मुफ़्त, ऑफ़लाइन पतंग उड़ाने का गेम, न विज्ञापन, न अकाउंट।"
+  },
+  "game.empty-boat.type": {
+   "en": "Boat steering game",
+   "text": "नाव चलाने का गेम"
+  },
+  "game.empty-boat.blurb": {
+   "en": "An offline boat steering game in which you guide a small boat down a river through sixty stretches, with no ads and no account.",
+   "text": "ऑफ़लाइन नाव चलाने का गेम, जिसमें आप एक छोटी नाव को साठ हिस्सों से होते हुए नदी में नीचे ले जाते हैं, न विज्ञापन, न अकाउंट।"
+  },
+  "game.slowstep.type": {
+   "en": "Walking drawing game",
+   "text": "चलकर चित्र बनाने का गेम"
+  },
+  "game.slowstep.blurb": {
+   "en": "An offline walking drawing game in which you tap Step as each foot lands, and each step paints a brush mark on an ink landscape.",
+   "text": "चलते हुए चित्र बनाने वाला ऑफ़लाइन गेम: हर कदम पड़ते ही आप Step टैप करते हैं, और हर कदम स्याही से बने प्राकृतिक दृश्य पर ब्रश का एक निशान छोड़ता है।"
+  },
+  "game.note-and-dissolve.type": {
+   "en": "Sorting puzzle game",
+   "text": "छाँटने वाला पज़ल गेम"
+  },
+  "game.note-and-dissolve.blurb": {
+   "en": "Note & Dissolve is an offline sorting puzzle game set in a quiet courtyard, with no account and no ads.",
+   "text": "Note & Dissolve एक शांत आँगन में रचा गया ऑफ़लाइन छाँटने वाला पज़ल गेम है, न अकाउंट, न विज्ञापन।"
+  },
+  "game.second-arrow.type": {
+   "en": "Tap reaction puzzle",
+   "text": "टैप रिएक्शन पज़ल"
+  },
+  "game.second-arrow.blurb": {
+   "en": "An offline tap puzzle with 60 stages, no account and no ads.",
+   "text": "60 स्टेज वाली ऑफ़लाइन टैप पज़ल, न अकाउंट, न विज्ञापन।"
+  },
+  "game.unfollow.type": {
+   "en": "Crowd walking game",
+   "text": "भीड़ में चलने का गेम"
+  },
+  "game.unfollow.blurb": {
+   "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
+   "text": "एक काल्पनिक नाइट-मार्केट गली में रचा गया 60 सेकंड का मुफ़्त, ऑफ़लाइन चलने का गेम, न विज्ञापन, न खरीदारी, न अकाउंट।"
+  }
+ }
+}
