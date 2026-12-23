@@ -4,7 +4,7 @@ shared/foundry-kit/*.gd into standalone games/<slug>/scripts/foundry/.
 
 Usage:
   python3 tools/sync_foundry_kit.py --refresh-catalog
-  python3 tools/sync_foundry_kit.py <slug> [slug ...]
+  python3 tools/sync_foundry_kit.py [--review] <slug> [slug ...]
   python3 tools/sync_foundry_kit.py --check --all
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -22,11 +23,40 @@ HEADER = f"## Vendored from shared/foundry-kit — {VERSION}. Edit there, then r
 KIT_FILES = [
     "review_gate.gd",
     "review_bridge.gd",
+    "review_android.gd",
     "nudge_scheduler.gd",
     "catalog_siblings.gd",
     "cross_promo.gd",
     "daily_share.gd",
 ]
+
+
+# The native review add-on goes only to games that opt in with --review; a game that has it is checked.
+REVIEW_ADDON = "native/foundry_review"
+
+
+def review_drift(slug: str, root: Path = ROOT) -> list[str]:
+    """Files that differ between the shared add-on and a game's copy (Godot's own .uid files aside)."""
+    src, dest = root / "shared/foundry-kit" / REVIEW_ADDON, root / "games" / slug / "addons/foundry_review"
+    files = lambda d: {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file() and p.suffix not in (".uid", ".import")}
+    want, have = files(src), files(dest)
+    return sorted(k for k in want.keys() | have.keys() if want.get(k) != have.get(k))
+
+
+def sync_review(slug: str, root: Path = ROOT) -> None:
+    dest = root / "games" / slug / "addons/foundry_review"
+    uids = {p.name: p.read_bytes() for p in dest.glob("*.uid")} if dest.exists() else {}
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(root / "shared/foundry-kit" / REVIEW_ADDON, dest, ignore=shutil.ignore_patterns("*.uid", "*.import"))
+    for name, data in uids.items():
+        (dest / name).write_bytes(data)
+    project = root / "games" / slug / "project.godot"
+    text = project.read_text(encoding="utf-8")
+    if "foundry_review/plugin.cfg" not in text:
+        if "[editor_plugins]" in text:
+            raise SystemExit(f"{slug}: enable res://addons/foundry_review/plugin.cfg in project.godot by hand")
+        project.write_text(text.rstrip("\n") + '\n\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/foundry_review/plugin.cfg")\n', encoding="utf-8")
+    print(f"synced review add-on -> {slug}")
 
 
 def gd_escape(text: str) -> str:
@@ -128,6 +158,13 @@ def sync_slugs(slugs: list[str], check: bool = False, root: Path = ROOT) -> int:
                     drift += 1
             else:
                 out.write_text(want, encoding="utf-8")
+        if (root / "games" / slug / "addons/foundry_review").exists():
+            if check:
+                for name in review_drift(slug, root):
+                    print(f"DRIFT {slug}/addons/foundry_review/{name}")
+                    drift += 1
+            else:
+                sync_review(slug, root)
         if not check:
             print(f"synced foundry-kit -> {slug}")
     return 1 if (check and drift) else 0
@@ -139,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="verify vendored copies match shared/foundry-kit")
     parser.add_argument("--all", action="store_true", help="operate on all games that currently vendor foundry-kit")
     parser.add_argument("slugs", nargs="*", help="target game slugs")
+    parser.add_argument("--review", action="store_true", help="also add the native review add-on to the given games")
     args = parser.parse_args(argv)
 
     if args.refresh_catalog:
@@ -156,6 +194,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         parser.print_help()
         return 2
+    if args.review and not args.check:
+        for slug in targets:
+            sync_review(slug)
     return sync_slugs(targets, check=args.check, root=ROOT)
 
 

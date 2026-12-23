@@ -16,6 +16,7 @@ const I18n = preload("res://scripts/i18n.gd")
 
 var host = null
 var help_root: Control = null
+var solved_root: Control = null
 var help_return: Control = null
 
 
@@ -42,6 +43,11 @@ class BoardBtn extends Button:
 
 func _init(h) -> void:
 	host = h
+
+
+## The solved screen itself is up, not another sheet opened after it.
+func solved_showing() -> bool:
+	return is_instance_valid(solved_root) and solved_root.is_inside_tree()
 
 
 func close_sheets() -> void:
@@ -443,6 +449,7 @@ func show_solved() -> void:
 		return
 	var daily: bool = host.daily_mode
 	var v := _sheet(true, 0.8, 520.0)
+	solved_root = v
 	var seal := _art("seal", Vector2(96, 96))
 	seal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(seal)

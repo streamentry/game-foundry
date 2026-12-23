@@ -52,6 +52,18 @@ func _initialize() -> void:
 	check(restarted.maybe_request_review(2, true, 224), "new release after 120 days succeeds")
 	check(invoke_calls == 2, "second native call after cooldown + version bump")
 
+	# Rounds count themselves, across a restart
+	var again := Bridge.new(path, _mock_invoke)
+	check(again.load_state(), "reloaded before counting")
+	check(again.record_round(225), "a round counts itself")
+	check(again.record_round(225), "a second round on the same day counts")
+	check(not Bridge.new(path + ".none").maybe_request_review(9, true, 225), "no store channel, no request")
+
+	# Without the store library the attempt must not be spent
+	check(not Bridge.AndroidReview.supported(), "not supported off Android")
+	var source := FileAccess.get_file_as_string("res://review_android.gd")
+	check(source.get_slice("static func supported()", 1).get_slice("static func request_review()", 0).contains("wrap(FACTORY) != null"), "support requires Google's library, not only the engine")
+
 	# Corrupt file disables safely
 	var fh := FileAccess.open(path, FileAccess.WRITE)
 	fh.store_string("{corrupt")

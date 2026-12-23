@@ -1,6 +1,6 @@
 # Dots and Operators (step 1 of the merge plan)
 
-The owner approved building this step on 2026-12-23, **without submitting it**. The stop on new submissions stays.
+The owner approved building this step on 2026-12-23, then approved submitting it once its checks pass. **It is not submitted.** The stop on new submissions stays.
 
 ## Compared with similar games
 
@@ -24,22 +24,25 @@ Not checked: a simulator or real device, touch, VoiceOver or TalkBack, players, 
 
 Left as is: number keys and corner totals are small on 375x667 phones (true before this change); only Cages has step-by-step coaching and today's board; the app keeps the title Killer Sudoku Table in all modes.
 
-## Draft store text (not in the live store files)
+## Store text
 
-`docs/store/en-US.json` still describes the live version on purpose: it must not promise modes the shipped build lacks. Use this when the update is released, then translate it.
+In `docs/store/` for 1.1.0, in English and 75 machine-drafted languages. It describes modes the live 1.0.1 build does not have, and the website reads these files. **Do not merge this text to main before 1.1.0 is submitted.** The badge line changed too: the game now has 180 boards, not sixty.
 
-- **Promotional text:** Three ways to play on one calm 9x9 grid: classic cages, dots, and cages with + − × ÷. Every hint explains itself. No ads, no timer.
-- **New lines for the description:**
-  - Dots: a white dot joins numbers one apart, a black dot joins a number and its double, and no dot is a clue too. Sixty boards, then endless new ones
-  - Operators: cages that use + − × ÷ to make their corner number. Sixty boards, then endless new ones
-- **What's new:** Two new ways to play, each with sixty boards and endless new ones after that: Dots and Operators. Find them in the tabs above the board. Your boards and badges are kept.
+## Review request
+
+`scripts/main.gd` asks only while the solved screen rests untouched for three seconds, after boards finished on three different days, once a version and once in 120 days. The native part is `addons/foundry_review` (source and what was verified: `shared/foundry-kit/native/README.md`).
 
 ## Before it can be submitted
 
-1. The owner decides whether updates to live games are allowed during the stop.
-2. A run on a real iPhone and a real Android phone.
-3. Five players aged 40+ find and start a mode without help.
-4. Native review of the new text; it is a machine draft in every language.
-5. New store screenshots from the signed build, and the store text above in every language.
-6. Version 1.1.0 with new build numbers. This change leaves the version at 1.0.1.
-7. The native review request that `AGENTS.md` requires. The game does not have one.
+- [x] The owner allows this update during the stop (2026-12-23, this game only)
+- [x] The native review request, built and tested without a phone
+- [x] Version 1.1.0, build 3
+- [ ] A run on a real iPhone and a real Android phone, including the review prompt
+- [ ] Five players aged 40+ find and start a mode without help
+- [ ] Native review of the new text, in the game and the store
+- [ ] A signed build from the shipped commit, and new store screenshots from it
+- [ ] Rival games played side by side. The listing comparison is in `2026-12-23-rivals.md`
+- [ ] `python3 tools/check_discovery.py --release killer-sudoku-table` passes. It fails on 2026-12-23: demand not measured on either store, native review, a reviewed public page, and the owner's day-7 return and cohort thresholds
+- [ ] CI green on the shipped commit
+
+Also required by `AGENTS.md` for every upgrade and not in this one: return reminders with their settings. The owner decides whether they can follow in a later update.

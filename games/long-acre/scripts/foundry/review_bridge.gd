@@ -5,6 +5,7 @@ extends RefCounted
 ## Silent no-op on unsupported channels; never opens custom rating popups.
 
 const GateScript = preload("review_gate.gd")
+const AndroidReview = preload("review_android.gd")
 
 var _gate: RefCounted = null
 var _storage_path := "user://foundry_review_gate.json"
@@ -53,6 +54,11 @@ func record_completion(total_completions: int, day_ordinal: int = -1) -> bool:
 	return _gate.completed(total_completions, day, _save_atomic)
 
 
+## Records one finished round. Every finished round counts, win or lose, replay or new.
+func record_round(day_ordinal: int = -1) -> bool:
+	return record_completion(_gate.count() + 1, day_ordinal)
+
+
 func maybe_request_review(release_id: int, safe_idle: bool, day_ordinal: int = -1, child_directed: bool = false) -> bool:
 	if _disabled:
 		return false
@@ -68,7 +74,7 @@ func maybe_request_review(release_id: int, safe_idle: bool, day_ordinal: int = -
 func _is_channel_supported() -> bool:
 	if _invoker.is_valid():
 		return true
-	return Engine.has_singleton("StoreKitReview") or Engine.has_singleton("PlayInAppReview")
+	return Engine.has_singleton("StoreKitReview") or AndroidReview.supported()
 
 
 func _invoke_native() -> bool:
@@ -76,16 +82,8 @@ func _invoke_native() -> bool:
 		var res: Variant = _invoker.call()
 		return typeof(res) == TYPE_BOOL and res
 	if Engine.has_singleton("StoreKitReview"):
-		var plugin: Object = Engine.get_singleton("StoreKitReview")
-		if plugin.has_method("request_review"):
-			plugin.call("request_review")
-			return true
-	if Engine.has_singleton("PlayInAppReview"):
-		var plugin: Object = Engine.get_singleton("PlayInAppReview")
-		if plugin.has_method("request_review"):
-			plugin.call("request_review")
-			return true
-	return false
+		return Engine.get_singleton("StoreKitReview").call("request_review") == true
+	return AndroidReview.request_review()
 
 
 func _save_atomic(data: Dictionary) -> bool:

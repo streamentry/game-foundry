@@ -1,6 +1,6 @@
 # Plan: merge the six spam-rejected games
 
-**Status, 2026-12-23: the owner approved building step 1 (Killer Sudoku Table) without submitting it. It is built, not released: see `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. The other steps and decisions 2 to 4 are still open.** The stop on new submissions by the launch-factory task stays in force.
+**Status, 2026-12-23: step 1 (Killer Sudoku Table) is built and merged. Asked "Submit the Killer Sudoku update to Apple once its checks pass?", the owner answered yes the same evening. It is not submitted: see what is left in `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. That yes covers this one update only. The other steps, decisions 3 and 4, and updates to other live games are still open.** The stop on new submissions by the launch-factory task stays in force.
 
 ## In short
 

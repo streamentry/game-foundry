@@ -2,7 +2,7 @@
   "schema_version": 1,
   "game_slug": "killer-sudoku-table",
   "stage": "draft",
-  "player_job": "Play Killer Sudoku Table offline against the computer with unlimited undo and hints that explain themselves, with no ads, account or timer.",
+  "player_job": "Play Killer Sudoku Table offline in three modes (Cages, Dots and Operators) with unlimited undo and hints that explain themselves, with no ads, account or timer.",
   "distinctness": "Killer Sudoku Table is a single-player logic puzzle game with its own rules engine, board, palette and layout, distinct from the other games in this catalog.",
   "stop_test": "If the app is not in the US App Store top 10 for 'killer sudoku offline' within 30 days of going live, or brings fewer than 300 installs in 60 days, stop investing.",
   "intents": [
@@ -66,9 +66,9 @@
       "test_evidence": "tools/run_game_tests.sh games/killer-sudoku-table"
     },
     {
-      "claim": "Computer opponent at three levels with unlimited undo",
-      "build_evidence": "games/killer-sudoku-table/scripts/rules.gd",
-      "test_evidence": "games/killer-sudoku-table/tests/test_rules.gd"
+      "claim": "Three modes on a 9x9 grid, each with sixty boards that have one answer, then endless new ones",
+      "build_evidence": "games/killer-sudoku-table/scripts/modes.gd, journey.gd, clue_generator.gd",
+      "test_evidence": "games/killer-sudoku-table/tests/test_levels.gd, test_mode_boards.gd"
     },
     {
       "claim": "Undo, hints and a reason for each hint",

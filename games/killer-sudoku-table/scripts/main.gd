@@ -23,6 +23,7 @@ const Daily = preload("res://scripts/daily.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const I18n = preload("res://scripts/i18n.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
 const SAVE := "user://killer_sudoku_v1.json"
 const COACH := [
@@ -31,6 +32,10 @@ const COACH := [
 	"Groups add up to their corner number.",
 ]
 const UNDO_CAP := 400
+## Raise with every store version (1.0.0 was 1). The review request is made at most once per number.
+const RELEASE := 3
+## How long the solved screen must rest untouched before the store may be asked for its review prompt.
+const REVIEW_REST := 3.0
 ## The page is laid out 896 or more units tall and scaled down on short phones (0.71 at 360x640),
 ## so a tab needs this much to stay 44 pt there.
 const TAB_HEIGHT := 62.0
@@ -64,6 +69,11 @@ var progress: Dictionary = {}
 var undo_stack: Array = []
 var redo_stack: Array = []
 var celebrated := false
+var review := ReviewBridge.new()
+## Set while a finished, saved board waits for its one chance at a review request.
+var review_waiting := false
+## Counts finished boards, so a timer started by an earlier one cannot speak for a later one.
+var review_turn := 0
 var instant := false
 ## True while today's shared board is on screen. The working p/vals/notes/undo/redo are then
 ## the daily board's; the journey board keeps its progress and solved record untouched.
@@ -111,6 +121,7 @@ func _ready() -> void:
 	motion.owner = self
 	instant = DisplayServer.get_name() == "headless"
 	_load()
+	review.load_state()
 	I18n.apply(lang)
 	_fonts()
 	motion.reduced_motion = reduced_motion
@@ -1054,6 +1065,9 @@ func _after_move() -> void:
 			if board_no <= M.COUNT:
 				solve_note = Milestones.record(M.badge_key(mode, board_no), M.TOTAL)
 		persist()
+		review.record_round()
+		review_waiting = true
+		review_turn += 1
 		render()
 		_celebrate.call_deferred()
 		return
@@ -1067,6 +1081,28 @@ func _after_move() -> void:
 func _celebrate() -> void:
 	celebrated = true
 	sheets.show_solved()
+	if not instant:
+		get_tree().create_timer(REVIEW_REST).timeout.connect(review_pause.bind(review_turn))
+
+
+## The solved screen has rested untouched: the only moment a review request may be made. The bridge
+## decides (three boards on three days, once a version, once in 120 days) and the store shows it or not.
+func review_pause(turn: int = review_turn) -> bool:
+	if not review_waiting or turn != review_turn:
+		return false
+	review_waiting = false
+	return review.maybe_request_review(RELEASE, is_done() and sheets.solved_showing())
+
+
+## Any touch or key after solving means the player is busy, so this board's chance is gone.
+func _input(event: InputEvent) -> void:
+	if review_waiting and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton) and event.is_pressed():
+		review_waiting = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		review_waiting = false
 
 
 # ── hints ───────────────────────────────────────────────────────────────────
