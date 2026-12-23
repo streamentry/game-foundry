@@ -182,6 +182,28 @@ class SyncTests(unittest.TestCase):
         self.assertNotIn("no tracking. Plays offline.", table)
         self.assertEqual(sync.string_problems(self.game), [])
 
+    def test_apple_addon_is_opt_in_ordered_and_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            addon = root / "shared/foundry-telemetry/apple/addon"
+            (addon / "ios").mkdir(parents=True)
+            (addon / "apple_net.gd").write_text("extends Node\n")
+            (addon / "ios/lib").write_bytes(b"\x00\x01")
+            game = root / "games/demo"
+            game.mkdir(parents=True)
+            project = game / "project.godot"
+            project.write_text(f"[autoload]\n\n{sync.AUTOLOAD_LINE}\n\n[display]\n")
+            self.assertEqual(sync.apple_problems("demo", root), [])
+            sync.wire_apple("demo", root)
+            sync.wire_apple("demo", root)
+            self.assertEqual(project.read_text().count("FoundryAppleNet="), 1)
+            self.assertEqual(sync.apple_problems("demo", root), [])
+            (game / sync.APPLE_ADDON / "ios/lib").write_bytes(b"\x00\x02")
+            self.assertEqual(len(sync.apple_problems("demo", root)), 1)
+            sync.wire_apple("demo", root)
+            project.write_text(f"[autoload]\n\n{sync.APPLE_AUTOLOAD}\n{sync.AUTOLOAD_LINE}\n")
+            self.assertEqual(len(sync.apple_problems("demo", root)), 1)
+
     def test_unity_game_is_refused(self):
         (self.root / "games" / "unity-game").mkdir(parents=True)
         with self.assertRaises(ValueError):

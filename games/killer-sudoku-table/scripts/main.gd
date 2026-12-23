@@ -32,8 +32,9 @@ const COACH := [
 	"Groups add up to their corner number.",
 ]
 const UNDO_CAP := 400
-## Raise with every store release: the review request is limited to one per release.
-const RELEASE := 1
+## Raise with every store release (1.0.0 was 1, 1.1.0 is 3, as the build number): the review request is
+## limited to one per release.
+const RELEASE := 3
 ## The page is laid out 896 or more units tall and scaled down on short phones (0.71 at 360x640),
 ## so a tab needs this much to stay 44 pt there.
 const TAB_HEIGHT := 62.0

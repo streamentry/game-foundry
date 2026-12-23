@@ -8,7 +8,7 @@ Shared retention, review, cross-promotion, and daily-sharing primitives for stan
 | `nudge_scheduler.gd` | On-device earned-state notification scheduler (1/day, 3/week, quiet hours, 2-ignore pause, anti-slop bank check, 30-day rotation) | `AGENTS.md` Notification nudges |
 | `cross_promo.gd` + `catalog_siblings.gd` | Zero-tracking, offline-safe "More Quiet Games" sibling recommendations synced from `store_live.json` | Portfolio cross-promotion (Idea #3) |
 | `daily_share.gd` | Deterministic UTC-date spoiler-free plain-text share cards (zero backend, zero personal data) | Daily sharing (Idea #8) |
-| `native/` | Minimal audited Swift (`StoreKit`) and Kotlin (`Play Core In-App Review`) bridge sources | Requires Mac/Xcode & Android SDK build verification |
+| `native/` | The store review request for iOS (a small GDExtension) and Android (Google's library, called from GDScript). Opt in per game with `--review` | See `native/README.md` for what is and is not verified |
 
 ## Headless verification (Godot 4.7.2)
 

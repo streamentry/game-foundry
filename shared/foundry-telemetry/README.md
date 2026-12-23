@@ -43,6 +43,18 @@ FoundryTelemetry.track("level_complete", {"level": 12})   # optional coarse even
 
 Both return null and add nothing in a build without config. `tools/tests/test_telemetry_wiring.py` fails when a game lacks the kit, the autoload, the preset settings, the strings or a switch.
 
+## Apple's own encryption on iPhone
+
+`python3 tools/sync_foundry_telemetry.py --apple <slug>` adds `addons/foundry_apple_net`. On iPhone it takes over sealing (CryptoKit) and sending (URLSession), so the statistics are encrypted only by Apple's system. The random ids of installs, sessions and events still come from the engine's random number generator, which encrypts no data. What is collected, when it is sent and the Settings switch do not change. **If its native part is missing, nothing is sent.** If its script failed to load, the old sender would stay in place, so check that the script is in the exported pack before a release; `test_apple_net.gd` checks that it loads. Do not add a fallback: the game's App Store encryption answer depends on it.
+
+| Part | Role |
+|---|---|
+| `apple/native/` | Swift and C source, and `build.sh`, which rebuilds the framework in `apple/addon/ios` |
+| `apple/addon/` | What a game gets: the framework and the autoload that takes over |
+| `apple/test/run.sh` | Mac only: the same source against NIST and OpenSSL values and a local server |
+
+Not verified: a send from a real iPhone. Android is unchanged.
+
 ## Build config
 
 Release builds read the GitHub Actions secrets (or local environment variables) of the same names; the key is never printed and the file is deleted after export:

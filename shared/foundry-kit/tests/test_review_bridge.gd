@@ -56,6 +56,12 @@ func _initialize() -> void:
 	check(not FileAccess.file_exists(path + ".tmp"), "no temporary file is left")
 	check(not Bridge.new("user://no/such/folder/gate.json", _mock_invoke)._save_atomic({}), "a failed write is reported")
 
+	# Without the store library the attempt must not be spent
+	check(not Bridge.new(path + ".none").maybe_request_review(9, true, 225), "no store channel, no request")
+	check(not Bridge.AndroidReview.supported(), "not supported off Android")
+	var source := FileAccess.get_file_as_string("res://review_android.gd")
+	check(source.get_slice("static func supported()", 1).get_slice("static func request_review()", 0).contains("wrap(FACTORY) != null"), "support requires Google's library, not only the engine")
+
 	# Corrupt file disables safely
 	var fh := FileAccess.open(path, FileAccess.WRITE)
 	fh.store_string("{corrupt")

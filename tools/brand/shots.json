@@ -685,6 +685,14 @@
    "No timer, no ads"
   ],
   [
+   "dots",
+   "Dots: no dot is a clue too"
+  ],
+  [
+   "ops",
+   "Operators: + − × ÷ cages"
+  ],
+  [
    "mid",
    "Cage sums show what fits"
   ],
@@ -693,8 +701,8 @@
    "Hints show the move"
   ],
   [
-   "journey",
-   "Sixty boards, plus one a day"
+   "ops_boards",
+   "Sixty boards in each mode"
   ],
   [
    "help",

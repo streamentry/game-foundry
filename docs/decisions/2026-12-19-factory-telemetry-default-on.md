@@ -39,7 +39,7 @@ Release builds read the GitHub Actions secrets `TELEMETRY_ENDPOINT` (base URL, `
 
 ## Open questions for the owner
 
-- **Export compliance.** The iOS presets declare `ITSAppUsesNonExemptEncryption=false`. The build now encrypts its own usage statistics with AES-GCM over HTTPS. This is standard encryption that is usually exempt, but the answer must be confirmed before the first upload.
+- **Export compliance.** The iOS presets declare `ITSAppUsesNonExemptEncryption=false`. The build now encrypts its own usage statistics with AES-GCM over HTTPS. This is standard encryption that is usually exempt, but the answer must be confirmed before the first upload. **Update, 2026-12-23:** Apple's help pages list a French declaration for standard algorithms that its system does not provide, when an app is sold in France. The engine's HTTPS and our own AES-GCM are both of that kind, so `false` looks wrong for a build that sends statistics that way. The owner chose to move iPhone builds to Apple's own encryption (`shared/foundry-telemetry/README.md`), starting with Killer Sudoku Table 1.1.0. Every other iPhone game needs the same add-on, or another answer, before its next release. The owner still confirms the answer. This is our reading, not legal advice.
 - **Legal wording.** Whether "anonymous" fits a random install id under GDPR (it may be pseudonymous), whether a legal-basis section is needed for on-by-default collection, and the children/COPPA/Play Families position.
 - **Translations** of the switch, footers and store text are machine drafts pending native review, as for all other localized text.
 
