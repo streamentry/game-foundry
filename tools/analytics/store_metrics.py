@@ -74,6 +74,8 @@ def known_slugs(root: Path = ROOT) -> set[str]:
 def normalize_value(field: str, raw) -> str:
     if raw is None:
         return "unknown"
+    if isinstance(raw, bool):
+        raise ValueError(f"{field} cannot be boolean: {raw!r}")
     text = str(raw).strip()
     if text == "" or text.lower() in {"unknown", "n/a", "none", "-", "null"}:
         return "unknown"
@@ -148,6 +150,10 @@ def validate_row(row: dict, valid_slugs: set[str] | None = None) -> tuple[dict, 
     if ftd != "unknown" and osd != "unknown" and int(osd) > int(ftd):
         errors.append(f"organic_search_downloads ({osd}) exceeds first_time_downloads ({ftd})")
 
+    # Guardrail: zero ratings cannot carry a numeric average_rating
+    if out["ratings_count"] == "0" and out["average_rating"] != "unknown":
+        errors.append(f"average_rating ({out['average_rating']}) must be unknown when ratings_count is 0")
+
     return out, errors
 
 
@@ -172,6 +178,7 @@ def ingest_snapshot(snapshot_path: Path, csv_path: Path = METRICS_CSV, root: Pat
         merged[key] = row
 
     errors: list[str] = []
+    seen_in_snapshot: set[tuple[str, str, str, str]] = set()
     added = 0
     for idx, item in enumerate(records):
         if not isinstance(item, dict):
@@ -182,6 +189,10 @@ def ingest_snapshot(snapshot_path: Path, csv_path: Path = METRICS_CSV, root: Pat
             errors.extend(f"row[{idx}]: {e}" for e in row_errs)
             continue
         key = (norm["date"], norm["game_slug"], norm["platform"], norm["country"])
+        if key in seen_in_snapshot:
+            errors.append(f"row[{idx}]: duplicate key in snapshot {key}")
+            continue
+        seen_in_snapshot.add(key)
         merged[key] = norm
         added += 1
 
@@ -204,9 +215,21 @@ def summarize(rows: list[dict]) -> dict:
 
     games_summary = []
     for (slug, platform), group in sorted(by_game.items()):
-        dl_vals = [int(r["first_time_downloads"]) for r in group if r.get("first_time_downloads", "unknown") != "unknown"]
-        org_vals = [int(r["organic_search_downloads"]) for r in group if r.get("organic_search_downloads", "unknown") != "unknown"]
-        imp_vals = [int(r["impressions"]) for r in group if r.get("impressions", "unknown") != "unknown"]
+        distinct_dates = {r["date"] for r in group}
+        dl_by_day: dict[str, int] = defaultdict(int)
+        org_by_day: dict[str, int] = defaultdict(int)
+        imp_by_day: dict[str, int] = defaultdict(int)
+        for r in group:
+            day = r["date"]
+            if r.get("first_time_downloads", "unknown") != "unknown":
+                dl_by_day[day] += int(r["first_time_downloads"])
+            if r.get("organic_search_downloads", "unknown") != "unknown":
+                org_by_day[day] += int(r["organic_search_downloads"])
+            if r.get("impressions", "unknown") != "unknown":
+                imp_by_day[day] += int(r["impressions"])
+        dl_vals = list(dl_by_day.values())
+        org_vals = list(org_by_day.values())
+        imp_vals = list(imp_by_day.values())
         mean_dl = round(statistics.mean(dl_vals), 2) if dl_vals else None
         median_dl = round(statistics.median(dl_vals), 2) if dl_vals else None
         # Roadmap checkpoint bands: <0.3 diagnose, 0.3-<1 improve listing, 1-<3 continue, >=3 expand, >=5 prioritize
@@ -225,7 +248,7 @@ def summarize(rows: list[dict]) -> dict:
         games_summary.append({
             "game_slug": slug,
             "platform": platform,
-            "days_observed": len(group),
+            "days_observed": len(distinct_dates),
             "total_first_time_downloads": sum(dl_vals) if dl_vals else None,
             "total_organic_search_downloads": sum(org_vals) if org_vals else None,
             "total_impressions": sum(imp_vals) if imp_vals else None,

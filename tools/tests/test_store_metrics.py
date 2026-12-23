@@ -77,6 +77,76 @@ class StoreMetricsTests(unittest.TestCase):
         self.assertTrue(any("exceeds" in e for e in errs))
         self.assertTrue(any("negative" in e for e in errs))
 
+    def test_rejects_boolean_and_zero_rating_with_average(self):
+        _, errs = store_metrics.validate_row({
+            "date": "2026-12-18",
+            "game_slug": "spades-table",
+            "platform": "ios",
+            "country": "US",
+            "capture_method": "browser-use",
+            "impressions": True,
+            "ratings_count": 0,
+            "average_rating": 4.5,
+        }, {"spades-table"})
+        self.assertTrue(any("boolean" in e for e in errs))
+        self.assertTrue(any("ratings_count is 0" in e for e in errs))
+
+    def test_summarize_aggregates_multiple_countries_per_day(self):
+        rows = [
+            {
+                "date": "2026-12-18",
+                "game_slug": "spades-table",
+                "platform": "ios",
+                "country": "US",
+                "first_time_downloads": "4",
+                "organic_search_downloads": "3",
+                "impressions": "100",
+            },
+            {
+                "date": "2026-12-18",
+                "game_slug": "spades-table",
+                "platform": "ios",
+                "country": "GB",
+                "first_time_downloads": "2",
+                "organic_search_downloads": "1",
+                "impressions": "50",
+            },
+            {
+                "date": "2026-12-19",
+                "game_slug": "spades-table",
+                "platform": "ios",
+                "country": "US",
+                "first_time_downloads": "4",
+                "organic_search_downloads": "2",
+                "impressions": "80",
+            },
+        ]
+        rep = store_metrics.summarize(rows)
+        g = rep["games"][0]
+        self.assertEqual(g["days_observed"], 2)
+        self.assertEqual(g["total_first_time_downloads"], 10)
+        self.assertEqual(g["mean_daily_downloads"], 5.0)
+        self.assertEqual(g["roadmap_band"], "prioritize_winner (>=5/day)")
+
+    def test_ingest_rejects_duplicate_key_within_same_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "games/spades-table").mkdir(parents=True)
+            csv_path = root / "store/metrics-daily.csv"
+            snap = root / "dup.json"
+            row = {
+                "date": "2026-12-18",
+                "game_slug": "spades-table",
+                "platform": "ios",
+                "country": "US",
+                "capture_method": "browser-use",
+                "first_time_downloads": 3,
+            }
+            snap.write_text(json.dumps({"rows": [row, row]}), encoding="utf-8")
+            added, errs = store_metrics.ingest_snapshot(snap, csv_path, root)
+            self.assertEqual(added, 0)
+            self.assertTrue(any("duplicate key in snapshot" in e for e in errs))
+
     def test_repo_metrics_csv_is_valid(self):
         rows = store_metrics.load_metrics(ROOT / "store/metrics-daily.csv")
         slugs = store_metrics.known_slugs(ROOT)
