@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "note-and-dissolve",
+  "stage": "draft",
+  "player_job": "Label drifting thoughts as they pass through a courtyard ring across sixty calm sessions, offline with no ads or account.",
+  "distinctness": "Our only mental-noting recognition game (MM-004: 60 original courtyard sessions combining label taps, hold-gold and swipe/push-red interactions); differs from our logic, word, board and river titles. Original art and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'mindful labeling game' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "mindful labeling game",
+      "secondary_queries": [
+        "calm attention game offline",
+        "recognition sorting game",
+        "quiet courtyard puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/note-and-dissolve/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "mindful labeling game",
+      "secondary_queries": [
+        "calm attention game offline",
+        "recognition sorting game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/note-and-dissolve/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/note-and-dissolve/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Sixty original courtyard recognition sessions with first-run coach, motion, contrast and layout checks",
+      "build_evidence": "games/note-and-dissolve/scripts/",
+      "test_evidence": "games/note-and-dissolve/tests/test_levels.gd, test_rules.gd, test_progress.gd, test_first_run.gd, test_contrast.gd, test_copy.gd, test_layout.gd, test_fold.gd, test_motion.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/note-and-dissolve/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

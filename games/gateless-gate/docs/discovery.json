@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "gateless-gate",
+  "stage": "draft",
+  "player_job": "Solve twenty-four original koan paradox rooms using Sit, Put down and Wait actions alongside hints, offline with no ads or account.",
+  "distinctness": "Our only koan paradox room-escape puzzle (MM-006: 24 original rooms where the obvious move fails and Sit/Put down/Wait open the way); differs from our number, word, board and river titles. Original rooms and art; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'koan paradox puzzle' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "koan paradox puzzle",
+      "secondary_queries": [
+        "zen riddle room puzzle",
+        "calm room escape offline",
+        "lateral thinking logic game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/gateless-gate/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "koan paradox puzzle",
+      "secondary_queries": [
+        "zen riddle room puzzle",
+        "calm room escape offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/gateless-gate/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/gateless-gate/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Twenty-four original koan rooms with undo, board descriptions, reflections, contrast and safe layout checks",
+      "build_evidence": "games/gateless-gate/scripts/",
+      "test_evidence": "games/gateless-gate/tests/test_rooms.gd, test_rules.gd, test_undo.gd, test_progress.gd, test_board_description.gd, test_contrast.gd, test_fold.gd, test_gate_light.gd, test_journey.gd, test_layout.gd, test_layout_play.gd, test_reflection.gd, test_scene.gd, test_scene_journey.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/gateless-gate/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

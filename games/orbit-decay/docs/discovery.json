@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "orbit-decay",
+  "stage": "draft",
+  "player_job": "Turn three orbital rings around a planet and thrust matching tiers together to merge them, using Suggest, fuel, laser broom and unlimited undo, offline with no ads or account.",
+  "distinctness": "Our only orbital three-ring merge puzzle with shattering debris, laser broom, fuel management and text-only Suggest guidance; differs from flat sliding-merge, logic and board titles. Original art, glyphs and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'orbital merge puzzle' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "orbital merge puzzle",
+      "secondary_queries": [
+        "ring merge puzzle offline",
+        "calm merge game no timer",
+        "planet ring logic game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/orbit-decay/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "orbital merge puzzle",
+      "secondary_queries": [
+        "ring merge puzzle offline",
+        "calm merge game no timer"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/orbit-decay/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/orbit-decay/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Three-ring orbital merge rules with debris, laser broom, fuel, unlimited undo, Suggest, high contrast, safe area and touch target checks",
+      "build_evidence": "games/orbit-decay/scripts/",
+      "test_evidence": "games/orbit-decay/tests/test_rules.gd, test_sim.gd, test_greedy_sim.gd, test_suggest.gd, test_undo_stress.gd, test_progress.gd, test_recovered.gd, test_peak.gd, test_access.gd, test_contrast_mode.gd, test_glyphs.gd, test_qa_hooks.gd, test_safe_area.gd, test_touch.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/orbit-decay/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
