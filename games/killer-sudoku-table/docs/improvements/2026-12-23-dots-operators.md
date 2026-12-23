@@ -37,7 +37,8 @@ In `docs/store/` for 1.1.0, in English and 75 machine-drafted languages. It desc
 - [x] The owner allows this update during the stop (2026-12-23, this game only)
 - [x] The native review request, built and tested without a phone
 - [x] Version 1.1.0, build 3
-- [ ] A run on a real iPhone and a real Android phone, including the review prompt
+- [x] A run on a real iPhone: the owner reports "It works" (2026-12-23, test build of `6b2e036`). Phone model, iOS version and whether the review prompt appeared were not stated
+- [ ] A run on a real Android phone, before any Google Play release. The owner's yes covers Apple only
 - [ ] Five players aged 40+ find and start a mode without help
 - [ ] Native review of the new text, in the game and the store
 - [ ] A signed build from the shipped commit, and new store screenshots from it
