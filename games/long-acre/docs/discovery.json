@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "game_slug": "long-acre",
+  "stage": "draft",
+  "player_job": "Play Dots and Boxes offline against a computer whose every move is shown and explained, or with someone on the same phone, with no ads, timer or account.",
+  "distinctness": "Our only game about claiming edges and enclosing areas. Closest siblings are Reversi Table (flipping discs), Four in a Row Table (dropping discs) and Domino Quilt (solo logic). Original hedge-and-field art; no competitor names, art or trade dress.",
+  "stop_test": "Stop investing if fewer than 8 of 10 players in a test can say why the computer left two fields, or if organic first downloads stay under 3 a day on days 15-30.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "dots and boxes offline",
+      "secondary_queries": [
+        "dots and boxes no ads",
+        "dots and boxes two player"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "iTunes Search API https://itunes.apple.com/search?term=dots+and+boxes+offline&country=us&entity=software&limit=10 ; customer review RSS for id 625311640, pages 1-4",
+        "observed_on": "2026-12-23",
+        "metric": "ratings of the 8 relevant results in the top 10: 14355, 0, 1, 4, 0, 0, 5, 0; no volume figure available",
+        "value": null,
+        "coverage": "US App Store, English, one observation; Google Play not observed",
+        "competitor_audit": "Leader: Dots and Boxes - Classic Games (OutOfTheBit, 14,355 ratings, 4.60, 7.40). 46 of its 200 most recent reviews are 1-3 stars (2020-01 to 2026-11): ads, scam ads and perceived cheating, including the legal double-cross described as the computer refusing its turn. Closest new rival: Boxly (0 ratings, 4 languages), which says it has no ads, perfect hard play and marked sacrifices. Rivals were read from store pages, not played.",
+        "gap": "Computer hedges stay marked and numbered, a sacrifice is named and explained when it happens, undo to the first move, Lanes view, larger text and high contrast, 37 languages. Marked sacrifices are not unique."
+      },
+      "metadata_file": "games/long-acre/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Every computer hedge since your turn is marked and numbered",
+      "build_evidence": "scripts/field.gd _trail",
+      "test_evidence": "tests/test_scene.gd _first_moves"
+    },
+    {
+      "claim": "Fields left on purpose are marked and explained",
+      "build_evidence": "scripts/main.gd _explain_gift",
+      "test_evidence": "tests/test_scene.gd _gift; tests/test_ai.gd _double_cross"
+    },
+    {
+      "claim": "Undo goes back to your first hedge",
+      "build_evidence": "scripts/main.gd undo",
+      "test_evidence": "tests/test_scene.gd _undo"
+    },
+    {
+      "claim": "Plays offline",
+      "build_evidence": "no network use except the optional usage statistics",
+      "test_evidence": "not yet tested in airplane mode on a device"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": 15,
+    "min_cohort": 100,
+    "organic_installs_60d": 1000,
+    "review_date": "2027-03-31",
+    "attribution_limitations": "Search API rank is not install data; no demand volume observed."
+  }
+}
