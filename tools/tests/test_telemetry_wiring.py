@@ -66,25 +66,21 @@ class GodotGamesTests(unittest.TestCase):
                 broken[path.parent.parent.parent.name] = missing or ["remove the no-data claim"]
         self.assertEqual(broken, {}, "update release_decisions.privacy_and_data_safety to match qa_checks R4")
 
-    def test_live_store_descriptions_disclose_telemetry(self):
-        live_path = ROOT / "sites" / "puzzles" / "data" / "store_live.json"
-        live_games = json.loads(live_path.read_text(encoding="utf-8"))["games"]
+    def test_all_store_descriptions_disclose_telemetry(self):
+        store_files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
+        self.assertGreater(len(store_files), 80, "the store metadata list looks wrong")
         missing = []
-        for slug, info in sorted(live_games.items()):
-            store_path = ROOT / "games" / slug / "docs" / "store" / "en-US.json"
-            if not store_path.exists():
-                continue
+        for store_path in store_files:
+            slug = store_path.parents[2].name
             data = json.loads(store_path.read_text(encoding="utf-8"))
-            for plat, desc_key, live_key in (
-                ("apple", "description", "apple"),
-                ("google_play", "full_description", "play"),
-            ):
-                if not info.get(live_key, {}).get("live"):
+            for plat, desc_key in (("apple", "description"), ("google_play", "full_description")):
+                raw = str(data.get(plat, {}).get(desc_key, ""))
+                if not raw:
                     continue
-                desc = str(data.get(plat, {}).get(desc_key, "")).lower()
+                desc = raw.lower()
                 if not ("usage statistics" in desc or "usage data" in desc or "anonymous" in desc):
                     missing.append(f"{slug}:{plat}.{desc_key}")
-        self.assertEqual(missing, [], "live store descriptions must disclose anonymous usage statistics per docs/TELEMETRY.md")
+        self.assertEqual(missing, [], "store descriptions must disclose anonymous usage statistics per docs/TELEMETRY.md")
 
 
 class MosseloraTests(unittest.TestCase):

@@ -23,7 +23,7 @@
  "google_play": {
   "title": "Ten Pair: Offline",
   "short_description": "Offline number-matching puzzle. No ads, no timer, no account, unlimited undo.",
-  "full_description": "Clear the board by matching equal numbers or pairs that add up to ten. Play offline with no ads, no timer and no account.\n\nSolver-checked boards, a limited number of extra rows, hints that show the pair and say why, and unlimited undo. Every tile has a number and a dot pattern, with large tiles, high contrast and larger text built in.\n\nNo accounts, purchases or tracking. Your board saves on your device.",
+  "full_description": "Clear the board by matching equal numbers or pairs that add up to ten. Play offline with no ads, no timer and no account.\n\nSolver-checked boards, a limited number of extra rows, hints that show the pair and say why, and unlimited undo. Every tile has a number and a dot pattern, with large tiles, high contrast and larger text built in.\n\nNo accounts, purchases or tracking. Your board saves on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
   "support_url": "https://runlumi.app/games/ten-pair-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
