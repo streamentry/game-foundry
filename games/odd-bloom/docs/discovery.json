@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "odd-bloom",
+  "stage": "draft",
+  "player_job": "Spot the single flower whose structure differs from the others across 200 deterministic boards growing from 6 to 25 flowers, offline with no ads or timer.",
+  "distinctness": "Our standalone procedural odd-one-out visual puzzle; differs from Good Eye (shape/detail comparison). Features side-by-side difference explanations after solving, a chapter herbarium pressing one flower per chapter and screen-reader descriptions of petals, rings, leaves and center; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'spot the odd one out puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "spot the odd one out puzzles",
+      "secondary_queries": [
+        "odd bloom flower puzzle",
+        "visual pattern offline",
+        "find the different flower"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/odd-bloom/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "spot the odd one out puzzles",
+      "secondary_queries": [
+        "odd bloom flower puzzle",
+        "visual pattern offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/odd-bloom/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/odd-bloom/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "200 deterministic odd-one-out flower boards with comparison panel, herbarium, pattern descriptions, high contrast and safe-area layout",
+      "build_evidence": "games/odd-bloom/scripts/",
+      "test_evidence": "games/odd-bloom/tests/test_levels.gd, test_patterns.gd, test_compare_panel.gd, test_describe.gd, test_herbarium.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/odd-bloom/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

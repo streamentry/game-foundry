@@ -9,7 +9,7 @@
   "name": "Dominoes Table: Offline",
   "subtitle": "Dominoes, no ads or timer",
   "promotional_text": "Draw or block dominoes with a calm table, clear tiles and hints that explain themselves.",
-  "description": "Play classic dominoes against the computer, offline, with no ads, no timer and no account.\n\nDraw and Block modes, matches to 100, playable tiles lifted and lit, hints that show the tile and say why, and a clear boneyard count. Undo takes back your last move until the round ends. Choose a relaxed computer, or a sharper one that counts the tiles it can see.\n\nLarge tiles, high contrast and larger text are built in. Menus, rules and hints are in 76 languages.\n\nNo accounts, purchases or tracking. Your match saves on your device.",
+  "description": "Play classic dominoes against the computer, offline, with no ads, no timer and no account.\n\nDraw and Block modes, matches to 100, playable tiles lifted and lit, hints that show the tile and say why, and a clear boneyard count. Undo takes back your last move until the round ends. Choose a relaxed computer, or a sharper one that counts the tiles it can see.\n\nLarge tiles, high contrast and larger text are built in. Menus, rules and hints are in 76 languages.\n\nNo accounts, purchases or tracking. Your match saves on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
   "keywords": "dominoes,domino,tiles,draw,block,double six,classic,offline,vs computer,table game,strategy",
   "release_notes": "Menus, rules and hints now come in 76 languages. Pick one under Language in the menu, or follow your device. Undo also takes back your last tile or pass.",
   "support_url": "https://runlumi.app/games/dominoes-table/",
@@ -23,7 +23,7 @@
  "google_play": {
   "title": "Dominoes Table: Offline",
   "short_description": "Offline dominoes vs the computer. No ads, no timer, no account, undo any move.",
-  "full_description": "Play classic dominoes against the computer, offline, with no ads, no timer and no account.\n\nDraw and Block modes, matches to 100, playable tiles lifted and lit, hints that show the tile and say why, and a clear boneyard count. Undo takes back your last move until the round ends. Choose a relaxed computer, or a sharper one that counts the tiles it can see.\n\nLarge tiles, high contrast and larger text are built in. Menus, rules and hints are in 76 languages.\n\nNo accounts, purchases or tracking. Your match saves on your device.",
+  "full_description": "Play classic dominoes against the computer, offline, with no ads, no timer and no account.\n\nDraw and Block modes, matches to 100, playable tiles lifted and lit, hints that show the tile and say why, and a clear boneyard count. Undo takes back your last move until the round ends. Choose a relaxed computer, or a sharper one that counts the tiles it can see.\n\nLarge tiles, high contrast and larger text are built in. Menus, rules and hints are in 76 languages.\n\nNo accounts, purchases or tracking. Your match saves on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
   "support_url": "https://runlumi.app/games/dominoes-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
@@ -39,7 +39,8 @@
   "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
   "category": "Games \u203a Card (primary), Games \u203a Board (secondary)",
   "automatic_release": "not requested",
-  "audience_fit_40_plus": "unknown"
+  "audience_fit_40_plus": "unknown",
+  "apple_id": "6846755596"
  },
  "keyword_status": "targets 'dominoes offline' (see docs/research/top-20-offline-aso-games-2026-12-13.md); Apple top-10 scan 2026-12-13; no popularity score (unknown)",
  "english_review": "not yet reviewed by the account owner"

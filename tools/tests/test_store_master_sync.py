@@ -1,0 +1,51 @@
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("check_discovery", ROOT / "tools" / "check_discovery.py")
+CHECK_DISCOVERY = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(CHECK_DISCOVERY)
+
+
+class StoreMasterSyncTests(unittest.TestCase):
+    def test_all_store_masters_pass_platform_limits(self):
+        failures = {}
+        for master_path in sorted((ROOT / "games").glob("*/docs/store/en-US.json")):
+            slug = master_path.parents[2].name
+            meta = json.loads(master_path.read_text(encoding="utf-8"))
+            errs = CHECK_DISCOVERY.limit_errors(meta, "apple") + CHECK_DISCOVERY.limit_errors(meta, "google_play")
+            if errs:
+                failures[slug] = errs
+        self.assertEqual(failures, {})
+
+    def test_live_games_match_store_master_ids_and_urls(self):
+        live = json.loads((ROOT / "sites" / "puzzles" / "data" / "store_live.json").read_text(encoding="utf-8"))["games"]
+        issues = []
+        for slug, info in sorted(live.items()):
+            master_path = ROOT / "games" / slug / "docs" / "store" / "en-US.json"
+            if not master_path.exists():
+                issues.append(f"{slug}: missing docs/store/en-US.json")
+                continue
+            master = json.loads(master_path.read_text(encoding="utf-8"))
+            rd = master.get("release_decisions") or {}
+            apple = info.get("apple") or {}
+            play = info.get("play") or {}
+            if apple.get("live"):
+                if str(rd.get("apple_id") or "").strip() != str(apple.get("id") or "").strip():
+                    issues.append(f"{slug}: apple_id mismatch")
+                ap = master.get("apple") or {}
+                if not ap.get("support_url") or not ap.get("privacy_policy_url"):
+                    issues.append(f"{slug}: live iOS missing support_url or privacy_policy_url")
+            if play.get("live"):
+                if str(rd.get("package_id") or "").strip() != str(play.get("package") or "").strip():
+                    issues.append(f"{slug}: package_id mismatch")
+                gp = master.get("google_play") or {}
+                if not gp.get("support_url") or not gp.get("privacy_policy_url"):
+                    issues.append(f"{slug}: live Play missing support_url or privacy_policy_url")
+        self.assertEqual(issues, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

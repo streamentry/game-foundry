@@ -8,7 +8,7 @@
   "apple": {
     "name": "Empty Boat: River Run",
     "subtitle": "Steer a boat down the river",
-    "description": "Steer a small boat down a river, one stretch at a time. Hold Left or Right, or drag on the water. Each stretch has boats to avoid, calm water to drift in, and a river mouth to reach. Sixty original stretches get longer and busier as you go. Piece buttons drop one piece of cargo when the message above the river says the boat is ready. Choose Normal or Slow pace. Play offline with no account.",
+    "description": "Steer a small boat down a river, one stretch at a time. Hold Left or Right, or drag on the water. Each stretch has boats to avoid, calm water to drift in, and a river mouth to reach. Sixty original stretches get longer and busier as you go. Piece buttons drop one piece of cargo when the message above the river says the boat is ready. Choose Normal or Slow pace. Play offline with no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "river,boat,steer,stretch,calm water,offline,route,logic,pace",
     "support_url": "https://runlumi.app/games/empty-boat/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
@@ -32,7 +32,7 @@
     "version_name": "0.1.0",
     "version_code": 1,
     "price": "free",
-    "apple_id": null,
+    "apple_id": "6842235613",
     "play_app_id": null,
     "audience_fit_45_plus": "unknown",
     "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",

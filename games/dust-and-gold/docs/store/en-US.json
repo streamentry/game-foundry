@@ -7,7 +7,7 @@
   "apple": {
     "name": "Dust & Gold: Quiet Garden",
     "subtitle": "Tend a garden that ages",
-    "description": "Tend a small garden of tiles. Place Stone, Reed or Pool on an open square, one tile per turn. Every tile ages each turn: it is new, then aging, then turns to grey dust that blocks its square. Each garden has a target and a limited number of placements. Reach the target to open the next garden. Sixty gardens grow from 4 by 4 to 6 by 6, some with holes. Points banked from sweeping unlock palettes. Works offline. No account, no ads, no timers.",
+    "description": "Tend a small garden of tiles. Place Stone, Reed or Pool on an open square, one tile per turn. Every tile ages each turn: it is new, then aging, then turns to grey dust that blocks its square. Each garden has a target and a limited number of placements. Reach the target to open the next garden. Sixty gardens grow from 4 by 4 to 6 by 6, some with holes. Points banked from sweeping unlock palettes. Works offline. No account, no ads, no timers. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "garden,tile,puzzle,placement,palette,offline,logic,quiet",
     "support_url": "https://runlumi.app/games/dust-and-gold/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
@@ -31,7 +31,7 @@
     "version_name": "0.1.0",
     "version_code": 1,
     "price": "free",
-    "apple_id": null,
+    "apple_id": "6842234830",
     "play_app_id": null,
     "audience_fit_45_plus": "unknown",
     "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",

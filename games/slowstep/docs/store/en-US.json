@@ -8,7 +8,7 @@
   "apple": {
     "name": "Slowstep: Ink Walks",
     "subtitle": "One step, one brush mark",
-    "description": "Tap Step as each foot lands and watch a landscape take shape in ink. Choose a Short, Medium or Long walk. Every finished walk is saved to a gallery you can open and look at again. Works offline. No account, no sensors, no ads, no scores or rankings.",
+    "description": "Tap Step as each foot lands and watch a landscape take shape in ink. Choose a Short, Medium or Long walk. Every finished walk is saved to a gallery you can open and look at again. Works offline. No account, no sensors, no ads, no scores or rankings. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "walking,ink,painting,landscape,steps,gallery,offline,art",
     "support_url": "https://runlumi.app/games/slowstep/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
@@ -33,7 +33,7 @@
     "version_name": "0.1.0",
     "version_code": 1,
     "price": "free",
-    "apple_id": null,
+    "apple_id": "6842236429",
     "play_app_id": null,
     "audience_fit_45_plus": "unknown",
     "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",

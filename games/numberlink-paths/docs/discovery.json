@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "numberlink-paths",
+  "stage": "draft",
+  "player_job": "Connect matching numbered pairs with non-crossing routes that fill every square of a 4x4-7x7 grid, offline with no ads or timer.",
+  "distinctness": "Our standalone Numberlink pair-connecting grid puzzle; differs from One Path (Eulerian edge trail) and Pipe Garden (rotating pipe tiles). Original numbered pen chips, continuous glowing route lines and 110 handcrafted boards; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'numberlink puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "numberlink puzzles",
+      "secondary_queries": [
+        "connect matching pairs",
+        "numberlink offline",
+        "grid route logic puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/numberlink-paths/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "numberlink puzzles",
+      "secondary_queries": [
+        "connect matching pairs",
+        "numberlink offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/numberlink-paths/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/numberlink-paths/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "110 original non-crossing pair-connecting boards with route sealing, undo/restart, high contrast and safe-area layout",
+      "build_evidence": "games/numberlink-paths/scripts/",
+      "test_evidence": "games/numberlink-paths/tests/test_rules.gd, test_levels.gd, test_links.gd, test_joined.gd, test_route_seal.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/numberlink-paths/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

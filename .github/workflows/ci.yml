@@ -53,6 +53,8 @@ jobs:
           python3 tools/analytics/store_metrics.py --validate
           python3 tools/sync_foundry_kit.py --check --all
           python3 tools/i18n_pipeline.py --check-all
+          python3 tools/i18n_pipeline.py --font-audit all
+          python3 tools/check_discovery.py --evidence-report
           python3 tools/store_catalog/release_audit.py --strict
           python3 tools/templates_2d/binary_size_audit.py
           bash -n tools/templates_2d/build_2d_templates.sh

@@ -141,10 +141,28 @@ def scan_missing_keys(game_dir: Path, source: dict) -> list[str]:
     return missing
 
 
+def uses_system_font(game_dir: Path) -> bool:
+    """Return True if project.godot sets theme/custom_font to a SystemFont resource."""
+    proj = game_dir / "project.godot"
+    if not proj.exists():
+        return False
+    text = proj.read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r'^theme/custom_font="res://([^"]+)"', text, re.M)
+    if not m:
+        return False
+    res_path = game_dir / m.group(1)
+    if not res_path.exists():
+        return False
+    header = res_path.read_text(encoding="utf-8", errors="ignore")[:200]
+    return 'type="SystemFont"' in header
+
+
 def audit_fonts(game_dir: Path) -> dict[str, list[str]]:
     """Check whether bundled TTF/OTF fonts cover Latin/Greek/Cyrillic glyphs used in i18n/ui."""
     ui_dir = game_dir / "i18n" / "ui"
     if not ui_dir.exists():
+        return {}
+    if uses_system_font(game_dir):
         return {}
     covered = bundled_codepoints(game_dir)
     if not covered:
@@ -239,6 +257,9 @@ def main(argv: list[str] | None = None) -> int:
         targets = localized_games(ROOT) if args.font_audit == "all" else [ROOT / "games" / args.font_audit]
         issues = 0
         for g in targets:
+            if uses_system_font(g):
+                print(f"{g.name}: uses SystemFont (bundled Latin/Greek/Cyrillic check skipped)")
+                continue
             missing = audit_fonts(g)
             print(f"{g.name}: font-coverage issues in {len(missing)} locale(s)")
             for lang, chars in missing.items():
