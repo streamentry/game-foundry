@@ -1916,3 +1916,7 @@ Stop rollout on any interrupted turn, duplicate request, lost state or inaccessi
 Read in App Store Connect on 2026-12-23 after the owner signed in. **4.3(a):** Battleship Harbor, Cage Hearth, Number Pyramid, Quiet Shot (similar to other developers' apps), Kropki Pairs (duplicates another app of ours), Word Ladder Lane (similar to our other apps). **4.2:** Shikaku Garden. **2.3.7:** Akari Evening (Apple says the subtitle refers to price; no live subtitle does, but nine locales use a word for an empty square that also means free). **2.3.6:** Spades Table 1.0.1 (simulated gambling age rating). Each 4.3 message warns of removal from the Developer Program after repeated submissions.
 
 **Effect:** the launch-factory task submits nothing new to any store until the owner responds. **Open for the owner:** what to do with the six games, and whether other automations keep submitting from this account.
+
+## 2026-12-23 — Owner: launch-factory may submit new apps again
+
+Asked in chat at about 21:45 "May launch-factory submit new products again?", the owner chose "Allow new apps". **Effect:** new mobile and Mac apps may be submitted once they pass every release gate. **Unchanged:** new games were not named, so they stay stopped; the six rejected games are not resubmitted; the open decisions in the [merge plan](../decisions/2026-12-23-merge-spam-rejected-games.md) stay open. **Stop rule:** a new 4.3 citation or account warning stops all new submissions again.
