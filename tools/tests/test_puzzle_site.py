@@ -407,6 +407,23 @@ class PuzzleSiteTest(unittest.TestCase):
         for shot in PUBLIC.glob("*/shot-*.webp"):
             self.assertLess(shot.stat().st_size, 120_000, shot)
 
+    def test_localized_404_pages_have_lang_dir_noindex_and_valid_links(self) -> None:
+        for loc in published():
+            path = (PUBLIC / loc.path / "404.html") if loc.path else (PUBLIC / "404.html")
+            with self.subTest(language=loc.lang, path=str(path.relative_to(PUBLIC))):
+                self.assertTrue(path.is_file(), f"missing 404.html for {loc.lang}")
+                page = parse(path)
+                self.assertEqual((loc.lang, loc.dir), (page.html_lang, page.html_dir))
+                robots = (page.meta("name", "robots") or "").lower()
+                self.assertIn("noindex", robots)
+                for tag, attrs in page.tags:
+                    ref = attrs.get("href") if tag in ("a", "link") else attrs.get("src") if tag == "img" else None
+                    if not ref or ref.startswith(("mailto:", "#")) or ref in SIBLING_PAGES:
+                        continue
+                    target = local_path(ref.split("#")[0])
+                    if target is not None:
+                        self.assertTrue(target.is_file(), f"broken link {ref} -> {target}")
+
 
 if __name__ == "__main__":
     unittest.main()
