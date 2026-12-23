@@ -1917,6 +1917,10 @@ Read in App Store Connect on 2026-12-23 after the owner signed in. **4.3(a):** B
 
 **Effect:** the launch-factory task submits nothing new to any store until the owner responds. **Open for the owner:** what to do with the six games, and whether other automations keep submitting from this account.
 
+## 2026-12-23 — Owner: launch-factory may submit new apps again
+
+Asked in chat at about 21:45 "May launch-factory submit new products again?", the owner chose "Allow new apps". **Effect:** new mobile and Mac apps may be submitted once they pass every release gate. **Unchanged:** new games were not named, so they stay stopped; the six rejected games are not resubmitted; the [merge plan](../decisions/2026-12-23-merge-spam-rejected-games.md) is decided separately, in the next entry. **Stop rule:** a new 4.3 citation or account warning stops all new submissions again.
+
 ## 2026-12-23 — The plan to merge the spam-rejected games is approved
 
 The owner approved the whole plan and allowed updates to the four host games, one at a time, once every release check passes. New games stay stopped. Quiet Shot is retired. Details: [the decision](../decisions/2026-12-23-merge-spam-rejected-games.md#owners-decisions-2026-12-23).
