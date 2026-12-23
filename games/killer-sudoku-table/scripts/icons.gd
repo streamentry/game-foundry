@@ -123,6 +123,47 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2, font: Font, ink: Color,
 		"done":
 			var k3 := u * 0.2
 			ci.draw_polyline(PackedVector2Array([c + Vector2(-k3, 0), c + Vector2(-k3 * 0.3, k3 * 0.8), c + Vector2(k3, -k3 * 0.8)]), ink, lw * 1.2, true)
+		"tab_cages":
+			_dashed_rect(ci, r.grow(-u * 0.08), ink, 2.0)
+			_text(ci, font, "9", c + Vector2(0, -u * 0.02), int(u * 0.62), ink)
+		"tab_dots":
+			ci.draw_arc(c - Vector2(u * 0.25, 0), u * 0.2, 0.0, TAU, 24, ink, 2.0, true)
+			ci.draw_circle(c + Vector2(u * 0.25, 0), u * 0.22, ink, true, -1.0, true)
+		"tab_ops":
+			var q := u * 0.24
+			var h2 := u * 0.15
+			for at in [Vector2(-q, -q), Vector2(q, -q)]:
+				ci.draw_line(c + at - Vector2(h2, 0), c + at + Vector2(h2, 0), ink, 2.2, true)
+			ci.draw_line(c + Vector2(-q, -q - h2), c + Vector2(-q, -q + h2), ink, 2.2, true)
+			var d2 := h2 * 0.8
+			ci.draw_line(c + Vector2(-q - d2, q - d2), c + Vector2(-q + d2, q + d2), ink, 2.2, true)
+			ci.draw_line(c + Vector2(-q - d2, q + d2), c + Vector2(-q + d2, q - d2), ink, 2.2, true)
+			ci.draw_line(c + Vector2(q - h2, q), c + Vector2(q + h2, q), ink, 2.0, true)
+			ci.draw_circle(c + Vector2(q, q - h2), 1.6, ink)
+			ci.draw_circle(c + Vector2(q, q + h2), 1.6, ink)
+		"white_dot":
+			_mini_pair(ci, r, font, [4, 5], 1)
+		"black_dot":
+			_mini_pair(ci, r, font, [3, 6], 2)
+		"given":
+			var box6 := r.grow(-u * 0.12)
+			ci.draw_rect(box6, P.PAPER_DEEP)
+			ci.draw_rect(box6, P.INK_SOFT, false, 1.0)
+			_text(ci, font, "8", box6.get_center(), int(u * 0.42), P.INK)
+			ci.draw_colored_polygon(PackedVector2Array([box6.position, box6.position + Vector2(u * 0.18, 0), box6.position + Vector2(0, u * 0.18)]), P.INK)
+		"op_cage":
+			var box7 := Rect2(r.position + Vector2(u * 0.06, u * 0.14), Vector2(u * 0.88, u * 0.72))
+			_dashed_rect(ci, box7, accent, lw * 0.6)
+			_text(ci, font, "24×", box7.position + Vector2(u * 0.30, u * 0.18), maxi(int(u * 0.28), 14), ink)
+		"step_dots":
+			var half := Vector2(r.size.x / 2.0 - 6.0, r.size.y)
+			_mini_pair(ci, Rect2(r.position, half), font, [4, 5], 1)
+			_mini_pair(ci, Rect2(r.position + Vector2(half.x + 12.0, 0), half), font, [3, 6], 2)
+		"step_gap":
+			_mini_pair(ci, r, font, [2, 7], 0)
+		"step_ops":
+			_mini_op(ci, Rect2(r.position, Vector2(r.size.x * 0.46, r.size.y)), font, [8, 3], "24×")
+			_mini_op(ci, Rect2(r.position + Vector2(r.size.x * 0.54, 0), Vector2(r.size.x * 0.46, r.size.y)), font, [2, 7], "5−")
 		"step_box":
 			_mini_grid(ci, r, font, [5, 3, 0, 0, 8, 1, 7, 0, 2], true)
 		"step_cage":
@@ -186,3 +227,35 @@ static func _mini_tap(ci: CanvasItem, r: Rect2, font: Font) -> void:
 	ci.draw_rect(key, P.CELL)
 	ci.draw_rect(key, P.INK_SOFT, false, 2.0)
 	_text(ci, font, "6", key.get_center(), int(cell * 0.6), P.INK)
+
+
+## Two squares side by side with a white dot (1), a black dot (2) or none (0) between them.
+static func _mini_pair(ci: CanvasItem, r: Rect2, font: Font, digits: Array, dot: int) -> void:
+	var cell := minf(r.size.x / 2.0, r.size.y) * 0.92
+	var o := r.get_center() - Vector2(cell, cell / 2.0)
+	for i in 2:
+		var rc := Rect2(o + Vector2(i * cell, 0), Vector2(cell, cell))
+		ci.draw_rect(rc, P.CELL)
+		ci.draw_rect(rc, P.INK_SOFT, false, 1.5)
+		_text(ci, font, str(digits[i]), rc.get_center(), int(cell * 0.55), P.VIOLET)
+	if dot == 0:
+		return
+	var at := r.get_center()
+	ci.draw_circle(at, cell * 0.17, P.CELL, true, -1.0, true)
+	if dot == 2:
+		ci.draw_circle(at, cell * 0.15, P.INK, true, -1.0, true)
+	else:
+		ci.draw_arc(at, cell * 0.14, 0.0, TAU, 24, P.INK, 2.0, true)
+
+
+static func _mini_op(ci: CanvasItem, r: Rect2, font: Font, digits: Array, corner: String) -> void:
+	var cell := minf(r.size.x / 2.0, r.size.y) * 0.94
+	var o := r.get_center() - Vector2(cell, cell / 2.0)
+	for i in 2:
+		var rc := Rect2(o + Vector2(i * cell, 0), Vector2(cell, cell))
+		ci.draw_rect(rc, P.CELL)
+		ci.draw_rect(rc, P.INK_SOFT, false, 1.0)
+		_text(ci, font, str(digits[i]), rc.get_center() + Vector2(3, 7), int(cell * 0.5), P.VIOLET)
+	_dashed_rect(ci, Rect2(o, Vector2(cell * 2.0, cell)).grow(-3.0), P.VIOLET, 1.8)
+	var w := font.get_string_size(corner, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	ci.draw_string(font, o + Vector2(6, 18), corner, HORIZONTAL_ALIGNMENT_LEFT, w + 2.0, 16, P.INK)

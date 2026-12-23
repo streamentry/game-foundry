@@ -20,6 +20,8 @@ const SIZES := [Vector2i(375, 667), Vector2i(414, 896)]
 const MIN_PT := 44.0
 const RELEASE_LANGUAGES := 30
 const PLACEHOLDER := "%0?\\d*[ds]"
+## Screens to open in every language; test_locales_modes.gd swaps in the other modes' screens.
+var shots: Array = ["mid", "wrong", "hint", "help", "journey", "win"]
 var checks: int = 0
 var failures: int = 0
 var english: Dictionary = {}
@@ -142,6 +144,10 @@ func _run() -> void:
 	root.add_child(scene)
 	await _settle(6)
 	locales.sort()
+	# Optional share of the languages, to run several at once: -- <share 0..n-1> <n>.
+	var share := OS.get_cmdline_user_args()
+	if share.size() == 2:
+		locales = range(int(share[0]), locales.size(), int(share[1])).map(func(i: int) -> String: return locales[i])
 	var unreadable: Array = []
 	for loc in locales:
 		var t := TranslationServer.get_translation_object(loc)
@@ -166,7 +172,7 @@ func _run() -> void:
 				Display.apply(scene)
 				await _settle()
 				_check_screen(scene, loc, where + " menu", translated)
-				for m in ["mid", "wrong", "hint", "help", "journey", "win"]:
+				for m in shots:
 					scene.sheets.close_sheets()
 					scene.qa_mode(m)
 					Display.apply(scene)

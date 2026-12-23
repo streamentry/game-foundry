@@ -1,6 +1,6 @@
 # Plan: merge the six spam-rejected games
 
-**Status: proposal, 2026-12-23. The owner asked for the plan; nothing in it is approved or built.** The stop on new submissions by the launch-factory task stays in force.
+**Status, 2026-12-23: the owner approved building step 1 (Killer Sudoku Table) without submitting it. It is built, not released: see `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. The other steps and decisions 2 to 4 are still open.** The stop on new submissions by the launch-factory task stays in force.
 
 ## In short
 

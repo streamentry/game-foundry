@@ -24,8 +24,17 @@ Rules as built (standard Killer Sudoku): each row, column and 3x3 box holds 1 to
 ### Today's board
 One shared Medium board per local date, from the same generator and seed rule everywhere (a hash of the date text), so everyone on a day gets the same puzzle. It opens from the first button on the Boards sheet and has its own undo, redo, notes and progress. Playing it never changes the journey's board number, solved boards or progress. Solving it records the day for a calm streak that forgives one missed day; the solved sheet then offers "Back to the journey". The Boards sheet shows one calm status line near the button and no countdown, reminder or guilt message.
 
+### Dots and Operators
+Two more ways to play on the same sheet, for the same player: someone who likes a 9x9 grid, pencil notes and a reason for every number. They replace two rejected small games (Kropki Pairs and Cage Hearth) with full-size boards; see `docs/decisions/2026-12-23-merge-spam-rejected-games.md`. The rules came over, the boards did not.
+- **One table, three sheets.** Same pad, notes, hints, undo and badges. Only the clue printed on the paper changes: a cage, a dot, or a cage with a sign.
+- **Marks without colour.** White dots are open circles, black dots are filled. Starting numbers have a folded corner and sit on a shaded square.
+- **First seconds.** One tap on a tab opens a board. One line gives the rule until the first number goes in: "White: one apart. Black: one is double." / "Each group makes its corner number with its sign."
+- **Hints** look at a square in three steps a person can follow: its row, column and box; the numbers beside it or in its cage; what the empty squares there can still hold. Boards never need more than that.
+- **Difficulty** is measured by the reasoning steps a board needs. Dots boards start with 18 to 26 numbers when Easy and with 1 to 3 when Hard.
+- Today's board stays a Cages board. Leaving it returns to the mode the player came from.
+
 ### Milestones
-Badges for boards solved on this device at 10, 25, 50, 100, 150 and 200, and for every board. A new badge adds one line to the solved sheet with a small drawn seal; the Boards sheet shows the badges earned and the next goal. Badges are never lost. Boards solved before milestones existed are credited without a popup.
+Badges for boards solved on this device, in any mode, at 10, 25, 50, 100 and 150, and for all 180 boards. A player who earned Every Board when the game had 60 boards keeps it. A new badge adds one line to the solved sheet with a small drawn seal; the Boards sheet shows the badges earned and the next goal. Badges are never lost. Boards solved before milestones existed are credited without a popup.
 
 ## The puzzles
 - `scripts/generator.gd`: seeded (same seed, difficulty and ramp give the same board). Deals a random grid, deals cages from a size mix per difficulty, then runs a local search that re-deals the cages around open cells until the solver's own propagation (cage sums, singles) fills the whole board. That proves one solution, and also that logic alone finishes it, so a hint always exists. Cost charges extra for given (single-square) cages.
@@ -97,6 +106,11 @@ Menus, rules, help, hints, coach lines and accessibility names come from `i18n/u
 | Language changed | Menu > Language | screen rebuilt in the new language |
 
 ## Known limits
+- Dots and Operators have not been played by anyone outside the build: no device run, no players, no native review of their text. Demand is not validated.
+- The game has no native review request yet.
+- The page is laid out 896 units tall and scaled down on short phones. At 375x667 the tabs are 46 pt, but number keys are about 42 pt and corner totals about 12 pt. This was so before the modes.
+- Boards after number 60 are dealt when opened: up to about 1 s on an M4 Mac, longer on an old phone (not measured).
+- Every Easy Dots board uses the simplest reasoning step only; they differ by how many numbers they start with.
 - Pencil notes are drawn at about 10 to 11 px (nine of them share a 40 px square), below the 16 px floor that every other text meets. The selected square's notes are echoed as dots on the number pad.
 - The 81 squares are one drawn control, not 81 buttons: squares are 40 pt wide at 375, under the 44 pt button floor, and a screen reader hears the selected square's description but cannot step square by square.
 - Difficulty is a hardness score (cage sizes, given squares, hidden-single and combination steps) tuned on generated boards; Hard is harder than Easy on average but all boards fall to the same logic, none needs the 45 rule or a guess.

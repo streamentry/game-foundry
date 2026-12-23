@@ -6,6 +6,7 @@ extends RefCounted
 const R = preload("res://scripts/rules.gd")
 const J = preload("res://scripts/journey.gd")
 const P = preload("res://scripts/palette.gd")
+const M = preload("res://scripts/modes.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const Icons = preload("res://scripts/icons.gd")
@@ -157,10 +158,27 @@ func open_help() -> void:
 	v.name = "HelpSheet"
 	_heading(v, I18n.t("How to play"), 28)
 	_step(v, 1, I18n.t("Fill the grid so each row, column and 3 by 3 box holds 1 to 9 once."), _art("step_box", Vector2(110, 96)))
-	_step(v, 2, I18n.t("Each dashed group adds up to the small number in its corner. No repeats inside a group."), _art("step_cage", Vector2(220, 88)))
+	match host.mode:
+		"dots":
+			_step(v, 2, I18n.t("A white dot joins two numbers that are one apart. A black dot joins a number and its double."), _art("step_dots", Vector2(230, 64)))
+			_text(v, I18n.t("No dot means neither is true. That is a clue too."))
+			_text(v, I18n.t("1 and 2 can have either dot, because both rules are true."))
+		"ops":
+			_step(v, 2, I18n.t("Each dashed group makes its corner number with the sign beside it. No repeats inside a group."), _art("step_ops", Vector2(230, 64)))
+			_text(v, I18n.t("Groups with − or ÷ have two squares, in either order."))
+		_:
+			_step(v, 2, I18n.t("Each dashed group adds up to the small number in its corner. No repeats inside a group."), _art("step_cage", Vector2(220, 88)))
 	_step(v, 3, I18n.t("Tap a square, then a number. Notes lets you pencil in maybes."), _art("step_tap", Vector2(220, 70)))
 	_heading(v, I18n.t("Key"))
-	_key(v, _art("cage", Vector2(56, 56)), I18n.t("Dashed outline with a number: a group and its total"))
+	match host.mode:
+		"dots":
+			_key(v, _art("white_dot", Vector2(56, 56)), I18n.t("White dot: the two numbers are one apart"))
+			_key(v, _art("black_dot", Vector2(56, 56)), I18n.t("Black dot: one number is double the other"))
+			_key(v, _art("given", Vector2(56, 56)), I18n.t("Shaded square: a number you start with"))
+		"ops":
+			_key(v, _art("op_cage", Vector2(56, 56)), I18n.t("Dashed outline: a group, its number and its sign"))
+		_:
+			_key(v, _art("cage", Vector2(56, 56)), I18n.t("Dashed outline with a number: a group and its total"))
 	_key(v, _art("selected", Vector2(56, 56)), I18n.t("Yellow square with a heavy frame: the one you are on"))
 	_key(v, _art("peers", Vector2(56, 56)), I18n.t("Tinted row, column and box of that square"))
 	_key(v, _art("same", Vector2(56, 56)), I18n.t("Ring: another square with the same number"))
@@ -168,7 +186,8 @@ func open_help() -> void:
 	_key(v, _art("wrong", Vector2(56, 56)), I18n.t("Slash and red: a number that does not fit (Check as I go)"))
 	_key(v, _art("hint", Vector2(56, 56)), I18n.t("Double frame with lit squares: where the hint points"))
 	_key(v, _art("bulb", Vector2(56, 56)), I18n.t("Hint: lights the next square. Tap again to fill it"))
-	_key(v, _art("cage", Vector2(56, 56)), I18n.t("Cage sums: the number sets that still fit the cage you are on"))
+	if host.mode != "dots":
+		_key(v, _art("cage", Vector2(56, 56)), I18n.t("Cage sums: the number sets that still fit the cage you are on"))
 	_key(v, _art("pencil", Vector2(56, 56)), I18n.t("Notes: numbers go in as pencil notes while it is on"))
 	_key(v, _art("undo", Vector2(56, 56)), I18n.t("Undo and Redo: step back and forward through your moves"))
 	_key(v, _art("erase", Vector2(56, 56)), I18n.t("Erase: clears the number and notes in the square"))
@@ -218,16 +237,17 @@ func open_menu(refocus: String = "") -> void:
 	help_return = host.menu_btn
 	var v := _sheet()
 	_heading(v, I18n.t("Killer Sudoku Table"), 28)
-	Look.label(v, I18n.t("Solved %d of %d boards") % [_journey_solved(), J.COUNT], host.f_ui_bold, 18, P.INK)
+	Look.label(v, I18n.t("Solved %d of %d boards") % [_all_solved(), M.TOTAL], host.f_ui_bold, 18, P.INK)
 	_button(v, I18n.t("Boards"), func() -> void: open_boards())
 	v.add_child(_switch("CheckAsYouGoToggle", I18n.t("Check as I go"), host.check_go, func(on: bool) -> void:
 		host.check_go = on
 		host.persist()
 		host.render()))
-	v.add_child(_switch("CageSumsToggle", I18n.t("Cage sums"), host.cage_help, func(on: bool) -> void:
-		host.cage_help = on
-		host.persist()
-		host.render()))
+	if host.mode != "dots":
+		v.add_child(_switch("CageSumsToggle", I18n.t("Cage sums"), host.cage_help, func(on: bool) -> void:
+			host.cage_help = on
+			host.persist()
+			host.render()))
 	v.add_child(_switch("ReduceMotionToggle", I18n.t("Reduce motion"), host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
@@ -255,11 +275,18 @@ func _spoken_names(v: Control) -> void:
 			tb.accessibility_description = I18n.t(tb.accessibility_description)
 
 
-func _journey_solved() -> int:
+func _journey_solved(m: String) -> int:
 	var n := 0
-	for k in host.solved:
-		if int(k) <= J.COUNT:
+	for k in host.solved_in(m):
+		if int(k) <= M.COUNT:
 			n += 1
+	return n
+
+
+func _all_solved() -> int:
+	var n := 0
+	for m in M.IDS:
+		n += _journey_solved(m)
 	return n
 
 
@@ -333,30 +360,34 @@ func _choice(v: Control, text: String, on: bool, code: String) -> Button:
 
 
 # ── journey picker ──────────────────────────────────────────────────────────
-func open_boards() -> void:
+func open_boards(m: String = "") -> void:
+	if m == "":
+		m = host.mode
 	help_return = host.menu_btn
 	var v := _sheet(true, 0.86, 720.0)
 	_heading(v, I18n.t("Journey"), 28)
-	_today_button(v)
-	Look.label(v, I18n.t("Solved %d of %d") % [_journey_solved(), J.COUNT], host.f_ui_bold, 18, P.INK_SOFT)
-	var badges := Milestones.badges_text(J.COUNT)
+	var tabs := {}
+	v.add_child(host.mode_tabs(func(other: String) -> void: open_boards(other), tabs))
+	host.dress_tab(tabs[m], true)
+	if m == "cages":
+		_today_button(v)
+	# Straight back to where the player stopped in this mode.
+	_button(v, M.label(m, host.board_in(m)), func() -> void: host.open_mode(m), m != "cages")
+	Look.label(v, I18n.t("Solved %d of %d") % [_journey_solved(m), M.COUNT], host.f_ui_bold, 18, P.INK_SOFT)
+	var badges := Milestones.badges_text(M.TOTAL)
 	if badges != "":
 		_text(v, badges, 18, P.INK_SOFT)
-	var goal := Milestones.next_text(J.COUNT)
+	var goal := Milestones.next_text(M.TOTAL)
 	if goal != "":
 		_text(v, goal, 18, P.INK_SOFT)
-	for tier in 3:
-		_heading(v, I18n.t(R.DIFFS[tier]), 20)
-		var tier_numbers: Array = []
-		for j in J.PER_TIER:
-			tier_numbers.append(tier * J.PER_TIER + j + 1)
-		_board_grid(v, tier_numbers)
-	_heading(v, I18n.t("More boards"), 20)
-	var more: Array = []
-	for n in range(J.TIERED + 1, J.COUNT + 1):
-		more.append(n)
-	_board_grid(v, more)
+	var ends: Array = [12, 24, 36, J.COUNT] if m == "cages" else M.TIER_ENDS
+	var from := 1
+	for t in ends.size():
+		_heading(v, I18n.t(R.DIFFS[t]) if t < 3 else I18n.t("More boards"), 20)
+		_board_grid(v, range(from, ends[t] + 1), m)
+		from = ends[t] + 1
 	_button(v, I18n.t("Close"), _close_and_return, true)
+	_focus_later(tabs[m])
 
 
 ## The one primary entry to today's board, with a tick once it is solved and a calm status line.
@@ -375,7 +406,7 @@ func _today_button(v: VBoxContainer) -> void:
 	_text(v, Daily.status_text(today), 18, P.INK_SOFT)
 
 
-func _board_grid(v: VBoxContainer, numbers: Array) -> void:
+func _board_grid(v: VBoxContainer, numbers: Array, m: String) -> void:
 	var grid := GridContainer.new()
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 6)
@@ -385,20 +416,24 @@ func _board_grid(v: VBoxContainer, numbers: Array) -> void:
 		var n: int = num
 		var b := BoardBtn.new()
 		b.text = str(n)
-		var solved_board: bool = host.solved.has(n)
+		var solved_board: bool = host.solved_in(m).has(n)
 		var name_fmt := I18n.t("Board %d, %s, solved") if solved_board else I18n.t("Board %d, %s")
-		b.accessibility_name = name_fmt % [n, J.diff_name(n)]
+		b.accessibility_name = name_fmt % [n, M.diff_name(m, n)]
 		b.custom_minimum_size = Vector2(44, 48)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.done = solved_board
-		b.current = n == host.board_no and not host.daily_mode
+		b.current = m == host.mode and n == host.board_no and not host.daily_mode
 		Look.dress(b, {"normal": Look.key(P.CELL if not b.done else P.VIOLET_TINT, 10, P.INK_SOFT, 3),
 			"hover": Look.key(P.HILITE_SOFT, 10, P.INK, 3), "pressed": Look.box(P.VIOLET, 10, P.VIOLET_DEEP, 1),
 			"focus": Look.focus_ring(P.INK, 10), "ink": P.INK}, host.f_num, 20)
 		b.add_theme_color_override("font_pressed_color", P.ON_VIOLET)
 		b.pressed.connect(func() -> void:
 			host.motion.press(b)
-			host.goto_board(n))
+			# The board already on screen just comes back, with its undo.
+			if b.current:
+				close_sheets()
+			else:
+				host.goto_board(n, m))
 		grid.add_child(b)
 
 
@@ -415,7 +450,7 @@ func show_solved() -> void:
 	var title := Look.label(v, heading, host.f_title, 28, P.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
 	title.accessibility_name = title.text
 	var sub_text := (I18n.t("Today · %s") % I18n.t(R.DIFFS[1])) if daily \
-		else I18n.t("%s · %d of %d solved") % [J.diff_name(host.board_no), _journey_solved(), J.COUNT]
+		else I18n.t("%s · %d of %d solved") % [M.diff_name(host.mode, host.board_no), _journey_solved(host.mode), M.COUNT]
 	var sub := Look.label(v, sub_text, host.f_ui_bold, 18, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER, true)
 	sub.accessibility_name = sub.text
 	if host.solve_note != "":

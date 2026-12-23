@@ -12,6 +12,9 @@ const NAMES := {10: "First Ten", 25: "Quarter Hundred", 50: "Half Hundred",
 
 static var _solved := {}
 static var _loaded := false
+## The Every Board badge, once earned, stays: the game had 60 boards before it had 180.
+static var _every := false
+const FIRST_TOTAL := 60
 
 
 static func _load() -> void:
@@ -19,6 +22,7 @@ static func _load() -> void:
 		return
 	_loaded = true
 	_solved = {}
+	_every = false
 	if not FileAccess.file_exists(PATH):
 		return
 	var json := JSON.new()
@@ -28,10 +32,12 @@ static func _load() -> void:
 	if typeof(raw) == TYPE_DICTIONARY and raw.get("solved") is Array:
 		for key in raw["solved"]:
 			_solved[str(key)] = true
+		# Files from before the other modes have no "every" key.
+		_every = raw["every"] == true if raw.has("every") else _solved.size() >= FIRST_TOTAL
 
 
 static func _save() -> void:
-	if not SafeFile.write_text(PATH, JSON.stringify({"solved": _solved.keys()})):
+	if not SafeFile.write_text(PATH, JSON.stringify({"solved": _solved.keys(), "every": _every})):
 		push_warning("Milestones could not be saved.")
 
 
@@ -48,9 +54,11 @@ static func record(level_key: String, total: int) -> String:
 	if _solved.has(level_key):
 		return ""
 	_solved[level_key] = true
-	_save()
 	var n := _solved.size()
-	if total > 0 and n == total:
+	var had_every := _every
+	_every = _every or (total > 0 and n >= total)
+	_save()
+	if total > 0 and n == total and not had_every:
 		return _t("Every board solved. You earned the Every Board badge.")
 	if NAMES.has(n) and n <= total:
 		return _t("%d boards solved. You earned the %s badge.") % [n, _t(NAMES[n])]
@@ -64,26 +72,34 @@ static func badges_text(total: int) -> String:
 	for step in STEPS:
 		if n >= step and (total <= 0 or step <= total):
 			earned.append(_t(NAMES[step]))
-	if total > 0 and n >= total:
+	if _every or (total > 0 and n >= total):
 		earned.append(_t("Every Board"))
 	return "" if earned.is_empty() else _t("Badges: %s") % ", ".join(earned)
 
 
 ## Next goal line, e.g. "7 more boards to the First Ten badge."
 static func next_text(total: int) -> String:
+	_load()
 	var n := solved_count()
 	for step in STEPS:
 		if n < step and step <= total:
 			var left: int = step - n
 			return (_t("%d more board to the %s badge.") if left == 1 else _t("%d more boards to the %s badge.")) % [left, _t(NAMES[step])]
-	if total > 0 and n < total:
+	if total > 0 and n < total and not _every:
 		var rest := total - n
 		return (_t("%d more board to the Every Board badge.") if rest == 1 else _t("%d more boards to the Every Board badge.")) % rest
 	return ""
 
 
+## For a player whose finished boards were saved before badges were.
+static func keep_every() -> void:
+	_every = true
+	_save()
+
+
 static func clear_all() -> void:
 	_solved = {}
+	_every = false
 	_loaded = true
 	if FileAccess.file_exists(PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
