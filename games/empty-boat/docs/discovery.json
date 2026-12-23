@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "empty-boat",
+  "stage": "draft",
+  "player_job": "Steer a small boat calmly down sixty river stretches at Normal or Slow pace, avoiding traffic and dropping cargo when ready, offline with no ads or account.",
+  "distinctness": "Our only calm river-steering game (MM-005: 60 original river stretches with cargo-drop mechanic and Normal/Slow pace toggle); differs from our grid, word, board and dialogue titles. Original art and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'calm boat steering game' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "calm boat steering game",
+      "secondary_queries": [
+        "river boat game offline",
+        "slow pace boat game",
+        "relaxing river route"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/empty-boat/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "calm boat steering game",
+      "secondary_queries": [
+        "river boat game offline",
+        "slow pace boat game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/empty-boat/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/empty-boat/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Sixty original river stretches with cargo-drop mechanic, Normal/Slow pace, contrast and layout checks",
+      "build_evidence": "games/empty-boat/scripts/",
+      "test_evidence": "games/empty-boat/tests/test_levels.gd, test_rules.gd, test_progress.gd, test_contrast.gd, test_copy.gd, test_layout.gd, test_fold.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/empty-boat/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
