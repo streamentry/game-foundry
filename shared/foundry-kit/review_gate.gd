@@ -28,6 +28,10 @@ func restore(snapshot: Dictionary) -> bool:
 	return true
 
 
+func completions() -> int:
+	return int(_state.get("count", 0))
+
+
 func completed(count: int, day: int, persist: Callable) -> bool:
 	if _busy or _state.is_empty() or count <= _state.count:
 		return false

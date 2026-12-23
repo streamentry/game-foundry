@@ -52,6 +52,10 @@ func _initialize() -> void:
 	check(restarted.maybe_request_review(2, true, 224), "new release after 120 days succeeds")
 	check(invoke_calls == 2, "second native call after cooldown + version bump")
 
+	check(restarted.completions() == 7, "the recorded count can be read")
+	check(not FileAccess.file_exists(path + ".tmp"), "no temporary file is left")
+	check(not Bridge.new("user://no/such/folder/gate.json", _mock_invoke)._save_atomic({}), "a failed write is reported")
+
 	# Corrupt file disables safely
 	var fh := FileAccess.open(path, FileAccess.WRITE)
 	fh.store_string("{corrupt")

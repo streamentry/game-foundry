@@ -1,6 +1,6 @@
 # Plan: merge the six spam-rejected games
 
-**Status, 2026-12-23: the owner approved building step 1 (Killer Sudoku Table) without submitting it. It is built, not released: see `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. The other steps and decisions 2 to 4 are still open.** The stop on new submissions by the launch-factory task stays in force.
+**Status: approved by the owner on 2026-12-23.** See [the owner's decisions](#owners-decisions-2026-12-23). Step 1 (Killer Sudoku Table) is built and merged, not submitted: what is missing is listed in `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. New games stay stopped.
 
 ## In short
 
@@ -67,9 +67,11 @@ Each step must pass the repo's normal release gates, plus:
 | "KenKen" is a brand name | Do not use it in text, keywords or code. Say "operator cages". |
 | Other automations keep submitting from the same account | The owner pauses them, or accepts the risk. |
 
-## Decisions for the owner
+## Owner's decisions, 2026-12-23
 
-1. Approve step 1 only, the whole order, or neither.
-2. Confirm that updates to live games are allowed while new games are stopped.
-3. Retire Quiet Shot.
-4. Pause other automations that submit to Apple until step 2 has an answer.
+Given in chat ("Approve the plan", then an answer to one question).
+
+1. **The whole order is approved,** steps 1 to 5.
+2. **Updates to the four host games may be submitted during the stop,** one at a time, Killer Sudoku Table first, and only when every release check passes. The next one waits until Apple approves the one before. A 4.3 or 4.2 rejection stops everything and goes back to the owner. This covers no new game, none of the six, and no other update. (New apps are a separate decision: the owner allowed them again the same evening, with every release gate in force.)
+3. **Quiet Shot is retired:** no more work, no resubmission. Its App Store version stays rejected and nothing is deleted.
+4. **Pausing other automations was not decided.** Checked the same day: of the three scheduled tasks switched on in the desktop app, only launch-factory submits to Apple, and it follows this record. If another submitting task is switched on, ask the owner first.
