@@ -17,6 +17,8 @@ func _initialize() -> void:
 	check(presets.contains('version/name="%s"' % ProjectSettings.get_setting("application/config/version")), "statistics report the store version")
 	check(ProjectSettings.get_setting("editor_plugins/enabled", PackedStringArray()).has("res://addons/foundry_review/plugin.cfg"), "Google's review library is added to Android exports")
 	check(FileAccess.file_exists("res://addons/foundry_review/foundry_review.gdextension"), "the iOS review library is present")
+	check(presets.contains("ITSAppUsesNonExemptEncryption</key><false/>") and FileAccess.file_exists("res://addons/foundry_apple_net/foundry_apple_net.gdextension"),
+		"the encryption answer comes with Apple's own encryption")
 	for kind in ["product_interaction", "device_id"]:
 		check(presets.contains("privacy/collected_data/%s/collected=true" % kind) and presets.contains("privacy/collected_data/%s/linked_to_user=false" % kind),
 			"the privacy manifest declares the usage statistics: " + kind)

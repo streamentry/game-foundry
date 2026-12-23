@@ -49,6 +49,8 @@ Asked whether the player, translation and demand checks should hold back this up
 - [ ] **Waived once by the owner, 2026-12-23.** Native review of the new text, in the game and the store
 - [x] New store screenshots, rendered from this game's real screens in desktop Godot
 - [ ] A signed build from the shipped commit
+- [x] iPhone statistics use only Apple's encryption (`addons/foundry_apple_net`), at the owner's choice
+- [ ] A short iPhone run of the final build: the way statistics are sent and the moment of the review request changed after the first run
 - [ ] The owner confirms the encryption answer (`docs/decisions/2026-12-19-factory-telemetry-default-on.md`)
 - [ ] The App Privacy label says Product Interaction and Device ID, not linked. It was last recorded as "Data Not Collected"
 - [ ] Rival games played side by side. The listing comparison is in `2026-12-23-rivals.md`

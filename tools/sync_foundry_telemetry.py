@@ -5,6 +5,7 @@ strings into the game's string table.
 
 Usage: python3 tools/sync_foundry_telemetry.py <slug> [<slug> ...]
        python3 tools/sync_foundry_telemetry.py --all
+       python3 tools/sync_foundry_telemetry.py --apple <slug> ...   (also use only Apple's encryption on iPhone)
        python3 tools/sync_foundry_telemetry.py --check <slug> ... | --check --all   (exit 1 on drift)
 
 Every game includes telemetry (AGENTS.md, owner decision 2026-12-19): on by default in builds that
@@ -21,6 +22,7 @@ import csv
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -249,6 +251,43 @@ def string_problems(game: Path) -> list[str]:
 
 # ---- per game ---------------------------------------------------------------------------------
 
+# ---- Apple's own encryption on iPhone (opt in per game with --apple) ------------------------------
+
+APPLE_ADDON = "addons/foundry_apple_net"
+APPLE_AUTOLOAD = 'FoundryAppleNet="*res://addons/foundry_apple_net/apple_net.gd"'
+
+
+def _files(folder: Path) -> dict[str, bytes]:
+    return {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*")
+            if p.is_file() and p.suffix not in (".uid", ".import") and p.name != ".DS_Store"}
+
+
+def wire_apple(slug: str, root: Path = ROOT) -> None:
+    """Copy the add-on and register its autoload directly after FoundryTelemetry, which it takes over from."""
+    game = root / "games" / slug
+    dest = game / APPLE_ADDON
+    uids = {p.name: p.read_bytes() for p in dest.glob("*.uid")} if dest.exists() else {}
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(root / "shared/foundry-telemetry/apple/addon", dest, ignore=shutil.ignore_patterns("*.uid", "*.import", ".DS_Store"))
+    for name, data in uids.items():
+        (dest / name).write_bytes(data)
+    project = game / "project.godot"
+    text = "".join(line for line in project.read_text().splitlines(keepends=True) if not line.startswith("FoundryAppleNet="))
+    project.write_text(text.replace(AUTOLOAD_LINE + "\n", f"{AUTOLOAD_LINE}\n{APPLE_AUTOLOAD}\n", 1))
+
+
+def apple_problems(slug: str, root: Path = ROOT) -> list[str]:
+    game = root / "games" / slug
+    text = (game / "project.godot").read_text()
+    if not (game / APPLE_ADDON).exists() and "FoundryAppleNet=" not in text:
+        return []
+    want, have = _files(root / "shared/foundry-telemetry/apple/addon"), _files(game / APPLE_ADDON) if (game / APPLE_ADDON).exists() else {}
+    out = [f"{APPLE_ADDON}/{k} differs from shared/foundry-telemetry/apple/addon" for k in sorted(want.keys() | have.keys()) if want.get(k) != have.get(k)]
+    if f"{AUTOLOAD_LINE}\n{APPLE_AUTOLOAD}\n" not in text:
+        out.append("FoundryAppleNet must be the autoload directly after FoundryTelemetry")
+    return out
+
+
 def is_godot_game(game: Path) -> bool:
     return (game / "project.godot").exists()
 
@@ -342,12 +381,14 @@ def main(argv: list[str]) -> int:
             bad += 1
             continue
         if check:
-            found = problems(slug)
+            found = problems(slug) + apple_problems(slug)
             for p in found:
                 print(f"DRIFT {slug}: {p}")
             bad += bool(found)
         else:
             changed = wire(slug, table=table)
+            if "--apple" in argv or (ROOT / "games" / slug / APPLE_ADDON).exists():
+                wire_apple(slug)
             print(f"wired {slug}: {', '.join(changed) if changed else 'already current'}")
     return 1 if bad else 0
 
