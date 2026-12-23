@@ -1910,3 +1910,9 @@ Stop rollout on any interrupted turn, duplicate request, lost state or inaccessi
 ## 2026-12-20 — ASO bet: Ledger 1.1.1
 
 **Decision:** upgrade Math Crossword Puzzle: Ledger with a "?" help sheet and the subtitle "Offline Number Puzzles, No Ads" (ads in 78 of 106 negative rival reviews). **Evidence:** rank #112 for "math crossword puzzle", #131 for "math crossword"; top 10 holds 53K–264K ratings. **Unknown:** installs and impressions (analytics unreadable). **Stop rule:** if rank does not move within 14 days of going live, stop retitling this game. Record: [run log](aso-daily/20261220.md).
+
+## 2026-12-23 — Six games rejected as spam (4.3(a)); new submissions by the launch-factory task are stopped
+
+Read in App Store Connect on 2026-12-23 after the owner signed in. **4.3(a):** Battleship Harbor, Cage Hearth, Number Pyramid, Quiet Shot (similar to other developers' apps), Kropki Pairs (duplicates another app of ours), Word Ladder Lane (similar to our other apps). **4.2:** Shikaku Garden. **2.3.7:** Akari Evening (Apple says the subtitle refers to price; no live subtitle does, but nine locales use a word for an empty square that also means free). **2.3.6:** Spades Table 1.0.1 (simulated gambling age rating). Each 4.3 message warns of removal from the Developer Program after repeated submissions.
+
+**Effect:** the launch-factory task submits nothing new to any store until the owner responds. **Open for the owner:** what to do with the six games, and whether other automations keep submitting from this account.

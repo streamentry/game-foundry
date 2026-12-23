@@ -7,18 +7,18 @@
   "commit": null,
   "stage": "live",
   "demand_validated": false,
-  "updated_at": "2026-12-23T11:10:10+07:00",
+  "updated_at": "2026-12-23T12:45:22+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
       "published": false,
       "store_id": "6840298979",
       "reason_code": "rejected",
-      "reason": "App Store Connect API: version 1.0.0 is REJECTED and its review submission is UNRESOLVED_ISSUES. Apple's message is only on the App Review page, which asks for a sign-in, so the guideline is not known.",
-      "next_action": "Read the App Review message, then fix the cause and resubmit through the release gates.",
+      "reason": "Guideline 4.3(a) Spam (2026-12-16): similar binary, metadata or concept to apps from other developers, with only minor differences. Apple adds that accounts that repeatedly submit such apps face removal from the Developer Program.",
+      "next_action": "Owner decides: retire it, merge it into another game, or make it genuinely different. No resubmission and no new submissions by the launch-factory task until then.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-23T10:36:00+07:00"
+      "checked_at": "2026-12-23T12:45:22+07:00"
     },
     "google_play": {
       "status": "live",
