@@ -28,7 +28,7 @@
  "You win.": "You win.",
  "%s wins.": "%s wins.",
  "%s is planting.": "%s is planting.",
- "Try the dashed hedge.": "Try the dashed hedge.",
+ "Try the dashed hedge. Tap ? for why.": "Try the dashed hedge. Tap ? for why.",
  "%s to plant.": "%s to plant.",
  "Your turn.": "Your turn.",
  "Two players": "Two players",
@@ -71,7 +71,7 @@
  "Red line with a number: planted since your turn, in order": "Red line with a number: planted since your turn, in order",
  "Dashed line: the hint": "Dashed line: the hint",
  "Ring: a field left open on purpose": "Ring: a field left open on purpose",
- "Number in a green lane: the fields it gives away when opened": "Number in a green lane: the fields it gives away when opened",
+ "Number in a green lane: the fewest fields it gives away": "Number in a green lane: the fewest fields it gives away",
  "Notch in the bar: halfway. Pass it and you have won": "Notch in the bar: halfway. Pass it and you have won",
  "Reduce motion": "Reduce motion",
  "Remind me about an unfinished game": "Remind me about an unfinished game",
@@ -87,5 +87,10 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Plays soft sounds for taps, mistakes and solved boards.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Gives a light vibration for taps, mistakes and solved boards.",
  "Share anonymous usage statistics": "Share anonymous usage statistics",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.",
+ "%s left these fields on purpose. Here that is worth more than closing them.": "%s left these fields on purpose. Here that is worth more than closing them.",
+ "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Leave these fields on purpose: %d. Here that is worth more than closing them.",
+ "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "It gives fields away on purpose, because that wins more later. Fields it gives: %d.",
+ "Planted since your turn: %s": "Planted since your turn: %s",
+ "Left open on purpose: %s": "Left open on purpose: %s"
 }

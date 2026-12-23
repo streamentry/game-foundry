@@ -83,7 +83,7 @@ func _targets(s: Node) -> void:
 		root.size = size
 		for n in R.SIZES:
 			s.set_up({"n": n, "two": true})
-			for i in 3:
+			for i in 8:  # a resize settles over a few frames
 				await process_frame
 			var small := 0
 			for f in s.field.fences:

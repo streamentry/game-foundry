@@ -9,6 +9,8 @@ func _draw() -> void:
 	if host == null or host.st.is_empty():
 		return
 	var pal: Dictionary = host.pal
+	if is_layout_rtl():  # keep each crop under its own plaque
+		draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))
 	var total := float(host.st["n"] * host.st["n"])
 	var bar := Rect2(2, 4, size.x - 4, 8)
 	draw_style_box(_box(pal["panel"], pal["guide"]), bar)

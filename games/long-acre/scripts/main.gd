@@ -9,6 +9,8 @@ const Save = preload("res://scripts/save.gd")
 const Field = preload("res://scripts/field.gd")
 const Plaque = preload("res://scripts/plaque.gd")
 const Balance = preload("res://scripts/balance.gd")
+const Tick = preload("res://scripts/tick.gd")
+const QaAutoplay = preload("res://scripts/qa_autoplay.gd")
 const Sheets = preload("res://scripts/sheets.gd")
 const Nudges = preload("res://scripts/nudges.gd")
 const I18n = preload("res://scripts/i18n.gd")
@@ -28,7 +30,13 @@ var busy := false
 var epoch := 0  # raised when a game is replaced, so a waiting computer move is dropped
 var note := ""
 var warn := ""
-var why_text := ""
+var gift_why := ""
+var hint_why := ""
+var result_waiting := false  # the game ended while a sheet was open
+var using_keys := false  # a keyboard or controller was used last, so focus should show
+var why_text: String:
+	get:
+		return "\n\n".join([gift_why, hint_why].filter(func(t: String) -> bool: return t != ""))
 var gift: Array = []  # fields the computer left on purpose
 var hint_edge := -1
 var show_lanes := false
@@ -65,6 +73,10 @@ func _ready() -> void:
 	instant = DisplayServer.get_name() == "headless"
 	review.load_state()
 	_adopt(Save.read())
+	if QaAutoplay.wanted() > 0:
+		var auto := QaAutoplay.new()
+		auto.host = self
+		add_child(auto)
 	Display.watch(self)
 	get_viewport().size_changed.connect(_resized)
 	_resume()
@@ -74,11 +86,21 @@ func _ready() -> void:
 func _adopt(d: Dictionary) -> void:
 	data = d
 	epoch += 1
+	busy = false
+	result_waiting = false
 	motion.reduced_motion = data["reduced_motion"]
 	show_lanes = data["lanes"]
 	st = R.replay(data["n"], data["first"], data["log"])
 	_clear_marks()
+	_find_gift()
 	rebuild()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventJoypadButton:
+		using_keys = true
+	elif event is InputEventMouseButton or event is InputEventScreenTouch:
+		using_keys = false
 
 
 func _resume() -> void:
@@ -114,6 +136,9 @@ func adopt_backup(text: String) -> bool:
 ## Builds the whole screen again, for a new language or look. The game carries on.
 func rebuild() -> void:
 	I18n.apply(data["lang"])
+	hint_edge = -1
+	hint_why = ""
+	warn = ""
 	pal = Palette.tokens(data["look"])
 	_drop_children()
 	_fonts()
@@ -121,13 +146,14 @@ func rebuild() -> void:
 	_build()
 	Display.apply(self)
 	_fit_page()
+	_find_gift()
 	render()
 
 
 func _drop_children() -> void:
 	var gone: Array[Node] = []
 	for c in get_children():
-		if c.name != "FeedbackAudio":
+		if c.name != "FeedbackAudio" and not c is QaAutoplay:
 			gone.append(c)
 	# safe_area.gd binds viewport signals to controls and those connections outlive them.
 	var resized_signal := get_viewport().size_changed
@@ -250,8 +276,10 @@ func _build_score() -> void:
 
 
 func _build_actions() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	# A flow, so long words with Larger text move to a second row instead of breaking.
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	page.add_child(row)
 	undo_btn = ghost(tr("Undo"), tr("Undo"), 60)
 	_on(undo_btn, undo)
@@ -262,7 +290,6 @@ func _build_actions() -> void:
 	_on(lanes_btn, toggle_lanes)
 	for b in [undo_btn, hint_btn, lanes_btn]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(b)
 
 
@@ -289,6 +316,8 @@ func _resized() -> void:
 func _fit_page() -> void:
 	if scroll != null and margin != null:
 		margin.custom_minimum_size.y = maxf(0.0, scroll.size.y)
+		# After a shrink the scroll bar was judged against the old height and would keep its room.
+		scroll.queue_sort.call_deferred()
 
 
 # ── flow ────────────────────────────────────────────────────────────────────
@@ -310,19 +339,21 @@ func my_turn() -> bool:
 	return not busy and not R.is_over(st) and not _computers_turn()
 
 
-## Hedges the other side has planted since the last one of yours.
+## Hedges the other side has planted since your last turn. They stay marked for the whole of
+## your turn, also after you close a field.
 func trail() -> Array:
 	var out: Array = []
 	var by: Array = st["by"]
-	if by.is_empty() or (by[-1] == st["turn"] and not busy and not R.is_over(st)):
+	var i := by.size() - 1
+	if not busy and not R.is_over(st):
+		while i >= 0 and by[i] == st["turn"]:
+			i -= 1
+	if i < 0 or (by[i] == 0 and not data["two"]):
 		return out
-	var who: int = by[-1]
-	if who == 0 and not data["two"]:
-		return out
-	for i in range(by.size() - 1, -1, -1):
-		if by[i] != who:
-			break
+	var who: int = by[i]
+	while i >= 0 and by[i] == who:
 		out.push_front(st["log"][i])
+		i -= 1
 	return out
 
 
@@ -330,20 +361,24 @@ func _clear_marks() -> void:
 	note = ""
 	warn = ""
 	hint_edge = -1
+	hint_why = ""
 	gift = []
+	gift_why = ""
 
 
 ## A new game with the current settings. The side that starts alternates.
 func new_game() -> void:
-	sheets.close_sheets()
+	if sheet_layer.get_child_count() > 0:
+		sheets.close_sheets()
+		menu_btn.grab_focus(not using_keys)
 	epoch += 1
 	busy = false
+	result_waiting = false
 	data["game_no"] = int(data["game_no"]) + 1
 	data["first"] = 1 - int(data["first"]) if not st["log"].is_empty() else int(data["first"])
 	data["counted"] = false
 	st = R.new_game(data["n"], data["first"])
 	_clear_marks()
-	why_text = ""
 	field.rebuild(st["n"])
 	Feedback.play("page", self)
 	persist()
@@ -354,6 +389,9 @@ func new_game() -> void:
 
 ## Changes who you play, or the board, and starts again.
 func set_up(changes: Dictionary) -> void:
+	if changes.keys().all(func(k: String) -> bool: return data[k] == changes[k]):
+		sheets.close_and_return()  # already chosen: keep the game
+		return
 	for k in changes:
 		data[k] = changes[k]
 	new_game()
@@ -364,7 +402,6 @@ func tap_edge(e: int) -> void:
 		return
 	var won := R.closes(st["n"], st["drawn"], e)
 	_clear_marks()
-	why_text = ""
 	_plant(e, won)
 	_coach(won)
 	if R.is_over(st):
@@ -407,7 +444,7 @@ func undo() -> void:
 	epoch += 1
 	st = R.replay(st["n"], st["first"], st["log"].slice(0, keep))
 	_clear_marks()
-	why_text = ""
+	_find_gift()
 	persist()
 	render()
 
@@ -418,16 +455,17 @@ func hint() -> void:
 	var h := AI.hint(st["n"], st["drawn"])
 	hint_edge = h["edge"]
 	warn = ""
-	note = ""
 	match h["kind"]:
 		"take":
-			why_text = tr("It closes a field, and you plant again.")
+			hint_why = tr("It closes a field, and you plant again.")
 		"safe":
-			why_text = tr("It leaves no field one hedge from closing.")
+			hint_why = tr("It leaves no field one hedge from closing.")
 		"leave":
-			why_text = tr("Leave these fields on purpose: %d. Close them and you must open a lane yourself.") % h["count"]
+			hint_why = (tr("Leave these fields on purpose: %d. Close them and you must open a lane yourself.") if h["forced"]
+				else tr("Leave these fields on purpose: %d. Here that is worth more than closing them.")) % h["count"]
 		_:
-			why_text = tr("Every hedge gives something away now. This is the best deal left. Fields it gives: %d.") % h["count"]
+			hint_why = (tr("Every hedge gives something away now. This is the best deal left. Fields it gives: %d.") if h["forced"]
+				else tr("It gives fields away on purpose, because that wins more later. Fields it gives: %d.")) % h["count"]
 	render()
 
 
@@ -466,8 +504,7 @@ func _computer_step(mine: int) -> void:
 	rng.seed = hash([data["game_no"], st["log"]])
 	var p := AI.choose(st["n"], st["drawn"], data["level"], rng)
 	_plant(p["edge"], R.closes(st["n"], st["drawn"], p["edge"]))
-	if p["kind"] == "leave":
-		_explain_gift(p)
+	_find_gift()
 	busy = _computers_turn()
 	if R.is_over(st):
 		_finish()
@@ -478,23 +515,30 @@ func _computer_step(mine: int) -> void:
 		_wait_for_step()
 
 
-func _explain_gift(p: Dictionary) -> void:
+## Marks and explains fields the sharp level left on purpose. Read from the move list, so it
+## survives a restart, an undo and a change of language. The other levels never do it on purpose.
+func _find_gift() -> void:
 	gift = []
-	for l in R.lanes(st["n"], st["drawn"]):
-		if l["boxes"].any(func(b: int) -> bool: return R.open_sides(st["n"], st["drawn"], b) == 1):
-			gift.append_array(l["boxes"])
+	gift_why = ""
+	note = ""
+	if data["two"] or data["level"] != "sharp" or st["turn"] != 0 or R.is_over(st) or st["by"].is_empty() or st["by"][-1] != 1:
+		return
+	var p := AI.gift_of(st)
+	if p.is_empty():
+		return
+	gift = AI.left_open(st["n"], st["drawn"])
 	note = tr("%s left you %d on purpose. Tap ? for why.") % [opponent(), p["count"]]
-	why_text = tr("%s chose not to close these fields. Closing them means planting again, and that would open a lane for you. Now you have to open one.") % opponent()
-	if int(p["lane"]) > 0:
-		why_text += " " + tr("Fields in the shortest lane left: %d.") % p["lane"]
+	if not p["forced"]:
+		gift_why = tr("%s left these fields on purpose. Here that is worth more than closing them.") % opponent()
+		return
+	gift_why = tr("%s chose not to close these fields. Closing them means planting again, and that would open a lane for you. Now you have to open one.") % opponent()
+	gift_why += " " + tr("Fields in the shortest lane left: %d.") % p["lane"]
 
 
 # ── the end ─────────────────────────────────────────────────────────────────
 func _finish() -> void:
 	busy = false
-	hint_edge = -1
-	gift = []
-	note = ""
+	_clear_marks()
 	if not data["counted"]:
 		data["counted"] = true
 		data["finished"] = int(data["finished"]) + 1
@@ -508,13 +552,45 @@ func _finish() -> void:
 		review.record_completion(data["finished"])
 	persist()
 	render()
-	sheets.show_result.call_deferred()
+	if instant or motion.reduced_motion:
+		_show_result.call_deferred(epoch)
+	else:  # let the last fields be sown before the sheet covers them
+		get_tree().create_timer(0.9).timeout.connect(_show_result.bind(epoch))
+
+
+## A sheet someone is reading is not replaced; the result waits until it closes.
+func _show_result(mine: int) -> void:
+	if mine != epoch or not is_inside_tree():
+		return
+	result_waiting = sheet_layer.get_child_count() > 0
+	if not result_waiting:
+		sheets.show_result()
 
 
 ## The result sheet was closed and nothing is happening: the one pause where the system
 ## review request may appear. The bridge decides; without the native plugin it does nothing.
 func at_rest() -> void:
 	review.maybe_request_review(RELEASE, R.is_over(st) and not busy)
+
+
+## Focus a sheet's control once the sheet has its size. A sheet to read (`top`) stays at its
+## first line. Lives here because a sheet can be replaced while this waits.
+func focus_later(b: Control, top: bool) -> void:
+	for _i in 2:
+		await get_tree().process_frame
+	if not is_instance_valid(b) or not b.is_inside_tree():
+		return
+	b.grab_focus(not using_keys)
+	await get_tree().process_frame
+	if not is_instance_valid(b) or not b.is_inside_tree():
+		return
+	var sc: Node = b.get_parent()
+	while sc != null and not sc is ScrollContainer:
+		sc = sc.get_parent()
+	if sc != null:
+		(sc as ScrollContainer).scroll_vertical = 0
+		if not top:
+			(sc as ScrollContainer).ensure_control_visible(b)
 
 
 # ── render ──────────────────────────────────────────────────────────────────
@@ -532,11 +608,12 @@ func status_text() -> String:
 		return result_text()
 	if busy:
 		return tr("%s is planting.") % opponent()
-	for text in [warn, note]:
-		if text != "":
-			return text
+	if warn != "":
+		return warn
 	if hint_edge >= 0:
-		return tr("Try the dashed hedge.")
+		return tr("Try the dashed hedge. Tap ? for why.")
+	if note != "":
+		return note
 	if int(data["coach"]) < Palette.COACH.size():
 		return tr(Palette.COACH[data["coach"]])
 	if data["two"]:
@@ -554,9 +631,10 @@ func render() -> void:
 	balance.queue_redraw()
 	undo_btn.disabled = not can_undo()
 	hint_btn.disabled = not my_turn()
-	lanes_btn.text = tr("Lanes") + (" ✓" if show_lanes else "")
+	lanes_btn.icon = Tick.texture(pal["ink"]) if show_lanes else null
 	lanes_btn.accessibility_name = tr("%s, selected") % tr("Lanes") if show_lanes else tr("Lanes")
 	field.refresh()
+	status.accessibility_description = field.description()
 
 
 func _notification(what: int) -> void:

@@ -7,7 +7,9 @@ const AI = preload("res://scripts/ai.gd")
 const Palette = preload("res://scripts/palette.gd")
 const Save = preload("res://scripts/save.gd")
 const Nudges = preload("res://scripts/nudges.gd")
+const Tick = preload("res://scripts/tick.gd")
 const HelpArt = preload("res://scripts/help_art.gd")
+const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const I18n = preload("res://scripts/i18n.gd")
@@ -45,8 +47,11 @@ func close_and_return() -> void:
 	help_return = null
 	close_sheets()
 	if back != null and is_instance_valid(back) and back.is_inside_tree():
-		back.grab_focus()
-	if pause:
+		back.grab_focus(not host.using_keys)
+	if host.result_waiting:
+		host.result_waiting = false
+		show_result()
+	elif pause:
 		host.at_rest()
 
 
@@ -77,7 +82,7 @@ func _sheet(node_name: String, back: Control) -> VBoxContainer:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var inset := MarginContainer.new()  # keeps the scroll bar off the buttons
 	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	inset.add_theme_constant_override("margin_right", 12)
+	inset.add_theme_constant_override("margin_left" if host.is_layout_rtl() else "margin_right", 12)
 	inset.add_child(v)
 	sc.add_child(inset)
 	# As tall as its content, up to the screen; no wider than is comfortable to read.
@@ -112,11 +117,14 @@ func _text(v: Control, text: String, px: int = 18) -> Label:
 
 
 func _button(parent: Node, text: String, action: Callable, primary: bool = false, on: bool = false) -> Button:
-	var b: Button = host.ghost(text + (" ✓" if on else ""), text, 0)
+	var b: Button = host.ghost(text, text, 0)
 	if on:
+		b.icon = Tick.texture(pal["on_hedge"])
 		b.accessibility_name = I18n.t("%s, selected") % text
 	b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Side by side, whole words decide the width and the row wraps; alone, the text wraps.
+	if not parent is HFlowContainer:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if primary or on:
 		var none := Color(0, 0, 0, 0)
@@ -135,6 +143,14 @@ func _button(parent: Node, text: String, action: Callable, primary: bool = false
 func _row(v: Control) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
+	v.add_child(row)
+	return row
+
+
+func _flow(v: Control) -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	v.add_child(row)
 	return row
 
@@ -161,23 +177,8 @@ func _switch(v: Control, node_name: String, text: String, on: bool, action: Call
 	return b
 
 
-## Focus once the sheet has its size. A sheet to read (`top`) stays at its first line.
 func _focus_later(b: Control, top: bool = false) -> void:
-	(func() -> void:
-		for _i in 2:
-			await host.get_tree().process_frame
-		if not is_instance_valid(b) or not b.is_inside_tree():
-			return
-		b.grab_focus()
-		var sc: Node = b.get_parent()
-		while sc != null and not sc is ScrollContainer:
-			sc = sc.get_parent()
-		if sc != null:
-			await host.get_tree().process_frame
-			if is_instance_valid(sc) and is_instance_valid(b):
-				(sc as ScrollContainer).scroll_vertical = 0
-				if not top:
-					(sc as ScrollContainer).ensure_control_visible(b)).call_deferred()
+	host.focus_later(b, top)
 
 
 # ── help ────────────────────────────────────────────────────────────────────
@@ -191,12 +192,12 @@ func open_help() -> void:
 	_step(v, "2", "Close the fourth side of a field to sow it. Then you plant again.", "close")
 	_step(v, "3", "When every hedge is planted, more fields wins.", "win")
 	_heading(v, "Key")
-	_key(v, "wheat", "Furrows: your field")
-	_key(v, "flax", "Dots: the other side's field")
+	_key(v, "wheat", "Wheat" if host.data["two"] else "Furrows: your field")
+	_key(v, "flax", "Flax" if host.data["two"] else "Dots: the other side's field")
 	_key(v, "trail", "Red line with a number: planted since your turn, in order")
 	_key(v, "hint", "Dashed line: the hint")
 	_key(v, "gift", "Ring: a field left open on purpose")
-	_key(v, "lane", "Number in a green lane: the fields it gives away when opened")
+	_key(v, "lane", "Number in a green lane: the fewest fields it gives away")
 	_key(v, "bar", "Notch in the bar: halfway. Pass it and you have won")
 	_heading(v, "Why leave a field open?")
 	_text(v, I18n.t("You never have to close a field. Near the end every hedge opens a lane. A player who leaves the last two fields makes the other side open the next lane."))
@@ -248,14 +249,14 @@ func open_menu(refocus: String = "") -> void:
 	_heading(v, "Menu", 26)
 	_button(v, I18n.t("New game"), host.new_game, true).name = "NewGame"
 	_heading(v, "Play against")
-	var who := _row(v)
+	var who := _flow(v)
 	for level in AI.LEVELS:
 		var on: bool = not host.data["two"] and host.data["level"] == level
 		_button(who, Palette.NAMES[level], func() -> void: host.set_up({"level": level, "two": false}), false, on).name = "Level_" + level
 	_text(v, I18n.t("Wren is gentle, Bram is steady, Maud counts lanes. Changing this starts a new game."), 16)
 	_button(v, I18n.t("Two players, one phone"), func() -> void: host.set_up({"two": true}), false, host.data["two"]).name = "TwoPlayers"
 	_heading(v, "Field size")
-	var sizes := _row(v)
+	var sizes := _flow(v)
 	for n in R.SIZES:
 		_button(sizes, str(n), func() -> void: host.set_up({"n": n}), false, host.data["n"] == n).name = "Size_%d" % n
 	_records(v)
@@ -272,15 +273,18 @@ func open_menu(refocus: String = "") -> void:
 	_nudge_switch(v)
 	_heading(v, "Colours")
 	var names := {"auto": "Automatic", "day": "Day", "dusk": "Dusk"}
-	var looks: HBoxContainer = null
+	var looks: HFlowContainer = null
 	for look in Palette.LOOKS:
 		if look == "day":
-			looks = _row(v)
+			looks = _flow(v)
 		_button(v if look == "auto" else looks, I18n.t(names[look]), func() -> void: _set_look(look), false, host.data["look"] == look).name = "Look_" + look
 	_heading(v, "Language")
 	_button(v, _language_label(), open_languages).name = "LanguageButton"
 	_backup(v)
-	_text(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), 16)
+	# Said only by builds that can send them; the switch above appears in the same builds.
+	var stats: Node = Telemetry.instance()
+	if stats != null and stats.available():
+		_text(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), 16)
 	var close := _button(v, I18n.t("Close"), close_and_return, true)
 	close.name = "CloseButton"
 	var target := v.find_child(refocus, true, false) if refocus != "" else null
@@ -317,7 +321,7 @@ func _backup(v: Control) -> void:
 	_heading(v, "Backup")
 	var line := _text(v, I18n.t("Copy your game and record as text, or bring them back."), 16)
 	line.name = "BackupLine"
-	var row := _row(v)
+	var row := _flow(v)
 	_button(row, I18n.t("Copy"), func() -> void:
 		if not DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
 			return
@@ -371,9 +375,6 @@ func open_languages() -> void:
 
 func _set_language(code: String) -> void:
 	host.data["lang"] = code
-	host.note = ""
-	host.warn = ""
-	host.why_text = ""
 	host.persist()
 	host.rebuild()
 	host.sheets.open_menu("LanguageButton")

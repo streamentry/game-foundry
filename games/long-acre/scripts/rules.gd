@@ -193,7 +193,33 @@ static func lanes(n: int, drawn: PackedByteArray) -> Array:
 static func gives(n: int, drawn: PackedByteArray, e: int) -> int:
 	var d := drawn.duplicate()
 	d[e] = 1
-	var queue: Array = edge_boxes(n)[e].duplicate()
+	return _sweep(n, d, edge_boxes(n)[e])
+
+
+## The fewest fields a lane gives away, whichever of its hedges opens it. This can be more
+## than the lane itself: closing it may bring a neighbouring field down to one side. For a
+## lane that is already open, the fields that can be closed now.
+static func lane_gives(n: int, drawn: PackedByteArray, boxes: Array) -> int:
+	if boxes.any(func(b: int) -> bool: return open_sides(n, drawn, b) == 1):
+		return _sweep(n, drawn.duplicate(), boxes)
+	var least := n * n
+	for b in boxes:
+		for s in box_edges(n)[b]:
+			if drawn[s] == 0:
+				least = mini(least, gives(n, drawn, s))
+	return least
+
+
+## The board after every field that can be closed has been closed.
+static func swept(n: int, drawn: PackedByteArray) -> PackedByteArray:
+	var d := drawn.duplicate()
+	_sweep(n, d, range(n * n))
+	return d
+
+
+## Closes fields in `d` starting from `from` until none is one hedge short; returns how many.
+static func _sweep(n: int, d: PackedByteArray, from: Array) -> int:
+	var queue := from.duplicate()
 	var total := 0
 	while not queue.is_empty():
 		var b: int = queue.pop_back()

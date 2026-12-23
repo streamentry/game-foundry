@@ -25,7 +25,7 @@ func _has_point(p: Vector2) -> bool:
 
 
 func _draw() -> void:
-	if has_focus():
+	if has_focus(true):
 		var half := along * reach * 0.78
 		var side := along.orthogonal() * 9.0
 		var pts := PackedVector2Array([middle - half - side, middle + half - side, middle + half + side, middle - half + side, middle - half - side])

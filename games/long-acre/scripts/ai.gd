@@ -2,7 +2,8 @@ extends RefCounted
 ## The computer's choice and the hint. Pure: same board, level and rng state, same answer.
 ## It reads only the planted hedges, which both sides can see.
 ##
-## A choice is {edge, kind, count, lane}:
+## A choice is {edge, kind, count, lane, forced}. `forced` is true when no safe hedge is left
+## for the other side afterwards, so what we tell the player about it stays true:
 ##   take   closes a field            open   gives `count` fields, the least it can
 ##   safe   gives nothing             leave  leaves `count` fields on purpose to win `lane`
 ##   any    an unplanned move (gentle level only)
@@ -41,11 +42,11 @@ static func hint(n: int, drawn: PackedByteArray) -> Dictionary:
 static func _tag(n: int, drawn: PackedByteArray, e: int, kind: String = "") -> Dictionary:
 	var won := R.closes(n, drawn, e).size()
 	if won > 0:
-		return {"edge": e, "kind": "take", "count": won, "lane": 0}
+		return {"edge": e, "kind": "take", "count": won, "lane": 0, "forced": false}
 	var given := R.gives(n, drawn, e)
 	if kind == "":
 		kind = "safe" if given == 0 else "open"
-	return {"edge": e, "kind": kind, "count": given, "lane": 0}
+	return {"edge": e, "kind": kind, "count": given, "lane": 0, "forced": kind == "open" and safe_left(n, drawn).is_empty()}
 
 
 ## Takes what is open, then a safe hedge, then the smallest gift.
@@ -142,19 +143,42 @@ static func _rank(p: Dictionary) -> int:
 	return -1 if p["kind"] == "take" else int(p["count"])
 
 
+## Open hedges that give nothing away.
+static func safe_left(n: int, drawn: PackedByteArray) -> Array:
+	return _safe(n, drawn, range(drawn.size()).filter(func(e: int) -> bool: return drawn[e] == 0))
+
+
 # ── lanes ───────────────────────────────────────────────────────────────────
+## Describes planting `e` instead of closing a field that could be closed.
 static func _leave(n: int, drawn: PackedByteArray, e: int) -> Dictionary:
 	var after := drawn.duplicate()
 	after[e] = 1
-	var left := 0
+	var rest := R.swept(n, after)
 	var next := 0
-	for l in R.lanes(n, after):
-		var size: int = l["boxes"].size()
-		if l["boxes"].any(func(b: int) -> bool: return R.open_sides(n, after, b) == 1):
-			left += size
-		elif next == 0 or size < next:
-			next = size
-	return {"edge": e, "kind": "leave", "count": left, "lane": next}
+	for l in R.lanes(n, rest):
+		var size := R.lane_gives(n, rest, l["boxes"])
+		next = size if next == 0 else mini(next, size)
+	return {"edge": e, "kind": "leave", "count": left_open(n, after).size(), "lane": next,
+		"forced": rest.count(0) > 0 and safe_left(n, rest).is_empty()}
+
+
+## Fields that can be closed now, one after another.
+static func left_open(n: int, drawn: PackedByteArray) -> Array:
+	var rest := R.swept(n, drawn)
+	return range(n * n).filter(func(b: int) -> bool:
+		return R.open_sides(n, drawn, b) > 0 and R.open_sides(n, rest, b) == 0)
+
+
+## The last hedge left fields that could have been closed: describe it, else {}.
+static func gift_of(st: Dictionary) -> Dictionary:
+	if st["log"].is_empty():
+		return {}
+	var e: int = st["log"][-1]
+	var before: PackedByteArray = st["drawn"].duplicate()
+	before[e] = 0
+	if not R.closes(st["n"], before, e).is_empty() or left_open(st["n"], before).is_empty():
+		return {}
+	return _leave(st["n"], before, e)
 
 
 ## Lanes that can be closed right now, each walked from an end with one open side.

@@ -8,7 +8,7 @@ Skills loaded: `gamedev:puzzle` (state as data, solver, undo by replay), `gamede
 - **Player and job.** An adult who remembers Dots and Boxes from paper and wants a quiet game against a fair computer, or with someone beside them, without ads.
 - **Search phrase.** "dots and boxes offline" (US, en-US). Search volume: unknown.
 - **Recurring complaint.** The leading app's low reviews call the computer's best move cheating: "it doesn't take its second turn, leaving me forced to give him the last shot" (2024-06-04), "refusing to take all available moves" (2021-12-30), "It would stop filling in the boxes when it was THEIR TURN" (2021-04-13). Others say it draws "two lines at the same time" (2025-06-09). That move is the double-cross, a legal sacrifice. Ads are the other steady complaint. Sample: 46 reviews of 1–3 stars among the 200 most recent, 2020-01 to 2026-11, read 2026-12-23.
-- **Our measurable advantage.** (1) Every line the computer draws since your turn stays marked and numbered, so nothing is hidden. (2) When the computer leaves fields on purpose, the game says so, marks them and explains why. (3) Undo at any point in your game. (4) The sharp opponent is checked against an exhaustive solver in the last 12 lines.
+- **Our measurable advantage.** (1) Every line the computer draws since your turn stays marked and numbered until your turn ends, so nothing is hidden. (2) When the computer leaves fields on purpose, the game says so, marks them and explains why. (3) Undo back to your first hedge, until the game ends. (4) The sharp opponent is checked against an exhaustive solver in the last 12 lines.
 - **Stop condition.** If a player test shows fewer than 8 of 10 people can say why the computer left two fields, or organic installs stay under 3 a day on days 15–30, stop investing.
 
 ### Competitors (US App Store, read 2026-12-23)
@@ -20,7 +20,7 @@ Skills loaded: `gamedev:puzzle` (state as data, solver, undo by replay), `gamede
 | [Boxly](https://apps.apple.com/us/app/id6796388935) (1.0, 2026-08-13) | 0 | **Closest threat.** No ads, offline, says hard is perfect and that it marks sacrifices, has a coach and a daily puzzle. 4 languages. |
 | [Dots & Boxes: Simple Games](https://apps.apple.com/us/app/id6841149245) (1.0.0, 2026-12-01) | 0 | No ads, up to 3 bots, boards to 10×10. |
 
-Against Boxly the marked sacrifice is **not** unique. What remains is undo at any depth, numbered computer lines, the Lanes view, larger text and high contrast, and more languages. Boxly was read from its store page, not played, so this comparison is a hypothesis.
+Against Boxly the marked sacrifice is **not** unique. What remains is numbered computer lines, the Lanes view, undo to the start, larger text and high contrast, spoken board state, and more languages. Boxly was read from its store page, not played, so this comparison is a hypothesis.
 
 ### Overlap with our own games
 No sibling is about claiming edges. Reversi Table flips discs, Four in a Row Table drops discs, Domino Quilt and Shikaku Garden are solo logic. RunLumi's web_games has a browser Dots and Boxes; it is another channel and shares no code or art.
@@ -33,7 +33,7 @@ No sibling is about claiming edges. Reversi Table flips discs, Four in a Row Tab
 ## Design thesis
 A map of strip fields seen from above. You do not draw lines, you plant hedges; a closed square is a field and it is sown with your crop. The hidden structure of the game, the long corridors nobody wants to open, is literally called a **lane**, so strategy has a plain word.
 
-**Unconventional choice:** the *Lanes* button lays the real strategy over the board. Each open corridor shows how many fields it will give away. Other games keep this for experts.
+**Unconventional choice:** the *Lanes* button lays the real strategy over the board. Each open corridor shows the fewest fields it gives away, counted by playing it out. We have not seen it in the rivals above.
 
 **Recognisable with name and colour hidden:** posts and planted hedges, furrowed and flowered fields, and numbered hedges for the computer's turn.
 
@@ -63,7 +63,7 @@ Opens on a 5 × 5 field against Wren, you to plant. Three coach lines, each clea
 
 ## Layout
 Header (name, board line, "?", Menu). Two crop plaques with name and count, and a balance bar with a notch at the winning number. The board. One status line of at most 10 words. Undo, Hint, Lanes.
-Hedge targets are diamonds that meet edge to edge, so the whole board is live and no tap falls between targets. At 375 pt a 7 × 7 board gives 49 pt per target.
+Hedge targets are diamonds that meet edge to edge, so the whole board is live and no tap falls between targets. At 375 pt wide a 7 × 7 board gives diamonds 45 pt from tip to tip, about the area of a 32 pt square; Undo covers a slip. The canvas is 375 wide, so one unit is at least one point on every supported iPhone.
 
 ## Visual system
 Type: **Arvo** Bold (map lettering: name, counts, headings) with **Manrope** (everything else). No other game uses this pair.
@@ -97,6 +97,12 @@ Two kinds, both from real state, each with 20 hand-checked lines in `scripts/nud
 
 ## Performance budgets
 Computer's choice under 250 ms at any point on this Mac headless (a phone is about 3–4 times slower). Tap response under 100 ms. First usable board under 3 s on a phone.
+
+## What the explanations may say
+The text follows a check of the board, never the move type alone. "You have to open one" appears only when no safe hedge is left. A sacrifice while safe hedges remain gets different words. The marks and reason come from the move list, so they survive a restart, an undo and a language change.
+
+## Screen readers
+Each open hedge is a named button. The status line carries a description of field owners, the computer's last hedges and any fields left open. Not yet tried with VoiceOver or TalkBack.
 
 ## Data
 `user://long_acre_v1.json`, atomic write. Menu copies a readable JSON backup to the clipboard and restores it.

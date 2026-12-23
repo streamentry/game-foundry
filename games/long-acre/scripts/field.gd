@@ -18,6 +18,7 @@ var gap := 48.0
 var origin := Vector2.ZERO
 var fences: Array = []
 var grow := {}  # edge -> 0..1 while a new hedge grows
+var badges: Array = []  # [field, number] per lane, while Lanes is on
 var sow := {}  # field -> 0..1 while a new field fades in
 
 
@@ -83,7 +84,13 @@ func refresh() -> void:
 		f.visible = open
 		f.ring = host.pal["ink"]
 		if open:
-			f.accessibility_name = _spoken(st, f.edge)
+			f.accessibility_name = spoken(st, f.edge)
+	badges.clear()
+	if host.show_lanes:
+		for lane in R.lanes(n, st["drawn"]):
+			var boxes: Array = lane["boxes"]
+			if not boxes.any(func(b: int) -> bool: return b in host.gift):  # those are ringed
+				badges.append([boxes[boxes.size() / 2], R.lane_gives(n, st["drawn"], boxes)])
 	queue_redraw()
 
 
@@ -98,7 +105,7 @@ func _pass_focus(from: Control) -> void:
 		best.grab_focus()
 
 
-func _spoken(st: Dictionary, e: int) -> String:
+func spoken(st: Dictionary, e: int) -> String:
 	var h := n * (n + 1)
 	var name_text := ""
 	if e < h:
@@ -110,7 +117,28 @@ func _spoken(st: Dictionary, e: int) -> String:
 		name_text = tr("Left of row %d, field %d") % [r + 1, c + 1] if c < n else tr("Right of row %d, field %d") % [r + 1, n]
 	if not R.closes(n, st["drawn"], e).is_empty():
 		name_text += ", " + tr("closes a field")
+	if e == host.hint_edge:
+		name_text = tr("Hint") + ": " + name_text
 	return name_text
+
+
+## The board in words, for screen readers: who has which field, what the computer just
+## planted, and what it left open.
+func description() -> String:
+	var st: Dictionary = host.st
+	var parts: Array = []
+	for r in n:
+		var row: Array = range(n).map(func(c: int) -> String:
+			var o: int = st["boxes"][r * n + c]
+			return "–" if o == 0 else host.side_name(o - 1))
+		if row.any(func(t: String) -> bool: return t != "–"):
+			parts.append("%d: %s" % [r + 1, ", ".join(row)])
+	var recent: Array = host.trail()
+	if not recent.is_empty():
+		parts.append(tr("Planted since your turn: %s") % "; ".join(recent.map(func(e: int) -> String: return spoken(st, e))))
+	if not host.gift.is_empty():
+		parts.append(tr("Left open on purpose: %s") % ", ".join(host.gift.map(func(b: int) -> String: return "%d-%d" % [b / n + 1, b % n + 1])))
+	return ". ".join(parts)
 
 
 ## Animate a hedge and the fields it closed. With Reduce motion they simply appear.
@@ -217,12 +245,10 @@ static func paint_crop(ci: CanvasItem, r: Rect2, owner_no: int, pal: Dictionary,
 ## The strategy layer: each corridor, and how many fields opening it gives away.
 func _lanes(st: Dictionary, pal: Dictionary) -> void:
 	for lane in R.lanes(n, st["drawn"]):
-		var boxes: Array = lane["boxes"]
-		for b in boxes:
+		for b in lane["boxes"]:
 			draw_rect(_box(b).grow(-gap * 0.09), Color(pal["hedge"], 0.24))
-		if boxes.any(func(b: int) -> bool: return b in host.gift):
-			continue  # already ringed
-		_badge(_box(boxes[boxes.size() / 2]).get_center(), str(boxes.size()), pal["hedge"], pal["on_hedge"], clampf(gap * 0.27, 13.0, 22.0))
+	for badge in badges:
+		_badge(_box(badge[0]).get_center(), str(badge[1]), pal["hedge"], pal["on_hedge"], clampf(gap * 0.27, 13.0, 22.0))
 
 
 ## Every hedge planted since your turn stays marked, numbered in order.
