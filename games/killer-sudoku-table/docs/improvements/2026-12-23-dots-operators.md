@@ -1,6 +1,6 @@
 # Dots and Operators (step 1 of the merge plan)
 
-Built on 2026-12-23. Later that day the owner approved the whole merge plan and allowed this update to be submitted once its checks pass. **It is not submitted.** New games stay stopped.
+Built on 2026-12-23. Later that day the owner approved the whole merge plan and allowed this update to be submitted once its checks pass. **Submitted to Apple on 2026-12-24, waiting for review.** New games stay stopped.
 
 ## Compared with similar games
 
@@ -26,7 +26,7 @@ Left as is: number keys and corner totals are small on 375x667 phones (true befo
 
 ## Store text
 
-In `docs/store/` for 1.1.0, in English and 75 machine-drafted languages. It describes modes the live 1.0.1 build does not have, and the website reads these files. **Do not merge this text to main before 1.1.0 is submitted.** The badge line changed too: the game now has 180 boards, not sixty.
+In `docs/store/` for 1.1.0, in English and 75 machine-drafted languages. It describes modes the live 1.0.1 build does not have, and the website reads these files. The badge line changed too: the game now has 180 boards, not sixty.
 
 ## Review request
 
@@ -48,13 +48,13 @@ Asked whether the player, translation and demand checks should hold back this up
 - [ ] **Waived once by the owner, 2026-12-23.** Five players aged 40+ find and start a mode without help
 - [ ] **Waived once by the owner, 2026-12-23.** Native review of the new text, in the game and the store
 - [x] New store screenshots, rendered from this game's real screens in desktop Godot
-- [ ] A signed build from the shipped commit
+- [x] A signed build from the shipped commit (`16015af`, SHA-256 starts `e343b6d7`)
 - [x] iPhone statistics use only Apple's encryption (`addons/foundry_apple_net`), at the owner's choice
-- [ ] A short iPhone run of the final build: the way statistics are sent and the moment of the review request changed after the first run
-- [ ] The owner confirms the encryption answer (`docs/decisions/2026-12-19-factory-telemetry-default-on.md`)
-- [ ] The App Privacy label says Product Interaction and Device ID, not linked. It was last recorded as "Data Not Collected"
+- [x] A short iPhone run of the final build (owner, 2026-12-24: "It works, submit"): the way statistics are sent and the moment of the review request changed after the first run
+- [x] The owner confirms the encryption answer ("I confirm", 2026-12-24) (`docs/decisions/2026-12-19-factory-telemetry-default-on.md`)
+- [x] The App Privacy label says Product Interaction and Device ID, not linked, no tracking (published 2026-12-24)
 - [ ] Rival games played side by side. The listing comparison is in `2026-12-23-rivals.md`
 - [ ] **Waived once by the owner, 2026-12-23.** `python3 tools/check_discovery.py --release killer-sudoku-table` passes. It fails on 2026-12-23: demand not measured on either store, native review, a reviewed public page, and the owner's day-7 return and cohort thresholds
-- [ ] CI green on the shipped commit
+- [x] CI green on the shipped commit (39 of 39)
 
 Also required by `AGENTS.md` for every upgrade and not in this one: return reminders with their settings. Waived once by the owner on 2026-12-23: they follow in a later update.
