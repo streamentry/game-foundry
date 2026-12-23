@@ -45,6 +45,12 @@ func is_disabled() -> bool:
 	return _disabled
 
 
+## Rounds recorded so far. A game whose own save was lost continues from here, or every new
+## round would look like an old one.
+func completions() -> int:
+	return 0 if _disabled else _gate.completions()
+
+
 func record_completion(total_completions: int, day_ordinal: int = -1) -> bool:
 	if _disabled:
 		return false
@@ -92,9 +98,14 @@ func _save_atomic(data: Dictionary) -> bool:
 	var fh := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if fh == null:
 		return false
-	fh.store_string(JSON.stringify(data))
+	var text := JSON.stringify(data)
+	fh.store_string(text)
 	fh.flush()
 	fh.close()
+	# On a full phone a write can come up short; keep the old record then.
+	if FileAccess.get_file_as_string(tmp_path) != text:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
+		return false
 	var abs_tmp := ProjectSettings.globalize_path(tmp_path)
 	var abs_dst := ProjectSettings.globalize_path(_storage_path)
 	var err := DirAccess.rename_absolute(abs_tmp, abs_dst)
