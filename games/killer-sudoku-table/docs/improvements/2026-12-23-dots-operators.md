@@ -1,6 +1,6 @@
 # Dots and Operators (step 1 of the merge plan)
 
-The owner approved building this step on 2026-12-23, **without submitting it**. The stop on new submissions stays.
+Built on 2026-12-23. Later that day the owner approved the whole merge plan and allowed this update to be submitted **once every item below is done**. New games stay stopped.
 
 ## Compared with similar games
 
@@ -36,10 +36,19 @@ Left as is: number keys and corner totals are small on 375x667 phones (true befo
 
 ## Before it can be submitted
 
-1. The owner decides whether updates to live games are allowed during the stop.
-2. A run on a real iPhone and a real Android phone.
-3. Five players aged 40+ find and start a mode without help.
-4. Native review of the new text; it is a machine draft in every language.
-5. New store screenshots from the signed build, and the store text above in every language.
-6. Version 1.1.0 with new build numbers. This change leaves the version at 1.0.1.
-7. The native review request that `AGENTS.md` requires. The game does not have one.
+- [x] The owner allows updates to the host games during the stop (2026-12-23).
+- [ ] A run on a real iPhone and a real Android phone.
+- [ ] Five players aged 40+ find and start a mode without help.
+- [ ] Native review of the new text; it is a machine draft in every language.
+- [ ] A comparison with rival games, played side by side.
+- [ ] New store screenshots from the signed build, and the store text above in every language.
+- [ ] Version 1.1.0 with new build numbers. This change leaves the version at 1.0.1.
+- [ ] The review request `AGENTS.md` requires. **The game's side is done** (see below); the native iOS and Android plugins are not. `shared/foundry-kit/native/` holds source templates that have never been compiled, so today no request can appear.
+
+## Review request
+
+- **Counted:** every finished board in any mode, today's board included. A restarted board counts again when it is finished.
+- **Asked:** once at least three boards were finished on three different days, when a finished board is at rest: when a sheet closes over it, or Boards opens from it. Never at launch, over the solved sheet, on the way to the next board or during a board.
+- **Limits:** one per release (`RELEASE` in `scripts/main.gd`, raise it with every store release) and one per 120 days, shared by all modes.
+- **Not asked:** without the native plugin, or when the record is damaged. Play is not affected.
+- **Test:** `tests/test_review_request.gd`. The system prompt itself has not been seen.

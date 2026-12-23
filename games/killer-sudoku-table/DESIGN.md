@@ -107,7 +107,7 @@ Menus, rules, help, hints, coach lines and accessibility names come from `i18n/u
 
 ## Known limits
 - Dots and Operators have not been played by anyone outside the build: no device run, no players, no native review of their text. Demand is not validated.
-- The game has no native review request yet.
+- The review request is wired on the game's side, but the native iOS and Android plugins are not built, so it never appears yet.
 - The page is laid out 896 units tall and scaled down on short phones. At 375x667 the tabs are 46 pt, but number keys are about 42 pt and corner totals about 12 pt. This was so before the modes.
 - Boards after number 60 are dealt when opened: up to about 1 s on an M4 Mac, longer on an old phone (not measured).
 - Every Easy Dots board uses the simplest reasoning step only; they differ by how many numbers they start with.

@@ -1,5 +1,14 @@
 # AGENTS.md — Game Foundry
 
+## First priority: complete all 250 games
+
+Bring every entry in the [ranked queue](docs/portfolio/top-250.md) ([CSV](docs/portfolio/top-250.csv)) to store review readiness. This takes priority over earlier portfolio allocations, shortlists, unrelated new ideas and discretionary polish. Protect live users and address urgent defects and store rejections promptly.
+
+- Follow the [strategy](strategy.md) in rank order. Resume the lowest unfinished rank that can advance. Record a blocker, the next action and the condition for resuming before moving on.
+- Check the existing catalog and store state first. Count a shared feature or mode only when it delivers the entry’s full task in a review-ready host. Never count an idea, scaffold, parked item or duplicate listing as complete.
+- Demonstrate a complete round, tested rules, readable controls for adults 40+, offline resume and recovery. Require player evidence, passing checks, signed builds and the applicable device and store QA. Follow the [store update runbook](docs/store-update-release-runbook.md) and existing approval rules. Record readiness, submission and live status separately by platform.
+- In each delivery PR, update the matching CSV and Markdown entry together with status, host, evidence and next action. Keep a summary of completed entries out of 250, blockers and next ranks in the Markdown queue.
+
 ## Mission
 
 Read [Game Foundry strategy](strategy.md) before choosing which games to improve, testing distribution or expanding the portfolio. It explains how we adapt PlaySimple’s model and when to stop.
@@ -115,7 +124,7 @@ Founder strategy: **evergreen, offline-first, accessible, local-first games for 
 - Treat ASO, SEO and GEO as distinct but reinforcing: accurate localized store metadata; useful crawlable web pages with stable URLs, canonicals, sitemap and actual language variants; clear, citable product facts and honest limitations for AI-mediated search. No keyword stuffing, doorway pages, invented demand/ratings, fake citations, unsupported health claims or AI-ranking guarantees.
 - Localize search research, listing and gameplay separately; require native review and real-language support before claiming a localized experience. Offline, no account, ad-free, untimed and accessibility claims require build evidence.
 - Run `python3 tools/check_discovery.py` in CI and `python3 tools/check_discovery.py --release <slug>` before a new/materially upgraded submission. Structural checks supplement, never waive, existing human, native build, player evidence, privacy and authorization gates. Existing prototypes may remain unvalidated; do not mass-submit them.
-- For the next seven-day cycle, research diversified families, shortlist 20, and test at most three distinct games; measure actual organic acquisition and retention. No paid campaigns without explicit approval. Prioritize real player feedback over additional scaffolding.
+- For each seven-day cycle, advance the ranked queue above and test at most three distinct games at once; measure actual organic acquisition and retention. No paid campaigns without explicit approval. Prioritize real player feedback over additional scaffolding.
 
 ## Primary strategic case study: PlaySimple
 
@@ -329,6 +338,10 @@ If answers are weak, run the falsification test before expanding the implementat
 - **Legal pages for Godot catalog games (founder, 2026-12-18):** every store listing and declaration uses the runlumi.app pages: privacy policy https://runlumi.app/games/privacy/ and Terms of Service https://runlumi.app/games/terms/ (including Play's app-level trader-status ToS link). Do not use cjs.vn for them. Both pages are built by `tools/store_catalog/site.py` (text in `site_pages.py`) into `sites/puzzles/public/` and deployed as the `streamentry-puzzles` Worker; if a page is missing, create and deploy it before submitting. Mosselora keeps its own mosselora.com pages.
 - **Every website deploy pings IndexNow (founder, 2026-12-19). Required.** Deploy runlumi.app/games and mosselora.com only with `npm run deploy` (in `sites/puzzles` or `games/evergrove/site`), never with a bare `wrangler deploy`. It runs `tools/store_catalog/site_indexnow.py deploy <site>`: it lists the pages whose live copy differs from the build, deploys, waits until they serve, then sends exactly those URLs to IndexNow (Bing, Yandex, Seznam, Naver, Yep). If the ping fails or a page is still stale, rerun `site_indexnow.py submit <site> <URL ...>` once it serves. A new site needs its own `<key>.txt` and an entry in `SITES`. Record the Worker version and the IndexNow status (200/202) in the run log; a deploy without the ping is not done. Google does not use IndexNow and reads the sitemap.
 - Keep app IDs, certificates, Apple/Google credentials and API tokens out of git. Never automate spending or an account owner's legal attestation.
+- **Always set automatic release, never manual (owner, 2026-12-23).** Every App Store and Google Play submission, first release or update, goes live by itself once the store approves it. This sets the release type only: approval rules, including Mosselora's, still apply before submission.
+  - **App Store:** set `releaseType` to `AFTER_APPROVAL` ("Automatically release this version"), never `MANUAL`. Use `SCHEDULED` only when the owner gives a date.
+  - **Google Play:** keep Managed publishing off (Publishing overview) and commit the production release as `completed`. Use a draft release only where Play requires one for an app that has never been published, then send it for review from Publishing overview.
+  - Read both settings back before submitting and record them. Do not use a manual release to hold a version whose checks are still open: finish the checks, then submit.
 - **Standing release authorization (founder, 2026-12-04).** Agents may autonomously build, upload, submit and release **free** updates and first versions of Godot catalog games to the App Store and Google Play, without asking per release, when every gate below passes. `games/evergrove/` (Mosselora) is excluded and still needs explicit approval per release.
   - **How to ship an update:** follow the [store update release runbook](docs/store-update-release-runbook.md) (credential locations, live-state check, version bump, build, iOS and Play API commands, recording).
   - **Updates use the store APIs:** App Store Connect API (`altool`/Transporter upload, then attach the processed build and submit) and the Google Play Developer API (`edits.bundles.upload`, set the track, commit). Bump version name and build number/version code first; never reuse one.
