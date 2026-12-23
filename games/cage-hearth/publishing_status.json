@@ -1,0 +1,35 @@
+{
+  "product": "Cage Hearth",
+  "type": "game",
+  "bundle_id": "com.streamentry.cagehearth",
+  "version": "1.0.0",
+  "build": "4",
+  "commit": null,
+  "stage": "live",
+  "demand_validated": false,
+  "updated_at": "2026-12-23T11:10:10+07:00",
+  "stores": {
+    "app_store": {
+      "status": "rejected",
+      "published": false,
+      "store_id": "6840299254",
+      "reason_code": "rejected",
+      "reason": "App Store Connect API: version 1.0.0 is REJECTED and its review submission is UNRESOLVED_ISSUES. Apple's message is only on the App Review page, which asks for a sign-in, so the guideline is not known.",
+      "next_action": "Read the App Review message, then fix the cause and resubmit through the release gates.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": "2026-12-23T10:36:00+07:00"
+    },
+    "google_play": {
+      "status": "live",
+      "published": true,
+      "store_id": "com.streamentry.cagehearth",
+      "reason_code": null,
+      "reason": "Not checked in this run. The repo's public store snapshot (sites/puzzles/data/store_live.json) lists it as live.",
+      "next_action": "None recorded.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": null
+    }
+  }
+}
