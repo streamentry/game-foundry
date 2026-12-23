@@ -199,3 +199,5 @@ TriPeaks Table,Android,package com.streamentry.tripeakstable,live,1,production:c
 Vowel Garden,iOS,Apple ID 6840301785,1.0.0,4,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was WAITING_FOR_REVIEW (2026-12-12),2026-12-19
 Word Square Studio,iOS,Apple ID 6840301933,1.0.0,9,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-19); prior CSV state was UPLOADED_PROCESSING (2026-12-14),2026-12-19
 Nurikabe Bay,iOS,Apple ID 6840300266,1.0.2,9,READY_FOR_SALE,AFTER_APPROVAL,Reconciled from store_live.json (2026-12-22); prior CSV state was WAITING_FOR_REVIEW (2026-12-04),2026-12-22
+Long Acre,iOS,none,1.0.0,none,APP_NOT_CREATED,AFTER_APPROVAL,"Blocked: discovery release gate fails (demand not measured, no native review, no reviewed public page); native review plugin and device run missing; see games/long-acre/publishing_status.json",2026-12-23
+Long Acre,Android,package com.streamentry.longacre,1.0.0,none,APP_NOT_CREATED,n/a,"Blocked by the same gates; Play Console not checked; games already waiting for a Play record come first",2026-12-23
