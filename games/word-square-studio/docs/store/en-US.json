@@ -25,8 +25,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.wordsquarestudio",
     "package_id": "com.streamentry.wordsquarestudio",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
