@@ -1,8 +1,8 @@
 {
  "lang": "fi",
  "status": "machine translation — native review pending",
- "subtitle": "Yksi laukaus, peilipulma",
- "keywords": "ricochet,säde,peili,tähtäys,fysiikka,palapeli,tilallinen",
- "short_description": "Tähtää kerran, ennusta heijastukset ja tyhjennä jokainen lauta.",
- "description": "Tähtää, ammu ja ennusta, miten säde heijastuu kiinteistä peileistä ja osuu kaikkiin kohteisiin. Säädä kulmaasi ja yritä uudelleen ilman ajastinta. Tutki 200 alkuperäistä lautaa ja tallenna edistyminen paikallisesti. Laukaus pysähtyy, kun kohteet on tyhjennetty, säde poistuu laudalta tai neljän heijastuksen raja täyttyy."
+ "subtitle": "Lyhty- ja peilipulma",
+ "keywords": "heijastus,valo,kulma,tähtäys,satama,fysiikka,logiikka,kimmoke,offline,aivopähkinä",
+ "short_description": "Kimmota valopallo messinkipeileistä ja sytytä jokainen lyhty.",
+ "description": "Lähetä yksi valopallo hiljaisen sataman halki ja sytytä kaikki paperilyhdyt.\n\nValitse kulma, laukaise kerran ja katso, kuinka valo kimpoaa messinkipeileistä. Jos jokin lyhty jää pimeäksi, viimeisin laukauksesi jää veden pinnalle himmeäksi viivaksi, joten seuraava yritys on pieni korjaus eikä arvaus.\n\n• 200 omaperäistä kenttää 20 luvussa, aamunkoitosta yöhön ja talveen asti\n• Vihjeitä silloin kun haluat, niin monta yritystä kuin haluat eikä aikarajaa\n• Yksi yhteinen kenttä joka päivä\n• Suurempi teksti, Suuri kontrasti ja Vähennä liikettä\n• Toimii ilman verkkoyhteyttä, ja edistyminen tallentuu laitteellesi\n\nEi mainoksia, ei ostoja eikä tiliä. Lähettää nimettömiä käyttötilastoja, jotka voit poistaa käytöstä asetuksissa."
 }

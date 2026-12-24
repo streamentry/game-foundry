@@ -31,10 +31,8 @@ Back to my boards,Back to my boards
 Plays the same board as everyone today. Does not change your progress.,Plays the same board as everyone today. Does not change your progress.
 Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
-QUIET SHOT  /  MAKE ONE GOOD DECISION,QUIET SHOT  /  MAKE ONE GOOD DECISION
-One shot. Clear them all.,One shot. Clear them all.
-Aim the ball through the round targets.,Aim the ball through the round targets.
-Cream bars reflect it.,Cream bars reflect it.
+Aim the ball of light through every lantern.,Aim the ball of light through every lantern.
+Brass mirrors reflect it.,Brass mirrors reflect it.
 No timer.,No timer.
 Reduce motion,Reduce motion
 Rotate left,Rotate left
@@ -50,26 +48,24 @@ Adjust & retry,Adjust & retry
 Next board,Next board
 Copy challenge,Copy challenge
 Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.,Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.
-"Ricochet puzzle with launch point, targets, and mirrors","Ricochet puzzle with launch point, targets, and mirrors"
+"Ricochet puzzle with launch point, lanterns, and mirrors","Ricochet puzzle with launch point, lanterns, and mirrors"
 "Tap or drag to aim. Use the angle buttons for fine aim, then press Fire.","Tap or drag to aim. Use the angle buttons for fine aim, then press Fire."
 Turn off board animations and the celebration burst. Game state is unchanged.,Turn off board animations and the celebration burst. Game state is unchanged.
-BOARD %d OF %d  •  %s,BOARD %d OF %d  •  %s
-TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
 Returns to your place in the journey. Does not change your progress.,Returns to your place in the journey. Does not change your progress.
 Aim: %d° %s and to the %s,Aim: %d° %s and to the %s
 up,up
 down,down
 Plan your shot,Plan your shot
 "The guide shows your launch direction, not the solution.","The guide shows your launch direction, not the solution."
-The target is cleared.,The target is cleared.
-All %d targets cleared.,All %d targets cleared.
-%d of 1 target cleared,%d of 1 target cleared
-%d of %d targets cleared,%d of %d targets cleared
+The lantern is lit.,The lantern is lit.
+All %d lanterns lit.,All %d lanterns lit.
+%d of 1 lantern lit,%d of 1 lantern lit
+%d of %d lanterns lit,%d of %d lanterns lit
 The amber line shows where the ball went. Adjust the angle and try again.,The amber line shows where the ball went. Adjust the angle and try again.
-Quiet Shot — can you clear every target on board %d?,Quiet Shot — can you clear every target on board %d?
+Quiet Shot — can you light every lantern on board %d?,Quiet Shot — can you light every lantern on board %d?
 Challenge text copied where clipboard access is allowed.,Challenge text copied where clipboard access is allowed.
-This aim clears every target. Fire once to finish.,This aim clears every target. Fire once to finish.
-This clears every target. Fire once.,This clears every target. Fire once.
+This aim lights every lantern. Fire once to finish.,This aim lights every lantern. Fire once to finish.
+This lights every lantern. Fire once.,This lights every lantern. Fire once.
 Tap Hint again for the next step.,Tap Hint again for the next step.
 Aim a little further %s: %s from where you are. Tap Hint again to move the aim.,Aim a little further %s: %s from where you are. Tap Hint again to move the aim.
 Aim moved %s to %.0f°. %s,Aim moved %s to %.0f°. %s
@@ -101,22 +97,22 @@ Previous,Previous
 %d° (%d of %d),%d° (%d of %d)
 Earlier shots: %s,Earlier shots: %s
 Aim %d degrees.,Aim %d degrees.
-1 target,1 target
-%d targets,%d targets
+1 lantern,1 lantern
+%d lanterns,%d lanterns
 no mirrors,no mirrors
 1 mirror,1 mirror
 %d mirrors,%d mirrors
 "%s, %s.","%s, %s."
 Not fired yet.,Not fired yet.
-Solved: every target cleared.,Solved: every target cleared.
+Solved: every lantern is lit.,Solved: every lantern is lit.
 Last shot cleared %d of %d.,Last shot cleared %d of %d.
 No reflections.,No reflections.
-The ball passed through every target.,The ball passed through every target.
-The ball bounced off 1 mirror and passed through every target.,The ball bounced off 1 mirror and passed through every target.
-The ball bounced off %d mirrors and passed through every target.,The ball bounced off %d mirrors and passed through every target.
-Left,Left
-Right,Right
-Rotate,Rotate
-Nudge,Nudge
+The ball passed through every lantern.,The ball passed through every lantern.
+The ball bounced off 1 mirror and passed through every lantern.,The ball bounced off 1 mirror and passed through every lantern.
+The ball bounced off %d mirrors and passed through every lantern.,The ball bounced off %d mirrors and passed through every lantern.
 Share anonymous usage statistics,Share anonymous usage statistics
 Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.
+Board %d · %s,Board %d · %s
+Today's board · %s,Today's board · %s
+Aim %d°,Aim %d°
+Settings,Settings

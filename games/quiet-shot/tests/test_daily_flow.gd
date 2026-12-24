@@ -89,6 +89,7 @@ func _run() -> void:
 
     # Solve today's board through the normal aim path and fire.
     scene._set_angle(Factory.authored_angle(today_index))
+    scene.motion.reduced_motion = true  # the shot lands at once
     scene._fire()
     expect(bool(scene.result["won"]), "the daily reference aim clears today's board")
     expect(Daily.is_solved(Daily.today()), "solving today's board records it for today")
@@ -113,6 +114,7 @@ func _run() -> void:
 
     # Solve journey board 1: the first badge goal and the next-goal line.
     scene._set_angle(Factory.authored_angle(journey_level))
+    scene.motion.reduced_motion = true  # the shot lands at once
     scene._fire()
     expect(Milestones.solved_count() == 1, "solving journey board 1 counts once")
     expect(int(scene.state["unlocked"]) == unlocked_before + 1, "solving journey board 1 unlocks board 2")

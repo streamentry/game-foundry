@@ -734,5 +734,27 @@
    "daily",
    "A shared board every day. No ads."
   ]
+ ],
+ "quiet-shot": [
+  [
+   "solved",
+   "One shot lights every lantern"
+  ],
+  [
+   "aim",
+   "Aim off polished brass mirrors"
+  ],
+  [
+   "retry",
+   "Missed? Your last shot stays"
+  ],
+  [
+   "winter",
+   "200 boards, from dawn to winter"
+  ],
+  [
+   "launch",
+   "No timer. No ads. Plays offline."
+  ]
  ]
 }

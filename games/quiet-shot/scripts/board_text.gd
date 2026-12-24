@@ -16,9 +16,9 @@ static func _contents(level: Dictionary) -> String:
 	var mirrors: int = level.get("mirrors", []).size()
 	var targets_part: String
 	if targets == 1:
-		targets_part = _t("1 target")
+		targets_part = _t("1 lantern")
 	else:
-		targets_part = _t("%d targets") % targets
+		targets_part = _t("%d lanterns") % targets
 	var mirrors_part: String
 	if mirrors == 0:
 		mirrors_part = _t("no mirrors")
@@ -33,7 +33,7 @@ static func _last_shot(result: Dictionary) -> String:
 	if result.is_empty():
 		return _t("Not fired yet.")
 	if bool(result.get("won", false)):
-		return _t("Solved: every target cleared.")
+		return _t("Solved: every lantern is lit.")
 	var cleared: int = int(result.get("cleared", 0))
 	var total: int = int(result.get("total", 0))
 	var reflections: int = int(result.get("reflections", 0))

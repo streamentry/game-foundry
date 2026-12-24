@@ -27,7 +27,7 @@ func _run() -> void:
 	# Board 0 has no mirrors and three targets.
 	var first := Factory.make(0)
 	var first_text := BoardText.describe(first, Factory.authored_angle(0), {})
-	expect(first_text.begins_with("3 targets, no mirrors."),
+	expect(first_text.begins_with("3 lanterns, no mirrors."),
 		"board 1 starts with its contents (got '%s')" % first_text)
 
 	# Find one board with exactly one mirror and one with two or more.
@@ -58,7 +58,7 @@ func _run() -> void:
 	for i in range(Factory.COUNT):
 		var level := Factory.make(i)
 		var solved := BoardText.describe(level, Factory.authored_angle(i), Rules.simulate(level, Factory.authored_angle(i)))
-		expect(solved.contains("Solved: every target cleared."),
+		expect(solved.contains("Solved: every lantern is lit."),
 			"board %d: winning shot is announced" % (i + 1))
 		expect(solved.find("%") == -1, "board %d: no unformatted placeholder" % (i + 1))
 

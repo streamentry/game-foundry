@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_slug": "quiet-shot",
   "stage": "draft",
-  "player_job": "Aim once and predict how a ray reflects from fixed mirrors to clear every target across 200 original boards, offline with no ads or timer.",
-  "distinctness": "Our standalone one-shot mirror-ricochet spatial puzzle; differs from Tangram Atelier (polygon placement) and Pipe Garden (tile rotation). Keeps a dashed ghost trail of the last shot, lists previously tried angles, lights touched mirrors on solve and provides screen-reader board descriptions; no competitor names or assets used.",
+  "player_job": "Aim a ball of light once, bounce it off brass mirrors and light every paper lantern, across 200 original boards, offline with no ads or timer.",
+  "distinctness": "Our only one-shot aiming puzzle. The painted harbor follows 20 chapters from dawn to winter, the shot travels and lights each lantern as it arrives, the last shot stays as a dashed line, tried angles are listed and the board is described for screen readers. Tangram Atelier places shapes and Pipe Garden turns tiles.",
   "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'ricochet puzzle' in the iTunes Search API, stop investing in this intent and revisit.",
   "intents": [
     {

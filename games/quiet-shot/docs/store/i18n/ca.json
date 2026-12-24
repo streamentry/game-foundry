@@ -1,8 +1,8 @@
 {
  "lang": "ca",
  "status": "machine translation — native review pending",
- "subtitle": "Puzle de miralls d'un tret",
- "keywords": "ricoquet,raig,mirall,apuntar,física,trencaclosques,espacial",
- "short_description": "Apunta una vegada, prediu els reflexos i neteja cada tauler.",
- "description": "Apunta una vegada, dispara i prediu com un raig es reflecteix en miralls fixos per eliminar tots els objectius. Ajusta l'angle i torna a intentar-ho sense temporitzador. Explora 200 taulers originals i desa el progrés localment. Un tret s'atura quan s'han eliminat els objectius, quan surt del tauler o quan s'arriba al límit de quatre reflexions."
+ "subtitle": "Puzle de fanals i miralls",
+ "keywords": "rebot,reflex,llum,angle,apuntar,port,física,lògica,espacial,trencaclosques,sense connexió",
+ "short_description": "Fes rebotar una bola de llum en miralls de llautó i encén cada fanal.",
+ "description": "Envia una sola bola de llum a través d’un port tranquil i encén tots els fanals de paper.\n\nTria l’angle, dispara un cop i mira com la llum rebota en miralls de llautó. Si un fanal es queda apagat, l’últim tret roman sobre l’aigua com una línia tènue, de manera que el proper intent és una petita correcció i no una endevinalla.\n\n• 200 taulers originals en 20 capítols, de l’alba a la nit i fins a l’hivern\n• Pistes quan en vulguis, tants intents com vulguis i sense cronòmetre\n• Un tauler compartit cada dia\n• Text més gran, Contrast alt i Redueix el moviment\n• Es juga sense connexió i el progrés es desa al dispositiu\n\nSense anuncis, sense compres i sense compte. Envia estadístiques d’ús anònimes, que pots desactivar a Configuració."
 }

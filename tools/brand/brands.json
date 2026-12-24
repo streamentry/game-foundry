@@ -611,5 +611,22 @@
     "text": {
       "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
     }
+  },
+  "quiet-shot": {
+    "name": "Quiet Shot",
+    "tagline": "One light, every lantern",
+    "icon": "",
+    "bg": "#1B2650",
+    "bg2": "#0D1226",
+    "ink": "#FFF4DC",
+    "muted": "#C3C9E2",
+    "accent": "#FFC163",
+    "display": {
+      "path": "games/quiet-shot/fonts/Lora-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/quiet-shot/fonts/Lato-Regular.ttf"
+    }
   }
 }

@@ -1,8 +1,8 @@
 {
  "lang": "tr",
  "status": "machine translation — native review pending",
- "subtitle": "Tek atışlık ayna bulmacası",
- "keywords": "yansıma,ışın,ayna,hedef,fizik,mantık",
- "short_description": "Bir kez nişan al, yansımaları tahmin et ve her tahtayı temizle.",
- "description": "Bir kez nişan al, ateşle ve sabit aynalardan bir ışının nasıl yansıdığını tahmin ederek her hedefi vur. Açını ayarla ve zamanlayıcı olmadan yeniden dene. 200 özgün tahtayı keşfet ve ilerlemeni yerel olarak kaydet. Atış; hedefler temizlendiğinde, tahtadan çıktığında ya da dört yansıma sınırına ulaşıldığında durur."
+ "subtitle": "Fener ve ayna bulmacası",
+ "keywords": "yansıma,ışık,açı,nişan,liman,fizik,mantık,sekme,çevrimdışı,zeka,uzamsal",
+ "short_description": "Bir ışık topunu pirinç aynalardan sektir ve bütün fenerleri yak.",
+ "description": "Sakin bir limanda tek bir ışık topu gönder ve bütün kâğıt fenerleri yak.\n\nAçını seç, bir kez at ve ışığın pirinç aynalardan sekmesini izle. Bir fener karanlık kalırsa son atışın suyun üzerinde soluk bir çizgi olarak kalır; böylece sonraki deneme bir tahmin değil, küçük bir düzeltme olur.\n\n• Şafaktan geceye ve kışa uzanan 20 bölümde 200 özgün tahta\n• İstediğinde ipucu, dilediğin kadar deneme ve süre sınırı yok\n• Her gün herkes için ortak bir tahta\n• Daha büyük metin, Yüksek kontrast ve Hareketi azalt\n• Çevrimdışı oynanır, ilerlemen cihazında saklanır\n\nReklam yok, satın alma yok, hesap yok. Ayarlar’dan kapatabileceğin anonim kullanım istatistikleri gönderir."
 }

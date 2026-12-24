@@ -15,7 +15,7 @@ const FINE: float = 1.0
 static func next_hint(level: Dictionary, angle: float, solution_angle: float) -> Dictionary:
     if bool(Rules.simulate(level, angle)["won"]):
         return {"kind": "none", "cells": [], "area": [], "step": 0.0,
-            "text": _t("This aim clears every target. Fire once to finish.")}
+            "text": _t("This aim lights every lantern. Fire once to finish.")}
     var gap: float = solution_angle - angle
     var distance: float = absf(gap)
     var direction: float = 1.0 if gap > 0.0 else -1.0
@@ -25,7 +25,7 @@ static func next_hint(level: Dictionary, angle: float, solution_angle: float) ->
     var degrees: int = roundi(distance)
     var about: String = _t("about %d°") % degrees if degrees >= 1 else _t("less than 1°")
     var reached: bool = bool(Rules.simulate(level, value)["won"])
-    var after: String = _t("This clears every target. Fire once.") if reached \
+    var after: String = _t("This lights every lantern. Fire once.") if reached \
         else _t("Tap Hint again for the next step.")
     return {"kind": "reveal", "cells": [], "area": [],
         "value": value, "step": direction * step,

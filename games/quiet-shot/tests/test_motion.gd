@@ -68,9 +68,18 @@ func _run() -> void:
     expect(not bool(Settings.load_saved()["reduced_motion"]), "motion setting persisted as off")
     app._retry()
     app.board.set_aim(Factory.authored_angle(0))
+    var waiting: String = app.status.text
+    app.fire_button.grab_focus()
     app._fire()
     expect(not app.board.offset_transform_scale.is_equal_approx(Vector2.ONE), "normal: settle pop starts")
-    expect(app.get_child_count() > before, "normal: celebration pieces added on win")
+    expect(app.get_child_count() == before and app.status.text == waiting and app.fire_button.visible \
+        and not app.onward_button.visible and app.hint_button.disabled, "normal: nothing gives the ending away mid-flight")
+    app._retry()
+    expect(not app.result.is_empty(), "normal: a shot in flight cannot be taken back")
+    await create_timer(app.board.TRAVEL_SECONDS + 0.1).timeout
+    expect(app.get_child_count() > before, "normal: celebration pieces added when the ball arrives")
+    expect(app.status.text.begins_with("All "), "normal: the outcome is shown when the ball arrives")
+    expect(app.onward_button.visible and app.onward_button.has_focus(), "normal: focus follows the main action")
     await create_timer(0.6).timeout
     expect(Motion.running(app.board) == 0, "normal: board tweens finished after 0.6 s")
     expect(app.board.offset_transform_scale.is_equal_approx(Vector2.ONE), "normal: board back at rest")

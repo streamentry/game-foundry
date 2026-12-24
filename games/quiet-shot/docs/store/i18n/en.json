@@ -1,8 +1,8 @@
 {
  "lang": "en",
  "status": "source",
- "subtitle": "One-shot mirror puzzle",
- "keywords": "ricochet,ray,mirror,aim,physics,puzzle,spatial",
- "short_description": "Aim once, predict reflections, and clear each board.",
- "description": "Aim once, fire, and predict how a ray reflects from fixed mirrors to clear every target. Adjust your angle and retry without a timer. Explore 200 original boards and save progress locally. A shot stops when targets are cleared, it leaves the board, or the four-reflection limit is reached."
+ "subtitle": "Lantern mirror puzzle",
+ "keywords": "ricochet,reflection,aim,light,angle,harbour,one shot,physics,spatial,logic,offline",
+ "short_description": "Send one ball of light off brass mirrors and light every lantern.",
+ "description": "Send one ball of light across a quiet harbour and light every paper lantern.\n\nChoose your angle, fire once and watch the light bounce off brass mirrors. If a lantern stays dark, your last shot stays on the water as a faint line, so the next try is a small correction, not a guess.\n\n• 200 original boards in 20 chapters, from dawn to night and into winter\n• Hints when you want them, as many tries as you like and no timer\n• One shared board each day\n• Larger text, High contrast and Reduce motion\n• Plays offline, with progress saved on your device\n\nNo ads, no purchases and no account. Sends anonymous usage statistics, which you can turn off in Settings."
 }

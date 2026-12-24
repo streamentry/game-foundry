@@ -1,8 +1,8 @@
 {
  "lang": "ro",
  "status": "machine translation — native review pending",
- "subtitle": "Oglinzi, o singură tragere",
- "keywords": "ricoșeu,rază,oglindă,țintă,fizică,puzzle,spațial",
- "short_description": "Țintește o dată, prezice reflexiile și golește fiecare tablă.",
- "description": "Țintește o singură dată, trage și prezice cum se reflectă o rază de la oglinzile fixe pentru a atinge fiecare țintă. Ajustează unghiul și reîncearcă fără cronometru. Explorează 200 table originale și salvează progresul local. O tragere se oprește când țintele sunt atinse, când raza iese de pe tablă sau când se ajunge la limita de patru reflexii."
+ "subtitle": "Puzzle cu lampioane și oglinzi",
+ "keywords": "ricoșeu,reflexie,lumină,unghi,țintire,port,fizică,logică,spațial,offline,minte",
+ "short_description": "Trimite o sferă de lumină prin oglinzi de alamă și aprinde lampioanele.",
+ "description": "Trimite o singură sferă de lumină peste un port liniștit și aprinde toate lampioanele de hârtie.\n\nAlege unghiul, trage o dată și privește cum lumina ricoșează din oglinzi de alamă. Dacă un lampion rămâne stins, ultima ta lovitură rămâne pe apă ca o linie slabă, așa că următoarea încercare este o mică corecție, nu o ghicitoare.\n\n• 200 de table originale în 20 de capitole, din zori până noaptea și până în iarnă\n• Indicii când le dorești, oricâte încercări vrei și fără cronometru\n• O tablă comună în fiecare zi\n• Text mai mare, Contrast ridicat și Reducerea mișcării\n• Se joacă offline, cu progresul salvat pe dispozitivul tău\n\nFără reclame, fără achiziții și fără cont. Trimite statistici de utilizare anonime, pe care le poți dezactiva din Setări."
 }
