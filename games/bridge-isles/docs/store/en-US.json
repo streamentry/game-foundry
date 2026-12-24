@@ -24,8 +24,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.bridgeisles",
     "package_id": "com.streamentry.bridgeisles",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.1",
+    "version_code": 8,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",

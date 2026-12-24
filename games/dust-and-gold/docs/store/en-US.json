@@ -28,8 +28,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.dustandgold",
     "package_id": "com.streamentry.dustandgold",
-    "version_name": "0.1.0",
-    "version_code": 1,
+    "version_name": "1.0.1",
+    "version_code": 8,
     "price": "free",
     "apple_id": "6842234830",
     "play_app_id": null,
