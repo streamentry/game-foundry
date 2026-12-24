@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "right-of-way",
+  "stage": "draft",
+  "player_job": "Slide H, V and Free axis-locked vehicles across a 4x4 night street with a central roundabout to merge tiers up to Transit Hub, offline with no timer, ads or account.",
+  "distinctness": "Our only axis-locked vehicle sliding merge puzzle (H and V tiles act as walls off-axis, central roundabout rotates axis, override spawns unlock Free movement); differs from standard sliding merge and traffic-jam titles. Original art and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the first store release is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'axis vehicle merge puzzle' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "axis vehicle merge puzzle",
+      "secondary_queries": [
+        "roundabout sliding puzzle",
+        "calm traffic merge offline",
+        "4x4 logic merge game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/right-of-way/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "axis vehicle merge puzzle",
+      "secondary_queries": [
+        "roundabout sliding puzzle",
+        "calm traffic merge offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/right-of-way/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/right-of-way/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "H/V/Free axis-locked merge rules with roundabout, garage, hints, contrast, undo stress, safe area and touch target checks",
+      "build_evidence": "games/right-of-way/scripts/",
+      "test_evidence": "games/right-of-way/tests/test_rules.gd, test_sim.gd, test_greedy_sim.gd, test_garage.gd, test_glyphs.gd, test_hint.gd, test_progress.gd, test_qa_hooks.gd, test_contrast_7.gd, test_undo_stress.gd, test_access.gd, test_safe_area.gd, test_touch.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/right-of-way/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

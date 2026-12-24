@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "made-by-hand",
+  "stage": "draft",
+  "player_job": "Spot disguised fake tiles by their tilted glyph and stroke tells before merging real artwork from Sketch to Masterpiece, offline with no timer, ads or account.",
+  "distinctness": "Our only spot-the-fake sliding merge puzzle (disguised Slop tiles mimic real tiers and form Engagement Bait or Bloat depending on what they merge with, plus a Labeled tell toggle); differs from standard merge, reaction and grid titles. Original art and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the first store release is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'spot fake merge puzzle' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "spot fake merge puzzle",
+      "secondary_queries": [
+        "calm sliding merge offline",
+        "no timer tile merge",
+        "observation merge game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/made-by-hand/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "spot fake merge puzzle",
+      "secondary_queries": [
+        "calm sliding merge offline",
+        "no timer tile merge"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/made-by-hand/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/made-by-hand/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Real-vs-fake sliding merge rules with gallery, hints, lesson, high contrast, accessibility and touch target checks",
+      "build_evidence": "games/made-by-hand/scripts/",
+      "test_evidence": "games/made-by-hand/tests/test_rules.gd, test_sim.gd, test_greedy_sim.gd, test_gallery.gd, test_glyphs.gd, test_high_contrast.gd, test_hints.gd, test_lesson.gd, test_moments.gd, test_progress.gd, test_qa.gd, test_access.gd, test_safe_area.gd, test_touch.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/made-by-hand/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
