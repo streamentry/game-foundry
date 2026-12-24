@@ -459,8 +459,9 @@ func _scene_banner() -> TextureRect:
     scene_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
     scene_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var ramp := Gradient.new()
-    ramp.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
-    ramp.colors = PackedColorArray([Color(PAPER, 0.0), Color(PAPER, 0.0), PAPER])
+    ramp.offsets = PackedFloat32Array([0.0, 0.16, 0.62, 1.0])
+    # The top fades too, so there is no hard edge under a phone's notch.
+    ramp.colors = PackedColorArray([PAPER, Color(PAPER, 0.0), Color(PAPER, 0.0), PAPER])
     var fade := GradientTexture2D.new()
     fade.gradient = ramp
     fade.fill_from = Vector2(0, 0)
