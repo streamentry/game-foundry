@@ -41,7 +41,7 @@ func _run() -> void:
     expect(first_editable >= 0, "editable cell exists")
     app._tap(first_editable)
     expect(int(app.state["entries"][first_editable])==1,"tap places a ship")
-    expect(app.top_counts.size()==5 and app.right_counts.size()==5,
+    expect(app.top_counts.size()==5 and app.row_counts.size()==5,
         "row and column fleet totals are visible")
 
     expect(FileAccess.file_exists(Progress.FILE_PATH),"first move saved to disk")

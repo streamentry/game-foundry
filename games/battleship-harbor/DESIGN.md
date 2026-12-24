@@ -1,4 +1,4 @@
-# Battleship Harbor — design system (v0.2, store-catalog upgrade)
+# Battleship Harbor — design system (v0.3, the captain's chart table)
 
 > **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
@@ -8,93 +8,65 @@ A quiet fleet-logic chart for a player who likes exact rules and a calm pace. Th
 
 **Three adjectives:** nautical · exact · unhurried.
 
-**Signature interaction:** the chart. Ship marks sit on a navy grid that mirrors the app icon's chart. Placing a ship pops its navy hull; completing a row or column sweeps a soft mint wave across that line and its counter; solving the chart sends a short, restrained burst of harbor-coloured tiles from the board's centre.
+**Signature interaction:** the fleet. Marked squares become a painted wooden ship that spans them, seen from above on a paper sea chart. The tray above the chart shows the three ships to find and ticks each one while a ship of that length is on the chart. A finished row or column sweeps a lamp-yellow glow; solving the chart sends a short burst from its centre.
 
-## 2. Color tokens
+## 2. Look and color tokens
+
+**A captain's chart table.** Aged paper chart on dark walnut, wooden ships from above, ink waves for water, brass and leather for tools. The art is original, made for this game with Codex's built-in image generation on 2026-12-24; sources in [assets/art/SOURCES.md](assets/art/SOURCES.md).
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#EEF4F6` | Page background (pale sea mist) |
-| `surface` | `#FFFFFF` | Empty editable square, cards |
-| `surface_alt` | `#DCE8ED` | Water note square, disabled water given |
-| `chart` | `#0B2545` | Chart frame and grid gaps (same navy as icon background) |
-| `ink` | `#0B2545` | Body text, headings, numbered clues on `bg`; ship hull (solid, no deck line) |
-| `ink_muted` | `#3D5A73` | Captions, helper copy |
-| `clue` | `#EEF4F6` | Row and column totals drawn on `chart` |
-| `accent` | `#1F5F8B` | Primary buttons (white label), progress eyebrow |
-| `accent_ink` | `#FFFFFF` | Text on `accent` |
-| `success` | `#2E6F5E` | Solved banner text |
-| `error` | `#B3372F` | Rule-violation text |
-| `focus` | `#0B2545` | 3 px focus ring on controls over `bg` |
-| `focus_chart` | `#F2C879` | 3 px focus ring on squares over `chart` (warm amber) |
-| `mint` | `#6BBFBB` | Completion sweep glow, decorative rule |
-| `border` | `#6F8799` | 1 px outline of buttons and other unselected controls (swapped for the amber `focus_chart` when active) |
+| `table` | `#24160E` | Behind all text (the walnut painting has the same tone) |
+| `ink` | `#FBEFD6` | Text and icons on the table |
+| `ink_muted` | `#D9C6A5` | Supporting text on the table |
+| `chart` | `#F0E1C0` | Chart paper |
+| `chart_ink` | `#17304A` | Numbers, pips, waves, brackets and grid on the chart |
+| `accent` | `#F0C267` | Brass: the one filled action, hint text |
+| `accent_ink` | `#2A1708` | Text on brass |
+| `mark` | `#B4471F` | Hint and focus rings on the chart |
+| `tool` | `#3A2618` | Tool buttons, with a `#8D6A3C` rim |
+| `success` / `error` | `#C9E8B5` / `#FFB9A3` | Outcome text on the table |
 
-**WCAG 2.x contrast (computed):**
+**Contrast (WCAG 2.x, computed):** `ink` on `table` 15.4:1; `ink_muted` on `table` 10.5:1; `chart_ink` on `chart` 10.4:1; `accent_ink` on `accent` 10.3:1; `error` on `table` 10.6:1; `mark` on `chart` 4.2:1 (ring, needs 3:1). `tests/test_contrast.gd` measures text against the flat colours; `tests/test_fleet_view.gd` checks every part of the table painting behind it.
 
-| Pair | Ratio | Result |
-| --- | --- | --- |
-| `ink` on `surface` | 15.39:1 | AAA |
-| `ink` on `bg` | 13.85:1 | AAA |
-| `ink` on `surface_alt` | 12.32:1 | AAA |
-| `accent_ink` on `accent` | 6.84:1 | AA |
-| `error` on `surface` | 5.99:1 | AA |
-| `error` on `bg` | 5.40:1 | AA |
-| `success` on `surface` | 5.91:1 | AA |
-| `clue` on `chart` | 13.85:1 | AAA |
-| `focus` on `bg` (non-text) | 13.85:1 | exceeds 3:1 |
-| `focus_chart` on `chart` (non-text) | 9.75:1 | exceeds 3:1 |
-
-**State is never colour-only.** A ship is a solid navy hull: rounded caps on the two ends of the ship and a plain block through the squares between (a one-square ship is a rounded block), with no line across it, so a ship reads as one object and never as a minus sign. A water note is a drawn wave mark on the pale square; an empty square is plain. The words "SHIP", "WATER" and "EMPTY" live only in the accessibility names. A completed line gets a drawn check and filled pips; errors are written in words ("Row 2 has too many ship cells"); a solved board says "Fleet found". The mint glow is an extra cue, never the only one.
+**State is never color-only.** A ship is a drawn ship; a bent or too long run is separate wooden tiles, so it never looks like a ship; a water note is waves on a blue wash; a given square has corner brackets; a finished line has a check and filled pips.
 
 ## 3. Typography scale
 
-System font (no bundled font, so the layout stays legible at 414 × 896 and under Dynamic Type-equivalent sizing).
+Source Serif 4 for the puzzle name and the numbers on the chart, Nunito (weight 600) for everything else. Both OFL, in `fonts/`.
 
-| Role | Size | Weight | Color |
-| --- | --- | --- | --- |
-| Eyebrow (`BATTLESHIP HARBOR / FLEET LOGIC`) | 16 px | bold | `accent` |
-| Title (`Find the hidden fleet.`) | 28 px | bold | `ink` |
-| Heading (puzzle name line) | 16 px | semibold | `ink` |
-| Body / rule text | 16 px | regular | `ink` |
-| Caption / helper | 16 px | regular | `ink_muted` |
-| Button label | 16 px | semibold | per button |
-| Row/column clue (target number) | 20 px | bold | `clue` |
+| Role | Size | Example |
+| --- | --- | --- |
+| Puzzle name | 28 | "Puzzle 1 · Heron Quay" |
+| Chart numbers | 24 | "3" |
+| Main action | 20 | "Next puzzle" |
+| Status | 18 | "Row 1 has too many ship cells." |
+| Everything else | 16 | Chapter, badge goal, tools, rules, switches |
 
 ## 4. Spacing and layout
 
-- **Layout order (top to bottom):** kicker, title and rule paragraph; the heading, then the chapter line and the badge goal as two muted lines; the board; the progress, harbors-found and status lines; the help line on board 1 only; the action row (Undo tonal, Hint, Restart); the navigation row (Previous, Next puzzle, Today's board); Copy this challenge; the daily line; the Reduce motion switch, then Sound, Vibration, Larger text and High contrast; the footer note. Switches sit after the daily line, so Previous, Next and Today's board are never pushed below them. 
-
-- Base unit **4 px**; rhythm between blocks **12 px**; page gutters **16 px** left and right, 20 px top, 24 px bottom.
-- Cell grid gap **4 px** on the navy chart frame; chart frame padding **10 px**, corner radius **16 px**.
-- Minimum touch target **48 px**; cells are **53 × 53 px**; buttons **54 px** tall.
-- The page scrolls vertically on short screens; no control shrinks below its minimum.
-- Safe area: content stays inside the scroll container's margins on notched phones.
+- **Order:** puzzle name, chapter, badge goal; the fleet tray; the chart; the status line; after a win the main action; the tools (Undo, Hint, Restart); then help, rules, progress, navigation and settings.
+- **First screen:** chart and tools fit at iPhone, iPhone SE and iPad shapes with normal text (`tests/test_fleet_view.gd`).
+- **Chart:** column totals on top, row totals on the left. Squares are 48 to 96 px and touch each other, like a ruled chart.
+- **Gutters** 16 px left and right, 20 px top, 24 px bottom; 12 px between blocks. Buttons 54 px or taller, tools 72 px.
 
 ## 5. Components
 
-- **Board cell (ship / water / empty):** rounded 16 px. Empty = `surface`; water = `surface_alt` with a drawn wave mark; ship = `surface` with a solid `ink` hull drawn over it (`scripts/cell_art.gd`). Clue cells draw the total on the navy chart, not in a cell.
-- **Given cell:** disabled, same fill as its state, labelled, never editable. Stays fully legible (no opacity fade).
-- **Row/column clue:** the target number alone, `clue` text on `chart`. Under it, one pip per ship cell the line needs: filled when placed, hollow while missing. A met line gets a drawn check in its corner (`scripts/main.gd` `_draw_clue`), so met and unmet differ by shape in grayscale. No slash, no fraction.
-- **Primary button** (Next puzzle, only after a solve): `accent` fill, `white` label, radius 12, raised shadow. The board has no input pad, so the filled control is Next once the fleet is found; before that, Next is quiet navigation and nothing below the board is filled.
-  - normal: fill `accent`, shadow 4 px navy at 22%
-  - hover: fill lightened 8 %, shadow 6 px
-  - pressed: fill darkened 12 %, shadow removed, 2 px down
-  - focus: 3 px `focus` ring outside the fill
-  - disabled: fill unchanged, label `ink_muted`-equivalent, no shadow
-- **Tonal button** (Undo, the one tonal action in the row): `surface_alt` fill (`SOFT`), 1 px `ink` border, `ink` label, 54 px tall; hover and pressed darken the fill slightly; disabled fill at 50 % with `ink_muted` label and border; focus 3 px `ink` ring.
-- **Secondary button** (Hint, Restart): outline, in the same row as Undo. Transparent fill, 2 px `ink` border, `ink` label; hover and pressed add an 8 % and 16 % `ink` veil; disabled border and label `ink_muted`; focus 3 px `ink` ring.
-- **Navigation** (Previous, Next before a solve, Today's board in one flow row, 16 px apart, wrapping rather than clipping at +30 % text; Copy this challenge on its own): quiet text style. No fill, no border, `ink_muted` label, 54 px hit area, a faint veil on hover and press, 3 px `ink` focus ring.
-- **Reduce-motion control:** a `CheckButton` labelled "Reduce motion", 48 px tall, `ink` label, placed after the daily line and above the Sound and Vibration switches.
-- **Panels:** the chart is the only raised surface, with a navy frame and no extra card behind it.
-- **Status banner:** plain text under the chart, 16 px. Blank when there is nothing to report (the rules are not restated here; the progress line counts ship squares). The tap help line shows on journey board 1 only. The chapter line and the badge goal sit under the heading as two muted lines. Error text uses `error`; solved text uses `success`; neutral text uses `ink`.
+- **Ships (`scripts/fleet_view.gd`):** drawn over the squares, with a soft shadow. Every straight run of one to three marked squares is one ship. A run with a given square stays wooden tiles until its length is certain (three long, or closed by water or the edge), because a given may be part of a longer ship. A tick in the tray says "placed", not "in the right place".
+- **Square (`scripts/cell_art.gd`):** clear paper with a thin ink line. Water adds a blue wash and three waves; a given square has corner brackets and cannot be changed.
+- **Totals:** the number, with one pip per ship square right under it (filled when placed) and a check when the line is met.
+- **Main action:** brass, 60 px, under the chart after a win: "Next puzzle", "Back to my boards" after today's board, "Today's board" after the last puzzle.
+- **Tools:** Undo, Hint and Restart, each a drawn icon over its word.
+- **Navigation:** Previous, Next puzzle, Today's board and Copy this challenge as quiet text.
+- **Switches:** brass with a tick when on, dark with a pale knob when off.
+- **Hint focus:** the first press moves focus to a wrong mark or to a water square named in the words, never to a ship square.
 
 ## 6. States
 
 | State | Visual | Text |
 | --- | --- | --- |
-| Idle empty | white square | none |
-| Selected / tapped | 53 px square, press dip (see motion) | none |
+| Idle empty | clear ruled square | none |
+| Tapped | press dip (see motion) | none |
 | Related (row/column of a ship) | none (kept deliberately quiet) | pips show placed cells |
 | Conflict | shake on the tapped square | status: "Row N has too many ship cells.", or, for a fleet-shape problem, "Ships touch at row R, column C…", "A ship bends…" or "A ship is too long…" (run 20261130-1203) |
 | Completed row / column | sweep across that line | drawn check in the clue corner, all pips filled |
@@ -109,18 +81,18 @@ Shared timings from `scripts/motion.gd` (unchanged template).
 | press | tap on a cell | 90 | back / out | `offset_transform_scale` 0.92 → 1 |
 | pop | cell value changed | 180 | back / out | `offset_transform_scale` 1.16×0.90 → 1 |
 | shake | placing a ship that exceeds a row/column total | 260 | sine / in-out | `offset_transform_position` x |
-| sweep | row, column or full solve, cells staggered | 35 ms stagger, 260 | sine / out, back / out | scale 1.08 → 1, `self_modulate` to mint and back |
+| sweep | row, column or full solve, cells staggered | 35 ms stagger, 260 | sine / out, back / out | scale 1.08 → 1, `self_modulate` to lamp-yellow and back |
 | intro | level load or restart, cells in reading order | 16 ms stagger, 220 | back / out, cubic / out | scale 0.86 → 1, y +10 → 0, alpha |
 | slide | next or previous puzzle | 280 | cubic / out | board x ±48 → 0, alpha |
 | celebrate | solve, once | ≤ 1100 | cubic / out | 22 pieces, position, alpha out |
 
-**Game-specific signature moment:** the sweep across a completed line. It is the one moment that needs no rule explanation: a line lights up and its counter reads `target/target`.
+**Game-specific signature moment:** the sweep across a completed line. It is the one moment that needs no rule explanation: a line lights up and its total gets a check.
 
 ## 8. Reduced motion
 
 - A visible "Reduce motion" switch saves to `user://settings.json` as `{"reduced_motion": bool}`, and applies on load and on toggle.
 - With it on, every motion call applies its final state instantly: no press dip, no pop, no shake, no intro stagger, no sweep, no slide. The celebration is omitted entirely.
-- No flashing at any setting. The mint glow is a single tint, not a blink. The celebration never repeats.
+- No flashing at any setting. The glow is a single tint, not a blink. The celebration never repeats.
 
 ## 9. Haptics, accessibility and icon
 
@@ -131,13 +103,13 @@ Shared timings from `scripts/motion.gd` (unchanged template).
   - all text is at least 16 px and contrast-checked above;
   - no timer; no information lives only in colour;
   - real-device VoiceOver and TalkBack checks remain **not run**.
-- **Icon and screenshot:** the icon is the source for the palette (navy chart, coral ships, mint accent). Screenshots should show an empty chart with totals, a completed row sweep, and a solved board. No real-phone screenshots have been taken for this upgrade.
+- **Icon:** a brass magnifying glass finding a wooden ship on the paper chart; same art family as the game (2026-12-24). The game is live on Google Play with the earlier icon, so the owner confirms the change before an Android update.
 
 ## 10. QA checklist
 
 1. Tapping a square changes state through ship → water → empty, and the text label matches.
 2. Placing a ship that exceeds a row or column total shakes the square and shows the existing "too many" text.
-3. A completed row or column sweeps once and its counter reads `target/target`; it does not sweep again on every later tap.
+3. A completed row or column sweeps once and its total gets a check; it does not sweep again on every later tap.
 4. Restart and level change play the intro or slide, and the board ends at rest with alpha 1 and scale 1.
 5. With reduced motion on, every effect is instant and no celebration plays.
 6. The reduce-motion choice survives a relaunch.
@@ -171,7 +143,7 @@ read board (row and column totals, any given squares)
   -> decide where the next ship square goes
   -> act: tap a square to cycle SHIP -> ~ (water note) -> empty
   -> feedback: status line, "Row N has too many" shake, line sweep and
-     counter reading target/target, progress "N of 6 ship squares marked"
+     a check at the total, progress "N of 6 ship squares marked"
   -> solve: "Fleet found: one ship of 3, one of 2, one of 1." + celebration
   -> next: Next puzzle, Today's board, or Hint and Undo for help along the way
 ```
@@ -225,7 +197,7 @@ Every ten journey boards form a chapter, named in `scripts/chapters.gd` (15 name
 
 ## Hints, daily board and badges
 
-- **Hints (`scripts/hints.gd`, `scripts/hint_log.gd`, `Rules.hint()`):** one Hint button, checked in this order. (1) A mistake first (a ship on water, or water on a ship). (2) A clear deduction from `Rules.hint()`: a square diagonally next to a ship is water; a row or column that already has its ship total makes its other empty squares water; a row or column that needs every empty square makes them ships. A ship deduction is two presses, like (3); a water deduction only points at its square, with an amber border, and never places water. (3) The row or column whose open squares must all be ships, otherwise the line with the fewest open squares. The second press on the same board, with the board unchanged, places one ship square through the normal move path, so Undo works. Water is never placed for the player. Nothing changes on the first press. Hints are free and unlimited; reveals are counted per board and shown as "Solved with N hints." on the solve line. Keys: the board number on the journey, `daily-YYYY-MM-DD` on today's board.
+- **Hints (`scripts/hints.gd`, `scripts/hint_log.gd`, `Rules.hint()`):** one Hint button, checked in this order. (1) A mistake first (a ship on water, or water on a ship). (2) A clear deduction from `Rules.hint()`: a square diagonally next to a ship is water; a row or column that already has its ship total makes its other empty squares water; a row or column that needs every empty square makes them ships. A ship deduction is two presses, like (3); a water deduction only points at its square, with an red-brown ring, and never places water. (3) The row or column whose open squares must all be ships, otherwise the line with the fewest open squares. The second press on the same board, with the board unchanged, places one ship square through the normal move path, so Undo works. Water is never placed for the player. Nothing changes on the first press. Hints are free and unlimited; reveals are counted per board and shown as "Solved with N hints." on the solve line. Keys: the board number on the journey, `daily-YYYY-MM-DD` on today's board.
 - **Harbors found:** the save keeps a `solved` list of journey boards (saved in the same file, version stays 1; older saves load with an empty list). The progress line reads "Harbors found: N of 150". A daily solve does not count, and a board counts once.
 - **Today's board (`scripts/daily.gd`):** `Daily.index_for(Daily.today(), Factory.COUNT)` picks one of the 150 boards for the local date. Pressing the button stores the journey (state and unlocked count) and plays the daily board on a copy. In that session, unlocked boards are reset to the journey value after every move, Previous and Next are paused, and "Back to my boards" returns to the saved journey. A daily solve calls `Daily.record_solve` for the streak (one missed day is forgiven) and updates the label "Today's board is solved." A daily board can repeat a journey board the player already solved; it still counts as a daily solve. Today's board survives closing the app: while it is open, its state is saved apart from the journey in `user://daily_board.json` (`scripts/daily_board.gd`) and reopens on launch with the same entries; "Back to my boards" saves it as closed.
 - **Badges (`scripts/milestones.gd`):** only journey solves count. Each new distinct board calls `Milestones.record`, which returns a badge line at 10, 25, 50 and all 150 boards ("Every Board"). The badge label under the heading shows `Milestones.badges_text` and `Milestones.next_text` joined by "  •  ", refreshed on every solve and level change.
