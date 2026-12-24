@@ -65,6 +65,7 @@ func _run() -> void:
     first.daily_button.pressed.emit()
     expect(first._in_daily(), "today's board opens in the first session")
     first._turn(5.0)
+    first.motion.reduced_motion = true  # the shot lands at once
     first._fire()
     var entries: Array = _aim(first)
     expect(int(entries[1]) == 1, "one shot was taken on today's board")

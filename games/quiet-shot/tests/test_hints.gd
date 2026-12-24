@@ -106,6 +106,7 @@ func _run() -> void:
 		expect(Rules.simulate(scene.current, float(scene.state["angle"]))["won"],
 			"pressing Hint can bring the aim to a winning angle")
 		expect(not hint_button.disabled, "Hint stays available before the shot")
+		scene.motion.reduced_motion = true  # the shot lands at once
 		scene._fire()
 		expect(bool(scene.result["won"]), "firing after hints clears the board")
 		expect(scene.status.text.contains("Solved with"), "the solve message notes hints used")

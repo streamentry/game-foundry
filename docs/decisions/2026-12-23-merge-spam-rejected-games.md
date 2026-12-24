@@ -1,6 +1,8 @@
 # Plan: merge the six spam-rejected games
 
-**Status: approved by the owner on 2026-12-23.** See [the owner's decisions](#owners-decisions-2026-12-23). Step 1 (Killer Sudoku Table 1.1.0) was submitted to Apple on 2026-12-24 and waits for review; do not start step 3 before the answer. Its checks are listed in `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. New games stay stopped.
+**Status: replaced by the owner on 2026-12-24 for the six games.** They get new visuals and are resubmitted instead of being merged; see [the later decision](#owners-later-decision-2026-12-24). The text below is kept as the record of the earlier plan.
+
+**Earlier status: approved by the owner on 2026-12-23.** See [the owner's decisions](#owners-decisions-2026-12-23). Step 1 (Killer Sudoku Table 1.1.0) was submitted to Apple on 2026-12-24 and waits for review; do not start step 3 before the answer. Its checks are listed in `games/killer-sudoku-table/docs/improvements/2026-12-23-dots-operators.md`. New games stay stopped.
 
 ## In short
 
@@ -75,3 +77,13 @@ Given in chat ("Approve the plan", then an answer to one question).
 2. **Updates to the four host games may be submitted during the stop,** one at a time, Killer Sudoku Table first, and only when every release check passes. The next one waits until Apple approves the one before. A 4.3 or 4.2 rejection stops everything and goes back to the owner. This covers no new game, none of the six, and no other update. (New apps are a separate decision: the owner allowed them again the same evening, with every release gate in force.)
 3. **Quiet Shot is retired:** no more work, no resubmission. Its App Store version stays rejected and nothing is deleted.
 4. **Pausing other automations was not decided.** Checked the same day: of the three scheduled tasks switched on in the desktop app, only launch-factory submits to Apple, and it follows this record. If another submitting task is switched on, ask the owner first.
+
+## Owner's later decision, 2026-12-24
+
+The owner's view is that 4.3(a) is mostly a false positive of Apple's automated check: improve the visuals with Codex, then resubmit (workspace `AGENTS.md`). Apple has not confirmed that view. Asked in chat "Should the six rejected games get new visuals instead of being merged?", the owner answered "Yes, new visuals".
+
+- **Covers:** Battleship Harbor, Cage Hearth, Kropki Pairs, Number Pyramid, Quiet Shot and Word Ladder Lane. Quiet Shot is no longer retired.
+- **Unchanged:** every release gate, truthful store answers, and no resubmission of an unchanged build.
+- **Order:** Quiet Shot first, because it has no close sibling.
+- **Risk to raise with the owner before resubmitting:** Apple said Kropki Pairs duplicates another app of ours and Word Ladder Lane resembles our other apps. Killer Sudoku Table 1.1.0, now in review, also contains Dots and Operators boards, so Kropki Pairs and Cage Hearth overlap with it. New art does not change that.
+- **Not decided:** steps 3 to 5 of the merge plan (Ledger, Nonogram Canvas and Word Square Studio).

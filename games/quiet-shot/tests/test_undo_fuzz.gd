@@ -121,6 +121,7 @@ func _run() -> void:
         var detail_before: String = scene.detail.text
         var attempts_before: int = int(scene.state["attempts"])
         var name_before: String = str(scene.current["name"])
+        scene.motion.reduced_motion = true  # the shot lands at once
         scene.fire_button.pressed.emit()
         if scene.result.is_empty():
             retry_failures += 1

@@ -94,6 +94,7 @@ func _run() -> void:
 			break
 	expect(found_miss, "the board has an aim that misses")
 	scene._set_angle(miss_angle)
+	scene.motion.reduced_motion = true  # the shot lands at once
 	scene._fire()
 	expect(scene.shot_log_label.visible, "the notebook shows after a shot")
 	expect(scene.shot_log_label.text.begins_with("Earlier shots:"), "the notebook starts with Earlier shots:")

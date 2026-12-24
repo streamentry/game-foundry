@@ -5,9 +5,9 @@
   "version": "1.0.0",
   "build": "4",
   "commit": null,
-  "stage": "submitted",
+  "stage": "building",
   "demand_validated": false,
-  "updated_at": "2026-12-23T22:00:00+07:00",
+  "updated_at": "2026-12-24T09:15:00+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
@@ -15,7 +15,7 @@
       "store_id": "6840300705",
       "reason_code": "rejected",
       "reason": "Guideline 4.3(a) Spam (2026-12-16): similar binary, metadata or concept to apps from other developers, with only minor differences. Apple adds that accounts that repeatedly submit such apps face removal from the Developer Program.",
-      "next_action": "None: the owner retired this game on 2026-12-23. Do not resubmit.",
+      "next_action": "The owner reversed the retirement on 2026-12-24: new visuals, then resubmit. The visuals are done; next are store screenshots from the new build, a device run, a signed build and the release checks.",
       "owner_action_required": false,
       "retry_after": null,
       "checked_at": "2026-12-23T12:45:22+07:00"
@@ -26,7 +26,7 @@
       "store_id": "com.streamentry.quietshot",
       "reason_code": "needs_owner",
       "reason": "Not checked in this run. The public store snapshot does not list it; store/release-status.csv records it as not released.",
-      "next_action": "None: the owner retired this game on 2026-12-23. Do not create or submit a release.",
+      "next_action": "Retirement reversed by the owner on 2026-12-24. Check the Play Console state before planning a release.",
       "owner_action_required": false,
       "retry_after": null,
       "checked_at": null

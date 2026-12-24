@@ -1,4 +1,4 @@
-# Quiet Shot — design system (v0.2, motion and theme pass)
+# Quiet Shot — design system (v0.3, lanterns on harbour water)
 
 > **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
@@ -15,123 +15,95 @@ clears. It makes no claim about memory, cognition or health.
 the moment the ball's path is revealed, and a win releases a small burst of amber and coral
 tiles from the board. Nothing else flashes, bounces or repeats.
 
-## 2. Color tokens
+## 2. Look and color tokens
 
-The palette is drawn from the app icon: deep navy playfield, cream target and mirror, coral
-ball, amber trail. The surrounding UI is warm cream paper so the playfield reads as the
-single dark object on the screen.
+**Lanterns on still harbour water.** The ball is a small light, each target is a round paper lantern
+that lights when the ball reaches it, and the mirrors are polished brass. The twenty chapters follow one
+day and into winter, so the painted water and the header scene follow them: dawn (chapters 1–4), noon
+(5–9), dusk (10–12), night (13–16) and winter (17–20). The mapping is in `scripts/harbor_look.gd`.
+
+The art is original, made for this game with Codex's built-in image generation on 2026-12-24 and
+fitted by script (sizes, background removal). Prompts and files: [assets/art/SOURCES.md](assets/art/SOURCES.md).
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#F7F2E8` | Page background (cream paper) |
-| `surface` | `#FFFDF8` | Raised panels, status surface |
-| `surface_alt` | `#E9DFC8` | Secondary button fill, aim track |
-| `surface_alt_hover` | `#D8CBAE` | Hover and pressed fill for secondary buttons |
-| `ink` | `#1C2A47` | Headings, body text, focus ring (navy) |
-| `ink_muted` | `#4F5878` | Supporting copy, captions |
-| `accent` | `#F2B45B` | Primary button fill, celebration tile, trail |
-| `accent_ink` | `#14213D` | Text on accent and on pressed accent |
-| `accent_pressed` | `#D99A3F` | Primary button pressed and hover fill |
-| `success` | `#2E7A5A` | Cleared-count text, check mark on mint |
-| `error` | `#A8382B` | Error text (reserved; no current error state) |
-| `focus` | `#1C2A47` | 3 px focus ring on every control |
-| `playfield` | `#2A3B63` | Board background (icon navy) |
-| `playfield_grid` | `#3A4D7A` | Grid lines on the playfield |
-| `cream` | `#F6EEDC` | Mirror bars, unhit target rings, launch dot highlight |
-| `coral` | `#E8674F` | Launch ball |
-| `mint` | `#8FD9B6` | Cleared-target fill |
-| `accent_text` | `#8A5A14` | Amber text on paper (5.3:1) |
-| `playfield_edge` | `#4A5E8C` | Decorative light band on the top and left inner edges of the playfield (not text) |
-| `playfield_shade` | `#22335A` | Decorative shade band on the bottom and right inner edges (not text) |
-| `playfield_felt` | `#33497A` | Faint dot texture across the playfield (not text) |
+| `bg` | `#12182F` | Page, night water |
+| `surface_alt` | `#1F2849` | Secondary buttons, aim dial |
+| `surface_alt_hover` | `#33406F` | Hover and pressed fill |
+| `ink` | `#FFF4DC` | Text, icons, focus ring |
+| `ink_muted` | `#C3C9E2` | Supporting text, switched-off switches |
+| `accent` | `#FFC163` | Primary button, lit light, trail |
+| `accent_pressed` | `#E8A443` | Primary button pressed and lower edge |
+| `accent_ink` | `#2A1606` | Text on amber |
+| `rim` | `#7C6236` | Thin brass rim on controls (decorative) |
+| `brass` | `#E0AC58` | Mirrors, with a `#3B2412` outline and a `#FFF1CC` polish line |
 
-**Contrast (WCAG 2.x, computed):**
+**Contrast (WCAG 2.x, computed):** `ink` on `bg` 16.1:1; `ink_muted` on `bg` 10.7:1; `ink` on `surface_alt` 13.2:1;
+`accent_ink` on `accent` 10.7:1. `tests/test_contrast.gd` measures the real scene. No text is drawn on a painting.
 
-- `ink` on `surface`: **14.04:1**; `ink` on `bg`: 12.79:1
-- `accent_ink` on `accent`: **8.71:1**; `accent_ink` on `accent_pressed`: 6.58:1
-- `error` on `surface`: **6.33:1**; `error` on `bg`: 5.76:1
-- `success` on `bg`: 4.65:1; `ink_muted` on `bg`: 6.27:1
-- `cream` on `playfield`: 9.55:1; `trail` on `playfield`: 6.02:1
-- `coral` on `playfield`: 3.41:1 (graphic only, above the 3:1 non-text minimum)
-
-**Color is never the only signal.** A cleared target carries a check mark and the text
-"X of Y targets cleared"; an unhit target keeps its cream ring and centre mark. The trail is
-drawn as a line, not only as a colour change. Buttons carry text labels, and the primary
-action is also the larger, filled control.
+**Color is never the only signal.** A lit lantern also carries a check mark, the count is written out,
+the trail is a line and a switched-on switch has a tick.
 
 ## 3. Typography scale
 
-System typeface (no bundled font). Sizes in logical px.
+Lora for the board name, Lato for everything else (both OFL, in `fonts/`). Sizes in logical px.
 
-| Role | Size | Weight | Example |
-| --- | --- | --- | --- |
-| Eyebrow | 12 | bold, caps | "QUIET SHOT / MAKE ONE GOOD DECISION" |
-| Title | 29 | bold | "One shot. Clear them all." |
-| Outcome / heading | 18 | bold | "3 of 4 targets cleared" |
-| Board label | 16 | semibold | "BOARD 2 OF 200 • Clear sky" |
-| Meta line | 16 | regular, muted | "Chapter 1 of 20 · Dawn Ridge • 10 more boards to the First Ten badge." (one line, may wrap) |
-| Body and buttons | 16 | regular / semibold | "Fire once", "Rotate left" |
-| Lede and guidance | 15 | regular | Instruction paragraph |
-| Caption | 13 | regular | Keyboard hint |
-| Target numeral (none shipped) | 16 | bold | Reserved; targets are drawn, not labelled |
+| Role | Size | Example |
+| --- | --- | --- |
+| Board name | 29, Lora | "Board 3 · Soft return" |
+| Main action | 20, Lato Bold | "Fire once" |
+| Outcome | 18 | "3 of 4 lanterns lit" |
+| Everything else | 16 | Chapter line, aim, detail, buttons, switches |
 
 ## 4. Spacing and layout
 
 - **Base unit:** 6 px. Standard gaps are 12 px (column) and 9 px (button rows).
-- **Safe margins:** 18 px left and right, 22 px top, 24 px bottom.
+- **Safe margins:** 16 px left and right, 10 px under the header scene, 24 px bottom.
 - **Min touch target:** 48 px; in practice buttons are 54 px tall, "Fire once" is 60 px and Hint is 48 px.
-- **Header order:** eyebrow, headline, lede (the mirror sentence only on boards with a mirror), then the board heading and one muted meta line (chapter, badges, next goal), then the board, the aim readout, "Fire once", the aim groups, Hint, status, detail, the shot notebook line, "Adjust & retry", travel and settings.
-- **Board:** at least 352 px tall, full content width, square playfield inside with 12 px inset.
+- **Order:** header scene, board name, chapter and next goal, one rules line (boards 1–5 only), board,
+  aim dial, main action, Hint, status, detail, shot notebook, travel, Today's board and settings.
+- **Board and header scene:** they share the height left after the board name, aim dial and main action, so
+  "Fire once" is on the first screen (iPhone, iPhone SE and iPad shapes, normal text). Board 352–560 px;
+  scene 9–14% of the height.
 - **Layout check:** 414 × 896 (portrait). Column scrolls vertically; no horizontal scroll.
 
 ## 5. Components
 
-- **Board (playfield):** square drawn field with no rounded corners (matches the icon's
-  framed look); 2 px `playfield_grid` border, with a faint felt dot texture and a light and
-  shade band on the inner edges for depth (decorative only). Mirror bars 9 px solid `cream`. Launch point is
-  a `coral` ball with an `ink` outline and a small cream highlight.
-- **Targets:** `ink` ring 3 px around a `cream` disc (unhit, with an `ink` centre arc) or a
-  `mint` disc (cleared, with an `ink` check mark).
-- **Aim groups (2 segmented controls):** a small `ink_muted` caption ("Rotate" for 5°, "Nudge" for 1°)
-  above a `surface_alt` track with 12 px corners and 3 px inset, holding two 54 px segments labelled
-  "Left" and "Right" and split by a 1 px divider (`ink_muted` at 35% alpha). Each segment carries a
-  drawn arc (Rotate) or chevron (Nudge) in `ink` on its left. Screen readers hear "Rotate left" and so on.
-  Segment hover and pressed fill `surface`; focus 3 px `focus` outline.
+- **Board:** painted water in rounded corners with a thin brass frame. Edges carry the reeds, stones,
+  pier or ice; the middle stays calm so that every piece is easy to see.
+- **Lanterns:** cream paper with ribs and a wooden rim; amber with a soft glow and a check mark when lit.
+  The drawn rim matches the circle that the rules test, so a shot that looks like a hit is one.
+- **Aim dial:** one row with rotate left (5°), nudge left (1°), the angle ("Aim 45°"), nudge right, rotate
+  right. Each control is 56 px. Screen readers hear "Rotate left" and so on.
+- **Main action:** one amber button at a time under the dial: "Fire once", then "Next board" after a win
+  or "Adjust & retry" after a miss. It changes only when the ball has landed. After Today's board it is
+  "Back to my boards"; after board 200 it is "Today's board".
 - **Hint:** a text-style button, transparent at rest, 48 px tall, `ink` text; hover fill `surface_alt`.
-- **Primary button ("Fire once", "Next board" when enabled):** `accent` fill, 12 px corner,
-  `accent_ink` text. "Fire once" sits directly under the aim readout, above the aim groups.
-  - normal `accent` · hover and pressed `accent_pressed` · focus 3 px `focus` outline ·
-    disabled: `surface_alt` fill with `ink_muted` text.
-- **Secondary buttons (Adjust & retry, Previous, Copy challenge):** same as the aim buttons.
+- **Primary button:** `accent` fill, 18 px corners, a 4 px `accent_pressed` lower edge, `accent_ink` text.
+- **Secondary buttons (Previous, Next board in the travel row, Today's board, Copy challenge):** `surface_alt` with the brass rim.
 - **Preference row (Reduce motion):** a `CheckButton` labelled "Reduce motion", 54 px tall,
   `ink` text, below "Copy challenge".
-- **Panels:** `surface` fill, 14 px corners, shadow `ink` at 10% alpha, `shadow_size` 6 px,
-  offset y 2 px.
-- **Status banner:** `surface` panel above the buttons; text "The target is cleared." (one target) or
-  "All N targets cleared." (more) in `success` when won, `ink` otherwise.
+- **Status:** plain `ink` text under Hint, "The lantern is lit." (one) or "All N lanterns lit." (more).
 
 ## 6. States
 
-- **Idle:** the guide line from the launch point in `accent`, with a dot at its tip.
+- **Idle:** seven beads of light show the launch direction, shrinking away from the ball.
 - **Selected direction:** the guide rotates with the chosen angle; the readout "Aim: N° up and to
   the right" updates immediately (up or down and left or right come from the angle, never a sign).
 - **Related or peer highlight:** not used (one board, no peers).
 - **Conflict:** not used. The rules define no invalid move; a miss is a result, not an error.
-- **Completed target:** `mint` fill with a navy check mark and the count text updated.
-- **Solved (lit board):** every target cleared, status "The target is cleared." for one target or
-  "All N targets cleared.", celebration burst. The detail line says "The ball passed through every
-  target." with no bounce, or "The ball bounced off N mirror(s) and passed through every target.".
-  The board itself stays lit until the player moves on, with no motion, so Reduce motion players
-  see it too: a 3 px `accent` ring 8 px outside each cleared target, an `accent` underlay (85%,
-  15 px) beneath every mirror the winning shot touched, and the trail drawn at 6 px. Check marks
-  are redrawn above the wider trail so a cleared target is never hidden (`shot_board.gd`).
-- **Re-aiming after a miss (ghost):** "Adjust & retry" keeps the last path as a dashed `cream`
-  line at 45% with a hollow end dot, under the live guide, so the next aim is a visible
+- **In flight:** the ball crosses the board in 0.75 s and lights each lantern as it reaches it. The result
+  is computed and saved at once; the words, counts, burst and next action wait for the ball, and focus moves
+  with the main action.
+- **Solved (lit board):** check marks above the trail, a soft glow on every mirror the shot touched, and
+  the outcome in words. It stays lit, with no motion, until the player moves on.
+- **Re-aiming after a miss (ghost):** "Adjust & retry" keeps the last path as a dashed cream
+  line at 55% with a hollow end dot, under the live guide, so the next aim is a visible
   adjustment. A new board, Today's board or leaving it clears the ghost.
 - **Shot notebook:** a 16 px `ink_muted` line under the detail text lists the last three shots on
   this board, for example "Earlier shots: -47° (1 of 3) · -52° (3 of 3)". Not saved; reset with
   the board (`scripts/shot_log.gd`).
-- **Unhit after a shot:** `cream` disc with the `ink` centre arc; the count text reflects it.
+- **Unlit after a shot:** the lantern stays cream; the count text reflects it.
 
 ## 7. Motion system
 
@@ -140,23 +112,25 @@ Shared module timings (`scripts/motion.gd`, unchanged from the template).
 | Name | Trigger | Duration ms | Easing | Property |
 | --- | --- | --- | --- | --- |
 | Press | any button pressed | 90 | Back, ease-out | `offset_transform_scale` 0.92 → 1 |
-| Settle (pop) | Fire resolves the shot | 180 | Back, ease-out | `offset_transform_scale` board 1.056 × 0.965 → 1 |
-| Intro | level loads; board and aim buttons stagger | 220 each, 16 ms step, cap 420 | Back / cubic, ease-out | scale 0.86 → 1, y +10 → 0, alpha 0 → 1 |
+| Settle (pop) | Fire launches the shot | 180 | Back, ease-out | `offset_transform_scale` board 1.056 × 0.965 → 1 |
+| Intro | level loads; board and dial buttons stagger | 220 each, 16 ms step, cap 420 | Back / cubic, ease-out | scale 0.86 → 1, y +10 → 0, alpha 0 → 1 |
 | Slide | Next or Previous board | 280 | Cubic, ease-out | `offset_transform_position` x ±48 → 0, alpha |
-| Celebrate | all targets cleared | ≤ 1100 (22 tiles) | Cubic, ease-out | tile position, rotation, alpha |
+| Flight | Fire | 750 | Sine, ease-out | ball position along the path |
+| Celebrate | the ball lands and all lanterns are lit | ≤ 1100 (22 tiles) | Cubic, ease-out | tile position, rotation, alpha |
 
 **Not used:** sweep (no per-target controls to animate; targets are drawn by one control,
 and restructuring to create them was out of scope) and shake (no invalid action exists).
 
 **Signature moment:** the board's settle pop on Fire. It is a single, restrained squash
-that comes to rest, reading as "the ball landed". On a win, the celebration burst is the only
+at launch; then the ball crosses the water and the lanterns light one by one. On a win, the celebration burst is the only
 multi-element motion and is drawn in `accent`, `success` and `coral`, with no light flashing.
 
 ## 8. Reduced motion
 
 - Setting: **Reduce motion** toggle, saved to `user://settings.json` as
   `{"reduced_motion": true|false}` and applied on launch and on every change.
-- With it on, every motion call applies its final state synchronously; no tweens are created.
+- With it on, every motion call applies its final state synchronously; no tweens are created. The shot
+  appears complete at once.
 - The celebration burst is omitted entirely (no pieces are added to the scene).
 - Nothing flashes at any setting. Large fills change only at rest.
 
@@ -170,11 +144,11 @@ multi-element motion and is drawn in `accent`, `success` and `coral`, with no li
   - no timers, no time pressure, no colour-only states;
   - reduced motion toggle visible on screen;
   - the board is a custom drawn visual. Its accessibility description is rebuilt on every
-    change from `scripts/board_text.gd` ("3 targets, 1 mirror. Aim -42 degrees. Last shot
+    change from `scripts/board_text.gd` ("3 lanterns, 1 mirror. Aim -42 degrees. Last shot
     cleared 2 of 3. 1 reflection."), so a screen reader can follow the loop. VoiceOver and
     TalkBack have not been tried on a device; a full non-visual route stays flagged for testing.
-- **Icon:** the existing icon (navy field, cream target and mirror, coral ball, amber trail) is
-  the reference for every colour here. Keep it unchanged.
+- **Icon:** a light bouncing off a brass mirror into a lit lantern on dark water; same art family as the
+  game (2026-12-24). The game was never on sale, so no player had the old icon.
 - **Screenshots:** capture launch, after taps, and the help state with `capture.gd`.
   Screenshots must show the resting state (intro motion settles in 1.4 s).
 
@@ -214,7 +188,7 @@ and see exactly where it went. It is for adults 40+; primary band to test: 50–
 ## Core loop
 
 ```
- read board (targets, mirrors, launch dot)
+ read board (lanterns, mirrors, the light)
       |
       v
  decide: drag/tap the board, or use Rotate left / right (5°) or Nudge left / right (1°), or Hint
@@ -223,13 +197,13 @@ and see exactly where it went. It is for adults 40+; primary band to test: 50–
  act: Fire once (one shot; the board settles once)
       |
       v
- feedback: "N of M targets cleared", the amber trail, and the direction readout
+ feedback: "N of M lanterns lit", the amber trail, and the direction readout
       |
       v
  adjust: Adjust & retry, then decide again (Hint can move the aim one step)
       |
       v
- solve: "All M targets cleared.", the celebration burst, the badge line
+ solve: "All M lanterns lit.", the celebration burst, the badge line
       |
       v
  next: Next board, or Today's board for the shared daily board
@@ -237,8 +211,8 @@ and see exactly where it went. It is for adults 40+; primary band to test: 50–
 
 ## Level plan
 
-There are 200 boards. Each is a unit square with a fixed launch point, 0–4 cream mirror bars and 3 or 4
-targets. The boards are generated by `tools/levelgen/quiet-shot.py` (the source of truth) and written
+There are 200 boards. Each is a unit square with a fixed launch point, 0–4 brass mirrors and 3 or 4
+lanterns. The boards are generated by `tools/levelgen/quiet-shot.py` (the source of truth) and written
 to `scripts/board_factory.gd`. Each board's `angle` is its authored winning aim; `scripts/level_plan.gd`
 reads each board's idea tags from its data (mirrors, targets, angle and the 0.05° aim sweep).
 

@@ -17,22 +17,27 @@ const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 const ShotLog = preload("res://scripts/shot_log.gd")
 const BoardText = preload("res://scripts/board_text.gd")
+const Look = preload("res://scripts/harbor_look.gd")
+const TITLE_FONT = preload("res://fonts/Lora-Variable.ttf")
+const BODY_BOLD = preload("res://fonts/Lato-Bold.ttf")
 
 # DESIGN.md section 2 tokens.
-const PAPER = Color("#F7F2E8")        # bg
-const SURFACE = Color("#FFFDF8")      # surface
-const SURFACE_ALT = Color("#E9DFC8")  # surface_alt
-const SURFACE_ALT_HOVER = Color("#D8CBAE")  # surface_alt_hover
-const INK = Color("#1C2A47")          # ink
-const MUTED = Color("#4F5878")        # ink_muted
-const ACCENT = Color("#F2B45B")       # accent
-const ACCENT_INK = Color("#14213D")   # accent_ink
-const ACCENT_PRESSED = Color("#D99A3F")
-const ACCENT_TEXT = Color("#8A5A14")   # amber for text on paper (5.3:1)
-const SUCCESS = Color("#2E7A5A")      # success
-const CORAL = Color("#E8674F")        # coral (celebration tile)
-const FOCUS = Color("#1C2A47")        # focus
-const MINT = Color("#8FD9B6")         # cleared target (celebration pieces)
+const PAPER = Color("#12182F")        # bg: night water
+const SURFACE = Color("#2A3560")      # raised fill on the aim dial
+const SURFACE_ALT = Color("#1F2849")  # secondary button fill, aim dial
+const SURFACE_ALT_HOVER = Color("#33406F")  # hover and pressed fill
+const INK = Color("#FFF4DC")          # text on night water
+const MUTED = Color("#C3C9E2")        # supporting text
+const ACCENT = Color("#FFC163")       # lantern amber, primary button
+const ACCENT_INK = Color("#2A1606")   # text on amber
+const ACCENT_PRESSED = Color("#E8A443")
+const SUCCESS = Color("#FFE3A6")      # celebration spark
+const CORAL = Color("#F08A5D")        # celebration spark
+const FOCUS = Color("#FFF4DC")        # focus ring
+const RIM = Color("#7C6236")          # thin brass rim on controls
+
+## Boards that show the one-line rules above the board.
+const INTRO_BOARDS := 5
 
 var state: Dictionary = {}
 var current: Dictionary = {}
@@ -48,12 +53,20 @@ var aim_label: Label
 var fire_button: Button
 var again_button: Button
 var next_button: Button
+## "Next board" in the main spot after a win; next_button stays in the travel row.
+var onward_button: Button
 var back_button: Button
 var hint_button: Button
 var daily_button: Button
 var daily_label: Label
 var meta_label: Label
 var intro_label: Label
+var scene_art: TextureRect
+## False while the ball is still crossing the board.
+var landed: bool = true
+var _hold_focus: bool = false
+var info_box: Control
+var dial: Control
 ## Copy of the journey state while Today's board is open; empty otherwise.
 var journey_state: Dictionary = {}
 var milestone_line: String = ""
@@ -110,9 +123,15 @@ func _style(button: Button, primary: bool = false) -> void:
     # DESIGN.md section 5: 12 px corners; primary = accent fill, others = surface_alt.
     var normal := StyleBoxFlat.new()
     normal.bg_color = ACCENT if primary else SURFACE_ALT
-    normal.set_corner_radius_all(12)
+    normal.set_corner_radius_all(18)
     normal.content_margin_left = 6
     normal.content_margin_right = 6
+    if primary:
+        normal.border_color = ACCENT_PRESSED
+        normal.border_width_bottom = 4
+    else:
+        normal.border_color = RIM
+        normal.set_border_width_all(1)
     button.add_theme_stylebox_override("normal", normal)
     var raised: StyleBoxFlat = normal.duplicate()
     raised.bg_color = ACCENT_PRESSED if primary else SURFACE_ALT_HOVER
@@ -121,12 +140,14 @@ func _style(button: Button, primary: bool = false) -> void:
     var disabled: StyleBoxFlat = normal.duplicate()
     disabled.bg_color = SURFACE_ALT
     disabled.bg_color.a = 0.55
+    disabled.set_border_width_all(1)
+    disabled.border_color = Color(RIM, 0.5)
     button.add_theme_stylebox_override("disabled", disabled)
     var focus := StyleBoxFlat.new()
     focus.bg_color = Color.TRANSPARENT
     focus.border_color = FOCUS
     focus.set_border_width_all(3)
-    focus.set_corner_radius_all(12)
+    focus.set_corner_radius_all(18)
     button.add_theme_stylebox_override("focus", focus)
     button.add_theme_color_override("font_color", ACCENT_INK if primary else INK)
     button.add_theme_color_override("font_hover_color", ACCENT_INK if primary else INK)
@@ -151,19 +172,28 @@ func _button(value: String, callback: Callable, primary: bool = false) -> Button
     return button
 
 
+## The one main action under the aim dial.
+func _big_button(value: String, callback: Callable) -> Button:
+    var button := _button(value, callback, true)
+    button.custom_minimum_size.y = 60
+    button.add_theme_font_override("font", BODY_BOLD)
+    button.add_theme_font_size_override("font_size", 20)
+    return button
+
+
 func _row() -> HBoxContainer:
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 9)
     return row
 
 
-## Display face for the headline: a system sans in bold (DESIGN.md section 3, Title).
+## Display face for the board name (DESIGN.md section 3, Title).
 func _title(value: String) -> Label:
     var label := _text(value, 29, INK)
-    var font := SystemFont.new()
-    font.font_names = PackedStringArray(["Avenir Next", "Roboto", "sans-serif"]) # z4: not ui
-    font.font_weight = 700
-    label.add_theme_font_override("font", font)
+    var face := FontVariation.new()
+    face.base_font = TITLE_FONT
+    face.variation_opentype = {"wght": 650}
+    label.add_theme_font_override("font", face)
     return label
 
 
@@ -197,85 +227,55 @@ func _quiet_button(value: String, callback: Callable) -> Button:
     return button
 
 
-func _divider() -> ColorRect:
-    var line := ColorRect.new()
-    var tone := MUTED
-    tone.a = 0.35
-    line.color = tone
-    line.custom_minimum_size = Vector2(1, 0)
-    line.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    return line
-
-
-## A paired segmented control: Rotate (5 degrees) or Nudge (1 degree), left and right.
-func _aim_group(turn: bool) -> VBoxContainer:
-    var group := VBoxContainer.new()
-    group.add_theme_constant_override("separation", 4)
-    group.add_child(_text(tr("Rotate") if turn else tr("Nudge"), 16, MUTED))
+## The aim dial: big turn, small turn, the angle, small turn, big turn, in one row.
+func _aim_dial() -> PanelContainer:
     var track := PanelContainer.new()
     var fill := StyleBoxFlat.new()
     fill.bg_color = SURFACE_ALT
-    fill.set_corner_radius_all(12)
-    fill.set_content_margin_all(3)
+    fill.border_color = RIM
+    fill.set_border_width_all(1)
+    fill.set_corner_radius_all(18)
+    fill.set_content_margin_all(4)
     track.add_theme_stylebox_override("panel", fill)
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 0)
     track.add_child(row)
-    var step: float = 5.0 if turn else 1.0
-    var names: Array = ["Rotate left", "Rotate right"] if turn else ["Nudge left", "Nudge right"]
-    var deltas: Array = [-step, step]
-    for i in range(2):
-        if i == 1:
-            row.add_child(_divider())
-        row.add_child(_segment(names[i], deltas[i], turn))
-    group.add_child(track)
-    return group
+    row.add_child(_segment("Rotate left", -5.0, true))
+    row.add_child(_segment("Nudge left", -1.0, false))
+    aim_label = _text("", 20, INK, true)
+    aim_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    aim_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    aim_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    row.add_child(aim_label)
+    row.add_child(_segment("Nudge right", 1.0, false))
+    row.add_child(_segment("Rotate right", 5.0, true))
+    return track
 
 
 func _segment(value: String, delta: float, turn: bool) -> Button:
     var button := Button.new()
-    # The visible word is short; the screen-reader name keeps the full "Rotate left" form.
-    button.text = tr("Left") if delta < 0.0 else tr("Right")
     button.accessibility_name = tr(value)
     var step_text: String = tr("Adjust the shot by %s degree") if absf(delta) == 1.0 \
         else tr("Adjust the shot by %s degrees")
     button.accessibility_description = step_text % str(delta)
-    button.custom_minimum_size = Vector2(0, 54)
-    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.custom_minimum_size = Vector2(56, 56)
     button.focus_mode = Control.FOCUS_ALL
-    button.add_theme_font_size_override("font_size", 16)
-    # Left margin clears the drawn arrow; the right margin stays small so the text fits.
-    _quiet_style(button, SURFACE, 9, 34, 6)
+    _quiet_style(button, SURFACE, 14, 6, 6)
     button.set_meta("aim_step", delta)
     button.pressed.connect(_turn.bind(delta))
     button.pressed.connect(func() -> void: motion.press(button))
     # The arrow or chevron is drawn, not a font glyph, so it renders the same everywhere.
     var glyph := Control.new()
     glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    glyph.anchor_top = 0.5
-    glyph.anchor_bottom = 0.5
-    glyph.offset_left = 10.0
-    glyph.offset_right = 32.0
+    glyph.set_anchors_preset(Control.PRESET_CENTER)
+    glyph.offset_left = -11.0
+    glyph.offset_right = 11.0
     glyph.offset_top = -11.0
     glyph.offset_bottom = 11.0
     button.add_child(glyph)
     glyph.draw.connect(_draw_glyph.bind(glyph, turn, delta))
-    # Keep the drawn arrow just left of the centred word, not pinned to the button edge.
-    button.resized.connect(_place_glyph.bind(button, glyph))
     aim_buttons.append(button)
     return button
-
-
-func _place_glyph(button: Button, glyph: Control) -> void:
-    var font: Font = button.get_theme_font("font")
-    var size_px: int = button.get_theme_font_size("font_size")
-    var text_width: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-    # Content area: 34 px left margin (room for the arrow), 6 px right margin.
-    var centre: float = (34.0 + button.size.x - 6.0) * 0.5
-    var right: float = maxf(32.0, centre - text_width * 0.5 - 10.0)
-    glyph.offset_left = right - 22.0
-    glyph.offset_right = right
 
 
 ## Rotate:a 160-degree arc with its arrowhead on the side the aim moves to.
@@ -323,6 +323,8 @@ func _motion_toggle() -> CheckButton:
     focus.set_border_width_all(3)
     focus.set_corner_radius_all(12)
     toggle.add_theme_stylebox_override("focus", focus)
+    toggle.add_theme_icon_override("checked", preload("res://assets/art/switch-on.svg"))
+    toggle.add_theme_icon_override("unchecked", preload("res://assets/art/switch-off.svg"))
     toggle.button_pressed = motion.reduced_motion
     toggle.toggled.connect(_set_reduced_motion)
     return toggle
@@ -347,66 +349,69 @@ func _build_ui() -> void:
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
     add_child(scroll)
 
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    margin.add_theme_constant_override("margin_left", 18)
-    margin.add_theme_constant_override("margin_right", 18)
-    margin.add_theme_constant_override("margin_top", 22)
+    margin.add_theme_constant_override("margin_left", 16)
+    margin.add_theme_constant_override("margin_right", 16)
+    margin.add_theme_constant_override("margin_top", 10)
     margin.add_theme_constant_override("margin_bottom", 24)
-    scroll.add_child(margin)
+    var page := VBoxContainer.new()
+    page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    page.add_theme_constant_override("separation", 0)
+    scroll.add_child(page)
+    page.add_child(_scene_banner())
+    page.add_child(margin)
 
     var column := VBoxContainer.new()
     column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    # Header: eyebrow, headline and lede form the app's opening block.
-    var header := VBoxContainer.new()
-    header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    header.add_theme_constant_override("separation", 6)
-    column.add_child(header)
-    header.add_child(_text("QUIET SHOT  /  MAKE ONE GOOD DECISION", 16, ACCENT_TEXT))
-    header.add_child(_title("One shot. Clear them all."))
-    intro_label = _text("", 16, MUTED)
-    header.add_child(intro_label)
-
-    # Board info: the board heading and one muted meta line (chapter, badges, next goal).
+    # The board's name is the headline; one muted line gives its number and chapter.
     var board_info := VBoxContainer.new()
     board_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    board_info.add_theme_constant_override("separation", 4)
+    board_info.add_theme_constant_override("separation", 2)
     column.add_child(board_info)
-    heading = _text("", 16, INK)
+    heading = _title("")
     board_info.add_child(heading)
     meta_label = _text("", 16, MUTED)
     board_info.add_child(meta_label)
+    intro_label = _text("", 16, INK)
+    board_info.add_child(intro_label)
 
     board = ShotBoard.new()
     board.custom_minimum_size = Vector2(0, 352)
     board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     board.mouse_filter = Control.MOUSE_FILTER_STOP
     board.clip_contents = true
-    board.accessibility_name = tr("Ricochet puzzle with launch point, targets, and mirrors")
+    board.accessibility_name = tr("Ricochet puzzle with launch point, lanterns, and mirrors")
     board.accessibility_description = tr("Tap or drag to aim. Use the angle buttons for fine aim, then press Fire.")
     board.angle_changed.connect(_aim_changed)
+    board.arrived.connect(_on_arrived)
     column.add_child(board)
+    info_box = board_info
+    for part in [column, board_info, scroll]:
+        part.resized.connect(_fit_board.bind(column, scroll))
 
-    aim_label = _text("", 16, INK, true)
-    column.add_child(aim_label)
+    dial = _aim_dial()
+    column.add_child(dial)
+    dial.resized.connect(_fit_board.bind(column, scroll))
     # The shot is the first action under the readout, so it is on the first screen.
-    fire_button = _button("Fire once", _fire, true)
-    fire_button.custom_minimum_size.y = 60
+    fire_button = _big_button("Fire once", _fire)
     column.add_child(fire_button)
-    # Rotate (5 degrees) and Nudge (1 degree) are paired segmented controls. Each
-    # segment is at least 54 px tall, so the group fits a phone even with Larger text.
-    column.add_child(_aim_group(true))
-    column.add_child(_aim_group(false))
-
     hint_button = _quiet_button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows which way to turn the aim. Press again to move the aim one step.")
     column.add_child(hint_button)
+
+    again_button = _big_button("Adjust & retry", _retry)
+    column.add_child(again_button)
+    column.move_child(again_button, fire_button.get_index() + 1)
+    onward_button = _big_button("Next board", _onward)
+    column.add_child(onward_button)
+    column.move_child(onward_button, fire_button.get_index() + 1)
 
     status = _text("", 18, INK, true)
     column.add_child(status)
@@ -415,8 +420,6 @@ func _build_ui() -> void:
     shot_log_label = _text("", 16, MUTED, true)
     column.add_child(shot_log_label)
 
-    again_button = _button("Adjust & retry", _retry)
-    column.add_child(again_button)
 
     var travel := _row()
     back_button = _button("Previous", _previous)
@@ -434,20 +437,67 @@ func _build_ui() -> void:
     column.add_child(_text("Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.", 16, MUTED))
 
 
+## The board fills the width of a phone and grows on a tablet, but leaves room for the controls.
+## The header scene and the board share what is left of the screen after the board's name, the
+## aim dial and the main action, so the shot can be fired without scrolling.
+func _fit_board(column: Control, scroll: Control) -> void:
+    var tall: float = scroll.size.y
+    var scene_tall: float = clampf(column.size.x * 0.3, tall * 0.09, tall * 0.14)
+    scene_art.custom_minimum_size.y = scene_tall
+    var taken: float = scene_tall + 10.0 + info_box.size.y + dial.size.y + 60.0 + 12.0 * 4.0
+    board.custom_minimum_size.y = clampf(minf(column.size.x, tall - taken), 352.0, 560.0)
+
+
+## The painted harbour at the time of day of the current chapter, fading into the page.
+func _scene_banner() -> TextureRect:
+    scene_art = TextureRect.new()
+    scene_art.custom_minimum_size = Vector2(0, 116)
+    scene_art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scene_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    scene_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    scene_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var ramp := Gradient.new()
+    ramp.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+    ramp.colors = PackedColorArray([Color(PAPER, 0.0), Color(PAPER, 0.0), PAPER])
+    var fade := GradientTexture2D.new()
+    fade.gradient = ramp
+    fade.fill_from = Vector2(0, 0)
+    fade.fill_to = Vector2(0, 1)
+    var veil := TextureRect.new()
+    veil.texture = fade
+    veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    scene_art.add_child(veil)
+    veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    return scene_art
+
+
 func _load_level() -> void:
     current = Factory.make(state["level"])
     result = {}
     milestone_line = ""
     shot_log = []
     HintLog.reset_pending()
+    landed = true
+    _hold_focus = false
+    var phase: int = Look.phase_of(Chapters.index_of(int(state["level"]) + 1))
+    if phase != board.phase:
+        board.set_phase(phase)
+        scene_art.texture = Look.scene(phase)
     board.set_board(current, state["angle"])
     _refresh()
 
 
 func _aim_changed(degrees: float) -> void:
     Progress.set_angle(state, degrees)
-    aim_label.text = _aim_readout()
+    _show_aim()
     board.accessibility_description = _board_description()
+
+
+## The dial shows the angle; a screen reader hears the direction in words.
+func _show_aim() -> void:
+    aim_label.text = tr("Aim %d°") % roundi(absf(float(state["angle"])))
+    aim_label.accessibility_name = _aim_readout()
 
 
 ## Plain-words readout of the launch direction, for example "Aim: 34° up and to the right".
@@ -566,25 +616,73 @@ func _fire() -> void:
             Daily.record_solve(Daily.today())
         else:
             milestone_line = Milestones.record(str(int(state["level"])), Factory.COUNT)
-    board.show_result(result)
-    # Result is already final; motion only settles the board visually.
-    motion.pop(board, 0.35)
-    if bool(result["won"]):
-        motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, CORAL])
+    # The result is already final and saved; the ball's flight only shows it. Every word, count
+    # and button waits for the ball, so nothing gives the ending away.
     _save()
+    landed = false
+    _hold_focus = fire_button.has_focus()
+    hint_button.disabled = true
+    motion.pop(board, 0.35)
+    board.show_result(result, not motion.reduced_motion)
+
+
+## One main action at a time: fire, then (once the ball has landed) go on or try again.
+func _show_main_action() -> void:
+    var won: bool = bool(result.get("won", false))
+    fire_button.visible = result.is_empty()
+    onward_button.visible = won
+    again_button.visible = not result.is_empty() and not won
+    onward_button.text = "Next board"
+    if _in_daily():
+        onward_button.text = "Back to my boards"
+    elif next_button.disabled:
+        onward_button.text = "Today's board"  # the last board is solved
+    onward_button.accessibility_name = tr(onward_button.text)
+
+
+## Keyboard and screen-reader focus moves with the main action.
+func _focus_main_action() -> void:
+    for button in [fire_button, onward_button, again_button]:
+        if button.visible and not button.disabled:
+            button.grab_focus()
+            return
+
+
+func _on_arrived() -> void:
+    landed = true
     _refresh()
+    if _hold_focus:
+        _focus_main_action()
+    _hold_focus = false
+    if bool(result.get("won", false)):
+        motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, CORAL])
+
+
+func _onward() -> void:
+    var keep_focus: bool = onward_button.has_focus()
+    if _in_daily():
+        _leave_daily()
+    elif next_button.disabled:
+        _enter_daily()
+    else:
+        _next()
+    if keep_focus:
+        _focus_main_action()
 
 
 func _retry() -> void:
-    if result.is_empty():
+    if result.is_empty() or not landed:
         return
+    var keep_focus: bool = again_button.has_focus()
     result = {}
     board.reset_result()
     _refresh()
+    if keep_focus:
+        _focus_main_action()
 
 
 func _next() -> void:
-    if _in_daily() or not Progress.can_advance(state, bool(result.get("won", false))):
+    if not landed or _in_daily() or not Progress.can_advance(state, bool(result.get("won", false))):
         return
     Progress.set_level(state, state["level"] + 1)
     _save()
@@ -606,12 +704,12 @@ func _count_phrase(count: int, singular: String, plural: String) -> String:
     return tr(singular) if count == 1 else tr(plural) % count
 
 
-## Lede under the headline. The mirror sentence is shown only when this board has a mirror.
+## One line above the board. The mirror sentence is shown only when this board has a mirror.
 func _intro_text() -> String:
     var mirrors: Array = current.get("mirrors", [])
-    var parts: Array[String] = [tr("Aim the ball through the round targets.")]
+    var parts: Array[String] = [tr("Aim the ball of light through every lantern.")]
     if not mirrors.is_empty():
-        parts.append(tr("Cream bars reflect it."))
+        parts.append(tr("Brass mirrors reflect it."))
     parts.append(tr("No timer."))
     return " ".join(parts)
 
@@ -619,12 +717,13 @@ func _intro_text() -> String:
 func _refresh() -> void:
     var daily: bool = _in_daily()
     intro_label.text = _intro_text()
+    # The rules line helps on the first boards; later the space goes to the board.
+    intro_label.visible = int(state["level"]) < INTRO_BOARDS
     board.accessibility_description = _board_description()
     shot_log_label.text = ShotLog.line(shot_log)
     shot_log_label.visible = not shot_log_label.text.is_empty()
-    heading.text = tr("BOARD %d OF %d  •  %s") % [state["level"] + 1, Factory.COUNT, current["name"]]
-    if daily:
-        heading.text = tr("TODAY'S BOARD  •  %s") % current["name"]
+    heading.text = tr("Today's board · %s") % current["name"] if daily \
+        else tr("Board %d · %s") % [state["level"] + 1, current["name"]]
     # One muted meta line: the chapter (journey only), then the badges and the next goal.
     var meta: Array[String] = []
     if not daily:
@@ -638,12 +737,13 @@ func _refresh() -> void:
     daily_button.accessibility_description = tr("Returns to your place in the journey. Does not change your progress.") \
         if daily else tr("Plays the same board as everyone today. Does not change your progress.")
     daily_label.text = Daily.status_text(Daily.today())
-    aim_label.text = _aim_readout()
+    _show_aim()
     fire_button.disabled = not result.is_empty()
     again_button.disabled = result.is_empty()
     next_button.disabled = daily or not Progress.can_advance(state, bool(result.get("won", false)))
     back_button.disabled = daily or state["level"] <= 0
     hint_button.disabled = bool(result.get("won", false))
+    _show_main_action()
 
     if result.is_empty():
         status.text = "Plan your shot"
@@ -652,7 +752,7 @@ func _refresh() -> void:
     var cleared: int = int(result["cleared"])
     var total: int = int(result["total"])
     if result["won"]:
-        status.text = tr("The target is cleared.") if total == 1 else tr("All %d targets cleared.") % total
+        status.text = tr("The lantern is lit.") if total == 1 else tr("All %d lanterns lit.") % total
         var note: String = HintLog.solved_note(_level_key())
         if not note.is_empty():
             status.text += " " + note
@@ -661,11 +761,11 @@ func _refresh() -> void:
         if not daily and Chapters.is_last_in_chapter(int(state["level"]) + 1, Factory.COUNT):
             status.text += " " + tr("Chapter complete: %s.") % Chapters.name_of(int(state["level"]) + 1)
         var bounces: int = int(result["reflections"])
-        detail.text = tr("The ball passed through every target.") if bounces == 0 \
-            else _count_phrase(bounces, "The ball bounced off 1 mirror and passed through every target.",
-                "The ball bounced off %d mirrors and passed through every target.")
+        detail.text = tr("The ball passed through every lantern.") if bounces == 0 \
+            else _count_phrase(bounces, "The ball bounced off 1 mirror and passed through every lantern.",
+                "The ball bounced off %d mirrors and passed through every lantern.")
     else:
-        status.text = tr("%d of 1 target cleared") % cleared if total == 1 else tr("%d of %d targets cleared") % [cleared, total]
+        status.text = tr("%d of 1 lantern lit") % cleared if total == 1 else tr("%d of %d lanterns lit") % [cleared, total]
         detail.text = "The amber line shows where the ball went. Adjust the angle and try again."
 
 
@@ -678,7 +778,7 @@ func _save() -> void:
 
 
 func _copy_challenge() -> void:
-    var message: String = tr("Quiet Shot — can you clear every target on board %d?") % (state["level"] + 1)
+    var message: String = tr("Quiet Shot — can you light every lantern on board %d?") % (state["level"] + 1)
     if OS.has_feature("web"):
         var base: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
         if typeof(base) == TYPE_STRING and str(base).begins_with("http"):
