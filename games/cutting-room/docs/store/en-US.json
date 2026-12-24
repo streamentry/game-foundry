@@ -10,16 +10,16 @@
     "subtitle": "Merge story beats into a film",
     "description": "Slide story beats across a 4 by 4 film timeline. Two beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage. Two Montages cut to black and both leave the board.\n\nSwipe, or use the arrow buttons, to slide every beat toward one edge. Undo is unlimited. When no swipe changes the board, the film wraps into a poster with a genre, a title and a star rating. Share copies the poster as plain text.\n\nNo timer, account or ads. No network is needed to play. Configured native releases send minimal first-party usage statistics to count monthly active devices; turn them off in Settings. Your progress and text size stay on this device.",
     "keywords": "merge,puzzle,film,story,recipe,slide,swipe,offline,logic,quiet",
-    "support_url": null,
-    "privacy_policy_url": null
+    "support_url": "https://runlumi.app/games/cutting-room/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/"
   },
   "google_play": {
     "title": "Cutting Room",
     "short_description": "Slide story beats together to cut a film, one swipe at a time.",
     "full_description": "Slide story beats across a 4 by 4 film timeline. Two beats merge only when the recipe book pairs them, or when they are two identical base beats, which make a Montage. Two Montages cut to black and both leave the board.\n\nSwipe, or use the arrow buttons, to slide every beat toward one edge. Undo is unlimited. When no swipe changes the board, the film wraps into a poster with a genre, a title and a star rating. Share copies the poster as plain text.\n\nNo timer, account or ads. No network is needed to play. Configured native releases send minimal first-party usage statistics to count monthly active devices; turn them off in Settings. Your progress and text size stay on this device.",
-    "support_url": null,
-    "privacy_policy_url": null,
-    "support_email": null
+    "support_url": "https://runlumi.app/games/cutting-room/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
     "bundle_id": "com.streamentry.cuttingroom",

@@ -69,6 +69,29 @@ class StoreMasterSyncTests(unittest.TestCase):
                 bad.append(f"{slug}: {cat}")
         self.assertEqual(bad, [])
 
+    def test_all_store_masters_have_canonical_urls_and_email(self):
+        issues = []
+        for master_path in sorted((ROOT / "games").glob("*/docs/store/en-US.json")):
+            slug = master_path.parents[2].name
+            if slug == "evergrove":
+                continue
+            master = json.loads(master_path.read_text(encoding="utf-8"))
+            expected_sup = f"https://runlumi.app/games/{slug}/"
+            expected_priv = "https://runlumi.app/games/privacy/"
+            ap = master.get("apple") or {}
+            gp = master.get("google_play") or {}
+            if ap.get("support_url") != expected_sup:
+                issues.append(f"{slug}: apple.support_url={ap.get('support_url')!r}")
+            if ap.get("privacy_policy_url") != expected_priv:
+                issues.append(f"{slug}: apple.privacy_policy_url={ap.get('privacy_policy_url')!r}")
+            if gp.get("support_url") != expected_sup:
+                issues.append(f"{slug}: google_play.support_url={gp.get('support_url')!r}")
+            if gp.get("privacy_policy_url") != expected_priv:
+                issues.append(f"{slug}: google_play.privacy_policy_url={gp.get('privacy_policy_url')!r}")
+            if gp.get("support_email") != "hi@mosselora.com":
+                issues.append(f"{slug}: google_play.support_email={gp.get('support_email')!r}")
+        self.assertEqual(issues, [])
+
 
 if __name__ == "__main__":
     unittest.main()

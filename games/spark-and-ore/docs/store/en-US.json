@@ -10,16 +10,16 @@
     "subtitle": "Reactions beat simple adding",
     "description": "Slide the tiles on a 4×4 board. Tiles that meet can react instead of simply adding up.\n\nWood and Fire make Charcoal, and the Wood beside it catches fire. Water and Fire make Steam, which fades after one more move. Water and Lightning make Shock, which clears the Water beside it. Iron and Fire make Steel. Iron and Lightning make a Lodestone: on your next swipe, Iron and Steel in its row or column are pulled toward it, then it becomes Steel. Wood and Water make a Sapling, which grows into Wood after three moves. Steel and Charcoal make a Tool, and identical forge goods merge up to Wonder. Other pairs bump and stay where they are.\n\nThe game is endless and has no timer. It ends only when no swipe changes the board. Undo is unlimited, and Restart asks before it clears the board. Text size can be set to 100%, 125% or 150%, and Reduce motion sits beside it under the arrows. How to play lists every reaction.\n\nPlays offline. No ads, no account. Progress stays on this device. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "reaction,element,merge,slide,puzzle,logic,offline,calm,forge,undo,tiles,sliding",
-    "support_url": null,
-    "privacy_policy_url": null
+    "support_url": "https://runlumi.app/games/spark-and-ore/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/"
   },
   "google_play": {
     "title": "Spark & Ore",
     "short_description": "Slide elements that react when they meet, one calm move at a time.",
     "full_description": "Slide the tiles on a 4×4 board. Tiles that meet can react instead of simply adding up.\n\nWood and Fire make Charcoal, and the Wood beside it catches fire. Water and Fire make Steam, which fades after one more move. Water and Lightning make Shock, which clears the Water beside it. Iron and Fire make Steel. Iron and Lightning make a Lodestone: on your next swipe, Iron and Steel in its row or column are pulled toward it, then it becomes Steel. Wood and Water make a Sapling, which grows into Wood after three moves. Steel and Charcoal make a Tool, and identical forge goods merge up to Wonder. Other pairs bump and stay where they are.\n\nThe game is endless and has no timer. It ends only when no swipe changes the board. Undo is unlimited, and Restart asks before it clears the board. Text size can be set to 100%, 125% or 150%, and Reduce motion sits beside it under the arrows. How to play lists every reaction.\n\nPlays offline. No ads, no account. Progress stays on this device. Sends anonymous usage statistics, which you can turn off in Settings.",
-    "support_url": null,
-    "privacy_policy_url": null,
-    "support_email": null
+    "support_url": "https://runlumi.app/games/spark-and-ore/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "support_email": "hi@mosselora.com"
   },
   "release_decisions": {
     "bundle_id": "com.streamentry.sparkandore",
