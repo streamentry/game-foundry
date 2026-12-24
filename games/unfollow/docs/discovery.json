@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "unfollow",
+  "stage": "draft",
+  "player_job": "Take a calm 60-second walk through a fictional night-market street where people put their phones away to follow you, then tap Let go to send them on their own way, offline with no ads or account.",
+  "distinctness": "Our only 60-second night-market crowd-and-release walking game (gentle pace, reduced effects, sound toggle, high-attention notch/stripe cue and running released count); differs from our logic, word, board and merge titles. Original fictional street art and audio; no real brands, people or social networks.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'calm night market walk' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "calm night market walk",
+      "secondary_queries": [
+        "quiet crowd walking game",
+        "60 second relaxing game",
+        "offline calm street walk"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/unfollow/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "calm night market walk",
+      "secondary_queries": [
+        "quiet crowd walking game",
+        "60 second relaxing game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/unfollow/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/unfollow/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "60-second crowd walk and Let go mechanic with attention cue notch/stripes, local settings store, i18n, layout and playtest checks",
+      "build_evidence": "games/unfollow/scripts/",
+      "test_evidence": "games/unfollow/tests/test_crowd.gd, test_routes.gd, test_attention_cue.gd, test_edges.gd, test_feel.gd, test_i18n.gd, test_layout.gd, test_local_store.gd, test_playtest.gd, test_render.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/unfollow/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

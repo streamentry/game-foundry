@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "slowstep",
+  "stage": "draft",
+  "player_job": "Tap Step in rhythm to paint six ink landscapes across Short, Medium or Long walks and save every finished painting to an on-device gallery, offline with no scores, ads or sensors.",
+  "distinctness": "Our only rhythm-and-ink-painting walking game (MM-009: six named landscapes, numbered seal stamps, High contrast mode and no scores or rankings); differs from our puzzle, word, board and arcade titles. Original brush art and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'ink painting walking game' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "ink painting walking game",
+      "secondary_queries": [
+        "calm step rhythm art",
+        "landscape gallery game offline",
+        "no score relaxing game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/slowstep/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "ink painting walking game",
+      "secondary_queries": [
+        "calm step rhythm art",
+        "landscape gallery game offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/slowstep/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/slowstep/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Six named ink landscapes with numbered walk seals, gallery persistence, high contrast mode, copy and layout checks",
+      "build_evidence": "games/slowstep/scripts/",
+      "test_evidence": "games/slowstep/tests/test_landscapes.gd, test_walks.gd, test_seal.gd, test_step_stable.gd, test_rules.gd, test_progress.gd, test_contrast.gd, test_contrast_mode.gd, test_copy.gd, test_fold.gd, test_layout.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/slowstep/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "second-arrow",
+  "stage": "draft",
+  "player_job": "Tap Second Arrows before they reach the centre of the ridge across sixty calm stages with Slow or Normal pace, text size and reduced motion, offline with no ads or account.",
+  "distinctness": "Our only First/Second Arrow reaction puzzle (MM-002: 60 original stages pairing unavoidable First Arrows with optional Absorb/Dodge and tappable Second Arrows); differs from our logic, word, board and flying titles. Original art and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'calm arrow tap game' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "calm arrow tap game",
+      "secondary_queries": [
+        "slow pace reaction game",
+        "ridge arrow puzzle offline",
+        "one button focus game"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/second-arrow/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "calm arrow tap game",
+      "secondary_queries": [
+        "slow pace reaction game",
+        "ridge arrow puzzle offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/second-arrow/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/second-arrow/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Sixty original arrow stages with milestone tracking, stage plan, progress persistence, contrast and layout checks",
+      "build_evidence": "games/second-arrow/scripts/",
+      "test_evidence": "games/second-arrow/tests/test_levels.gd, test_rules.gd, test_milestones.gd, test_stage_plan.gd, test_progress.gd, test_contrast.gd, test_fold.gd, test_layout.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/second-arrow/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
