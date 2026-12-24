@@ -100,8 +100,20 @@ class DiscoveryContractTests(unittest.TestCase):
 
     def test_all_manifests_pass_technical_preflight(self):
         rows = module.build_evidence_report(ROOT)
-        self.assertGreaterEqual(len(rows), 27)
+        self.assertGreaterEqual(len(rows), 85)
         failing = {r["slug"]: r["preflight_errors"] for r in rows if r["preflight_errors"]}
+        self.assertEqual(failing, {})
+
+    def test_every_store_ready_game_has_discovery_manifest(self):
+        store_ready = sorted(
+            p.parent.parent.parent.name
+            for p in (ROOT / "games").glob("*/docs/store/en-US.json")
+        )
+        self.assertGreaterEqual(len(store_ready), 85)
+        rows_by_slug = {r["slug"]: r for r in module.build_evidence_report(ROOT)}
+        missing = [slug for slug in store_ready if slug not in rows_by_slug]
+        self.assertEqual(missing, [], f"store-ready games missing docs/discovery.json: {missing}")
+        failing = {slug: rows_by_slug[slug]["preflight_errors"] for slug in store_ready if rows_by_slug[slug]["preflight_errors"]}
         self.assertEqual(failing, {})
 
 
