@@ -15,6 +15,7 @@ const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 const GardenMap = preload("res://scripts/garden_map.gd")
 const GardenThumb = preload("res://scripts/garden_thumb.gd")
+const BigGardens = preload("res://scripts/big_gardens.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
@@ -76,6 +77,10 @@ var map_prev_chapter: Button
 var map_next_chapter: Button
 ## Chapter shown by the garden map. Browsing it never changes the saved journey.
 var map_chapter: int = 0
+## The endless larger boards, a screen of their own above the journey.
+var big_gardens: BigGardens
+var big_button: Button
+var journey_view: ScrollContainer
 var motion := Motion.new()
 ## Mown-stripe texture for unclaimed lawn squares, built once from code (no image file).
 var _lawn_texture: Texture2D
@@ -100,6 +105,8 @@ func _ready() -> void:
     # A player who closed the app mid-daily comes back to today's board (G7).
     if DailyBoard.was_open(Daily.today()):
         _toggle_daily()
+    if big_gardens.was_open():
+        _open_big()
 
 
 func _linked_level() -> int:
@@ -223,6 +230,7 @@ func _build_view() -> void:
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    journey_view = scroll
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -290,6 +298,9 @@ func _build_view() -> void:
     actions.add_child(hint_button)
     actions.add_child(restart_button)
     column.add_child(actions)
+    big_button = _button("Big gardens", _open_big, KIND_OUTLINE)
+    big_button.accessibility_description = tr("Endless larger gardens. Does not change your progress.")
+    column.add_child(big_button)
 
     # Quiet text navigation: wraps onto a second line rather than squeezing the labels.
     var navigate := HFlowContainer.new()
@@ -324,6 +335,16 @@ func _build_view() -> void:
 
 
     _build_map()
+    big_gardens = BigGardens.attach(self)
+    big_gardens.closed.connect(_close_big)
+
+
+func _open_big() -> void:
+    big_gardens.open()
+
+
+func _close_big() -> void:
+    big_button.grab_focus()
 
 
 ## The garden map sits above the board, so its own controls get the taps while it is open.

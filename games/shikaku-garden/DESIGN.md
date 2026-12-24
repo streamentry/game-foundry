@@ -316,3 +316,14 @@ written under `games/`, and `--out PATH` writes JSON only to a path the caller g
 names from the 17 spare entries of `NAME_POOL`; boards past those carry no name. The last line of the run is
 `FRESH shikaku-garden seed=777 made=20 verified=20 shipped_duplicates=0 seconds=96.6`; the exit code is 0 only
 when made == verified == count. The default run (no `--fresh`) still writes the same `level_factory.gd`.
+
+## Big gardens (2026-12-25)
+
+**Why:** Apple rejected 1.0.0 under guideline 4.2 (not enough content and features). The desk audit of 2026-12-01 found that players of the leading apps complain, after ads, about repeated levels and boards with no logical path.
+
+- **Signature moment:** a finished rectangle becomes a planted bed with sprouts. When the last one is laid, the whole garden flowers in a wave from the top left (1.1 s; at once with Reduce motion).
+- **Signature interaction:** the badge beside the drag counts the squares ("3 × 2 = 6") and gains a tick when the rectangle fits, so nobody has to count squares.
+- **Unconventional choice:** the levels are named for the reasoning they need, not for size or time, and a hint states that reasoning first. The board accepts any legal rectangle, right or wrong, so trying until something sticks does not solve it.
+- **Fit:** never more than nine columns, so squares stay at least 44 px at the 414 px design width. Larger gardens grow taller, not smaller.
+- **Colours:** the bed fills of the garden map, each with one flower colour. Numbers always sit on a pale stone, so they never depend on the bed colour. Flowers are decoration and carry no meaning.
+- **Text while playing:** 14 words at most, not counting the status line; rules, key and "Why the last hint works" are behind "?".

@@ -7,7 +7,7 @@
   "commit": null,
   "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-23T12:45:22+07:00",
+  "updated_at": "2026-12-25T04:24:05+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
@@ -15,7 +15,7 @@
       "store_id": "6840299526",
       "reason_code": "rejected",
       "reason": "Guideline 4.2 Minimum Functionality (2026-12-16): not enough content and features.",
-      "next_action": "Add substantial content or merge it into another game. Hold the resubmission until the owner answers the 4.3 stop.",
+      "next_action": "In progress on branch mau/20261225-shikaku-big-gardens: the endless Big gardens mode (three sizes, three levels, drag, reasoned hints). Still needed: in-game languages, return nudges and the native review request, listing text and new screenshots, a device run, a signed build and the release checks. Then ask the owner before resubmitting this game.",
       "owner_action_required": true,
       "retry_after": null,
       "checked_at": "2026-12-23T12:45:22+07:00"

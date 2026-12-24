@@ -12,6 +12,16 @@
 
 Hosted Web exports support `?level=3` for a reproducible specific garden; the **Copy this challenge** button prepares the level link if running over HTTP(S). A downloaded build or localhost URL is not a public share link.
 
+## Big gardens
+
+An endless second mode (button **Big gardens**): 8 × 8, 8 × 10 and 9 × 12 gardens at three levels.
+
+- **Made on the device** from size, level and number (`scripts/big_factory.gd`), so garden 12 is the same on every phone.
+- **Never a guess:** `scripts/big_solver.gd` uses three rules. *Gentle* needs only "one rectangle left"; *Steady* also needs "only this number can reach that square"; *Deep* also needs "every way to lay this number covers these squares". A garden is used only when deduction finishes it and its level's rule is needed, so it has one answer.
+- **Play:** drag from corner to corner, tap two corners, or use arrow keys and Enter. A new rectangle replaces those it overlaps; a tap lifts one.
+- **Saves:** each size and level keeps its own open garden in `user://big_gardens.json`, apart from the journey.
+- Changing the generator changes every garden: raise `RECIPE`, which drops saved rectangles but keeps the numbers.
+
 ## Verification
 
 ```bash

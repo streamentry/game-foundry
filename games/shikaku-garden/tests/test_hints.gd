@@ -97,7 +97,7 @@ func _run() -> void:
     for i in range(4):
         await process_frame
     var buttons := scene.find_children("*", "Button", true, false).filter(
-        func(b: Button) -> bool: return b.text == "Hint")
+        func(b: Button) -> bool: return b.text == "Hint" and b.is_visible_in_tree())
     expect(buttons.size() == 1, "one Hint button")
     if buttons.size() == 1:
         var hint_button: Button = buttons[0]
