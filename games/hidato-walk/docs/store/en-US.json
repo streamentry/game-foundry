@@ -30,7 +30,7 @@
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
     "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
-    "automatic_release": "requested",
+    "automatic_release": "AFTER_APPROVAL",
     "audience_fit_45_plus": "unknown",
     "apple_id": "6840299321",
     "play_app_id": "4975776348739790862"
