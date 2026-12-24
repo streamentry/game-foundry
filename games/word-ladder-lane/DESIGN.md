@@ -8,84 +8,57 @@ A warm, unhurried word puzzle for competent adults: each rung is a small, checka
 
 **Three adjectives:** warm · wooden · legible.
 
-**Signature interaction:** tap a cream word card; the new rung lifts into the ladder with a settle, and the single letter that changed glows gold. Reaching the goal sweeps the whole ladder from the bottom rung to the top.
+**Signature interaction:** tap a cream word card; the new rung lifts into the ladder with a settle, and the single letter that changed turns poppy red. Reaching the goal sweeps the whole ladder from the bottom rung to the top.
 
-## 2. Colour tokens
+## 2. Look and color tokens
 
-Derived from `icon.png`: brown ground, wooden rails, cream letter tiles, gold for the changed letter.
+**A country lane as a folk-art print.** The ladder stands on a green hill: START at the foot, GOAL at the top, beside a red-roofed cottage. Reaching the goal turns the picture to golden evening with the cottage lit. The art is original, made for this game with Codex's built-in image generation on 2026-12-24; sources in [assets/art/SOURCES.md](assets/art/SOURCES.md).
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#66401F` | Full-screen ground (warm brown) |
-| `rail` | `#C68B4F` | Ladder rails and frame edge (decorative only) |
-| `frame` | `#4E2E15` | Ladder panel fill behind the tiles |
-| `surface` | `#FBF3E0` | Cream letter tiles, choice cards, body text on `bg` |
-| `surface_alt` | `#F1E3C4` | Empty tiles, captions on `frame`, secondary explanation |
-| `ink` | `#3B2212` | Text and letters on `surface` |
-| `ink_muted` | `#6E4A2E` | Empty-slot outlines and blank letters on `surface_alt` |
-| `accent` | `#EDB94F` | Changed-letter tile (gold), primary button |
-| `accent_ink` | `#2E1A0B` | Text on `accent` |
-| `success` | `#2F6B2A` | Solved celebration pieces only; the word "Solved!" stays `surface` |
-| `error` | `#9E2A1B` | Reserved for invalid-input text; paired with text, never colour alone |
-| `focus` | `#FFE08A` ring on `bg`; `ink` ring on cream tiles; `surface` ring on gold and secondary buttons | 3 px keyboard focus ring |
-| `text_disabled` | `#A99177` | Disabled text and outline on the brown ground (cream at 45 % over `bg`); inactive controls are exempt from contrast |
-| `tonal` | `#E8D2A0` | Undo's soft accent-tint fill, the one tonal button, with `ink` text and a 1 px `surface` edge |
+| `sky` | `#F6E8CB` | Cream sky behind the title |
+| `ground` | `#173526` | Page below the picture |
+| `surface` | `#FFF8E8` | Letter plates, word cards, text on the page |
+| `surface_alt` | `#DDE6CF` | Supporting text on the page |
+| `ink` | `#183626` | Letters and title |
+| `changed` | `#B5341F` | Poppy red plate for the letter that changed; lower edge of the cards |
+| `accent` | `#EDB93F` | Mustard: the way on, rails of a solved ladder, focus ring |
+| `rail` / `sign` | `#9A5F2C` / `#5B3413` | Ladder rails and wooden caption signs |
+| `tool` | `#24503A` | Undo, Hint, Restart |
+| `success` | `#2F7A3C` | 3 px edge on the final rung |
 
-**Contrast (computed, WCAG 2.x):**
-- `ink` on `surface` = 13.35:1
-- `ink` on `tonal` = 9.95:1
-- `ink_muted` on `surface` = 7.08:1
-- `accent_ink` on `accent` = 9.18:1 (hover `#F6C864` 10.53:1, pressed `#D9A23E` 7.24:1)
-- `error` on `surface` = 6.78:1
-- `success` on `surface` = 5.83:1
-- `surface` on `bg` = 8.20:1
-- `surface` on `secondary` = 5.51:1
-- `surface` on `frame` = 11.01:1
-- `focus` on `bg` = 7.02:1
+**Contrast (WCAG 2.x, computed):** `ink` on `sky` 10.9:1; `ink` on `surface` 12.4:1; `surface` on `ground` 12.6:1; `surface_alt` on `ground` 10.4:1; `surface` on `changed` 5.7:1; `surface` on `sign` 10.2:1. `tests/test_contrast.gd` checks text against these flat colours. Over the pictures themselves the title reaches at least 7.8:1 by day and 6.0:1 in the evening (measured on the darkest sky pixel). The picture's plain sky is stretched to the end of the title, so no text is drawn over the tree or the hill.
 
-State is never colour-only. The changed letter is gold **and** carries a dark 2 px outline plus the caption line "The gold letter is the one that changed." Solved is shown as the word "Solved!" in the status line. Empty slots are shown as `_` glyphs in outlined tiles.
+**State is never color-only.** A changed letter is a dark plate with a light line around it; an open step is a dark slot with a light outline; a used card is flat and has no lower edge; a reached goal reads "REACHED".
 
 ## 3. Typography scale
 
-Godot fallback face, embolden 0.8 (`FontVariation`) for headings and tiles. No text is smaller than 16 px (`tests/test_text_size.gd`, checklist U2); Larger text scales every size by 1.25.
+IBM Plex Serif Bold for the title, letters and cards; Nunito (weight 600, 800 for signs and the way on) for the rest. Both OFL, in `fonts/`.
 
-| Role | Size px | Weight |
+| Role | Size | Example |
 | --- | --- | --- |
-| Eyebrow | 16 | bold |
-| Title | 28 | bold |
-| Heading (challenge line) | 16 | bold |
-| Body / guidance | 16 | regular |
-| Caption (`GOAL`, `START`, `STEP n`) | 16 | bold, right-aligned in a fixed column |
-| Status line | 16 | bold |
-| Secondary explanation | 16 | regular |
-| Tile letter (ladder) | 34 | bold |
-| Choice card word | 26 | bold |
-| Button label | 19 | regular |
-| Toggle label | 17 | regular |
+| Letters on the ladder | 28 | "R" |
+| Title | 24 | "Ladder 61 · Heap to Road" |
+| Word cards | 22 | "ROAR" |
+| Way on | 20 | "Next" |
+| Everything else | 16 to 19 | Chapter, signs, status, tools, rules |
 
-## 4. Spacing & layout
+## 4. Spacing and layout
 
-- Base unit 8 px. Page margins 20 px sides, 24 px top and bottom; column rhythm 13 px.
-- Ladder rows 10 px apart; tiles 6 px apart; ladder frame 14 px inner padding; 10 px wooden rails on left and right.
-- Word cards: one wrapping row with 10 px gaps, every card of the level shown.
-- Minimum touch target 48 px. Choice cards 64 px tall, buttons 58 px, toggle 48 px.
-- Tiles (64 × 68 px) are not tappable; they are visual readouts.
-- Layout reference width 414 × 896 (portrait). The screen scrolls vertically; no horizontal scroll.
+- **Order:** title, chapter and next badge; the hill with the ladder; moves used and tips; the word cards (or the way on after a win); status; tools; rules, navigation and switches.
+- **First screen:** ladder, cards and tools fit at iPhone, iPhone SE and iPad shapes with normal text (`tests/test_ladder_screen.gd`).
+- **Rungs:** 38 to 62 px high; they share the height that is left. A six-step ladder on a phone with a notch gets less hill and closer rungs, never smaller letters.
+- **Cards:** four to a row on a phone, 54 px high. Gutters 16 px.
 
 ## 5. Components
 
-- **Ladder tile:** cream `surface`, 12 px radius, 3 px shadow at 25 % black, bold letter 34 px in `ink`. Changed: `accent` fill, `accent_ink` 2 px outline and letter. Empty: `surface_alt`, 2 px `ink_muted` outline, `_` glyph.
-- **Ladder row:** caption (16 px bold, right-aligned in one fixed-width column measured at the Larger text size, at least 78 px) then four tiles. Every row shares the caption width, so each letter sits in a true column under the rung above (`tests/test_column_align.gd`). Rows: GOAL (REACHED once solved), START, STEP 1…n.
-- **Ladder frame:** `frame` fill, 16 px radius, `rail` 10 px left and right edges, 6 px shadow.
-- **Word card (tile variant):** `surface` fill, 2 px `#C9B28A` edge, 64 px tall, 26 px bold word. Every word card of the level is shown, in one wrapping row, decoys included. States: normal `surface`, hover `#FBF3E0`→`surface_alt`, pressed `#E8D5AE`, used (already on the ladder) and disabled `#D8CBB0`, focus 3 px `ink` ring.
-- **The one filled group is the word cards** (the input pad). Next is the only other fill, and only after a solve.
-- **Tonal (Undo):** the one tonal button. `tonal` fill, `ink` label, 1 px `surface` edge, 58 px tall, 14 px radius; focus 3 px `ink` ring. One compact row, in this order: Undo, Hint, Restart.
-- **Outline buttons (Hint, Restart):** transparent, 2 px `surface` outline, `surface` label, 14 px radius; hover `surface_alt` label; disabled `text_disabled` outline and label; focus 3 px `surface` ring.
-- **Quiet navigation (Previous, Next, Today's board, Copy challenge):** no fill, no border, `surface` label on the ground; hover `surface_alt`; disabled `text_disabled` (3.0:1 on `bg`, the least that reads as unavailable); focus 3 px `surface` ring; at least 58 px tall. Next becomes the gold primary (`accent` fill, `accent_ink` label) only after a solve, when a next board exists.
-- **Help line (board 1 only, after the coach finishes):** "Tap a word card to take the next step." The rule sentence is said once, under the heading; the choices use no separate rule line.
-- **Header:** heading "CHALLENGE n OF N • name" then one muted meta line: chapter, badges and next goal, joined with "•".
-- **Reduce-motion toggle:** `CheckButton` labelled "Reduce motion", 48 px min height, `surface` text.
-- **Status line:** plain text under the choices (16 px bold), with no card. It shows a message only when there is one: a solve, a hint, or a card that cannot follow the word ("LOBE is not one letter from SORE." or "LOBE is already on the ladder.").
+- **Ladder:** two wooden rails with word rungs between them and a wooden sign on each rung.
+- **Word card:** cream with a poppy lower edge. A card already on the ladder is flat grey-green and cannot be pressed.
+- **Way on:** after a win one mustard button takes the cards' place: "Next", "Back to my boards" after today's board, "Today's board" after the last ladder.
+- **Tools:** green plates with a drawn icon over the word.
+- **Navigation:** Previous, Next, Today's board and Copy challenge as quiet text.
+- **Switches:** mustard with a tick when on, green with a pale knob when off.
+- **Keyboard:** after each move focus goes to the first card that can still be played, to the way on after a win, and to Undo when a full ladder misses the goal. Screen readers read the ladder from GOAL down to START, as it is drawn; the ladder says so in its name.
 
 ## 6. States
 
@@ -121,14 +94,14 @@ A visible "Reduce motion" toggle sits at the bottom of the screen and persists i
 
 - **Haptics and sound:** both ship, each with its own switch; see § Sound and haptics.
 - **Accessibility checklist:** tiles and buttons have accessible names (`accessibility_name`); rows read as "STEP n WORD"; focus rings on every control; 48 px minimum targets; no timers; changed letter identified by colour plus outline plus caption; text at 16 px or larger.
-- **Icon:** unchanged (`icon.png`, `icon_bg.png`, `icon_fg.png` are not edited here). The in-game palette is taken from it: brown ground, rails, cream tiles, gold change.
-- **Screenshots (to capture on real devices):** start board with GOAL row; a legal intermediate rung showing the gold letter; the dead-end message; the solved sweep; the reduce-motion toggle on.
+- **Icon:** a cream lane climbing a green hill like a ladder, one red step, a cottage at the top; same art family as the game (2026-12-24).
+- **Screenshots (to capture on real devices):** start board with GOAL row; a legal intermediate rung showing the red letter; the dead-end message; the solved sweep; the reduce-motion toggle on.
 
 ## 10. QA checklist
 
 1. Every tile letter is readable at 414 × 896 and at 150 % text scale without clipping.
 2. Each accepted rung pops once; no rung pops on undo or restart.
-3. The gold letter is exactly the position that differs from the previous rung.
+3. The red letter is exactly the position that differs from the previous rung.
 4. A tap that is not a legal next word shakes the ladder and leaves state unchanged.
 5. Solving sweeps all tiles bottom to top, then celebrates once; Next unlocks.
 6. With "Reduce motion" on, no tween runs (`Motion.running == 0`) and nothing moves.

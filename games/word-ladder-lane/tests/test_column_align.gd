@@ -43,7 +43,7 @@ func _columns_problem(app)->String:
 ## Empty string when every caption label shows its whole text.
 func _captions_problem(app)->String:
     for row in app.shown_words.get_children():
-        var tag:Label=row.get_child(0) as Label
+        var tag:Label=row.get_child(0).get_child(0) as Label
         if tag==null:
             return "row without a caption label"
         if tag.get_minimum_size().x>tag.size.x+0.5:
