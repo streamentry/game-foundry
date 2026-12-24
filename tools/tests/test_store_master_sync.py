@@ -132,6 +132,29 @@ class StoreMasterSyncTests(unittest.TestCase):
                 issues.append(f"{slug}: Android package_id={pid!r} not in {and_ids}")
         self.assertEqual(issues, [])
 
+    def test_store_master_versions_match_aligned_export_presets(self):
+        issues = []
+        for master_path in sorted((ROOT / "games").glob("*/docs/store/en-US.json")):
+            slug = master_path.parents[2].name
+            if slug == "evergrove":
+                continue
+            cfg_path = master_path.parents[2] / "export_presets.cfg"
+            if not cfg_path.exists():
+                continue
+            text = cfg_path.read_text(encoding="utf-8")
+            ios_short = re.findall(r'^application/short_version="([^"]*)"', text, re.M)
+            ios_ver = re.findall(r'^application/version="([^"]*)"', text, re.M)
+            and_name = re.findall(r'^version/name="([^"]*)"', text, re.M)
+            and_code = re.findall(r'^version/code=(\d+)', text, re.M)
+            if not (ios_short and and_name and ios_short[0] == and_name[0] and ios_ver and and_code and ios_ver[0] == and_code[0]):
+                continue
+            rd = json.loads(master_path.read_text(encoding="utf-8")).get("release_decisions") or {}
+            vname = str(rd.get("version_name") or "").strip()
+            vcode = str(rd.get("version_code") or "").strip()
+            if vname != ios_short[0] or vcode != ios_ver[0]:
+                issues.append(f"{slug}: master={vname}({vcode}) != export_presets={ios_short[0]}({ios_ver[0]})")
+        self.assertEqual(issues, [])
+
 
 if __name__ == "__main__":
     unittest.main()

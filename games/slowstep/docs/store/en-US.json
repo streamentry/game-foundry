@@ -30,8 +30,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.slowstep",
     "package_id": "com.streamentry.slowstep",
-    "version_name": "0.1.0",
-    "version_code": 1,
+    "version_name": "1.0.2",
+    "version_code": 9,
     "price": "free",
     "apple_id": "6842236429",
     "play_app_id": null,

@@ -25,8 +25,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.orbitdecay",
     "package_id": "com.streamentry.orbitdecay",
-    "version_name": "0.1.0",
-    "version_code": 1,
+    "version_name": "1.0.2",
+    "version_code": 6,
     "price": "not decided (owner)",
     "territories": "not decided (owner)",
     "age_rating": "not answered: owner to complete the questionnaire",

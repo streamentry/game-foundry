@@ -24,8 +24,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.monsoonarcology",
     "package_id": "com.streamentry.monsoonarcology",
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.1",
+    "version_code": 5,
     "price": "free",
     "territories": "not decided",
     "age_rating": "not answered; owner to complete the questionnaire",
