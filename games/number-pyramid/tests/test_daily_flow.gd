@@ -76,7 +76,7 @@ func _run() -> void:
     expect(scene.prev_button.disabled and scene.next_button.disabled,
         "journey navigation is paused while today's board is open")
     expect(scene.daily_label.text == "A new board is ready today.", "status before the solve")
-    expect(scene.heading.text.begins_with("TODAY'S BOARD"), "the heading names today's board")
+    expect(scene.heading.text.begins_with("Today's board"), "the heading names today's board")
 
     # One hint press nudges, the second fills one stone; the note uses the daily key.
     scene._hint()

@@ -32,8 +32,6 @@ Plays the same board as everyone today. Does not change your progress.,Plays the
 Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 Number Pyramid,Number Pyramid
-NUMBER PYRAMID / STONES OF SUM,NUMBER PYRAMID / STONES OF SUM
-Build from the foundation.,Build from the foundation.
 Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers: each 1 to 9.,Every upper stone is the sum of the two below it. Use the scattered printed clues to reconstruct the four bottom numbers: each 1 to 9.
 Undo,Undo
 Hint,Hint
@@ -45,9 +43,7 @@ Copy challenge,Copy challenge
 Reduce motion,Reduce motion
 First press shows where to look. Press again to fill in one bottom stone.,First press shows where to look. Press again to fill in one bottom stone.
 There is no timer or penalty.,There is no timer or penalty.
-Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below.,Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below.
-TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
-PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
+Carved stones are printed clues. The bottom row is yours. The rest are sums of the two below.,Carved stones are printed clues. The bottom row is yours. The rest are sums of the two below.
 %d of 4 bottom stones filled,%d of 4 bottom stones filled
 "Tap a bottom stone, then a number.","Tap a bottom stone, then a number."
 "Stone %d, %s","Stone %d, %s"
@@ -92,7 +88,7 @@ The printed %d on the %s: your stones make %d.,The printed %d on the %s: your st
 Skip tips,Skip tips
 Tap an empty bottom stone.,Tap an empty bottom stone.
 Tap a number 1–9 to carve it.,Tap a number 1–9 to carve it.
-Make every outlined clue match its sum.,Make every outlined clue match its sum.
+Make every carved clue match its sum.,Make every carved clue match its sum.
 Step %d of 3: %s,Step %d of 3: %s
 SET IN STONE  •  Board %d  •  %s,SET IN STONE  •  Board %d  •  %s
 SET IN STONE  •  Today's board,SET IN STONE  •  Today's board
@@ -102,3 +98,5 @@ All ten sums match every printed clue.,All ten sums match every printed clue.
 Bottom %d/4. Every higher number is the sum of two below.,Bottom %d/4. Every higher number is the sum of two below.
 Share anonymous usage statistics,Share anonymous usage statistics
 Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.
+Today's board · %s,Today's board · %s
+Puzzle %d · %s,Puzzle %d · %s

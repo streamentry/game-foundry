@@ -1,7 +1,7 @@
 extends RefCounted
 ## First-board coach: three short steps that advance only on real player actions.
 ## Pure state (no nodes, no timers). Events that do not fit the current step are ignored.
-const STEPS:Array=["Tap an empty bottom stone.","Tap a number 1–9 to carve it.","Make every outlined clue match its sum."]
+const STEPS:Array=["Tap an empty bottom stone.","Tap a number 1–9 to carve it.","Make every carved clue match its sum."]
 var step:int=0
 var done:bool=false
 
