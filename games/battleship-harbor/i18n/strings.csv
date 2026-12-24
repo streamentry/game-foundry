@@ -32,8 +32,6 @@ Plays the same board as everyone today. Does not change your progress.,Plays the
 Chapter %d of %d · %s,Chapter %d of %d · %s
 Chapter complete: %s.,Chapter complete: %s.
 Battleship Harbor,Battleship Harbor
-BATTLESHIP HARBOR / FLEET LOGIC,BATTLESHIP HARBOR / FLEET LOGIC
-Find the hidden fleet.,Find the hidden fleet.
 "Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals.","Place one straight 3-cell ship, one 2-cell ship, and one 1-cell ship. Ships cannot touch, even diagonally. Match row/column totals."
 Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.,Tap a square: ship → water note → empty. Water notes are optional; only the six ship cells need placing to solve.
 Undo,Undo
@@ -45,8 +43,6 @@ Previous,Previous
 Next puzzle,Next puzzle
 Copy this challenge,Copy this challenge
 "No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off).","No timer, no account, no ads. Your progress stays on this device. Sends anonymous usage statistics (you can switch this off)."
-TODAY'S BOARD  •  %s,TODAY'S BOARD  •  %s
-PUZZLE %d OF %d  •  %s,PUZZLE %d OF %d  •  %s
 SHIP,SHIP
 WATER,WATER
 EMPTY,EMPTY
@@ -104,3 +100,8 @@ Column %d: %d of %d ship cells placed,Column %d: %d of %d ship cells placed
 Row %d: %d of %d ship cells placed,Row %d: %d of %d ship cells placed
 Share anonymous usage statistics,Share anonymous usage statistics
 Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.,Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.
+Today's board · %s,Today's board · %s
+Puzzle %d · %s,Puzzle %d · %s
+Fleet to find,Fleet to find
+%d-square ship: placed,%d-square ship: placed
+%d-square ship: not placed,%d-square ship: not placed
