@@ -85,7 +85,7 @@ Tangram Atelier,Android,package com.streamentry.tangramatelier,1.1.0,10,in revie
 Mancala Shore,iOS,Apple ID 6842456921,1.0.1,8,READY_FOR_SALE,AFTER_APPROVAL,Live; 1.0.2 update submitted,2026-12-04
 Mancala Shore,iOS,Apple ID 6842456921,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review (adds 49 translated listings),2026-12-04
 Mancala Shore,Android,package com.streamentry.mancalashore,1.0.1,8,not created,n/a,"Create app when Play weekly limit resets, then listing, bundle, declarations, review",2026-12-03
-Pinochle Parlor: Card Game,iOS,see apple_apps.json,1.0.1,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,Build 9 (1.0.2) uploaded 2026-12-05; submit as 1.0.2 after 1.0.1 is approved,2026-12-05
+Pinochle Parlor: Card Game,iOS,Apple ID 6841287404,1.0.1,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,Build 9 (1.0.2) uploaded 2026-12-05; submit as 1.0.2 after 1.0.1 is approved,2026-12-05
 Pinochle Parlor: Card Game,Android,com.streamentry.pinochleparlor,1.0.2,9,production:completed,completed,Wait for Google review,2026-12-05
 Pneuma: Paper Kite,iOS,Apple ID 6842235142,1.0.2,9,WAITING_FOR_REVIEW,AFTER_APPROVAL,Wait for Apple review,2026-12-05
 Pneuma: Paper Kite,Android,package com.streamentry.pneuma,1.0.0,none,APP_NOT_CREATED,n/a,Create app in Play Console (weekly new-app limit),2026-12-05
@@ -109,7 +109,7 @@ Mancala Shore,iOS,Apple ID 6842456921,1.0.3,10,WAITING_FOR_REVIEW,AFTER_APPROVAL
 Word Ladder Lane,iOS,Apple ID 6840301964,1.0.0,4,REJECTED,AFTER_APPROVAL,"Guideline 4.3(a) Spam (2026-12-16): similar to other apps we already submitted, with only minor differences. Apple adds that accounts that repeatedly submit such apps face removal from the Developer Program. Next: the owner chose new visuals and resubmission on 2026-12-24. New visuals are built; store screenshots, a device run, a signed build and the release checks come first.",2026-12-24
 Word Ladder Lane,Android,package com.streamentry.wordladderlane,1.0.2,9,DRAFT,n/a,"App created 2026-12-13 (4974646527650211861); owner: content rating (IARC terms), then Send for review",2026-12-13
 Checkers Porch,iOS,Apple ID 6842455421,1.0.2,9,READY_FOR_SALE,AFTER_APPROVAL,"Read via ASC API 2026-12-13: 1.0.2 live. 1.0.3 (10, two players on one phone) prepared in repo, not built or uploaded",2026-12-13
-Farkle Table,iOS,see App Store Connect,1.0.1,unknown,IN_REVIEW,AFTER_APPROVAL,Read via ASC API 2026-12-13: 1.0.1 in Apple review,2026-12-13
+Farkle Table,iOS,Apple ID 6841286740,1.0.1,unknown,IN_REVIEW,AFTER_APPROVAL,Read via ASC API 2026-12-13: 1.0.1 in Apple review,2026-12-13
 Cribbage Table,iOS,Apple ID 6841287356,1.0.1,8,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Build 9 (1.0.2, commit 0f1a010e) uploaded 2026-12-13; after 1.0.1 approval run asc_new_version, asc_listing_text (name 'Cribbage Table: Offline'), asc_submit",2026-12-13
 Cribbage Table,Android,package com.streamentry.cribbagetable,1.0.1,8,production:completed,n/a,"Listing retitled 'Cribbage Table: Offline' 2026-12-13 (en-* locales); check listing review in Publishing overview",2026-12-13
 Spades Table,iOS,Apple ID 6846689756,1.0.0,1,WAITING_FOR_REVIEW,AFTER_APPROVAL,"Record created and build 1 (commit d5530dbb) uploaded and submitted 2026-12-13; wait for App Review",2026-12-13
