@@ -1,8 +1,8 @@
 {
  "lang": "hu",
  "status": "machine translation — native review pending",
- "subtitle": "Egylövéses tükörrejtvény",
- "keywords": "ricochet,sugár,tükör,célzás,fizika,rejtvény,térbeli",
- "short_description": "Célozz egyszer, jósold meg a visszaverődéseket, és oldd meg a táblát.",
- "description": "Célozz egyszer, lődd ki, és jósold meg, hogyan verődik vissza a sugár a rögzített tükrökről, hogy minden célpontot eltalálj. Állítsd a szöget, és próbálkozz újra időzítő nélkül. 200 eredeti táblát fedezhetsz fel, a haladás pedig helyben mentődik. A lövés megáll, ha minden célpont elér, ha kilép a tábláról, vagy ha elérte a négy visszaverődés határát."
+ "subtitle": "Lampionos tükörrejtvény",
+ "keywords": "visszaverődés,fény,szög,célzás,kikötő,fizika,logika,térlátás,offline,fejtörő",
+ "short_description": "Pattints egy fénygömböt sárgaréz tükrökről, és gyújts meg minden lampiont.",
+ "description": "Küldj át egyetlen fénygömböt egy csendes kikötőn, és gyújtsd meg az összes papírlampiont.\n\nVálaszd ki a szöget, lőj egyszer, és figyeld, ahogy a fény visszapattan a sárgaréz tükrökről. Ha egy lampion sötét marad, az utolsó lövésed halvány vonalként ott marad a vízen, így a következő próba apró javítás, nem találgatás.\n\n• 200 eredeti pálya 20 fejezetben, hajnaltól éjszakáig és egészen a télig\n• Tippek, amikor kéred, annyi próbálkozás, amennyit szeretnél, és nincs időmérő\n• Minden nap egy közös pálya\n• Nagyobb szöveg, Nagy kontraszt és Kevesebb mozgás\n• Offline is játszható, a haladást az eszközöd tárolja\n\nNincs reklám, nincs vásárlás és nincs fiók. Névtelen használati statisztikát küld, amelyet a Beállításokban kikapcsolhatsz."
 }

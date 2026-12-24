@@ -18,6 +18,11 @@ const Chapters = preload("res://scripts/chapters.gd")
 const ShotLog = preload("res://scripts/shot_log.gd")
 const BoardText = preload("res://scripts/board_text.gd")
 const Look = preload("res://scripts/harbor_look.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+## The store build number. Raise it with every release: the rating request is limited to one per release.
+const RELEASE := 10
+## A solved board must lie untouched this long before the system rating request may appear.
+const REST_SECONDS := 2.5
 const TITLE_FONT = preload("res://fonts/Lora-Variable.ttf")
 const BODY_BOLD = preload("res://fonts/Lato-Bold.ttf")
 
@@ -64,6 +69,10 @@ var intro_label: Label
 var scene_art: TextureRect
 ## False while the ball is still crossing the board.
 var landed: bool = true
+## Counts solved boards on this device, only for the system rating request (review_bridge.gd).
+var review := ReviewBridge.new()
+var _rest: int = 0
+var _fire_ready_at: int = 0
 var _hold_focus: bool = false
 ## False after a touch: focus still moves, but no ring is drawn.
 var _ring: bool = false
@@ -78,6 +87,7 @@ var shot_log_label: Label
 
 
 func _ready() -> void:
+    review.load_state()
     motion.watch_buttons(self)
     state = Progress.load_saved()
     settings = Settings.load_saved()
@@ -402,7 +412,7 @@ func _build_ui() -> void:
     column.add_child(dial)
     dial.resized.connect(_fit_board.bind(column, scroll))
     # The shot is the first action under the readout, so it is on the first screen.
-    fire_button = _big_button("Fire once", _fire)
+    fire_button = _big_button("Fire once", _tap_fire)
     column.add_child(fire_button)
     hint_button = _quiet_button("Hint", _hint)
     hint_button.accessibility_description = tr("First press shows which way to turn the aim. Press again to move the aim one step.")
@@ -435,6 +445,8 @@ func _build_ui() -> void:
     daily_label = _text("", 16, MUTED)
     column.add_child(daily_label)
     column.add_child(_button("Copy challenge", _copy_challenge))
+    # The switches below (motion, sound, vibration, text, contrast, statistics) are the Settings.
+    column.add_child(_text("Settings", 20, INK))
     column.add_child(_motion_toggle())
     column.add_child(_text("Aim by tapping the board or using the four large adjustment buttons. You can retry as often as you want. Keyboard: ← / → and Enter.", 16, MUTED))
 
@@ -476,6 +488,7 @@ func _scene_banner() -> TextureRect:
 
 
 func _load_level() -> void:
+    _rest += 1
     current = Factory.make(state["level"])
     result = {}
     milestone_line = ""
@@ -607,6 +620,12 @@ func _hint() -> void:
         button.grab_focus()
 
 
+## "Fire once" takes the place of "Next board", so a double tap there must not shoot the new board.
+func _tap_fire() -> void:
+    if Time.get_ticks_msec() >= _fire_ready_at:
+        _fire()
+
+
 func _fire() -> void:
     if not result.is_empty():
         return
@@ -622,6 +641,8 @@ func _fire() -> void:
     # The result is already final and saved; the ball's flight only shows it. Every word, count
     # and button waits for the ball, so nothing gives the ending away.
     _save()
+    if bool(result["won"]):
+        review.record_completion(review.completions() + 1)
     landed = false
     _hold_focus = fire_button.has_focus()
     _ring = fire_button.has_focus(true)
@@ -660,9 +681,34 @@ func _on_arrived() -> void:
     _hold_focus = false
     if bool(result.get("won", false)):
         motion.celebrate(self, board.get_global_rect().get_center(), [ACCENT, SUCCESS, CORAL])
+        _ask_at_rest()
+
+
+## The one pause where the system rating request may appear: a solved, saved board that nobody
+## has touched for a moment. The bridge decides whether it is due (three solves on three days, once
+## per release, once in 120 days); without the native part it does nothing.
+func _ask_at_rest() -> void:
+    _rest += 1
+    var mark: int = _rest
+    await get_tree().create_timer(REST_SECONDS).timeout
+    if is_inside_tree() and mark == _rest and landed and bool(result.get("won", false)):
+        review.maybe_request_review(RELEASE, true)
+
+
+## Any touch or key means the player is not at rest.
+func _input(event: InputEvent) -> void:
+    if event.is_pressed() or event is InputEventScreenDrag or (event is InputEventMouseMotion and event.button_mask != 0):
+        _rest += 1
+
+
+## Coming back to the app is not rest either.
+func _notification(what: int) -> void:
+    if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_RESUMED]:
+        _rest += 1
 
 
 func _onward() -> void:
+    _fire_ready_at = Time.get_ticks_msec() + 400
     var keep_focus: bool = onward_button.has_focus()
     _ring = onward_button.has_focus(true)
     if _in_daily():
@@ -806,3 +852,33 @@ func _unhandled_key_input(event: InputEvent) -> void:
         _:
             return
     get_viewport().set_input_as_handled()
+
+
+## Store and QA pictures only (tools/qa_shot.gd); never called during play. Each mode is a state a
+## player reaches: every earlier board is recorded as solved, then real moves are made.
+func qa_mode(mode: String) -> void:
+    motion.reduced_motion = true
+    var boards := {"aim": 42, "retry": 95, "solved": 125, "winter": 165}
+    if not boards.has(mode):
+        return
+    var index: int = boards[mode]
+    for earlier in range(index):
+        Milestones.record(str(earlier), Factory.COUNT)
+    state["unlocked"] = index + 1
+    Progress.set_level(state, index)
+    _load_level()
+    var answer: float = Factory.authored_angle(index)
+    if mode == "aim":
+        _set_angle(answer + 6.0)
+        return
+    if mode == "retry":
+        for step in range(3, 30):
+            var tried: Dictionary = Rules.simulate(current, answer + float(step))
+            if not tried["won"] and int(tried["cleared"]) >= 1:
+                _set_angle(answer + float(step))
+                _fire()
+                _retry()
+                _set_angle(answer + 1.0)
+                return
+    _set_angle(answer)
+    _fire()

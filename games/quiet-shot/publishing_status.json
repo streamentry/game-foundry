@@ -2,12 +2,12 @@
   "product": "Quiet Shot",
   "type": "game",
   "bundle_id": "com.streamentry.quietshot",
-  "version": "1.0.0",
-  "build": "4",
+  "version": "1.1.0",
+  "build": "10",
   "commit": null,
   "stage": "building",
   "demand_validated": false,
-  "updated_at": "2026-12-24T09:15:00+07:00",
+  "updated_at": "2026-12-24T13:00:00+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",

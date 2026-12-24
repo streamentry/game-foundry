@@ -180,6 +180,10 @@ multi-element motion and is drawn in `accent`, `success` and `coral`, with no li
 
 - **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
 
+## Rating request
+
+The system rating request (StoreKit, Google Play) may appear at one moment only: a solved, saved board that nobody has touched for 2.5 seconds. It needs three solves on three different days, comes at most once per release and once in 120 days, and never appears at launch, after a miss or on the way to another board. The counts stay on the device (`scripts/foundry/review_bridge.gd`, `tests/test_review_request.gd`). Children's builds and other stores are not planned.
+
 ## Promise
 
 Quiet Shot gives you one calm ricochet puzzle at a time: read the board, take one considered shot,
