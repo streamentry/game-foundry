@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -107,6 +108,28 @@ class StoreMasterSyncTests(unittest.TestCase):
                 issues.append(f"{slug}: bundle_id={bid!r}, package_id={pid!r}")
             if "Data Not Linked to You" not in priv or "Google Play Data safety" not in priv:
                 issues.append(f"{slug}: incomplete privacy_and_data_safety disclosure")
+        self.assertEqual(issues, [])
+
+    def test_export_presets_match_store_master_ids(self):
+        issues = []
+        for master_path in sorted((ROOT / "games").glob("*/docs/store/en-US.json")):
+            slug = master_path.parents[2].name
+            if slug == "evergrove":
+                continue
+            cfg_path = master_path.parents[2] / "export_presets.cfg"
+            if not cfg_path.exists():
+                issues.append(f"{slug}: missing export_presets.cfg")
+                continue
+            rd = json.loads(master_path.read_text(encoding="utf-8")).get("release_decisions") or {}
+            bid = str(rd.get("bundle_id") or "").strip()
+            pid = str(rd.get("package_id") or "").strip()
+            text = cfg_path.read_text(encoding="utf-8")
+            ios_ids = re.findall(r'^application/bundle_identifier="([^"]*)"', text, re.M)
+            and_ids = re.findall(r'^package/unique_name="([^"]*)"', text, re.M)
+            if ios_ids and bid not in ios_ids:
+                issues.append(f"{slug}: iOS bundle_id={bid!r} not in {ios_ids}")
+            if and_ids and pid not in and_ids:
+                issues.append(f"{slug}: Android package_id={pid!r} not in {and_ids}")
         self.assertEqual(issues, [])
 
 
