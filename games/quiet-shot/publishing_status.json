@@ -5,20 +5,20 @@
   "version": "1.1.0",
   "build": "10",
   "commit": "92d95d85395fc33ad4ac3e936612eee69e28dae4",
-  "stage": "built",
+  "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-24T20:02:13+07:00",
+  "updated_at": "2026-12-24T20:05:34+07:00",
   "stores": {
     "app_store": {
-      "status": "rejected",
+      "status": "submitted",
       "published": false,
       "store_id": "6840300705",
-      "reason_code": "rejected",
-      "reason": "Version 1.0.0 was rejected under Guideline 4.3(a) Spam (2026-12-16). 1.1.0 (10) is prepared in App Store Connect (PREPARE_FOR_SUBMISSION) and is not submitted. The App Privacy label was corrected and published on 2026-12-24.",
-      "next_action": "Get the owner's yes, remove the two old 6.5-inch pictures, then submit 1.1.0 (10).",
-      "owner_action_required": true,
+      "reason_code": null,
+      "reason": "1.1.0 (10) was submitted to App Review on 2026-12-24 at 20:05 (+07:00) and is WAITING_FOR_REVIEW; not live. Version 1.0.0 was rejected under Guideline 4.3(a) Spam (2026-12-16).",
+      "next_action": "Wait for Apple's answer. If it is another 4.3(a) rejection, stop and tell the owner; do not resubmit.",
+      "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-24T20:02:13+07:00"
+      "checked_at": "2026-12-24T20:05:34+07:00"
     },
     "google_play": {
       "status": "blocked",

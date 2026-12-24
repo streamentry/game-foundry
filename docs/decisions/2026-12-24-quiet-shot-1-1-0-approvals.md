@@ -8,4 +8,4 @@ Asked in chat to approve three points for Quiet Shot 1.1.0, the owner answered "
 
 **iPhone run:** the owner played build 1.1.0 (10) from TestFlight and said "It plays well". The phone model and iOS version were not stated.
 
-**Not approved here:** submitting to App Review. The owner is asked separately once the store page is complete.
+**Submission:** asked separately, the owner answered "Remove and submit" (2026-12-24). The two old 6.5-inch pictures were removed and 1.1.0 (10) was submitted to App Review at 20:05 (+07:00).
