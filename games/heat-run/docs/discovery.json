@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "heat-run",
+  "stage": "draft",
+  "player_job": "Swipe to merge harbour-town jobs while Patrol cars move against your swipe and Crews clear rows, offline with unlimited undo, no timer, ads or account.",
+  "distinctness": "Our only counter-moving Patrol merge puzzle (bigger jobs raise Heat, Patrols roll at 5 Heat moving opposite to your swipe, Getaway Cars and Crews clear them); differs from city, film and orbital merge titles. Original art and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the first store release is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'patrol merge puzzle' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "patrol merge puzzle",
+      "secondary_queries": [
+        "sliding job merge game",
+        "calm board merge offline",
+        "no timer swipe puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/heat-run/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "patrol merge puzzle",
+      "secondary_queries": [
+        "sliding job merge game",
+        "calm board merge offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/heat-run/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/heat-run/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "Heat and counter-moving Patrol merge rules with coach, hints, rewards, accessibility, safe area and touch target checks",
+      "build_evidence": "games/heat-run/scripts/",
+      "test_evidence": "games/heat-run/tests/test_rules.gd, test_sim.gd, test_greedy_sim.gd, test_autoplay.gd, test_coach.gd, test_hint.gd, test_reward.gd, test_glyphs.gd, test_progress.gd, test_access.gd, test_safe_area.gd, test_touch.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/heat-run/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}

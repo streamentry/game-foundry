@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "game_slug": "cutting-room",
+  "stage": "draft",
+  "player_job": "Slide story beats across a 4x4 film timeline to merge recipe pairs and Montages into a wrapped film poster, offline with no timer, ads or account.",
+  "distinctness": "Our only film-editing recipe-book merge puzzle (paired story beats, Montage cuts to black and plain-text film poster wraps); differs from number, city and orbital merge titles. Original art and rules; no competitor names or assets used.",
+  "stop_test": "If 28 days after the first store release is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'film merge puzzle' in the iTunes Search API, stop investing in this intent and revisit.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "film merge puzzle",
+      "secondary_queries": [
+        "story beat merge game",
+        "recipe sliding puzzle offline",
+        "calm movie edit puzzle"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/cutting-room/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "film merge puzzle",
+      "secondary_queries": [
+        "story beat merge game",
+        "recipe sliding puzzle offline"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/cutting-room/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/cutting-room/project.godot, export_presets.cfg, scripts/telemetry/)",
+      "test_evidence": "tools/tests/test_telemetry_wiring.py"
+    },
+    {
+      "claim": "4x4 recipe-book film merge rules with wrapped posters, shelf, hints, unlimited undo, accessibility and touch target checks",
+      "build_evidence": "games/cutting-room/scripts/",
+      "test_evidence": "games/cutting-room/tests/test_rules.gd, test_sim.gd, test_greedy_sim.gd, test_autoplay.gd, test_hint.gd, test_labels.gd, test_poster.gd, test_shelf.gd, test_feel.gd, test_glyphs.gd, test_progress.gd, test_undo_fuzz.gd, test_access.gd, test_safe_area.gd, test_touch.gd, test_scene.gd"
+    }
+  ],
+  "web": {
+    "canonical_url": "https://runlumi.app/games/cutting-room/",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
