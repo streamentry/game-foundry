@@ -4,21 +4,21 @@
   "bundle_id": "com.streamentry.quietshot",
   "version": "1.1.0",
   "build": "10",
-  "commit": null,
-  "stage": "building",
+  "commit": "92d95d85395fc33ad4ac3e936612eee69e28dae4",
+  "stage": "built",
   "demand_validated": false,
-  "updated_at": "2026-12-24T13:00:00+07:00",
+  "updated_at": "2026-12-24T19:54:38+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
       "published": false,
       "store_id": "6840300705",
       "reason_code": "rejected",
-      "reason": "Guideline 4.3(a) Spam (2026-12-16): similar binary, metadata or concept to apps from other developers, with only minor differences. Apple adds that accounts that repeatedly submit such apps face removal from the Developer Program.",
-      "next_action": "The owner reversed the retirement on 2026-12-24: new visuals, then resubmit. The visuals are done; next are store screenshots from the new build, a device run, a signed build and the release checks.",
-      "owner_action_required": false,
+      "reason": "Version 1.0.0 was rejected under Guideline 4.3(a) Spam (2026-12-16). The App Store page is now 1.1.0 with build 10 attached and is not submitted. The App Privacy label still says Data Not Collected, which is wrong for this version.",
+      "next_action": "Correct the App Privacy label after the owner signs in, replace the two old 6.5-inch pictures, then ask the owner before submitting.",
+      "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-23T12:45:22+07:00"
+      "checked_at": "2026-12-24T19:54:38+07:00"
     },
     "google_play": {
       "status": "blocked",
