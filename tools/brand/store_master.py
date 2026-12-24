@@ -60,7 +60,7 @@ def write(slug: str) -> None:
             "price": "free", "territories": c.get("territories", "all available"),
             "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling) — owner to confirm",
             "privacy_and_data_safety": PRIVACY,
-            "category": c["category"], "automatic_release": prev_rel.get("automatic_release", "not requested"),
+            "category": c["category"], "automatic_release": prev_rel.get("automatic_release", "AFTER_APPROVAL"),
             "audience_fit_40_plus": "unknown",
             "apple_id": prev_rel.get("apple_id", "not created"), "play_app_id": prev_rel.get("play_app_id", "not created"),
             **{k: v for k, v in prev_rel.items() if k.endswith("_note")}},
