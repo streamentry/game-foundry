@@ -92,6 +92,23 @@ class StoreMasterSyncTests(unittest.TestCase):
                 issues.append(f"{slug}: google_play.support_email={gp.get('support_email')!r}")
         self.assertEqual(issues, [])
 
+    def test_all_store_masters_have_matching_ids_and_privacy_disclosure(self):
+        issues = []
+        for master_path in sorted((ROOT / "games").glob("*/docs/store/en-US.json")):
+            slug = master_path.parents[2].name
+            if slug == "evergrove":
+                continue
+            master = json.loads(master_path.read_text(encoding="utf-8"))
+            rd = master.get("release_decisions") or {}
+            bid = str(rd.get("bundle_id") or "").strip()
+            pid = str(rd.get("package_id") or "").strip()
+            priv = str(rd.get("privacy_and_data_safety") or "").strip()
+            if not bid or not pid or bid != pid or not bid.startswith("com.streamentry."):
+                issues.append(f"{slug}: bundle_id={bid!r}, package_id={pid!r}")
+            if "Data Not Linked to You" not in priv or "Google Play Data safety" not in priv:
+                issues.append(f"{slug}: incomplete privacy_and_data_safety disclosure")
+        self.assertEqual(issues, [])
+
 
 if __name__ == "__main__":
     unittest.main()
