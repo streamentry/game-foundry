@@ -192,7 +192,7 @@ func _title(value: String) -> Label:
     var label := _text(value, 29, INK)
     var face := FontVariation.new()
     face.base_font = TITLE_FONT
-    face.variation_opentype = {"wght": 650}
+    face.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 650}
     label.add_theme_font_override("font", face)
     return label
 
