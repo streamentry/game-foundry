@@ -34,7 +34,7 @@ class BinarySizeAuditTests(unittest.TestCase):
 
     def test_audit_runs_on_repo(self):
         rep = mod.audit(ROOT)
-        self.assertGreater(rep["ios_live_measured"], 40)
+        self.assertGreaterEqual(rep["ios_live_measured"], 68)
         self.assertIsNotNone(rep["median_mb"])
         self.assertEqual(
             rep["preset_exclude_gaps_count"],

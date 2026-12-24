@@ -13,7 +13,7 @@ spec.loader.exec_module(mod)
 class SyncFoundryKitTests(unittest.TestCase):
     def test_build_catalog_entries_only_live_games(self):
         entries = mod.build_catalog_entries(ROOT)
-        self.assertGreaterEqual(len(entries), 50)
+        self.assertGreaterEqual(len(entries), 73)
         for e in entries:
             self.assertTrue(e["apple_url"] or e["play_url"])
             self.assertTrue(e["web_url"].startswith("https://runlumi.app/games/"))
