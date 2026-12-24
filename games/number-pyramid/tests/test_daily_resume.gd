@@ -87,7 +87,7 @@ func _run() -> void:
     # Restart: the app comes back to today's board with the same entries.
     scene = await _open_scene()
     expect(scene.daily_button.text == "Back to my boards", "a restart reopens today's board")
-    expect(scene.heading.text.begins_with("TODAY'S BOARD"), "the heading names today's board after restart")
+    expect(scene.heading.text.begins_with("Today's board"), "the heading names today's board after restart")
     expect(int(scene.state["level"]) == today_index, "the same board index after restart")
     expect(scene.state["entries"] == entries_mid, "the same entries come back after restart")
     expect(int(scene.journey_state.get("level", -1)) == journey_level, "the journey level is remembered after restart")

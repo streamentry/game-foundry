@@ -8,9 +8,6 @@ const Display = preload("res://scripts/display.gd")
 const Progress = preload("res://scripts/progress.gd")
 const Rules = preload("res://scripts/rules.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
-const PAPER := Color("#F7EDDA")
-const INK_MUTED := Color("#6B4A33")
-const ACCENT := Color("#A65A2A")
 var checks: int = 0
 var failures: int = 0
 
@@ -38,8 +35,35 @@ func _clear_progress() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
 
 
-func _normal_box(item: Button) -> StyleBoxFlat:
-	return item.get_theme_stylebox("normal") as StyleBoxFlat
+## Lowest contrast of `ink` over the middle of a painted stone, laid over the pale ledge or sky.
+func _worst_ratio(texture: Texture2D, ink: Color, alpha: float, light: float = 1.0) -> float:
+	var picture: Image = texture.get_image()
+	if picture.is_compressed():
+		picture.decompress()
+	var behind := _darkest_scene()
+	var worst := 99.0
+	for y in range(int(picture.get_height() * 0.25), int(picture.get_height() * 0.75), 4):
+		for x in range(int(picture.get_width() * 0.25), int(picture.get_width() * 0.75), 4):
+			var stone: Color = picture.get_pixel(x, y)
+			stone = Color(minf(stone.r * light, 1.0), minf(stone.g * light, 1.0), minf(stone.b * light, 1.0))
+			var under: Color = behind.lerp(stone, alpha)
+			under.a = 1.0
+			worst = minf(worst, Display.ratio(ink, under))
+	return worst
+
+
+## The darkest tone of the painting that can lie behind a see-through stone.
+func _darkest_scene() -> Color:
+	var picture: Image = (load("res://assets/art/valley.png") as Texture2D).get_image()
+	if picture.is_compressed():
+		picture.decompress()
+	picture.resize(90, 124, Image.INTERPOLATE_BILINEAR)
+	var worst := Color.WHITE
+	for y in range(picture.get_height()):
+		for x in range(picture.get_width()):
+			if picture.get_pixel(x, y).get_luminance() < worst.get_luminance():
+				worst = picture.get_pixel(x, y)
+	return worst
 
 
 func _run() -> void:
@@ -67,26 +91,22 @@ func _run() -> void:
 	var clue_count: int = 0
 	for i in range(10):
 		var item: Button = app.upper_cells[i]
-		var box: StyleBoxFlat = _normal_box(item)
-		expect(box != null, "stone %d has a normal stylebox" % i)
-		if box == null:
-			continue
+		var face: TextureRect = item.get_node("face")
+		var picture: String = face.texture.resource_path.get_file()
+		expect(face.show_behind_parent, "stone %d is painted behind its number" % i)
+		# The number stays readable on the painted stone, wherever it sits on its middle.
+		var worst := _worst_ratio(face.texture, item.get_theme_color("font_disabled_color" if item.disabled else "font_color"), face.self_modulate.a)
+		expect(worst >= 4.5, "stone %d: number on the painting %.2f:1" % [i, worst])
 		match str(kinds[i]):
 			"input":
 				input_count += 1
-				expect(box.border_width_bottom == 4, "input stone %d has a 4 px bottom ledge" % i)
-				expect(box.border_width_top <= 3, "input stone %d keeps a slim top edge" % i)
+				expect(picture == "stone.png" and face.self_modulate.a == 1.0, "input stone %d is a plain solid block" % i)
 			"sum":
 				sum_count += 1
-				expect(box.shadow_size == 0, "sum stone %d has no shadow" % i)
-				expect(box.bg_color == PAPER, "sum stone %d is paper coloured" % i)
-				expect(item.get_theme_color("font_color") == INK_MUTED, "sum stone %d uses muted ink" % i)
-				expect(item.get_theme_color("font_disabled_color") == INK_MUTED, "sum stone %d keeps muted ink when disabled" % i)
-				expect(Display.ratio(INK_MUTED, PAPER) >= 4.5, "sum stone digits reach 4.5:1 on paper")
+				expect(picture == "stone.png" and face.self_modulate.a < 1.0, "open sum stone %d is see-through" % i)
 			"clue":
 				clue_count += 1
-				expect(box.border_width_left >= 2, "clue stone %d has a 2 px outline" % i)
-				expect(box.shadow_size > 0, "clue stone %d keeps its shadow" % i)
+				expect(picture == "stone-carved.png" and face.self_modulate.a == 1.0, "clue stone %d is carved" % i)
 	var bottom_clues: int = 0
 	for i in range(4):
 		if clues.has(i):
@@ -99,7 +119,20 @@ func _run() -> void:
 	if key != null:
 		expect(key.is_visible_in_tree(), "key label is visible")
 		expect(key.get_theme_font_size("font_size") >= 16, "key label is at least 16 px")
-		expect(key.text.contains("Outlined stones are printed clues"), "key label names the outlined clues")
+		expect(key.text.contains("Carved stones are printed clues"), "key label names the carved clues")
+
+	# High contrast reaches the painted stones: 7:1 on every solid stone.
+	Display.set_high_contrast(true)
+	app._redraw_board()
+	for i in range(10):
+		var item: Button = app.upper_cells[i]
+		var face: TextureRect = item.get_node("face")
+		if face.self_modulate.a < 1.0:
+			continue
+		var strong := _worst_ratio(face.texture, item.get_theme_color("font_disabled_color" if item.disabled else "font_color"), 1.0, face.self_modulate.r)
+		expect(strong >= 7.0, "High contrast: stone %d reaches 7:1 (%.2f:1)" % [i, strong])
+	Display.set_high_contrast(false)
+	Display.clear_saved()
 
 	app.queue_free()
 	await process_frame

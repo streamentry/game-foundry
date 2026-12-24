@@ -10,81 +10,65 @@ A quiet stone-carving puzzle for adults who like arithmetic they can reason thro
 
 **Signature interaction:** entering a foundation digit updates the sum stones above it at once, and a solved pyramid lets a wave of light climb from the foundation to the apex, row by row, once the sums check out against every clue.
 
-## 2. Color tokens
+## 2. Look and color tokens
 
-Palette sampled from the icon (burnt orange background `#CE7D37`, cream stones `#FCEDCC`, dark brown digits `#451901`). Accent fills are deepened from the icon orange so white text on them passes contrast.
+**Limestone blocks on a sunny quarry ledge.** The pyramid is a real stack of painted stones in front of a morning valley; a cream sheet below holds the keys and the text. A solved pyramid turns to gold. The art is original, made for this game with Codex's built-in image generation on 2026-12-24; sources in [assets/art/SOURCES.md](assets/art/SOURCES.md).
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `bg` | `#F7EDDA` | Page background |
-| `surface` | `#FCEDCC` | Editable stones, raised panels |
-| `surface_alt` | `#EBCFA6` | Printed clue stones, secondary buttons |
-| `ink` | `#451901` | Headings, digits, body text |
-| `ink_muted` | `#6B4A33` | Kicker, helper and preview text |
-| `accent` | `#A65A2A` | Primary button fill, selection border, sweep and particle accents |
-| `accent_ink` | `#FFFFFF` | Text on accent |
-| `success` | `#2F6B3A` | Completion message (always with the words "All ten sums match") |
-| `error` | `#9E3E40` | Reserved for conflict text; not used for text yet |
-| `focus` | `#6E3210` | Keyboard focus ring (3 px) |
-| `glow` | `#F6D9A8` | Sweep tint (multiplied into `self_modulate`, returns to white) |
+| `sky` | `#C3E7FC` | Behind the name, chapter and tips |
+| `sheet` | `#FBF5E8` | Cream sheet for keys and text |
+| `ink` | `#1D3140` | Text and numbers on stones |
+| `ink_muted` | `#44596A` | Supporting text on the sheet |
+| `accent` | `#2F6349` | Number keys and the way on, with a `#1F4633` lower edge |
+| `accent_ink` | `#FFFFFF` | Text on `accent` |
+| `tool` | `#EFE4CC` | Undo, Hint, Restart, Erase |
+| `focus` | `#1F5FA8` | Chosen stone and focus ring |
+| `error` | `#A5301F` | Ring round a clue that does not match |
+| `success` | `#27613F` | Outcome text |
 
-**Contrast (WCAG 2.x, computed):**
-- `ink` on `surface`: **13.02:1** (also 12.98 on `bg`, 10.06 on `surface_alt`)
-- `accent_ink` on `accent`: **5.10:1**
-- `error` on `surface`: **5.63:1**
-- `success` on `surface`: **5.52:1** (used only on `surface`, not on `surface_alt`, where it drops to 4.26)
-- `ink_muted` on `surface`: 6.83:1
-- `accent` on `surface`: 4.40:1, so `accent` is used only for fills and borders, never for small text.
+**Contrast (WCAG 2.x, computed):** `ink` on `sky` 10.7:1; `ink` on `sheet` 12.3:1; `ink_muted` on `sheet` 6.7:1; `accent_ink` on `accent` 7.0:1; `success` on `sheet` 6.7:1. `tests/test_contrast.gd` checks text against the flat colours and `tests/test_stone_kinds.gd` checks each number against its painted stone (4.5:1 or more; 7:1 with High contrast).
 
-**Color is never the only signal:** the selected stone has a 3 px border and a text heading; completion is announced in words; a clue stone is distinguished by fill and by being a fixed number.
+**Stone kinds differ by shape, not only by color.** A printed clue is a carved block with a drawn inner line, also after the pyramid turns gold. A sum that is not known yet is a see-through block with "?". Your bottom stones are plain solid blocks. A clue that matches shows "=", one that does not shows "≠" and a red ring.
 
 ## 3. Typography scale
 
-Godot fallback sans-serif, bold for headings.
+Arvo for the puzzle name and every number, Figtree (weight 500, 750 for the way on) for the rest. Both OFL, in `fonts/`.
 
-| Role | Size px | Weight |
+| Role | Size | Example |
 | --- | --- | --- |
-| Title (headline) | 27 | bold |
-| Heading (puzzle line) | 16 | bold |
-| Body / instructions | 16 | bold/regular |
-| Button label | 17 | bold |
-| Caption / kicker | 16 | bold |
-| Helper note | 16 | regular |
-| Stone digits (pyramid) | 19 | bold |
+| Puzzle name, stone numbers | 26 | "Puzzle 1 · Oak Stack", "17" |
+| Number keys | 24 | "7" |
+| Way on | 20 | "Next: Summit Walls" |
+| Tools | 17 | "Undo" |
+| Plaque | 18 | "SET IN STONE" |
+| Everything else | 16 | Chapter, tips, status, rules, switches |
 
 ## 4. Spacing and layout
 
-- Base unit: 4 px. Page margins 16 px sides, 22 px top, 24 px bottom, inside a scroll container so small screens scroll instead of clipping.
-- Column gap 12 px; keypad gaps 7 px; action row gap 8 px; stone grid gap 3-4 px.
-- Minimum touch target 48 px. Keypad and action buttons 54 px; the Reduce motion toggle is 48 px tall.
-- Reference viewport 414×896 (iPhone). Content above the keypad fits without scrolling on that size.
+- **Order:** on the scene: name, chapter and next badge, tips or plaque, pyramid. On the sheet: status, number keys, tools, then help, rules, switches and navigation.
+- **First screen:** pyramid, keys and tools fit at iPhone, iPhone SE and iPad shapes with normal text (`tests/test_first_screen.gd`).
+- **Pyramid:** stones touch, so it reads as one stack. Four stones fill a phone's width; height, safe area and Larger text limit them (50–96 px high).
+- **Scene (`scripts/quarry_view.gd`):** anchored at its foot, so the ledge stays under the pyramid at every size.
+- Gutters 16 px; 12 px between blocks on the sheet. Keys 58 px high, tools 54 px, way on 64 px.
 
 ## 5. Components
 
-- **Board stone (editable, "input"):** 69×65 px, `surface` fill, 1 px `ink_muted` border with a 4 px bottom ledge (the foundation you build), 12 px radius, 4 px soft shadow. Selected: 3 px `accent` border, ledge kept.
-- **Clue stone (fixed):** `surface_alt` fill, a 2 px `ink` outline (the shape cue, so a clue is not told apart by colour alone), disabled, same geometry, no hover.
-- **Derived stone (upper, computed, "sum"):** `bg` fill, no shadow, 1 px `#CDB18F` border, `ink_muted` digits (6.82:1 on `bg`), disabled, shows `?` until its inputs are known.
-- **Clue check mark:** once every bottom stone a printed upper clue depends on is filled, the clue reads `= 14` when the player's stones make 14 and `≠ 14` when they do not; a mismatched clue gets a 3 px `error` border, and the status line names it in words ("The printed 14 on the left stone of the middle row: your stones make 12."). The theme font has no ✓/✗ glyphs, so = and ≠ are used. `Rules.clue_report()` is the pure source.
-- **Board key:** one `ink_muted` line under the pyramid: "Outlined stones are printed clues. The bottom row is yours. The rest are sums of the two below."
-- **First-board coach:** three steps under the key ("Step n of 3: …"), advanced by selecting a stone, entering a digit and solving (`scripts/coach.gd`); "Skip tips" (112×48) ends it. Saved as `coach_done` in `user://settings.json`; never shown on the daily board or to players who already unlocked board 2.
-- **Set in stone plaque:** after a solve a `surface` panel with a 2 px `ink` border above the pyramid reads "SET IN STONE • Board n • name" (daily: "Today's board"), 18 px. Next reads "Next: <next board name>" and takes focus.
-- **Keypad digit buttons (primary):** `accent` fill, `accent_ink` text. States: normal = accent; hover = accent lightened 8%; pressed = accent darkened 7% with a 1 px shadow; focus = 3 px `focus` ring; disabled = accent fill at 60% opacity is not used; disabled buttons keep full contrast and are skipped by focus.
-- **Utility row, directly under the keypad, in this order: Undo, Erase, Hint, Restart.** It is always shown; Undo and Hint disable when there is nothing to undo or hint. Undo is the one tonal button: `surface_alt` fill, 2 px `ink` outline (the same weight as the other outlines), `ink` text. Erase, Hint and Restart are outlines of the same size: `surface` paper fill, 2 px `ink` outline, `ink` text, same state rules. The keypad is the only filled group. Reduce motion sits below this row, so the row is above the fold on a 375 pt phone.
-- **Quiet buttons (Previous, Next, Today's board, Copy challenge):** no fill, no border, `ink_muted` text (6.8:1 on `paper`), 54 px tall, focus ring.
-- **Panels:** `surface` with 12 px radius and a 4 px shadow at 16% opacity.
-- **Status line:** text line under the board. While unsolved it reads "Bottom n/4. Every higher number is the sum of two below." (plus any named clue mismatch); when solved it switches to `success` and says "All ten sums match every printed clue.". The progress line above the board reads "n of 4 bottom stones filled".
-- **Preview line:** under the board. Shows "Tap a number to fill in the selected bottom stone." while a stone is selected; on the first journey board with nothing selected it shows "Tap a bottom stone, then a number."; otherwise empty. "There is no timer or penalty." sits as its own line under the keypad on every board, so the first board does not say it twice.
-- **Meta line:** one muted 16 px line under the heading: chapter and badge goal together on a journey board; the badge goal alone on today's board. The paragraph about calculated top numbers is removed (the rules paragraph under the headline says it).
-- **Reduce motion toggle:** CheckButton, 48 px tall, `ink` text, 16 px, labelled "Reduce motion".
+- **Number keys:** 1 to 9 and Erase in two rows of five.
+- **Way on:** after a win one button takes the keys' place: "Next: name", "Back to my boards" after today's board, "Today's board" after the last puzzle. Undo or Restart brings the keys back.
+- **Plaque:** white with a gold line, above the pyramid after a win.
+- **Tools:** Undo, Hint and Restart, sand-coloured with a lower edge; faded when there is nothing to do.
+- **Navigation:** Previous, Next, Today's board and Copy challenge as quiet text.
+- **Switches:** green with a tick when on, sand with a dark knob when off.
 
 ## 6. States
 
 | State | Visual |
 | --- | --- |
 | Idle | Stones at rest, no outline |
-| Selected | 3 px `accent` border on the foundation stone, and the line under the board reads "Tap a number to fill in the selected bottom stone." |
+| Selected | 4 px `focus` border on the foundation stone, and the line under the board reads "Tap a number to fill in the selected bottom stone." |
 | Related / peer | Derived stones above that depend on the selected stone are not highlighted; their values update instead |
-| Conflict | A printed clue that disagrees with the player's stones shows `≠ n`, a 3 px `error` border and a named status line. The rejected-entry shake is wired but rarely visible |
+| Conflict | A printed clue that disagrees with the player's stones shows `≠ n`, a 4 px `error` border and a named status line. The rejected-entry shake is wired but rarely visible |
 | Completed group | Not a separate state; the foundation row is covered by the solved sweep |
 | Solved | Every clue reads `= n`; sweep wave from foundation to apex, confetti burst, plaque appears with a soft pulse; status text becomes `success` |
 
@@ -114,8 +98,8 @@ When on, every motion call applies the final state synchronously: no tweens, no 
 
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
-- **Accessibility checklist:** 48 px targets; text 12–27 px with 200% scaling still scrolls rather than clipping; contrast table above; focus ring on every control; accessibility names on stones (`Stone N, value`, clue flagged); reduce-motion toggle visible on the first screen; no timer; no color-only signals.
-- **Icon:** keep the existing icon (orange field, cream stones, dark digits). Palette is drawn from it.
+- **Accessibility checklist:** 48 px targets; text 16 px or larger with 200% scaling still scrolls rather than clipping; contrast table above; focus ring on every control; accessibility names on stones (`Stone N, value`, clue flagged); reduce-motion toggle visible on the first screen; no timer; no color-only signals.
+- **Icon:** six limestone blocks with a glowing top stone under a blue sky; same art family as the game (2026-12-24). The game is live on Google Play with the earlier icon, so the owner confirms the change before an Android update.
 - **Screenshots:** initial board, mid-entry, solved state, and the reduced-motion state.
 
 ## 10. QA checklist
