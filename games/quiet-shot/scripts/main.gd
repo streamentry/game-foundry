@@ -65,6 +65,8 @@ var scene_art: TextureRect
 ## False while the ball is still crossing the board.
 var landed: bool = true
 var _hold_focus: bool = false
+## False after a touch: focus still moves, but no ring is drawn.
+var _ring: bool = false
 var info_box: Control
 var dial: Control
 ## Copy of the journey state while Today's board is open; empty otherwise.
@@ -621,6 +623,7 @@ func _fire() -> void:
     _save()
     landed = false
     _hold_focus = fire_button.has_focus()
+    _ring = fire_button.has_focus(true)
     hint_button.disabled = true
     motion.pop(board, 0.35)
     board.show_result(result, not motion.reduced_motion)
@@ -644,7 +647,7 @@ func _show_main_action() -> void:
 func _focus_main_action() -> void:
     for button in [fire_button, onward_button, again_button]:
         if button.visible and not button.disabled:
-            button.grab_focus()
+            button.grab_focus(not _ring)
             return
 
 
@@ -660,6 +663,7 @@ func _on_arrived() -> void:
 
 func _onward() -> void:
     var keep_focus: bool = onward_button.has_focus()
+    _ring = onward_button.has_focus(true)
     if _in_daily():
         _leave_daily()
     elif next_button.disabled:
@@ -674,6 +678,7 @@ func _retry() -> void:
     if result.is_empty() or not landed:
         return
     var keep_focus: bool = again_button.has_focus()
+    _ring = again_button.has_focus(true)
     result = {}
     board.reset_result()
     _refresh()
