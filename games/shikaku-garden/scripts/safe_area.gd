@@ -54,7 +54,14 @@ static func attach(control: Control) -> void:
 		control.tree_entered.connect(attach.bind(control), CONNECT_ONE_SHOT)
 		return
 	apply(control)
+	if control.has_meta(&"safe_area"):
+		return
+	control.set_meta(&"safe_area", true)
+	# Godot ignores bound arguments when it compares callables, so apply.bind() would connect
+	# only the first screen. Each control gets a function of its own, gone when it leaves.
 	var viewport := control.get_viewport()
-	var cb := apply.bind(control)
-	if not viewport.size_changed.is_connected(cb):
-		viewport.size_changed.connect(cb)
+	var cb := func() -> void: apply(control)
+	viewport.size_changed.connect(cb)
+	control.tree_exiting.connect(func() -> void:
+		viewport.size_changed.disconnect(cb)
+		control.remove_meta(&"safe_area"), CONNECT_ONE_SHOT)

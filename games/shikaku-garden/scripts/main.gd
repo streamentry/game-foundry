@@ -25,9 +25,9 @@ const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
 const FONT_PATH: String = "res://theme/system_sans.tres"
-## Raise with every store release (it follows the build number): the store's review request is made
+## Raise with every store release (it follows the build number; the last one prepared was 9): the store's review request is made
 ## at most once for each.
-const RELEASE: int = 5
+const RELEASE: int = 10
 ## A finished garden has to rest this long, untouched, before the review request.
 const REVIEW_REST_SECONDS: float = 4.0
 const OUTER_STROKE: int = 3
@@ -120,7 +120,8 @@ func _ready() -> void:
     add_child(_review_rest)
     state = Progress.load_saved()
     motion.reduced_motion = _load_reduced_motion()
-    language = str(_settings().get("language", ""))
+    var chosen: Variant = _settings().get("language", "")
+    language = chosen if chosen is String and I18n.is_known(chosen) else ""
     # A locale set by hand (a test, or --language) stays unless the player has chosen one.
     if language != "" or TranslationServer.get_locale() == TranslationServer.standardize_locale(OS.get_locale()):
         I18n.apply(language)
@@ -159,6 +160,7 @@ func set_language(code: String) -> void:
     var steps: Array = history.duplicate()
     var corner: int = starting_cell
     var board: String = _level_key()
+    var big_steps: Dictionary = big_gardens.open_steps()
     if _in_daily():
         _save_daily(true)
         state = journey_state
@@ -168,6 +170,7 @@ func set_language(code: String) -> void:
             remove_child(child)
             child.queue_free()
     _start()
+    big_gardens.kept_steps = big_steps
     # Past midnight today's board is another one, and its steps would not fit.
     if _level_key() == board:
         history = steps
@@ -495,8 +498,10 @@ func _ask_for_review() -> void:
     if big_gardens.visible:
         if big_gardens.help.visible or not big_gardens.is_solved():
             return
-    elif not Rules.complete(puzzle, state["rectangles"]) and not big_gardens.is_solved():
-        return
+    elif not Rules.complete(puzzle, state["rectangles"]):
+        # Back from a finished big garden: a pause only while the journey garden is untouched.
+        if not big_gardens.is_solved() or not state["rectangles"].is_empty() or starting_cell >= 0:
+            return
     review.maybe_request_review(RELEASE, true)
 
 
@@ -927,6 +932,7 @@ func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"
     daily_button.text = caption
     daily_button.accessibility_name = tr(caption)
+    _fit_words_soon(daily_button)
     daily_label.text = Daily.status_text(Daily.today())
 
 
@@ -1093,7 +1099,8 @@ func _settings() -> Dictionary:
 
 
 func _load_reduced_motion() -> bool:
-    return _settings().get("reduced_motion", false) == true
+    var saved: Variant = _settings().get("reduced_motion", false)
+    return saved is bool and saved
 
 
 func _save_settings() -> void:

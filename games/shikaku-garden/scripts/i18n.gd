@@ -73,12 +73,10 @@ static func best_match(os_locale: String) -> String:
 	var parts := loc.split("_")
 	var lang := parts[0].to_lower()
 	if lang == "zh":
-		var hant := loc.contains("Hant") or loc.ends_with("_TW") or loc.ends_with("_HK") or loc.ends_with("_MO")
+		var hant := loc.contains("Hant") or not loc.contains("Hans") and (loc.ends_with("_TW") or loc.ends_with("_HK") or loc.ends_with("_MO"))
 		return "zh_Hant" if hant else "zh_Hans"
 	if lang == "no" or lang == "nn":
 		return "nb"
-	if lang == "tl":
-		return "fil"
 	if lang == "iw":
 		return "he"
 	if lang == "in":

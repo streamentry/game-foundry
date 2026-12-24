@@ -16,8 +16,9 @@ const SIZES: Array = [Vector2i(375, 667), Vector2i(414, 896)]
 const MIN_PT: float = 44.0
 const LEAST_LANGUAGES: int = 31
 const SETTINGS: String = "user://settings.json"
-## Short everyday words and names that are really the same in some languages.
-const SAME_OK: Array = ["Hint", "Undo", "Restart", "Vibration", "Sound", "Close", "Help", "Open", "Status", "Steady"]
+## Words that are really the same in some languages.
+const SAME_OK: Array = ["Vibration", "Restart", "Open"]
+const NAMES: Array = [["big_gardens.gd", "LEVEL_NAMES"], ["chapters.gd", "NAMES"], ["milestones.gd", "NAMES"]]
 var checks: int = 0
 var failures: int = 0
 var english: Dictionary = {}
@@ -65,6 +66,7 @@ func _check_tables() -> Array:
             var value: String = str(table.get_message(key))
             expect(value != "", "%s translates \"%s\"" % [table.locale, key])
             expect(_marks(value) == _marks(key), "%s keeps the placeholders of \"%s\"" % [table.locale, key])
+            expect(table.locale == "en" or value != key or key in SAME_OK, "%s does not leave \"%s\" in English" % [table.locale, key])
     expect(found.size() >= LEAST_LANGUAGES, "more than 30 languages ship (%d)" % found.size())
     for entry in I18n.LANGS:
         expect(entry[0] in found, "%s in the picker has a table" % entry[0])
@@ -81,6 +83,12 @@ func _check_sources() -> void:
             var key: String = m.get_string(1).c_unescape()
             if key.length() > 1 and not key.begins_with("%d"):
                 expect(english.has(key), "%s: \"%s\" is in the table" % [file, key])
+
+
+    for entry in NAMES:
+        var names: Variant = load("res://scripts/" + entry[0]).get_script_constant_map()[entry[1]]
+        for key in (names.values() if names is Dictionary else names):
+            expect(english.has(key), "%s: the name \"%s\" is in the table" % [entry[0], key])
 
 
 func _check_view(scene: Node, where: String, translated: Dictionary) -> void:
@@ -133,7 +141,11 @@ func _check_font(control: Control, text: String, tag: String) -> void:
         if letter <= 0x20 or (letter >= 0x200B and letter <= 0x200F) or font.has_char(letter):
             continue
         var han: bool = (letter >= 0x3000 and letter <= 0x303F) or (letter >= 0x3400 and letter <= 0x9FFF) or (letter >= 0xFF00 and letter <= 0xFFEF)
-        if OS.get_name() != "macOS" and not (han and TranslationServer.get_locale().begins_with("zh")):
+        if han and TranslationServer.get_locale().begins_with("zh") and control.can_auto_translate():
+            var own: Font = load(I18n.BUNDLED_CJK[I18n.cjk_key(TranslationServer.get_locale())])
+            expect(own.has_char(letter), "%s: the bundled font draws U+%04X" % [tag, letter])
+            continue
+        if OS.get_name() != "macOS":
             continue  # other scripts use the device's fonts, which a bare CI machine lacks
         expect(font.fallbacks.any(func(f: Font) -> bool: return f.has_char(letter)), "%s: a font draws U+%04X" % [tag, letter])
 
@@ -159,7 +171,11 @@ func _check_language(scene: Node, code: String) -> bool:
             scene._hint()
             await _settle()
             _check_view(scene, where + " hint", translated)
-            scene.status.text = tr_in(table, "Beautifully done. Every square is covered.")
+            scene._toggle_daily()
+            await _settle()
+            _check_view(scene, where + " today", translated)
+            scene._toggle_daily()
+            await _settle()
             scene._open_map()
             await _settle()
             _check_view(scene, where + " map", translated)
@@ -183,10 +199,6 @@ func _check_language(scene: Node, code: String) -> bool:
                 scene.language_list.close()
     Display.set_large_text(false)
     return true
-
-
-func tr_in(table: Translation, key: String) -> String:
-    return str(table.get_message(key))
 
 
 func _open_scene() -> Node:
@@ -237,6 +249,31 @@ func _check_switching() -> void:
     expect(scene.motion.reduced_motion, "beside the other settings")
     await _press_language(scene, "")
     expect(scene.language == "" and TranslationServer.get_locale() == I18n.device_locale(), "Device language follows the device")
+    # A garden left open in Big gardens keeps its Undo steps too.
+    scene._open_big()
+    while scene.big_gardens.puzzle.is_empty():
+        await process_frame
+    while scene.big_gardens.rects.is_empty():
+        scene.big_gardens.hint()
+    var laid: Array = scene.big_gardens.rects.duplicate(true)
+    scene.big_gardens.close()
+    await _press_language(scene, "es")
+    scene._open_big()
+    while scene.big_gardens.puzzle.is_empty():
+        await process_frame
+    expect(scene.big_gardens.rects == laid and scene.big_gardens.history.size() == 1, "the big garden and its Undo step stay")
+    scene.big_gardens.undo()
+    expect(scene.big_gardens.rects.is_empty(), "and Undo works there")
+    scene.big_gardens.close()
+    # Every full screen follows a resize, and none that was thrown away is still called.
+    var live: int = 0
+    for link in root.size_changed.get_connections():
+        var target: Callable = link["callable"]
+        if str(target.get_method()).contains("lambda") or target.get_bound_arguments_count() > 0:
+            live += 1
+            for bound in target.get_bound_arguments():
+                expect(is_instance_valid(bound), "a resize calls no freed screen")
+    expect(live >= 4, "journey, map, big gardens and lists all follow a resize (%d)" % live)
     # Right to left: the page turns round, the garden does not.
     scene.set_language("ar")
     await _settle(4)
@@ -246,11 +283,24 @@ func _check_switching() -> void:
         expect(I18n.size_text(8, 10).begins_with("\u200e"), "sizes read width first")
     scene.queue_free()
     await _settle()
+    for bad in ["{\"language\":null,\"reduced_motion\":\"yes\"}", "{\"language\":\"xx\"}", "[1]", "{"]:
+        var file := FileAccess.open(SETTINGS, FileAccess.WRITE)
+        file.store_string(bad)
+        file.close()
+        TranslationServer.set_locale(TranslationServer.standardize_locale(OS.get_locale()))
+        scene = await _open_scene()
+        expect(scene.language == "" and not scene.motion.reduced_motion, "broken settings %s start as a new player's" % bad)
+        scene.queue_free()
+        await _settle()
 
 
 func _run() -> void:
     Display.clear_saved()
-    DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS))
+    # Saves of an earlier run would change what these steps find.
+    var folder := DirAccess.open("user://")
+    for file in folder.get_files():
+        if file.ends_with(".json"):
+            folder.remove(file)
     var codes: Array = _check_tables()
     codes.sort()
     var share: PackedStringArray = OS.get_cmdline_user_args()
@@ -260,10 +310,10 @@ func _run() -> void:
         _check_sources()
         await _check_switching()
     for pair in [["de_AT", "de"], ["pt_PT", "pt"], ["pt_BR", "pt_BR"], ["es_AR", "es_MX"], ["es_ES", "es"], ["fr_CA", "fr_CA"],
-            ["zh_CN", "zh_Hans"], ["zh_TW", "zh_Hant"], ["nn_NO", "nb"], ["iw_IL", "he"], ["xx_YY", "en"]]:
+            ["zh_CN", "zh_Hans"], ["zh_TW", "zh_Hant"], ["zh_Hans_HK", "zh_Hans"], ["zh_Hant_HK", "zh_Hant"], ["tl_PH", "en"], ["fil_PH", "en"], ["nn_NO", "nb"], ["iw_IL", "he"], ["xx_YY", "en"]]:
         expect(I18n.best_match(pair[0]) == pair[1], "device language %s opens %s (got %s)" % [pair[0], pair[1], I18n.best_match(pair[0])])
     var scene: Node = await _open_scene()
-    scene.motion.reduced_motion = true
+    scene._set_reduced_motion(true)
     var english_only: PackedStringArray = []
     for code in codes:
         if not await _check_language(scene, code):

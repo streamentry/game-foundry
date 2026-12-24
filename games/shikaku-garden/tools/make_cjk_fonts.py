@@ -4,7 +4,7 @@ Takes Noto Sans SC / TC variable fonts (SIL OFL 1.1, from github.com/google/font
 the weight at 400 and keeps only the characters the game's Chinese text uses, plus ASCII
 and the language names written in Han characters (the language list shows them).
 Run it only once a Chinese table (i18n/ui/zh_Hans.json or zh_Hant.json) exists; a missing
-table is skipped. tests/test_locales.gd fails if a Chinese character is missing from its
+table is skipped. tests/test_languages.gd fails if a Chinese character is missing from its
 bundled font.
 
 Needs fonttools (dev machine only, not shipped):

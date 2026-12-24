@@ -59,6 +59,8 @@ var _host: Control
 ## The garden being made for the screen, and the next one, made ahead while the player thinks.
 var _maker: Dictionary = {}
 var _ahead: Dictionary = {}
+## Undo steps carried over when the screen is rebuilt in another language.
+var kept_steps: Dictionary = {}
 ## True after the first press of "Another garden" on a garden with work in it.
 var _leaving: bool = false
 
@@ -243,6 +245,9 @@ func _show_garden() -> void:
     _maker = {}
     var plot: Dictionary = _plot()
     rects = Progress.rects_for(puzzle, plot["rects"])
+    if kept_steps.get("key", "") == _key():
+        history = kept_steps["steps"]
+    kept_steps = {}
     var solved: bool = is_solved()
     board.locked = solved
     board.rest(1.0 if solved else 0.0)
@@ -283,6 +288,11 @@ func _choose(what: String, index: int) -> void:
 
 func is_solved() -> bool:
     return not puzzle.is_empty() and Solver.tiles(puzzle, rects)
+
+
+## The Undo steps of the open garden, for the next screen of the same garden.
+func open_steps() -> Dictionary:
+    return kept_steps if puzzle.is_empty() else {"key": _key(), "steps": history}
 
 
 func _key() -> String:
@@ -435,6 +445,7 @@ func _refresh(message: String = "", tone: Color = MUTED) -> void:
     var shape: Array = Factory.SIZES[data["size"]]
     pick_button.text = "%s  •  %s" % [I18n.size_text(shape[1], shape[0]), tr(LEVEL_NAMES[data["level"]])]
     pick_button.accessibility_name = pick_button.text
+    _host._fit_words_soon(pick_button)
     pick_button.accessibility_description = tr("Choose a size and a level.")
     undo_button.disabled = history.is_empty()
     hint_button.disabled = solved or puzzle.is_empty()
@@ -442,6 +453,7 @@ func _refresh(message: String = "", tone: Color = MUTED) -> void:
     next_button.disabled = puzzle.is_empty()
     next_button.text = "Next garden" if solved else "Another garden"
     next_button.accessibility_name = tr(next_button.text)
+    _host._fit_words_soon(next_button)
     _host._restyle(next_button, "primary" if solved else "quiet")
     if Display.high_contrast:
         for control in [status, next_button] + size_buttons + level_buttons:
