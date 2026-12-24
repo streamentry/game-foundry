@@ -37,14 +37,13 @@ class ReleaseTypeTests(unittest.TestCase):
     def test_store_masters_never_request_manual_or_unset_release(self):
         import json
         bad = []
-        forbidden = {"manual", "not requested", "not decided"}
         for mp in sorted((ROOT / "games").glob("*/docs/store/en-US.json")):
             if mp.parents[2].name == "evergrove":
                 continue
             with mp.open(encoding="utf-8") as fh:
                 data = json.load(fh)
-            val = str((data.get("release_decisions") or {}).get("automatic_release") or "").strip().lower()
-            if val in forbidden:
+            val = (data.get("release_decisions") or {}).get("automatic_release")
+            if val != "AFTER_APPROVAL":
                 bad.append(f"{mp.parents[2].name}: {val!r}")
         self.assertEqual(bad, [])
 
