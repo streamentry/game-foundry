@@ -18,20 +18,29 @@ const CAPTION_W:float=78.0
 const CAPTION_PX:int=16
 const SETTINGS_PATH:String="user://settings.json"
 const TITLE:String="Word Ladder Lane" # z4: not ui
-# Palette matched to icon.png: warm brown ground, wooden rails, cream tiles, gold change.
-const GROUND:Color=Color("#66401F")
-const RAIL:Color=Color("#C68B4F")
-const FRAME:Color=Color("#4E2E15")
-const SURFACE:Color=Color("#FBF3E0")
-const SURFACE_ALT:Color=Color("#F1E3C4")
-const INK:Color=Color("#3B2212")
-const INK_MUTED:Color=Color("#6E4A2E")
-const ACCENT:Color=Color("#EDB94F")
-const ACCENT_INK:Color=Color("#2E1A0B")
-const SUCCESS:Color=Color("#2F6B2A")
-const TEXT_DISABLED:Color=Color("#A99177")
-const TONAL:Color=Color("#E8D2A0") # Undo's soft accent tint
-const TILE_SIZE:Vector2=Vector2(64,68)
+# DESIGN.md section 2: a folk-art print of a lane that climbs a green hill.
+const GROUND:Color=Color("#173526")        # page below the picture
+const SKY:Color=Color("#F6E8CB")           # cream sky, behind the title
+const SKY_INK:Color=Color("#183626")       # title on the sky
+const RAIL:Color=Color("#9A5F2C")          # ladder rails
+const RUNG:Color=Color("#14301F")          # shade behind the ladder
+const SIGN:Color=Color("#5B3413")          # wooden caption signs
+const SURFACE:Color=Color("#FFF8E8")       # enamel tiles, cards, text on the page
+const SURFACE_ALT:Color=Color("#DDE6CF")   # supporting text on the page
+const INK:Color=Color("#183626")
+const ACCENT:Color=Color("#EDB93F")        # mustard: a reached goal and the way on
+const ACCENT_INK:Color=Color("#2A1D05")
+const CHANGED:Color=Color("#B5341F")       # poppy red: the letter that changed
+const SUCCESS:Color=Color("#2F7A3C")
+const TEXT_DISABLED:Color=Color("#9FB39F")
+const TOOL:Color=Color("#24503A")
+const TITLE_FONT=preload("res://fonts/IBMPlexSerif-Bold.ttf")
+const BOLD=preload("res://theme/bold.tres")
+const LaneView=preload("res://scripts/lane_view.gd")
+## Height kept on the first screen for everything that is not the ladder.
+const AROUND_LADDER:float=505.0
+const TILE_HIGH:float=62.0
+const TILE_LOW:float=38.0
 const CAPTION_WIDTH:float=100.0 # room for "STEP 10" at Larger text
 
 var state:Dictionary={}
@@ -43,7 +52,12 @@ var solve_note:String=""
 var level:Dictionary={}
 var history:Array=[]
 var motion:=Motion.new()
-var bold:FontVariation
+var bold:Font=BOLD
+var lane:Control
+var hill:Control
+var tight:bool=false
+## The way on after a win; it takes the place of the word cards.
+var onward_button:Button
 var board_box:PanelContainer
 var frame_style:StyleBoxFlat
 var goal_caption:Label
@@ -71,14 +85,12 @@ var coach_done:bool=false
 func _ready()->void:
     motion.watch_buttons(self)
     state=Progress.load_saved()
-    bold=FontVariation.new()
-    bold.base_font=ThemeDB.fallback_font
-    bold.variation_embolden=0.8
     _build_ui()
     _load_settings()
     if int(state["unlocked"])>1 or int(state["level"])>0:coach_done=true   # progressed players never see the coach
     coach_step=mini(_placed_count(),2)
     _load_level()
+    get_viewport().size_changed.connect(_fit_rows)
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
 
@@ -98,53 +110,44 @@ func _style(item:Button,variant:String)->void:
     var focus:=StyleBoxFlat.new()
     focus.bg_color=Color(0,0,0,0)
     focus.set_border_width_all(3)
-    focus.set_corner_radius_all(14)
+    focus.set_corner_radius_all(6)
     var colors:Dictionary={}
     if variant=="tile":
-        var fills:Array=[SURFACE,SURFACE_ALT,Color("#E8D5AE"),Color("#D8CBB0")]
+        var fills:Array=[SURFACE,Color("#FFFFFF"),Color("#E9DDBF"),Color("#A9BBA6")]
         for i in range(states.size()):
             var shape:=StyleBoxFlat.new()
             shape.bg_color=fills[i]
-            shape.set_corner_radius_all(14)
-            shape.set_border_width_all(2)
-            shape.border_color=Color("#C9B28A")
+            shape.set_corner_radius_all(6)
+            shape.border_color=CHANGED
+            shape.border_width_bottom=0 if i==3 else 4
             shape.shadow_size=3 if i==0 else 0
             shape.shadow_color=Color(0,0,0,0.28)
             shape.shadow_offset=Vector2(0,2)
             item.add_theme_stylebox_override(states[i],shape)
-        focus.border_color=INK
-        colors={"font_color":INK,"font_hover_color":INK,"font_pressed_color":INK,"font_disabled_color":INK,"font_focus_color":INK}
-    elif variant=="tonal":
-        # Undo: the one tonal utility. A soft accent-tint fill, ink label, 1 px cream edge.
-        for mode in states:
-            var shape:=StyleBoxFlat.new()
-            shape.bg_color=TONAL.darkened(0.08) if mode=="pressed" else TONAL
-            shape.set_corner_radius_all(14)
-            shape.set_border_width_all(1)
-            shape.border_color=SURFACE
-            item.add_theme_stylebox_override(mode,shape)
-        focus.border_color=INK
+        focus.border_color=ACCENT
         colors={"font_color":INK,"font_hover_color":INK,"font_pressed_color":INK,"font_disabled_color":INK,"font_focus_color":INK}
     elif variant=="primary":
-        # Next after a solve: the one gold fill, ink label.
+        # The way on after a solve: the one mustard fill, ink label.
         for mode in states:
             var shape:=StyleBoxFlat.new()
             shape.bg_color=ACCENT.darkened(0.08) if mode=="pressed" else ACCENT
-            shape.set_corner_radius_all(14)
+            shape.set_corner_radius_all(6)
             item.add_theme_stylebox_override(mode,shape)
         focus.border_color=SURFACE
         colors={"font_color":ACCENT_INK,"font_hover_color":ACCENT_INK,"font_pressed_color":ACCENT_INK,"font_disabled_color":ACCENT_INK,"font_focus_color":ACCENT_INK}
     elif variant=="outline":
-        # Secondary: transparent, 2 px cream outline, cream text on the brown ground.
+        # Tools: green plates with an icon and a word.
         for mode in states:
             var shape:=StyleBoxFlat.new()
-            shape.bg_color=Color(0,0,0,0)
-            shape.set_corner_radius_all(14)
-            shape.set_border_width_all(2)
-            shape.border_color=TEXT_DISABLED if mode=="disabled" else SURFACE
+            shape.bg_color=Color(TOOL,0.45) if mode=="disabled" else (TOOL.lightened(0.08) if mode=="hover" else (TOOL.darkened(0.15) if mode=="pressed" else TOOL))
+            shape.set_corner_radius_all(6)
+            shape.content_margin_left=8
+            shape.content_margin_right=8
+            shape.content_margin_top=9
+            shape.content_margin_bottom=6
             item.add_theme_stylebox_override(mode,shape)
-        focus.border_color=SURFACE
-        colors={"font_color":SURFACE,"font_hover_color":SURFACE_ALT,"font_pressed_color":SURFACE,"font_disabled_color":TEXT_DISABLED,"font_focus_color":SURFACE}
+        focus.border_color=ACCENT
+        colors={"font_color":SURFACE,"font_hover_color":SURFACE,"font_pressed_color":SURFACE,"font_disabled_color":TEXT_DISABLED,"font_focus_color":SURFACE}
     else:
         # Quiet navigation: no fill, no border, cream text; disabled reads clearly off.
         var empty:=StyleBoxEmpty.new()
@@ -170,10 +173,10 @@ func _button(message:String,callback:Callable,variant:String="outline")->Button:
 
 func _choice_button(word:String,index:int)->Button:
     var item:=_button(word,_choose.bind(index),"tile")
-    item.custom_minimum_size=Vector2(96,64)   # equal cards in the wrapping row
+    item.custom_minimum_size=Vector2(89,54)   # equal cards, four to a row on a phone
     item.size_flags_horizontal=Control.SIZE_FILL
-    item.add_theme_font_size_override("font_size",26)
-    item.add_theme_font_override("font",bold)
+    item.add_theme_font_size_override("font_size",22)
+    item.add_theme_font_override("font",TITLE_FONT)
     return item
 
 func _row()->HBoxContainer:
@@ -183,22 +186,25 @@ func _row()->HBoxContainer:
 
 func _tile(letter:String,changed:bool,empty:bool)->PanelContainer:
     var tile:=PanelContainer.new()
-    tile.custom_minimum_size=Vector2(40,TILE_SIZE.y)
+    tile.custom_minimum_size=Vector2(40,_tile_height())
     tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
     var shape:=StyleBoxFlat.new()
-    shape.bg_color=ACCENT if changed else (SURFACE_ALT if empty else SURFACE)
-    shape.set_corner_radius_all(12)
+    # Enamel letter plates: red with a cream line for the changed letter, a dark open slot when empty,
+    # so it stays visible over the pale lane.
+    shape.bg_color=CHANGED if changed else (Color(0.05,0.13,0.08,0.62) if empty else SURFACE)
+    shape.set_corner_radius_all(6)
     shape.set_border_width_all(2 if (changed or empty) else 0)
-    shape.border_color=ACCENT_INK if changed else INK_MUTED
-    # An empty step is an inset slot: no lift, no letter, only the frame.
+    shape.border_color=SURFACE if changed else Color(SURFACE,0.85)
     if not empty:
         shape.shadow_size=3
-        shape.shadow_color=Color(0,0,0,0.25)
+        shape.shadow_color=Color(0,0,0,0.35)
         shape.shadow_offset=Vector2(0,2)
     tile.add_theme_stylebox_override("panel",shape)
     if not empty:
-        var glyph:=_label(letter,34,ACCENT_INK if changed else INK,true)
+        var glyph:=_label(letter,28,SURFACE if changed else INK)
+        glyph.add_theme_font_override("font",TITLE_FONT)
+        glyph.add_theme_constant_override("line_spacing",0)
         glyph.autowrap_mode=TextServer.AUTOWRAP_OFF
         glyph.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
         glyph.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -213,7 +219,7 @@ func _caption_width()->float:
     var widest:float=CAPTION_W
     for caption in [tr("START"),tr("GOAL"),tr("REACHED"),tr("STEP %d")%6]:
         widest=maxf(widest,bold.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x)
-    return ceilf(widest)
+    return ceilf(widest)+14.0   # the sign's side margins and edges
 
 ## Copy of a tile's panel style with the SUCCESS border that marks the solved rung.
 ## The copy is private to this tile, so rebuilt rows never share the change.
@@ -224,17 +230,59 @@ func _solved_tile_style(tile:PanelContainer)->StyleBoxFlat:
     return shape
 
 ## Adds one captioned word row to the ladder and returns its four tiles.
-## The letter that differs from `previous` is drawn gold; empty rows show blanks.
+## The letter that differs from `previous` is drawn red; empty rows show open slots.
+## Rungs share the height that is left after everything else on the first screen.
+func _tile_height()->float:
+    var area:float=get_viewport().get_visible_rect().size.y
+    var inset:Dictionary=SafeArea.insets(get_viewport())
+    area-=float(inset["top"])+float(inset["bottom"])
+    var rows:int=int(level.get("moves",4))+2
+    if _shows_legend():area-=60.0   # new players also get tips under the picture
+    # AROUND_LADDER allows for two rows of cards; every row more or less changes the room left.
+    var across:float=get_viewport().get_visible_rect().size.x
+    var per_row:int=maxi(int(floorf((across-24.0)/97.0)),1)
+    var card_rows:int=ceili(float((level.get("words",[]) as Array).size())/float(per_row))
+    area-=62.0*float(card_rows-2)
+    var room:float=floorf((area-AROUND_LADDER)/float(rows))-6.0
+    # A long ladder on a short screen: less hill and closer rungs, never smaller letters.
+    tight=room<TILE_LOW
+    if hill!=null:hill.custom_minimum_size.y=(28.0 if card_rows>2 else 46.0) if tight else 74.0
+    if shown_words!=null:shown_words.add_theme_constant_override("separation",4 if tight else 6)
+    return clampf(room,TILE_LOW,TILE_HIGH)
+
+## The line about the red letter is for new players, on their own ladders and on today's board.
+func _shows_legend()->bool:
+    return int(state["unlocked"])<=3
+
+func _fit_rows()->void:
+    var high:float=_tile_height()
+    for row in [goal_tiles]+ladder_rows:
+        for tile in row:(tile as Control).custom_minimum_size.y=high
+
 func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
     var row:=HBoxContainer.new()
-    row.add_theme_constant_override("separation",6)
-    var tag:=_label(caption,CAPTION_PX,SURFACE_ALT,true)
+    row.add_theme_constant_override("separation",5)
+    var tag:=_label(caption,CAPTION_PX,SURFACE,true)
+    var plate:=StyleBoxFlat.new()
+    plate.bg_color=SIGN
+    plate.border_color=RAIL
+    plate.set_border_width_all(1)
+    plate.content_margin_top=3
+    plate.content_margin_bottom=3
+    plate.set_corner_radius_all(4)
+    plate.content_margin_left=6
+    plate.content_margin_right=6
+    var sign_board:=PanelContainer.new()
+    sign_board.add_theme_stylebox_override("panel",plate)
+    sign_board.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+    sign_board.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    sign_board.add_child(tag)
     tag.autowrap_mode=TextServer.AUTOWRAP_OFF
     tag.clip_text=false
-    tag.custom_minimum_size.x=_caption_width()
-    tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+    sign_board.custom_minimum_size.x=_caption_width()
+    tag.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     tag.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-    row.add_child(tag)
+    row.add_child(sign_board)
     var tiles:Array=[]
     for i in range(4):
         var letter:String=word.substr(i,1) if not empty else ""
@@ -244,6 +292,8 @@ func _word_row(caption:String,word:String,previous:String,empty:bool)->Array:
         tiles.append(tile)
     row.accessibility_name="%s %s"%[caption,word if not empty else tr("not filled yet")]
     shown_words.add_child(row)
+    # GOAL is added first and stays on top; every later rung goes right below it, so START is at the foot.
+    if shown_words.get_child_count()>2:shown_words.move_child(row,1)
     return tiles
 
 func _build_ui()->void:
@@ -259,61 +309,102 @@ func _build_ui()->void:
     SafeArea.attach(scroll)
     (func() -> void: Feedback.attach_toggles(self)).call_deferred()
     scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+    var page:=VBoxContainer.new()
+    page.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    page.add_theme_constant_override("separation",0)
+    scroll.add_child(page)
+    # The picture: title in the cream sky, then the ladder climbing the hill to the cottage.
+    var stage:=PanelContainer.new()
+    var sky:=StyleBoxFlat.new()
+    sky.bg_color=SKY
+    stage.add_theme_stylebox_override("panel",sky)
+    page.add_child(stage)
+    lane=LaneView.new()
+    lane.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    stage.add_child(lane)
+    var frame_margin:=MarginContainer.new()
+    for token in [["margin_left",16],["margin_right",16],["margin_top",12],["margin_bottom",22]]:
+        frame_margin.add_theme_constant_override(token[0],token[1])
+    stage.add_child(frame_margin)
+    var scene:=VBoxContainer.new()
+    scene.add_theme_constant_override("separation",2)
+    frame_margin.add_child(scene)
+    heading=_label("",24,SKY_INK)
+    heading.add_theme_font_override("font",TITLE_FONT)
+    scene.add_child(heading)
+    chapter_label=_label("",16,SKY_INK)   # one meta line: chapter and badge goal
+    scene.add_child(chapter_label)
+    lane.above=chapter_label
+    hill=Control.new()                    # room for the cottage on the crest
+    hill.custom_minimum_size=Vector2(0,74)
+    hill.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    scene.add_child(hill)
+    board_box=PanelContainer.new()
+    # Two wooden rails; the words are the rungs between them.
+    var frame:=StyleBoxFlat.new()
+    frame.bg_color=Color(RUNG,0.30)
+    frame.border_color=RAIL
+    frame.border_width_left=9
+    frame.border_width_right=9
+    frame.set_corner_radius_all(5)
+    frame.content_margin_left=15
+    frame.content_margin_right=15
+    frame.content_margin_top=6
+    frame.content_margin_bottom=6
+    frame_style=frame
+    board_box.add_theme_stylebox_override("panel",frame)
+    scene.add_child(board_box)
+    shown_words=VBoxContainer.new()
+    shown_words.add_theme_constant_override("separation",6)
+    shown_words.accessibility_name=tr("Ladder, from GOAL at the top down to START")
+    board_box.add_child(shown_words)
     var margin:=MarginContainer.new()
-    scroll.add_child(margin)
+    page.add_child(margin)
     margin.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-    for token in [["margin_left",20],["margin_right",20],["margin_top",24],["margin_bottom",24]]:
+    for token in [["margin_left",16],["margin_right",16],["margin_top",10],["margin_bottom",24]]:
         margin.add_theme_constant_override(token[0],token[1])
     var column:=VBoxContainer.new()
     margin.add_child(column)
-    column.add_theme_constant_override("separation",13)
-    column.add_child(_label("WORD LADDER LANE / ONE LETTER AT A TIME",16,SURFACE_ALT,true))
-    column.add_child(_label("A small change makes a journey.",28,SURFACE,true))
-    column.add_child(_label("Reach the goal word in the exact number of moves. Each new four-letter word must differ from the last by exactly one letter.",16))
-    heading=_label("",16,SURFACE,true)
-    column.add_child(heading)
-    chapter_label=_label("",16,SURFACE_ALT)   # one muted meta line: chapter and badge goal
-    column.add_child(chapter_label)
-    board_box=PanelContainer.new()
-    var frame:=StyleBoxFlat.new()
-    frame.bg_color=FRAME
-    frame.set_corner_radius_all(16)
-    frame.border_color=RAIL
-    frame.border_width_left=10
-    frame.border_width_right=10
-    frame.content_margin_left=14
-    frame.content_margin_right=14
-    frame.content_margin_top=14
-    frame.content_margin_bottom=14
-    frame.shadow_size=6
-    frame.shadow_color=Color(0,0,0,0.3)
-    frame.shadow_offset=Vector2(0,4)
-    frame_style=frame
-    board_box.add_theme_stylebox_override("panel",frame)
-    column.add_child(board_box)
-    shown_words=VBoxContainer.new()
-    shown_words.add_theme_constant_override("separation",10)
-    board_box.add_child(shown_words)
+    column.add_theme_constant_override("separation",10)
     guidance=_label("",16)
     column.add_child(guidance)
     # Every word card of the level, in one wrapping row; only a legal card makes a move.
     choices=HFlowContainer.new()
-    choices.add_theme_constant_override("h_separation",10)
-    choices.add_theme_constant_override("v_separation",10)
+    choices.add_theme_constant_override("h_separation",8)
+    choices.add_theme_constant_override("v_separation",8)
     choices.alignment=FlowContainer.ALIGNMENT_CENTER
     column.add_child(choices)
+    onward_button=_button("Next",_onward,"primary")
+    onward_button.custom_minimum_size.y=62
+    onward_button.add_theme_font_override("font",bold)
+    onward_button.add_theme_font_size_override("font_size",20)
+    onward_button.visible=false
+    column.add_child(onward_button)
     status_label=_label("",16,SURFACE,true)
     column.add_child(status_label)
     help_label=_label("Tap a word card to take the next step.",16,SURFACE_ALT)
     column.add_child(help_label)
-    var commands:=_row()
-    undo_button=_button("Undo",_undo,"tonal")
+    var commands:=HFlowContainer.new()   # one row at normal text; wraps at Larger text
+    commands.add_theme_constant_override("h_separation",8)
+    commands.add_theme_constant_override("v_separation",8)
+    undo_button=_button("Undo",_undo)
+    undo_button.icon=preload("res://assets/art/tool-undo.svg")
     commands.add_child(undo_button)
     hint_button=_button("Hint",_hint)
     hint_button.accessibility_description=tr("First press shows where to look. Press again to fill in one step.")
+    hint_button.icon=preload("res://assets/art/tool-hint.svg")
     commands.add_child(hint_button)
-    commands.add_child(_button("Restart",_restart))
+    var restart:=_button("Restart",_restart)
+    restart.icon=preload("res://assets/art/tool-restart.svg")
+    commands.add_child(restart)
+    for tool in commands.get_children():
+        (tool as Button).autowrap_mode=TextServer.AUTOWRAP_OFF
+        (tool as Button).add_theme_font_size_override("font_size",16)
+        (tool as Button).icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+        (tool as Button).vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
+        (tool as Button).custom_minimum_size=Vector2(104,64)
     column.add_child(commands)
+    column.add_child(_label("Reach the goal word in the exact number of moves. Each new four-letter word must differ from the last by exactly one letter.",16,SURFACE_ALT))
     # One quiet text row: Previous, Next, Today's board. It wraps at Larger text or long translations.
     var nav:=HFlowContainer.new()
     nav.add_theme_constant_override("h_separation",16)
@@ -338,6 +429,8 @@ func _build_ui()->void:
     reduce_toggle.add_theme_font_size_override("font_size",17)
     for mode in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
         reduce_toggle.add_theme_color_override(mode,SURFACE)
+    reduce_toggle.add_theme_icon_override("checked",preload("res://assets/art/switch-on.svg"))
+    reduce_toggle.add_theme_icon_override("unchecked",preload("res://assets/art/switch-off.svg"))
     reduce_toggle.toggled.connect(_on_reduce_toggled)
     column.add_child(reduce_toggle)
 
@@ -389,6 +482,9 @@ func _choose(index:int)->void:
         _decline(index)
         return
     if choice_buttons.has(index):motion.press(choice_buttons[index])
+    var owner_now:Control=get_viewport().gui_get_focus_owner()
+    var ring:bool=owner_now!=null and owner_now.has_focus(true)
+    var on_card:bool=owner_now!=null and owner_now.get_parent()==choices
     var was_solved:bool=Rules.complete(level,state["entries"])
     history.append(state["entries"].duplicate())
     if history.size()>32:history.pop_front()
@@ -403,6 +499,7 @@ func _choose(index:int)->void:
     if not was_solved and Rules.complete(level,state["entries"]):_on_solved()
     _save()
     _refresh()
+    if on_card or (owner_now!=null and onward_button.visible):_focus_play(ring)   # Hint keeps its own focus
     _pop_row(position)
     if Rules.complete(level,state["entries"]):_celebrate()
 
@@ -412,8 +509,10 @@ func _decline(index:int)->void:
     var word:String=str(level["words"][index-1])
     if _used(index):
         status_label.text=tr("%s is already on the ladder.")%word
+        status_label.visible=true
     else:
         status_label.text=tr("%s is not one letter from %s.")%[word,_current_word()]
+        status_label.visible=true
 
 func _used(index:int)->bool:
     for v in state["entries"]:
@@ -514,9 +613,11 @@ func _pop_row(position:int)->void:
 
 func _celebrate()->void:
     var cells:Array=[]
-    for r in range(ladder_rows.size()-1,-1,-1):cells.append_array(ladder_rows[r])
+    # The glow climbs with the player: START at the foot first, GOAL last.
+    for row in ladder_rows:cells.append_array(row)
+    cells.append_array(goal_tiles)
     motion.sweep(cells,ACCENT)
-    motion.celebrate(self,board_box.get_global_rect().get_center(),[ACCENT,SUCCESS,SURFACE])
+    motion.celebrate(self,board_box.get_global_rect().get_center(),[ACCENT,CHANGED,SURFACE])
 
 ## Hint: the first press points at a mistake or at the letter to change next;
 ## the second press on the same board plays one step through the normal card choice.
@@ -528,8 +629,10 @@ func _hint()->void:
         _choose(int(hint["value"]))
         if not Rules.complete(level,state["entries"]):
             status_label.text=str(hint["reveal_text"])
+            status_label.visible=true
         return
     status_label.text=str(hint["text"])
+    status_label.visible=true
     Feedback.play("tap",self)
     if not hint["cells"].is_empty():
         var row:Array=ladder_rows[int(hint["cells"][0])+1]
@@ -540,8 +643,11 @@ func _undo()->void:
     if history.is_empty():return
     state["entries"]=history.pop_back()
     if _coach_on() and coach_step==1:coach_step=2
+    var focused:bool=undo_button.has_focus()
+    var ring:bool=undo_button.has_focus(true)
     _save()
     _refresh()
+    if focused and undo_button.disabled:_focus_play(ring)
 
 func _restart()->void:
     history.clear()
@@ -557,6 +663,25 @@ func _next()->void:
     _save()
     _load_level(1)
 
+func _onward()->void:
+    var ring:bool=onward_button.has_focus(true)
+    if _in_daily():_leave_daily()
+    elif Progress.can_advance(state):_next()
+    else:_enter_daily()
+    _focus_play(ring)
+
+## Focus goes to the way on after a win, otherwise to the first card that can still be played.
+## The cards are rebuilt on every move, so focus would be lost without this.
+func _focus_play(ring:bool)->void:
+    if onward_button.visible:
+        onward_button.grab_focus(not ring)
+        return
+    for card in choices.get_children():
+        if not (card as Button).disabled:
+            (card as Button).grab_focus(not ring)
+            return
+    if not undo_button.disabled:undo_button.grab_focus(not ring)
+
 func _previous()->void:
     if _in_daily() or int(state["level"])==0:return
     Progress.set_level(state,int(state["level"])-1)
@@ -570,9 +695,9 @@ func _clear(node:Node)->void:
 
 func _refresh()->void:
     if _in_daily():
-        heading.text=tr("TODAY'S BOARD  •  %s")%str(level["name"])
+        heading.text=tr("Today's board · %s")%str(level["name"])
     else:
-        heading.text=tr("CHALLENGE %d OF %d  •  %s")%[int(state["level"])+1,Factory.COUNT,str(level["name"])]
+        heading.text=tr("Ladder %d · %s")%[int(state["level"])+1,str(level["name"])]
     # The coach already says this on board 1; the help line returns once the coach is done.
     help_label.visible=not _in_daily() and int(state["level"])==0 and not _coach_on()
     _refresh_badges()
@@ -583,7 +708,7 @@ func _refresh()->void:
     ladder_rows.clear()
     var solved:bool=Rules.complete(level,state["entries"])
     goal_tiles=_word_row(tr("REACHED") if solved else "GOAL",str(level["goal"]),"",false)
-    goal_caption=goal_tiles[0].get_parent().get_child(0) as Label   # the row's caption label
+    goal_caption=goal_tiles[0].get_parent().get_child(0).get_child(0) as Label   # the row's caption label
     frame_style.border_color=ACCENT if solved else RAIL
     var start:String=str(level["start"])
     ladder_rows.append(_word_row("START",start,"",false))
@@ -600,7 +725,8 @@ func _refresh()->void:
             ladder_rows.append(_word_row(tr("STEP %d")%(id+1),"",previous,true))
     if solved:
         for tile in ladder_rows[-1]:tile.add_theme_stylebox_override("panel",_solved_tile_style(tile))
-    guidance.text=tr("%d/%d moves used. The outlined gold letter is the one that changed.")%[filled,int(level["moves"])]
+    guidance.text=tr("%d of %d moves used.")%[filled,int(level["moves"])]
+    if _shows_legend():guidance.text+=" "+tr("The red letter is the one that changed.")
     var coach:String=_coach_line()
     if coach!="":guidance.text+="\n"+coach
     var allowed:Array=Rules.options(level,state["entries"])
@@ -611,7 +737,7 @@ func _refresh()->void:
         button.disabled=not moves_left or _used(id)
         choices.add_child(button)
         choice_buttons[id]=button
-    if allowed.is_empty() and not Rules.complete(level,state["entries"]):
+    if (allowed.is_empty() or not moves_left) and not solved:
         guidance.text+="\n"+tr("No legal continuation. Undo your last choice.")
     status_label.text=Rules.status(level,state["entries"])
     var key:=_level_key()
@@ -621,12 +747,22 @@ func _refresh()->void:
         if solve_note!="":status_label.text+=" "+solve_note
     hint_button.disabled=solved
     next_button.disabled=_in_daily() or not Progress.can_advance(state)
-    _style(next_button,"primary" if solved and not next_button.disabled else "quiet")
+    lane.show_evening(solved)
+    # One way on after a win: the next ladder, back from today's board, or today's board at the end.
+    var onward:String=tr("Next")
+    if _in_daily():onward=tr("Back to my boards")
+    elif next_button.disabled:onward=tr("Today's board")
+    onward_button.text=onward
+    onward_button.accessibility_name=onward
+    onward_button.visible=solved
+    choices.visible=not solved
     prev_button.disabled=_in_daily() or int(state["level"])==0
     undo_button.disabled=history.is_empty()
 
 ## One muted meta line under the heading: the chapter (journey boards only), then the
 ## badges earned and the next goal.
+    status_label.visible=not tight or status_label.text!=""   # an empty line is not worth the room
+
 func _refresh_badges()->void:
     var parts:PackedStringArray=[]
     if not _in_daily():
@@ -657,13 +793,14 @@ func _save()->void:
     if not Progress.save(saved):push_warning(TITLE+" failed to save progress locally.")
 
 func _share()->void:
-    var message:String=tr("%s: can you solve challenge %d?")%[TITLE,int(state["level"])+1]
+    var message:String=tr("%s: can you solve ladder %d?")%[TITLE,int(state["level"])+1]
     if OS.has_feature("web"):
         var base:Variant=JavaScriptBridge.eval("window.location.origin + window.location.pathname",true)
         if typeof(base)==TYPE_STRING and str(base).begins_with("http"):
             message+="\n"+str(base)+"?level="+str(int(state["level"])+1)
     DisplayServer.clipboard_set(message)
     status_label.text=tr("Challenge text prepared where clipboard access allows.")
+    status_label.visible=true
 
 ## QA/store capture only (tools/qa_shot.gd); never called during play. Shows resting
 ## states with motion reduced. Saves written here live under the capture's temporary HOME.
