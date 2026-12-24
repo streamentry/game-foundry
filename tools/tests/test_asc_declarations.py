@@ -48,6 +48,11 @@ class ReleaseTypeTests(unittest.TestCase):
                 bad.append(f"{mp.parents[2].name}: {val!r}")
         self.assertEqual(bad, [])
 
+    def test_store_master_generator_defaults_to_after_approval(self):
+        src = (ROOT / "tools" / "brand" / "store_master.py").read_text(encoding="utf-8")
+        self.assertIn('prev_rel.get("automatic_release", "AFTER_APPROVAL")', src)
+        self.assertNotIn('prev_rel.get("automatic_release", "not requested")', src)
+
 
 if __name__ == "__main__":
     unittest.main()
