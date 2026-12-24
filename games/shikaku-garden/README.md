@@ -22,6 +22,18 @@ An endless second mode (button **Big gardens**): 8 × 8, 8 × 10 and 9 × 12 gar
 - **Saves:** each size and level keeps its own open garden in `user://big_gardens.json`, apart from the journey.
 - Changing the generator changes every garden: raise `RECIPE`, which drops saved rectangles but keeps the numbers.
 
+## Languages
+
+47 in game (46 machine drafts, native review pending). Edit `i18n/ui/<locale>.json`, never `strings.csv`; then:
+
+```bash
+python3 tools/i18n_pipeline.py --build shikaku-garden
+python3 games/shikaku-garden/tools/make_cjk_fonts.py --sc "NotoSansSC[wght].ttf" --tc "NotoSansTC[wght].ttf"   # after a change in Chinese
+godot --headless --path games/shikaku-garden --script res://tests/test_languages.gd
+```
+
+A new language also needs a line in `scripts/i18n.gd`. The test takes a share (`-- 0 5` to `-- 4 5`) to run in parallel.
+
 ## Verification
 
 ```bash

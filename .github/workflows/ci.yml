@@ -119,6 +119,10 @@ jobs:
         run: godot --headless --path games/shikaku-garden --script res://tests/test_big_gardens.gd
       - name: Verify the Shikaku big gardens screen, saves and layout
         run: godot --headless --path games/shikaku-garden --script res://tests/test_big_screen.gd
+      - name: Verify every Shikaku language on every screen
+        run: godot --headless --path games/shikaku-garden --script res://tests/test_languages.gd
+      - name: Verify when Shikaku may ask for a store review
+        run: godot --headless --path games/shikaku-garden --script res://tests/test_review_request.gd
       - name: Import Odd Bloom independent project
         run: bash tools/godot_import.sh games/odd-bloom
       - name: Verify exactly one structural visual difference per round

@@ -15,6 +15,7 @@ const Hints = preload("res://scripts/big_hints.gd")
 const Progress = preload("res://scripts/big_progress.gd")
 const Board = preload("res://scripts/big_board.gd")
 const Help = preload("res://scripts/big_help.gd")
+const I18n = preload("res://scripts/i18n.gd")
 const PAPER = Color("#F7F7EF")
 const INK = Color("#293C36")
 const MUTED = Color("#54665E")
@@ -99,7 +100,8 @@ func _build() -> void:
     column.add_theme_constant_override("separation", 8)
     margin.add_child(column)
 
-    var top: HBoxContainer = _host._row()
+    var top := HBoxContainer.new()
+    top.add_theme_constant_override("separation", 8)
     var back: Button = _host._button("Back", close, "quiet")
     back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
     back.custom_minimum_size.x = 72
@@ -116,12 +118,12 @@ func _build() -> void:
     choices.visible = false
     column.add_child(_inset(choices))
 
-    var sizes: HBoxContainer = _host._row()
+    var sizes: HFlowContainer = _host._row()
     for i in range(Factory.SIZES.size()):
-        size_buttons.append(_host._button("%d × %d" % [Factory.SIZES[i][1], Factory.SIZES[i][0]], _choose.bind("size", i)))
+        size_buttons.append(_host._button(I18n.size_text(Factory.SIZES[i][1], Factory.SIZES[i][0]), _choose.bind("size", i)))
         sizes.add_child(size_buttons[i])
     choices.add_child(sizes)
-    var levels: HBoxContainer = _host._row()
+    var levels: HFlowContainer = _host._row()
     for i in range(Factory.LEVELS):
         level_buttons.append(_host._button(LEVEL_NAMES[i], _choose.bind("level", i)))
         levels.add_child(level_buttons[i])
@@ -139,7 +141,7 @@ func _build() -> void:
     status.custom_minimum_size.y = 46
     column.add_child(_inset(status))
 
-    var tools: HBoxContainer = _host._row()
+    var tools: HFlowContainer = _host._row()
     undo_button = _host._button("Undo", undo, "tonal")
     hint_button = _host._button("Hint", hint)
     hint_button.accessibility_description = tr("First press shows where to look. Press again to place one rectangle.")
@@ -333,6 +335,7 @@ func _changed(message: String = "") -> void:
         if not plot["done"]:
             plot["done"] = true
             data["grown"] += 1
+            _host.round_finished()
         board.flower(not _host.motion.reduced_motion)
         Feedback.play("solve", self)
     elif message == "":
@@ -430,7 +433,7 @@ func _refresh(message: String = "", tone: Color = MUTED) -> void:
     for i in range(level_buttons.size()):
         _show_choice(level_buttons[i], i == data["level"])
     var shape: Array = Factory.SIZES[data["size"]]
-    pick_button.text = "%d × %d  •  %s" % [shape[1], shape[0], tr(LEVEL_NAMES[data["level"]])]
+    pick_button.text = "%s  •  %s" % [I18n.size_text(shape[1], shape[0]), tr(LEVEL_NAMES[data["level"]])]
     pick_button.accessibility_name = pick_button.text
     pick_button.accessibility_description = tr("Choose a size and a level.")
     undo_button.disabled = history.is_empty()
