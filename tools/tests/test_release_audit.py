@@ -117,6 +117,18 @@ class ReleaseAuditTests(unittest.TestCase):
         rep = release_audit.audit(ROOT)
         self.assertEqual(rep["missing_live_rows"], [])
 
+    def test_repository_android_rows_have_canonical_package_id(self):
+        import csv
+        with (ROOT / "store" / "release-status.csv").open(encoding="utf-8", newline="") as f:
+            bad = [
+                f"{r.get('game')} ({r.get('checked')}): {r.get('store_id')!r}"
+                for r in csv.DictReader(f)
+                if (r.get("platform") or "").strip().lower() == "android"
+                and (r.get("store_id") or "").strip().lower() != "none"
+                and not release_audit.PKG_RE.search((r.get("store_id") or "").strip())
+            ]
+        self.assertEqual(bad, [], f"Android rows missing canonical package ID: {bad}")
+
     def test_missing_live_rows_detected_and_suggested(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
