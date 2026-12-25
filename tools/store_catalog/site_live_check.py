@@ -29,6 +29,7 @@ status, headers, body = get(BASE)
 expect(status == 200, f"home 200 (got {status})")
 expect(strip_zone(body) == (PUBLIC / "index.html").read_bytes(), "home matches the build (zone tags removed)")
 expect("default-src 'none'" in headers.get("content-security-policy", ""), "CSP header present")
+expect("https://analytics.google.com" in headers.get("content-security-policy", ""), "CSP lets Google Analytics count every visit")
 expect("max-age" in headers.get("strict-transport-security", ""), "HSTS header present")
 
 status, _, body = get(BASE + "sitemap.xml")

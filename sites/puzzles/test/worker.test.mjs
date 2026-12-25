@@ -78,10 +78,38 @@ test("catalog responses carry security headers", async () => {
   assert.match(response.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
   // Cloudflare Web Analytics uses same-origin /cdn-cgi/rum; Google Analytics runs sitewide.
   assert.match(response.headers.get("Content-Security-Policy"), /script-src[^;]*https:\/\/www\.googletagmanager\.com/);
-  assert.match(response.headers.get("Content-Security-Policy"), /connect-src[^;]*https:\/\/www\.google-analytics\.com/);
+  assert.match(response.headers.get("Content-Security-Policy"), /connect-src[^;]*https:\/\/\*\.google-analytics\.com/);
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(response.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
   assert.match(response.headers.get("Strict-Transport-Security"), /max-age=31536000/);
+});
+
+// True when a policy directive lets a page call this address. Knows the two source forms the policy uses for other
+// sites: an exact host, and "*." for any host below it.
+function allows(policy, directive, address) {
+  const sources = policy.split("; ").map((part) => part.split(" ")).find(([name]) => name === directive)?.slice(1) ?? [];
+  const { origin, hostname } = new URL(address);
+  return sources.some((source) =>
+    source.startsWith("https://*.") ? hostname.endsWith(source.slice("https://*".length)) : source === origin);
+}
+
+test("a visit is counted on whichever Google Analytics host Google picks", async () => {
+  const response = await worker.fetch(new Request("https://runlumi.app/games/"), env);
+  const policy = response.headers.get("Content-Security-Policy");
+  for (const directive of ["connect-src", "img-src"]) {
+    for (const host of [
+      "www.google-analytics.com",
+      "region1.google-analytics.com",
+      "analytics.google.com",
+      "region1.analytics.google.com",
+    ]) {
+      assert.ok(allows(policy, directive, `https://${host}/g/collect`), `${directive} lets a visit reach ${host}`);
+    }
+    // Google's advertising hosts stay out: the site shows no ads and does not build audiences.
+    for (const host of ["www.google.com", "stats.g.doubleclick.net", "ad.doubleclick.net", "google-analytics.com.example"]) {
+      assert.ok(!allows(policy, directive, `https://${host}/g/collect`), `${directive} refuses ${host}`);
+    }
+  }
 });
 
 test("pages revalidate quickly; fonts and images cache for a week", async () => {
