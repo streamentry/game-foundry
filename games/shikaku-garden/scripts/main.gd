@@ -2,6 +2,7 @@ extends Control
 ## Shikaku Garden: one tap for each opposite corner of the intended rectangle.
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const TouchScroll = preload("res://scripts/touch_scroll.gd")
 const Feedback = preload("res://scripts/feedback.gd")
 const Factory = preload("res://scripts/level_factory.gd")
 const Rules = preload("res://scripts/rectangle_rules.gd")
@@ -16,6 +17,9 @@ const Chapters = preload("res://scripts/chapters.gd")
 const GardenMap = preload("res://scripts/garden_map.gd")
 const GardenThumb = preload("res://scripts/garden_thumb.gd")
 const BigGardens = preload("res://scripts/big_gardens.gd")
+const BigHelp = preload("res://scripts/big_help.gd")
+const GardenTouch = preload("res://scripts/garden_touch.gd")
+const Solver = preload("res://scripts/big_solver.gd")
 const I18n = preload("res://scripts/i18n.gd")
 const LanguageList = preload("res://scripts/language_list.gd")
 const SafeFile = preload("res://scripts/safe_file.gd")
@@ -26,9 +30,9 @@ const QaShots = preload("res://scripts/qa_shots.gd")
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
 const FONT_PATH: String = "res://theme/system_sans.tres"
-## Raise with every store release (it follows the build number; the last one prepared was 9): the store's review request is made
+## Raise with every store release (it follows the build number; the last one prepared was 10): the store's review request is made
 ## at most once for each.
-const RELEASE: int = 10
+const RELEASE: int = 11
 ## A finished garden has to rest this long, untouched, before the review request.
 const REVIEW_REST_SECONDS: float = 4.0
 const OUTER_STROKE: int = 3
@@ -68,8 +72,15 @@ var puzzle: Dictionary = {}
 var starting_cell: int = -1
 var cell_buttons: Array = []
 var grid: GridContainer
+## Takes the finger over the squares and draws the beds, the hint marks and the flowers.
+var touch: GardenTouch
 var board_box: CenterContainer
 var heading: Label
+var help_button: Button
+## The "?" sheet: rules, a key to the marks, and the reason behind the last hint.
+var help: BigHelp
+## Side of one board square, fitted to the screen width when a board loads or the screen changes size.
+var cell_side: int = 0
 var status: Label
 var progress_label: Label
 var next_button: Button
@@ -78,7 +89,7 @@ var undo_button: Button
 var hint_button: Button
 var restart_button: Button
 var reduce_toggle: CheckButton
-var chapter_label: Label
+var goal_label: Label
 var daily_button: Button
 var daily_label: Label
 var map_button: Button
@@ -119,6 +130,7 @@ func _ready() -> void:
     _review_rest.wait_time = REVIEW_REST_SECONDS
     _review_rest.timeout.connect(_ask_for_review)
     add_child(_review_rest)
+    get_viewport().size_changed.connect(_fit_cells)
     state = Progress.load_saved()
     motion.reduced_motion = _load_reduced_motion()
     var chosen: Variant = _settings().get("language", "")
@@ -162,6 +174,7 @@ func set_language(code: String) -> void:
     var corner: int = starting_cell
     var board: String = _level_key()
     var big_steps: Dictionary = big_gardens.open_steps()
+    var reason: String = help.why if is_instance_valid(help) else ""
     if _in_daily():
         _save_daily(true)
         state = journey_state
@@ -177,6 +190,7 @@ func set_language(code: String) -> void:
         history = steps
         starting_cell = corner
         _refresh()
+        help.why = reason
     language_button.grab_focus()
     await get_tree().process_frame
     if is_instance_valid(language_button) and language_button.is_inside_tree():
@@ -350,6 +364,7 @@ func _build_view() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    TouchScroll.attach(scroll)
     (func() -> void:
         Feedback.attach_toggles(self)
         _name_switches()).call_deferred()
@@ -358,7 +373,7 @@ func _build_view() -> void:
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     for setting in [["margin_left", 18], ["margin_right", 18],
-            ["margin_top", 22], ["margin_bottom", 22]]:
+            ["margin_top", 12], ["margin_bottom", 12]]:
         margin.add_theme_constant_override(setting[0], setting[1])
     scroll.add_child(margin)
 
@@ -367,15 +382,20 @@ func _build_view() -> void:
     column.add_theme_constant_override("separation", 12)
     margin.add_child(column)
 
-    column.add_child(_label("SHIKAKU GARDEN   /   A QUIET LOGIC PUZZLE", 16, GREEN))
-    column.add_child(_label("Make room for every number.", 27))
-    column.add_child(_label("Select two opposite corners. Each rectangle must contain exactly one number, equal to its area.", 16, MUTED))
-
-    heading = _label("", 16, INK)
-    column.add_child(heading)
-    # One muted meta line: the chapter, then the badges and the next goal.
-    chapter_label = _label("", 16, MUTED)
-    column.add_child(chapter_label)
+    # The heading is the only line above the board; "?" opens the rules at any time.
+    var top := HBoxContainer.new()
+    top.add_theme_constant_override("separation", 8)
+    heading = _label("", 18, INK)
+    heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    heading.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    top.add_child(heading)
+    help_button = _button("?", _open_help, KIND_OUTLINE)
+    help_button.accessibility_name = tr("Help")
+    help_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+    help_button.custom_minimum_size.x = 54
+    help_button.add_theme_font_size_override("font_size", 24)
+    top.add_child(help_button)
+    column.add_child(top)
 
     board_box = CenterContainer.new()
     # Rows and columns run the same way in every language, as the hints name them.
@@ -402,10 +422,16 @@ func _build_view() -> void:
     grid.add_theme_constant_override("h_separation", 0)
     grid.add_theme_constant_override("v_separation", 0)
     frame.add_child(grid)
+    touch = GardenTouch.new()
+    touch.tapped.connect(func(at: Vector2i) -> void: _tap_cell(at.y, at.x))
+    touch.laid.connect(_drag_laid)
+    frame.add_child(touch)
 
     progress_label = _label("", 16, INK, true)
     column.add_child(progress_label)
     status = _label("", 16, MUTED, true)
+    # Three lines are kept free, so a message never moves the tools below.
+    status.custom_minimum_size.y = 69
     column.add_child(status)
 
     var actions := _row()
@@ -436,9 +462,9 @@ func _build_view() -> void:
     navigate.add_child(map_button)
     navigate.add_child(daily_button)
     column.add_child(navigate)
-    column.add_child(_button("Copy this challenge", _share, KIND_QUIET))
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
+    column.add_child(_button("Copy this challenge", _share, KIND_QUIET))
 
     language_button = _button("Language", _open_languages, KIND_OUTLINE)
     column.add_child(language_button)
@@ -459,6 +485,10 @@ func _build_view() -> void:
     language_list = LanguageList.attach(self)
     big_gardens = BigGardens.attach(self)
     big_gardens.closed.connect(_close_big)
+    help = BigHelp.new()
+    add_child(help)
+    help.build(self, false)
+    help.closed.connect(_close_help)
 
 
 ## The shared switches name themselves in English for screen readers.
@@ -478,6 +508,29 @@ func _close_big() -> void:
         _ask_for_review()
 
 
+## The journey is hidden under the sheet, so neither keys nor a screen reader can reach it.
+func _open_help() -> void:
+    Feedback.play("tap", self)
+    journey_view.visible = false
+    help.open()
+
+
+func _close_help() -> void:
+    journey_view.visible = true
+    help_button.grab_focus()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if help.visible and event.is_action_pressed(&"ui_cancel"):
+        help.close()
+        get_viewport().set_input_as_handled()
+
+
+## The last hint's reason for the "?" sheet: the hint's own sentence, without the line about the next tap.
+func _why(hint_text: String) -> String:
+    return hint_text.trim_suffix(" " + tr("Tap Hint again to see it."))
+
+
 ## Every finished garden counts, on any board. Only the counts and days stay on the device.
 func round_finished() -> void:
     review.record_completion(review.completions() + 1)
@@ -494,7 +547,7 @@ func _input(event: InputEvent) -> void:
 ## garden, never over a board in play (rules in foundry/review_gate.gd).
 func _ask_for_review() -> void:
     _review_rest.stop()
-    if map_overlay.visible or language_list.visible:
+    if map_overlay.visible or language_list.visible or help.visible:
         return
     if big_gardens.visible:
         if big_gardens.help.visible or not big_gardens.is_solved():
@@ -520,6 +573,7 @@ func _build_map() -> void:
     map_overlay.add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    TouchScroll.attach(scroll)
 
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -551,6 +605,9 @@ func _build_map() -> void:
     map_grid.add_theme_constant_override("v_separation", 8)
     column.add_child(map_grid)
 
+    # The badges and the next goal; the chapter is named above the tiles.
+    goal_label = _label("", 16, MUTED)
+    column.add_child(goal_label)
     column.add_child(_button("Close", _close_map))
 
 
@@ -601,7 +658,8 @@ func _refresh_map() -> void:
     var level: int = int(state["level"])
     var unlocked: int = int(state["unlocked"])
     var complete: bool = Rules.complete(puzzle, state["rectangles"])
-    for tile in GardenMap.chapter_tiles(map_chapter, Factory.COUNT, unlocked, level, complete):
+    var finished: Dictionary = GardenMap.load_finished(Milestones.PATH, Factory.COUNT)
+    for tile in GardenMap.chapter_tiles(map_chapter, Factory.COUNT, unlocked, level, complete, finished):
         var index: int = int(tile["index"])
         var current: bool = tile["state"] == "current"
         var button := _button("%d\n%s" % [int(tile["number"]), str(tile["word"])],
@@ -644,24 +702,47 @@ func _load_puzzle() -> void:
     solve_note = ""
     history.clear()
     HintLog.reset_pending()
+    help.why = ""
     for child in grid.get_children():
         grid.remove_child(child)
         child.queue_free()
     cell_buttons.clear()
     var n: int = puzzle["size"]
     grid.columns = n
-    var cell_size: int = 70 if n == 4 else (61 if n == 5 else (52 if n == 6 else 48))
+    cell_side = _fitted_side(n)
     for r in range(n):
         for c in range(n):
             var cell := Button.new()
-            cell.custom_minimum_size = Vector2(cell_size, cell_size)
+            cell.custom_minimum_size = Vector2(cell_side, cell_side)
             cell.focus_mode = Control.FOCUS_ALL
             cell.add_theme_font_size_override("font_size", 21 if n <= 5 else 19)
             cell.pressed.connect(_tap_cell.bind(r, c))
+            touch.watch_focus(cell, Vector2i(c, r))
             grid.add_child(cell)
             cell_buttons.append(cell)
+    touch.show_level(puzzle, state["rectangles"].duplicate(), cell_side)
+    touch.rest(1.0 if Rules.complete(puzzle, state["rectangles"]) else 0.0)
     _refresh()
     motion.stagger_in(cell_buttons)
+
+
+## The design's square size for a board n squares wide, reduced so the whole board, its frame and the
+## page margins fit the screen width inside the safe area.
+func _fitted_side(n: int) -> int:
+    var base: int = 70 if n == 4 else (61 if n == 5 else (52 if n == 6 else 48))
+    var edges: Dictionary = SafeArea.insets(get_viewport())
+    var wide: float = get_viewport_rect().size.x - 36.0 - 2.0 * FRAME_STROKE - float(edges["left"]) - float(edges["right"])
+    return mini(base, int(floor(wide / float(n))))
+
+
+## Refits the squares when the screen changes size, without rebuilding the board.
+func _fit_cells() -> void:
+    if puzzle.is_empty() or cell_buttons.is_empty():
+        return
+    cell_side = _fitted_side(int(puzzle["size"]))
+    for cell in cell_buttons:
+        (cell as Button).custom_minimum_size = Vector2(cell_side, cell_side)
+    touch.show_level(puzzle, state["rectangles"].duplicate(), cell_side)
 
 
 func _clue_at(r: int, c: int) -> int:
@@ -695,6 +776,9 @@ func _tap_cell(r: int, c: int) -> void:
     var n: int = puzzle["size"]
     var index: int = r * n + c
     var cell: Button = cell_buttons[index]
+    if starting_cell < 0 and _region_index(r, c) >= 0:
+        _lift(_region_index(r, c))
+        return
     if starting_cell < 0:
         _remember()
         starting_cell = index
@@ -710,14 +794,29 @@ func _tap_cell(r: int, c: int) -> void:
     var start: Vector2i = Vector2i(starting_cell % n, starting_cell / n)
     var ending: Vector2i = Vector2i(c, r)
     var rect: Array = Rules.rect_from_corners(start, ending)
-    var outcome: Dictionary = _place(rect)
+    _lay(rect, cell)
+
+
+func _drag_laid(rect: Array) -> void:
+    if not Rules.complete(puzzle, state["rectangles"]):
+        _lay(rect, board_box)
+
+
+## Lays a rectangle the player drew. It takes the place of any it overlaps, as one Undo step,
+## and ends a waiting corner. A rejected one leaves everything as it was.
+func _lay(rect: Array, shaken: Control) -> void:
+    if state["rectangles"].has(rect):
+        _refresh()
+        return
+    var outcome: Dictionary = _place(rect, true)
     if outcome["ok"]:
+        help.why = ""
         _show_placed(rect, str(outcome["message"]))
         return
     var message: String = str(outcome["message"])
     # A candidate that covers no number yet is still being built: a neutral hint, no shake,
-    # and a sentence about this rectangle rather than the rule the header already states.
-    # Two numbers, a wrong area, an overlap or a misfit is a real break: error red.
+    # and a sentence about this rectangle. Two numbers, a wrong area or a misfit is a real
+    # break: error red.
     var still_building: bool = message == tr("That rectangle has no number in it. Each one needs exactly one.") \
         and Rules.clue_total(puzzle, rect) == 0
     if still_building:
@@ -728,17 +827,34 @@ func _tap_cell(r: int, c: int) -> void:
     status.add_theme_color_override("font_focus_color", tone)
     status.add_theme_color_override("font_hover_pressed_color", tone)
     if not still_building:
-        motion.shake(cell)
+        motion.shake(shaken)
 
 
-## The one placement path: a corner tap pair and a Hint reveal both go through here.
-## A rejected rectangle changes nothing. An accepted one is remembered for Undo first.
-func _place(rect: Array) -> Dictionary:
-    var error: String = Rules.valid_rectangle(puzzle, state["rectangles"], rect)
+## A tap on a bed takes it up again. Undo puts it back.
+func _lift(region: int) -> void:
+    _remember()
+    var kept: Array = state["rectangles"].duplicate()
+    kept.remove_at(region)
+    state["rectangles"] = kept
+    help.why = ""
+    _save()
+    Feedback.play("tap", self)
+    _refresh(tr("Rectangle lifted."))
+
+
+## The one placement path: a drag, a corner tap pair and a Hint reveal all go through here.
+## A rejected rectangle changes nothing. An accepted one is remembered for Undo first. With
+## `replace` it takes the place of those it overlaps.
+func _place(rect: Array, replace: bool = false) -> Dictionary:
+    var kept: Array = state["rectangles"]
+    if replace:
+        kept = kept.filter(func(other: Array) -> bool: return not Solver.overlaps(other, rect))
+    var error: String = Rules.valid_rectangle(puzzle, kept, rect)
     if not error.is_empty():
         return {"ok": false, "message": error}
     var was_solved: bool = Rules.complete(puzzle, state["rectangles"])
     _remember()
+    state["rectangles"] = kept
     var outcome: Dictionary = Rules.place(puzzle, state["rectangles"], rect)
     starting_cell = -1
     if not _in_daily():
@@ -777,9 +893,11 @@ func _remember() -> void:
 func _show_placed(rect: Array, message: String) -> void:
     _refresh(message)
     if Rules.complete(puzzle, state["rectangles"]):
+        touch.flower(not motion.reduced_motion)
         motion.sweep(cell_buttons, GLOW)
         motion.celebrate(self, board_box.get_global_rect().get_center(), [GREEN, SUCCESS, PAPER])
     else:
+        touch.settle(rect, not motion.reduced_motion)
         motion.sweep(_cells_in(rect), GLOW)
 
 
@@ -793,6 +911,7 @@ func _hint() -> void:
             status.text = str(outcome["message"])
             return
         _show_placed(hint["rect"], str(hint["reveal_text"]))
+        help.why = _why(str(hint["text"]))
         (cell_buttons[int(hint["cells"][0])] as Button).grab_focus()
         return
     status.add_theme_color_override("font_color", INK)
@@ -801,7 +920,10 @@ func _hint() -> void:
     status.text = str(hint["text"])
     if action == "none":
         return
+    help.why = _why(str(hint["text"]))
     Feedback.play("tap", self)
+    var points_at_number: bool = hint["kind"] == "reveal"
+    touch.mark([] if points_at_number else hint["area"], int(hint["cells"][0]) if points_at_number else -1)
     for i in hint["area"]:
         motion.pulse(cell_buttons[int(i)], 0.08)
     (cell_buttons[int(hint["cells"][0])] as Button).grab_focus()
@@ -813,6 +935,7 @@ func _undo() -> void:
         _refresh(tr("Nothing to undo."))
         return
     var before: Dictionary = history.pop_back()
+    help.why = ""
     var had_corner: bool = starting_cell >= 0
     var removed: Array = []
     if state["rectangles"].size() > before["rectangles"].size():
@@ -837,6 +960,7 @@ func _restart() -> void:
     starting_cell = -1
     state["rectangles"] = []
     history.clear()
+    help.why = ""
     solve_note = ""
     HintLog.reset_pending()
     _save()
@@ -916,17 +1040,14 @@ func _leave_daily() -> void:
     _load_puzzle()
 
 
-## One muted meta line under the heading: the chapter (journey only), then the badges
-## earned and the next goal.
+## One muted line on the garden map: the badges earned and the next goal.
 func _refresh_meta() -> void:
     var parts: PackedStringArray = []
-    if not _in_daily():
-        parts.append(Chapters.line(int(state["level"]) + 1, Factory.COUNT))
     for line in [Milestones.badges_text(Factory.COUNT), Milestones.next_text(Factory.COUNT)]:
         if line != "":
             parts.append(line)
-    chapter_label.text = "  •  ".join(parts)
-    chapter_label.visible = chapter_label.text != ""
+    goal_label.text = "  •  ".join(parts)
+    goal_label.visible = goal_label.text != ""
 
 
 func _refresh_daily() -> void:
@@ -992,13 +1113,13 @@ func _stone_style() -> StyleBoxFlat:
 
 func _refresh(message: String = "") -> void:
     var n: int = puzzle["size"]
-    var titles: PackedStringArray = [tr("TODAY'S GARDEN") if _in_daily()
-        else tr("GARDEN %d OF %d") % [int(state["level"]) + 1, Factory.COUNT]]
+    var about: PackedStringArray = []
     # The gardens' own names are English; other languages leave them out.
     if TranslationServer.get_locale().begins_with("en"):
-        titles.append(puzzle["name"])
-    titles.append("%d×%d" % [n, n])
-    heading.text = "  •  ".join(titles)
+        about.append(puzzle["name"])
+    about.append("%d×%d" % [n, n])
+    heading.text = "%s\n%s" % [tr("TODAY'S GARDEN") if _in_daily()
+        else tr("GARDEN %d OF %d") % [int(state["level"]) + 1, Factory.COUNT], "  •  ".join(about)]
     _refresh_meta()
     _refresh_daily()
     var occupied: int = 0
@@ -1058,6 +1179,10 @@ func _refresh(message: String = "") -> void:
     undo_button.disabled = history.is_empty()
     restart_button.disabled = state["rectangles"].is_empty() and starting_cell < 0
     var solved: bool = Rules.complete(puzzle, state["rectangles"])
+    touch.update_beds(state["rectangles"].duplicate())
+    touch.locked = solved
+    if not solved and touch.bloom > 0.0:
+        touch.rest(0.0)
     hint_button.disabled = solved
     next_button.disabled = _in_daily() or not Progress.can_advance(state)
     prev_button.disabled = _in_daily() or int(state["level"]) == 0
@@ -1077,6 +1202,11 @@ func _refresh(message: String = "") -> void:
         status.add_theme_color_override("font_hover_pressed_color", SUCCESS)
     elif not message.is_empty():
         status.text = message
+    elif int(state["level"]) == 0 and not _in_daily() and state["rectangles"].is_empty() and starting_cell < 0:
+        # The first garden, before any move: one line on how to start, in ink.
+        status.text = tr("Drag from corner to corner. The badge counts the squares.")
+        for item in ["font_color", "font_focus_color", "font_hover_pressed_color"]:
+            status.add_theme_color_override(item, INK)
     else:
         # Nothing to report: the progress count above is the only line.
         status.text = ""

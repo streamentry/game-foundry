@@ -7,7 +7,7 @@
   "commit": null,
   "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-25T08:30:42+07:00",
+  "updated_at": "2026-12-26T01:00:00+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
@@ -15,21 +15,21 @@
       "store_id": "6840299526",
       "reason_code": "rejected",
       "reason": "Guideline 4.2 Minimum Functionality (2026-12-16): not enough content and features.",
-      "next_action": "Version 1.1.0 (10) is ready in the source: endless Big gardens, 47 in-game languages (46 machine drafts, native review pending), the native review request, listing text in 76 languages and seven new pictures. Still needed, in this order: a run on a simulator or phone in an attended session, a signed build from the merged commit, the runbook's release checks, and the owner's word, because this is a game. Then upload the listing and pictures with the build and submit. Return nudges are not built: no game has a native notification bridge yet.",
+      "next_action": "Version 1.1.0 (11) is in the source: endless Big gardens, and since 2026-12-26 the 100 gardens play the same way (drag with a counting badge, planted beds that flower, help behind '?', a repaired garden map), 47 in-game languages (46 machine drafts, native review pending) and eight new pictures. Next: signed build 11 from the merged commit, upload, listing and pictures. Owner: sign in to App Store Connect, set App Privacy to Usage Data (Product Interaction), Identifiers (Device ID) and Location (Coarse Location), for analytics, not linked, no tracking, and press Publish. Then submit with storekit. Not checked: phones, simulator, players, native review.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-23T12:45:22+07:00"
+      "checked_at": "2026-12-26T00:10:00+07:00"
     },
     "google_play": {
       "status": "blocked",
       "published": false,
       "store_id": "com.streamentry.shikakugarden",
       "reason_code": "needs_owner",
-      "reason": "Not checked in this run. The public store snapshot does not list it; store/release-status.csv records it as not released.",
-      "next_action": "Follow the game's row in store/release-status.csv.",
+      "reason": "No Play Console record (Google Play API, 2026-12-26).",
+      "next_action": "Owner: sign in to Play Console in the app's browser. Then create the app (storekit form), fill the content forms, upload the bundle 1.1.0 (11) and send it for review.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2026-12-26T00:10:00+07:00"
     }
   }
 }

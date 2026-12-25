@@ -71,18 +71,26 @@ func _run() -> void:
     root.add_child(scene)
     await _settle(4)
     var garden: int = int(scene.state["level"]) + 1
-    expect(scene.chapter_label.visible, "chapter line is shown on a journey garden")
-    expect(scene.chapter_label.text.begins_with(Chapters.line(garden, count)),
-        "chapter label shows the journey chapter line: %s" % scene.chapter_label.text)
+    scene._open_map()
+    await _settle(2)
+    expect(scene.map_chapter_title.is_visible_in_tree(), "the garden map names the chapter")
+    expect(scene.map_chapter_title.text == Chapters.line(garden, count),
+        "the map opens on the journey's chapter: %s" % scene.map_chapter_title.text)
+    expect(scene.goal_label.is_visible_in_tree() and not scene.goal_label.text.contains("Chapter"),
+        "the goal line under the tiles does not repeat the chapter: %s" % scene.goal_label.text)
+    scene._close_map()
 
     scene.daily_button.pressed.emit()
     await _settle(2)
-    expect(not scene.chapter_label.text.contains("Chapter"),
-        "chapter line is hidden while today's garden is open")
+    expect(not scene.heading.text.contains("Chapter") and not scene.map_overlay.visible,
+        "no chapter is named while today's garden is open")
     scene.daily_button.pressed.emit()
     await _settle(2)
-    expect(scene.chapter_label.visible and scene.chapter_label.text.begins_with(Chapters.line(garden, count)),
-        "chapter line returns with the journey")
+    scene._open_map()
+    await _settle(2)
+    expect(scene.map_chapter_title.is_visible_in_tree() and scene.map_chapter_title.text == Chapters.line(garden, count),
+        "the chapter returns with the journey")
+    scene._close_map()
 
     # Solving the tenth garden names the finished chapter in the solve message.
     Progress.change_level(scene.state, 9)

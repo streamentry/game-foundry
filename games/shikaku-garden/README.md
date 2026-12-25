@@ -5,7 +5,7 @@
 ## Play
 
 1. Open `games/shikaku-garden/project.godot` in the standard Godot editor and press **F5**.
-2. Tap a grid cell to select a **first corner**, then another cell to choose the **opposite corner** of the desired rectangle.
+2. Drag from one corner of the rectangle to the **opposite corner**; the badge counts its squares. Two taps on the corners do the same. A tap on a finished rectangle lifts it.
 3. A rectangle is accepted only if it is inside the board, overlaps no earlier region, contains **exactly one numbered clue**, and its total number of squares equals that number.
 4. Fill the entire board. Use **Undo** and **Restart** freely, with no timer. The next garden unlocks when the rules are satisfied.
 5. Partial progress and unlocked levels are saved in versioned local `user://` JSON, with invalid saved rectangles discarded safely.

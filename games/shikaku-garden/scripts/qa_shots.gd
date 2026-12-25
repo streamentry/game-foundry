@@ -47,6 +47,23 @@ static func show(game: Control, mode: String) -> void:
 			for i in range(beds.size() * 2 / 3):
 				game._place(beds[i])
 			game._refresh()
+		"journey_flower":
+			game.state["unlocked"] = JOURNEY_LEVEL
+			Progress.change_level(game.state, JOURNEY_LEVEL)
+			game._load_puzzle()
+			for bed in Factory.solution(JOURNEY_LEVEL):
+				game._lay(bed, game.board_box)
+		"journey_hint":
+			show(game, "journey")
+			game._hint()
+		"journey_drag":
+			game.touch.show_drag(Vector2i(2, 0), Vector2i(0, 1))
+		"journey_help":
+			show(game, "journey_hint")
+			game._open_help()
+		"map":
+			show(game, "journey")
+			game._open_map()
 		"large":
 			Display.set_large_text(true)
 			Display.set_high_contrast(true)

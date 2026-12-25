@@ -111,6 +111,38 @@ func _run() -> void:
     expect(solved_without.is_empty(), "thumbnails exist exactly for solved gardens: %s" % str(solved_without))
     expect(solved_count == 13, "gardens 1 to 14 except the current garden 3 are solved (found %d)" % solved_count)
 
+    # Every part of a solved tile stays inside it, clear of the buttons above, and below the picture.
+    app.map_chapter = 0
+    app._refresh_map()
+    for i in range(3):
+        await process_frame
+    var solved_tile: Button = _tile(app, 0)
+    var frame: Rect2 = solved_tile.get_global_rect()
+    var picture: Control = null
+    var strip: Control = null
+    for part in solved_tile.get_children():
+        expect(frame.encloses((part as Control).get_global_rect()), "%s stays inside its tile" % part.get_class())
+        if part is Panel:
+            strip = part
+        else:
+            picture = part
+    expect(picture.size.y >= 48.0, "the picture is large enough to see (%.0f px)" % picture.size.y)
+    expect(picture.get_global_rect().end.y <= strip.get_global_rect().position.y, "the words do not cover the picture")
+    var words: Label = strip.get_child(0)
+    expect(words.get_minimum_size().y <= strip.size.y, "both lines fit the strip (%.0f of %.0f px)" % [words.get_minimum_size().y, strip.size.y])
+
+    # A tap on the picture itself opens that garden.
+    for pressed in [true, false]:
+        var tap := InputEventMouseButton.new()
+        tap.button_index = MOUSE_BUTTON_LEFT
+        tap.pressed = pressed
+        tap.position = picture.get_global_rect().get_center()
+        tap.global_position = tap.position
+        root.push_input(tap, true)
+    await process_frame
+    expect(int(app.state["level"]) == 0 and not app.map_overlay.visible, "a tap on the picture opens garden 1")
+    app._open_map()
+
     # Open, not solved: garden 15 has no solution shown.
     app.map_chapter = 1
     app._refresh_map()

@@ -6,6 +6,7 @@ extends ColorRect
 signal closed
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const TouchScroll = preload("res://scripts/touch_scroll.gd")
 const Feedback = preload("res://scripts/feedback.gd")
 const HintLog = preload("res://scripts/hint_log.gd")
 const Display = preload("res://scripts/display.gd")
@@ -91,6 +92,7 @@ func _build() -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    TouchScroll.attach(scroll)
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     for side in ["margin_left", "margin_right"]:
@@ -111,6 +113,7 @@ func _build() -> void:
     help_button.accessibility_name = tr("Help")
     help_button.size_flags_horizontal = Control.SIZE_SHRINK_END
     help_button.custom_minimum_size.x = 54
+    help_button.add_theme_font_size_override("font_size", 24)
     pick_button = _host._button("", _toggle_choices)
     for item in [back, pick_button, help_button]:
         top.add_child(item)

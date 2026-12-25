@@ -178,7 +178,7 @@ func _run() -> void:
 
     # (b) typography: no player text row below 16 px
     var sizes := _type_sizes(design)
-    for role in ["Kicker", "Title", "Heading", "Body", "Button", "Caption", "Cell digit"]:
+    for role in ["Title", "Heading", "Body", "Button", "Caption", "Cell digit"]:
         expect(sizes.has(role), "typography table lists %s" % role)
         for px in sizes.get(role, []):
             expect(px >= TEXT_FLOOR, "%s is %d px, at least %d" % [role, px, TEXT_FLOOR])
