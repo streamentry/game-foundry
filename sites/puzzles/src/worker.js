@@ -14,13 +14,17 @@ const MOUNT = "/games";
 const ORIGIN = "https://runlumi.app";
 const LEGACY_HOST = "streamentry-puzzles.4rqnf2gvxf.workers.dev";
 
+// Google picks one of its analytics hosts for each visitor. A host that is missing here loses those visits without a
+// sign on the page, so all of them are listed. Its advertising hosts (www.google.com, doubleclick.net) stay out.
+const GOOGLE_ANALYTICS = "https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com";
+
 export const SECURITY_HEADERS = {
   // The zone's Cloudflare Web Analytics beacon reports to /cdn-cgi/rum on this origin.
   // Google Analytics counts visits on every catalog page; the site discloses both services.
   "Content-Security-Policy":
     "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; " +
-    "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; " +
-    "style-src 'self'; img-src 'self' https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; " +
+    `connect-src 'self' ${GOOGLE_ANALYTICS}; ` +
+    `style-src 'self'; img-src 'self' https://www.googletagmanager.com ${GOOGLE_ANALYTICS}; font-src 'self'; ` +
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",

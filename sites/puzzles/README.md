@@ -56,9 +56,12 @@ sitemap.
 
 The runlumi.app Cloudflare zone, not this Worker, adds two scripts to every served page: a WebMCP
 bridge (`/.webmcp/bridge.js`, which Cloudflare also adds to the CSP so it runs) and the Cloudflare
-Web Analytics beacon. The CSP allows the beacon (owner decision, 2026-12-19) and nothing else, and
-the privacy page discloses it; `tools/tests/test_puzzle_site.py` fails if the CSP allows it without that
-disclosure. `site_live_check.py` removes both injected tags before comparing pages with the build.
+Web Analytics beacon. The CSP allows the beacon (owner decision, 2026-12-19) and Google Analytics, which
+the pages load themselves, and the privacy page discloses both; `tools/tests/test_puzzle_site.py` fails if
+the CSP allows the beacon without that disclosure. Google picks one of several analytics hosts for each
+visitor, so the CSP lists them all. Until 2026-12-25 it left out `analytics.google.com`, and visits sent
+there were never counted: do not compare Google Analytics numbers for `/games/` from before that day with
+later ones. `site_live_check.py` removes both injected tags before comparing pages with the build.
 
 `site_capture.py` captures real-build screenshots (first screen, plus extra states where a game has
 `qa_mode`) into `store/assets/<slug>/web/` for games without framed store shots. It runs Godot
