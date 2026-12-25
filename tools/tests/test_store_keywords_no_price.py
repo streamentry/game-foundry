@@ -9,7 +9,7 @@ ALLOWED_FREE_SLUGS = {"freecell-table"}
 PRICE_KW_RE = re.compile(
     r"^(free|gratis|kostenlos|gratuit|gratuite|gratuito|gratuita|gratuită|"
     r"discount|sale|cheap|zadarmo|zdarma|miễn phí|percuma|brezplačno|brezplačen|"
-    r"無料|免费|免費|무료|бесплатно|безкоштовно|безплатно|δωρεάν|δωρεαν|مجاني|مجاناً|مجانا|رایگان|חינם|"
+    r"無料|免费|免費|무료|бесплатно|безкоштовно|безплатно|δωρεάν|δωρεαν|مجاني|مجاناً|مجانا|رایگان|חינם|مفت|بلامقابل|"
     r"मुफ़्त|मुफ्त|निःशुल्क|निशुल्क|ฟรี|darmowy|darmowe|za darmo|ücretsiz|bedava|ingyenes|tasuta|"
     r"nemokamas|nemokamai|bezmaksas|ilmainen|ilmaiseksi|bepul|бесплатный|бесплатные|бесплатная|"
     r"besplatno|besplatna|besplatan|falas|বিনামূল্যে|இலவசம்|ఉచిత|ఉచితం|സൗജന്യം)$",
