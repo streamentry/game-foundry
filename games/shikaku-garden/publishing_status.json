@@ -7,7 +7,7 @@
   "commit": null,
   "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-25T06:29:59+07:00",
+  "updated_at": "2026-12-25T09:10:00+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
@@ -15,7 +15,7 @@
       "store_id": "6840299526",
       "reason_code": "rejected",
       "reason": "Guideline 4.2 Minimum Functionality (2026-12-16): not enough content and features.",
-      "next_action": "In progress on branch mau/20261225-shikaku-big-gardens: the endless Big gardens mode, 47 in-game languages (46 machine drafts, native review pending) and the native review request are built. Still needed: listing and website text (they still describe 100 gardens), new screenshots, a device run, a signed build and the release checks. Return nudges cannot be delivered: no game has a native notification bridge yet. Then ask the owner before resubmitting this game.",
+      "next_action": "Version 1.1.0 (10) is ready in the source: endless Big gardens, 47 in-game languages (46 machine drafts, native review pending), the native review request, listing text in 76 languages and seven new pictures. Still needed, in this order: a run on a simulator or phone in an attended session, a signed build from the merged commit, the runbook's release checks, and the owner's word, because this is a game. Then upload the listing and pictures with the build and submit. Return nudges are not built: no game has a native notification bridge yet.",
       "owner_action_required": true,
       "retry_after": null,
       "checked_at": "2026-12-23T12:45:22+07:00"

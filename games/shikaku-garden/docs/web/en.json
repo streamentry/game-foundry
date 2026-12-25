@@ -5,14 +5,14 @@
   "also_called": [
     "Divide by Squares"
   ],
-  "seo_title": "Shikaku Offline: 100 Box Puzzles, No Ads | Shikaku Garden",
-  "meta_description": "Shikaku Garden is a free offline Shikaku game with 100 original gardens from 4×4 to 7×7, no ads, no timer and a hint that places one box at a time.",
-  "answer": "Shikaku Garden is a free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original gardens from 4×4 to 7×7. Divide the grid into rectangles so that each rectangle holds exactly one number and its area equals that number. Every garden has one full solution, and Undo and Restart are always available.",
+  "seo_title": "Shikaku Offline: 100 Puzzles and Endless Big Gardens, No Ads",
+  "meta_description": "Free offline Shikaku with 100 gardens from 4×4 to 7×7, endless big ones up to 9×12, hints that give a reason, no ads and no timer.",
+  "answer": "Shikaku Garden is a free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original gardens from 4×4 to 7×7, and Big gardens, an endless supply of 8×8, 8×10 and 9×12 puzzles at three levels. Divide the grid into rectangles so that each rectangle holds exactly one number and its area equals that number. Every garden has one full solution, and Undo and Restart are always available.",
   "how_to_play": [
-    "Tap one cell to set the first corner of a rectangle, then tap the opposite corner to place it.",
-    "A rectangle is accepted only if it stays inside the board, does not overlap an earlier one, contains exactly one number, and its area equals that number.",
+    "Tap one cell to set the first corner of a rectangle, then tap the opposite corner to place it. In Big gardens you can also drag from corner to corner while a badge counts the squares.",
+    "In the 100 gardens, a rectangle is accepted only if it stays inside the board, does not overlap an earlier one, contains exactly one number, and its area equals that number. In Big gardens, a new rectangle replaces the ones it overlaps.",
     "Fill the whole board with rectangles so that every number has its own box. Undo and Restart work at any time.",
-    "Stuck? Hint points to the number with the fewest boxes that can still fit around it, and the next press places its box. The next garden unlocks when the rules are satisfied."
+    "Stuck? The first press of Hint shows where to look and why. The next press places that rectangle. In the 100 gardens, finishing one opens the next."
   ],
   "rules_notes": [
     {
@@ -20,8 +20,12 @@
       "text": "A number is the size of its box. A 6 must sit in a rectangle of six squares, such as 2 by 3 or 1 by 6. Each box holds exactly one number, so a box with no number or with two numbers is not accepted."
     },
     {
+      "heading": "What do Gentle, Steady and Deep mean?",
+      "text": "They name the reasoning a big garden needs. Gentle looks at one number at a time. Steady also asks which number can reach a square. Deep also asks which squares a number must take, however you lay it. None of them needs a guess."
+    },
+    {
       "heading": "What is saved between sessions?",
-      "text": "Partial progress and the gardens you have unlocked are saved on your device. Invalid saved boxes are discarded safely when the game loads."
+      "text": "Partial progress and the gardens you have unlocked are saved on your device. In Big gardens, each size and level keeps its own unfinished garden. Invalid saved boxes are discarded safely when the game loads."
     }
   ],
   "tips": [
@@ -33,7 +37,7 @@
   "faq": [
     {
       "q": "How many gardens are there?",
-      "a": "There are 100 original gardens from 4×4 to 7×7, arranged in chapters of ten. Each garden unlocks the next once its rules are satisfied."
+      "a": "There are 100 original gardens from 4×4 to 7×7, arranged in chapters of ten. Each garden unlocks the next once its rules are satisfied. Big gardens add an endless supply of 8×8, 8×10 and 9×12 puzzles, made on your device and open from the start."
     },
     {
       "q": "Does Shikaku Garden have a timer?",
@@ -41,7 +45,11 @@
     },
     {
       "q": "Which shapes can I place?",
-      "a": "Only rectangles that stay inside the board, hold exactly one number, and have an area equal to that number. Boxes that overlap an earlier box are not accepted."
+      "a": "Only rectangles that stay inside the board, hold exactly one number, and have an area equal to that number."
+    },
+    {
+      "q": "Which languages does the game speak?",
+      "a": "47, chosen in the game or taken from your device. All except English are drafts that native speakers have not reviewed yet."
     }
   ],
   "sources": [
@@ -66,12 +74,28 @@
       "file": "games/shikaku-garden/scripts/rectangle_rules.gd"
     },
     {
-      "claim": "hint picks the number with fewest rectangles that can fit, mistakes first, then places one solution rectangle",
+      "claim": "in the 100 gardens a hint names a number and the reason, mistakes first, then places its rectangle",
       "file": "games/shikaku-garden/scripts/hints.gd"
     },
     {
       "claim": "Hint button: first press shows where to look, press again to place one rectangle",
       "file": "games/shikaku-garden/scripts/main.gd"
+    },
+    {
+      "claim": "Big gardens: 8x8, 8x10 and 9x12, made on the device from size, level and number up to 999,999",
+      "file": "games/shikaku-garden/scripts/big_factory.gd"
+    },
+    {
+      "claim": "Gentle, Steady and Deep rules; solved by deduction alone",
+      "file": "games/shikaku-garden/scripts/big_solver.gd"
+    },
+    {
+      "claim": "drag or two taps, a new rectangle replaces those it overlaps, one saved garden per size and level",
+      "file": "games/shikaku-garden/scripts/big_gardens.gd"
+    },
+    {
+      "claim": "47 languages, chosen in the game or by the device",
+      "file": "games/shikaku-garden/scripts/i18n.gd"
     }
   ]
 }

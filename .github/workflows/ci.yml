@@ -123,6 +123,8 @@ jobs:
         run: godot --headless --path games/shikaku-garden --script res://tests/test_languages.gd
       - name: Verify when Shikaku may ask for a store review
         run: godot --headless --path games/shikaku-garden --script res://tests/test_review_request.gd
+      - name: Verify the states behind the Shikaku store pictures
+        run: godot --headless --path games/shikaku-garden --script res://tests/test_store_shots.gd
       - name: Import Odd Bloom independent project
         run: bash tools/godot_import.sh games/odd-bloom
       - name: Verify exactly one structural visual difference per round

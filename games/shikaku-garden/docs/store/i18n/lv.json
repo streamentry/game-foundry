@@ -1,8 +1,9 @@
 {
  "lang": "lv",
  "status": "machine translation — native review pending",
+ "game_language": "not in the game yet",
  "subtitle": "Taisnstūru loģikas mīkla",
  "keywords": "laukumi,ģeometrija,loģika,režģis,ciparu mīkla",
- "short_description": "Sadali režģi taisnstūros, kuru izmērs atbilst mājieniem.",
- "description": "Sadali režģi taisnstūros. Katram taisnstūrim jāpaliek tāfeles iekšienē, jāsatur tieši viens mājiens un jāaizņem tik šūnu, cik norāda šis mājiens. Atrisini 100 oriģinālas tāfeles ar stūru izvēli pieskaroties, atsauc, restartē, atver progresu un saglabā lokāli. Taimera nav."
+ "short_description": "100 taisnstūru skaitļu mīklas, tad bezgalīgi daudz lielāku. Bez reklāmām.",
+ "description": "Shikaku ir skaitļu mīkla par telpu. Sadali dārzu taisnstūros tā, lai katrā būtu tieši viens skaitlis un katrs aizņemtu tieši tik daudz rūtiņu. Aizpildi visas rūtiņas, un dārzs ir pabeigts.\n\n• 100 oriģināli dārzi desmit nodaļās, no 4 × 4 līdz 7 × 7\n• Lielie dārzi (Big gardens): neizsmeļams lielāku mīklu krājums, 8 × 8, 8 × 10 un 9 × 12\n• Trīs līmeņi lielajiem dārziem: maigs (Gentle), vidējs (Steady) un dziļš (Deep)\n• Katram dārzam ir viens atrisinājums, un lielajos dārzos nekad nav jāmin\n• Mājieni, kas parāda, kur skatīties, un paskaidro, kāpēc\n• Atsauc gājienu vai sāc no jauna, kad vien vēlies, un bez taimera\n• Lielāks teksts, augsts kontrasts un mazāk kustības\n• Var spēlēt 47 valodās, bet latviešu valodā vēl ne\n\nLielajos dārzos velc no stūra līdz stūrim vai pieskaries diviem pretējiem stūriem. Lai aizstātu vecu taisnstūri, uzliec tam virsū jaunu. Kad pēdējā rūtiņa ir nosegta, dārzs uzzied. Katrs izmērs un līmenis glabā savu nepabeigto dārzu, tāpēc vari vienu atlikt malā un vēlāk pie tā atgriezties.\n\nDienas laukums (Today's board) tajā dienā visiem ir viens un tas pats dārzs. Tas nekad nemaina tavu vietu 100 dārzos.\n\nSpēlējama bezsaistē, bez reklāmām un bez konta. Tavs progress paliek tavā ierīcē. Spēle sūta anonīmu lietošanas statistiku, ko vari izslēgt pašā spēlē."
 }

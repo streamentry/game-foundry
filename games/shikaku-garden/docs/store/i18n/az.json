@@ -1,8 +1,9 @@
 {
  "lang": "az",
  "status": "machine translation — native review pending",
+ "game_language": "not in the game yet",
  "subtitle": "Düzbucaqlı məntiq tapmacası",
  "keywords": "düzbucaqlı,rəqəm tapmacası,məntiq,şəbəkə,sahə,həndəsə",
- "short_description": "Şəbəkəni ipucunun ölçüsündə düzbucaqlılara bölün.",
- "description": "Şəbəkəni düzbucaqlılara bölün. Hər düzbucaqlı lövhənin içində qalmalı, dəqiq bir ipucu ehtiva etməli və həmin ipucun göstərdiyi sayda xananı örtməlidir. 100 orijinal lövhəni künclərə toxunaraq seçmə, geri alma, yenidən başlama, açılmış irəliləyiş və yerli saxlama ilə həll edin. Vaxt məhdudiyyəti yoxdur."
+ "short_description": "100 düzbucaqlı ədəd tapmacası, sonra sonsuz böyükləri. Oflayn, reklamsız.",
+ "description": "Shikaku məkan üzərində qurulmuş ədəd tapmacasıdır. Bağı düzbucaqlılara elə bölün ki, hər birində yalnız bir ədəd olsun və hər biri məhz o sayda xananı örtsün. Bütün xanaları doldurun və bağ tamamlansın.\n\n• On fəsildə 100 orijinal bağ, 4 × 4 ölçüsündən 7 × 7 ölçüsünə qədər\n• Böyük bağlar (Big gardens): 8 × 8, 8 × 10 və 9 × 12 ölçülü daha böyük tapmacaların sonsuz ehtiyatı\n• Böyük bağlar üçün üç səviyyə: yüngül (Gentle), orta (Steady) və dərin (Deep)\n• Hər bağın bir həlli var, böyük bağlarda isə heç vaxt təxmin etmək lazım gəlmir\n• Hara baxmağı göstərən və səbəbini izah edən ipucular\n• İstədiyiniz vaxt geri alın və ya yenidən başlayın, taymer yoxdur\n• Daha iri mətn, yüksək kontrast və azaldılmış hərəkət\n• Oyunu 47 dildə oynamaq olar, amma hələlik Azərbaycan dilində yox\n\nBöyük bağlarda bir küncdən digərinə sürüşdürün və ya iki əks küncə toxunun. Köhnə düzbucaqlını əvəz etmək üçün üzərinə yenisini qoyun. Son xana örtüləndə bağ çiçək açır. Hər ölçü və səviyyə öz yarımçıq bağını saxlayır, ona görə birini kənara qoyub sonra ona qayıda bilərsiniz.\n\nGünün lövhəsi (Today's board) həmin gün hamı üçün eyni bağdır. O, 100 bağdakı yerinizi heç vaxt dəyişmir.\n\nOflayn işləyir, reklam və hesab yoxdur. İrəliləyişiniz cihazınızda qalır. Oyun anonim istifadə statistikası göndərir, bunu oyunun içində söndürə bilərsiniz."
 }

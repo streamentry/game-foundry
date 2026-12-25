@@ -21,6 +21,7 @@ const LanguageList = preload("res://scripts/language_list.gd")
 const SafeFile = preload("res://scripts/safe_file.gd")
 const Display = preload("res://scripts/display.gd")
 const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+const QaShots = preload("res://scripts/qa_shots.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
@@ -1122,3 +1123,8 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     status.text = tr("Challenge text is ready. Your phone may ask before it copies.")
+
+
+## Shows one state for a store picture or a screen check (tools/qa_shot.gd).
+func qa_mode(mode: String) -> void:
+    QaShots.show(self, mode)

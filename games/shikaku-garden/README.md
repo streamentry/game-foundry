@@ -1,6 +1,6 @@
 # Shikaku Garden — an original rectangle-logic playtest
 
-**Status:** a standalone Godot **4.7.2 stable** prototype, not a launched game. Based on generic Shikaku mathematical rules; one hundred original numbered gardens (4×4 to 7×7) were built and verified to have a single full solution. The store listing promises at least 60 gardens; 60 is the minimum promised count, and this build ships 100.
+**Status:** a standalone Godot **4.7.2 stable** prototype, not a launched game. Based on generic Shikaku mathematical rules; one hundred original numbered gardens (4×4 to 7×7) were built and verified to have a single full solution. The store listing promises these 100 and the endless Big gardens below; `tools/tests/test_shikaku_listing.py` holds every language of it to that.
 
 ## Play
 

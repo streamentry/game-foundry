@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_slug": "shikaku-garden",
   "stage": "draft",
-  "player_job": "Divide the grid into rectangles each containing one clue matching its cell area across 100 original boards, offline with no ads or timer.",
-  "distinctness": "Our standalone Shikaku rectangle-division puzzle; differs from Tangram Atelier (free-form polygon fit) and Nonogram Canvas (shaded picture clues). Features a garden map with solved bed thumbnails, reason-giving hints and exact rectangle rejection messages; no competitor names or assets used.",
+  "player_job": "Divide the grid into rectangles each containing one clue matching its cell area, across 100 original boards and endless larger ones, offline with no ads or timer.",
+  "distinctness": "Our standalone Shikaku rectangle-division puzzle; differs from Tangram Atelier (free-form polygon fit) and Nonogram Canvas (shaded picture clues). Features endless larger gardens at three levels named for the reasoning they need, a garden map with solved bed thumbnails, reason-giving hints and exact rectangle rejection messages; no competitor names or assets used.",
   "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'shikaku rectangle puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
   "intents": [
     {
@@ -62,7 +62,7 @@
   ],
   "claim_trace": [
     {
-      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in Settings",
+      "claim": "Plays offline, no ads, no account; sends anonymous usage statistics that can be turned off in the game",
       "build_evidence": "Godot build with no ads or third-party analytics SDKs; first-party usage telemetry with Settings switch (games/shikaku-garden/project.godot, export_presets.cfg, scripts/telemetry/)",
       "test_evidence": "tools/tests/test_telemetry_wiring.py"
     },
@@ -70,6 +70,16 @@
       "claim": "100 original Shikaku boards with garden map thumbnails, rule messages, hint reasons, high contrast and safe-area layout",
       "build_evidence": "games/shikaku-garden/scripts/",
       "test_evidence": "games/shikaku-garden/tests/test_rules.gd, test_levels.gd, test_garden_map.gd, test_garden_thumb.gd, test_rule_messages.gd, test_hint_reasons.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+    },
+    {
+      "claim": "Big gardens: an endless supply of 8 × 8, 8 × 10 and 9 × 12 puzzles at three levels, each with one answer found by deduction alone; drag or tap; one unfinished garden kept per size and level",
+      "build_evidence": "games/shikaku-garden/scripts/big_factory.gd, big_solver.gd, big_gardens.gd, big_progress.gd",
+      "test_evidence": "games/shikaku-garden/tests/test_big_gardens.gd, test_big_screen.gd"
+    },
+    {
+      "claim": "Playable in 47 languages (46 machine drafts, native review pending)",
+      "build_evidence": "games/shikaku-garden/i18n/ui/",
+      "test_evidence": "games/shikaku-garden/tests/test_languages.gd, tools/tests/test_shikaku_listing.py"
     }
   ],
   "web": {

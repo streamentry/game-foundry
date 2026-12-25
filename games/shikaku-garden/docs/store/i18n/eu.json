@@ -1,8 +1,9 @@
 {
  "lang": "eu",
  "status": "machine translation — native review pending",
+ "game_language": "not in the game yet",
  "subtitle": "Laukizuzen logika puzzlea",
  "keywords": "laukizuzena,zenbaki puzzlea,logika,sareta,azalera,geometria",
- "short_description": "Banatu sareta pista-tamainako laukizuzenetan.",
- "description": "Banatu sareta laukizuzenetan. Laukizuzen bakoitzak taularen barruan egon behar du, pista bakar bat izan behar du, eta pista horrek adierazten duen gelaxka kopurua estali behar du. Ebatzi 100 jatorrizko taula, izkinak sakatuz hautatzeko moduan, desegiteko, berrhasteko, desblokeatutako aurrerapenarekin eta tokiko gordetzearekin. Ez dago denborarik."
+ "short_description": "100 zenbaki-puzzle laukizuzenekin, gero handiagoak amaigabe. Iragarkirik ez.",
+ "description": "Shikaku espazioari buruzko zenbaki-puzzle bat da. Banatu lorategia laukizuzenetan, bakoitzak zenbaki bakar bat izan dezan eta zenbaki horrek adina gelaxka estal ditzan, ez gehiago ez gutxiago. Bete gelaxka guztiak, eta lorategia amaituta dago.\n\n• 100 lorategi original hamar kapitulutan, 4 × 4 neurritik 7 × 7 neurrira\n• Lorategi handiak (Big gardens): puzzle handiagoen iturri amaigabea, 8 × 8, 8 × 10 eta 9 × 12\n• Hiru maila lorategi handietarako: leuna (Gentle), neurrizkoa (Steady) eta sakona (Deep)\n• Lorategi bakoitzak soluzio bakarra du, eta lorategi handietan ez duzu inoiz zoriz jokatu beharrik\n• Non begiratu erakutsi eta arrazoia ematen duten pistak\n• Desegin eta berrabiarazi nahi duzunean, eta denboragailurik ez\n• Testu handiagoa, kontraste handia eta mugimendu gutxiago\n• 47 hizkuntzatan joka daiteke, baina oraindik ez euskaraz\n\nLorategi handietan, arrastatu izkina batetik kontrakora edo sakatu aurkako bi izkina. Jarri laukizuzen berri bat zahar baten gainean, hura ordezteko. Azken gelaxka estaltzean, lorategia loratu egiten da. Tamaina eta maila bakoitzak bere lorategi amaitugabea gordetzen du; beraz, bat alde batera utzi eta geroago itzul zaitezke hartara.\n\nEguneko taula (Today's board) lorategi bera da denentzat egun horretan. Ez du inoiz aldatzen 100 lorategietan duzun lekua.\n\nKonexiorik gabe jokatzen da, iragarkirik eta konturik gabe. Zure aurrerapena zure gailuan geratzen da. Jokoak erabilera-estatistika anonimoak bidaltzen ditu, eta jokoan bertan desaktiba ditzakezu."
 }

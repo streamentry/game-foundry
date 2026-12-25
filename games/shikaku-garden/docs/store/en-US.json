@@ -2,22 +2,22 @@
   "schema_version": 1,
   "game_slug": "shikaku-garden",
   "source_commit": "37422f1",
-  "source_note": "Fallback playtest candidate; not a production selection.",
+  "source_note": "Rejected by Apple on 2026-12-16 under guideline 4.2 (content); this text describes the build with Big gardens.",
   "status": "draft — not release approved",
   "source_locale": "en-US",
   "apple": {
     "name": "Shikaku Garden: Box Logic",
     "subtitle": "Rectangle logic puzzle",
-    "description": "Divide the grid into rectangles. Each rectangle must stay inside the board, contain exactly one clue, and cover the number of cells shown by that clue. Solve 100 original boards with tap-to-select corners, undo, restart, unlocked progression, and local saves. There is no timer. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "description": "Shikaku is a number puzzle about space. Divide the garden into rectangles so that each one holds exactly one number and covers exactly that many squares. Fill every square and the garden is finished.\n\n• 100 original gardens in ten chapters, from 4 × 4 to 7 × 7\n• Big gardens: an endless supply of larger puzzles, 8 × 8, 8 × 10 and 9 × 12\n• Three levels for Big gardens: Gentle, Steady and Deep\n• One answer for every garden, and Big gardens never need a guess\n• Hints that show where to look and give the reason\n• Undo and Restart whenever you like, and no timer\n• Larger text, high contrast and reduced motion\n• Playable in 47 languages\n\nIn Big gardens, drag from corner to corner or tap two opposite corners. Lay a new rectangle over an old one to replace it. When the last square is covered, the garden flowers. Each size and level keeps its own unfinished garden, so you can put one down and come back to it.\n\nToday's board is the same garden for everyone that day. It never changes your place in the 100 gardens.\n\nPlays offline, with no ads and no account. Your progress stays on your device. The game sends anonymous usage statistics, which you can switch off in the game.",
     "keywords": "rectangle,number puzzle,logic,grid,area,geometry",
-    "release_notes": "A new garden map lets you revisit any unlocked garden, and solved gardens keep a small picture of their finished beds. Hints now explain why a number is the next one to look at, and a rejected rectangle tells you exactly what did not match.",
+    "release_notes": "Big gardens are here: an endless supply of larger puzzles, 8 × 8, 8 × 10 and 9 × 12, at three levels, with hints that give their reason. The game now speaks 47 languages.",
     "support_url": "https://runlumi.app/games/shikaku-garden/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/"
   },
   "google_play": {
     "title": "Shikaku Garden",
-    "short_description": "Divide the grid into clue-sized rectangles.",
-    "full_description": "Divide the grid into rectangles. Each rectangle must stay inside the board, contain exactly one clue, and cover the number of cells shown by that clue. Solve 100 original boards with tap-to-select corners, undo, restart, unlocked progression, and local saves. There is no timer. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "short_description": "100 rectangle number puzzles, then endless bigger ones. Offline, no ads.",
+    "full_description": "Shikaku is a number puzzle about space. Divide the garden into rectangles so that each one holds exactly one number and covers exactly that many squares. Fill every square and the garden is finished.\n\n• 100 original gardens in ten chapters, from 4 × 4 to 7 × 7\n• Big gardens: an endless supply of larger puzzles, 8 × 8, 8 × 10 and 9 × 12\n• Three levels for Big gardens: Gentle, Steady and Deep\n• One answer for every garden, and Big gardens never need a guess\n• Hints that show where to look and give the reason\n• Undo and Restart whenever you like, and no timer\n• Larger text, high contrast and reduced motion\n• Playable in 47 languages\n\nIn Big gardens, drag from corner to corner or tap two opposite corners. Lay a new rectangle over an old one to replace it. When the last square is covered, the garden flowers. Each size and level keeps its own unfinished garden, so you can put one down and come back to it.\n\nToday's board is the same garden for everyone that day. It never changes your place in the 100 gardens.\n\nPlays offline, with no ads and no account. Your progress stays on your device. The game sends anonymous usage statistics, which you can switch off in the game.",
     "support_url": "https://runlumi.app/games/shikaku-garden/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -25,8 +25,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.shikakugarden",
     "package_id": "com.streamentry.shikakugarden",
-    "version_name": "1.0.2",
-    "version_code": 9,
+    "version_name": "1.1.0",
+    "version_code": 10,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
