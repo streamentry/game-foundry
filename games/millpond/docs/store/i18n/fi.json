@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Mylly ilman nettiä ja säännöt",
+ "keywords": "mylly,myllypeli,lautapeli,strategia,kaksinpeli,ilman nettiä,klassikko,vihje,kumoa",
+ "short_description": "Mylly ilman nettiä. Sallitut siirrot näkyvät laudalla. Ei mainoksia, ei kelloa.",
+ "promotional_text": "Jokainen sallittu askel on merkitty liuskekiveen ennen napautusta, ja tietokoneen vuoro näytetään askel kerrallaan.",
+ "description": "Mylly liuskekivilaatalla myllylammen rannalla. Aseta yhdeksän nappulaasi, siirrä niitä viivoja pitkin, sulje kolmen mylly ja poista nappula.\n\nSäännöt näkyvät laudalla. Ennen kuin napautat, liiturenkaat näyttävät, minne nappulan voi laittaa, ja hohde näyttää, mitkä nappulasi voivat siirtyä. Myllyn jälkeen poistettavissa olevat nappulat saavat katkoviivarenkaan, ja pieni kilpi merkitsee ne, jotka ovat turvassa myllyssä. Jos napautus ei käy, saat tietää miksi.\n\nKummallakin puolella on merkki pelin vaiheesta: asettaminen ja jäljellä olevien nappuloiden määrä, siirtäminen tai hyppiminen. Tietokoneen vuoro pelataan askel kerrallaan ja pysyy merkittynä liuskekivessä, kun mietit. Toista näyttää sen uudelleen.\n\nPelaa Lottea, Emiliä tai Gerdaa vastaan, rennosta kaukonäköiseen, tai kierrättäkää yhtä puhelinta kahden kesken. Hyppimisen kolmella nappulalla voi kytkeä pois. Vihje näyttää askeleen ja kertoo miksi. Kumoa peruu viime vuorosi ja vastauksen, kunnes peli päättyy. Sulje sovellus, ja pelisi on yhä tallella.\n\nToimii ilman nettiä, ilman mainoksia, kelloa, ostoksia tai tiliä. Suurempi teksti, suuri kontrasti ja yöulkoasu ovat mukana. Valikot ja ohje ovat saatavilla 37 kielellä; käännökset ovat konekäännösluonnoksia.\n\nPelisi pysyy laitteellasi. Nimettömät käyttötilastot voi kytkeä pois valikosta.",
+ "release_notes": "Ensimmäinen versio."
+}

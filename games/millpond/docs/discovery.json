@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "game_slug": "millpond",
+  "stage": "draft",
+  "player_job": "Play a whole game of Nine Men's Morris (Mill, Mühle) offline against the device or with someone on the same phone, with the legal steps shown on the board and no ads, timer or account.",
+  "distinctness": "Our only game with these rules: placing, moving and flying stones on three joined squares and taking a stone for each mill. Closest siblings are Checkers Porch (jumps on a draughts board), Reversi Table (flipping discs), Four in a Row Table (dropping discs) and Long Acre (closing boxes). Original slate, chalk and pebble art; no competitor names, art or trade dress. Risk: Apple may still see many board games from one account as similar (two games were rejected under 4.3(a) on 2026-12-16).",
+  "stop_test": "If 60 days after going live the listing has fewer than 50 first downloads, do not expand it; fold it into a future board-game suite.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "nine mens morris offline",
+      "secondary_queries": [
+        "mill board game no ads",
+        "nine mens morris two player"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "App Store listings and search results read on 2026-12-25: https://apps.apple.com/app/id1009357006 ; https://apps.apple.com/us/app/mills-online/id1447724110 ; https://apps.apple.com/us/app/id485690959 ; https://apps.apple.com/us/app/advanced-mill/id393917657 ; https://apps.apple.com/us/app/id690194008",
+        "observed_on": "2026-12-25",
+        "metric": "ratings seen on two listings: 899 at 4.5 (id1009357006) and 33 at 3.7 (id690194008); no search volume, no download figure",
+        "value": null,
+        "coverage": "US App Store, English, listings only; nothing installed or played; Google Play not observed",
+        "competitor_audit": "The Mill - Nine Men's Morris (OutOfTheBit): free with in-app purchases. Mills | Nine Mens Morris (DonkeyCat): a third-party aggregator reports complaints about unskippable ads and a computer that 'cheats'; one review complains about accepting online invitations by accident. Mills - The Board Game (LITE Games): ads, removal by auto-renewing subscription. Advanced Mill: paid 1.99 USD, one review calls it buggy. Nine Men's Morris Game (CVU Intelligence). Small sample, not measured.",
+        "gap": "Hypothesis, untested: legal steps marked before the tap, a reason for every refused tap, a phase marker per side, the other side's turn played step by step and kept on the board. No ads, no account, no purchases, no online play."
+      },
+      "metadata_file": "games/millpond/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "Legal steps are marked before the tap",
+      "build_evidence": "scripts/board.gd refresh, _legal",
+      "test_evidence": "tests/test_scene.gd _first_moves, _takes, _moves"
+    },
+    {
+      "claim": "A tap that cannot be played says why",
+      "build_evidence": "scripts/main.gd tap_point",
+      "test_evidence": "tests/test_scene.gd _every_tap_answers"
+    },
+    {
+      "claim": "The computer's turn is played step by step, stays marked and can be shown again",
+      "build_evidence": "scripts/main.gd _computer_plays, trail, show_again; scripts/board.gd play_back, _trail",
+      "test_evidence": "tests/test_scene.gd _first_moves, _replay (the motion itself is not checked by a test)"
+    },
+    {
+      "claim": "Undo takes back your last turn and the reply",
+      "build_evidence": "scripts/main.gd undo",
+      "test_evidence": "tests/test_scene.gd _undo"
+    },
+    {
+      "claim": "Close the app and your game is still there",
+      "build_evidence": "scripts/save.gd, scripts/main.gd persist",
+      "test_evidence": "tests/test_scene.gd _resume"
+    },
+    {
+      "claim": "Plays offline",
+      "build_evidence": "no network use except the optional usage statistics",
+      "test_evidence": "not tested in airplane mode on a device"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": 15,
+    "min_cohort": 100,
+    "organic_installs_60d": 1000,
+    "review_date": "2027-03-31",
+    "attribution_limitations": "No demand volume observed. Listing ratings are not install data. The product's own stop rule is 50 first downloads in 60 days."
+  }
+}
