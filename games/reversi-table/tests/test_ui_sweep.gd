@@ -115,9 +115,22 @@ func _run() -> void:
 				taps += 1
 		if taps % 50 == 0:
 			await process_frame
-	expect(taps >= FUZZ_TAPS or taps > 0, "random taps ran (%d)" % taps)
+	expect(taps >= FUZZ_TAPS, "random taps ran (%d)" % taps)
 	expect(is_instance_valid(scene) and scene.is_inside_tree(), "scene survives %d random taps" % taps)
-	await _settle(2)
+	# And the game still goes on: a move can be made and is answered.
+	scene.sheets.close_all()
+	await _settle(6)
+	if scene.over:
+		scene.new_game_confirmed()
+		await _settle(4)
+	scene.sheets.close_all()
+	var before: int = scene.history.size()
+	var open_moves: Dictionary = scene._legal_map()
+	expect(not open_moves.is_empty(), "after the taps it is somebody's move")
+	if not open_moves.is_empty():
+		scene.tap_cell(int(open_moves.keys()[0]))
+		await _settle(8)
+		expect(scene.history.size() > before and not scene.ai_wait, "a move after the taps is played and answered")
 	scene.queue_free()
 	await _settle(2)
 	var again: Node = load("res://scenes/main.tscn").instantiate()

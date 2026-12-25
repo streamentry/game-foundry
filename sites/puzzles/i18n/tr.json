@@ -1228,6 +1228,15 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "Kurgusal bir gece pazarı sokağında geçen, 60 saniyelik ücretsiz, çevrimdışı bir yürüme oyunu; reklam, satın alma ve hesap yok."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "Reversi",
+   "keep": true
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "Bir veya iki kişilik, ücretsiz ve çevrimdışı bir Reversi oyunu."
   }
  }
 }

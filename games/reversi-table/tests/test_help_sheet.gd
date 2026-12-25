@@ -6,7 +6,6 @@ extends SceneTree
 const Save = preload("res://scripts/save.gd")
 const HelpSheet = preload("res://scripts/help_sheet.gd")
 const MAIN := "res://scenes/main.tscn"
-const NO_HINT := "No hint used in this game yet."
 const MIN_PT := 44.0
 
 var checks: int = 0
@@ -130,7 +129,7 @@ func _run() -> void:
 			if (node as Control).accessibility_name == String(key[1]):
 				rows += 1
 	expect(rows == HelpSheet.KEYS.size(), "the key has exactly one row per mark (%d rows)" % rows)
-	expect(texts.has(NO_HINT) and _why_text(scene) == NO_HINT, "Why? says no hint is used yet")
+	expect(_why_text(scene) == "", "without a hint the sheet has no Why? part")
 
 	# 3. Close: the sheet hides and focus goes back to the Help button.
 	var close := scene.sheet_layer.find_child("HelpClose", true, false) as Button
@@ -143,12 +142,12 @@ func _run() -> void:
 
 	# 4. After a hint, the board shows the hinted cell and Why? shows that hint's sentence.
 	scene.hint()
-	expect(scene.last_hint_why != "", "a hint stores its reason in last_hint_why")
+	expect(scene.why_text() != "", "a hint stores its reason ")
 	expect(scene.hint_cell >= 0, "the hint shows its move on the board")
 	help.grab_focus()
 	help.pressed.emit()
 	await _settle(3)
-	expect(_why_text(scene) == scene.last_hint_why and _why_text(scene) != NO_HINT, "after a hint, Why? equals last_hint_why")
+	expect(_why_text(scene) == scene.why_text(), "after a hint, Why? shows it")
 
 	# 5. A tap on the dimmed area closes the sheet and returns focus to Help.
 	var dim: Control = null
@@ -169,18 +168,18 @@ func _run() -> void:
 	scene.next_two = true
 	scene.new_game()
 	scene.hint()
-	expect(scene.two_player and scene.last_hint_why != "", "a two-player hint stores its reason")
+	expect(scene.two_player and scene.why_text() != "", "a two-player hint stores its reason")
 	help.grab_focus()
 	help.pressed.emit()
 	await _settle(3)
-	expect(_sheet_open(scene) and _why_text(scene) == scene.last_hint_why, "two-player mode opens the help sheet with the hint's reason")
+	expect(_sheet_open(scene) and _why_text(scene) == scene.why_text(), "two-player mode opens the help sheet with the hint's reason")
 	scene.sheets.close_all()
 	await _settle(2)
 	expect(not _sheet_open(scene) and _focus_owner() == help, "two-player help closes and returns focus to Help")
 
 	# 7. A new game clears the last hint's reason.
 	scene.new_game()
-	expect(scene.last_hint_why == "", "a new game clears last_hint_why")
+	expect(scene.why_text() == "", "a new game clears the reason")
 
 	await _free(scene)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Save.PATH))

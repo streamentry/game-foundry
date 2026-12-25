@@ -143,8 +143,8 @@ func _run() -> void:
 						await process_frame
 					var where := "%d%s %s" % [size.x, " large" if large else "", screen]
 					_check(scene, loc, where)
-					if not large:
-						expect(scene.status_label.get_line_count() <= 2, "%s %s: the status fits two lines" % [loc, where])
+					var status: Label = scene.status_label
+					expect(status.get_line_count() * status.get_line_height() <= status.size.y + 1.0, "%s %s: the status line stays in its box (%d lines)" % [loc, where, status.get_line_count()])
 					if screen in ["coach", "hint", "again"]:
 						expect(scene.page.get_combined_minimum_size().y <= scene.scroll.size.y + 0.5 or large, "%s %s: no scrolling to play" % [loc, where])
 					scene.sheets.close_all()

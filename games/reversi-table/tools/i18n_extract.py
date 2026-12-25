@@ -31,7 +31,7 @@ CONSTS = {
     "palette.gd": ["TEMPERAMENTS", "COACH", "YOUR_MOVE", "THINKING", "TAKEN", "NO_FLIP", "TURN", "HINT_NEIGHBOUR", "HINT_TWO",
                    "PASS_COMPUTER", "PASS_YOU", "PASS_TWO", "CHAIN", "CHAIN_TWO", "AGAIN_LINE", "AGAIN_TWO", "CORNER_YOU",
                    "CORNER_COMPUTER", "VARIANT", "NEW_GAME_CONFIRM", "HOW_TO", "NO_ADS"],
-    "help_sheet.gd": ["NO_HINT", "STEPS"],
+    "help_sheet.gd": ["STEPS"],
     "hint_reason.gd": None,  # every TEXT_ constant but the one for an illegal square, which no hint can reach
 }
 
@@ -40,11 +40,8 @@ def used() -> list[str]:
     out: dict[str, None] = {}
     for path in sorted((GAME / "scripts").glob("*.gd")):
         text = path.read_text(encoding="utf-8")
-        for call in re.finditer(r"\bT\.t\(([^\n]*)", text):
-            head = call.group(1).split(")")[0] if call.group(1).startswith("P.") else call.group(1)
-            m = re.match(STR, head)
-            if m:
-                out.setdefault(m.group(1))
+        for m in re.finditer(r"\bT\.t\(" + STR, text):
+            out.setdefault(m.group(1))
         for pattern in (r"_caps\([^\n]*?, " + STR + r"\)", r'_switch\(\w+, "[A-Za-z]+", ' + STR):
             for m in re.finditer(pattern, text):
                 out.setdefault(m.group(1))

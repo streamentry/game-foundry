@@ -1201,6 +1201,14 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "एक काल्पनिक नाइट-मार्केट गली में रचा गया 60 सेकंड का मुफ़्त, ऑफ़लाइन चलने का गेम, न विज्ञापन, न खरीदारी, न अकाउंट।"
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "रिवर्सी"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "एक या दो खिलाड़ियों के लिए मुफ़्त, ऑफ़लाइन रिवर्सी गेम।"
   }
  }
 }

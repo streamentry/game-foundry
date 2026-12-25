@@ -66,14 +66,15 @@ var review := ReviewBridge.new()
 var nudges := Nudges.new()
 var hint_cell := -1
 var hint_flips: Array = []
-var last_hint_why := ""
+var last_hint: Dictionary = {}  # hint_reason.gd explain() for the position on the board, or {}
+var using_keys := false  # a keyboard was used last, so focus should show
 var note := ""
 var ai_wait := false
 var result_waiting := false  # the game ended while a sheet was open
 var ai_token := 0
 var banner_on := false
 var banner_token := 0
-var qa_hold := false
+var qa_hold := false  # staged states: the computer does not answer
 var qa_timed := false  # tests only: play Again's moves over time even when headless
 var compact := false
 var title_room := 0.0
@@ -108,14 +109,13 @@ var new_btn: Button
 
 func _ready() -> void:
 	motion.owner = self
+	get_tree().quit_on_go_back = false  # Back closes a sheet first, see _notification
 	rng.randomize()
 	review.load_state()
 	_adopt(Save.parse(Save.read()))
 	rebuild()
 	Display.watch(self)
 	get_viewport().size_changed.connect(_layout)
-	_layout()
-	_layout.call_deferred()  # the viewport can report its final size a frame later
 	_resume()
 
 ## Picks the loaded game up: the computer's turn, or a finished game not yet in the records.
@@ -163,6 +163,7 @@ func adopt_backup(text: String) -> bool:
 	if d.is_empty():
 		return false
 	_new_position()
+	Save.apply_display(text)
 	_adopt(d)
 	_persist()
 	rebuild()
@@ -198,7 +199,6 @@ func state() -> Dictionary:
 
 static func _mode_name(two: bool) -> String:
 	return "two" if two else "neighbour"
-
 func read_data() -> Dictionary:
 	return Save.read()
 
@@ -207,7 +207,6 @@ func read_data() -> Dictionary:
 func rebuild() -> void:
 	_stop_again()
 	note = ""
-	last_hint_why = ""
 	hint_cell = -1
 	hint_flips = []
 	T.apply(lang)
@@ -281,8 +280,10 @@ func _build() -> void:
 	status_label.accessibility_live = AccessibilityServer.LIVE_POLITE
 	page.add_child(status_box)
 	page.add_child(gaps[1])
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	# A flow: with Larger text, long words take a second row instead of leaving the screen.
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	page.add_child(row)
 	undo_btn = SheetsView.make_button(row, T.t("Undo"), undo, false, Vector2(0, 48), f_ui_bold)
 	hint_btn = SheetsView.make_button(row, T.t("Hint"), hint, false, Vector2(0, 48), f_ui_bold)
@@ -300,8 +301,13 @@ func _layer() -> Control:
 	add_child(c)
 	return c
 
-## Fits the column: the board is the largest square that fits the width and the height left over.
+## Twice: rows that wrap know their height only after the first pass.
 func _layout() -> void:
+	_fit_column()
+	_fit_column.call_deferred()
+
+## Fits the column: the board is the largest square that fits the width and the height left over.
+func _fit_column() -> void:
 	_laid_large = Display.large_text
 	var view := get_viewport_rect().size
 	var m := maxf(SIDE_MARGIN, (view.x - BOARD_MAX) / 2.0)
@@ -316,15 +322,16 @@ func _layout() -> void:
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 	_fit_title(width - HEADER_RESERVED)
 	_size_rows()
-	var side := BoardView.side_for(width, view.y - MARGIN_TOP - MARGIN_BOTTOM - BoardView.stacked_height(page.get_children(), holder, SEP))
+	var side := BoardView.side_for(width, view.y - MARGIN_TOP - MARGIN_BOTTOM - BoardView.stacked_height(page.get_children(), holder, SEP),
+		BoardView.LARGE_SIDE if Display.large_text else BoardView.MIN_SIDE)
 	board_view.fit(side)
 	holder.custom_minimum_size = Vector2(0, side)
 	BoardView.centre_in(holder, board_view)
 	render()
 
-## The status line holds two lines whatever the text.
+## The status line holds two lines (three with Larger text) whatever the text.
 func _size_rows() -> void:
-	status_box.custom_minimum_size.y = ceilf(2.0 * f_ui_bold.get_height(_px(18))) + 22.0
+	status_box.custom_minimum_size.y = ceilf((3.0 if Display.large_text else 2.0) * f_ui_bold.get_height(_px(18))) + 22.0
 
 func _px(base: int) -> int:
 	return int(round(base * text_k))
@@ -349,6 +356,8 @@ func _build_header() -> void:
 	page.add_child(pad)
 	title_label = Look.label(head, "Reversi Table", f_display, 30, P.BONE, HORIZONTAL_ALIGNMENT_LEFT, false)
 	title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_label.clip_text = true  # _fit_title makes it fit; for a frame before that it must not widen the page
 	HelpSheet.help_button(head, f_ui_bold, open_help)
 	var menu_b := SheetsView.make_button(head, T.t("Menu"), open_menu.bind(true), false, Vector2(96, 48), f_ui_bold)
 	menu_b.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -370,15 +379,6 @@ func _legal_map() -> Dictionary:
 		out[int(m["cell"])] = (m["flips"] as Array).size()
 	return out
 
-## The legal move for `side` onto `cell`, or {} when there is none.
-func _move_for(side: int, cell: int) -> Dictionary:
-	if over or side == 0:
-		return {}
-	for m in R.legal_moves(board, side):
-		if int(m["cell"]) == cell:
-			return m
-	return {}
-
 # ── taps ────────────────────────────────────────────────────────────────────
 ## One square tapped: place a disc if that is legal, otherwise refuse with one short reason.
 func tap_cell(i: int) -> void:
@@ -394,7 +394,7 @@ func tap_cell(i: int) -> void:
 	hint_cell = -1
 	hint_flips = []
 	motion.press(board_view.button(i))
-	if not _move_for(to_move, i).is_empty():
+	if not R.move_for(board, to_move, i).is_empty():
 		_commit(to_move, i, true)
 		return
 	note = T.t(P.TAKEN) if board[i] != 0 else T.t(P.NO_FLIP)
@@ -403,7 +403,7 @@ func tap_cell(i: int) -> void:
 
 ## Plays `cell` for `side` in the state at once. The flips are then replayed cosmetically.
 func _commit(side: int, cell: int, by_player: bool) -> void:
-	var mv: Dictionary = _move_for(side, cell)
+	var mv: Dictionary = R.move_for(board, side, cell)
 	if mv.is_empty():
 		return
 	var flips: Array = mv["flips"]
@@ -415,6 +415,7 @@ func _commit(side: int, cell: int, by_player: bool) -> void:
 	to_move = nxt
 	over = nxt == 0
 	last_cell = cell
+	last_hint = {}
 	history = history + [{"board": after, "side": nxt, "last": cell}]
 	ai_wait = false
 	_coach_on_move(by_player, passed)
@@ -491,7 +492,7 @@ func _ai_reply() -> void:
 		render()
 		return
 	var cell: int = AI.choose(board, R.BONE, opponent, rng)
-	if _move_for(R.BONE, cell).is_empty():
+	if R.move_for(board, R.BONE, cell).is_empty():
 		# Cannot happen while rules.gd and ai.gd agree; hand the turn back rather than wedge.
 		to_move = R.next_side(board, R.BONE)
 		over = to_move == 0
@@ -514,11 +515,7 @@ func _count_game() -> void:
 	if two_player:
 		two_played += 1
 	else:
-		var r: Dictionary = records.get(str(opponent), {"played": 0, "won": 0, "drawn": 0}).duplicate()
-		r["played"] += 1
-		r["won"] += 1 if result == "ink" else 0
-		r["drawn"] += 1 if result == "draw" else 0
-		records = records.merged({str(opponent): r}, true)
+		records = Save.with_game(records, opponent, result)
 	review.record_completion(review.completions() + 1)
 	_persist()
 
@@ -574,6 +571,7 @@ func undo() -> void:
 	board = e["board"]
 	to_move = int(e["side"])
 	last_cell = int(e["last"])
+	last_hint = {}
 	over = false
 	ai_wait = false
 	ai_token += 1
@@ -590,13 +588,11 @@ func hint() -> void:
 	if _can_play():
 		var side := to_move
 		var cell: int = AI.choose(board, side, 2, rng)
-		var mv: Dictionary = _move_for(side, cell)
+		var mv: Dictionary = R.move_for(board, side, cell)
 		if not mv.is_empty():
 			hint_cell = cell
 			hint_flips = mv["flips"]
-			var why := HintReason.explain(board, side, cell)
-			var text := T.t(why["text"])
-			last_hint_why = text if why["args"].is_empty() else text % why["args"]
+			last_hint = HintReason.explain(board, side, cell)
 			note = T.t(P.HINT_TWO) % Words.side(side) if two_player else T.t(P.HINT_NEIGHBOUR)
 	render()
 
@@ -649,7 +645,13 @@ func _stop_again() -> void:
 	board_view.finish_playback()
 
 func open_help() -> void:
-	sheets.show_help(last_hint_why, get_viewport().gui_get_focus_owner())
+	sheets.show_help(why_text(), get_viewport().gui_get_focus_owner())
+
+## The reason for the last hint, "" when the position it was for is gone.
+func why_text() -> String:
+	if last_hint.is_empty():
+		return ""
+	return T.t(last_hint["text"]) if last_hint["args"].is_empty() else T.t(last_hint["text"]) % last_hint["args"]
 
 func _on_new_game() -> void:
 	if over or history.size() < 2:
@@ -683,7 +685,7 @@ func _new_position() -> void:
 	last_cell = -1
 	hint_cell = -1
 	hint_flips = []
-	last_hint_why = ""
+	last_hint = {}
 	note = ""
 	ai_wait = false
 	ai_token += 1
@@ -692,7 +694,6 @@ func _new_position() -> void:
 
 func open_menu(animate: bool = true) -> void:
 	sheets.open_menu(animate)
-
 func set_reduced_motion(on: bool) -> void:
 	reduced_motion = on
 	motion.reduced_motion = on
@@ -722,6 +723,7 @@ func pick_two_player() -> void:
 
 func replay_tips() -> void:
 	coach_step = 0
+	legal_dots = true  # the first tip speaks of them
 	_persist()
 	sheets.close_all()
 	render()
@@ -743,7 +745,7 @@ func render() -> void:
 		legal = {}
 	board_view.show_view({"board": shown, "legal": legal, "last": last, "hint": hint_cell,
 		"flips": hint_flips, "dots": legal_dots, "arrows": flip_arrows, "numbers": _numbers()})
-	_refresh_plaques()
+	Words.fill_plaques(self)
 	status_label.text = Words.status(self)
 	var lamp := banner_on or coach_showing()
 	status_box.add_theme_stylebox_override("panel", Look.box(P.WALNUT_DEEP, 14,
@@ -761,17 +763,16 @@ func _numbers() -> Dictionary:
 	var cells: Array = steps.map(func(st: Dictionary) -> int: return st["cell"])
 	return {} if cells.size() < 2 else BoardView.numbers_for(cells, _again_shown if _again_on else cells.size())
 
-func _refresh_plaques() -> void:
-	var opp: String = T.t("Player 2") if two_player else P.name_of(opponent)
-	var you: String = T.t("Player 1") if two_player else T.t("You")
-	var opp_sub: String = T.t("Bone") if two_player else T.t(P.TEMPERAMENTS[clampi(opponent, 0, 2)])
-	DiscView.fill_plaque(you_plaque, you, T.t("Ink"), R.count(board, R.INK), R.INK, to_move == R.INK, not compact)
-	DiscView.fill_plaque(opp_plaque, opp, opp_sub, R.count(board, R.BONE), R.BONE, to_move == R.BONE, not compact)
-
 ## True while the status line shows a coach line (the first moves, with no other note).
 func coach_showing() -> bool:
 	return coach_step < P.COACH.size() and not two_player and not over and not ai_wait \
 		and note == "" and to_move == R.INK and Words.chain_line(self) == ""
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventJoypadButton:
+		using_keys = true
+	elif event is InputEventMouseButton or event is InputEventScreenTouch:
+		using_keys = false
 
 func _notification(what: int) -> void:
 	match what:
@@ -788,7 +789,7 @@ func _notification(what: int) -> void:
 			else:
 				get_tree().quit()
 
-# ── QA hooks (tests, tools/qa_shot.gd, store pictures): see qa_stage.gd ─────
+# ── QA hooks: see qa_stage.gd ─────────────────────────────────────────────
 func qa_reset(seed_value: int) -> void:
 	QaStage.reset(self, seed_value)
 

@@ -6,6 +6,7 @@ const R = preload("res://scripts/rules.gd")
 const Save = preload("res://scripts/save.gd")
 const BoardView = preload("res://scripts/board.gd")
 const Display = preload("res://scripts/kit/display.gd")
+const Feedback = preload("res://scripts/kit/feedback.gd")
 const GATE := "user://foundry_review_gate.json"
 
 var checks := 0
@@ -152,6 +153,62 @@ func _run() -> void:
 	await _settle()
 	expect(scene.sheet_layer.find_child("RecordLines", true, false) != null, "the menu shows the finished games")
 	scene.sheets.close_all()
+
+	# Android's Back closes the sheet on top and must not end the app with it.
+	expect(not quit_on_go_back, "the engine does not quit on Back by itself")
+	scene.open_menu(false)
+	scene.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	expect(scene.sheet_layer.get_child_count() == 0 and scene.is_inside_tree(), "Back closes the menu and stays in the game")
+
+	# Larger text switched in the menu: the page fits as soon as the menu closes.
+	for size in [Vector2i(375, 667), Vector2i(375, 600)]:
+		root.size = size
+		scene.qa_mode("mid")
+		await _settle()
+		scene.open_menu(false)
+		await _settle()
+		(scene.sheet_layer.find_child("DisplayLargeTextToggle", true, false) as BaseButton).button_pressed = true
+		scene.sheets.close_all()
+		await _settle()
+		var width: float = scene.get_viewport().get_visible_rect().size.x
+		for c in scene.page.find_children("*", "Control", true, false):
+			if (c as Control).is_visible_in_tree():
+				expect((c as Control).get_global_rect().end.x <= width + 1.0, "%d: %s stays on the screen after Larger text" % [size.y, c.name])
+		expect(scene.scroll.size.x <= width + 1.0, "%d: the page is no wider than the screen" % size.y)
+		Display.set_large_text(false)
+		scene.render()
+
+	# A hint's reason survives a language change and goes with the position it was for.
+	scene.qa_mode("hint")
+	expect(scene.why_text() != "", "a hint has a reason")
+	scene.set_language("de")
+	var german: String = scene.why_text()
+	scene.set_language("en")
+	expect(german != "" and german != scene.why_text(), "the reason is told in the new language")
+	scene.undo()
+	expect(scene.why_text() == "", "after Undo the old reason is gone")
+	scene.hint()
+	scene.tap_cell(scene.hint_cell)
+	expect(scene.why_text() == "", "after the next move too")
+
+	# Keys stay inside an open sheet.
+	scene.qa_mode("mid")
+	scene.open_menu(false)
+	await _settle()
+	expect(not scene.undo_btn.has_focus() and scene.sheet_layer.is_ancestor_of(root.gui_get_focus_owner()), "focus is inside the menu")
+	scene.undo_btn.grab_focus()
+	expect(not scene.undo_btn.has_focus(), "a button under the sheet cannot take focus")
+	scene.sheets.close_all()
+
+	# A backup carries sound and display settings too.
+	Feedback.set_sound(false)
+	Display.set_large_text(true)
+	var full: String = Save.backup(scene.state())
+	Feedback.set_sound(true)
+	Display.set_large_text(false)
+	expect(scene.adopt_backup(full) and not Feedback.sound_on and Display.large_text, "the backup brings back sound and text size")
+	Feedback.set_sound(true)
+	Display.set_large_text(false)
 
 	# The review request: only after a finished game was read, after three games on three days.
 	var Bridge := load("res://scripts/foundry/review_bridge.gd")

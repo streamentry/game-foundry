@@ -1,0 +1,10 @@
+{
+ "lang": "hr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Igra za dva, bez oglasa",
+ "keywords": "žetoni,okret,strategija,klasična,računalo,wifi,internet,avion,savjet,poništi,kut,solo",
+ "short_description": "Reversi za jednog ili dvojicu. Vidi svaki potez. Bez oglasa, bez vremena.",
+ "promotional_text": "Je li računalo odigralo dva puta zaredom? Ovdje vidiš zašto. Preskoci su najavljeni, potezi numerirani, a Ponovi prikazuje zadnji potez žeton po žeton.",
+ "description": "Reversi na orahovom stolu pod lampom, za jednog ili dva igrača. Zarobi protivničke žetone u nizu i oni se okreću. Na kraju pobjeđuje onaj s više žetona.\n\nNIŠTA SE NE DOGAĐA IZA LEĐA\nKad strana nema poteza, igra kaže tko preskače i zašto. Ako protivnik igra dva puta zaredom, polja su označena brojevima 1, 2, 3. Dodirni Ponovi i zadnji potez druge strane odigrava se još jednom, žeton po žeton.\n\nSAVJETI KOJE MOŽEŠ PROVJERITI\nSavjet označava potez i crta žetone koje bi okrenuo. Dodirni ? za razlog, a to je činjenica o ploči: zauzima kut, drži protivnika podalje od kuta ili mu ostavlja najmanje poteza. Pred kraj daje točnu konačnu razliku.\n\nTRI SUSJEDA ILI PRIJATELJ\nIris: blagi. Marek: stalni. Odile: oštri. Ne mijenjaju snagu tijekom igre. Ili dodajte jedan telefon između dvije osobe.\n\nLAKO ZA ČITANJE\n• Svako polje na koje možeš igrati je označeno, a to možeš isključiti\n• Žetoni se razlikuju oblikom, a ne samo bojom\n• Veći tekst, Jak kontrast i Manje animacija\n• Pravila i objašnjenje svake oznake su iza gumba ?\n\nTVOJE TEMPO\n• Bez vremena\n• Poništi do svog prvog poteza\n• Zatvori igru i ostat će na stolu kad se vratiš\n• Pobjede, porazi i neriješeno protiv svakog susjeda, bez nizova\n• Kopiraj igre i postavke kao tekst i vrati ih\n\nKorištena pravila: ploča 8 x 8, četiri žetona u sredini, tamni žetoni igraju prvi, strana bez poteza preskače.\n\nRadi offline, bez oglasa, kupnji i računa. Izbornici i pomoć dostupni su na 37 jezika; prijevodi osim engleskog su strojni nacrti. Anonimna statistika korištenja uključena je zadano, a možeš je isključiti u Izborniku.",
+ "release_notes": "Prva verzija."
+}

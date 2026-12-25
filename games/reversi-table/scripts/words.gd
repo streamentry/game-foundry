@@ -6,6 +6,7 @@ const P = preload("res://scripts/palette.gd")
 const R = preload("res://scripts/rules.gd")
 const T = preload("res://scripts/i18n.gd")
 const BoardView = preload("res://scripts/board.gd")
+const DiscView = preload("res://scripts/disc.gd")
 
 
 static func side(value: int) -> String:
@@ -63,7 +64,7 @@ static func status(g) -> String:
 
 static func spoken_square(i: int, v: int, flips: int, last: bool, hint: bool, number: int) -> String:
 	var parts: Array = [T.t("Row %d, column %d") % [i / 8 + 1, i % 8 + 1]]
-	parts.append(T.t("empty") if v == 0 else (T.t("ink disc") if v == R.INK else T.t("bone disc")))
+	parts.append(T.t("empty") if v == 0 else side(v))
 	if flips > 0:
 		parts.append(T.t("legal move, turns %d") % flips)
 	if P.CORNERS.has(i):
@@ -75,3 +76,11 @@ static func spoken_square(i: int, v: int, flips: int, last: bool, hint: bool, nu
 	if number > 0:
 		parts.append(T.t("move %d of the last turn") % number)
 	return ", ".join(parts)
+
+
+static func fill_plaques(g) -> void:
+	var opp: String = T.t("Player 2") if g.two_player else P.name_of(g.opponent)
+	var you: String = T.t("Player 1") if g.two_player else T.t("You")
+	var opp_sub: String = side(R.BONE) if g.two_player else T.t(P.TEMPERAMENTS[clampi(g.opponent, 0, 2)])
+	DiscView.fill_plaque(g.you_plaque, you, side(R.INK), R.count(g.board, R.INK), R.INK, g.to_move == R.INK, not g.compact)
+	DiscView.fill_plaque(g.opp_plaque, opp, opp_sub, R.count(g.board, R.BONE), R.BONE, g.to_move == R.BONE, not g.compact)

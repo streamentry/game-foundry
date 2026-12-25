@@ -15,6 +15,8 @@ const RING_STEP := 0.07
 const CORNER_DIR := {0: Vector2(1, 1), 7: Vector2(-1, 1), 56: Vector2(1, -1), 63: Vector2(-1, -1)}
 ## The smallest board the game draws: 40 px squares.
 const MIN_SIDE := 320.0
+## With Larger text the page may scroll, so squares keep 44 px.
+const LARGE_SIDE := 352.0
 
 var buttons: Array = []
 var discs: Array = []
@@ -25,9 +27,9 @@ var _tw: Tween = null
 var _arrows: Arrows
 
 
-## Board side for a column: the width, or the room left for it when that is less (never below MIN_SIDE).
-static func side_for(width: float, room: float) -> float:
-	return floorf(minf(width, maxf(room, MIN_SIDE)))
+## Board side for a column: the width, or the room left for it when that is less (never below `least`).
+static func side_for(width: float, room: float, least: float) -> float:
+	return floorf(minf(width, maxf(room, least)))
 
 ## Height of the rows stacked in a column except `holder`, with `sep` between every row.
 static func stacked_height(rows: Array, holder: Control, sep: int) -> float:

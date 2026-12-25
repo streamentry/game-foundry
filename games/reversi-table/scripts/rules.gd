@@ -1,5 +1,5 @@
 extends RefCounted
-## Reversi Table rules: Othello-style disc flipping, four-disc start, passes allowed.
+## Reversi Table rules: disc flipping on 8 x 8, four-disc start, passes allowed.
 ## Static, pure, no nodes. Board: 64 ints, index = row * 8 + col, row 0 at the top.
 ## Values: 0 empty, 1 Ink (the player, moves first), -1 Bone (the opponent).
 ## A move is {"cell": int, "flips": Array of int sorted ascending}. Passes are not moves:
@@ -72,6 +72,12 @@ static func legal_moves(board: Array, side: int) -> Array:
 		if not f.is_empty():
 			out.append({"cell": cell, "flips": f})
 	return out
+
+
+## The legal move for `side` onto `cell`, or {} when there is none.
+static func move_for(board: Array, side: int, cell: int) -> Dictionary:
+	var f: Array = [] if side == 0 or cell < 0 else flips_at(board, side, cell)
+	return {} if f.is_empty() else {"cell": cell, "flips": f}
 
 
 static func has_move(board: Array, side: int) -> bool:

@@ -134,7 +134,8 @@
         "chess-puzzles-table",
         "farkle-table",
         "yatzy-veranda",
-        "long-acre"
+        "long-acre",
+        "reversi-table"
       ]
     },
     "shape-and-picture-puzzles": {

@@ -8,6 +8,8 @@ extends RefCounted
 
 const R = preload("res://scripts/rules.gd")
 const I18n = preload("res://scripts/i18n.gd")
+const Feedback = preload("res://scripts/kit/feedback.gd")
+const Display = preload("res://scripts/kit/display.gd")
 
 const PATH := "user://playtest_v1.json"
 const GAME := "Reversi Table"
@@ -22,9 +24,13 @@ static func write(state: Dictionary) -> bool:
 	if f == null:
 		push_warning("Save failed: %s" % FileAccess.get_open_error())
 		return false
-	f.store_string(JSON.stringify({"version": 1, "state": state}))
+	var stored := f.store_string(JSON.stringify({"version": 1, "state": state}))
 	f.flush()
+	var ok := stored and f.get_error() == OK
 	f.close()
+	if not ok:  # a full disk must not replace a good save with half a one
+		push_warning("Save failed: the file could not be written")
+		return false
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(PATH + ".tmp"), ProjectSettings.globalize_path(PATH)) == OK
 
 
@@ -48,7 +54,22 @@ static func _is_version(v: Variant) -> bool:
 ## A backup's text for a state (pass the raw state, as write() stores it). One line: every board
 ## of the game is in it, and a line per square would be thousands of lines on the clipboard.
 static func backup(state: Dictionary) -> String:
-	return JSON.stringify({"game": GAME, "version": 1, "state": state})
+	return JSON.stringify({"game": GAME, "version": 1, "state": state,
+		"display": {"sound": Feedback.sound_on, "vibration": Feedback.haptics_on,
+			"larger_text": Display.large_text, "high_contrast": Display.high_contrast}})
+
+
+## Sound, vibration and display settings are kept outside the save; a backup carries them too.
+## Call only with text that restore() accepted.
+static func apply_display(text: String) -> void:
+	var v: Variant = JSON.parse_string(text)
+	var d: Variant = v.get("display") if v is Dictionary else null
+	if not d is Dictionary:
+		return
+	Feedback.set_sound(bool_of(d.get("sound"), Feedback.sound_on))
+	Feedback.set_haptics(bool_of(d.get("vibration"), Feedback.haptics_on))
+	Display.set_large_text(bool_of(d.get("larger_text"), Display.large_text))
+	Display.set_high_contrast(bool_of(d.get("high_contrast"), Display.high_contrast))
 
 
 ## The validated state in a backup made by backup(), or {} for anything else.
@@ -184,3 +205,12 @@ static func _records(v: Variant) -> Dictionary:
 		var won := clamped(r.get("won"), played)
 		out[str(n)] = {"played": played, "won": won, "drawn": clamped(r.get("drawn"), played - won)}
 	return out
+
+
+## The records with one more finished game against neighbour `level`; `result` is ink, bone or draw.
+static func with_game(records: Dictionary, level: int, result: String) -> Dictionary:
+	var r: Dictionary = records.get(str(level), {"played": 0, "won": 0, "drawn": 0}).duplicate()
+	r["played"] += 1
+	r["won"] += 1 if result == "ink" else 0
+	r["drawn"] += 1 if result == "draw" else 0
+	return records.merged({str(level): r}, true)

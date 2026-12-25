@@ -196,7 +196,7 @@ static func fill_plaque(p: Dictionary, name: String, sub: String, count: int, si
 	s.visible = show_sub
 	(p["count"] as Label).text = str(count)
 	var panel: PanelContainer = p["panel"]
-	panel.accessibility_name = T.t("%s: %d discs") % [name, count] + (", " + T.t("to move") if turn else "")
+	panel.accessibility_name = T.t("%s: %d discs") % [name, count] + (". " + T.t(P.TURN) % name if turn else "")
 	panel.add_theme_stylebox_override("panel", Look.box(P.WALNUT_DEEP, 16,
 		P.LAMP if turn else P.EDGE, 2, P.SHADOW, 10, Vector2(0, 4), Vector4(10, 8, 10, 8)))
 	(p["pointer"] as Pointer).set_on(turn)

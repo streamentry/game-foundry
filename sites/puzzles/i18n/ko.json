@@ -1201,6 +1201,14 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "가상의 야시장 거리를 무대로 한 60초짜리 무료 오프라인 걷기 게임입니다. 광고, 결제, 계정이 없습니다."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "리버시"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "혼자 또는 둘이서 즐기는 무료 오프라인 리버시 게임입니다."
   }
  }
 }

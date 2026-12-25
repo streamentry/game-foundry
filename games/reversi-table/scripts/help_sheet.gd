@@ -9,7 +9,6 @@ const Look = preload("res://scripts/kit/skin.gd")
 const DiscView = preload("res://scripts/disc.gd")
 const T = preload("res://scripts/i18n.gd")
 
-const NO_HINT := "No hint used in this game yet."
 const STEP_ART := Vector2(96, 40)
 const KEY_ART := Vector2(40, 40)
 const SQUARE := 24.0
@@ -18,7 +17,7 @@ const STEPS := ["Tap a dotted square to place a disc.", "Discs you trap between 
 const KEYS := [
 	["dot", "Legal move: you can place a disc here"],
 	["last", "Last move"],
-	["hint", "Hint: the best move for now"],
+	["hint", "Hint: a strong move"],
 	["arrow", "Flip: a disc turns over this way"],
 	["corner", "Corner: the strongest squares"],
 	["pass", "Pass: the other side has no move"],
@@ -50,7 +49,7 @@ static func help_button(parent: Node, f_bold: Font, cb: Callable) -> Button:
 
 
 ## Fills `inner` (the scrolling body of the sheet) with the whole help content. `why` is the last
-## hint's sentence; an empty string shows the no-hint line.
+## hint's sentence; without one the sheet has no "Why?" part.
 static func fill(inner: VBoxContainer, g: Control, why: String) -> void:
 	if why != "":  # just after a hint, its reason is what "?" was tapped for
 		_why(inner, g, why)
@@ -69,8 +68,6 @@ static func fill(inner: VBoxContainer, g: Control, why: String) -> void:
 		inner.add_child(_key_row(g, key))
 	_caps(inner, g, "The rules in full")
 	Look.label(inner, T.t(P.HOW_TO), g.f_ui, 17, P.BONE)
-	if why == "":
-		_why(inner, g, T.t(NO_HINT))
 
 static func _why(inner: VBoxContainer, g: Control, text: String) -> void:
 	_caps(inner, g, "Why?")

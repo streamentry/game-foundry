@@ -92,6 +92,7 @@ static func _mode(g, mode: String) -> void:
 				g.sheets.close_all()
 		"corner":
 			reset(g, 5)
+			g.qa_hold = true  # the picture shows your corner, before the reply
 			_stage(g, BoardView.find_position(false))
 		"pass":
 			reset(g, 13)

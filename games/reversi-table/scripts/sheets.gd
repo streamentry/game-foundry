@@ -51,6 +51,11 @@ static func make_button(parent: Node, text: String, cb: Callable, primary: bool,
 	return b
 
 
+## Puts keyboard focus in the sheet; the ring shows only for people who use keys.
+func _focus(b: Button) -> void:
+	b.grab_focus(not g.using_keys)
+
+
 ## A full-width button whose words may wrap; `on` marks the current choice with a tick.
 func _button(parent: Node, text: String, cb: Callable, primary: bool = false, on: bool = false) -> Button:
 	var b := make_button(parent, text, cb, primary or on, Vector2(0, 48), g.f_ui_bold)
@@ -97,6 +102,7 @@ func _clear() -> void:
 		sheet_layer.remove_child(c)
 		c.queue_free()
 	sheet_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.scroll.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 
 
 ## Closes the open sheet, whichever way it was closed (a button, a tap outside, Android's Back):
@@ -109,7 +115,8 @@ func close_all() -> void:
 	var back := _return_focus
 	_return_focus = null
 	if back != null and is_instance_valid(back) and back.is_visible_in_tree():
-		back.grab_focus()
+		back.grab_focus(not g.using_keys)
+	g.render()  # Larger text may have been switched while the sheet was open
 	if g.result_waiting:
 		g.result_waiting = false
 		g.show_result_now()
@@ -124,6 +131,7 @@ func _sheet(bottom: bool, animate: bool = true) -> VBoxContainer:
 	_clear()
 	_resting = false
 	sheet_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	g.scroll.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED  # keys stay inside the sheet
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.5)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -175,7 +183,9 @@ func open_menu(animate: bool = true, show: String = "") -> void:
 	var v := _sheet(true, animate)
 	var inner := _body(v, 640.0)
 	Look.label(inner, T.t("Menu"), g.f_display, 30, P.BONE)
-	_button(inner, T.t("New game"), g._on_new_game, true).name = "NewGame"
+	var first := _button(inner, T.t("New game"), g._on_new_game, true)
+	first.name = "NewGame"
+	_focus(first)
 	_caps(inner, "Opponent")
 	var row := _flow(inner)
 	for i in 3:
@@ -266,11 +276,11 @@ func confirm_restore(text: String) -> void:
 		return
 	var v := _sheet(false, true)
 	Look.label(v, T.t("Restore this backup?"), g.f_display, 24, P.BONE)
-	_text(v, T.t("It replaces your game, your finished games, the opponent and the language. Sound, vibration, text size and contrast stay as they are."), 18, P.BONE)
+	_text(v, T.t("It replaces your game, your finished games and your settings."), 18, P.BONE)
 	_button(v, T.t("Restore"), func() -> void:
 		if g.adopt_backup(text):
 			g.sheets.close_all(), true).name = "RestoreYes"
-	_button(v, T.t("Keep what I have"), open_menu.bind(false, "BackupRestore"))
+	_focus(_button(v, T.t("Keep what I have"), open_menu.bind(false, "BackupRestore")))
 
 
 func _language_label() -> String:
@@ -291,6 +301,7 @@ func open_languages() -> void:
 		if g.lang == p[0]:
 			chosen = b
 	_button(v, T.t("Close"), open_menu.bind(false, "LanguageButton"))
+	_focus(chosen)
 	_reveal.call_deferred(chosen)
 
 
@@ -303,7 +314,7 @@ func confirm_new_game() -> void:
 	var v := _sheet(false, true)
 	Look.label(v, T.t(P.NEW_GAME_CONFIRM), g.f_ui, 18, P.BONE)
 	_button(v, T.t("Start new game"), g.new_game_confirmed, true)
-	_button(v, T.t("Keep playing"), close_all)
+	_focus(_button(v, T.t("Keep playing"), close_all))
 
 
 ## The "?" help sheet: how to play, the key for the board's marks and the last hint's "Why?".
@@ -315,7 +326,7 @@ func show_help(why_text: String, return_focus: Control) -> void:
 	var close := _button(v, T.t("Close"), close_all, true)
 	close.name = "HelpClose"
 	close.accessibility_name = T.t("Close")
-	close.grab_focus()
+	_focus(close)
 
 
 ## Result card. res is "ink", "bone" or "draw"; ink and bone are the final disc counts.
@@ -333,6 +344,6 @@ func show_result(res: String, ink: int, bone: int) -> void:
 	_text(v, T.t(P.VARIANT), 18)
 	if not g.two_player:
 		_text(v, record_line(g.opponent), 18, P.BONE).name = "RecordLine"
-	_button(v, T.t("Play again"), g.new_game_confirmed, true)
+	_focus(_button(v, T.t("Play again"), g.new_game_confirmed, true))
 	_button(v, T.t("See the board"), close_all)
 	_button(v, T.t("Choose an opponent"), open_menu.bind(false))

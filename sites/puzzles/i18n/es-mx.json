@@ -1228,6 +1228,15 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "Un juego de caminata de 60 segundos, gratis y sin conexión, en la calle de un mercado nocturno ficticio, sin anuncios, sin compras y sin cuenta."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "Reversi",
+   "keep": true
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "Un Reversi gratis y sin conexión para una o dos personas."
   }
  }
 }

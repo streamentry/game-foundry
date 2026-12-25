@@ -268,6 +268,13 @@ When does a hand end without anyone going out? When the stock runs out, the hand
 
 Which canasta rules does this build use? Canasta Table plays two players, with two decks and four jokers. Groups are three or more of one rank, with no sequences, and there is no concealed-hand bonus. The One hand only option plays a single hand, and the higher score wins.
 
+Features:
+- A plain shuffle, and the computer never looks at your cards.
+- Hints show the move, then say why.
+- Unlimited undo inside your own turn.
+- The rules and every mark explained behind one ? button.
+- Large cards, larger text, high contrast and four-colour suits.
+
 Tips:
 - Use a wild card to finish a group you already hold two naturals for, rather than to start a new one.
 - Avoid discarding a wild card when you can. A wild card on top blocks the pile, and a wild card anywhere in it freezes it.
@@ -639,11 +646,13 @@ What do the Help and Why? buttons show? The "?" button opens the rules in three 
 
 Features:
 - Sixty numbered boards in Easy, Medium and Hard, then endless new ones. Every board is checked by a solver to have exactly one solution and to fall to logic alone
+- Dots: a white dot joins numbers one apart, a black dot joins a number and its double, and no dot is a clue too. Sixty boards, then endless new ones
+- Operators: cages that use + − × ÷ to make their corner number. Sixty boards, then endless new ones
 - Today's board: one fresh board each day, the same for everyone, kept apart from your journey
 - Cage sums: select a square and the number sets that still fit its cage appear under the board. Switch it off in the menu
 - Hints light the next square first; tap ? to see why in one plain sentence
 - Pencil notes, unlimited undo and redo, and an optional check as you go
-- Badges at 10, 25 and 50 boards, and for finishing all sixty
+- Badges at 10, 25, 50, 100 and 150 boards, and for finishing all 180
 - Large numbers, Larger text, High contrast, Reduce motion, and Sound and Vibration switches
 - Menus, rules and hints in 76 languages
 
@@ -926,6 +935,15 @@ How to play:
 How do the sums build up? The bottom row has four stones, the row above has three, the next has two and the top has one. Each stone is the sum of the two below it, so the top stone counts the outer bottom digits once and the two middle bottom digits three times each.
 
 What does Hint show? The first Hint points at one stone or clue and gives its reason. Tap Hint again to see the number that goes there.
+
+Features:
+- 200 original pyramids in 20 chapters, from Quarry Road to Summit Stone
+- Every pyramid has exactly one solution
+- Three short tips on the first pyramid, and hints when you want them
+- Undo and Restart at any time, and no timer
+- One shared pyramid each day
+- Larger text, High contrast and Reduce motion
+- Plays offline, with progress saved on your device
 
 Tips:
 - Every stone above the bottom row is at least 2, since the smallest sum of two digits from 1 to 9 is 2.
@@ -1593,6 +1611,15 @@ How to play:
 Can two ships touch diagonally? No. In this build, ships may not touch along an edge or on a diagonal. Each ship is also one straight line, so a ship cannot bend around a corner.
 
 What does a water note do? A water note is a reminder that a square holds no ship. Notes are optional, and a square with no mark counts as water when the board is checked.
+
+Features:
+- 150 original 5×5 charts in 15 chapters, from Dawn Harbor to Winter Pier
+- Every chart has exactly one solution
+- Free hints that show you where to look
+- Undo and Restart at any time, and no timer
+- One shared chart each day
+- Larger text, High contrast and Reduce motion
+- Plays offline, with progress saved on your device
 
 Tips:
 - When a row or column total equals its number of open squares, every open square in that line is a ship square. Mark them first.
@@ -2272,6 +2299,54 @@ Questions:
 - Which languages are the menus and help in? Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed.
 - Can I change how the game looks? Yes. The menu has Larger text, High contrast, Reduce motion and a choice of day or dusk colours, or colours that follow your device.
 
+### Reversi Table (Reversi)
+
+URL: https://runlumi.app/games/reversi-table/
+Available: not available to download yet
+
+Reversi Table is a free, offline Reversi game for one or two players. You trap the other side's discs in a line and they turn over; more discs at the end wins. The game says when a side has to pass, numbers the squares when one side plays several moves in a row, and gives a checkable reason with every hint. There are no ads, no timer and no account.
+
+How to play:
+1. Four discs start in the centre of an 8×8 board. The dark side, called Ink, moves first.
+2. Place a disc so that a straight line of the other side's discs lies between it and one of yours. Every disc in that line turns over.
+3. If you have no such move, you pass and the other side plays again. You cannot pass when you have a move.
+4. When neither side can move, the side with more discs wins. Equal counts are a draw.
+
+Why did the computer move twice in a row? Because you had no legal move, so your turn passed. Reversi Table says so, numbers the squares it played, and the Again button replays that turn.
+
+Which start position does it use? Two discs of each colour, crossed in the centre. Some older rules let players place the first four discs themselves; this game does not.
+
+Why are corners marked? A disc in a corner can never be trapped between two others, so it never turns back.
+
+Features:
+- Every square you may play is marked, and you can switch that off
+- Discs differ by shape as well as colour
+- Larger text, High contrast and Reduce motion
+- The rules and a key to every mark are behind the ? button
+- No timer
+- Undo back to your first move
+- Close the game and it is still on the table when you return
+- Won, lost and drawn games against each neighbour, with no streaks
+- Copy your games and settings as text, and restore them
+
+Tips:
+- Take a corner when you can. It is yours for the rest of the game.
+- Be careful with the squares next to an empty corner. They often hand it to the other side.
+- Early on, having many discs is not an advantage. Having many possible moves is.
+- Tap Hint, then ?, to read why a move is suggested.
+
+Questions:
+- Is Reversi Table free? Reversi Table will be free. There are no ads, no in-app purchases and no subscription.
+- Does Reversi Table work offline? Yes. Reversi Table plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
+- Which devices can I play Reversi Table on? Reversi Table is not available to download yet.
+- Does Reversi Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Reversi Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
+- Where is my progress saved in Reversi Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
+- Who do I play against? Iris is gentle, Marek is steady and Odile is sharp. A neighbour never changes strength during a game. You can also choose two players on one phone.
+- Can I undo a move? Yes. Undo takes back your move and the reply, as far as your first move, until the game is over.
+- Does it need the internet? No. The whole game plays offline. Anonymous usage statistics are sent when a connection is available, and you can switch them off in the Menu.
+- Which languages are the menus and help in? Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed.
+- Can I make it easier to read? Yes. The Menu has Larger text, High contrast and Reduce motion. The two kinds of disc differ by shape as well as colour.
+
 ## Shape and picture puzzles
 
 Puzzles you solve with your eyes as much as with logic: fitting shapes, sliding tiles, connecting pipes and spotting the one thing that is different.
@@ -2401,6 +2476,13 @@ How to play:
 What counts as a reflection? Each time the ray bounces off a cream mirror bar it counts as one reflection, and a shot can reflect up to four times. If the ray reaches a fifth bar, the shot stops there.
 
 How is a target cleared? A target is cleared when the ray passes through its circle. The board is solved when every target on it is cleared by a single shot.
+
+Features:
+- 200 original boards in 20 chapters, from dawn to night and into winter
+- Hints when you want them, as many tries as you like and no timer
+- One shared board each day
+- Larger text, High contrast and Reduce motion
+- Plays offline, with progress saved on your device
 
 Tips:
 - Small changes in angle matter most after a bounce, because each mirror turns the path. Adjust in small steps and watch where the trail goes.

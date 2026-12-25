@@ -32,7 +32,7 @@ const TEXT_MARGIN_DRAW := "With best play on both sides, it ends in a draw."
 const TEXT_MARGIN_LOSS := "Every move loses from here. This one loses by the least: %d."
 const TEXT_PASS := "The other side has no move after it, so you play again."
 const TEXT_GUARD := "It keeps the other side out of a corner."
-const TEXT_FEWEST := "It leaves the other side only %d moves, the fewest you can."
+const TEXT_FEWEST := "It leaves the other side %d moves, the fewest possible."
 const TEXT_FEWEST_ONE := "It leaves the other side only one move."
 const TEXT_SAFE := "It does not open a corner. Some other moves do."
 ## A disc on a non-corner edge square has only one line through it with discs on both sides,
