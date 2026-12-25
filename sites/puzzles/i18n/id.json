@@ -78,6 +78,10 @@
    "en": "In store review",
    "text": "Sedang ditinjau toko"
   },
+  "card.soon": {
+   "en": "Coming soon",
+   "text": "Segera hadir"
+  },
   "date.full": {
    "en": "{day} {month} {year}",
    "text": "{day} {month} {year}"
@@ -1066,6 +1070,14 @@
   "game.yatzy-veranda.blurb": {
    "en": "A free, offline Yatzy dice game.",
    "text": "Game dadu Yatzy yang gratis dan offline."
+  },
+  "game.long-acre.type": {
+   "en": "Dots and Boxes",
+   "text": "Titik dan Kotak"
+  },
+  "game.long-acre.blurb": {
+   "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
+   "text": "Game Titik dan Kotak gratis dan offline, digambar sebagai peta ladang."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",

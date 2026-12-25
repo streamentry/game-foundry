@@ -4,30 +4,30 @@
   "bundle_id": "com.streamentry.longacre",
   "version": "1.0.0",
   "build": "1",
-  "commit": "c313a1a35f46f9d4bd8e164f94a2f98fafaa5f50",
+  "commit": "2a3fd3a72024b0316e535e5fc473d586867bb1a9",
   "stage": "built",
   "demand_validated": false,
-  "updated_at": "2026-12-23T11:08:37+07:00",
+  "updated_at": "2026-12-25T19:00:00+07:00",
   "stores": {
     "app_store": {
       "status": "blocked",
       "published": false,
-      "store_id": null,
-      "reason_code": "gate_failed",
-      "reason": "Release gates have no evidence. tools/check_discovery.py --release long-acre fails: manifest is not reviewed; demand not measured; missing positive observed demand value; native/market review not evidenced; public product/support page review missing. Also missing: the native review-request plugin, a run on a physical iPhone, a signed build and a bundle ID. Nine of our other games are REJECTED with reasons not readable by the API (App Store Connect asks for a sign-in), so guideline 4.3 cannot be ruled out.",
-      "next_action": "Owner signs in to App Store Connect so the nine rejection messages can be read; then decide how demand and native review are to be evidenced for new titles.",
+      "store_id": "6852078164",
+      "reason_code": "permission_refused",
+      "reason": "Not submitted; no signed build yet. Done on 2026-12-25 by launch-factory: bundle ID and App Store profile registered through the API; App Store Connect record created in the built-in browser (Apple ID 6852078164, SKU long-acre); listing text in 38 locales, category Games > Board, content rights, age rating (every item none), free price, availability (all territories except China mainland), review contact and notes, release type AFTER_APPROVAL and 3 iPhone pictures from the real game pushed with the repo's scripts. App Privacy is answered in App Store Connect (Data Not Linked to You: Device ID and Product Interaction, analytics, no tracking, matching the privacy manifest) but NOT published: the session's permission check refused the click on Publish ('Permission for this action was denied by the Claude Code auto mode classifier'). Also open: the store tool only submits a commit that is on origin/main with green CI, and this task does not merge; the support page https://runlumi.app/games/long-acre/ answered 404 at 18:44 and is deployed only after the merge. The owner's rule of 2026-12-25 (submit after the automated tests) removed the earlier gates (demand, native review, device run); they are not checked, not passed. Not in the build: the native review-request plugin and local notifications. Not checked: any device or simulator, a signed build, the store pictures in day colours.",
+      "next_action": "Owner: open App Store Connect > Long Acre > App Privacy and press Publish. After the pull request is merged with green CI: build and upload 1.0.0 (1) from main with build_all.sh and upload_ios.sh, check that the support page answers 200, then storekit submit.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2026-12-25T18:46:00+07:00"
     },
     "google_play": {
       "status": "blocked",
       "published": false,
       "store_id": null,
-      "reason_code": "gate_failed",
-      "reason": "The same release gates have no evidence (discovery release check, native review, native review-request plugin, physical Android run, signed AAB). Play Console not checked: no record was attempted, because finished games already waiting for a Play record come first in the weekly new-app limit.",
-      "next_action": "Clear the shared release gates, then create the Play record after the games already waiting.",
-      "owner_action_required": true,
+      "reason_code": "quota",
+      "reason": "No Play Console record. The store registry of 2026-12-25 18:35 lists 62 products without a Play record, and finished products that were waiting earlier come first. No signed AAB yet. Play Console not opened in this run.",
+      "next_action": "The store-publisher task creates the Play record when this game's turn comes; then build the AAB from main and fill the Play forms.",
+      "owner_action_required": false,
       "retry_after": null,
       "checked_at": null
     }

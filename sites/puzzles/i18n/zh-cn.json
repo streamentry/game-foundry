@@ -78,6 +78,10 @@
    "en": "In store review",
    "text": "商店审核中"
   },
+  "card.soon": {
+   "en": "Coming soon",
+   "text": "即将推出"
+  },
   "date.full": {
    "en": "{day} {month} {year}",
    "text": "{year}年{month}{day}日"
@@ -1029,6 +1033,14 @@
   "game.yatzy-veranda.blurb": {
    "en": "A free, offline Yatzy dice game.",
    "text": "免费离线的快艇骰子（Yatzy）游戏。"
+  },
+  "game.long-acre.type": {
+   "en": "Dots and Boxes",
+   "text": "点格棋"
+  },
+  "game.long-acre.blurb": {
+   "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
+   "text": "一款免费、可离线游玩的点格棋，画成一张田地地图。"
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",

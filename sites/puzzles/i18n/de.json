@@ -78,6 +78,10 @@
    "en": "In store review",
    "text": "In Prüfung im Store"
   },
+  "card.soon": {
+   "en": "Coming soon",
+   "text": "Demnächst"
+  },
   "date.full": {
    "en": "{day} {month} {year}",
    "text": "{day}. {month} {year}"
@@ -1062,6 +1066,14 @@
   "game.yatzy-veranda.blurb": {
    "en": "A free, offline Yatzy dice game.",
    "text": "Ein kostenloses Offline-Würfelspiel Yatzy."
+  },
+  "game.long-acre.type": {
+   "en": "Dots and Boxes",
+   "text": "Käsekästchen"
+  },
+  "game.long-acre.blurb": {
+   "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
+   "text": "Ein kostenloses Offline-Käsekästchen, gezeichnet als Karte aus Feldern."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",

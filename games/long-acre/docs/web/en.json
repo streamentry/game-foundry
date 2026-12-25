@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Dots and Boxes",
+  "also_called": [],
+  "seo_title": "Dots and Boxes Offline, No Ads | Long Acre",
+  "meta_description": "Long Acre is free, offline Dots and Boxes. Plant hedges, close fields, play the computer or a friend on one phone. Hints and Undo. No ads, no timer.",
+  "answer": "Long Acre is a free, offline Dots and Boxes game drawn as a map of fields. You plant hedges between posts, and closing the fourth side of a field wins it. You can play one of three computer opponents, or two people can share one phone. There are no ads, no timer and no account.",
+  "how_to_play": [
+    "Tap between two neighbouring posts to plant a hedge. The two sides take turns.",
+    "Plant the fourth side of a field and it is sown with your crop. Then you plant again. One hedge can close two fields.",
+    "You never have to close a field, even when you could.",
+    "When every hedge is planted, the side with more fields wins. A board with an even number of fields can end in a tie."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Which board sizes can you play?",
+      "text": "Square boards of 4×4, 5×5, 6×6 and 7×7 fields. The two sides take turns starting from one game to the next."
+    },
+    {
+      "heading": "What is a lane?",
+      "text": "A lane is a corridor of open fields. Whoever opens it gives fields away. Press Lanes and most lanes show a number: the fewest fields that lane gives away."
+    },
+    {
+      "heading": "Why would anyone leave a field open?",
+      "text": "Near the end every hedge opens a lane. A player who leaves the last two fields of a lane makes the other side open the next one. This is often called the double-cross, and it is a legal move."
+    }
+  ],
+  "tips": [
+    "Early on, avoid planting the third side of a field. The other side can close it at once.",
+    "When you must open a lane, open a short one before a long one.",
+    "Before you take every field in a long lane, check whether leaving the last two keeps you in control.",
+    "Press Hint to see a suggested hedge as a dashed line, then tap ? to read the reason."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Long Acre?",
+      "a": "Wren is gentle and sometimes plays without a plan. Bram is steady and never leaves fields on purpose. Maud is sharp and counts lanes. The level never changes by itself."
+    },
+    {
+      "q": "Can two people play on one phone?",
+      "a": "Yes. Choose Two players, one phone in the menu, then pass the phone between turns."
+    },
+    {
+      "q": "Can I undo a move?",
+      "a": "Yes. Undo goes back to just before your last hedge, and you can keep pressing it back to your first one. It stops working once the game is over."
+    },
+    {
+      "q": "Why did the computer not close a field it could have closed?",
+      "a": "Maud sometimes leaves fields open to keep control of the lanes. The game rings those fields, says so, and explains why when you tap ?."
+    },
+    {
+      "q": "Which languages are the menus and help in?",
+      "a": "Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed."
+    },
+    {
+      "q": "Can I change how the game looks?",
+      "a": "Yes. The menu has Larger text, High contrast, Reduce motion and a choice of day or dusk colours, or colours that follow your device."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "boards of 4x4 to 7x7 fields, closing a field gives another turn, one hedge can close two fields, you never have to close, even boards can tie, sides take turns starting, Undo until the game ends, offline, no ads, no timer, no account, 37 languages as machine drafts",
+      "file": "games/long-acre/README.md"
+    },
+    {
+      "claim": "move legality, another turn after closing, winner, board sizes, lanes and the fewest fields a lane gives away",
+      "file": "games/long-acre/scripts/rules.gd"
+    },
+    {
+      "claim": "gentle level makes unplanned moves, steady never leaves fields on purpose, sharp counts lanes and leaves fields to keep control",
+      "file": "games/long-acre/scripts/ai.gd"
+    },
+    {
+      "claim": "Hint draws a dashed hedge and explains it under ?, Lanes view, Undo, fields left on purpose are ringed and explained, two players",
+      "file": "games/long-acre/scripts/main.gd"
+    },
+    {
+      "claim": "menu entries: opponents, Two players, one phone, field size, Reduce motion, colours, language; help sheet text on leaving the last two fields",
+      "file": "games/long-acre/scripts/sheets.gd"
+    }
+  ]
+}
