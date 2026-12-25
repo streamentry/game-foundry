@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Halk hang koppintásra, hibára és megoldott táblára.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Enyhe rezgés koppintásra, hibára és megoldott táblára.",
  "Share anonymous usage statistics": "Névtelen használati adatok megosztása",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelenül elküldi a saját szerverünkre, hányszor nyílt meg az app és mennyit játszottál. Kikapcsolva leáll a küldés, és törlődnek az eszközről."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelenül elküldi a saját szerverünkre, hányszor nyílt meg az app és mennyit játszottál. Kikapcsolva leáll a küldés, és törlődnek az eszközről.",
+ "Length": "Hossz",
+ "Short game": "Rövid játék",
+ "Full game": "Teljes játék",
+ "In a short game everyone's first moves are already made.": "A rövid játékban mindenki első lépései már megtörténtek."
 }

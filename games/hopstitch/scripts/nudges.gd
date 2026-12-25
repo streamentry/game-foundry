@@ -61,8 +61,8 @@ static func available() -> bool:
 
 
 ## Which nudge the saved game has earned: {} when there is nothing real to say.
-static func earned(st: Dictionary, someone: String) -> Dictionary:
-	if st.is_empty() or st["by"].count(0) == 0:
+static func earned(st: Dictionary, someone: String, lead: int = 0) -> Dictionary:
+	if st.is_empty() or st["by"].slice(lead).count(0) == 0:
 		return {}
 	if not R.is_over(st):
 		return {"type": "loose_thread", "context": someone, "bank": LOOSE_THREAD}
@@ -71,8 +71,9 @@ static func earned(st: Dictionary, someone: String) -> Dictionary:
 	return {}
 
 
-func offer(st: Dictionary, someone: String, day: int) -> Dictionary:
-	var e := earned(st, someone)
+## `lead`: moves that were already made when the game began.
+func offer(st: Dictionary, someone: String, day: int, lead: int = 0) -> Dictionary:
+	var e := earned(st, someone, lead)
 	if e.is_empty():
 		return {"scheduled": false, "reason": "not_earned"}
 	return scheduler.try_schedule(e["type"], e["context"], e["bank"], day)

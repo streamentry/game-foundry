@@ -2,7 +2,7 @@ extends RefCounted
 ## Hopstitch languages: the string table lives in i18n/strings.csv (built from
 ## i18n/ui/*.json by tools/i18n_build.py). The player's choice is saved with the game; ""
 ## follows the device language. Fonts: Atkinson Hyperlegible covers most Latin languages, Nunito
-## also Cyrillic and Vietnamese; every other script gets an explicit fallback, because Godot's automatic system fallback draws nothing
+## also Cyrillic and Vietnamese, Lato Greek; every other script gets an explicit fallback, because Godot's automatic system fallback draws nothing
 ## on iOS. Approach adapted from games/unfollow/main.gd.
 
 ## [Godot locale, name of the language in that language]. English first, then by code.

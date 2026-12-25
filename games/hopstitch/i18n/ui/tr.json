@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Dokunuş, hata ve çözülen tahtalar için hafif sesler çalar.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Dokunuş, hata ve çözülen tahtalar için hafifçe titrer.",
  "Share anonymous usage statistics": "Anonim kullanım istatistiği paylaş",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulamanın açılma sayısını ve oyun süresini anonim olarak kendi sunucumuza gönderir. Gönderimi durdurup verileri bu cihazdan silmek için kapat."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulamanın açılma sayısını ve oyun süresini anonim olarak kendi sunucumuza gönderir. Gönderimi durdurup verileri bu cihazdan silmek için kapat.",
+ "Length": "Uzunluk",
+ "Short game": "Kısa oyun",
+ "Full game": "Tam oyun",
+ "In a short game everyone's first moves are already made.": "Kısa oyunda herkesin ilk hamleleri yapılmış olur."
 }

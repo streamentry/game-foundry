@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Bunyi lembut untuk ketikan, kesilapan dan papan yang selesai.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Getaran ringan untuk ketikan, kesilapan dan papan yang selesai.",
  "Share anonymous usage statistics": "Kongsi statistik penggunaan tanpa nama",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Menghantar bilangan tanpa nama bagi bukaan aplikasi dan masa bermain ke pelayan kami. Matikan untuk berhenti menghantar dan memadamnya daripada peranti ini."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Menghantar bilangan tanpa nama bagi bukaan aplikasi dan masa bermain ke pelayan kami. Matikan untuk berhenti menghantar dan memadamnya daripada peranti ini.",
+ "Length": "Tempoh",
+ "Short game": "Permainan pendek",
+ "Full game": "Permainan penuh",
+ "In a short game everyone's first moves are already made.": "Dalam permainan pendek, langkah awal semua pemain sudah dibuat."
 }

@@ -1,46 +1,47 @@
 {
  "schema_version": 1,
- "game_slug": "long-acre",
+ "game_slug": "hopstitch",
  "source_commit": "pending",
  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
  "status": "draft — owner review pending",
  "source_locale": "en-US",
  "apple": {
-  "name": "Long Acre: Dots and Boxes",
-  "subtitle": "Offline, no ads, fair computer",
-  "promotional_text": "Plant hedges, close fields and learn why the computer left two of them open.",
-  "description": "Dots and Boxes as a map of fields. Plant a hedge between two posts. Close the fourth side and the field is yours, then plant again. More fields wins.\n\nPlay three neighbours: Wren is gentle, Bram is steady and Maud counts lanes. Or pass one phone between two people. Boards run from 4 by 4 to 7 by 7.\n\nNothing is hidden. Every hedge the computer plants since your turn is marked and numbered. When it leaves fields open on purpose, the game marks them and tells you why.\n\nLanes shows how many fields each corridor gives away. Hint points at a hedge and explains it. Undo goes all the way back to your first hedge.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
-  "keywords": "dots boxes,squares,lines,paper game,pen,strategy,two player,no wifi,board,classic,pass and play",
+  "name": "Hopstitch: Chinese Checkers",
+  "subtitle": "See every hop. Offline, no ads",
+  "promotional_text": "Pick up a button, see every hole it can reach, and check the whole path before it moves.",
+  "description": "Chinese Checkers on a felt star, played with sewing buttons. Move to the next hole, or hop over a button and keep hopping. First to fill the point across the star wins.\n\nOn a phone a long hop is easy to misjudge. Pick up a button and every hole it can reach lights up. Tap one and the whole path is drawn, with the landings numbered, before anything moves. Tap again, or press Move.\n\nPlay one, two, three or five computer players at three levels. Their last moves stay drawn on the star while you look for yours. Each player has a different button: its own outline and its own thread holes, not only its own colour.\n\nSet out the full star, or start a short game with everyone's first moves already made. Hint shows a move and says why. Undo goes back as far as your first move, until the game ends. Close the app and your game is still there.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dark look are built in. Menus and help are in 37 languages; the translations are machine drafts.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "keywords": "sternhalma,halma,star board,marbles,jump,board game,strategy,solo,bots,no wifi,hint,undo",
   "release_notes": "First release.",
-  "support_url": "https://runlumi.app/games/long-acre/",
+  "support_url": "https://runlumi.app/games/hopstitch/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "subcategory": "GAMES_BOARD",
   "review_items": {
-   "purpose": "Long Acre is an original offline Dots and Boxes game for one player against the computer or two people on one phone, with no ads, purchases or sign-in.",
-   "setup": "no account, login, sample file or configuration. Launch the app and a game starts with three short coach lines.",
-   "material": "not applicable. Traditional public-domain pencil-and-paper game. No real money, wagering, prizes or purchases. All art and text are original to this app; sounds are CC0 and fonts are SIL OFL."
+   "purpose": "Hopstitch is an original offline Chinese Checkers (Sternhalma) game for one player against one, two, three or five computer players, with no ads, purchases or sign-in.",
+   "setup": "no account, login, sample file or configuration. Launch the app and a short game starts with four short coach lines.",
+   "material": "not applicable. Traditional public-domain board game. No real money, wagering, prizes or purchases. All art and text are original to this app; sounds are CC0 and fonts are SIL OFL."
   }
  },
  "google_play": {
-  "title": "Long Acre: Dots and Boxes",
-  "short_description": "Offline Dots and Boxes. No ads, no timer, undo, and a computer that explains.",
-  "full_description": "Dots and Boxes as a map of fields. Plant a hedge between two posts. Close the fourth side and the field is yours, then plant again. More fields wins.\n\nPlay three neighbours: Wren is gentle, Bram is steady and Maud counts lanes. Or pass one phone between two people. Boards run from 4 by 4 to 7 by 7.\n\nNothing is hidden. Every hedge the computer plants since your turn is marked and numbered. When it leaves fields open on purpose, the game marks them and tells you why.\n\nLanes shows how many fields each corridor gives away. Hint points at a hedge and explains it. Undo goes all the way back to your first hedge.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
-  "support_url": "https://runlumi.app/games/long-acre/",
+  "title": "Hopstitch: Chinese Checkers",
+  "short_description": "Offline Chinese Checkers. See the whole hop before you move. No ads, no timer.",
+  "full_description": "Chinese Checkers on a felt star, played with sewing buttons. Move to the next hole, or hop over a button and keep hopping. First to fill the point across the star wins.\n\nOn a phone a long hop is easy to misjudge. Pick up a button and every hole it can reach lights up. Tap one and the whole path is drawn, with the landings numbered, before anything moves. Tap again, or press Move.\n\nPlay one, two, three or five computer players at three levels. Their last moves stay drawn on the star while you look for yours. Each player has a different button: its own outline and its own thread holes, not only its own colour.\n\nSet out the full star, or start a short game with everyone's first moves already made. Hint shows a move and says why. Undo goes back as far as your first move, until the game ends. Close the app and your game is still there.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dark look are built in. Menus and help are in 37 languages; the translations are machine drafts.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "support_url": "https://runlumi.app/games/hopstitch/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
  },
  "release_decisions": {
-  "bundle_id": "com.streamentry.longacre",
-  "package_id": "com.streamentry.longacre",
+  "bundle_id": "com.streamentry.hopstitch",
+  "package_id": "com.streamentry.hopstitch",
   "version_name": "1.0.0",
   "version_code": 1,
   "price": "free",
   "territories": "all available",
   "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
   "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
-  "category": "Games › Board (primary), Games › Puzzle (secondary)",
+  "category": "Games › Board (primary), Games › Strategy (secondary)",
   "automatic_release": "AFTER_APPROVAL",
   "audience_fit_40_plus": "unknown"
  },
- "keyword_status": "targets 'dots and boxes offline'; iTunes Search API read 2026-12-23; no search volume (unknown)",
+ "keyword_status": "targets 'chinese checkers offline'; iTunes Search API read 2026-12-25; no search volume (unknown)",
  "english_review": "not yet reviewed by the account owner"
 }

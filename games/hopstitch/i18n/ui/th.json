@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "เล่นเสียงเบา ๆ เมื่อแตะ พลาด และจบกระดาน",
  "Gives a light vibration for taps, mistakes and solved boards.": "สั่นเบา ๆ เมื่อแตะ พลาด และจบกระดาน",
  "Share anonymous usage statistics": "แชร์สถิติการใช้งานแบบไม่ระบุตัวตน",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ส่งจำนวนครั้งที่เปิดแอปและเวลาเล่นแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเอง ปิดเพื่อหยุดส่งและลบออกจากเครื่องนี้"
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ส่งจำนวนครั้งที่เปิดแอปและเวลาเล่นแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเอง ปิดเพื่อหยุดส่งและลบออกจากเครื่องนี้",
+ "Length": "ความยาว",
+ "Short game": "เกมสั้น",
+ "Full game": "เกมเต็ม",
+ "In a short game everyone's first moves are already made.": "ในเกมสั้น ตาแรก ๆ ของทุกคนเดินไว้แล้ว"
 }

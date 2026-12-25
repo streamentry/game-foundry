@@ -8,6 +8,7 @@ const R = preload("res://scripts/rules.gd")
 var host = null
 var side := 0
 var name_label: Label
+var face: Control
 
 
 class Face:
@@ -31,6 +32,7 @@ func setup(h, which: int) -> void:
 	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(f)
+	face = f
 	name_label = Look.label(row, host.side_name(side), host.f_ui_bold, 16, host.pal["ink"], HORIZONTAL_ALIGNMENT_LEFT, false)
 	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	refresh()
@@ -39,6 +41,8 @@ func setup(h, which: int) -> void:
 func refresh() -> void:
 	var pal: Dictionary = host.pal
 	var active: bool = host.st["turn"] == side and not R.is_over(host.st) or host.st["winner"] == side
+	var tall: bool = host.get_viewport_rect().size.y >= 780.0
+	face.custom_minimum_size = Vector2(32, 32) if tall else Vector2(24, 24)
 	var w := 3 if active else 1
 	var pad := 7.0 - w
 	add_theme_stylebox_override("panel", Look.box(pal["panel"], 6, pal["ink"] if active else pal["guide"], w,

@@ -251,6 +251,11 @@ func open_menu(refocus: String = "") -> void:
 	for level in AI.LEVELS:
 		_button(who, I18n.t(Palette.LEVEL_NAMES[level]), func() -> void: host.set_up({"level": level}), false, host.data["level"] == level).name = "Level_" + level
 	_text(v, I18n.t("Gentle misses long hops. Steady takes the move that gains most now. Sharp also plans its next one. Changing this starts a new game."), 16)
+	_heading(v, "Length")
+	var long := _flow(v)
+	_button(long, I18n.t("Short game"), func() -> void: host.set_up({"short": true}), false, host.data["short"]).name = "Short"
+	_button(long, I18n.t("Full game"), func() -> void: host.set_up({"short": false}), false, not host.data["short"]).name = "Full"
+	_text(v, I18n.t("In a short game everyone's first moves are already made."), 16)
 	_records(v)
 	_heading(v, "Settings")
 	_switch(v, "ReduceMotionToggle", "Reduce motion", host.motion.reduced_motion, func(on: bool) -> void:

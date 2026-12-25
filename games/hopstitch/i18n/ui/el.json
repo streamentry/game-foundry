@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Απαλοί ήχοι σε αγγίγματα, λάθη και λυμένα ταμπλό.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Ελαφριά δόνηση σε αγγίγματα, λάθη και λυμένα ταμπλό.",
  "Share anonymous usage statistics": "Κοινή χρήση ανώνυμων στατιστικών",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει στον δικό μας διακομιστή ανώνυμα πόσες φορές άνοιξε η εφαρμογή και τον χρόνο παιχνιδιού. Κλείσ' το για να σταματήσει και να σβηστούν από τη συσκευή."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει στον δικό μας διακομιστή ανώνυμα πόσες φορές άνοιξε η εφαρμογή και τον χρόνο παιχνιδιού. Κλείσ' το για να σταματήσει και να σβηστούν από τη συσκευή.",
+ "Length": "Διάρκεια",
+ "Short game": "Σύντομο",
+ "Full game": "Ολόκληρο",
+ "In a short game everyone's first moves are already made.": "Στο σύντομο παιχνίδι οι πρώτες κινήσεις όλων έχουν ήδη γίνει."
 }

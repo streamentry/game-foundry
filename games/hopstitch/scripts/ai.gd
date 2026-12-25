@@ -11,6 +11,7 @@ const SIDEWAYS := 0.06  # a small pull towards the middle lane
 const WALK := 0.6  # pull towards the nearest open hole of the far point
 const NEXT := 0.9  # what the sharp level's own next move is worth now
 const LOOK_AT := 12  # moves the sharp level thinks through
+const OPENING_ROUNDS := 8
 const GENTLE_PICKS := 4
 const GENTLE_HOPS := 2
 const BACKTRACK := 2.5  # undoing one of its own last moves
@@ -91,6 +92,18 @@ static func choose(st: Dictionary, level: String, rng: RandomNumberGenerator) ->
 		m["value"] += m["next"] * NEXT
 	_sort(best)
 	return best[0]
+
+
+## A short game: every side's first moves are already made, all by the steady level, so
+## nobody starts ahead. The same number always gives the same star.
+static func opening(n: int, first: int, number: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(["opening", number])
+	var st := R.new_game(n, first)
+	for _i in OPENING_ROUNDS * n:
+		var m := choose(st, "steady", rng)
+		st = R.play(st, m["from"], m["to"])
+	return st
 
 
 static func _sort(moves: Array) -> void:

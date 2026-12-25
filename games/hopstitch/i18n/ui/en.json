@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Plays soft sounds for taps, mistakes and solved boards.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Gives a light vibration for taps, mistakes and solved boards.",
  "Share anonymous usage statistics": "Share anonymous usage statistics",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.",
+ "Length": "Length",
+ "Short game": "Short game",
+ "Full game": "Full game",
+ "In a short game everyone's first moves are already made.": "In a short game everyone's first moves are already made."
 }

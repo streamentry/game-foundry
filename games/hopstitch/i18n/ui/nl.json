@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Zachte geluiden bij tikken, fouten en opgeloste borden.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Een lichte trilling bij tikken, fouten en opgeloste borden.",
  "Share anonymous usage statistics": "Deel anonieme gebruiksstatistieken",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuurt anonieme tellingen van app-starts en speeltijd naar onze eigen server. Zet het uit om te stoppen en ze van dit toestel te wissen."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuurt anonieme tellingen van app-starts en speeltijd naar onze eigen server. Zet het uit om te stoppen en ze van dit toestel te wissen.",
+ "Length": "Lengte",
+ "Short game": "Kort spel",
+ "Full game": "Heel spel",
+ "In a short game everyone's first moves are already made.": "Bij een kort spel zijn ieders eerste zetten al gedaan."
 }

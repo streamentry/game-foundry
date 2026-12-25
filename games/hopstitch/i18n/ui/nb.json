@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Spiller myke lyder ved trykk, feil og løste brett.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Vibrerer lett ved trykk, feil og løste brett.",
  "Share anonymous usage statistics": "Del anonym bruksstatistikk",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme tall om appstarter og spilletid til vår egen server. Slå av for å slutte å sende og slette dem fra denne enheten."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme tall om appstarter og spilletid til vår egen server. Slå av for å slutte å sende og slette dem fra denne enheten.",
+ "Length": "Lengde",
+ "Short game": "Kort spill",
+ "Full game": "Helt spill",
+ "In a short game everyone's first moves are already made.": "I et kort spill er alles første trekk allerede gjort."
 }

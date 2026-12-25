@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "点按、失误和解完棋盘时播放轻柔音效。",
  "Gives a light vibration for taps, mistakes and solved boards.": "点按、失误和解完棋盘时轻微振动。",
  "Share anonymous usage statistics": "分享匿名使用统计",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "将应用打开次数和游玩时间匿名发送到我们自己的服务器。关闭后停止发送，并从本设备删除。"
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "将应用打开次数和游玩时间匿名发送到我们自己的服务器。关闭后停止发送，并从本设备删除。",
+ "Length": "时长",
+ "Short game": "短局",
+ "Full game": "完整局",
+ "In a short game everyone's first moves are already made.": "短局开始时，每个人的前几步都已走好。"
 }

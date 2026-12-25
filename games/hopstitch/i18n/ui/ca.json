@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Sons suaus per a tocs, errors i taulers resolts.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Vibració lleu per a tocs, errors i taulers resolts.",
  "Share anonymous usage statistics": "Comparteix estadístiques d'ús anònimes",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia al nostre servidor recomptes anònims d'obertures i temps de joc. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia al nostre servidor recomptes anònims d'obertures i temps de joc. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu.",
+ "Length": "Durada",
+ "Short game": "Partida curta",
+ "Full game": "Partida sencera",
+ "In a short game everyone's first moves are already made.": "En una partida curta, les primeres jugades de tothom ja són fetes."
 }

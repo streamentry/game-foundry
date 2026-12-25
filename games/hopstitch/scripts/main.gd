@@ -86,6 +86,8 @@ func _adopt(d: Dictionary) -> void:
 	result_waiting = false
 	motion.reduced_motion = data["reduced_motion"]
 	st = R.replay(data["n"], data["first"], data["log"])
+	if data["log"].is_empty():
+		_deal()
 	_clear_marks()
 	rebuild()
 
@@ -105,6 +107,17 @@ func _resume() -> void:
 			_finish()
 	elif _others_turn():
 		_start_others()
+
+
+## Sets out a full star, or a short game with everyone's first moves made.
+func _deal() -> void:
+	st = AI.opening(data["n"], data["first"], data["game_no"]) if data["short"] else R.new_game(data["n"], data["first"])
+	data["lead"] = st["log"].size()
+
+
+## Moves you have made yourself in this game.
+func my_moves() -> int:
+	return st["by"].slice(data["lead"]).count(0)
 
 
 func persist() -> void:
@@ -161,10 +174,16 @@ func _drop_children() -> void:
 
 
 ## Atkinson Hyperlegible for text wherever it has every letter (Latin scripts); Nunito, which
-## also has Cyrillic and Vietnamese, for the rest. One word never mixes two designs.
+## also has Cyrillic and Vietnamese, for the rest; Lato for Greek. One word never mixes two designs.
 func _fonts() -> void:
 	f_title = Look.font("res://fonts/Nunito-Variable.ttf", 900)
 	f_num = Look.font("res://fonts/Nunito-Variable.ttf", 900, {}, {"lnum": 1})
+	if TranslationServer.get_locale() == "el":  # the others have only a few Greek letters
+		f_title = Look.font("res://fonts/Lato-Greek-Bold.ttf", 700)
+		f_ui = Look.font("res://fonts/Lato-Greek-Regular.ttf", 400)
+		f_ui_bold = f_title
+		I18n.attach_fallbacks([f_title, f_ui, f_num])
+		return
 	var plain: Font = load("res://fonts/AtkinsonHyperlegible-Regular.ttf")
 	var sample := I18n.translated_sample()
 	var covers := range(sample.length()).all(func(i: int) -> bool: return sample.unicode_at(i) <= 0x20 or plain.has_char(sample.unicode_at(i)))
@@ -295,6 +314,10 @@ func _build_actions() -> void:
 	_on(move_btn, commit)
 	for b in [undo_btn, hint_btn, move_btn]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for state in ["normal", "hover", "pressed", "disabled"]:  # three long words still share a row
+			var face := b.get_theme_stylebox(state) as StyleBoxFlat
+			face.content_margin_left = 9.0
+			face.content_margin_right = 9.0
 		row.add_child(b)
 
 
@@ -353,7 +376,7 @@ func my_turn() -> bool:
 func trail() -> Array:
 	var out: Array = []
 	var i: int = st["by"].size() - 1
-	while i >= 0 and st["by"][i] != 0:
+	while i >= int(data["lead"]) and st["by"][i] != 0:
 		out.push_front(i)
 		i -= 1
 	return out
@@ -392,9 +415,9 @@ func new_game() -> void:
 	busy = false
 	result_waiting = false
 	data["game_no"] = int(data["game_no"]) + 1
-	data["first"] = ((int(data["first"]) + 1) if not st["log"].is_empty() else int(data["first"])) % int(data["n"])
+	data["first"] = ((int(data["first"]) + 1) if st["log"].size() > int(data["lead"]) else int(data["first"])) % int(data["n"])
 	data["counted"] = false
-	st = R.new_game(data["n"], data["first"])
+	_deal()
 	_clear_marks()
 	star.land()
 	star.rebuild_tags()
@@ -414,6 +437,7 @@ func set_up(changes: Dictionary) -> void:
 		data[k] = changes[k]
 	if changes.has("n"):
 		data["first"] = 0
+		data["lead"] = 0
 		st = R.new_game(data["n"], 0)
 	new_game()
 
@@ -455,10 +479,7 @@ func commit() -> void:
 		return
 	var from := picked
 	var to := aim
-	_coach(1)
-	_coach(2)
-	if st["by"].count(0) > 0:
-		_coach(3)
+	data["coach"] = maxi(data["coach"], 4 if my_moves() > 0 else 3)
 	_clear_marks()
 	_move(from, to)
 	if R.is_over(st):
@@ -484,7 +505,7 @@ func _coach(step: int) -> void:
 
 
 func can_undo() -> bool:
-	return not busy and not R.is_over(st) and 0 in st["by"]
+	return not busy and not R.is_over(st) and my_moves() > 0
 
 
 ## Back to just before your last move, with everything the others did after it.
@@ -687,7 +708,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED:
 			nudges.scheduler.set_in_session(false)
 			if is_node_ready() and Nudges.available():
-				nudges.offer(st, rival(), ReviewBridge.local_day_ordinal() + 2)
+				nudges.offer(st, rival(), ReviewBridge.local_day_ordinal() + 2, data["lead"])
 
 
 # ── QA hooks (tests, tools/qa_shot.gd, store capture) ───────────────────────
@@ -699,6 +720,8 @@ func qa_reset(seed_no: int, sides: int = 6, level: String = "steady") -> void:
 	data["level"] = level
 	data["game_no"] = seed_no
 	data["first"] = 0
+	data["short"] = false
+	data["lead"] = 0
 	st = R.new_game(sides, 0)
 	new_game()
 
@@ -760,6 +783,8 @@ func qa_mode(mode: String) -> void:
 	match mode:
 		"launch":
 			qa_reset(1, 3, "gentle")
+			data["short"] = true
+			new_game()
 			data["coach"] = 0
 		"mid", "menu", "help":
 			qa_reset(4, 3)

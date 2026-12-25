@@ -2,6 +2,8 @@ extends SceneTree
 ## The real scene: first move by touch, the others' replies, undo, hint, save and resume,
 ## records, backup, look change, review and nudge wiring.
 const R = preload("res://scripts/rules.gd")
+const AI = preload("res://scripts/ai.gd")
+const Tape = preload("res://scripts/tape.gd")
 const Save = preload("res://scripts/save.gd")
 const Nudges = preload("res://scripts/nudges.gd")
 const Scheduler = preload("res://scripts/foundry/nudge_scheduler.gd")
@@ -65,7 +67,9 @@ func _run() -> void:
 
 
 func _first_moves(s: Node) -> void:
-	expect(s.st["n"] == 3 and s.st["log"].is_empty() and s.my_turn(), "opens on a fresh star with three sides, you to move")
+	_short_game(s)
+	s.set_up({"short": false})
+	expect(s.st["n"] == 3 and s.st["log"].is_empty() and s.my_turn(), "a full game opens on a fresh star with three sides, you to move")
 	expect(s.status.text == "Tap a pearl button on the star.", "the coach starts with the first action")
 	var from: int = R.all_moves(s.st)[0][0]
 	var to: int = R.all_moves(s.st)[0][1]
@@ -95,6 +99,25 @@ func _first_moves(s: Node) -> void:
 	_touch(s, m[1])
 	expect(s.st["log"].size() == 9, "with Tap twice off, one tap on a lit hole moves")
 	s.data["twice"] = true
+
+
+## The first launch opens on a short game: first moves made, a hop to be had, your turn.
+func _short_game(s: Node) -> void:
+	expect(s.data["short"] and s.st["log"].size() == 24 and s.my_turn(), "opens on a short game with eight rounds made, you to move")
+	expect(not s.can_undo() and s.trail().is_empty(), "the moves made for you are not yours to undo, and are not drawn as news")
+	expect(R.all_moves(s.st).any(func(m: Array) -> bool: return m[2].size() >= 3), "there is a chain of hops to find at once")
+	var before: Dictionary = s.st.duplicate(true)
+	s._qa_moves(1)
+	expect(s.can_undo(), "your own first move can be undone")
+	s.undo()
+	expect(s.st == before and not s.can_undo(), "undo stops where you started")
+	for n in R.SEATS:
+		for number in 3:
+			var st := AI.opening(n, 0, number)
+			expect(st["log"].size() == 8 * n and st["turn"] == 0 and not R.is_over(st), "%d sides: a short game starts on your turn" % n)
+			var far: Array = range(n).map(func(side: int) -> float: return Tape.progress(st, side))
+			expect(far.max() - far.min() <= 0.15, "%d sides: nobody starts far ahead (%.2f)" % [n, far.max() - far.min()])
+	s.data["coach"] = 0
 
 
 ## A real press and release through the star's own input.
@@ -268,7 +291,7 @@ func _bad_saves() -> void:
 		f.store_string(text)
 		f.close()
 		var s: Node = await _open()
-		expect(s.st["n"] == 3 and s.my_turn() and s.st["log"].is_empty(), "a damaged save opens a fresh game: %s" % text.left(30))
+		expect(s.st["n"] == 3 and s.my_turn() and s.st["log"].size() == 24 and s.data["lead"] == 24, "a damaged save opens a fresh game: %s" % text.left(30))
 		await _close(s)
 
 

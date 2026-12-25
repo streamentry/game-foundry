@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Sonidos suaves al tocar, al fallar y al resolver un tablero.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Vibración leve al tocar, al fallar y al resolver un tablero.",
  "Share anonymous usage statistics": "Compartir estadísticas de uso anónimas",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envía a nuestro propio servidor recuentos anónimos de aperturas y tiempo de juego. Desactívalo para dejar de enviar y borrarlos de este dispositivo."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envía a nuestro propio servidor recuentos anónimos de aperturas y tiempo de juego. Desactívalo para dejar de enviar y borrarlos de este dispositivo.",
+ "Length": "Duración",
+ "Short game": "Partida corta",
+ "Full game": "Partida completa",
+ "In a short game everyone's first moves are already made.": "En una partida corta, las primeras jugadas de todos ya están hechas."
 }

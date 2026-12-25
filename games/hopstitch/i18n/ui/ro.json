@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Sunete discrete la atingeri, greșeli și table rezolvate.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Vibrație ușoară la atingeri, greșeli și table rezolvate.",
  "Share anonymous usage statistics": "Trimite statistici de utilizare anonime",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite pe serverul nostru numărători anonime ale deschiderilor și timpului de joc. Oprește ca să nu mai trimiți și să le ștergi de pe acest dispozitiv."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite pe serverul nostru numărători anonime ale deschiderilor și timpului de joc. Oprește ca să nu mai trimiți și să le ștergi de pe acest dispozitiv.",
+ "Length": "Durată",
+ "Short game": "Joc scurt",
+ "Full game": "Joc întreg",
+ "In a short game everyone's first moves are already made.": "În jocul scurt, primele mutări ale tuturor sunt deja făcute."
 }

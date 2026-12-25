@@ -14,7 +14,7 @@ const MAX_BYTES := 200000
 
 static func defaults() -> Dictionary:
 	return {"n": 3, "level": "gentle", "first": 0, "log": [], "game_no": 1, "counted": false,
-		"coach": 0, "reduced_motion": false, "fast": false, "twice": true, "look": "auto",
+		"coach": 0, "reduced_motion": false, "fast": false, "short": true, "lead": 0, "twice": true, "look": "auto",
 		"lang": "", "finished": 0, "records": {}}
 
 
@@ -37,7 +37,7 @@ static func clean(raw: Variant) -> Dictionary:
 	out["game_no"] = _whole(raw.get("game_no"), 1, 9999999, 1)
 	out["coach"] = _whole(raw.get("coach"), 0, Palette.COACH.size(), 0)
 	out["finished"] = _whole(raw.get("finished"), 0, 9999999, 0)
-	for k in ["counted", "reduced_motion", "fast", "twice"]:
+	for k in ["counted", "reduced_motion", "fast", "twice", "short"]:
 		if raw.get(k) is bool:
 			out[k] = raw[k]
 	out["look"] = raw["look"] if raw.get("look") is String and raw["look"] in Palette.LOOKS else "auto"
@@ -47,6 +47,7 @@ static func clean(raw: Variant) -> Dictionary:
 		out["counted"] = false
 	else:
 		out["log"] = game["log"]
+		out["lead"] = _whole(raw.get("lead"), 0, out["log"].size(), 0)
 	var recs: Variant = raw.get("records")
 	if recs is Dictionary:
 		for level in AI.LEVELS:

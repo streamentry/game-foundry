@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Tihi zvukovi za dodire, pogreške i riješene ploče.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Lagana vibracija za dodire, pogreške i riješene ploče.",
  "Share anonymous usage statistics": "Dijeli anonimnu statistiku korištenja",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Šalje na naš poslužitelj anonimne podatke o broju otvaranja i vremenu igranja. Isključi da slanje prestane i da se podaci izbrišu s uređaja."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Šalje na naš poslužitelj anonimne podatke o broju otvaranja i vremenu igranja. Isključi da slanje prestane i da se podaci izbrišu s uređaja.",
+ "Length": "Duljina",
+ "Short game": "Kratka igra",
+ "Full game": "Cijela igra",
+ "In a short game everyone's first moves are already made.": "U kratkoj igri prvi su potezi svih već odigrani."
 }

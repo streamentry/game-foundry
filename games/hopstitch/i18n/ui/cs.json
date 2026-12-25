@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Tiché zvuky při ťuknutí, chybách a vyřešených plochách.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Lehké vibrace při ťuknutí, chybách a vyřešených plochách.",
  "Share anonymous usage statistics": "Sdílet anonymní statistiky používání",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Posílá na náš server anonymní počty spuštění a dobu hraní. Vypnutím odesílání skončí a údaje se z tohoto zařízení smažou."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Posílá na náš server anonymní počty spuštění a dobu hraní. Vypnutím odesílání skončí a údaje se z tohoto zařízení smažou.",
+ "Length": "Délka",
+ "Short game": "Krátká hra",
+ "Full game": "Celá hra",
+ "In a short game everyone's first moves are already made.": "V krátké hře už jsou první tahy všech hotové."
 }

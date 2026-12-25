@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Тихі звуки на дотики, помилки й розв'язані дошки.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Легка вібрація на дотики, помилки й розв'язані дошки.",
  "Share anonymous usage statistics": "Ділитися анонімною статистикою",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш сервер анонімні дані про кількість запусків і час гри. Вимкни, щоб припинити надсилання й видалити їх із пристрою."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш сервер анонімні дані про кількість запусків і час гри. Вимкни, щоб припинити надсилання й видалити їх із пристрою.",
+ "Length": "Тривалість",
+ "Short game": "Коротка гра",
+ "Full game": "Повна гра",
+ "In a short game everyone's first moves are already made.": "У короткій грі перші ходи всіх уже зроблено."
 }

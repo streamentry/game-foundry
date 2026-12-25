@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Soittaa pehmeitä ääniä napautuksista, virheistä ja ratkaistuista laudoista.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Värisee kevyesti napautuksista, virheistä ja ratkaistuista laudoista.",
  "Share anonymous usage statistics": "Jaa nimettömiä käyttötilastoja",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömät luvut sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähetys loppuu ja ne poistetaan tältä laitteelta."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Lähettää nimettömät luvut sovelluksen avauksista ja peliajasta omalle palvelimellemme. Kytke pois, niin lähetys loppuu ja ne poistetaan tältä laitteelta.",
+ "Length": "Pituus",
+ "Short game": "Lyhyt peli",
+ "Full game": "Koko peli",
+ "In a short game everyone's first moves are already made.": "Lyhyessä pelissä kaikkien ensimmäiset siirrot on jo tehty."
 }

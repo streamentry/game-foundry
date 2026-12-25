@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "タップ、ミス、解けた盤面で小さな音を鳴らします。",
  "Gives a light vibration for taps, mistakes and solved boards.": "タップ、ミス、解けた盤面で軽く振動します。",
  "Share anonymous usage statistics": "匿名の利用統計を共有",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "アプリを開いた回数とプレイ時間を匿名で自社サーバーに送ります。オフにすると送信を止め、この端末の記録を削除します。"
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "アプリを開いた回数とプレイ時間を匿名で自社サーバーに送ります。オフにすると送信を止め、この端末の記録を削除します。",
+ "Length": "長さ",
+ "Short game": "短いゲーム",
+ "Full game": "通常のゲーム",
+ "In a short game everyone's first moves are already made.": "短いゲームでは、全員の最初の数手が済んでいます。"
 }

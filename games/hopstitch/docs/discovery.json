@@ -1,31 +1,31 @@
 {
   "schema_version": 1,
-  "game_slug": "long-acre",
+  "game_slug": "hopstitch",
   "stage": "draft",
-  "player_job": "Play Dots and Boxes offline against a computer whose every move is shown and explained, or with someone on the same phone, with no ads, timer or account.",
-  "distinctness": "Our only game about claiming edges and enclosing areas. Closest siblings are Reversi Table (flipping discs), Four in a Row Table (dropping discs) and Domino Quilt (solo logic). Original hedge-and-field art; no competitor names, art or trade dress.",
-  "stop_test": "Stop investing if fewer than 8 of 10 players in a test can say why the computer left two fields, or if organic first downloads stay under 3 a day on days 15-30.",
+  "player_job": "Play Chinese Checkers offline on a phone against one to five computer players and see exactly where a long hop goes before making it, with no ads, timer or account.",
+  "distinctness": "Our only race game on a star board. Closest siblings are Checkers Porch (captures on squares), Reversi Table (flipping discs) and Four in a Row Table (dropping discs). Original felt, button and thread art; no competitor names, art or trade dress.",
+  "stop_test": "Park it if fewer than 8 of 10 players in a test finish their first game without help, or if they do not return within a week.",
   "intents": [
     {
       "platform": "apple",
       "market": "US",
       "locale": "en-US",
-      "primary_query": "dots and boxes offline",
+      "primary_query": "chinese checkers offline",
       "secondary_queries": [
-        "dots and boxes no ads",
-        "dots and boxes two player"
+        "chinese checkers no ads",
+        "chinese checkers vs computer"
       ],
       "evidence": {
         "status": "observed",
-        "source": "iTunes Search API https://itunes.apple.com/search?term=dots+and+boxes+offline&country=us&entity=software&limit=10 ; customer review RSS for id 625311640, pages 1-4",
-        "observed_on": "2026-12-23",
-        "metric": "ratings of the 8 relevant results in the top 10: 14355, 0, 1, 4, 0, 0, 5, 0; no volume figure available",
+        "source": "iTunes Search API https://itunes.apple.com/search?term=chinese+checkers+offline&country=us&entity=software&limit=15 (first 10 of 15 results read); App Store pages of the rivals listed in DESIGN.md",
+        "observed_on": "2026-12-25",
+        "metric": "ratings of the five Chinese Checkers titles in the first 10 results: 2041, 405, 21, 104, 309; no volume figure available",
         "value": null,
-        "coverage": "US App Store, English, one observation; Google Play not observed",
-        "competitor_audit": "Leader: Dots and Boxes - Classic Games (OutOfTheBit, 14,355 ratings, 4.60, 7.40). 46 of its 200 most recent reviews are 1-3 stars (2020-01 to 2026-11): ads, scam ads and perceived cheating, including the legal double-cross described as the computer refusing its turn. Closest new rival: Boxly (0 ratings, 4 languages), which says it has no ads, perfect hard play and marked sacrifices. Rivals were read from store pages, not played.",
-        "gap": "Computer hedges stay marked and numbered, a sacrifice is named and explained when it happens, undo to the first move, Lanes view, larger text and high contrast, 37 languages. Marked sacrifices are not unique."
+        "coverage": "US App Store, English, one observation; Google Play not observed for this query",
+        "competitor_audit": "Largest: Chinese Checkers - Jump Game (2,041 ratings, 4.43, 4.8 of 2026-11-09); some reviews complain about pop-up ads and odd computer play. Chinese Checkers HD (104, 3.94): a 2024 review reports several ads before play. JumpStar (21, 4.71) and BBChecker (405, 4.48) say they have no ads; BBChecker mentions coloured multi-hop paths and JumpStar replays of long jumps; Chinese Checkers-A.I. Enhanced (309, 4.44) says unlimited undo. Read from listings, not played; review samples are small.",
+        "gap": "Hypothesis, untested: on a phone the star is small and long hops are misjudged. Path drawn and numbered before the move, other players' last moves kept on the star, buttons told apart by shape, short game, 37 languages. No ads, offline play, undo and drawn paths each exist somewhere among rivals; none is unique alone."
       },
-      "metadata_file": "games/long-acre/docs/store/en-US.json",
+      "metadata_file": "games/hopstitch/docs/store/en-US.json",
       "native_review": {
         "reviewer": "",
         "date": "",
@@ -35,19 +35,24 @@
   ],
   "claim_trace": [
     {
-      "claim": "Every computer hedge since your turn is marked and numbered",
-      "build_evidence": "scripts/field.gd _trail",
+      "claim": "The whole path is drawn before anything moves",
+      "build_evidence": "scripts/main.gd tap_hole, scripts/star.gd _picked",
       "test_evidence": "tests/test_scene.gd _first_moves"
     },
     {
-      "claim": "Fields left on purpose are marked and explained",
-      "build_evidence": "scripts/main.gd _explain_gift",
-      "test_evidence": "tests/test_scene.gd _gift; tests/test_ai.gd _double_cross"
+      "claim": "The other players' last moves stay drawn",
+      "build_evidence": "scripts/main.gd trail, scripts/star.gd _threads",
+      "test_evidence": "tests/test_scene.gd _others_paths"
     },
     {
-      "claim": "Undo goes back to your first hedge",
+      "claim": "Buttons differ without colour",
+      "build_evidence": "scripts/sewn.gd outline, HOLES",
+      "test_evidence": "tests/test_looks.gd _shapes"
+    },
+    {
+      "claim": "Undo goes back as far as your first move",
       "build_evidence": "scripts/main.gd undo",
-      "test_evidence": "tests/test_scene.gd _undo"
+      "test_evidence": "tests/test_scene.gd _undo, _short_game"
     },
     {
       "claim": "Plays offline",

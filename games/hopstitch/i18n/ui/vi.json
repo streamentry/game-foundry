@@ -91,5 +91,9 @@
  "Plays soft sounds for taps, mistakes and solved boards.": "Phát âm nhẹ khi chạm, khi sai và khi giải xong bàn.",
  "Gives a light vibration for taps, mistakes and solved boards.": "Rung nhẹ khi chạm, khi sai và khi giải xong bàn.",
  "Share anonymous usage statistics": "Chia sẻ số liệu sử dụng ẩn danh",
- "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi, ẩn danh, đến máy chủ của chúng tôi. Tắt để ngừng gửi và xóa chúng khỏi thiết bị này."
+ "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi, ẩn danh, đến máy chủ của chúng tôi. Tắt để ngừng gửi và xóa chúng khỏi thiết bị này.",
+ "Length": "Độ dài",
+ "Short game": "Ván ngắn",
+ "Full game": "Ván đầy đủ",
+ "In a short game everyone's first moves are already made.": "Trong ván ngắn, những nước đầu của mọi người đã được đi sẵn."
 }

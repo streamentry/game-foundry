@@ -30,8 +30,8 @@ static func outline(kind: int) -> PackedVector2Array:
 			for i in pts.size():
 				pts[i].y += 0.1
 		_:
-			for i in 40:
-				pts.append(Vector2.from_angle(TAU * i / 40.0))
+			for i in 72:
+				pts.append(Vector2.from_angle(TAU * i / 72.0))
 	return pts
 
 

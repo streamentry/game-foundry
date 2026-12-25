@@ -1,111 +1,106 @@
-# Long Acre — design brief
+# Hopstitch — design brief
 
-Store name **Long Acre: Dots and Boxes**; bundle `com.streamentry.longacre`. Idea IR-028, rank 8 in `docs/portfolio/top-250.csv`. **Demand not validated. Age fit unknown.** Built under the owner's launch-factory task; that task waives the pre-build field test only, never a release gate.
+Store name **Hopstitch: Chinese Checkers**; bundle `com.streamentry.hopstitch`. Idea IR-181, rank 10 in `docs/portfolio/top-250.csv`. **Demand not validated; age fit not validated.** Built under the owner's launch-factory task.
 
-Skills loaded: `gamedev:puzzle` (state as data, solver, undo by replay), `gamedev:game-ui-ux` (focus, safe area, scaling).
+Skills loaded: `gamedev:game-ai` (perception kept to the board, termination checks), `gamedev:game-ui-ux` (focus, safe area, scaling).
 
 ## Brief
-- **Player and job.** An adult who remembers Dots and Boxes from paper and wants a quiet game against a fair computer, or with someone beside them, without ads.
-- **Search phrase.** "dots and boxes offline" (US, en-US). Search volume: unknown.
-- **Recurring complaint.** The leading app's low reviews call the computer's best move cheating: "it doesn't take its second turn, leaving me forced to give him the last shot" (2024-06-04), "refusing to take all available moves" (2021-12-30), "It would stop filling in the boxes when it was THEIR TURN" (2021-04-13). Others say it draws "two lines at the same time" (2025-06-09). That move is the double-cross, a legal sacrifice. Ads are the other steady complaint. Sample: 46 reviews of 1–3 stars among the 200 most recent, 2020-01 to 2026-11, read 2026-12-23.
-- **Our measurable advantage.** (1) Every line the computer draws since your turn stays marked and numbered until your turn ends, so nothing is hidden. (2) When the computer leaves fields on purpose, the game says so, marks them and explains why. (3) Undo back to your first hedge, until the game ends. (4) The sharp opponent is checked against an exhaustive solver in the last 12 lines.
-- **Stop condition.** If a player test shows fewer than 8 of 10 people can say why the computer left two fields, or organic installs stay under 3 a day on days 15–30, stop investing.
+- **Player and job.** An adult who remembers the star board and wants a quiet game against the computer on a phone, without misjudging a long hop.
+- **Search phrase.** "chinese checkers offline" (US, en-US). Search volume and demand: unknown.
+- **Complaint.** Ads in the largest app, from a small sample of listing reviews. Weak evidence; other complaints unknown.
+- **Hypothesis for an advantage, untested.** On a phone the star is small (holes about 28 pt apart at 375 pt) and a long chain is easy to misjudge. So every reachable hole lights up, the whole path is drawn and numbered before the move, a touch goes to the nearest hole that means something, and the others' last moves stay drawn.
+- **Measures.** Taps to a first legal move: 3 (button, hole, hole again), or 2 with Tap twice off; counted from the code. Mis-taps prevented: not measured, needs players.
+- **Stop condition.** If players do not finish a first game unaided or do not return, park it.
 
-### Competitors (US App Store, read 2026-12-23)
+### Competitors (US App Store, read 2026-12-25 from listings, not installed)
 | App | Ratings | Notes |
 |---|---|---|
-| [Dots and Boxes - Classic Games](https://apps.apple.com/us/app/id625311640) (OutOfTheBit, 7.40, 2026-08-10) | 14,355 at 4.60 | Leader. Free with ads, online play, three levels. Complaints above. |
-| [Four Dots](https://apps.apple.com/us/app/id6745121422) (1.1.0, 2026-12-18) | 4 at 5.0 | Puzzles, daily streak, ranked play with a clock and coins. 183 MB. |
-| [Dots Classic](https://apps.apple.com/us/app/id511759532) (3.5, 2026-09-07) | 5 at 5.0 | Plain paper version. |
-| [Boxly](https://apps.apple.com/us/app/id6796388935) (1.0, 2026-08-13) | 0 | **Closest threat.** No ads, offline, says hard is perfect and that it marks sacrifices, has a coach and a daily puzzle. 4 languages. |
-| [Dots & Boxes: Simple Games](https://apps.apple.com/us/app/id6841149245) (1.0.0, 2026-12-01) | 0 | No ads, up to 3 bots, boards to 10×10. |
+| [Chinese Checkers - Jump Game](https://apps.apple.com/us/app/chinese-checkers-jump-game/id1474918294) | 2,041 at 4.43 | Largest. 1 to 5 computer players. Reviews mention pop-up ads after a 2023 update and odd computer play. |
+| [BBChecker](https://apps.apple.com/us/app/id486194134) | 405 at 4.48 | Three games in one, ad-free, coloured multi-hop paths. |
+| [Chinese Checkers-A.I. Enhanced](https://apps.apple.com/us/app/id1233603348) | 309 at 4.44 | Says unlimited undo. |
+| [Chinese Checkers HD](https://apps.apple.com/us/app/chinese-checkers-hd/id448925465) | 104 at 3.94 | A 2024 review reports several ads before play. |
+| [Chinese Checkers: JumpStar](https://apps.apple.com/us/app/chinese-checkers-jumpstar/id6772875372) | 21 at 4.71 | **Closest threat.** No ads, offline, replays of long jumps, 28 languages. |
+| [Chinese Checkers Online](https://apps.apple.com/app/id1596651307) | 63 at 4.5 | Offline bots, says no ads. |
+| [Leapstone](https://apps.apple.com/ua/app/leapstone-chinese-checkers/id6831230722) | not read | Says no ads. |
 
-Against Boxly the marked sacrifice is **not** unique. What remains is numbered computer lines, the Lanes view, undo to the start, larger text and high contrast, spoken board state, and more languages. Boxly was read from its store page, not played, so this comparison is a hypothesis.
+"No ads", "offline", "undo" and "drawn path" each exist among them. What we have not seen described together: the numbered path **before** the move, the others' last moves kept on the star, sides told apart by shape, and a short game. We trail on online play and on any player evidence.
+
+### Name
+"Hopstitch" on 2026-12-25: no app of that name in the iTunes Search API (US), in the first Google Play results, or in a web search. Nearest: Hopscotch (coding app and others), hopstep, and an embroidery puzzle called Stitch. Not a trademark search.
 
 ### Overlap with our own games
-No sibling is about claiming edges. Reversi Table flips discs, Four in a Row Table drops discs, Domino Quilt and Shikaku Garden are solo logic. RunLumi's web_games has a browser Dots and Boxes; it is another channel and shares no code or art.
+Checkers Porch captures on squares; Reversi Table flips; Four in a Row Table drops; Domino Quilt is solo logic with a patchwork look. None is a race on a star.
 
-### Rejected before this
-- Rank 2, Mexican Train Dominoes: two rivals released this month already offer the planned difference (checkable deals, bots that see only their tiles, undo, hub layout: id6838871617; large tiles, no timer, hints, undo: id6840962981), and it sits close to Dominoes Table.
-- Rank 7, Daily Cryptograms: leaders with 243,119, 58,464 and 11,467 ratings already ship the proposed difference; content is English-only and needs quote rights.
-- Ranks 1 and 3–6 are existing-game modes or suite candidates, not new products.
+### Passed over
+- Rank 2, Mexican Train Dominoes: same audience and core interaction as Dominoes Table; it belongs there as a mode, and a separate listing risks Apple 4.3.
+- Rank 7, Daily Cryptograms: needs original sayings written and checked by a person; its proposed difference, showing every matching letter, is standard in the leading rivals.
 
 ## Design thesis
-A map of strip fields seen from above. You do not draw lines, you plant hedges; a closed square is a field and it is sown with your crop. The hidden structure of the game, the long corridors nobody wants to open, is literally called a **lane**, so strategy has a plain word.
+A haberdasher's counter. The star is cut from felt, the pieces are odd buttons from a tin, and a hop is a running stitch. The metaphor carries the feature: the thread **is** the path, stitch by stitch, landing by landing.
 
-**Unconventional choice:** the *Lanes* button lays the real strategy over the board. Each open corridor shows the fewest fields it gives away, counted by playing it out. We have not seen it in the rivals above.
+**Unconventional choice:** no score panel. Names sit in the empty corners of the star, each beside its own point, and a tape measure under it shows how far everyone has come.
 
-**Recognisable with name and colour hidden:** posts and planted hedges, furrowed and flowered fields, and numbered hedges for the computer's turn.
+**Recognisable with name and colour hidden:** a full-width star with labels in its corners, buttons of six shapes, stitched paths, a tape measure.
 
 ## Rules
-- Square board of n × n fields, n = 4, 5, 6 or 7. Posts at the corners.
-- Players take turns planting one hedge between two neighbouring posts.
-- Closing the fourth side of a field sows it for you and you plant again. One hedge can close two fields.
-- You never have to close a field you could close.
-- When every hedge is planted, more fields wins. Even boards can tie.
-- You and the other side take turns starting.
-
-State is the move list. Everything else is replayed from it, so undo is exact and a save cannot disagree with the board.
+In README.md. Two decisions of ours:
+- **Blocked point.** The plain rule lets one button that never leaves home stop its visitor for ever. Ours lets the visitor trade places with it, late: from five buttons in, or when the point is full. We chose a trade over "a full point counts as a win", because that can hand out a win half way through a game.
+- **No leaving.** A button in the point across stays in it, so every game moves towards an end.
 
 ## Opponents
-| Name | Play |
+Otto, Vera, Tilly, Hugo and Ines have fixed points and buttons. One level for all.
+| Level | Play |
 |---|---|
-| Wren (gentle) | One move in three is unplanned. Otherwise takes what is open and avoids giving fields. |
-| Bram (steady) | Takes everything, avoids giving fields while it can, then opens the shortest lane. Never leaves fields on purpose. |
-| Maud (sharp) | Counts lanes. Leaves two (or four in a ring) to keep control. Exact in the last 12 hedges. |
+| Gentle | Never uses a chain of more than two hops while a shorter move exists, and picks at random among its four best. |
+| Steady | The move that brings its buttons furthest on now; buttons left behind count most. |
+| Sharp | Weighs its twelve best moves with the best move each leaves it next turn. |
 
-The level never changes by itself. The computer sees the same board you do.
+They see only the star. The level never changes by itself.
 
 ## First 30 seconds
-Opens on a 5 × 5 field against Wren, you to plant. Three coach lines, each cleared by the real action: "Tap between two posts to plant a hedge.", "Close a fourth side to sow the field.", "Closed one? Plant again." First move is one tap.
+Opens on a short game with two others at the gentle level, your turn, a chain of hops already there. Coach lines, each cleared by the act: "Tap a pearl button on the star.", "Tap a lit hole to see the path.", "Tap it again to move.", "Fill the point across from you."
 
-**Signature moment:** a lane falling field by field, each one sown in turn.
+**Signature moment:** the thread running through four or five numbered landings, then the button hopping along it.
 
 ## Layout
-Header (name, board line, "?", Menu). Two crop plaques with name and count, and a balance bar with a notch at the winning number. The board. One status line of at most 10 words. Undo, Hint, Lanes.
-Hedge targets are diamonds that meet edge to edge, so the whole board is live and no tap falls between targets. At 375 pt wide a 7 × 7 board gives diamonds 45 pt from tip to tip, about the area of a 32 pt square; Undo covers a slip. The canvas is 375 wide, so one unit is at least one point on every supported iPhone.
+Header: Menu, name and table line, "?". The star across the full width. Tape measure. One status line of at most 10 words. Undo, Hint, Move.
+Holes are at least 27 pt apart on a 375 pt phone, under the 44 pt target size, so the star does not rely on exact taps: a touch goes to the nearest hole that means something within about 35 pt, a ring follows the finger, and it counts on lifting. A second tap or the Move key (52 pt) confirms. Keyboard and screen-reader targets are 44 pt.
 
 ## Visual system
-Type: **Arvo** Bold (map lettering: name, counts, headings) with **Manrope** (everything else). No other game uses this pair.
+Type: **Nunito** Black (name, headings, numbers), round like the buttons, with **Atkinson Hyperlegible** (everything else), drawn to keep letters apart. No other game pairs them. Nunito carries the text in Cyrillic and Vietnamese, Lato in Greek, bundled Noto Sans in Chinese.
 
 | Token | Day | Dusk | Use |
 |---|---|---|---|
-| ground | #F1ECDA | #1A221C | page |
-| panel | #E3DBC2 | #28332A | plaques, keys |
-| ink | #22301F | #F0EAD8 | text, posts |
-| soft | #48573F | #BFC8B4 | secondary text |
-| hedge | #2C5B34 | #86C07A | planted hedges, main key |
-| guide | #BDB393 | #4B594B | places still open |
-| wheat | #E3B04B | #C9962F | your fields, diagonal furrows |
-| flax | #86AED2 | #5B8DB8 | other side's fields, flower dots |
-| rust | #B23F1B | #F39468 | computer's last lines, hint |
+| ground | #F6E7E3 | #1A111F | page, calico |
+| panel | #EBD5D1 | #2C1F35 | labels |
+| ink | #2C1833 | #F7ECE6 | text (13.6:1, 15.8:1 on ground) |
+| soft | #66465F | #CFB8CC | secondary text (6.7:1, 9.9:1) |
+| key | #6B2F63 | #EDB9C6 | main key, name (7.9:1, 10.8:1) |
+| felt | #4A2B57 | #3F274C | star |
+| eyelet | #BFA3CB | #B095BC | holes, hem |
+| lit | #FFD873 | #FFD873 | reachable holes, your path |
+| tape | #F7D98B | #C9A24C | tape measure |
 
-Colour is never alone: wheat has furrows, flax has dots; computer hedges carry numbers; a hint is dashed; fields left on purpose carry a ring.
+Buttons: pearl #FBF4E6 round with a cross, brass #E9AC3C hexagon with a bar, coral #FF937C scalloped with one hole, sky #8FCBF5 square with an upright bar, fern #80D39C five petals with three holes, violet #CDB0F7 rounded triangle with a ring. Each is at least 3:1 on the felt and each has its own outline; tests check both.
 Follows the system light or dark setting; Menu can fix Day or Dusk.
 
 ## Motion and sound
-A hedge grows from its middle in 160 ms. A field fades in over 180 ms. The computer plants one hedge at a time, 420 ms apart. Reduce motion removes all of it. Sounds are the shared CC0 kit; no music.
+A button flies 200 ms a hop with a small lift. Others wait 320 ms between moves. Reduce motion and "Show other players' moves at once" remove the flight. Shared CC0 sounds; no music.
 
 ## Copy voice
-A neighbour leaning on a gate: short, dry, kind. No exclamation marks, no praise for routine moves, nothing about age or brains.
+Someone sorting buttons at a kitchen table: short, dry, observant. No exclamation marks, no praise for routine moves, nothing about age or brains.
 
 ## Return nudges
-Two kinds, both from real state, each with 20 hand-checked lines in `scripts/nudges.gd`: *open gate* (an unfinished game, naming who is ahead) and *close call* (a game lost by one or two fields). One a day, three a week, quiet hours, pause after two ignored. The clever part is that the line is about the exact field position you left. Permission is asked only after a finished game. **The native notification bridge is not in the build yet, so the switch stays hidden and nothing is sent.**
+Two kinds from real state, 20 lines each in `scripts/nudges.gd`: *loose thread* (a game you left, naming whoever is furthest on) and *last button* (a game lost with eight or nine of yours home). One a day, three a week, quiet hours, pause after two ignored. The unconventional part: the lines are gossip about the other players at the table, never about you. The lines were written by the build agent and need a person's review. **The native notification bridge is not in the build, so the switch stays hidden and nothing is sent.**
 
 ## Review request
-`review_bridge.gd` counts finished games over three separate days. Asked only when the result sheet is closed. **Needs the native bridge, not in the build yet.**
+`review_bridge.gd` counts finished games over three separate days. Asked only when the result sheet is closed. **Needs the native bridge, not in the build.**
 
-## Performance budgets
-Computer's choice under 250 ms at any point on this Mac headless (a phone is about 3–4 times slower). Tap response under 100 ms. First usable board under 3 s on a phone.
-
-## What the explanations may say
-The text follows a check of the board, never the move type alone. "You have to open one" appears only when no safe hedge is left. A sacrifice while safe hedges remain gets different words. The marks and reason come from the move list, so they survive a restart, an undo and a language change.
-
-## Screen readers
-Each open hedge is a named button. The status line carries a description of field owners, the computer's last hedges and any fields left open. Not yet tried with VoiceOver or TalkBack.
+## Performance budget
+A choice within 250 ms on this Mac, headless. Phones not measured.
 
 ## Data
-`user://long_acre_v1.json`, atomic write. Menu copies a readable JSON backup to the clipboard and restores it.
+`user://hopstitch_v1.json`, atomic write. Menu copies a readable JSON backup to the clipboard and restores it.
 
 ## Not doing
 No timer, ads, purchases, account, online play, streaks, coins or daily pressure. No health claims.
