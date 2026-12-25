@@ -34,7 +34,7 @@
     "apple_id": "6842235626",
     "play_app_id": null,
     "audience_fit_45_plus": "unknown — not validated; the 40+ band (40–49, 50–64, 65+) has not been tested",
-    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "automatic_release": "AFTER_APPROVAL"
   },
   "keyword_status": "draft terms; no keyword-demand evidence",

@@ -75,7 +75,7 @@ python3 tools/telemetry_config.py <slug> --remove
 
 ## Disclosures that must match
 
-In-game footer and switch text, `docs/store/*` (Apple App Privacy: Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), not used for tracking; Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit), the games privacy page and `tools/store_catalog/qa_checks.py` R4 all say the same thing. Network APIs are allowed only inside the vendored kit (qa_checks T4).
+In-game footer and switch text, `docs/store/*` (Apple App Privacy: Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location), not used for tracking; Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit), the games privacy page and `tools/store_catalog/qa_checks.py` R4 all say the same thing. Network APIs are allowed only inside the vendored kit (qa_checks T4).
 
 ## Tests
 
