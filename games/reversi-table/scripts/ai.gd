@@ -313,6 +313,43 @@ static func best_move_reason(board: Array, side: int, cell: int) -> String:
 	return FALLBACK_REASON
 
 
+## Final disc margin for `side` (its discs minus the opponent's) when `side` plays `cell` and
+## both sides then play perfectly for that margin. Plain alpha-beta over the bitboards with no
+## time or node limit, so use it only in the last few empties. Returns 0 for an illegal cell.
+static func exact_margin(board: Array, side: int, cell: int) -> int:
+	var mine := _bits(board, side)
+	var theirs := _bits(board, -side)
+	var bit: int = 1 << cell
+	if (_legal_bits(mine, theirs) & bit) == 0:
+		return 0
+	var f := _flips_bits(mine, theirs, bit)
+	return -_solve(theirs & ~f, mine | bit | f, NEG_INF, POS_INF)
+
+
+## Exact disc difference from the mover's point of view, with passes. Negamax with alpha-beta.
+static func _solve(mine: int, theirs: int, alpha: int, beta: int) -> int:
+	var moves := _legal_bits(mine, theirs)
+	if moves == 0:
+		if _legal_bits(theirs, mine) == 0:
+			return _pop(mine) - _pop(theirs)
+		return -_solve(theirs, mine, -beta, -alpha)
+	var a := alpha
+	var best := NEG_INF
+	var rest := moves
+	while rest != 0:
+		var bit: int = rest & -rest
+		rest &= rest - 1
+		var f := _flips_bits(mine, theirs, bit)
+		var score := -_solve(theirs & ~f, mine | bit | f, -beta, -a)
+		if score > best:
+			best = score
+		if best > a:
+			a = best
+		if a >= beta:
+			break
+	return best
+
+
 static func _is_corner(cell: int) -> bool:
 	return cell == 0 or cell == 7 or cell == 56 or cell == 63
 

@@ -1201,6 +1201,14 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "لعبة مشي مجانية دون إنترنت مدتها 60 ثانية في شارع سوق ليلي خيالي، بلا إعلانات ولا مشتريات ولا حساب."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "ريفيرسي"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "لعبة ريفيرسي مجانية تعمل دون إنترنت للاعب واحد أو لاعبين."
   }
  }
 }

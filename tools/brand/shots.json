@@ -790,5 +790,39 @@
    "large",
    "Larger text and high contrast"
   ]
+ ],
+ "reversi-table": [
+  [
+   "mid",
+   "Reversi, offline and unhurried"
+  ],
+  [
+   "again",
+   "Moved twice? It shows you why"
+  ],
+  [
+   "hint",
+   "See what a move would turn"
+  ],
+  [
+   "why",
+   "Hints with a reason you can check"
+  ],
+  [
+   "corner",
+   "Take the corner, keep it for good"
+  ],
+  [
+   "two",
+   "Two players, one phone"
+  ],
+  [
+   "win",
+   "Every last disc counted"
+  ],
+  [
+   "menu",
+   "Three neighbours, 37 languages"
+  ]
  ]
 }

@@ -1,6 +1,6 @@
 # Streamentry Puzzles
 
-> 77 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases and no account, and sends anonymous usage statistics that players can switch off. Each game page gives the rules the game uses, tips, store links and answers to common questions.
+> 78 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases and no account, and sends anonymous usage statistics that players can switch off. Each game page gives the rules the game uses, tips, store links and answers to common questions.
 
 Facts that apply to every game on this site:
 - Price: free. No ads, no in-app purchases, no subscriptions.
@@ -104,6 +104,7 @@ Other languages: the home page, the game-type pages and the about page are also 
 - [Farkle Table](https://runlumi.app/games/farkle-table/): Farkle. Farkle Table is a free, offline Farkle dice game. Available: App Store (https://apps.apple.com/us/app/id6841286740); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.farkletable).
 - [Yatzy Veranda](https://runlumi.app/games/yatzy-veranda/): Yatzy. Yatzy Veranda is a free, offline Yatzy dice game. Available: App Store (https://apps.apple.com/us/app/id6842456089).
 - [Long Acre](https://runlumi.app/games/long-acre/): Dots and Boxes. Long Acre is a free, offline Dots and Boxes game drawn as a map of fields. Available: not available to download yet.
+- [Reversi Table](https://runlumi.app/games/reversi-table/): Reversi. Reversi Table is a free, offline Reversi game for one or two players. Available: not available to download yet.
 
 ## Shape and picture puzzles (https://runlumi.app/games/shape-and-picture-puzzles/)
 

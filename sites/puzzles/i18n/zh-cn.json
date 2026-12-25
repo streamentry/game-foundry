@@ -1201,6 +1201,14 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "免费离线的60秒行走游戏，场景是一条虚构的夜市街道，无广告，无内购，无需账号。"
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "黑白棋"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "一款免费的离线黑白棋，可单人或双人游玩。"
   }
  }
 }

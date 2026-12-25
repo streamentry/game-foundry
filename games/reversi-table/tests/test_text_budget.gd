@@ -1,8 +1,10 @@
 extends SceneTree
-## Text budget (play-first gate): with the "?" help sheet closed and the first-board coach dismissed,
-## the play screen at 414 x 896 shows no instruction words. Not counted: the title, the two plaques
-## (names and counts are state), the status line, the button texts and the help sheet. Also: the
-## status line after a hint is at most 12 words in neighbour mode and in two-player mode.
+## Text budget (play-first gate): with the "?" help sheet closed and the first-board coach finished,
+## the play screen at 414 x 896 shows no instruction words. While the coach runs, its one line is the
+## status line (the coach card is gone), so that line is the only instruction text on screen. Not
+## counted: the title, the two plaques (names and counts are state), the status line, the button
+## texts and the help sheet. Also: the status line after a hint is at most 12 words in neighbour mode
+## and in two-player mode.
 const Save = preload("res://scripts/save.gd")
 const P = preload("res://scripts/palette.gd")
 const MAIN := "res://scenes/main.tscn"
@@ -71,19 +73,22 @@ func _run() -> void:
 	scene.qa_reset(1)
 	await _settle(2)
 
-	# Before: the first-board coach is showing, so its instruction words are on screen.
+	# Before: the first-board coach runs in the status line; no coach card exists any more.
 	scene.coach_step = 0
 	scene.render()
 	await _settle(2)
 	var before := _instruction_words(scene)
+	expect(scene.status_label.text == P.COACH[0], "the coach shows its first line in the status line")
+	expect(not scene.has_method("_got_it") and scene.find_children("CoachCard", "", true, false).is_empty(), "there is no coach card")
 
-	# After: the coach is dismissed with "Got it" and the help sheet is closed.
-	scene._got_it()
+	# After: the coach has finished (its last step is done) and the help sheet is closed.
+	scene.coach_step = P.COACH.size()
+	scene.render()
 	await _settle(2)
 	expect(not scene.sheet_layer.get_child_count() > 0, "the help sheet is closed on the play screen")
 	var after := _instruction_words(scene)
 	expect(after <= BUDGET, "the play screen has at most %d instruction words with the sheet closed (%d)" % [BUDGET, after])
-	print("text budget: %d instruction words (before dismissing the coach: %d)" % [after, before])
+	print("text budget: %d instruction words (with the coach line in the status line: %d)" % [after, before])
 
 	# The status line after a hint is short, in neighbour mode and in two-player mode.
 	scene.hint()
@@ -94,12 +99,11 @@ func _run() -> void:
 
 	scene.next_two = true
 	scene.new_game()
-	scene._got_it()
 	scene.hint()
 	var two_status: String = scene.status_label.text
 	expect(_words(two_status) <= STATUS_MAX_WORDS,
 		"the two-player hint status is at most %d words (\"%s\")" % [STATUS_MAX_WORDS, two_status])
-	expect(two_status == "Hint for Ink is shown.", "the two-player hint status names the side (got \"%s\")" % two_status)
+	expect(two_status == P.HINT_TWO % "Ink", "the two-player hint status names the side (got \"%s\")" % two_status)
 	expect(_instruction_words(scene) <= BUDGET, "two-player play screen stays within the text budget after a hint")
 
 	scene.queue_free()

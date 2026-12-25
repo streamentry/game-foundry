@@ -1,4 +1,4 @@
-; Godot 4.7.2, independent offline playtest
+; Godot 4.7.2, independent offline game
 config_version=5
 [application]
 boot_splash/bg_color=Color(0.1804, 0.1412, 0.1255, 1)
@@ -11,10 +11,11 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 [autoload]
 
 FoundryTelemetry="*res://scripts/telemetry/telemetry.gd"
+FoundryAppleNet="*res://addons/foundry_apple_net/apple_net.gd"
 
 [display]
-window/size/viewport_width=414
-window/size/viewport_height=896
+window/size/viewport_width=375
+window/size/viewport_height=600
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
@@ -26,3 +27,11 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [gui]
 common/drop_mouse_on_gui_input_disabled=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/foundry_review/plugin.cfg")
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/strings.en.translation", "res://i18n/strings.ar.translation", "res://i18n/strings.bg.translation", "res://i18n/strings.ca.translation", "res://i18n/strings.cs.translation", "res://i18n/strings.da.translation", "res://i18n/strings.de.translation", "res://i18n/strings.el.translation", "res://i18n/strings.es.translation", "res://i18n/strings.es_MX.translation", "res://i18n/strings.fi.translation", "res://i18n/strings.fr.translation", "res://i18n/strings.fr_CA.translation", "res://i18n/strings.he.translation", "res://i18n/strings.hi.translation", "res://i18n/strings.hr.translation", "res://i18n/strings.hu.translation", "res://i18n/strings.id.translation", "res://i18n/strings.it.translation", "res://i18n/strings.ja.translation", "res://i18n/strings.ko.translation", "res://i18n/strings.ms.translation", "res://i18n/strings.nb.translation", "res://i18n/strings.nl.translation", "res://i18n/strings.pl.translation", "res://i18n/strings.pt.translation", "res://i18n/strings.pt_BR.translation", "res://i18n/strings.ro.translation", "res://i18n/strings.ru.translation", "res://i18n/strings.sk.translation", "res://i18n/strings.sv.translation", "res://i18n/strings.th.translation", "res://i18n/strings.tr.translation", "res://i18n/strings.uk.translation", "res://i18n/strings.vi.translation", "res://i18n/strings.zh_Hans.translation", "res://i18n/strings.zh_Hant.translation")

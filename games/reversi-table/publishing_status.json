@@ -1,0 +1,35 @@
+{
+  "product": "Reversi Table: Offline",
+  "type": "game",
+  "bundle_id": "com.streamentry.reversitable",
+  "version": "1.0.0",
+  "build": "1",
+  "commit": "pending merge",
+  "stage": "built",
+  "demand_validated": false,
+  "updated_at": "2026-12-26T06:30:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "not_started",
+      "published": false,
+      "store_id": "6851992769",
+      "reason_code": "needs_owner",
+      "reason": "The record exists (empty 1.0 draft of 2026-12-25). App Store Connect asked for a sign-in on 2026-12-26, so App Privacy cannot be published by this task. Not checked: any phone, tablet or simulator, Android, VoiceOver and TalkBack, airplane mode on a device, players, the rivals (listings and reviews read, nothing installed), native review of the 36 translations, a trademark search for the name. Not in the build: local notifications. tools/check_discovery.py --release reversi-table fails (no measured demand, no native review, no reviewed public page, no retention thresholds); the owner's rule of 2026-12-25 does not ask for these before submission, and they are not passed.",
+      "next_action": "After the merge with green CI: build, upload, push the listing. Owner: sign in, publish App Privacy (Data Not Linked to You: Product Interaction, Device ID, Coarse Location; analytics; no tracking). Then submit with release type AFTER_APPROVAL.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": "2026-12-26T04:06:00+07:00"
+    },
+    "google_play": {
+      "status": "not_started",
+      "published": false,
+      "store_id": null,
+      "reason_code": "needs_owner",
+      "reason": "No Play Console record; Play Console asked for a sign-in on 2026-12-26. Not checked: any phone, tablet or simulator, Android, VoiceOver and TalkBack, airplane mode on a device, players, the rivals (listings and reviews read, nothing installed), native review of the 36 translations, a trademark search for the name. Not in the build: local notifications. tools/check_discovery.py --release reversi-table fails (no measured demand, no native review, no reviewed public page, no retention thresholds); the owner's rule of 2026-12-25 does not ask for these before submission, and they are not passed.",
+      "next_action": "Owner: sign in to Play Console. Then create the record, fill the forms (Data safety: App interactions, Device or other IDs, Approximate location; collected, not shared), upload the AAB.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": "2026-12-26T04:07:00+07:00"
+    }
+  }
+}
