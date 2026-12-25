@@ -155,6 +155,19 @@ static func hint(st: Dictionary) -> Dictionary:
 	var open := 0.0  # the most any move gains at once
 	for x in R.all_moves(st):
 		open = maxf(open, now - cost(R.moved(st["board"], x[0], x[1]), side, goal))
+	_explain(st, m, open)
+	if m["kind"] == "step":
+		# The sharp level looks two moves ahead and may pass over a better hop. No short reason would be
+		# true for that, so the player is shown the move that gains most now.
+		m = choose(st, "steady", rng)
+		_explain(st, m, open)
+	return m
+
+
+## Adds what the reason needs: "kind", "hops" and the rows "closer" to the point across.
+static func _explain(st: Dictionary, m: Dictionary, open: float) -> void:
+	var side: int = st["turn"]
+	var goal := R.goal_of(st, side)
 	var hops: int = m["path"].size() - 1 if R.distance(m["from"], m["path"][1]) == 2 else 0
 	m["hops"] = hops
 	m["closer"] = R.rows_left(goal, m["from"]) - R.rows_left(goal, m["to"])
@@ -178,4 +191,3 @@ static func hint(st: Dictionary) -> Dictionary:
 		m["kind"] = "setup"
 	else:
 		m["kind"] = "step"
-	return m
