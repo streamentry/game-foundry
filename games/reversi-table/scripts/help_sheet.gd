@@ -7,47 +7,77 @@ extends RefCounted
 const P = preload("res://scripts/palette.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const DiscView = preload("res://scripts/disc.gd")
+const T = preload("res://scripts/i18n.gd")
 
 const NO_HINT := "No hint used in this game yet."
 const STEP_ART := Vector2(96, 40)
 const KEY_ART := Vector2(40, 40)
 const SQUARE := 24.0
-const STEPS := ["Tap a dotted cell to place a disc.", "Discs you trap between yours turn over.", "No move? The game passes and says so."]
-## Key rows: icon kind, accessible icon name, and the line beside it. One row per mark.
+const STEPS := ["Tap a dotted square to place a disc.", "Discs you trap between yours turn over.", "No move? The game passes and says so."]
+## Key rows: icon kind and the line beside it, which is also its spoken name. One row per mark.
 const KEYS := [
-	["dot", "Legal move icon", "Legal move: you can place a disc here"],
-	["last", "Last move icon", "Last move"],
-	["hint", "Hint icon", "Hint: the best move for now"],
-	["arrow", "Flip arrow icon", "Flip: a disc turns over this way"],
-	["corner", "Corner icon", "Corner: the strongest squares"],
-	["pass", "Pass banner icon", "Pass: the other side has no move"],
-	["ink", "Ink disc icon", "Ink disc, which moves first"],
-	["bone", "Bone disc icon", "Bone disc"],
+	["dot", "Legal move: you can place a disc here"],
+	["last", "Last move"],
+	["hint", "Hint: the best move for now"],
+	["arrow", "Flip: a disc turns over this way"],
+	["corner", "Corner: the strongest squares"],
+	["pass", "Pass: the other side has no move"],
+	["number", "Numbers: several moves in a row after a pass"],
+	["pointer", "Pointer: this side is to move"],
+	["ink", "Ink disc, which moves first"],
+	["bone", "Bone disc"],
 ]
+
+
+## The round "?" button in the header: 48 px, accessibility name "Help", pressing it calls `cb`.
+static func help_button(parent: Node, f_bold: Font, cb: Callable) -> Button:
+	var b := Button.new()
+	b.name = "HelpButton"
+	b.text = "?"
+	b.accessibility_name = T.t("Help")
+	b.custom_minimum_size = Vector2(48, 48)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var states := {"normal": Look.key(P.WALNUT_DEEP, 24, P.EDGE, 2),
+		"hover": Look.key(Color("#34291F"), 24, P.EDGE, 2),
+		"pressed": Look.key(Color("#1A1411"), 24, P.EDGE, 1),
+		"disabled": Look.box(P.WALNUT, 24, P.EDGE, 1),
+		"focus": Look.focus_ring(P.LAMP, 24), "ink": P.BONE, "ink_disabled": Color("#9C8F80")}
+	Look.dress(b, states, f_bold, 22)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
 
 
 ## Fills `inner` (the scrolling body of the sheet) with the whole help content. `why` is the last
 ## hint's sentence; an empty string shows the no-hint line.
 static func fill(inner: VBoxContainer, g: Control, why: String) -> void:
-	Look.label(inner, "How to play", g.f_display, 30, P.BONE)
+	if why != "":  # just after a hint, its reason is what "?" was tapped for
+		_why(inner, g, why)
+	Look.label(inner, T.t("How to play"), g.f_display, 30, P.BONE)
 	for k in STEPS.size():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		inner.add_child(row)
-		var art := _art(STEP_ART, "Step %d illustration" % (k + 1))
+		var art := _art(STEP_ART, T.t("Picture of step %d") % (k + 1))
 		row.add_child(art)
 		_step_pieces(art, k)
 		art.draw.connect(_draw_step.bind(art, k))
-		Look.label(row, STEPS[k], g.f_ui, 17, P.BONE)
+		Look.label(row, T.t(STEPS[k]), g.f_ui, 17, P.BONE)
 	_caps(inner, g, "On the board")
 	for key in KEYS:
 		inner.add_child(_key_row(g, key))
+	_caps(inner, g, "The rules in full")
+	Look.label(inner, T.t(P.HOW_TO), g.f_ui, 17, P.BONE)
+	if why == "":
+		_why(inner, g, T.t(NO_HINT))
+
+static func _why(inner: VBoxContainer, g: Control, text: String) -> void:
 	_caps(inner, g, "Why?")
-	var line := Look.label(inner, why if why != "" else NO_HINT, g.f_ui, 17, P.BONE)
-	line.name = "WhyLabel"
+	Look.label(inner, text, g.f_ui, 18, P.BONE).name = "WhyLabel"
 
 static func _caps(inner: VBoxContainer, g: Control, text: String) -> void:
-	var l := Look.label(inner, text, g.f_ui_bold, 16, P.LAMP)
+	var l := Look.label(inner, T.t(text), g.f_ui_bold, 16, P.LAMP)
 	l.uppercase = true
 
 
@@ -58,6 +88,7 @@ static func _art(box: Vector2, art_name: String) -> Control:
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.accessibility_name = art_name
+	c.layout_direction = Control.LAYOUT_DIRECTION_LTR  # pictures are never mirrored
 	return c
 
 
@@ -65,11 +96,11 @@ static func _art(box: Vector2, art_name: String) -> Control:
 static func _key_row(g: Control, key: Array) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	row.accessibility_name = String(key[2])
-	var icon := _art(KEY_ART, String(key[1]))
+	row.accessibility_name = T.t(key[1])
+	var icon := _art(KEY_ART, T.t(key[1]))
 	row.add_child(icon)
 	_key_art(icon, String(key[0]))
-	Look.label(row, String(key[2]), g.f_ui, 17, P.BONE)
+	Look.label(row, T.t(key[1]), g.f_ui, 17, P.BONE)
 	return row
 
 static func _disc(parent: Control, rect: Rect2, value: int, legal: bool = false, last: bool = false,
@@ -123,6 +154,11 @@ static func _key_art(icon: Control, kind: String) -> void:
 			_disc(icon, whole, 0, false, false, false, Vector2(1, 1))
 		"pass":
 			icon.draw.connect(_draw_pass.bind(icon))
+		"number":
+			_disc(icon, whole, 1).set_number(1)
+		"pointer":
+			icon.draw.connect(_draw_pointer.bind(icon))
+			_disc(icon, Rect2(16, 8, 24, 24), 1)
 		"ink":
 			_disc(icon, whole, 1)
 		"bone":
@@ -131,6 +167,9 @@ static func _key_art(icon: Control, kind: String) -> void:
 static func _draw_arrow(icon: Control) -> void:
 	icon.draw_line(Vector2(6, 20), Vector2(26, 20), P.PERSIMMON, 3.0)
 	icon.draw_colored_polygon(PackedVector2Array([Vector2(34, 20), Vector2(24, 13), Vector2(24, 27)]), P.PERSIMMON)
+
+static func _draw_pointer(icon: Control) -> void:
+	icon.draw_colored_polygon(PackedVector2Array([Vector2(2, 14), Vector2(12, 20), Vector2(2, 26)]), P.LAMP)
 
 static func _draw_pass(icon: Control) -> void:
 	var r := Rect2(2, 10, 36, 20)

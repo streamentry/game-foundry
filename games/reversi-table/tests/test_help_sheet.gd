@@ -123,11 +123,11 @@ func _run() -> void:
 	for line in HelpSheet.STEPS:
 		expect(texts.has(line), "the sheet has the step: %s" % line)
 	for key in HelpSheet.KEYS:
-		expect(texts.has(String(key[2])), "the key has a row for: %s" % String(key[2]))
+		expect(texts.has(String(key[1])), "the key has a row for: %s" % String(key[1]))
 	var rows := 0
 	for node in scene.sheet_layer.find_children("*", "HBoxContainer", true, false):
 		for key in HelpSheet.KEYS:
-			if (node as Control).accessibility_name == String(key[2]):
+			if (node as Control).accessibility_name == String(key[1]):
 				rows += 1
 	expect(rows == HelpSheet.KEYS.size(), "the key has exactly one row per mark (%d rows)" % rows)
 	expect(texts.has(NO_HINT) and _why_text(scene) == NO_HINT, "Why? says no hint is used yet")
@@ -174,7 +174,7 @@ func _run() -> void:
 	help.pressed.emit()
 	await _settle(3)
 	expect(_sheet_open(scene) and _why_text(scene) == scene.last_hint_why, "two-player mode opens the help sheet with the hint's reason")
-	scene.close_help()
+	scene.sheets.close_all()
 	await _settle(2)
 	expect(not _sheet_open(scene) and _focus_owner() == help, "two-player help closes and returns focus to Help")
 

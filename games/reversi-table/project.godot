@@ -1,4 +1,4 @@
-; Godot 4.7.2, independent offline playtest
+; Godot 4.7.2, independent offline game
 config_version=5
 [application]
 boot_splash/bg_color=Color(0.1804, 0.1412, 0.1255, 1)
@@ -11,10 +11,11 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 [autoload]
 
 FoundryTelemetry="*res://scripts/telemetry/telemetry.gd"
+FoundryAppleNet="*res://addons/foundry_apple_net/apple_net.gd"
 
 [display]
-window/size/viewport_width=414
-window/size/viewport_height=896
+window/size/viewport_width=375
+window/size/viewport_height=600
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
@@ -26,3 +27,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [gui]
 common/drop_mouse_on_gui_input_disabled=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/foundry_review/plugin.cfg")

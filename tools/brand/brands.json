@@ -644,5 +644,21 @@
     "text": {
       "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
     }
+  },
+  "reversi-table": {
+    "name": "Reversi Table",
+    "tagline": "Every turn shown, nothing skipped",
+    "icon": "icon-v1.png",
+    "bg": "#2E2420",
+    "bg2": "#1D1613",
+    "ink": "#F3EEE2",
+    "muted": "#CBBFAE",
+    "accent": "#F5D36B",
+    "display": {
+      "path": "games/reversi-table/fonts/IBMPlexSerif-Bold.ttf"
+    },
+    "text": {
+      "path": "games/reversi-table/fonts/Lato-Regular.ttf"
+    }
   }
 }

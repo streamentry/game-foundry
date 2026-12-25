@@ -2,12 +2,15 @@ extends Control
 ## Reversi Table: flow and presentation. Rules: rules.gd. Opponents: ai.gd. Board: board.gd, disc.gd.
 ## Sheets: sheets.gd, help_sheet.gd. Tokens and copy: palette.gd. Identity: ../DESIGN.md.
 
+const RELEASE := 1  # raise with every store release (review request limit)
+
 const R = preload("res://scripts/rules.gd")
 const AI = preload("res://scripts/ai.gd")
 const P = preload("res://scripts/palette.gd")
 const BoardView = preload("res://scripts/board.gd")
 const DiscView = preload("res://scripts/disc.gd")
 const SheetsView = preload("res://scripts/sheets.gd")
+const HelpSheet = preload("res://scripts/help_sheet.gd")
 const HintReason = preload("res://scripts/hint_reason.gd")
 const Save = preload("res://scripts/save.gd")
 const Motion = preload("res://scripts/kit/motion.gd")
@@ -15,15 +18,26 @@ const Feedback = preload("res://scripts/kit/feedback.gd")
 const Display = preload("res://scripts/kit/display.gd")
 const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
+const Words = preload("res://scripts/words.gd")
+const Screen = preload("res://scripts/screen.gd")
+const T = preload("res://scripts/i18n.gd")
+const QaStage = preload("res://scripts/qa_stage.gd")
+const Nudges = preload("res://scripts/nudges.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
 const AI_PAUSE := 0.6
 const BANNER_MS := 1.4
 const BANNER_SLIDE := 0.12
+const AGAIN_GAP := 0.5
 const COMPACT_HEIGHT := 740.0
 const BOARD_MAX := 560.0
 const SIDE_MARGIN := 8.0
-## Header width that is not title: 14 px pads each side, "?" 52, Menu 96, two 8 px gaps, slack 4.
-const HEADER_RESERVED := 14.0 * 2.0 + 52.0 + 96.0 + 8.0 * 2.0 + 4.0
+const MARGIN_TOP := 6
+const MARGIN_BOTTOM := 8
+const SEP := 8
+const PLAQUE_GAP := 8
+## Header width that is not title: 14 px pads each side, "?" 48, Menu 96, two 8 px gaps, slack 4.
+const HEADER_RESERVED := 14.0 * 2.0 + 48.0 + 96.0 + 8.0 * 2.0 + 4.0
 
 # ── state (persisted) ───────────────────────────────────────────────────────
 var board: Array = R.start()
@@ -40,20 +54,35 @@ var coach_step := 0
 var legal_dots := true
 var flip_arrows := true
 var reduced_motion := false
+var lang := ""  # a code from i18n.gd, "" for the device's language
+var records: Dictionary = {}  # finished games per neighbour: "0".."2" -> {played, won, drawn}
+var finished := 0
+var two_played := 0
+var counted := false  # the finished game on the board is already in the records
 # ── not persisted ───────────────────────────────────────────────────────────
 var rng := RandomNumberGenerator.new()
 var motion := Motion.new()
+var review := ReviewBridge.new()
+var nudges := Nudges.new()
 var hint_cell := -1
 var hint_flips: Array = []
 var last_hint_why := ""
 var note := ""
 var ai_wait := false
+var result_waiting := false  # the game ended while a sheet was open
 var ai_token := 0
 var banner_on := false
 var banner_token := 0
 var qa_hold := false
+var qa_timed := false  # tests only: play Again's moves over time even when headless
 var compact := false
 var title_room := 0.0
+var text_k := 1.0
+var _laid_large := false
+var _again_on := false
+var _again_steps: Array = []
+var _again_shown := 0
+var _again_token := 0
 var f_display: Font
 var f_ui: Font
 var f_ui_bold: Font
@@ -61,51 +90,53 @@ var scroll: ScrollContainer
 var margin_box: MarginContainer
 var page: VBoxContainer
 var title_label: Label
+var plaques_row: HBoxContainer
+var holder: Control
+var gaps: Array[Control] = []
 var board_view: BoardView
 var sheets: SheetsView
 var fx_layer: Control
 var sheet_layer: Control
 var opp_plaque: Dictionary = {}
 var you_plaque: Dictionary = {}
-var coach_box: PanelContainer
-var coach_label: Label
-var status_box: PanelContainer
+var status_box: Panel
 var status_label: Label
 var undo_btn: Button
 var hint_btn: Button
+var again_btn: Button
+var new_btn: Button
 
 func _ready() -> void:
 	motion.owner = self
 	rng.randomize()
-	_fonts()
-	_load()
-	motion.reduced_motion = reduced_motion
-	_build()
-	render()
+	review.load_state()
+	_adopt(Save.parse(Save.read()))
+	rebuild()
 	Display.watch(self)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-	if to_move == R.BONE and not over and not two_player:
+	_layout.call_deferred()  # the viewport can report its final size a frame later
+	_resume()
+
+## Picks the loaded game up: the computer's turn, or a finished game not yet in the records.
+func _resume() -> void:
+	if over:
+		_count_game()
+		render()
+	elif to_move == R.BONE and not two_player:
 		_schedule_ai(0.0)
 
 static func _headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
 func _instant() -> bool:
-	return motion.reduced_motion or _headless()
-
-func _fonts() -> void:
-	f_display = Look.font(P.FONT_DISPLAY, 700)
-	f_ui = Look.font(P.FONT_UI, 400)
-	f_ui_bold = Look.font(P.FONT_UI_BOLD, 700)
+	return motion.reduced_motion or (_headless() and not qa_timed)
 
 # ── persistence ─────────────────────────────────────────────────────────────
-## Loads the saved game; a save that fails validation starts a fresh game.
-func _load() -> void:
-	var d: Dictionary = Save.parse(Save.read())
+## Takes over a validated state from save.gd (at launch, or a restored backup). {} is a first launch.
+func _adopt(d: Dictionary) -> void:
 	if d.is_empty():
-		_fresh()
-		return
+		d = Save.defaults()
 	board = d["board"]
 	history = d["history"]
 	to_move = int(d["side"])
@@ -117,14 +148,26 @@ func _load() -> void:
 	legal_dots = bool(d["legal_dots"])
 	flip_arrows = bool(d["flip_arrows"])
 	reduced_motion = bool(d["reduced_motion"])
+	motion.reduced_motion = reduced_motion
+	lang = d["lang"]
+	records = d["records"]
+	finished = int(d["finished"])
+	two_played = int(d["two_played"])
+	counted = bool(d["counted"])
 	last_cell = int(history[history.size() - 1]["last"])
 	_refresh_over()
 
-func _fresh() -> void:
-	board = R.start()
-	to_move = R.INK
-	history = [{"board": board, "side": to_move, "last": -1}]
-	over = false
+## Replaces the game, records and settings with a backup's. False when the text is not one.
+func adopt_backup(text: String) -> bool:
+	var d := Save.restore(text)
+	if d.is_empty():
+		return false
+	_new_position()
+	_adopt(d)
+	_persist()
+	rebuild()
+	_resume()
+	return true
 
 ## Makes the stored side agree with the board (a side with no move passes).
 func _refresh_over() -> void:
@@ -135,17 +178,23 @@ func _refresh_over() -> void:
 	elif not R.has_move(board, to_move):
 		to_move = -to_move
 	over = to_move == 0
+	result = _outcome() if over else ""
 	history = history.duplicate()
 	var top: Dictionary = history[history.size() - 1]
 	history[history.size() - 1] = {"board": board, "side": to_move, "last": top["last"]}
 
 func _persist() -> void:
+	Save.write(state())
+
+## Everything that is saved, and what a backup holds.
+func state() -> Dictionary:
 	var trimmed: Array = history.slice(maxi(0, history.size() - Save.SAVE_HISTORY))
-	Save.write({"board": board, "side_to_move": to_move, "mode": _mode_name(two_player),
+	return {"board": board, "side_to_move": to_move, "mode": _mode_name(two_player),
 		"level": opponent, "next_mode": _mode_name(next_two), "next_level": next_opponent,
 		"history": trimmed, "counts": [R.count(board, R.INK), R.count(board, R.BONE)],
 		"coach_step": coach_step,
-		"settings": {"legal_dots": legal_dots, "flip_arrows": flip_arrows, "reduced_motion": reduced_motion}})
+		"settings": {"legal_dots": legal_dots, "flip_arrows": flip_arrows, "reduced_motion": reduced_motion},
+		"lang": lang, "records": records, "finished": finished, "two_played": two_played, "counted": counted}
 
 static func _mode_name(two: bool) -> String:
 	return "two" if two else "neighbour"
@@ -154,6 +203,31 @@ func read_data() -> Dictionary:
 	return Save.read()
 
 # ── layout ──────────────────────────────────────────────────────────────────
+## Builds the screen, or builds it again for another language. The game carries on.
+func rebuild() -> void:
+	_stop_again()
+	note = ""
+	last_hint_why = ""
+	hint_cell = -1
+	hint_flips = []
+	T.apply(lang)
+	f_display = Look.font(P.FONT_DISPLAY, 700)
+	f_ui = Look.font(P.FONT_UI, 400)
+	f_ui_bold = Look.font(P.FONT_UI_BOLD, 700)
+	if not T.attach_fallbacks([f_ui, f_ui_bold, f_display]):
+		push_warning("No readable font for %s; showing English" % TranslationServer.get_locale())
+		TranslationServer.set_locale("en")
+	board_view = Screen.clear(self, board_view)
+	_build()
+	Display.apply(self)
+	_layout()
+
+func set_language(code: String) -> void:
+	lang = code
+	_persist()
+	rebuild()
+
+## One column: header, plaques row, board (centred in the free height), status line, action row.
 func _build() -> void:
 	var bg := ColorRect.new()
 	bg.color = P.WALNUT
@@ -168,26 +242,52 @@ func _build() -> void:
 	margin_box = MarginContainer.new()
 	margin_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin_box.add_theme_constant_override("margin_top", 10)
-	margin_box.add_theme_constant_override("margin_bottom", 16)
+	margin_box.add_theme_constant_override("margin_top", MARGIN_TOP)
+	margin_box.add_theme_constant_override("margin_bottom", MARGIN_BOTTOM)
 	scroll.add_child(margin_box)
 	page = VBoxContainer.new()
-	page.add_theme_constant_override("separation", 10)
+	page.add_theme_constant_override("separation", SEP)
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin_box.add_child(page)
 	SafeArea.attach(scroll)
 	_build_header()
-	opp_plaque = _plaque()
-	coach_box = _build_coach()
+	plaques_row = HBoxContainer.new()
+	plaques_row.add_theme_constant_override("separation", PLAQUE_GAP)
+	page.add_child(plaques_row)
+	you_plaque = DiscView.make_plaque(plaques_row, f_ui, f_ui_bold, f_display)
+	opp_plaque = DiscView.make_plaque(plaques_row, f_ui, f_ui_bold, f_display)
+	# On tall screens the board and its status line stay together, with the free height around them.
+	gaps = [Screen.gap(), Screen.gap()]
+	page.add_child(gaps[0])
+	holder = Control.new()
+	holder.layout_direction = Control.LAYOUT_DIRECTION_LTR  # a board is never mirrored
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(holder)
 	board_view = BoardView.new()
 	board_view.build()
-	board_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	board_view.cell_pressed.connect(tap_cell)
-	page.add_child(board_view)
-	you_plaque = _plaque()
-	_build_status()
-	_build_actions()
+	holder.add_child(board_view)
+	holder.resized.connect(BoardView.centre_in.bind(holder, board_view))
+	# A plain Panel: its height is the fixed two-line minimum, not the wrapped text's height.
+	status_box = Panel.new()
+	status_box.offset_transform_enabled = true
+	status_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_label = Look.label(status_box, "", f_ui_bold, 18, P.BONE, HORIZONTAL_ALIGNMENT_CENTER)
+	status_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status_label.accessibility_live = AccessibilityServer.LIVE_POLITE
+	page.add_child(status_box)
+	page.add_child(gaps[1])
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	page.add_child(row)
+	undo_btn = SheetsView.make_button(row, T.t("Undo"), undo, false, Vector2(0, 48), f_ui_bold)
+	hint_btn = SheetsView.make_button(row, T.t("Hint"), hint, false, Vector2(0, 48), f_ui_bold)
+	again_btn = SheetsView.make_button(row, T.t("Again"), again, false, Vector2(0, 48), f_ui_bold)
+	new_btn = SheetsView.make_button(row, T.t("New game"), _on_new_game, true, Vector2(0, 48), f_ui_bold)
 	fx_layer = _layer()
 	sheet_layer = _layer()
 	sheets = SheetsView.new(self)
@@ -200,110 +300,58 @@ func _layer() -> Control:
 	add_child(c)
 	return c
 
-## Board 8 px from each edge, capped at BOARD_MAX; the scroll bar's width is given back (44 px cells).
+## Fits the column: the board is the largest square that fits the width and the height left over.
 func _layout() -> void:
-	var vw := get_viewport_rect().size.x
-	var m := maxf(SIDE_MARGIN, (vw - BOARD_MAX) / 2.0)
+	_laid_large = Display.large_text
+	var view := get_viewport_rect().size
+	var m := maxf(SIDE_MARGIN, (view.x - BOARD_MAX) / 2.0)
+	var bar := scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	var width := floorf(view.x - 2.0 * m - bar)
+	compact = view.y < COMPACT_HEIGHT
+	text_k = Display.LARGE_SCALE if Display.large_text else 1.0
 	margin_box.add_theme_constant_override("margin_left", int(m))
 	margin_box.add_theme_constant_override("margin_right", int(m))
-	var bar := scroll.get_v_scroll_bar().get_combined_minimum_size().x
-	var side := floorf(vw - 2.0 * m - bar)
+	for g in gaps:
+		g.visible = not compact
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+	_fit_title(width - HEADER_RESERVED)
+	_size_rows()
+	var side := BoardView.side_for(width, view.y - MARGIN_TOP - MARGIN_BOTTOM - BoardView.stacked_height(page.get_children(), holder, SEP))
 	board_view.fit(side)
-	compact = get_viewport_rect().size.y < COMPACT_HEIGHT
-	_fit_title(vw - 2.0 * m - bar - HEADER_RESERVED)
-	page.add_theme_constant_override("separation", 8 if compact else 10)
-	margin_box.add_theme_constant_override("margin_top", 6 if compact else 10)
+	holder.custom_minimum_size = Vector2(0, side)
+	BoardView.centre_in(holder, board_view)
 	render()
+
+## The status line holds two lines whatever the text.
+func _size_rows() -> void:
+	status_box.custom_minimum_size.y = ceilf(2.0 * f_ui_bold.get_height(_px(18))) + 22.0
+
+func _px(base: int) -> int:
+	return int(round(base * text_k))
 
 ## Largest title size from 30 down to 18 that fits `room` on one line.
 func _fit_title(room: float) -> void:
 	title_room = room
-	var k: float = Display.LARGE_SCALE if Display.large_text else 1.0
 	var base := 30
-	while base > 18 and f_display.get_string_size(title_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(base * k))).x > room:
+	while base > 18 and f_display.get_string_size(title_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _px(base)).x > room:
 		base -= 1
 	title_label.set_meta(&"_display_px", base)
-	title_label.add_theme_font_size_override("font_size", int(round(base * k)))
-
-func _pad(node: Control, px: int = 14) -> MarginContainer:
-	var m := MarginContainer.new()
-	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m.add_theme_constant_override("margin_left", px)
-	m.add_theme_constant_override("margin_right", px)
-	m.add_child(node)
-	page.add_child(m)
-	return m
+	title_label.add_theme_font_size_override("font_size", _px(base))
 
 func _build_header() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
-	_pad(head)
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_left", 14)
+	pad.add_theme_constant_override("margin_right", 14)
+	pad.add_child(head)
+	page.add_child(pad)
 	title_label = Look.label(head, "Reversi Table", f_display, 30, P.BONE, HORIZONTAL_ALIGNMENT_LEFT, false)
 	title_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_build_help_button(head)
-	var menu_b := SheetsView.make_button(head, "Menu", open_menu.bind(true), false, Vector2(96, 52), f_ui_bold)
+	HelpSheet.help_button(head, f_ui_bold, open_help)
+	var menu_b := SheetsView.make_button(head, T.t("Menu"), open_menu.bind(true), false, Vector2(96, 48), f_ui_bold)
 	menu_b.size_flags_horizontal = Control.SIZE_SHRINK_END
-
-## The round "?" button between the title and Menu. Same place on every screen.
-func _build_help_button(parent: Node) -> void:
-	var b := Button.new()
-	b.name = "HelpButton"
-	b.text = "?"
-	b.accessibility_name = "Help"
-	b.custom_minimum_size = Vector2(52, 52)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var states := {"normal": Look.key(P.WALNUT_DEEP, 26, P.EDGE, 2),
-		"hover": Look.key(Color("#34291F"), 26, P.EDGE, 2),
-		"pressed": Look.key(Color("#1A1411"), 26, P.EDGE, 1),
-		"disabled": Look.box(P.WALNUT, 26, P.EDGE, 1),
-		"focus": Look.focus_ring(P.LAMP, 26), "ink": P.BONE, "ink_disabled": Color("#9C8F80")}
-	Look.dress(b, states, f_ui_bold, 22)
-	b.pressed.connect(open_help)
-	parent.add_child(b)
-
-## One player's plaque: a disc, a name line, the colour line and the disc count.
-func _plaque() -> Dictionary:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Look.box(P.WALNUT_DEEP, 16, P.EDGE, 1, P.SHADOW, 10, Vector2(0, 4), Vector4(14, 10, 14, 10)))
-	page.add_child(panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	panel.add_child(row)
-	var disc := DiscView.new()
-	disc.custom_minimum_size = Vector2(30, 30)
-	row.add_child(disc)
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(left)
-	var count := Look.label(row, "", f_display, 24, P.LAMP, HORIZONTAL_ALIGNMENT_RIGHT, false)
-	return {"panel": panel, "disc": disc, "title": Look.label(left, "", f_ui_bold, 18, P.BONE), "sub": Look.label(left, "", f_ui, 16, P.SMOKE), "count": count}
-
-func _build_coach() -> PanelContainer:
-	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", Look.box(P.WALNUT_DEEP, 16, P.LAMP, 2, P.SHADOW, 8, Vector2(0, 3), Vector4(14, 10, 14, 10)))
-	page.add_child(box)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	box.add_child(v)
-	coach_label = Look.label(v, "", f_ui, 17, P.BONE)
-	SheetsView.make_button(v, "Got it", _got_it, true, Vector2(0, 48), f_ui_bold)
-	return box
-
-func _build_status() -> void:
-	status_box = PanelContainer.new()
-	status_box.offset_transform_enabled = true
-	status_label = Look.label(null, "", f_ui_bold, 18, P.BONE, HORIZONTAL_ALIGNMENT_CENTER)
-	status_box.add_child(status_label)
-	_pad(status_box, 14)
-
-func _build_actions() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	page.add_child(row)
-	undo_btn = SheetsView.make_button(row, "Undo", undo, false, Vector2(0, 52), f_ui_bold)
-	hint_btn = SheetsView.make_button(row, "Hint", hint, false, Vector2(0, 52), f_ui_bold)
-	SheetsView.make_button(row, "New game", _on_new_game, false, Vector2(0, 52), f_ui_bold)
 
 func _can_play() -> bool:
 	return not over and not ai_wait and (to_move == R.INK or two_player)
@@ -334,12 +382,12 @@ func _move_for(side: int, cell: int) -> Dictionary:
 # ── taps ────────────────────────────────────────────────────────────────────
 ## One square tapped: place a disc if that is legal, otherwise refuse with one short reason.
 func tap_cell(i: int) -> void:
+	_stop_again()
 	board_view.finish_playback()
 	if over:
 		render()
 		return
 	if not _can_play():
-		note = P.THINKING % P.name_of(opponent) if ai_wait else P.YOUR_MOVE
 		render()
 		return
 	note = ""
@@ -349,7 +397,7 @@ func tap_cell(i: int) -> void:
 	if not _move_for(to_move, i).is_empty():
 		_commit(to_move, i, true)
 		return
-	note = P.TAKEN if board[i] != 0 else P.NO_FLIP
+	note = T.t(P.TAKEN) if board[i] != 0 else T.t(P.NO_FLIP)
 	motion.shake(board_view.button(i))
 	render()
 
@@ -370,11 +418,12 @@ func _commit(side: int, cell: int, by_player: bool) -> void:
 	history = history + [{"board": after, "side": nxt, "last": cell}]
 	ai_wait = false
 	_coach_on_move(by_player, passed)
+	note = ""
 	if passed:
-		note = _pass_note(-side)
+		note = Words.pass_note(-side, two_player, opponent)
 		_show_banner()
 	elif P.CORNERS.has(cell):
-		note = P.CORNER_YOU if by_player else P.CORNER_COMPUTER % P.name_of(opponent)
+		note = Words.corner_note(by_player, two_player, side, opponent)
 	var groups: Array = BoardView.ring_groups(cell, flips)
 	var dur := board_view.play_flips(before, cell, side, groups, _instant())
 	motion.pop(board_view.button(cell))
@@ -397,13 +446,6 @@ func _coach_on_move(by_player: bool, passed: bool) -> void:
 		elif coach_step == 1:
 			coach_step = 2
 
-func _pass_note(passer: int) -> String:
-	if two_player:
-		return P.PASS_TWO % [P.colour(passer), P.colour(-passer)]
-	if passer == R.BONE:
-		return P.PASS_COMPUTER % P.name_of(opponent)
-	return P.PASS_YOU % P.name_of(opponent)
-
 ## Pass banner: the status line takes a LAMP edge for 1.4 s; the text stays until the next action.
 func _show_banner() -> void:
 	banner_on = true
@@ -422,24 +464,8 @@ func _end_banner(tok: int) -> void:
 ## A corner taken: a chime and a brief LAMP ring around the square (the signature moment).
 func _corner_moment(cell: int) -> void:
 	Feedback.play("chime", fx_layer)
-	if _instant():
-		return
-	var ring := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.draw_center = false
-	sb.border_color = P.LAMP
-	sb.set_border_width_all(4)
-	sb.set_corner_radius_all(40)
-	ring.add_theme_stylebox_override("panel", sb)
-	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ring.size = Vector2(64, 64)
-	ring.pivot_offset = Vector2(32, 32)
-	ring.position = board_view.centre_global(cell) - fx_layer.get_global_rect().position - Vector2(32, 32)
-	fx_layer.add_child(ring)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(ring, "scale", Vector2(1.6, 1.6), 0.5)
-	tw.tween_property(ring, "modulate:a", 0.0, 0.5)
-	tw.chain().tween_callback(ring.queue_free)
+	if not _instant():
+		BoardView.corner_ring(fx_layer, board_view.centre_global(cell))
 
 # ── computer ────────────────────────────────────────────────────────────────
 ## The computer's reply is applied at once; its flips are replayed afterwards.
@@ -475,28 +501,62 @@ func _ai_reply() -> void:
 		return
 	_commit(R.BONE, cell, false)
 
+func _outcome() -> String:
+	var lead := R.count(board, R.INK) - R.count(board, R.BONE)
+	return "ink" if lead > 0 else ("bone" if lead < 0 else "draw")
+
+## Puts the finished game on the board into the records, once.
+func _count_game() -> void:
+	if counted:
+		return
+	counted = true
+	finished += 1
+	if two_player:
+		two_played += 1
+	else:
+		var r: Dictionary = records.get(str(opponent), {"played": 0, "won": 0, "drawn": 0}).duplicate()
+		r["played"] += 1
+		r["won"] += 1 if result == "ink" else 0
+		r["drawn"] += 1 if result == "draw" else 0
+		records = records.merged({str(opponent): r}, true)
+	review.record_completion(review.completions() + 1)
+	_persist()
+
+## The result was read and closed: the one pause where the store's own review request may show.
+## The bridge keeps the limits; without the native add-on nothing happens.
+func at_rest() -> void:
+	review.maybe_request_review(RELEASE, over and not ai_wait)
+
 func _finish(delay: float) -> void:
 	ai_wait = false
 	ai_token += 1
-	var ink := R.count(board, R.INK)
-	var bone := R.count(board, R.BONE)
-	result = "ink" if ink > bone else ("bone" if bone > ink else "draw")
+	result = _outcome()
+	_count_game()
 	render()
 	if result == "ink":
 		motion.sweep(board_view.buttons, P.LAMP)
 		motion.celebrate(fx_layer, board_view.get_global_rect().get_center(), [P.LAMP, P.PERSIMMON, P.BONE])
 	if delay <= 0.0:
-		_show_result(ink, bone)
+		_show_result(ai_token)
 	else:
-		get_tree().create_timer(delay).timeout.connect(_show_result.bind(ink, bone))
+		get_tree().create_timer(delay).timeout.connect(_show_result.bind(ai_token))
 
-func _show_result(ink: int, bone: int) -> void:
+## A sheet someone is reading is not replaced; the result waits until it closes.
+func _show_result(token: int) -> void:
+	if not over or token != ai_token:
+		return
+	result_waiting = sheet_layer.get_child_count() > 0
+	if not result_waiting:
+		show_result_now()
+
+func show_result_now() -> void:
 	if over:
-		sheets.show_result(result, ink, bone)
+		sheets.show_result(result, R.count(board, R.INK), R.count(board, R.BONE))
 
 # ── buttons ─────────────────────────────────────────────────────────────────
 ## Takes back your move and the computer's reply (all the way to your last turn).
 func undo() -> void:
+	_stop_again()
 	board_view.finish_playback()
 	note = ""
 	hint_cell = -1
@@ -522,6 +582,7 @@ func undo() -> void:
 
 ## Shows Odile's best move for the side to move; its reason waits under "Why?".
 func hint() -> void:
+	_stop_again()
 	board_view.finish_playback()
 	note = ""
 	hint_cell = -1
@@ -533,40 +594,92 @@ func hint() -> void:
 		if not mv.is_empty():
 			hint_cell = cell
 			hint_flips = mv["flips"]
-			last_hint_why = HintReason.reason(board, side, cell)
-			note = P.HINT_TWO % P.colour(side) if two_player else P.HINT_NEIGHBOUR
+			var why := HintReason.explain(board, side, cell)
+			var text := T.t(why["text"])
+			last_hint_why = text if why["args"].is_empty() else text % why["args"]
+			note = T.t(P.HINT_TWO) % Words.side(side) if two_player else T.t(P.HINT_NEIGHBOUR)
 	render()
+
+## Replays the other side's last turn. The state, history and save do not change; a tap ends it.
+func again() -> void:
+	_stop_again()
+	board_view.finish_playback()
+	note = ""
+	hint_cell = -1
+	hint_flips = []
+	var turn: Array = BoardView.last_turn(history)
+	if turn.is_empty() or over or ai_wait:
+		render()
+		return
+	for i in turn.size():
+		turn[i]["after"] = turn[i + 1]["before"] if i + 1 < turn.size() else board
+	_again_steps = turn
+	note = T.t(P.AGAIN_TWO) if two_player else T.t(P.AGAIN_LINE) % P.name_of(opponent)
+	_again_token += 1
+	if _instant():
+		render()
+		return
+	_again_on = true
+	_again_shown = 0
+	_again_play(_again_token, 0)
+
+## Plays replay step i (flips ring by ring), then waits 0.5 s before step i + 1.
+func _again_play(tok: int, i: int) -> void:
+	if tok != _again_token or not _again_on:
+		return
+	if i >= _again_steps.size():
+		_stop_again()
+		render()
+		return
+	var st: Dictionary = _again_steps[i]
+	var cell := int(st["cell"])
+	_again_shown = i + 1
+	var groups: Array = BoardView.ring_groups(cell, st["flips"])
+	var dur := board_view.play_flips(st["before"], cell, int(st["side"]), groups, false, st["after"])
+	render()
+	get_tree().create_timer(dur + AGAIN_GAP).timeout.connect(_again_play.bind(tok, i + 1))
+
+## Ends a replay in progress (no-op otherwise); the board snaps to the real position.
+func _stop_again() -> void:
+	if not _again_on:
+		return
+	_again_token += 1
+	_again_on = false
+	_again_shown = 0
+	board_view.finish_playback()
 
 func open_help() -> void:
 	sheets.show_help(last_hint_why, get_viewport().gui_get_focus_owner())
 
-func close_help() -> void:
-	sheets.close_all()
-
-func _got_it() -> void:
-	coach_step = P.COACH.size()
-	_persist()
-	render()
-
 func _on_new_game() -> void:
-	if over:
+	if over or history.size() < 2:
 		new_game_confirmed()
 	else:
 		sheets.confirm_new_game()
 
 func new_game_confirmed() -> void:
-	new_game()
+	result_waiting = false
 	sheets.close_all()
+	new_game()
 
 func new_game() -> void:
-	board_view.finish_playback()
+	_new_position()
 	two_player = next_two
 	opponent = next_opponent
 	board = R.start()
 	to_move = R.INK
 	history = [{"board": board, "side": to_move, "last": -1}]
+	_persist()
+	render()
+
+## Clears everything that belongs to the position on the board.
+func _new_position() -> void:
+	_stop_again()
+	board_view.finish_playback()
 	over = false
 	result = ""
+	result_waiting = false
+	counted = false
 	last_cell = -1
 	hint_cell = -1
 	hint_flips = []
@@ -576,8 +689,6 @@ func new_game() -> void:
 	ai_token += 1
 	banner_on = false
 	banner_token += 1
-	_persist()
-	render()
 
 func open_menu(animate: bool = true) -> void:
 	sheets.open_menu(animate)
@@ -601,13 +712,13 @@ func pick_neighbour(i: int) -> void:
 	next_opponent = i
 	next_two = false
 	_persist()
-	sheets.open_menu(false)
+	sheets.open_menu(false, "Neighbour%d" % i)
 
 ## Two people share this phone from the next game (Ink at the bottom, Bone at the top).
 func pick_two_player() -> void:
 	next_two = true
 	_persist()
-	sheets.open_menu(false)
+	sheets.open_menu(false, "TwoPlayers")
 
 func replay_tips() -> void:
 	coach_step = 0
@@ -617,160 +728,72 @@ func replay_tips() -> void:
 
 # ── render ──────────────────────────────────────────────────────────────────
 func render() -> void:
+	if Display.large_text != _laid_large:
+		_layout()
+		return
 	if title_room > 0.0:
 		_fit_title(title_room)
-	board_view.show_view({"board": board, "legal": _legal_map(), "last": last_cell, "hint": hint_cell,
-		"flips": hint_flips, "dots": legal_dots, "arrows": flip_arrows})
+	var shown: Array = board
+	var last := last_cell
+	var legal := _legal_map()
+	if _again_on and _again_shown > 0:
+		var st: Dictionary = _again_steps[_again_shown - 1]
+		shown = st["after"]
+		last = int(st["cell"])
+		legal = {}
+	board_view.show_view({"board": shown, "legal": legal, "last": last, "hint": hint_cell,
+		"flips": hint_flips, "dots": legal_dots, "arrows": flip_arrows, "numbers": _numbers()})
 	_refresh_plaques()
-	status_label.text = _status()
+	status_label.text = Words.status(self)
+	var lamp := banner_on or coach_showing()
 	status_box.add_theme_stylebox_override("panel", Look.box(P.WALNUT_DEEP, 14,
-		P.LAMP if banner_on else P.EDGE, 2 if banner_on else 1))
+		P.LAMP if lamp else P.EDGE, 2, Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(14, 8, 14, 8)))
 	undo_btn.disabled = not _can_undo()
 	hint_btn.disabled = not _can_play()
-	coach_box.visible = coach_step < P.COACH.size() and not two_player
-	coach_label.text = P.COACH[mini(coach_step, P.COACH.size() - 1)]
+	again_btn.disabled = over or ai_wait or BoardView.last_turn(history).is_empty()
+	hint_btn.visible = not over
+	again_btn.visible = not over
+	new_btn.visible = over
+
+## Replay numbers: the moves shown so far while a replay runs, else the last turn when it had two or more.
+func _numbers() -> Dictionary:
+	var steps: Array = _again_steps if _again_on else BoardView.last_turn(history)
+	var cells: Array = steps.map(func(st: Dictionary) -> int: return st["cell"])
+	return {} if cells.size() < 2 else BoardView.numbers_for(cells, _again_shown if _again_on else cells.size())
 
 func _refresh_plaques() -> void:
-	var opp_title := "Bone · Player 2" if two_player else "%s · %s" % [P.NEIGHBOURS[opponent], P.TEMPERAMENTS[opponent]]
-	var you_title := "Ink · Player 1" if two_player else "You · Ink"
-	_fill_plaque(opp_plaque, opp_title, "Bone discs", R.count(board, R.BONE), R.BONE)
-	_fill_plaque(you_plaque, you_title, "Ink discs", R.count(board, R.INK), R.INK)
+	var opp: String = T.t("Player 2") if two_player else P.name_of(opponent)
+	var you: String = T.t("Player 1") if two_player else T.t("You")
+	var opp_sub: String = T.t("Bone") if two_player else T.t(P.TEMPERAMENTS[clampi(opponent, 0, 2)])
+	DiscView.fill_plaque(you_plaque, you, T.t("Ink"), R.count(board, R.INK), R.INK, to_move == R.INK, not compact)
+	DiscView.fill_plaque(opp_plaque, opp, opp_sub, R.count(board, R.BONE), R.BONE, to_move == R.BONE, not compact)
 
-func _fill_plaque(p: Dictionary, title: String, sub: String, count: int, side: int) -> void:
-	var t: Label = p["title"]
-	var s: Label = p["sub"]
-	var c: Label = p["count"]
-	t.text = title
-	s.text = sub
-	s.visible = not compact
-	c.text = str(count)
-	c.accessibility_name = "%d %s" % [count, sub.to_lower()]
-	var d: DiscView = p["disc"]
-	d.snap(side)
+## True while the status line shows a coach line (the first moves, with no other note).
+func coach_showing() -> bool:
+	return coach_step < P.COACH.size() and not two_player and not over and not ai_wait \
+		and note == "" and to_move == R.INK and Words.chain_line(self) == ""
 
-func _status() -> String:
-	if over:
-		return _result_line()
-	if ai_wait:
-		return P.THINKING % P.name_of(opponent)
-	if note != "":
-		return note
-	if two_player:
-		return P.TURN % P.colour(to_move)
-	return P.YOUR_MOVE
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_RESUMED:
+			nudges.scheduler.set_in_session(true)
+		NOTIFICATION_APPLICATION_PAUSED:
+			nudges.scheduler.set_in_session(false)
+			if is_node_ready() and Nudges.available():
+				nudges.offer(history, to_move, board, over, two_player, P.name_of(opponent), ReviewBridge.local_day_ordinal() + 2)
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			# Android's Back closes the page on top; from the board it leaves the game, which is saved.
+			if is_node_ready() and sheet_layer.get_child_count() > 0:
+				sheets.close_all()
+			else:
+				get_tree().quit()
 
-func _result_line() -> String:
-	var ink := R.count(board, R.INK)
-	var bone := R.count(board, R.BONE)
-	if result == "draw":
-		return "A draw, %d–%d." % [ink, bone]
-	var ink_won := result == "ink"
-	var score := "%d–%d" % [ink, bone] if ink_won else "%d–%d" % [bone, ink]
-	if two_player:
-		return "%s won %s." % [P.colour(1 if ink_won else -1), score]
-	return "You won %s." % score if ink_won else "%s won %s." % [P.name_of(opponent), score]
-
-# ── QA hooks (tools/qa_shot.gd, store capture, tests) ───────────────────────
+# ── QA hooks (tests, tools/qa_shot.gd, store pictures): see qa_stage.gd ─────
 func qa_reset(seed_value: int) -> void:
-	rng.seed = seed_value
-	next_opponent = 0
-	next_two = false
-	qa_hold = false
-	sheets.close_all()
-	new_game()
-	coach_step = P.COACH.size()
-	_persist()
-	render()
+	QaStage.reset(self, seed_value)
 
-## Plays up to n plies through the game's own tap and reply methods.
 func qa_play_moves(n: int) -> void:
-	var held := qa_hold
-	qa_hold = true
-	for k in n:
-		if over:
-			break
-		if to_move == R.BONE and not two_player:
-			_ai_reply()
-		else:
-			var cell: int = AI.choose(board, to_move, 0, rng)
-			if cell < 0:
-				break
-			tap_cell(cell)
-	qa_hold = held
-	render()
+	QaStage.play_moves(self, n)
 
-## Screenshot and test states: mid, menu, help, win, corner, pass, two.
 func qa_mode(mode: String) -> void:
-	match mode:
-		"mid":
-			qa_reset(3)
-			qa_play_moves(10)
-		"menu":
-			qa_reset(9)
-			qa_play_moves(6)
-			sheets.open_menu(false)
-		"help":
-			qa_reset(3)
-			qa_play_moves(6)
-			hint()
-			open_help()
-		"win":
-			for s in range(1, 80):
-				qa_reset(s)
-				qa_play_moves(200)
-				if over and R.count(board, R.INK) > R.count(board, R.BONE):
-					break
-		"corner":
-			qa_reset(5)
-			_stage(_find_position(false))
-		"pass":
-			qa_reset(13)
-			_stage(_find_position(true))
-		"two":
-			qa_reset(21)
-			next_two = true
-			new_game()
-			qa_play_moves(8)
-
-## A board with Ink to move, then Ink plays the found cell through the normal tap path.
-func _stage(found: Dictionary) -> void:
-	if found.is_empty():
-		return
-	board_view.finish_playback()
-	board = found["board"]
-	to_move = R.INK
-	over = false
-	result = ""
-	history = [{"board": board, "side": R.INK, "last": -1}]
-	last_cell = -1
-	hint_cell = -1
-	hint_flips = []
-	note = ""
-	ai_wait = false
-	ai_token += 1
-	render()
-	tap_cell(int(found["cell"]))
-
-## Seeded random games until Ink has a pass-forcing or corner move; returns {board, cell} or {}.
-func _find_position(want_pass: bool) -> Dictionary:
-	var r := RandomNumberGenerator.new()
-	r.seed = 77
-	for g in 300:
-		var b: Array = R.start()
-		var side := R.INK
-		for ply in 120:
-			var moves: Array = R.legal_moves(b, side)
-			if moves.is_empty():
-				break
-			if side == R.INK:
-				for m in moves:
-					var c: int = int(m["cell"])
-					var hit: bool = R.next_side(R.apply(b, R.INK, c), R.INK) == R.INK if want_pass else P.CORNERS.has(c)
-					if hit:
-						return {"board": b, "cell": c}
-			var pick: Dictionary = moves[r.randi_range(0, moves.size() - 1)]
-			b = R.apply(b, side, int(pick["cell"]))
-			side = R.next_side(b, side)
-			if side == 0:
-				break
-	return {}
+	QaStage.enter(self, mode)

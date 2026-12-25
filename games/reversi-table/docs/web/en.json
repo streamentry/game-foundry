@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Reversi",
+  "also_called": [],
+  "seo_title": "Reversi Offline, 1 or 2 Players, No Ads | Reversi Table",
+  "meta_description": "Reversi Table is free, offline Reversi for one or two players. Passes are explained, computer moves can be replayed and hints give a reason. No ads.",
+  "answer": "Reversi Table is a free, offline Reversi game for one or two players. You trap the other side's discs in a line and they turn over; more discs at the end wins. The game says when a side has to pass, numbers the squares when one side plays several moves in a row, and gives a checkable reason with every hint. There are no ads, no timer and no account.",
+  "how_to_play": [
+    "Four discs start in the centre of an 8×8 board. The dark side, called Ink, moves first.",
+    "Place a disc so that a straight line of the other side's discs lies between it and one of yours. Every disc in that line turns over.",
+    "If you have no such move, you pass and the other side plays again. You cannot pass when you have a move.",
+    "When neither side can move, the side with more discs wins. Equal counts are a draw."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Why did the computer move twice in a row?",
+      "text": "Because you had no legal move, so your turn passed. Reversi Table says so, numbers the squares it played, and the Again button replays that turn."
+    },
+    {
+      "heading": "Which start position does it use?",
+      "text": "Two discs of each colour, crossed in the centre. Some older rules let players place the first four discs themselves; this game does not."
+    },
+    {
+      "heading": "Why are corners marked?",
+      "text": "A disc in a corner can never be trapped between two others, so it never turns back."
+    }
+  ],
+  "tips": [
+    "Take a corner when you can. It is yours for the rest of the game.",
+    "Be careful with the squares next to an empty corner. They often hand it to the other side.",
+    "Early on, having many discs is not an advantage. Having many possible moves is.",
+    "Tap Hint, then ?, to read why a move is suggested."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against?",
+      "a": "Iris is gentle, Marek is steady and Odile is sharp. A neighbour never changes strength during a game. You can also choose two players on one phone."
+    },
+    {
+      "q": "Can I undo a move?",
+      "a": "Yes. Undo takes back your move and the reply, as far as your first move, until the game is over."
+    },
+    {
+      "q": "Does it need the internet?",
+      "a": "No. The whole game plays offline. Anonymous usage statistics are sent when a connection is available, and you can switch them off in the Menu."
+    },
+    {
+      "q": "Which languages are the menus and help in?",
+      "a": "Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed."
+    },
+    {
+      "q": "Can I make it easier to read?",
+      "a": "Yes. The Menu has Larger text, High contrast and Reduce motion. The two kinds of disc differ by shape as well as colour."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "start position, legal moves, passes, end and winner",
+      "file": "games/reversi-table/scripts/rules.gd"
+    },
+    {
+      "claim": "three levels that do not change during a game",
+      "file": "games/reversi-table/scripts/ai.gd"
+    },
+    {
+      "claim": "hint reasons",
+      "file": "games/reversi-table/scripts/hint_reason.gd"
+    },
+    {
+      "claim": "pass note, numbered squares, Again, Undo until the game ends",
+      "file": "games/reversi-table/scripts/main.gd"
+    },
+    {
+      "claim": "two players, Larger text, High contrast, Reduce motion, language and statistics switches",
+      "file": "games/reversi-table/scripts/sheets.gd"
+    }
+  ]
+}
