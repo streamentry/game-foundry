@@ -9,7 +9,7 @@ const Display = preload("res://scripts/kit/display.gd")
 
 signal tapped(point: int)
 
-const PAD := 34.0  # room outside the outer square, so corner targets keep 44 pt
+const PAD := 28.0  # room outside the outer square, so corner targets keep 44 pt
 const SLIDE := 0.34
 const HOLD := 0.36
 const QUICK := 0.16
@@ -44,7 +44,7 @@ func at(p: int) -> Vector2:
 
 
 func stone_r() -> float:
-	return unit * 0.37
+	return unit * 0.345
 
 
 func _place() -> void:
@@ -236,7 +236,7 @@ func _draw() -> void:
 
 
 func _slab(pal: Dictionary) -> void:
-	var half := unit * 3.0 + PAD - 4.0
+	var half := unit * 3.0 + PAD - 1.0
 	var rect := Rect2(centre - Vector2(half, half), Vector2(half, half) * 2.0)
 	var slab := StyleBoxFlat.new()
 	slab.bg_color = pal["slate"]
@@ -327,7 +327,7 @@ func _trail(pal: Dictionary, under: bool) -> void:
 					var k := r * 0.62
 					draw_line(c - Vector2(k, k), c + Vector2(k, k), pal["ember"], _w(4.0), true)
 					draw_line(c - Vector2(k, -k), c + Vector2(k, -k), pal["ember"], _w(4.0), true)
-		if not under and steps.size() > 1:
+		if not under and steps.size() > 1 and (R.kind(code) != "take" or host.st["board"][p] == 0):
 			_badge(c + Vector2(r, -r) * 0.86, str(i + 1), pal["ember"], pal["on_ember"])
 
 

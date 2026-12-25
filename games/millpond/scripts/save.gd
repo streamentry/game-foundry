@@ -44,10 +44,11 @@ static func clean(raw: Variant) -> Dictionary:
 	out["look"] = raw["look"] if raw.get("look") is String and raw["look"] in Palette.LOOKS else "auto"
 	out["lang"] = raw["lang"] if raw.get("lang") is String and I18n.is_known(raw["lang"]) else ""
 	var moves: Variant = raw.get("log")
-	if moves is Array and moves.size() <= MAX_STEPS and not R.replay(out["first"], out["fly"], moves).is_empty():
+	var game: Dictionary = R.replay(out["first"], out["fly"], moves) if moves is Array and moves.size() <= MAX_STEPS else {}
+	if not game.is_empty():
 		out["log"] = moves.map(func(m: Variant) -> int: return int(m))
-	else:
-		out["counted"] = false
+	# Only a finished game can have been counted.
+	out["counted"] = out["counted"] and not game.is_empty() and R.is_over(game)
 	var recs: Variant = raw.get("records")
 	if recs is Dictionary:
 		for level in AI.LEVELS:
@@ -57,6 +58,10 @@ static func clean(raw: Variant) -> Dictionary:
 				var won := _whole(r.get("won"), 0, played, 0)
 				out["records"][level] = {"played": played, "won": won, "drawn": _whole(r.get("drawn"), 0, played - won, 0)}
 	return out
+
+
+static func _is_version(v: Variant) -> bool:
+	return (v is int or v is float) and float(v) == float(VERSION)
 
 
 static func write(data: Dictionary) -> bool:
@@ -81,7 +86,7 @@ static func read() -> Dictionary:
 
 static func _unwrap(text: String) -> Dictionary:
 	var json := JSON.new()
-	if json.parse(text) != OK or not json.data is Dictionary or json.data.get("version") != VERSION:
+	if json.parse(text) != OK or not json.data is Dictionary or not _is_version(json.data.get("version")):
 		return defaults()
 	return clean(json.data.get("state"))
 
@@ -98,6 +103,7 @@ static func restore(text: String) -> Dictionary:
 	var json := JSON.new()
 	if json.parse(text) != OK or not json.data is Dictionary:
 		return {}
-	if json.data.get("game") != NAME or json.data.get("version") != VERSION or not json.data.get("state") is Dictionary:
+	var game: Variant = json.data.get("game")
+	if not game is String or game != NAME or not _is_version(json.data.get("version")) or not json.data.get("state") is Dictionary:
 		return {}
 	return clean(json.data["state"])

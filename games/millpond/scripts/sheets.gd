@@ -49,6 +49,7 @@ func close_and_return() -> void:
 	close_sheets()
 	if back != null and is_instance_valid(back) and back.is_inside_tree():
 		back.grab_focus(not host.using_keys)
+	host.render()  # Larger text may have been switched while the sheet was open
 	if host.result_waiting:
 		host.result_waiting = false
 		show_result()

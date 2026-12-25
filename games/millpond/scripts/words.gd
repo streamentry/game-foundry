@@ -52,6 +52,8 @@ static func _coach_line(h) -> String:
 static func status(h) -> String:
 	if R.is_over(h.st):
 		return result(h)
+	if h.busy != "" and h.warn != "":
+		return h.warn  # a tap during the computer's turn is answered at once
 	match h.busy:
 		"think":
 			return h.tr("%s is thinking.") % h.opponent()
@@ -65,8 +67,8 @@ static func status(h) -> String:
 		return h.tr("Try the dashed orange mark. Tap ? for why.")
 	if h.st["taking"]:
 		return h.tr("Mill! Take a stone with a dashed ring.")
-	if h.note != "":
-		return h.note
+	if h.took_note:
+		return h.tr("%s closed a mill and took a stone.") % h.opponent()
 	var coach := _coach_line(h)
 	if coach != "":
 		return h.tr(coach)

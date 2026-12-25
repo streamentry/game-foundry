@@ -342,7 +342,7 @@ static func winner(st: Dictionary) -> int:
 
 ## The game a log describes, or {} when the log is not a legal game.
 static func replay(first: Variant, fly: Variant, moves: Variant) -> Dictionary:
-	if not (first is int or first is float) or not int(first) in [0, 1] or not fly is bool or not moves is Array:
+	if not (first is int or first is float) or not float(first) in [0.0, 1.0] or not fly is bool or not moves is Array:
 		return {}
 	var st := new_game(int(first), fly)
 	for m in moves:

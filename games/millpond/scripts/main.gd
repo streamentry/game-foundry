@@ -24,13 +24,14 @@ const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
 const THINK_MIN := 0.45  # seconds the computer is seen to think, however fast it was
 const RELEASE := 1  # raise with every store release (review request limit)
+const SUBTITLE_MIN_HEIGHT := 640.0
 
 var data: Dictionary = {}  # saved settings and records, see save.gd
 var st: Dictionary = {}  # the current game, see rules.gd
 var sel := -1  # the stone picked up, while moving
 var busy := ""  # "", "think" (the computer is choosing), "show" (its turn is played back), "again"
 var epoch := 0  # raised when the game is replaced, so a waiting answer is dropped
-var note := ""
+var took_note := false  # the computer closed a mill and took a stone on its last turn
 var warn := ""
 var hint_steps: Array = []
 var hint_why := ""
@@ -141,6 +142,10 @@ func rebuild() -> void:
 	hint_why = ""
 	warn = ""
 	pal = Palette.tokens(data["look"])
+	# Dropping the board stops a playback, and with it the callback that ends the turn.
+	var was_showing := busy == "show"
+	if busy in ["show", "again"]:
+		busy = ""
 	_drop_children()
 	_fonts()
 	sheets = Sheets.new(self)
@@ -148,6 +153,8 @@ func rebuild() -> void:
 	Display.apply(self)
 	_fit_page()
 	render()
+	if was_showing:
+		_computer_done(epoch)
 
 
 func _drop_children() -> void:
@@ -217,7 +224,7 @@ func _build() -> void:
 	margin = MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 8 if side != "bottom" else 12)
+		margin.add_theme_constant_override("margin_" + side, {"left": 4, "right": 4, "top": 8, "bottom": 10}[side])
 	scroll.add_child(margin)
 	page = VBoxContainer.new()
 	page.add_theme_constant_override("separation", 8)
@@ -236,6 +243,8 @@ func _build() -> void:
 	status.custom_minimum_size.y = 50
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status.accessibility_live = AccessibilityServer.LIVE_POLITE
+	# A line that starts with a Latin name still reads from the right in Arabic and Hebrew.
+	status.text_direction = Control.TEXT_DIRECTION_RTL if is_layout_rtl() else Control.TEXT_DIRECTION_LTR
 	_build_actions()
 	scroll.resized.connect(_fit_page)
 	fx_layer = _layer(90)
@@ -251,7 +260,9 @@ func _build_header() -> void:
 	titles.add_theme_constant_override("separation", -4)
 	row.add_child(titles)
 	Look.label(titles, "Millpond", f_title, 28, pal["ink"])
-	title_sub = Look.label(titles, "", f_ui, 16, pal["soft"])
+	title_sub = Look.label(titles, "", f_ui, 16, pal["soft"], HORIZONTAL_ALIGNMENT_LEFT, false)
+	title_sub.clip_text = true  # one line, whatever the language: its height never depends on its width
+	title_sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	help_btn = ghost("?", tr("Help"), 52)
 	help_btn.add_theme_font_override("font", f_title)
 	help_btn.add_theme_font_size_override("font_size", 24)
@@ -365,16 +376,15 @@ func in_play() -> bool:
 func trail() -> Dictionary:
 	if st.is_empty() or st["log"].is_empty() or busy in ["think", "show"]:
 		return {}
-	var who: int = st["by"][-1] if R.is_over(st) or st["taking"] else 1 - int(st["turn"])
-	if st["taking"]:
-		who = 1 - who
+	# After the end: the turn that ended it. Otherwise: the side that is not to move.
+	var who: int = st["by"][-1] if R.is_over(st) else 1 - int(st["turn"])
 	var steps := R.last_turn(st, who)
 	return {} if steps.is_empty() else {"side": who, "steps": steps}
 
 
 func _clear_marks() -> void:
 	sel = -1
-	note = ""
+	took_note = false
 	warn = ""
 	hint_steps = []
 	hint_why = ""
@@ -568,6 +578,7 @@ func show_again() -> void:
 	board.play_back(before["board"], last["steps"], who, func() -> void:
 		if mine == epoch:
 			busy = ""
+			warn = ""
 			render())
 
 
@@ -636,8 +647,7 @@ func _computer_plays(mine: int, found: Dictionary) -> void:
 		st = next
 		took = took or R.kind(code) == "take"
 	_clear_marks()
-	if took:
-		note = tr("%s closed a mill and took a stone.") % opponent()
+	took_note = took
 	persist()
 	busy = "show"
 	render()
@@ -649,6 +659,7 @@ func _computer_done(mine: int) -> void:
 	if mine != epoch:
 		return
 	busy = ""
+	warn = ""
 	if R.is_over(st):
 		_finish()
 	elif _computers_turn():
@@ -737,6 +748,8 @@ func render() -> void:
 		return
 	title_sub.text = tr("Nine Men's Morris")
 	status.text = status_text()
+	# The line under the name is the first thing to go on a short screen or with Larger text.
+	title_sub.visible = get_viewport_rect().size.y >= SUBTITLE_MIN_HEIGHT and not Display.large_text
 	for p in plaques:
 		p.refresh()
 	undo_btn.disabled = not can_undo()

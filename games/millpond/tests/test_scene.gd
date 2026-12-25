@@ -122,7 +122,7 @@ func _restore(s: Node, st: Dictionary) -> void:
 	s.st = st.duplicate(true)
 	s.sel = -1
 	s.warn = ""
-	s.note = ""
+	s.took_note = false
 	s.busy = ""
 	s.hint_steps = []
 	s.sheets.close_sheets()

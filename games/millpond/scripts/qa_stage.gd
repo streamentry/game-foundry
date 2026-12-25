@@ -96,13 +96,12 @@ static func enter(h, mode: String) -> void:
 		if R.is_over(h.st):
 			h._finish()
 		else:
-			if made["note"]:
-				h.note = h.tr("%s closed a mill and took a stone.") % h.opponent()
+			h.took_note = made["note"]
 			h.persist()
 	else:
 		_stage(h, mode)
 		_qa_made[mode] = {"two": h.data["two"], "level": h.data["level"], "first": h.st["first"], "game_no": h.data["game_no"],
-			"log": h.st["log"].duplicate(), "note": h.note != ""}
+			"log": h.st["log"].duplicate(), "note": h.took_note}
 	match mode:
 		"select":
 			h.sel = R.sources(h.st)[0]
