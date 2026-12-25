@@ -131,9 +131,9 @@ static func attach_fallbacks(fonts: Array, with_names: bool = false) -> bool:
 	for other in CJK_FAMILIES:
 		if other != key:
 			names.append_array(CJK_FAMILIES[other])
-	var cjk := SystemFont.new()
-	cjk.font_names = PackedStringArray(names)
-	chain.append(cjk)
+	var cjk := device_family(names, fonts[0])
+	if cjk != null:
+		chain.append(cjk)
 	var sample := translated_sample() + (names_sample() if with_names else "")
 	# has_char() also searches a font's fallbacks, so look for missing letters with a bare
 	# copy: the old chain would hide them. (Clearing the live fonts instead makes text
@@ -150,6 +150,14 @@ static func attach_fallbacks(fonts: Array, with_names: bool = false) -> bool:
 	for f in fonts:
 		(f as Font).fallbacks = chain
 	return locale.begins_with("en") or renders(fonts[0], translated_sample())
+
+
+## The device's first font among `names`, or null when it has none of them. Godot then quietly
+## answers with the project's own font, and a font that is its own fallback crashes the game.
+static func device_family(names: Array, own: Font) -> Font:
+	var family := SystemFont.new()
+	family.font_names = PackedStringArray(names)
+	return null if family.get_rids()[0] == own.get_rids()[0] else family
 
 
 ## Godot's automatic system-font fallback draws nothing on iOS, so load the device fonts
