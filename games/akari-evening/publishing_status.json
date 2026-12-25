@@ -7,18 +7,18 @@
   "commit": null,
   "stage": "live",
   "demand_validated": false,
-  "updated_at": "2026-12-23T12:45:22+07:00",
+  "updated_at": "2026-12-25T12:05:00+07:00",
   "stores": {
     "app_store": {
-      "status": "rejected",
+      "status": "submitted",
       "published": false,
       "store_id": "6840298882",
-      "reason_code": "rejected",
-      "reason": "Guideline 2.3.7 Accurate Metadata (2026-12-16): the subtitle refers to price; 'free' counts.",
-      "next_action": "No live subtitle mentions price. The likely cause (our inference) is the word for an empty square in de-DE, fr-FR, fr-CA, es-ES, es-MX, it, ro, sk and sl-SI, which also means free. Replace it with a word for open or empty. Hold the resubmission until the owner answers the 4.3 stop.",
-      "owner_action_required": true,
+      "reason_code": null,
+      "reason": "Resubmitted on 2026-12-25 at 12:00 (UTC+7) after the 2.3.7 rejection of 2026-12-16: corrected subtitles in nine locales, same build 1.0.0 (4). App Store Connect reads WAITING_FOR_REVIEW, release type AFTER_APPROVAL, submission 792168b0. Not live on the App Store.",
+      "next_action": "Read Apple's answer.",
+      "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-23T12:45:22+07:00"
+      "checked_at": "2026-12-25T12:01:00+07:00"
     },
     "google_play": {
       "status": "live",
