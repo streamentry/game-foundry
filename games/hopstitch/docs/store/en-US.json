@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "game_slug": "hopstitch",
- "source_commit": "pending",
+ "source_commit": "4ac2789dbcc618e6c154d21c4de118c62107ff96",
  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
  "status": "draft — owner review pending",
  "source_locale": "en-US",
