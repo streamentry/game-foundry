@@ -34,7 +34,8 @@ COUNT = re.compile(r"const\s+COUNT\s*(?::\s*int)?\s*:?=\s*(\d+)")
 WORD_NUMBERS = {"six", "seven", "eight", "nine", "ten", "twelve", "fifteen", "twenty", "thirty"}
 MAX_MB = 150
 # Owner decision 2026-12-19: every game sends anonymous usage statistics, on by default with a switch.
-PRIVACY_MUST_SAY = ("Usage Data (Product Interaction)", "Identifiers (Device ID)", "App activity", "Not used for tracking")
+PRIVACY_MUST_SAY = ("Usage Data (Product Interaction)", "Identifiers (Device ID)", "Location (Coarse Location)",
+                     "App activity", "Approximate location", "Not used for tracking")
 HAND_DRAWN = {"nonogram-canvas", "nurikabe-bay", "odd-bloom", "one-path", "pipe-garden", "quiet-camp",
               "quiet-shot", "renzoku-meadow", "ripple-rooms", "shikaku-garden", "skyline-steps",
               "sliding-tiles", "star-atlas", "takuzu-lab", "thermometer-studio", "vowel-garden",

@@ -26,8 +26,10 @@ Godot games read them through `tools/telemetry_config.py`. Never commit `telemet
 
 Keep in-game text, `docs/store/` copy, privacy pages, and store declarations aligned:
 
-- **Apple App Privacy:** Data Not Linked to You — Usage Data (Product Interaction) and Identifiers (Device ID), used for analytics, not used for tracking.
-- **Google Play Data safety:** App activity (App interactions) and Device or other IDs — collected, not shared, encrypted in transit, processed for analytics; users can turn it off in Settings.
+- **Apple App Privacy:** Data Not Linked to You — Usage Data (Product Interaction), Identifiers (Device ID) and Location (Coarse Location), used for analytics, not used for tracking.
+- **Google Play Data safety:** App activity (App interactions), Device or other IDs and Approximate location — collected, not shared, encrypted in transit, processed for analytics; users can turn it off in Settings.
+
+Location is declared because the service stores the two-letter country it works out from a request's IP address (never the address itself). Google requires inferred approximate location to be disclosed (owner decision, 2026-12-25).
 
 ## Verification
 
