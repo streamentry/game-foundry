@@ -1,0 +1,35 @@
+{
+  "product": "Hopstitch: Chinese Checkers",
+  "type": "game",
+  "bundle_id": "com.streamentry.hopstitch",
+  "version": "1.0.0",
+  "build": "1",
+  "commit": "4ac2789dbcc618e6c154d21c4de118c62107ff96",
+  "stage": "built",
+  "demand_validated": false,
+  "updated_at": "2026-12-25T19:57:06+07:00",
+  "stores": {
+    "app_store": {
+      "status": "not_started",
+      "published": false,
+      "store_id": null,
+      "reason_code": "technical",
+      "reason": "No store record, no signed build yet; built 2026-12-25 by launch-factory; automated tests pass on this commit locally. The App Store profile in export_presets.cfg is empty until it is registered. Not checked: any device or simulator, VoiceOver and TalkBack, airplane mode, demand, age fit, players, native review of the 36 translations, Apple 4.3 distinctness beyond our own comparison. Not in the build: the native review-request plugin and local notifications.",
+      "next_action": "Merge the pull request with green CI, publish the support page https://runlumi.app/games/hopstitch/, register the bundle ID and App Store profile, create the App Store Connect record, then build, upload and submit.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": null
+    },
+    "google_play": {
+      "status": "not_started",
+      "published": false,
+      "store_id": null,
+      "reason_code": "technical",
+      "reason": "No store record, no signed build yet; built 2026-12-25 by launch-factory. Play Console not opened. Not checked: any device or simulator, VoiceOver and TalkBack, airplane mode, demand, age fit, players, native review of the 36 translations, Apple 4.3 distinctness beyond our own comparison. Not in the build: the native review-request plugin and local notifications.",
+      "next_action": "Create the Play record when this game's turn comes in the weekly new-app limit, then build the AAB from main and fill the Play forms.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": null
+    }
+  }
+}

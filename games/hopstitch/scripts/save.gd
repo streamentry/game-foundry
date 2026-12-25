@@ -1,0 +1,102 @@
+extends RefCounted
+## Saved data: validated on the way in, written atomically, and readable as a backup.
+## Only the move list of the current game is stored; rules.gd rebuilds the board.
+
+const R = preload("res://scripts/rules.gd")
+const AI = preload("res://scripts/ai.gd")
+const Palette = preload("res://scripts/palette.gd")
+const I18n = preload("res://scripts/i18n.gd")
+
+const PATH := "user://hopstitch_v1.json"
+const VERSION := 1
+const MAX_BYTES := 200000
+
+
+static func defaults() -> Dictionary:
+	return {"n": 3, "level": "gentle", "first": 0, "log": [], "game_no": 1, "counted": false,
+		"coach": 0, "reduced_motion": false, "fast": false, "short": true, "lead": 0, "twice": true, "look": "auto",
+		"lang": "", "finished": 0, "records": {}}
+
+
+static func _whole(v: Variant, lo: int, hi: int, fallback: int) -> int:
+	if not (v is int or v is float) or is_nan(float(v)) or float(v) != floorf(float(v)):
+		return fallback
+	return int(v) if float(v) >= lo and float(v) <= hi else fallback
+
+
+## Every field checked; anything wrong falls back to its default.
+static func clean(raw: Variant) -> Dictionary:
+	var out := defaults()
+	if not raw is Dictionary:
+		return out
+	var n := _whole(raw.get("n"), 2, 6, 3)
+	n = n if R.SEATS.has(n) else 3
+	out["n"] = n
+	out["level"] = raw["level"] if raw.get("level") is String and raw["level"] in AI.LEVELS else "gentle"
+	out["first"] = _whole(raw.get("first"), 0, n - 1, 0)
+	out["game_no"] = _whole(raw.get("game_no"), 1, 9999999, 1)
+	out["coach"] = _whole(raw.get("coach"), 0, Palette.COACH.size(), 0)
+	out["finished"] = _whole(raw.get("finished"), 0, 9999999, 0)
+	for k in ["counted", "reduced_motion", "fast", "twice", "short"]:
+		if raw.get(k) is bool:
+			out[k] = raw[k]
+	out["look"] = raw["look"] if raw.get("look") is String and raw["look"] in Palette.LOOKS else "auto"
+	out["lang"] = raw["lang"] if raw.get("lang") is String and I18n.is_known(raw["lang"]) else ""
+	var game := R.replay(n, out["first"], raw.get("log"))
+	if game.is_empty():
+		out["counted"] = false
+	else:
+		out["log"] = game["log"]
+		out["lead"] = _whole(raw.get("lead"), 0, out["log"].size(), 0)
+	var recs: Variant = raw.get("records")
+	if recs is Dictionary:
+		for level in AI.LEVELS:
+			var r: Variant = recs.get(level)
+			if r is Dictionary:
+				var played := _whole(r.get("played"), 0, 9999999, 0)
+				out["records"][level] = {"played": played, "won": _whole(r.get("won"), 0, played, 0)}
+	return out
+
+
+static func write(data: Dictionary) -> bool:
+	var f := FileAccess.open(PATH + ".tmp", FileAccess.WRITE)
+	if f == null:
+		push_warning("Save failed: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	f.store_string(JSON.stringify({"version": VERSION, "state": data}))
+	var ok := f.get_error() == OK
+	f.close()
+	return ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(PATH + ".tmp"), ProjectSettings.globalize_path(PATH)) == OK
+
+
+static func read() -> Dictionary:
+	if not FileAccess.file_exists(PATH):
+		return defaults()
+	var f := FileAccess.open(PATH, FileAccess.READ)
+	if f == null or f.get_length() > MAX_BYTES:
+		return defaults()
+	return _unwrap(f.get_as_text())
+
+
+static func _unwrap(text: String) -> Dictionary:
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary or json.data.get("version") != VERSION:
+		return defaults()
+	return clean(json.data.get("state"))
+
+
+## The backup is plain JSON a person can read.
+static func backup(data: Dictionary) -> String:
+	return JSON.stringify({"game": "Hopstitch", "version": VERSION, "state": data}, "  ")
+
+
+## {} when the text is not a Hopstitch backup, so nothing is replaced by mistake.
+static func restore(text: String) -> Dictionary:
+	if text.length() > MAX_BYTES:
+		return {}
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return {}
+	if json.data.get("game") != "Hopstitch" or json.data.get("version") != VERSION or not json.data.get("state") is Dictionary:
+		return {}
+	return clean(json.data["state"])
