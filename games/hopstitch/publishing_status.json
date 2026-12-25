@@ -1,0 +1,35 @@
+{
+  "product": "Long Acre: Dots and Boxes",
+  "type": "game",
+  "bundle_id": "com.streamentry.longacre",
+  "version": "1.0.0",
+  "build": "1",
+  "commit": "c313a1a35f46f9d4bd8e164f94a2f98fafaa5f50",
+  "stage": "built",
+  "demand_validated": false,
+  "updated_at": "2026-12-23T11:08:37+07:00",
+  "stores": {
+    "app_store": {
+      "status": "blocked",
+      "published": false,
+      "store_id": null,
+      "reason_code": "gate_failed",
+      "reason": "Release gates have no evidence. tools/check_discovery.py --release long-acre fails: manifest is not reviewed; demand not measured; missing positive observed demand value; native/market review not evidenced; public product/support page review missing. Also missing: the native review-request plugin, a run on a physical iPhone, a signed build and a bundle ID. Nine of our other games are REJECTED with reasons not readable by the API (App Store Connect asks for a sign-in), so guideline 4.3 cannot be ruled out.",
+      "next_action": "Owner signs in to App Store Connect so the nine rejection messages can be read; then decide how demand and native review are to be evidenced for new titles.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": null
+    },
+    "google_play": {
+      "status": "blocked",
+      "published": false,
+      "store_id": null,
+      "reason_code": "gate_failed",
+      "reason": "The same release gates have no evidence (discovery release check, native review, native review-request plugin, physical Android run, signed AAB). Play Console not checked: no record was attempted, because finished games already waiting for a Play record come first in the weekly new-app limit.",
+      "next_action": "Clear the shared release gates, then create the Play record after the games already waiting.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": null
+    }
+  }
+}
