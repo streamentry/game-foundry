@@ -55,6 +55,8 @@ Phones, the simulator (refuses unattended sessions), Android, VoiceOver and Talk
 
 - **Same cause elsewhere (read only, all games not live):** the builds with statistics now in review (Battleship Harbor, Killer Sudoku Table, Quiet Shot) have correct notes. Number Pyramid and Word Ladder Lane still say "no network requests" from their old builds: run `review_notes.py` for them before their next submission.
 
+- **The "intermittent" `test_review_request` failure is explained:** `tools/run_game_tests.sh` put its HOME under `$TMPDIR/`, and macOS ends that variable with a slash. With `//` in HOME, Godot opened the project folder as `user://`, so the test could not clear its saves. It failed on every run with `//` and never without. Fixed in the script, with `tools/tests/test_run_game_tests.py`. Not a fault of the game.
+
 ## Next
 
 After Apple's answer: phones in TestFlight, then reasons for the journey's hints that mark squares as Big gardens do.
