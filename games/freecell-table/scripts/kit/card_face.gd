@@ -1,8 +1,9 @@
 extends Button
 ## Vendored from shared/parlor-kit — parlor-kit v1 (2026-12-01). Edit there, then run tools/sync_parlor_kit.py.
 ## A drawn playing card that is still a real Button (focus, keyboard, accessibility,
-## hit-testing, test-driven `pressed`). Rank + suit always shown as text AND shape,
-## so color is never the only cue. Optional four-color deck for low-vision players.
+## hit-testing, test-driven `pressed`). The rank is text and the suit a drawn shape, so
+## color is never the only cue. Suits are never printed as characters: the bundled fonts
+## have none, and on an iPhone the cards then showed no suit at all. Optional four-color deck for low-vision players.
 ##
 ##   const CardFace = preload("res://scripts/kit/card_face.gd")
 ##   var c := CardFace.new(); c.setup("10", "H", look); parent.add_child(c)
@@ -11,7 +12,6 @@ extends Button
 ## `look` keys (all optional): paper, ink, red, blue, green, back, back_ink, edge,
 ## select, font (Font for ranks), radius, four_color (bool).
 
-const SUIT_GLYPH := {"S": "♠", "H": "♥", "D": "♦", "C": "♣"}
 const SUIT_NAME := {"S": "spades", "H": "hearts", "D": "diamonds", "C": "clubs"}
 const RANK_NAME := {"A": "Ace", "K": "King", "Q": "Queen", "J": "Jack"}
 
@@ -66,6 +66,46 @@ func suit_color() -> Color:
 	return red if suit in ["H", "D"] else ink
 
 
+## Draws a suit ("S", "H", "D" or "C") as a shape `size` high and about as wide, centred on `c`.
+static func draw_suit(ci: CanvasItem, s: String, c: Vector2, size: float, col: Color) -> void:
+	var h := size * 0.5
+	match s:
+		"D":
+			_fill(ci, PackedVector2Array([c + Vector2(0, -h), c + Vector2(h * 0.78, 0), c + Vector2(0, h), c + Vector2(-h * 0.78, 0)]), col)
+		"H":
+			_fill(ci, _heart(c, h, 1.0), col)
+		"S":
+			_fill(ci, _heart(c + Vector2(0, -h * 0.12), h * 0.88, -1.0), col)
+			_stem(ci, c, h, col)
+		"C":
+			for d in [Vector2(0, -0.52), Vector2(-0.52, 0.16), Vector2(0.52, 0.16)]:
+				ci.draw_circle(c + d * h, h * 0.46, col, true, -1.0, true)
+			ci.draw_circle(c + Vector2(0, -0.02) * h, h * 0.24, col)
+			_stem(ci, c, h, col)
+
+
+## A heart as one outline; `up` -1 turns it over for the spade.
+static func _heart(c: Vector2, h: float, up: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 40:
+		var t := TAU * i / 40.0
+		var y := 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)
+		pts.append(c + Vector2(16.0 * pow(sin(t), 3.0), -(y + 2.5) * up) * (h / 14.5))
+	return pts
+
+
+static func _stem(ci: CanvasItem, c: Vector2, h: float, col: Color) -> void:
+	_fill(ci, PackedVector2Array([c + Vector2(-0.07, 0.1) * h, c + Vector2(0.07, 0.1) * h, c + Vector2(0.36, 1.0) * h, c + Vector2(-0.36, 1.0) * h]), col)
+
+
+## A filled shape with a smooth edge.
+static func _fill(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	ci.draw_colored_polygon(pts, col)
+	var loop := pts.duplicate()
+	loop.append(pts[0])
+	ci.draw_polyline(loop, col, 1.0, true)
+
+
 func _draw() -> void:
 	_update_name()
 	var r := Rect2(Vector2.ZERO, size)
@@ -107,12 +147,11 @@ func _draw() -> void:
 	var w := r.size.x
 	var rank_px := int(clampf(w * 0.36, 16, 34))
 	var pip_px := int(clampf(w * 0.30, 16, 30))
-	var glyph: String = SUIT_GLYPH.get(suit, "?")
 	draw_string(f, r.position + Vector2(w * 0.1, rank_px * 1.0), rank, HORIZONTAL_ALIGNMENT_LEFT, -1, rank_px, col)
-	draw_string(f, r.position + Vector2(w * 0.1, rank_px * 1.0 + pip_px * 0.95), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, pip_px, col)
-	var big := int(clampf(w * 0.62, 24, 64))
-	var gs := f.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, big)
-	draw_string(f, r.position + Vector2(w - gs.x - w * 0.12, r.size.y - r.size.y * 0.12), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color(col, 0.92))
+	var pip := pip_px * 0.7
+	draw_suit(self, suit, r.position + Vector2(w * 0.1 + pip * 0.5, rank_px * 1.0 + pip_px * 0.62), pip, col)
+	var big := clampf(w * 0.62, 24, 64) * 0.74
+	draw_suit(self, suit, r.position + Vector2(w * 0.88 - big * 0.5, r.size.y * 0.86 - big * 0.5), big, col)
 	if dimmed or disabled:
 		var veil := StyleBoxFlat.new()
 		veil.bg_color = Color(paper, 0.55)
