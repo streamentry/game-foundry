@@ -65,6 +65,7 @@ UI: dict[str, str] = {
                       "query or fragment values. Google may use cookies and process device and usage data. "
                       "{a}Google privacy policy{/a}.",
     "card.in_review": "In store review",
+    "card.soon": "Coming soon",
     "date.full": "{day} {month} {year}",
     **{f"month.{i}": name for i, name in enumerate(
         "January February March April May June July August September October November December".split(), start=1)},
