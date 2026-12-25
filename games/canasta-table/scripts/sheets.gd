@@ -10,6 +10,7 @@ const Card = preload("res://scripts/canasta_card.gd")
 const Tile = preload("res://scripts/meld_tile.gd")
 const MeldMark = preload("res://scripts/meld_mark.gd")
 const Board = preload("res://scripts/board.gd")
+const Goals = preload("res://scripts/goal_strip.gd")
 
 const CREAM := Color("#F8F1DE")
 const INK := Color("#1B1A14")
@@ -23,6 +24,16 @@ const SHADOW := Color(0, 0, 0, 0.4)
 const NO_HINT := "No hint used yet."
 const MINI := Vector2(38, 54)
 const TINY := Vector2(32, 45)
+const FOOT_RULES := [
+	"Three decks with jokers. You each get 11 cards in hand and 11 face down: the foot.",
+	"The pile gives you its top seven cards, for two natural cards that match the top one.",
+	"A group holds at most three wild cards. A finished canasta takes no more of them.",
+	"First melds need 50, 90, 120 and 150 points in rounds 1 to 4.",
+	"Clean canasta 500, dirty 300, going out 100, each red 3 100. No melds: red 3s count against you.",
+	"Cards left in your hand and your foot count against you. Four rounds; the higher score wins.",
+	"Black 3s cannot be melded. Discard one to block the pile.",
+	"Card values: joker 50, 2 and ace 20, 8 to king 10, 3 to 7 five.",
+]
 
 var host = null
 var help_root: Control = null
@@ -123,21 +134,34 @@ func open_help() -> void:
 	var v := _sheet()
 	help_root = v
 	v.name = "HelpSheet"
-	_heading(v, "How to play", 28)
-	_step(v, 1, "Each turn: draw a card or take the pile, meld if you can, then discard one.", _illus_turn())
-	_step(v, 2, "Meld three or more of one rank. Twos and jokers are wild: up to three per group.", _illus_group())
-	_step(v, 3, "Take the pile with two matching cards. If it is frozen, they must be natural.", _illus_pile())
+	var foot: bool = host.mode == R.FOOT
+	_heading(v, "Hand and Foot" if foot else "How to play", 28)
+	if foot:
+		_step(v, 1, "Each turn: draw two cards or take the pile, meld if you can, then discard one.", _illus_turn())
+		_step(v, 2, "Meld three or more of one rank. Play every card in your hand to pick up your foot.", _illus_foot())
+		_step(v, 3, "To go out, finish your foot with a clean and a dirty canasta on the table.", _illus_goals())
+	else:
+		_step(v, 1, "Each turn: draw a card or take the pile, meld if you can, then discard one.", _illus_turn())
+		_step(v, 2, "Meld three or more of one rank. Twos and jokers are wild: up to three per group.", _illus_group())
+		_step(v, 3, "Take the pile with two matching cards. If it is frozen, they must be natural.", _illus_pile())
 	_heading(v, "Key")
-	_key(v, _mini_back(), "Stock: tap to draw the top card")
+	_key(v, _mini_back(), "Stock: tap to draw %s" % ("two cards" if foot else "the top card"))
 	_key(v, _mini(R.deal(1)["discard"][0]), "Discard pile: tap to take it, or to discard a lifted card")
 	_key(v, _mini(R.deal(1)["hands"][0][0], true), "Lifted card: lift cards, then tap Meld or Discard")
 	_key(v, _mark("set"), "Three dots under cards: enough of one rank for a group")
 	_key(v, _mark("pair"), "Two dots under cards: a pair, one more card needed")
 	_key(v, _star_icon(), "Star: a wild card, a 2 or a joker")
 	_key(v, _tile(8, 4, 1), "Group on the table: its rank, and how many cards it holds")
-	_key(v, _tile(12, 7, 0), "Filled crown: a natural canasta, seven cards and no wild card")
-	_key(v, _tile(12, 7, 2), "Outlined crown: a mixed canasta, seven cards with a wild card")
-	_key(v, _pile_icon("snow"), "Snowflake: the pile is frozen, so use two natural cards")
+	if foot:
+		_key(v, _tile(12, 7, 0), "Filled crown: a clean canasta, seven cards and no wild card")
+		_key(v, _tile(12, 7, 2), "Outlined crown: a dirty canasta, seven cards with a wild card")
+		_key(v, _goal_icon(0), "Card with a ring: your foot is still face down. A check: picked up")
+		_key(v, _goal_icon(1), "Crowns with a check: that canasta is made, so you need it no more")
+		_key(v, _pile_icon("snow"), "Snowflake: the pile always needs two natural cards from your hand")
+	else:
+		_key(v, _tile(12, 7, 0), "Filled crown: a natural canasta, seven cards and no wild card")
+		_key(v, _tile(12, 7, 2), "Outlined crown: a mixed canasta, seven cards with a wild card")
+		_key(v, _pile_icon("snow"), "Snowflake: the pile is frozen, so use two natural cards")
 	_key(v, _pile_icon("block"), "Bar in a circle: the top card blocks the pile")
 	_key(v, _red3_icon(), "Red 3: a bonus card, set aside for you at once")
 	_key(v, _chip_icon(), "Opening: points you have laid, then points you need")
@@ -145,7 +169,7 @@ func open_help() -> void:
 	_key(v, _mini(R.deal(2)["hands"][0][3], true), "Lit outline: where the hint points")
 	_key(v, _new_tile(), "Brass dot: the computer laid or grew this group")
 	_heading(v, "House rules")
-	for line in ["A canasta is seven or more of a rank: natural scores 500, mixed 300.",
+	for line in FOOT_RULES if foot else ["A canasta is seven or more of a rank: natural scores 500, mixed 300.",
 			"Your first melds need 50 points. The minimum is 90 from 1500 and 120 from 3000.",
 			"You may go out only with a canasta. Going out scores 100. Red 3s score 100 each.",
 			"Black 3s cannot be melded. Discard one to block the pile.",
@@ -248,6 +272,33 @@ func _illus_pile() -> Control:
 	return row
 
 
+func _illus_foot() -> Control:
+	var row := _row(4)
+	for s in [0, 1, 2]:
+		row.add_child(_mini(c_of("J", s)))
+	row.add_child(_arrow())
+	row.add_child(_mini_back())
+	return row
+
+
+func _illus_goals() -> Control:
+	var row := _row(8)
+	row.add_child(_tile(12, 7, 0))
+	row.add_child(_tile(8, 7, 2))
+	return row
+
+
+## One mark of the going-out strip: 0 the foot still to pick up, 1 a clean canasta made.
+func _goal_icon(kind: int) -> Control:
+	var i := Goals.new(host)
+	i.done = [false, true, true]
+	i.position = Vector2(4.0 - kind * Goals.SLOT_W, 4)
+	i.size = Vector2(Goals.WIDTH, 34)
+	var box := _holder(i, Vector2(56, 42))
+	box.clip_contents = true
+	return box
+
+
 func _holder(icon: Control, size: Vector2) -> Control:
 	var tint := ColorRect.new()
 	tint.color = FELT
@@ -333,6 +384,10 @@ func open_menu() -> void:
 	if int(host.stats["hands"]) > 0:
 		var s: Dictionary = host.stats
 		Look.label(v, "Hands played %d · Canastas %d · Best hand %d" % [s["hands"], s["canastas"], s["best_hand"]], host.f_ui_bold, 18, INK).name = "LedgerLabel"
+	var other: String = R.CLASSIC if host.mode == R.FOOT else R.FOOT
+	_button(v, "Play Classic Canasta" if host.mode == R.FOOT else "Play Hand and Foot", func() -> void:
+		host.set_mode(other)).name = "ModeButton"
+	_text(v, "Your %s game waits for you." % ("Hand and Foot" if host.mode == R.FOOT else "Classic"), 16, SOFT_INK)
 	v.add_child(_switch("ReduceMotionToggle", "Reduce motion", host.reduced_motion, func(on: bool) -> void:
 		host.reduced_motion = on
 		host.motion.reduced_motion = on
@@ -351,7 +406,8 @@ func open_menu() -> void:
 	_button(v, "New game", func() -> void:
 		close_sheets()
 		host.new_game())
-	_text(v, "One hand only: play a single hand and the higher score wins. Otherwise the first to 5000 wins.", 16, SOFT_INK)
+	_text(v, "One hand only: a single hand, and the higher score wins. Otherwise %s." % ("the higher score after four rounds" if host.mode == R.FOOT else "the first to 5000 wins"), 16, SOFT_INK)
+	_text(v, "Fair play: a plain shuffle, and the computer never looks at your cards.", 16, SOFT_INK)
 	_text(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", 16, SOFT_INK)
 	_button(v, "Close", _close_and_return, true)
 
@@ -429,7 +485,7 @@ func show_hand_end() -> void:
 		var score := Look.label(v, "Game: You %d · Computer %d" % [host.scores[0], host.scores[1]], host.f_ui_bold, 20, INK, HORIZONTAL_ALIGNMENT_CENTER)
 		score.accessibility_name = score.text
 		score.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var nx := _button(v, "New game" if gr >= 0 else "Next hand", func() -> void:
+	var nx := _button(v, "New game" if gr >= 0 else host.next_label(), func() -> void:
 		close_sheets()
 		host.next_hand(), true)
 	_focus_later(nx)

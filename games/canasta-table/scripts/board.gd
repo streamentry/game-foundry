@@ -9,6 +9,7 @@ const Look = preload("res://scripts/kit/skin.gd")
 const Card = preload("res://scripts/canasta_card.gd")
 const Tile = preload("res://scripts/meld_tile.gd")
 const MeldMark = preload("res://scripts/meld_mark.gd")
+const Goals = preload("res://scripts/goal_strip.gd")
 
 const GAP := 4.0
 const GLIDE_S := 0.2
@@ -33,6 +34,8 @@ var you_score: Label = null
 var you_red: Control = null
 var you_red_count: Label = null
 var chip: Control = null
+var goals: Control = null
+var opp_foot: Card = null
 var stock_count: Label = null
 var pile_count: Label = null
 var snow: Control = null
@@ -97,6 +100,15 @@ func build() -> void:
 	root.add_child(block)
 	chip = _OpenChip.new(host)
 	root.add_child(chip)
+	goals = Goals.new(host)
+	root.add_child(goals)
+	opp_foot = Card.new()
+	opp_foot.setup("A", "S", host.look)
+	opp_foot.face_down = true
+	opp_foot.focus_mode = Control.FOCUS_NONE
+	opp_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	opp_foot.note_name = "Computer's foot, still face down"
+	root.add_child(opp_foot)
 
 
 func _name_label(text: String) -> Label:
@@ -128,13 +140,13 @@ func _dress_slot(lit: bool) -> void:
 ## Sort order for the hand: jokers, twos, then 4 to king and ace, then black 3s.
 static func sort_key(c: int) -> int:
 	if R.is_joker(c):
-		return c - R.JOKER0
+		return c - R.JOKER0 if c < R.DECK3 else c - R.JOKER_EXTRA + 4
 	if R.is_wild(c):
 		return 10 + R.suit(c) + (c / 52) * 4
 	if R.is_black3(c):
-		return 1000 + c
+		return 3000 + c
 	var r := R.rank(c)
-	return 100 + ((13 if r == 0 else r) * 120) + c
+	return 100 + ((13 if r == 0 else r) * 200) + c
 
 
 static func hand_rows(hand: Array, per: int) -> Dictionary:
@@ -262,7 +274,10 @@ func _place_opponent(w: float, y: float, st: Dictionary) -> void:
 	var n: int = (st["hands"][1] as Array).size()
 	_geo(opp_back, Vector2(w - 34.0, y + 2.0), Vector2(24, 32))
 	opp_back.visible = true
-	_label_at(opp_count, Vector2(w - 92.0, y + 2.0), str(n), 54.0)
+	var foot: bool = R.foot_waiting(st, 1)
+	opp_foot.visible = foot
+	_geo(opp_foot, Vector2(w - 66.0, y + 2.0), Vector2(24, 32))
+	_label_at(opp_count, Vector2(w - (124.0 if foot else 92.0), y + 2.0), str(n), 54.0)
 	opp_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var reds: int = (st["reds"][1] as Array).size()
 	opp_red.visible = reds > 0
@@ -281,7 +296,7 @@ func _place_piles(w: float, y: float, st: Dictionary) -> void:
 	_geo(stock_card, Vector2(x_stock, y), Vector2(cw, ch))
 	stock_card.pivot_offset = Vector2(cw, ch) / 2.0
 	stock_card.lifted = host.hint_pile == "stock"
-	stock_card.accessibility_name = "Stock, %d cards. Tap to draw" % stock_n
+	stock_card.accessibility_name = "Stock, %d cards. Tap to draw%s" % [stock_n, " two" if R.is_foot(st) else ""]
 	_label_at(stock_count, Vector2(x_stock - 50.0, y + ch / 2.0 - 18.0), str(stock_n), 46.0)
 	stock_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_geo(discard_slot, Vector2(x_disc, y), Vector2(cw, ch))
@@ -294,7 +309,7 @@ func _place_piles(w: float, y: float, st: Dictionary) -> void:
 	var top: int = pile.back() if not pile.is_empty() else -1
 	var frozen: bool = top >= 0 and R.pile_frozen(st, 0)
 	var blocked: bool = top >= 0 and (R.is_wild(top) or R.is_black3(top))
-	snow.visible = frozen
+	snow.visible = frozen and not blocked if R.is_foot(st) else frozen
 	block.visible = blocked
 	_geo(snow, Vector2(x_disc + cw + 8.0, y + ch - 30.0), Vector2(30, 30))
 	_geo(block, Vector2(x_disc + cw + 42.0, y + ch - 30.0), Vector2(30, 30))
@@ -326,7 +341,7 @@ func _place_tiles(melds: Array, x0: float, y0: float, w: float, tw: float, th: f
 		var m: Dictionary = melds[i]
 		var t := Tile.new()
 		var cards: Array = m["cards"]
-		t.setup(int(m["rank"]), cards.size(), R.wild_count(cards), host.look, mine)
+		t.setup(int(m["rank"]), cards.size(), R.wild_count(cards), host.look, mine, R.is_foot(host.st))
 		t.lit = mine and host.hint_rank == int(m["rank"])
 		t.fresh = not mine and (host.ai_changed as Array).has(int(m["rank"]))
 		var rowi: int = i / per
@@ -359,6 +374,10 @@ func _place_you(w: float, y: float, st: Dictionary) -> void:
 	chip.set("need", need)
 	chip.accessibility_name = "Opening: %d of %d points laid" % [int(st["laid"]), need] if show_chip else ""
 	chip.queue_redraw()
+	goals.visible = R.is_foot(st) and not show_chip
+	_geo(goals, Vector2(w - Goals.WIDTH - 4.0, y + 1.0), Vector2(Goals.WIDTH, 34))
+	if goals.visible:
+		goals.show_state(not R.foot_waiting(st, 0), R.has_clean(st, 0), R.has_dirty(st, 0))
 
 
 func _place_hand(w: float, y0: float, lay: Dictionary) -> void:

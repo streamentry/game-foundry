@@ -3,7 +3,7 @@ config_version=5
 [application]
 boot_splash/bg_color=Color(0.0588, 0.2745, 0.1882, 1)
 boot_splash/show_image=false
-config/version="1.0.0"
+config/version="1.1.0"
 config/icon="res://icon.png"
 config/name="Canasta Table"
 run/main_scene="res://scenes/main.tscn"
@@ -11,6 +11,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 [autoload]
 
 FoundryTelemetry="*res://scripts/telemetry/telemetry.gd"
+FoundryAppleNet="*res://addons/foundry_apple_net/apple_net.gd"
 
 [display]
 window/size/viewport_width=414
@@ -26,3 +27,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [gui]
 common/drop_mouse_on_gui_input_disabled=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/foundry_review/plugin.cfg")

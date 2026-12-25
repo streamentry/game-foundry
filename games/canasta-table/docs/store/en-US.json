@@ -3,15 +3,15 @@
  "game_slug": "canasta-table",
  "source_commit": "pending",
  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
- "status": "draft \u2014 owner review pending",
+ "status": "draft — owner review pending",
  "source_locale": "en-US",
  "apple": {
   "name": "Canasta Table: Offline",
-  "subtitle": "Canasta, no ads or timer",
-  "promotional_text": "Classic two-player Canasta against the computer, offline, with hints that explain themselves.",
-  "description": "Play classic two-player Canasta against the computer, offline, with no ads, no timer and no account.\n\nMeld sets, use wild cards, build a canasta and race to 5,000, or play one hand. Drawn cards, hints that show the move and say why, house rules explained in a calm help sheet, and unlimited undo. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
-  "keywords": "canasta,card game,rummy,melds,wild cards,classic,offline,vs computer,two player,cards",
-  "release_notes": "First release: two-player Canasta against the computer, with hints that explain themselves.",
+  "subtitle": "Hand and Foot Card Game",
+  "promotional_text": "New: Hand and Foot. Three decks, a second hand waiting face down, and a checklist that shows what you still need to go out. No ads, no coins.",
+  "description": "Play Hand and Foot and classic Canasta against the computer, offline, with no ads, no coins, no timer and no account.\n\nHAND AND FOOT\nThree decks, 11 cards in your hand and 11 more waiting face down in your foot. Draw two, meld, and empty your hand to pick up the foot. A small checklist on the table shows what you still need before you may go out: your foot, a clean canasta and a dirty canasta. Four rounds make a game.\n\nCLASSIC CANASTA\nTwo decks. You and the computer each start with 15 cards and race to 5,000 points. Or play a single hand.\n\nSwitch between the two whenever you like. The game you leave waits for you.\n\nMADE TO BE FAIR AND CLEAR\n• A plain shuffle, and the computer never looks at your cards.\n• Hints show the move, then say why.\n• Unlimited undo inside your own turn.\n• The rules and every mark explained behind one ? button.\n• Large cards, larger text, high contrast and four-colour suits.\n\nThe game's text is in English.\n\nNo accounts, purchases or tracking. Your games save on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
+  "keywords": "rummy,meld,classic,solo,for two,vs computer,no ads,no wifi,cards,joker,wild,pile,red three,fair",
+  "release_notes": "Hand and Foot is here: three decks, 11 cards in your hand and 11 in your foot, over four rounds. Switch between it and classic Canasta at any time; each game waits where you left it.\n\nFixed: the computer could run out of cards to discard and stop playing. Black 3s now sit at the end of your hand.",
   "support_url": "https://runlumi.app/games/canasta-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
@@ -22,8 +22,8 @@
  },
  "google_play": {
   "title": "Canasta Table: Offline",
-  "short_description": "Offline Canasta vs the computer. No ads, no timer, no account.",
-  "full_description": "Play classic two-player Canasta against the computer, offline, with no ads, no timer and no account.\n\nMeld sets, use wild cards, build a canasta and race to 5,000, or play one hand. Drawn cards, hints that show the move and say why, house rules explained in a calm help sheet, and unlimited undo. Large cards, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your game saves on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
+  "short_description": "Hand and Foot and classic Canasta vs the computer. Offline, no ads, no timer.",
+  "full_description": "Play Hand and Foot and classic Canasta against the computer, offline, with no ads, no coins, no timer and no account.\n\nHAND AND FOOT\nThree decks, 11 cards in your hand and 11 more waiting face down in your foot. Draw two, meld, and empty your hand to pick up the foot. A small checklist on the table shows what you still need before you may go out: your foot, a clean canasta and a dirty canasta. Four rounds make a game.\n\nCLASSIC CANASTA\nTwo decks. You and the computer each start with 15 cards and race to 5,000 points. Or play a single hand.\n\nSwitch between the two whenever you like. The game you leave waits for you.\n\nMADE TO BE FAIR AND CLEAR\n• A plain shuffle, and the computer never looks at your cards.\n• Hints show the move, then say why.\n• Unlimited undo inside your own turn.\n• The rules and every mark explained behind one ? button.\n• Large cards, larger text, high contrast and four-colour suits.\n\nThe game's text is in English.\n\nNo accounts, purchases or tracking. Your games save on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
   "support_url": "https://runlumi.app/games/canasta-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
@@ -31,17 +31,17 @@
  "release_decisions": {
   "bundle_id": "com.streamentry.canastatable",
   "package_id": "com.streamentry.canastatable",
-  "version_name": "1.0.0",
-  "version_code": 1,
+  "version_name": "1.1.0",
+  "version_code": 2,
   "price": "free",
   "territories": "all available",
   "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
   "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
-  "category": "Games \u203a Card (primary), Games \u203a Board (secondary)",
+  "category": "Games › Card (primary), Games › Board (secondary)",
   "automatic_release": "AFTER_APPROVAL",
   "audience_fit_40_plus": "unknown",
   "apple_id": "6846770148"
  },
- "keyword_status": "targets 'canasta offline' (see docs/research/top-20-offline-aso-games-2026-12-13.md); Apple top-10 scan 2026-12-13; no popularity score (unknown)",
+ "keyword_status": "keeps 'canasta offline' (rank 9 in the U.S. iTunes Search API on 2026-12-25) and adds 'hand and foot card game' (docs/research/aso-daily/20261225.md); no popularity score (unknown)",
  "english_review": "not yet reviewed by the account owner"
 }

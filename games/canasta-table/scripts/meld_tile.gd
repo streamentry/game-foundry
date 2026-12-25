@@ -24,7 +24,7 @@ var fresh := false:
 var base_name := ""
 
 
-func setup(r: int, n: int, w: int, l: Dictionary, interactive: bool) -> void:
+func setup(r: int, n: int, w: int, l: Dictionary, interactive: bool, foot: bool = false) -> void:
 	rank_i = r
 	count = n
 	wilds = w
@@ -41,7 +41,8 @@ func setup(r: int, n: int, w: int, l: Dictionary, interactive: bool) -> void:
 	if w > 0:
 		nm += ", %d wild" % w
 	if n >= 7:
-		nm += ", natural canasta" if w == 0 else ", mixed canasta"
+		var clean := "clean" if foot else "natural"
+		nm += ", %s canasta" % (clean if w == 0 else ("dirty" if foot else "mixed"))
 	if interactive:
 		nm += ". Tap to add the lifted cards"
 	base_name = nm
