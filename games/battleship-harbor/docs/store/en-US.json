@@ -1,22 +1,24 @@
 {
   "schema_version": 1,
   "game_slug": "battleship-harbor",
-  "source_commit": "5dc8efa8",
-  "source_note": "Listing master drafted from the current build's README, design notes and scripts; describes only implemented behavior.",
+  "source_commit": "4a29f23b9",
+  "source_note": "Rewritten 2026-12-25 for the paper chart version; describes only what the build does.",
   "status": "release candidate — owner review pending",
   "source_locale": "en-US",
   "apple": {
     "name": "Battleship Harbor",
     "subtitle": "Find the hidden fleet",
-    "description": "Find a small fleet on a 5×5 chart: one ship three cells long, one two cells long and one single-cell ship. No two ships may touch, even diagonally, and every row and column total must match.\n\nTap a square to mark a ship, tap again for a water note, and again to clear it. The current and target totals stay visible beside each row and column.\n\n150 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "description": "Find a small fleet hidden on a paper sea chart: one ship three squares long, one two squares long and one single-square boat.\n\nThe numbers beside each row and column say how many ship squares it holds. Ships never touch, not even diagonally. Tap a square to place a ship, tap again to note water, and once more to clear it. Marks in a straight line become a painted wooden ship, and the tray above the chart ticks off each ship you place.\n\n• 150 original 5×5 charts in 15 chapters, from Dawn Harbor to Winter Pier\n• Every chart has exactly one solution\n• Free hints that show you where to look\n• Undo and Restart at any time, and no timer\n• One shared chart each day\n• Larger text, High contrast and Reduce motion\n• Plays offline, with progress saved on your device\n\nNo ads, no purchases and no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "battleships,ships,fleet,naval,chart,logic,grid,puzzle,sonar",
+    "promotional_text": "A paper sea chart, painted wooden ships and one small fleet to find. 150 logic charts to play at your own pace, offline.",
+    "release_notes": "Version 1.1.0: a new look. Marked squares now become painted wooden ships on a paper sea chart, a tray shows which ships are still to find, and Undo, Hint and Restart sit together under the chart. There are now 150 charts in 15 chapters, hints and a shared chart each day.",
     "support_url": "https://runlumi.app/games/battleship-harbor/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/"
   },
   "google_play": {
     "title": "Battleship Harbor",
     "short_description": "Locate a hidden fleet on a 5×5 chart using row and column totals.",
-    "full_description": "Find a small fleet on a 5×5 chart: one ship three cells long, one two cells long and one single-cell ship. No two ships may touch, even diagonally, and every row and column total must match.\n\nTap a square to mark a ship, tap again for a water note, and again to clear it. The current and target totals stay visible beside each row and column.\n\n150 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "full_description": "Find a small fleet hidden on a paper sea chart: one ship three squares long, one two squares long and one single-square boat.\n\nThe numbers beside each row and column say how many ship squares it holds. Ships never touch, not even diagonally. Tap a square to place a ship, tap again to note water, and once more to clear it. Marks in a straight line become a painted wooden ship, and the tray above the chart ticks off each ship you place.\n\n• 150 original 5×5 charts in 15 chapters, from Dawn Harbor to Winter Pier\n• Every chart has exactly one solution\n• Free hints that show you where to look\n• Undo and Restart at any time, and no timer\n• One shared chart each day\n• Larger text, High contrast and Reduce motion\n• Plays offline, with progress saved on your device\n\nNo ads, no purchases and no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": "https://runlumi.app/games/battleship-harbor/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -24,8 +26,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.battleshipharbor",
     "package_id": "com.streamentry.battleshipharbor",
-    "version_name": "1.0.1",
-    "version_code": 8,
+    "version_name": "1.1.0",
+    "version_code": 9,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
