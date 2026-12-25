@@ -17,6 +17,10 @@ class StoreI18nLimitsTests(unittest.TestCase):
             if kw:
                 if len(kw.encode("utf-8")) > 100:
                     issues.append(f"{slug}/{path.name}: keywords > 100 UTF-8 bytes")
+                if kw.startswith(",") or kw.endswith(",") or ",," in kw or kw != kw.strip():
+                    issues.append(f"{slug}/{path.name}: malformed keyword separator")
+                if ", " in kw:
+                    issues.append(f"{slug}/{path.name}: space after comma in keywords")
                 parts = [p.strip().casefold() for p in kw.split(",") if p.strip()]
                 if len(parts) != len(set(parts)):
                     issues.append(f"{slug}/{path.name}: duplicate keyword phrase")
