@@ -23,6 +23,8 @@ const STONE_RIM = Color("#8F8A74")
 const NONE := Vector2i(-1, -1)
 const FRAME: float = 3.0
 const BLOOM_SECONDS: float = 1.1
+## A finger may slip this far before a tap becomes a drag.
+const TAP_SLOP: float = 10.0
 
 ## Bed fills, in the order of main.gd COLORS, each with its flower colour.
 const BEDS: Array = [
@@ -41,11 +43,14 @@ var marked_clue: int = -1
 ## 0 while playing, 1 when every bed is in flower.
 var bloom: float = 0.0
 var locked: bool = false
+## Width of the hedge around the squares; 0 on the journey's layer.
+var edge: float = FRAME
 var corner: Vector2i = NONE
 var _from: Vector2i = NONE
 var _to: Vector2i = NONE
 var _cursor := Vector2i.ZERO
 var _pressing: bool = false
+var _pressed_at := Vector2.ZERO
 ## True once a drag has left its first square, so coming back to it cancels instead of tapping.
 var _strayed: bool = false
 var _flowering: Tween
@@ -63,7 +68,7 @@ func show_garden(garden: Dictionary, placed: Array, side: float) -> void:
     puzzle = garden
     rects = placed
     cell = side
-    custom_minimum_size = Vector2(int(garden["cols"]), int(garden["rows"])) * cell + Vector2.ONE * FRAME * 2.0
+    custom_minimum_size = Vector2(int(garden["cols"]), int(garden["rows"])) * cell + Vector2.ONE * edge * 2.0
     clear_marks()
     _forget()
     _cursor = Vector2i.ZERO
@@ -98,12 +103,12 @@ func _forget() -> void:
 
 
 func cell_centre(at: Vector2i) -> Vector2:
-    return Vector2(at) * cell + Vector2.ONE * (cell * 0.5 + FRAME)
+    return Vector2(at) * cell + Vector2.ONE * (cell * 0.5 + edge)
 
 
 ## The square under a point. Outside the board a drag keeps the nearest square.
 func _square_at(point: Vector2) -> Vector2i:
-    var at := Vector2i(((point - Vector2.ONE * FRAME) / cell).floor())
+    var at := Vector2i(((point - Vector2.ONE * edge) / cell).floor())
     return at.clamp(Vector2i.ZERO, Vector2i(int(puzzle["cols"]) - 1, int(puzzle["rows"]) - 1))
 
 
@@ -128,6 +133,7 @@ func _gui_input(event: InputEvent) -> void:
         if event.pressed:
             Feedback.arm()
             _pressing = true
+            _pressed_at = event.position
             _from = _square_at(event.position)
             _to = _from
             _cursor = _from
@@ -139,7 +145,7 @@ func _gui_input(event: InputEvent) -> void:
         queue_redraw()
     elif event is InputEventMouseMotion and _pressing:
         var at: Vector2i = _square_at(event.position)
-        if at != _to:
+        if at != _to and (_strayed or event.position.distance_to(_pressed_at) > TAP_SLOP):
             _to = at
             _strayed = true
             Feedback.play("tap", self)
@@ -161,6 +167,9 @@ func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
         if _pressing:
             _drop_drag()
+    elif what == NOTIFICATION_VISIBILITY_CHANGED and _pressing and not is_visible_in_tree():
+        # Another finger opened a page over the board.
+        _drop_drag()
 
 
 func _released() -> void:
@@ -239,13 +248,13 @@ func _describe() -> void:
 
 
 func _box_of(rect: Array, inset: float = 0.0) -> Rect2:
-    return Rect2(Vector2(rect[1], rect[0]) * cell + Vector2.ONE * FRAME, Vector2(rect[3], rect[2]) * cell).grow(-inset)
+    return Rect2(Vector2(rect[1], rect[0]) * cell + Vector2.ONE * edge, Vector2(rect[3], rect[2]) * cell).grow(-inset)
 
 
-func _rounded(box: Rect2, fill: Color, edge: Color, width: int, radius: int) -> void:
+func _rounded(box: Rect2, fill: Color, outline: Color, width: int, radius: int) -> void:
     var style := StyleBoxFlat.new()
     style.bg_color = fill
-    style.border_color = edge
+    style.border_color = outline
     style.set_border_width_all(width)
     style.set_corner_radius_all(radius)
     draw_style_box(style, box)
@@ -256,23 +265,17 @@ func _draw() -> void:
         return
     var rows: int = puzzle["rows"]
     var cols: int = puzzle["cols"]
-    _rounded(Rect2(Vector2.ZERO, Vector2(cols, rows) * cell + Vector2.ONE * FRAME * 2.0), HEDGE, HEDGE, 0, 8)
+    _rounded(Rect2(Vector2.ZERO, Vector2(cols, rows) * cell + Vector2.ONE * edge * 2.0), HEDGE, HEDGE, 0, 8)
     for row in range(rows):
         for col in range(cols):
             draw_rect(_box_of([row, col, 1, 1]), LAWN_MOWN if col % 2 == 0 else LAWN)
     for row in range(1, rows):
-        draw_line(Vector2(FRAME, row * cell + FRAME), Vector2(cols * cell + FRAME, row * cell + FRAME), GRID_STROKE, 1.0)
+        draw_line(Vector2(edge, row * cell + edge), Vector2(cols * cell + edge, row * cell + edge), GRID_STROKE, 1.0)
     for col in range(1, cols):
-        draw_line(Vector2(col * cell + FRAME, FRAME), Vector2(col * cell + FRAME, rows * cell + FRAME), GRID_STROKE, 1.0)
-    for rect in rects:
-        _draw_bed(rect)
+        draw_line(Vector2(col * cell + edge, edge), Vector2(col * cell + edge, rows * cell + edge), GRID_STROKE, 1.0)
+    _draw_beds()
     _draw_numbers()
-    for index in marks:
-        _rounded(_box_of([int(index) / cols, int(index) % cols, 1, 1], 3.0), Color(GLOW, 0.75), INK, 3, 6)
-    if not marks.is_empty():
-        _draw_numbers(marks)
-    if marked_clue >= 0:
-        draw_arc(cell_centre(Vector2i(marked_clue % cols, marked_clue / cols)), cell * 0.44, 0.0, TAU, 40, INK, 3.0, true)
+    _draw_marks()
     if corner != NONE:
         _rounded(_box_of([corner.y, corner.x, 1, 1], 1.0), Color(GREEN, 0.35), GREEN, 4, 7)
     if _from != NONE and _from != _to:
@@ -281,8 +284,44 @@ func _draw() -> void:
         _rounded(_box_of([_cursor.y, _cursor.x, 1, 1], 1.0), Color.TRANSPARENT, INK, 2, 6)
 
 
-func _draw_bed(rect: Array) -> void:
-    var paint: Array = BEDS[(int(rect[0]) * 3 + int(rect[1]) * 5 + int(rect[2])) % BEDS.size()]
+## The yellow hint squares with their ink border, the numbers on them, and the circled clue.
+func _draw_marks() -> void:
+    var cols: int = puzzle["cols"]
+    for index in marks:
+        _rounded(_box_of([int(index) / cols, int(index) % cols, 1, 1], 3.0), Color(GLOW, 0.75), INK, 3, 6)
+    if not marks.is_empty():
+        _draw_numbers(marks)
+    if marked_clue >= 0:
+        draw_arc(cell_centre(Vector2i(marked_clue % cols, marked_clue / cols)), cell * 0.44, 0.0, TAU, 40, INK, 3.0, true)
+
+
+func _draw_beds() -> void:
+    var paints: Array = bed_paints(rects)
+    for i in range(rects.size()):
+        _draw_bed(rects[i], BEDS[paints[i]])
+
+
+## One entry of BEDS for each bed. A new bed never takes the colour of one it touches, and the
+## beds already laid keep theirs.
+static func bed_paints(beds: Array) -> Array:
+    var paints: Array = []
+    for i in range(beds.size()):
+        var rect: Array = beds[i]
+        var taken: Dictionary = {}
+        for j in range(i):
+            if Solver.overlaps([rect[0] - 1, rect[1] - 1, rect[2] + 2, rect[3] + 2], beds[j]):
+                taken[paints[j]] = true
+        var first: int = (int(rect[0]) * 3 + int(rect[1]) * 5 + int(rect[2])) % BEDS.size()
+        var paint: int = first
+        for step in range(BEDS.size()):
+            paint = (first + step) % BEDS.size()
+            if not taken.has(paint):
+                break
+        paints.append(paint)
+    return paints
+
+
+func _draw_bed(rect: Array, paint: Array) -> void:
     _rounded(_box_of(rect, 1.0), paint[0], HEDGE, 3, 9)
     for row in range(rect[0], rect[0] + rect[2]):
         for col in range(rect[1], rect[1] + rect[3]):

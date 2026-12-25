@@ -31,11 +31,12 @@ func _open(mode: String) -> Control:
 
 
 func _run() -> void:
-	for mode in ["big", "drag", "hint", "flower", "sizes", "large", "journey"]:
+	for mode in ["big", "drag", "hint", "flower", "sizes", "large", "journey", "map"]:
 		var game: Control = await _open(mode)
 		var big = game.big_gardens
-		_check(big.visible == (mode != "journey"), mode + " opens the right screen")
-		if mode == "journey":
+		_check(big.visible == (mode not in ["journey", "map"]), mode + " opens the right screen")
+		if mode in ["journey", "map"]:
+			_check(game.map_overlay.visible == (mode == "map"), mode + " shows the right page")
 			_check(game.state["rectangles"].size() > 0, "the journey garden is part finished")
 			_check(Milestones.solved_count() == int(game.state["level"]), "badges count the gardens before this one")
 		else:

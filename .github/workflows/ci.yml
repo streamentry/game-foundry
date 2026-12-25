@@ -119,6 +119,8 @@ jobs:
         run: godot --headless --path games/shikaku-garden --script res://tests/test_big_gardens.gd
       - name: Verify the Shikaku big gardens screen, saves and layout
         run: godot --headless --path games/shikaku-garden --script res://tests/test_big_screen.gd
+      - name: Run Shikaku Garden touch scrolling tests
+        run: godot --headless --path games/shikaku-garden --script res://tests/test_touch_scroll.gd
       - name: Verify every Shikaku language on every screen
         run: godot --headless --path games/shikaku-garden --script res://tests/test_languages.gd
       - name: Verify when Shikaku may ask for a store review

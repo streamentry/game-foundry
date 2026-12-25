@@ -5,6 +5,7 @@ extends ColorRect
 signal closed
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const TouchScroll = preload("res://scripts/touch_scroll.gd")
 const Board = preload("res://scripts/big_board.gd")
 const PAPER = Color("#F7F7EF")
 const INK = Color("#293C36")
@@ -19,7 +20,8 @@ var _why_text: Label
 var _close: Button
 
 
-func build(host: Control) -> void:
+## big = false is the journey's sheet: the "Gentle" line only describes the big gardens' levels.
+func build(host: Control, big: bool = true) -> void:
     color = PAPER
     mouse_filter = Control.MOUSE_FILTER_STOP
     visible = false
@@ -29,6 +31,7 @@ func build(host: Control) -> void:
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
+    TouchScroll.attach(scroll)
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
@@ -52,6 +55,8 @@ func build(host: Control) -> void:
             "A circled number and yellow squares show what a hint is about.",
             "Every garden has one answer, and you never have to guess.",
             "Gentle looks at one number at a time. Steady asks which number can reach a square. Deep asks which squares a number must take."]:
+        if not big and line.begins_with("Gentle looks at one number at a time."):
+            continue
         column.add_child(host._label(line, 16, INK))
     _why_title = host._label("Why the last hint works", 18, GREEN)
     _why_text = host._label("", 16, INK)

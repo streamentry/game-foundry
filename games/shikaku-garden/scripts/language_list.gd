@@ -2,6 +2,7 @@ extends ColorRect
 ## The list of languages, each in its own words. One tap switches the whole game at once.
 
 const SafeArea = preload("res://scripts/safe_area.gd")
+const TouchScroll = preload("res://scripts/touch_scroll.gd")
 const I18n = preload("res://scripts/i18n.gd")
 const PAPER = Color("#F7F7EF")
 
@@ -28,6 +29,7 @@ func _ready() -> void:
     add_child(_scroll)
     _scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(_scroll)
+    TouchScroll.attach(_scroll)
     var margin := MarginContainer.new()
     margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:

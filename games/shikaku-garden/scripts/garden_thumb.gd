@@ -4,13 +4,16 @@ extends Control
 ## locked, open or unfinished garden never shows its solution.
 
 const Factory = preload("res://scripts/level_factory.gd")
+const Display = preload("res://scripts/display.gd")
 const SELF_PATH: String = "res://scripts/garden_thumb.gd"
 const PAPER = Color("#F7F7EF")
 const INK = Color("#293C36")
 const GRID_STROKE = Color("#BDCFC1")
-const TILE_SIZE := Vector2(72, 96)
+const TILE_SIZE := Vector2(72, 116)
 const MARGIN: float = 4.0
-const STRIP_HEIGHT: float = 42.0
+## Two lines of 16 px text, and the extra they need with Larger text.
+const STRIP_HEIGHT: float = 46.0
+const LARGE_TEXT_EXTRA: float = 12.0
 const OUTLINE_INSET: float = 2.0
 const OUTLINE_WIDTH: float = 2.0
 
@@ -40,7 +43,9 @@ static func thumb_cells(side: int, bed_rects: Array) -> Dictionary:
 ## carries the number and word, and the button's own text is cleared so nothing doubles up.
 static func attach(button: Button, index: int, number: int, word: String, colors: Array) -> void:
     button.text = ""
-    button.custom_minimum_size = TILE_SIZE
+    var extra: float = LARGE_TEXT_EXTRA if Display.large_text else 0.0
+    var strip_height: float = STRIP_HEIGHT + extra
+    button.custom_minimum_size = TILE_SIZE + Vector2(0, extra)
     var thumb = load(SELF_PATH).new()
     thumb.size_n = int(Factory.make(index)["size"])
     thumb.rects = Factory.solution(index)
@@ -49,7 +54,9 @@ static func attach(button: Button, index: int, number: int, word: String, colors
     thumb.offset_left = MARGIN
     thumb.offset_top = MARGIN
     thumb.offset_right = -MARGIN
-    thumb.offset_bottom = -(STRIP_HEIGHT + MARGIN)
+    thumb.offset_bottom = -(strip_height + MARGIN)
+    # The picture is only paint: the tap belongs to the button under it.
+    thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
     button.add_child(thumb)
 
     var strip := Panel.new()
@@ -58,10 +65,10 @@ static func attach(button: Button, index: int, number: int, word: String, colors
     style.set_corner_radius_all(6)
     strip.add_theme_stylebox_override("panel", style)
     strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    strip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
     strip.offset_left = MARGIN
     strip.offset_right = -MARGIN
-    strip.offset_top = -STRIP_HEIGHT
+    strip.offset_top = -(strip_height + MARGIN)
     strip.offset_bottom = -MARGIN
     button.add_child(strip)
 
@@ -70,6 +77,7 @@ static func attach(button: Button, index: int, number: int, word: String, colors
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     label.add_theme_font_size_override("font_size", 16)
+    label.add_theme_constant_override("line_spacing", -2)
     label.add_theme_color_override("font_color", INK)
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

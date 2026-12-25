@@ -9,8 +9,8 @@ The promise: the rules are fair, the board is calm, and every accepted bed visib
 place. No timer, no streaks, no health or cognitive-benefit claims, and no "senior" styling.
 
 **Three adjectives:** botanical · methodical · comfortable.
-**Signature interaction:** two taps on opposite corners lay a bed. When a bed is accepted, its
-cells lift and glow in reading order, like light crossing freshly turned soil.
+**Signature interaction:** draw a bed from corner to corner while the badge counts its squares
+("3 × 2 = 6 ✓"). An accepted bed glows and is planted; a finished garden flowers.
 
 ## 2. Color tokens
 
@@ -71,9 +71,8 @@ Larger text (§ Display options) scales these sizes up by a quarter.
 
 | Role | Size | Weight | Use |
 | --- | --- | --- | --- |
-| Kicker | 16 | regular, `accent` | "SHIKAKU GARDEN / A QUIET LOGIC PUZZLE" |
-| Title | 27 | regular | "Make room for every number." |
-| Heading | 16 | regular | Garden name, size, chapter and badge lines |
+| Title | 27 | regular | Sheet and page titles: "How to play", "Garden map" |
+| Heading | 18 | regular | Two lines over the board: the garden's number, then its name and size |
 | Body | 16 | regular | Instructions, status message, progress line, daily line |
 | Caption | 16 | regular, `ink_muted` | Today's board status line; garden map instructions |
 | Button | 16 | regular | All buttons, min height 54; Reduce motion switch; Sound, Vibration and display switches copy it, so also 16 px |
@@ -83,7 +82,7 @@ Larger text (§ Display options) scales these sizes up by a quarter.
 
 - Base unit 4 px. Horizontal margin 18 px, top/bottom 22 px. Vertical rhythm 12 px.
 - Grid gap 0 px: squares touch so a finished rectangle reads as one block. Button gap 8 px. Controls stacked full-width below the board.
-- Cell size: 70 px (4×4), 61 px (5×5), 52 px (6×6), 48 px (7×7). The board sits in a 4 px garden frame. All ≥ the 48 px minimum touch target. A 7×7 board with 4 px gaps is 374 px wide, which fits a 414 px screen inside the 18 px margins.
+- Cell size: 70 px (4×4), 61 px (5×5), 52 px (6×6), 48 px (7×7), or less where the screen is narrower (47 px for 7×7 at 375 px), so the whole board always shows. The board sits in a 4 px garden frame. All ≥ the 48 px minimum touch target. A 7×7 board with 4 px gaps is 374 px wide, which fits a 414 px screen inside the 18 px margins.
 - Layout target 414×896 (portrait phone). The board is centred; a vertical scroll absorbs
   compact heights. No horizontal scroll.
 - Safe margins: content keeps 18 px from the screen edge.
@@ -102,7 +101,7 @@ Larger text (§ Display options) scales these sizes up by a quarter.
   `ink` text, placed under the controls.
 - **Status banner:** `ink` text on `bg`, 16 px, one line of current feedback. Errors use the
   words "does not"/"overlaps" so the cue reads without colour. A candidate rectangle that covers no number yet ("That area has no number yet. Stretch it to cover one.") is a neutral hint in `ink`, with no shake; only a real break (two numbers, a wrong area, an overlap or a misfit) is `error` red and shakes the cell.
-- **Header:** kicker, title, rule paragraph, the garden heading, then one muted meta line (chapter, badges and next goal joined with " • ").
+- **Header:** the garden heading and "?" (54 px). Nothing else sits above the board. The chapter, the badges and the next goal are on the garden map.
 - **Lines under the board:** the progress count, then the status line. The status line is empty unless it has a message (a selection, an error, a hint or a solve); it does not restate the rules. There is no footer note.
 
 ## 6. States
@@ -127,7 +126,8 @@ game state updates before any motion starts.
 | press | select a corner | 90 | back-out | `offset_transform_scale` 0.92 → 1 |
 | pop | undo removes a bed (its cells) | 180 | back-out | `offset_transform_scale` overshoot → 1 |
 | shake | invalid rectangle | 260 | sine in-out | `offset_transform_position` x, damped |
-| sweep | accepted bed (cells in reading order, 35 ms stagger) | 260 | sine/back-out | scale 1.08 → 1; `self_modulate` → `glow` → white |
+| settle | a new bed on the journey | 450 | linear | `glow` tint over the bed fades out |
+| sweep | accepted bed (cells in reading order, 35 ms stagger; now under the planted bed) | 260 | sine/back-out | scale 1.08 → 1; `self_modulate` → `glow` → white |
 | intro | level load and restart (16 ms stagger, capped at 420) | 220 | back/cubic out | scale, position, alpha |
 | slide | next/previous garden | 280 | cubic out | board `offset_transform_position` x ±48, alpha |
 | celebrate | garden solved | ≤ 1100 | cubic out | ≤ 22 soft tiles, freed after |
@@ -190,7 +190,7 @@ Primary band to test: 50–64, unverified.
 ```
 read garden (size, numbers, beds already placed)
   -> decide which number to close next (Hint shows where to look)
-  -> act: tap corner A, then the opposite corner B
+  -> act: drag from corner to corner, or tap two opposite corners
   -> feedback: accepted -> bed sweeps, "A good rectangle..."
                rejected -> cells shake, status names the rule (overlap, no number, wrong area)
   -> solve: every number has its bed -> celebration, "Beautifully done", badge line
@@ -198,8 +198,8 @@ read garden (size, numbers, beds already placed)
 ```
 
 Undo and Restart work at any point. Undo returns the exact previous state: the board, a pending
-first corner, and the unlocked-garden count (up to 64 steps per garden). Restart clears the
-undo history. A rejected second tap changes nothing.
+first corner, and the unlocked-garden count (up to 64 steps per garden). Restart is
+one Undo step too. A rejected rectangle changes nothing.
 
 ## Level plan
 
@@ -255,7 +255,7 @@ Estimates are **unmeasured**; they are a planning guess per board size: 4x4 abou
 
 ## Garden map, hint reasons and rule messages (2026-12-06)
 
-- **Garden map** (`scripts/garden_map.gd`, overlay in `main.gd`). A "Garden map" button in the navigation row opens a chapter page of ten tiles: Solved, Here, Open or Locked (a word on every tile, never colour alone). Tapping an unlocked tile jumps there; tapping the garden already on the board only closes the map; Close and chapter browsing never change the save. Disabled on today's board. Solved tiles carry a miniature of that garden's finished beds (`scripts/garden_thumb.gd`); open, current and locked tiles show no solution. Known gap: the last garden reads "Open" rather than "Solved" once you leave it, because solved state is inferred from the unlock count.
+- **Garden map** (`scripts/garden_map.gd`, overlay in `main.gd`). A "Garden map" button in the navigation row opens a chapter page of ten tiles: Solved, Here, Open or Locked (a word on every tile, never colour alone). Tapping an unlocked tile jumps there; tapping the garden already on the board only closes the map; Close and chapter browsing never change the save. Disabled on today's board. Solved tiles carry a miniature of that garden's finished beds (`scripts/garden_thumb.gd`); open, current and locked tiles show no solution.
 - **Hint reasons** (`scripts/hints.gd`). Each reveal hint carries `reason`: `forced` (placed beds leave one place), `only_one` (one rectangle ever fits), `strip` (area 3, 5 or 7 is a straight strip) or `fewest`. The nudge names the number and the reason, never the corners. `tests/test_hint_reasons.gd` plays all 100 gardens by hints alone: 795 steps = 586 forced, 66 only_one, 30 strip, 113 fewest.
 - **Rule messages** (`scripts/rectangle_rules.gd`). Rejections say the exact mismatch: no number, N numbers, or "covers N squares, but its number is M".
 
@@ -273,7 +273,7 @@ Estimates are **unmeasured**; they are a planning guess per board size: 4x4 abou
   `Daily.record_solve`, which feeds the streak (one missed day is forgiven). The label shows
   `Daily.status_text`. Hints on the daily board use the key `daily-YYYY-MM-DD`.
 - **Badges.** Each journey solve calls `Milestones.record` with the garden index. Badges come at 10,
-  25 and 50 solved gardens and at all 100 ("Every Board"). The line under the heading joins
+  25 and 50 solved gardens and at all 100 ("Every Board"). The line under the garden map joins
   `badges_text` and `next_text` with "  •  ", and refreshes on every solve and garden change. A new
   badge adds one line to the solve message.
 
@@ -327,6 +327,18 @@ when made == verified == count. The default run (no `--fresh`) still writes the 
 - **Fit:** never more than nine columns, so squares stay at least 44 px at the 414 px design width. Larger gardens grow taller, not smaller.
 - **Colours:** the bed fills of the garden map, each with one flower colour. Numbers always sit on a pale stone, so they never depend on the bed colour. Flowers are decoration and carry no meaning.
 - **Text while playing:** 14 words at most, not counting the status line; rules, key and "Why the last hint works" are behind "?".
+
+## One way to play (2026-12-26)
+
+**Why:** the journey is the first thing a player (and Apple's reviewer) sees, and it was the oldest screen: four blocks of text pushed a 7×7 board off a small phone, there was no "?", and it had none of the play of Big gardens.
+
+- **Board first.** Heading, "?", board, progress, status, tools. All of it fits 375×667 without scrolling, on the first and the last garden (`tests/test_help_sheet.gd`). The first view has 22 words, 56 before (labels, without buttons and the status line; budget 24). Three lines are kept for the status, so a message never moves the tools.
+- **"?"** opens the sheet of Big gardens, without the line on its three levels, and with "Why the last hint works" for the journey's own hints. Until the first move on garden 1 the status line says how to draw.
+- **The same hand.** `scripts/garden_touch.gd` lies over the squares: drag with the counting badge, a tap lifts a bed, a bed laid over others replaces them (one Undo step), two taps on corners still work, and a rejected rectangle changes nothing. The buttons underneath stay for the keyboard and for screen readers; the layer has no name and draws the focus ring for them. This replaces the plain hedge blocks described in sections 5 and 6, which stay underneath.
+- **Beds** are planted with sprouts and flower when the garden is finished (1.1 s from the top left; at once with Reduce motion). A new bed glows for 0.45 s. Two beds that touch never share a colour (`bed_paints`).
+- **Hints** stay on the board: the number is circled, or the squares of a wrong bed are marked, until the next move.
+- **Garden map.** "Solved" comes from the list of finished gardens as well as from the unlock count, so garden 100 keeps it. The tile's words sit below its picture; before, they lay over the chapter buttons and hid the picture, and a tap on the picture did nothing.
+- **Pages follow a finger that starts on a button** (`scripts/touch_scroll.gd`).
 
 ## Languages (2026-12-25)
 
