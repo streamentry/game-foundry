@@ -27,7 +27,7 @@ THIRD_PARTY = re.compile(r"\b(firebase|google-analytics|googleanalytics|gameanal
 class GodotGamesTests(unittest.TestCase):
     def test_every_godot_game_is_wired_with_a_switch(self):
         slugs = sync.all_slugs()
-        self.assertGreater(len(slugs), 80, "the game list looks wrong")
+        self.assertGreaterEqual(len(slugs), 94, "the game list looks wrong")
         broken = {slug: found for slug in slugs if (found := sync.problems(slug))}
         self.assertEqual(broken, {}, "run tools/sync_foundry_telemetry.py and add the Settings switch")
 
@@ -55,7 +55,7 @@ class GodotGamesTests(unittest.TestCase):
 
     def test_store_privacy_disclosures_match_r4(self):
         store_files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
-        self.assertGreater(len(store_files), 80, "the store metadata list looks wrong")
+        self.assertGreaterEqual(len(store_files), 85, "the store metadata list looks wrong")
         broken = {}
         for path in store_files:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -68,7 +68,7 @@ class GodotGamesTests(unittest.TestCase):
 
     def test_all_store_descriptions_disclose_telemetry(self):
         store_files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
-        self.assertGreater(len(store_files), 80, "the store metadata list looks wrong")
+        self.assertGreaterEqual(len(store_files), 85, "the store metadata list looks wrong")
         missing = []
         for store_path in store_files:
             slug = store_path.parents[2].name
@@ -127,7 +127,7 @@ class MosseloraTests(unittest.TestCase):
         self.assertIn('GameLocalization.Text("telemetry_switch")', code)
         self.assertIn("Share anonymous usage statistics", code)  # English default lives in the C# table
         locales = sorted((self.GAME / "Assets" / "Resources" / "Evergrove" / "Locales").glob("*.json"))
-        self.assertGreater(len(locales), 20)
+        self.assertGreaterEqual(len(locales), 29)
         missing = [p.name for p in locales if '"telemetry_switch"' not in p.read_text(encoding="utf-8")]
         self.assertEqual(missing, [], "the switch label needs a translation in every locale")
 
