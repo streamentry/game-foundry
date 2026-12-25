@@ -150,7 +150,9 @@ def colophon(alternates: dict[str, str] | None = None) -> str:
 
 def where(game: Game) -> str:
     devices = game.store.devices()
-    return " · ".join(devices) if devices else T.text("card.in_review")
+    if devices:
+        return " · ".join(devices)
+    return T.text("card.in_review" if game.store.submitted else "card.soon")
 
 
 def game_type(game: Game) -> str:
@@ -262,7 +264,8 @@ def generic_faq(game: Game) -> list[tuple[str, str]]:
     else:
         where_answer = f"{n} is not available to download yet."
     return [
-        (f"Is {n} free?", f"Yes. {n} is free to download and play. There are no ads, no in-app purchases and no subscription."),
+        (f"Is {n} free?", (f"Yes. {n} is free to download and play." if game.store.any_live else f"{n} will be free.")
+                          + " There are no ads, no in-app purchases and no subscription."),
         (f"Does {n} work offline?", f"Yes. {n} plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off."),
         (f"Which devices can I play {n} on?", where_answer),
         (f"Does {n} collect any data?", f"Only anonymous usage statistics, such as when the game is opened and how long a session lasts, "

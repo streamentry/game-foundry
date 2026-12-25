@@ -78,6 +78,10 @@
    "en": "In store review",
    "text": "Đang chờ cửa hàng duyệt"
   },
+  "card.soon": {
+   "en": "Coming soon",
+   "text": "Sắp ra mắt"
+  },
   "date.full": {
    "en": "{day} {month} {year}",
    "text": "{day} {month}, {year}"
@@ -1059,6 +1063,14 @@
   "game.yatzy-veranda.blurb": {
    "en": "A free, offline Yatzy dice game.",
    "text": "Trò xúc xắc Yatzy miễn phí, ngoại tuyến."
+  },
+  "game.long-acre.type": {
+   "en": "Dots and Boxes",
+   "text": "Nối điểm tạo ô"
+  },
+  "game.long-acre.blurb": {
+   "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
+   "text": "Trò chơi nối điểm tạo ô miễn phí, chơi ngoại tuyến, được vẽ như bản đồ các thửa ruộng."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",

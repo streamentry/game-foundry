@@ -78,6 +78,10 @@
    "en": "In store review",
    "text": "स्टोर समीक्षा में"
   },
+  "card.soon": {
+   "en": "Coming soon",
+   "text": "जल्द आ रहा है"
+  },
   "date.full": {
    "en": "{day} {month} {year}",
    "text": "{day} {month} {year}"
@@ -1029,6 +1033,14 @@
   "game.yatzy-veranda.blurb": {
    "en": "A free, offline Yatzy dice game.",
    "text": "मुफ़्त, ऑफ़लाइन यात्ज़ी पासे वाला गेम।"
+  },
+  "game.long-acre.type": {
+   "en": "Dots and Boxes",
+   "text": "डॉट्स एंड बॉक्सेस"
+  },
+  "game.long-acre.blurb": {
+   "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
+   "text": "एक मुफ़्त, ऑफ़लाइन डॉट्स एंड बॉक्सेस खेल, जो खेतों के नक्शे की तरह बना है।"
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",

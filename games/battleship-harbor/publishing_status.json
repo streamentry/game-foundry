@@ -3,22 +3,22 @@
   "type": "game",
   "bundle_id": "com.streamentry.battleshipharbor",
   "version": "1.1.0",
-  "build": "9",
-  "commit": "0398a037553a00bd3197d16183c4f33f2b88b1ef",
+  "build": "10",
+  "commit": "cd7a34aa37f612f8db1f864fffef3f18a52afcbb",
   "stage": "live",
   "demand_validated": false,
-  "updated_at": "2026-12-25T13:47:38+07:00",
+  "updated_at": "2026-12-25T18:20:00+07:00",
   "stores": {
     "app_store": {
-      "status": "rejected",
+      "status": "submitted",
       "published": false,
       "store_id": "6840298979",
-      "reason_code": "rejected",
-      "reason": "1.0.0 (4) was rejected under Guideline 4.3(a) Spam (2026-12-16): similar binary, metadata or concept to apps from other developers, with only minor differences. Apple adds that accounts that repeatedly submit such apps face removal from the Developer Program. 1.1.0 (9) with the new visuals was uploaded on 2026-12-25 and Apple processed it (VALID). It is NOT submitted, and App Store Connect still shows REJECTED. Not checked: simulator or device run, player test, VoiceOver, native review of translations, similarity of the art to other work, side-by-side runs against rivals, a statistics send from a real iPhone. The discovery release check fails (no measured demand or native review).",
-      "next_action": "Before submitting: read the App Privacy label in App Store Connect; it must say Device ID and Product Interaction, analytics, not linked, no tracking. Confirm the Apple-only encryption answer. Then submit 1.1.0 (9); the old rejected review submission is still open (UNRESOLVED_ISSUES). The record of 2026-12-24 said to wait for Apple's answer on Quiet Shot first; on 2026-12-25 Quiet Shot was still WAITING_FOR_REVIEW.",
+      "reason_code": null,
+      "reason": "Resubmitted on 2026-12-25 at 18:10 (UTC+7) after the 4.3(a) rejection of 2026-12-16: version 1.1.0 (10), built from main at cd7a34aa, with new visuals (painted ships, paper chart, fleet tray), 150 boards instead of 6, new English listing and four new pictures. Sent through storekit after asc_submit.py --cancel withdrew the old rejected submission; App Store Connect reads WAITING_FOR_REVIEW, release type AFTER_APPROVAL, submission 578c1005. App Privacy was corrected the same day (Device ID, Product Interaction; Analytics; not linked; no tracking). Not live in this version. Not checked: simulator or device, player test, native translation review.",
+      "next_action": "Read Apple's answer.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-25T13:47:38+07:00"
+      "checked_at": "2026-12-25T18:10:00+07:00"
     },
     "google_play": {
       "status": "live",

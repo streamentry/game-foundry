@@ -53,6 +53,7 @@ class Shot:
 class Store:
     apple: dict
     play: dict
+    submitted: bool = True  # False only when store_live.json says the game was never sent for review
 
     @property
     def apple_live(self) -> bool:
@@ -170,7 +171,8 @@ def load_games(categories: list[Category], shots: dict[str, tuple[Shot, ...]] | 
             entry = live.get(slug, {"apple": {"live": False}, "play": {"live": False}})
             games[slug] = Game(slug=slug, name=project_name(slug), category=category.key,
                                content=content, store_copy=copy.get("apple", {}),
-                               store=Store(apple=entry["apple"], play=entry["play"]),
+                               store=Store(apple=entry["apple"], play=entry["play"],
+                                           submitted=entry.get("submitted", True)),
                                shots=(shots or {}).get(slug, ()))
     return games
 
