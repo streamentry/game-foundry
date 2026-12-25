@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class StoreI18nLimitsTests(unittest.TestCase):
     def test_all_localized_store_files_pass_platform_limits(self):
         files = sorted((ROOT / "games").glob("*/docs/store/i18n/*.json"))
-        self.assertGreater(len(files), 4000)
+        self.assertGreater(len(files), 4400)
         issues = []
         for path in files:
             slug = path.parents[3].name
@@ -20,12 +20,20 @@ class StoreI18nLimitsTests(unittest.TestCase):
                 parts = [p.strip().casefold() for p in kw.split(",") if p.strip()]
                 if len(parts) != len(set(parts)):
                     issues.append(f"{slug}/{path.name}: duplicate keyword phrase")
+            if len(data.get("name") or "") > 30:
+                issues.append(f"{slug}/{path.name}: name > 30 chars")
+            if len(data.get("title") or "") > 30:
+                issues.append(f"{slug}/{path.name}: title > 30 chars")
             if len(data.get("subtitle") or "") > 30:
                 issues.append(f"{slug}/{path.name}: subtitle > 30 chars")
+            if len(data.get("promotional_text") or "") > 170:
+                issues.append(f"{slug}/{path.name}: promotional_text > 170 chars")
             if len(data.get("short_description") or "") > 80:
                 issues.append(f"{slug}/{path.name}: short_description > 80 chars")
             if len(data.get("description") or "") > 4000:
                 issues.append(f"{slug}/{path.name}: description > 4000 chars")
+            if len(data.get("release_notes") or "") > 4000:
+                issues.append(f"{slug}/{path.name}: release_notes > 4000 chars")
         self.assertEqual(issues, [])
 
 
