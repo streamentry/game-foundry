@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 COPY = json.loads((Path(__file__).parent / "store_copy.json").read_text())
 SITE = "https://runlumi.app/games"
 # Owner decision 2026-12-19: first-party usage telemetry, on by default, switch in Settings.
-PRIVACY = ("Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. "
-           "Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, "
+PRIVACY = ("Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. "
+           "Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, "
            "encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.")
 LIMITS = {"name": 30, "subtitle": 30, "short_description": 80, "promotional_text": 170, "description": 4000}
 
