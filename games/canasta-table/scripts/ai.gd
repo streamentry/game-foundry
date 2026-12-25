@@ -53,6 +53,8 @@ static func _greedy(st: Dictionary, who: int) -> Array:
 			sizes[r] = [3, 1]
 	var open_ranks: Array = sizes.keys()
 	open_ranks.sort_custom(func(a: int, b: int) -> bool: return sizes[a][0] > sizes[b][0] or (sizes[a][0] == sizes[b][0] and a < b))
+	if R.is_foot(st) and not R.has_clean(st, who):
+		open_ranks.erase(_clean_hope(open_ranks, sizes))
 	for r in open_ranks:
 		var s: Array = sizes[r]
 		var need: int = R.CANASTA - int(s[0])
@@ -63,6 +65,35 @@ static func _greedy(st: Dictionary, who: int) -> Array:
 			s[0] += need
 			s[1] += need
 	return actions
+
+
+## Going out in Hand and Foot needs a clean canasta, so the longest group without wild
+## cards is left alone until there is one. -1 when a clean canasta is already being laid
+## or no group is clean.
+static func _clean_hope(ranks: Array, sizes: Dictionary) -> int:
+	for r in ranks:
+		if int(sizes[r][1]) == 0:
+			return -1 if int(sizes[r][0]) >= R.CANASTA else r
+	return -1
+
+
+## Lays everything sensible, again after a foot is picked up. {state, laid}.
+static func lay_all(st: Dictionary, who: int) -> Dictionary:
+	var cur := st
+	var laid := false
+	for _i in 4:
+		if cur["phase"] != "play" or cur["turn"] != who:
+			break
+		var plan := plan_melds(cur, who)
+		var res := apply_plan(cur, who, plan)
+		if plan.is_empty() or not res["ok"]:
+			break
+		var had_foot := R.foot_waiting(cur, who)
+		cur = res["state"]
+		laid = true
+		if had_foot == R.foot_waiting(cur, who):
+			break
+	return {"state": cur, "laid": laid}
 
 
 ## The melds to lay this turn so that the turn can end legally (opening minimum met,
@@ -161,11 +192,13 @@ static func hint_draw(st: Dictionary, who: int) -> Dictionary:
 					"why": "Take the pile: the %s %s." % [R.name_of(top), how]}
 			return {"from": "stock", "cards": [],
 				"why": "Taking the pile would not reach the %d-point opening. Draw from the stock." % int(st["open_need"])}
+		else:
+			return {"from": "stock", "cards": [], "why": "%s Draw from the stock." % t["why"]}
 	return {"from": "stock", "cards": [], "why": "%s Draw from the stock." % opt["why"]}
 
 
 ## The next move once you have drawn: a meld, or the discard.
-## {kind: "meld"|"discard", cards, rank, why}.
+## {kind: "meld"|"discard"|"undo", cards, rank, why}. "undo": no discard is legal.
 static func hint_play(st: Dictionary, who: int) -> Dictionary:
 	var plan := plan_melds(st, who)
 	if not plan.is_empty():
@@ -185,6 +218,8 @@ static func hint_play(st: Dictionary, who: int) -> Dictionary:
 				why = "Meld %s: that starts your game, which needs %d points." % [_list(cards), int(st["open_need"])]
 		return {"kind": "meld", "cards": cards, "rank": r, "why": why}
 	var card := choose_discard(st, who)
+	if card < 0:
+		return {"kind": "undo", "cards": [], "rank": -1, "why": "%s Nothing more can be laid, so Undo and keep those cards for now." % R.stuck_reason(st)}
 	var why := "Discard the %s: you need it least." % R.name_of(card)
 	if R.is_black3(card):
 		why = "Discard the %s: it cannot be melded and it blocks the pile." % R.name_of(card)

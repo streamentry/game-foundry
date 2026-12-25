@@ -2,7 +2,9 @@
 
 > **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
-Skills loaded for this build: `gamedev:card-game`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:game-ai`, `gamedev:godot-gdscript-headless-testing`.
+Skills loaded for 1.1.0 (2026-12-25): `gamedev:card-game`, `gamedev:game-ui-ux`.
+
+Skills loaded for the first build: `gamedev:card-game`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:game-ai`, `gamedev:godot-gdscript-headless-testing`.
 
 ## Why this game exists
 A calm, offline, ad-free, no-timer game of classic two-player Canasta against a simple computer opponent, for adults 40+ who already know the game. This is a hypothesis to test with players, not proven demand; no discovery entry or store listing exists yet (see AGENTS.md before registering one). The player job: a relaxed hand of canasta on the sofa, with undo inside your own turn, hints that show the move and say why, and the frozen-pile rules written down in the "?" sheet instead of argued about.
@@ -29,6 +31,14 @@ Rules as built, all of them also in the "?" sheet and README:
 - The pile: a black 3 or a wild card on top blocks it. A wild card inside the pile, or having no melds yet, freezes it: you need two natural cards that match the top card. An unfrozen pile can also be taken with one natural plus one wild card, or by adding the top card to your own group of that rank. The whole pile joins your hand.
 - Going out needs a canasta; out scores 100. Without one you must keep two cards in hand, so the last card is never stuck. No concealed-hand bonus.
 - Cards left in hand count against you (joker 50, 2 and ace 20, 8 to king 10, 3 to 7 five). The game goes to 5,000; "One hand only" in the menu plays a single hand and the higher score wins. When the stock runs out the hand goes on only if the next player has already opened and can take the pile; otherwise it ends with no going-out bonus.
+
+## Hand and Foot (1.1.0)
+Audience: people who search for "hand and foot card game" and know it from the kitchen table. Their complaints about the leading app are deals that feel rigged and coins that run out (`docs/research/aso-daily/20261225.md`). Ours has neither, and says plainly what you still need.
+- **Signature interaction: the going-out strip.** Three marks sit where the opening gauge was: a face-down card (your foot), a filled crown (a clean canasta), an outlined crown (a dirty canasta). Each has an empty ring, then a check in a filled disc. It replaces "why can't I go out?" with a glance.
+- **Choosing the game.** Before the first move of a new game one button beside Hint offers the other game; it leaves once play starts. The menu always offers it. The game you leave is kept.
+- **The foot** is a second card back beside the computer's hand; yours is the first mark of the strip.
+- The snowflake stays lit in this game, because the pile always needs two natural cards; when the top card blocks the pile only the block mark shows.
+- Rules: see README.
 
 ## Retention (ethical)
 A running game score and "games won of played" in the menu. A quiet table ledger sits under it: hands played, canastas made and your best hand, kept on this device only and never reset by New game. No streaks, daily pressure, currency, energy, notifications or ads.
@@ -80,6 +90,9 @@ Short, plain, adult. The status line holds at most 10 words ("Your turn: draw or
 ## Known limits
 - The computer is simple and beatable: it takes the pile whenever it legally can and can still open, melds everything it can, and throws the card it needs least (black 3s first, wild cards last). It does not track your discards or count cards.
 - House rules differ from some published Canasta rules: black 3s cannot be melded (so no "go out with black 3s"), no concealed-hand bonus, going out needs only one canasta, the opening minimum counts every card laid in the turn, and a canasta takes no more wild cards.
+- Cards are still the kit's drawn faces (index and one large pip). The founder's real-deck rule (2026-12-20) is not met: the shared deck library is not built and its licence check is open.
+- No return nudges: no game has a native notification bridge.
+- In-game text is English only.
 - Hints are the computer's own plan for your hand; they are sensible, not optimal.
 - Undoing your draw does not restore the computer-turn marks.
 - Not tested on a real device or with players. Age fit is not validated.

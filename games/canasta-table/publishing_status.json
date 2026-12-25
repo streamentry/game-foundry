@@ -1,0 +1,35 @@
+{
+  "product": "Canasta Table",
+  "type": "game",
+  "bundle_id": "com.streamentry.canastatable",
+  "version": "1.1.0",
+  "build": "2",
+  "commit": null,
+  "stage": "built",
+  "demand_validated": false,
+  "updated_at": "2026-12-26T01:00:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "not_submitted",
+      "published": false,
+      "store_id": "6846770148",
+      "reason_code": "owner_action",
+      "reason": "1.0.0 (1) is live and was declared Data Not Collected. 1.1.0 is the first Canasta build with usage statistics, so App Privacy must change before it is submitted, and only a signed-in owner can do that. Not checked: any device or simulator, players, native review of translations.",
+      "next_action": "Owner: sign in to App Store Connect and publish App Privacy (Product Interaction, Device ID, Coarse Location; analytics; not linked; no tracking). Then run asc_submit.py for 1.1.0 (2).",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": "2026-12-26T00:40:00+07:00"
+    },
+    "google_play": {
+      "status": "not_started",
+      "published": false,
+      "store_id": "com.streamentry.canastatable",
+      "reason_code": "in_progress",
+      "reason": "Play app 4972382909744519695 is an empty draft made by another task on 2026-12-25. That task built a 1.0.0 bundle (code 1), which has the fault that stops the computer's turn.",
+      "next_action": "Use the 1.1.0 bundle (code 2) for the first Play release, not code 1.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-25T00:00:00+07:00"
+    }
+  }
+}

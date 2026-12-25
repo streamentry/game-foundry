@@ -13,6 +13,12 @@ const Look = preload("res://scripts/kit/skin.gd")
 const Card = preload("res://scripts/canasta_card.gd")
 const Board = preload("res://scripts/board.gd")
 const Sheets = preload("res://scripts/sheets.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+
+## Raise with every store release (1.0.0 was 1, 1.1.0 is 2, as the build number): the system
+## review request is made at most once per release.
+const RELEASE := 2
+const REST_S := 2.5
 
 const FELT := Color("#0F4630")
 const FELT_DEEP := Color("#082A1C")
@@ -52,6 +58,9 @@ var busy := false
 var reduced_motion := false
 var four_colour := false
 var one_hand := false
+var mode := R.CLASSIC  # "classic" or "foot" (Hand and Foot)
+var round_no := 1  # Hand and Foot: 1 to 4
+var parked: Dictionary = {}  # the other mode's unfinished game, so switching loses nothing
 var instant := false
 var games_played := 0
 var games_won := 0
@@ -59,6 +68,8 @@ var stats: Dictionary = {"hands": 0, "canastas": 0, "best_hand": 0}  # the table
 var ledger_done := false  # this hand is already in the ledger (not saved)
 var opp_anchor := Vector2.ZERO
 var pending: Variant = null
+var review := ReviewBridge.new()
+var foot_next := false  # your last discard picked up your foot: say so on your next turn (not saved)
 var ai_changed: Array = []  # ranks of computer groups it laid or grew on its last turn (not saved)
 var ai_threw := -1  # the card the computer discarded on its last turn (not saved)
 
@@ -82,6 +93,7 @@ var help_btn: Button
 var menu_btn: Button
 var undo_btn: Button
 var hint_btn: Button
+var mode_btn: Button
 var meld_btn: Button
 var key_btn: Button
 
@@ -91,6 +103,7 @@ func _ready() -> void:
 	instant = DisplayServer.get_name() == "headless"
 	_fonts()
 	_load()
+	review.load_state()
 	motion.reduced_motion = reduced_motion
 	board = Board.new(self)
 	sheets = Sheets.new(self)
@@ -103,6 +116,10 @@ func _ready() -> void:
 		start_hand(hand_no)
 	pending = null
 	_layout()
+	_resume()
+
+
+func _resume() -> void:
 	if st["phase"] == "over":
 		sheets.show_hand_end.call_deferred()
 	elif st["turn"] == 1:
@@ -146,6 +163,9 @@ func _load() -> void:
 	games_played = _int_or(s.get("games_played"), 0, 1000000, 0)
 	games_won = _int_or(s.get("games_won"), 0, games_played, 0)
 	stats = _load_stats(s.get("stats"))
+	mode = R.FOOT if s.get("mode") is String and s["mode"] == R.FOOT else R.CLASSIC
+	round_no = _int_or(s.get("round"), 1, R.ROUNDS, 1)
+	parked = s["parked"] if s.get("parked") is Dictionary else {}
 	pending = s.get("game")
 
 
@@ -166,7 +186,7 @@ func snapshot() -> Dictionary:
 
 
 func _restore(g: Dictionary) -> bool:
-	if not R.valid(g.get("state")):
+	if not R.valid(g.get("state")) or str(g["state"].get("mode", R.CLASSIC)) != mode:
 		return false
 	st = R.normalised(g["state"])
 	hand_no = int(st["number"]) if int(st["number"]) >= 1 else hand_no
@@ -191,7 +211,41 @@ func _restore(g: Dictionary) -> bool:
 func persist() -> void:
 	save_data({"hand_no": hand_no, "scores": scores, "coach": coach_step, "reduced_motion": reduced_motion,
 		"four_colour": four_colour, "one_hand": one_hand, "games_played": games_played, "games_won": games_won,
-		"stats": stats, "game": snapshot()})
+		"stats": stats, "mode": mode, "round": round_no, "parked": parked, "game": snapshot()})
+
+
+# ── Classic Canasta and Hand and Foot ───────────────────────────────────────
+## Switches the game played. The game being left is kept and comes back when you return.
+func set_mode(m: String) -> void:
+	if m == mode or not m in [R.CLASSIC, R.FOOT]:
+		return
+	sheets.close_sheets()
+	parked[mode] = {"hand_no": hand_no, "scores": scores, "round": round_no, "game": snapshot().duplicate(true)}
+	mode = m
+	busy = false
+	foot_next = false
+	var slot: Variant = parked.get(m)
+	parked.erase(m)
+	if slot is Dictionary:
+		hand_no = _int_or(slot.get("hand_no"), 1, 999999, 1)
+		round_no = _int_or(slot.get("round"), 1, R.ROUNDS, 1)
+		var sc: Variant = slot.get("scores")
+		scores = [_int_or(sc[0], -99999, 999999, 0), _int_or(sc[1], -99999, 999999, 0)] if sc is Array and sc.size() == 2 else [0, 0]
+		if slot.get("game") is Dictionary and _restore(slot["game"]):
+			persist()
+			render()
+			_resume()
+			return
+	scores = [0, 0]
+	round_no = 1
+	start_hand(1)
+
+
+## Nothing has happened yet in this game, so the other game is offered beside Hint.
+func untouched() -> bool:
+	return my_turn() and st["phase"] == "draw" and undo_stack.is_empty() and scores == [0, 0] and round_no == 1 \
+		and (st["melds"][0] as Array).is_empty() and (st["melds"][1] as Array).is_empty() and (st["discard"] as Array).size() <= 2 \
+		and (st["hands"][0] as Array).size() == (R.FOOT_HAND if mode == R.FOOT else R.HAND)
 
 
 func save_data(v: Dictionary) -> bool:
@@ -319,6 +373,11 @@ func _build() -> void:
 		motion.press(hint_btn)
 		hint())
 	actions.add_child(hint_btn)
+	mode_btn = _ghost("Hand and Foot", "Play Hand and Foot", 140)
+	mode_btn.pressed.connect(func() -> void:
+		motion.press(mode_btn)
+		set_mode(R.CLASSIC if mode == R.FOOT else R.FOOT))
+	actions.add_child(mode_btn)
 	meld_btn = _key_button("Meld", "Meld the lifted cards", 84)
 	meld_btn.pressed.connect(func() -> void:
 		motion.press(meld_btn)
@@ -373,13 +432,14 @@ func _clear_ai_marks() -> void:
 func start_hand(n: int) -> void:
 	sheets.close_sheets()
 	hand_no = clampi(n, 1, 999999)
-	st = R.deal(hand_no, scores)
+	st = R.deal(hand_no, scores, mode, round_no)
 	undo_stack.clear()
 	_clear_marks()
 	_clear_ai_marks()
 	why_text = ""
 	note = ""
 	busy = false
+	foot_next = false
 	ledger_done = false
 	persist()
 	render()
@@ -390,6 +450,7 @@ func start_hand(n: int) -> void:
 func new_game() -> void:
 	sheets.close_sheets()
 	scores = [0, 0]
+	round_no = 1
 	start_hand(hand_no + 1)
 
 
@@ -400,6 +461,8 @@ func game_result() -> int:
 	if one_hand:
 		var p: Array = st["result"]["points"]
 		return 0 if p[0] > p[1] else (1 if p[1] > p[0] else 2)
+	if mode == R.FOOT:
+		return R.rounds_winner(scores, round_no)
 	return R.match_winner(scores)
 
 
@@ -407,6 +470,7 @@ func next_hand() -> void:
 	if game_result() >= 0:
 		new_game()
 	else:
+		round_no = mini(round_no + 1, R.ROUNDS) if mode == R.FOOT else 1
 		start_hand(hand_no + 1)
 
 
@@ -466,6 +530,10 @@ func tap_stock() -> void:
 	note = red_note.strip_edges()
 	coach_step = maxi(coach_step, 1)
 	Feedback.play("place", self)
+	if st["phase"] == "over":
+		undo_stack.clear()
+		_end_hand()
+		return
 	persist()
 	render()
 
@@ -484,12 +552,19 @@ func tap_discard() -> void:
 			_refuse(res["why"])
 			return
 		_push_undo()
+		var had_foot := R.foot_waiting(st, 0)
 		st = res["state"]
 		_clear_marks()
 		_clear_ai_marks()
-		note = "You took the pile."
+		note = "You took %d cards." % int(st["taken"]) if mode == R.FOOT else "You took the pile."
+		if had_foot and not R.foot_waiting(st, 0):
+			note = "You picked up your foot."
 		coach_step = maxi(coach_step, 1)
 		Feedback.play("place", self)
+		if st["phase"] == "over":
+			undo_stack.clear()
+			_end_hand()
+			return
 		persist()
 		render()
 		return
@@ -548,15 +623,18 @@ func meld(rank_hint: int = -1) -> void:
 	if sel.is_empty():
 		_refuse("Lift the cards to meld first.")
 		return
-	var res := R.try_meld(st, 0, sel, rank_hint)
+	var res := R.try_meld(st, 0, sel, rank_hint if rank_hint >= 0 else hint_rank)
 	if not res["ok"]:
 		_refuse(res["why"], sel[0])
 		return
 	var canastas_before := R.canasta_count(st, 0)
+	var foot_before := R.foot_waiting(st, 0)
 	_push_undo()
 	st = res["state"]
 	_clear_marks()
 	note = ""
+	if foot_before and not R.foot_waiting(st, 0):
+		note = "You picked up your foot."
 	coach_step = COACH.size() if coach_step >= 2 else coach_step
 	persist()
 	if st["phase"] == "over":
@@ -567,7 +645,7 @@ func meld(rank_hint: int = -1) -> void:
 	Feedback.play("chime" if made else "place", self)
 	render()
 	if made:
-		note = "Canasta."
+		note = "Canasta, and you picked up your foot." if note != "" else "Canasta."
 		render()
 		if not reduced_motion:
 			motion.celebrate(fx_layer, board.root.get_global_rect().get_center(), [BRASS, ON_FELT, SLOT_EDGE])
@@ -589,6 +667,7 @@ func _discard(c: int) -> void:
 	if why != "":
 		_refuse(why, c)
 		return
+	foot_next = R.foot_waiting(st, 0) and (st["hands"][0] as Array).size() == 1
 	st = R.discard(st, 0, c)
 	undo_stack.clear()
 	_clear_marks()
@@ -613,8 +692,17 @@ func _end_hand() -> void:
 	_tally_hand()
 	busy = false
 	persist()
+	review.record_completion(maxi(int(stats["hands"]), review.completions() + 1))
 	render()
 	sheets.show_hand_end.call_deferred()
+	if not instant and is_inside_tree():
+		get_tree().create_timer(REST_S).timeout.connect(at_rest)
+
+
+## A finished hand is saved and its result is on screen: the one pause where the system review
+## request may appear. The bridge decides; without the native plugin it does nothing.
+func at_rest() -> void:
+	review.maybe_request_review(RELEASE, not busy and not st.is_empty() and st["phase"] == "over")
 
 
 ## Adds this finished hand to the ledger once. Runs before persist() so the save carries it.
@@ -655,14 +743,10 @@ func _ai_play() -> void:
 			took_pile = true
 	if not took_pile:
 		st = R.draw_stock(st, 1)
-	var plan := AI.plan_melds(st, 1)
-	var laid := false
 	var counts_before := _rank_counts(st["melds"][1])
-	if not plan.is_empty():
-		var res := AI.apply_plan(st, 1, plan)
-		if res["ok"]:
-			st = res["state"]
-			laid = true
+	var lay := AI.lay_all(st, 1)
+	st = lay["state"]
+	var laid: bool = lay["laid"]
 	ai_changed = _grown_ranks(counts_before, st["melds"][1])
 	if st["phase"] == "over":
 		note = ""
@@ -679,7 +763,8 @@ func _ai_play() -> void:
 	st = R.discard(st, 1, card)
 	ai_threw = card
 	board.spawn[card] = opp_anchor
-	note = said
+	note = "You picked up your foot. Your turn." if foot_next else said
+	foot_next = false
 	busy = false
 	Feedback.play("place", self)
 	if st["phase"] == "over":
@@ -728,6 +813,11 @@ func hint() -> void:
 				hint_rank = int(h["rank"])
 		else:
 			hint_cards = h["cards"]
+		if h["kind"] == "undo":
+			note = "Undo: this turn cannot be finished."
+			Feedback.play("tap", self)
+			render()
+			return
 	note = ""
 	Feedback.play("tap", self)
 	render()
@@ -760,7 +850,7 @@ func status_text() -> String:
 	if not hint_cards.is_empty():
 		return "Try the lit card."
 	if st["phase"] == "draw":
-		return "Your turn: draw or take the pile."
+		return "Your turn: draw two or take the pile." if mode == R.FOOT else "Your turn: draw or take the pile."
 	if not sel.is_empty() and hint_rank >= 0:
 		return "Tap Meld to add the lifted cards."
 	if int(st["open_need"]) > 0 and int(st["laid"]) > 0 and not R.opening_ok(st):
@@ -772,10 +862,20 @@ func status_text() -> String:
 	return "Meld if you can, then discard."
 
 
+func next_label() -> String:
+	return "Next round" if mode == R.FOOT else "Next hand"
+
+
 func render() -> void:
 	if not is_inside_tree() or board == null or board.root == null or status == null or st.is_empty():
 		return
-	title_sub.text = "One hand" if one_hand else "Hand %d · first to %d" % [hand_no, R.TARGET]
+	if mode == R.FOOT:
+		title_sub.text = "Hand and Foot" if one_hand else "Hand and Foot · round %d of %d" % [round_no, R.ROUNDS]
+	else:
+		title_sub.text = "One hand" if one_hand else "Hand %d · first to %d" % [hand_no, R.TARGET]
+	mode_btn.visible = untouched()
+	mode_btn.text = "Classic Canasta" if mode == R.FOOT else "Hand and Foot"
+	mode_btn.accessibility_name = "Play " + mode_btn.text
 	status.text = status_text()
 	undo_btn.disabled = not can_undo()
 	hint_btn.disabled = not my_turn()
@@ -783,7 +883,7 @@ func render() -> void:
 	var playing: bool = my_turn() and st["phase"] == "play"
 	meld_btn.visible = playing and not sel.is_empty()
 	key_btn.visible = over or playing
-	key_btn.text = ("New game" if game_result() >= 0 else "Next hand") if over else "Discard"
+	key_btn.text = ("New game" if game_result() >= 0 else next_label()) if over else "Discard"
 	key_btn.accessibility_name = key_btn.text
 	key_btn.disabled = playing and sel.size() != 1
 	board.place_all()
@@ -809,6 +909,8 @@ func qa_reset(seed_no: int) -> void:
 	instant = true
 	scores = [0, 0]
 	coach_step = COACH.size()
+	mode = R.CLASSIC
+	round_no = 1
 	start_hand(seed_no if seed_no % 2 == 1 else seed_no + 1)
 
 
@@ -847,14 +949,14 @@ func _qa_pick(codes: String, used: Dictionary) -> Array:
 	var out: Array = []
 	for code in codes.split(" ", false):
 		var found := -1
-		for deck in 2:
+		for deck in 3:
 			var c: int
 			if code == "JK":
-				c = R.JOKER0 + deck * 2
+				c = (R.JOKER0 if deck < 2 else R.JOKER_EXTRA) + (deck % 2) * 2
 				if used.has(c):
 					c += 1
 			else:
-				c = deck * 52 + R.SUITS.find(code.right(1)) * 13 + R.RANKS.find(code.left(code.length() - 1))
+				c = (deck * 52 if deck < 2 else R.DECK3) + R.SUITS.find(code.right(1)) * 13 + R.RANKS.find(code.left(code.length() - 1))
 			if not used.has(c):
 				found = c
 				break
@@ -887,7 +989,44 @@ func _qa_table(phase: String = "play") -> void:
 		"melds": [[{"rank": 12, "cards": mine}, {"rank": 8, "cards": nines}, {"rank": 4, "cards": fives}],
 			[{"rank": 11, "cards": theirs_q}, {"rank": 6, "cards": theirs_7}, {"rank": 0, "cards": theirs_a}]],
 		"stock": rest, "discard": pile, "turn": 0, "phase": phase, "taken": 0, "laid": 0, "open_need": 0,
-		"mins": [50, 50], "result": {}, "number": hand_no}
+		"mins": [50, 50], "result": {}, "number": hand_no, "mode": R.CLASSIC, "feet": [[], []]}
+	mode = R.CLASSIC
+	round_no = 1
+	undo_stack.clear()
+	_clear_marks()
+	ledger_done = false
+	scores = [1240, 980]
+
+
+## A Hand and Foot round built by hand. `stage` 0: the foot still face down, one group from
+## picking it up. 1: playing from the foot with both canastas made.
+func _qa_foot_table(stage: int = 0) -> void:
+	var used := {}
+	var kings := _qa_pick("KS KH KD KC KS KH KD", used)
+	var nines := _qa_pick("9C 9D 9H 9S 9C 2D JK" if stage == 1 else "9C 9D 9H 2D", used)
+	var fives := _qa_pick("5S 5H 5C", used)
+	var theirs_q := _qa_pick("QC QD QH QS 2S", used)
+	var theirs_7 := _qa_pick("7S 7H 7C", used)
+	var hand := _qa_pick("JC JD JH 8C 8S 4S" if stage == 0 else "10S 10H JC JD 6S", used)
+	var opp_hand := _qa_pick("4C 4D 5D 9S QD JH 10C 8H", used)
+	var pile := _qa_pick("6C 10D 7D 4H 8D 10C 6H 8H", used)
+	var reds := _qa_pick("3H", used)
+	var spare: Array = []
+	for c in R.FOOT_CARDS:
+		if not used.has(c) and not R.is_red3(c):
+			spare.append(c)
+	var feet: Array = [spare.slice(0, 11) if stage == 0 else [], spare.slice(11, 22)]
+	var rest: Array = []
+	for c in R.FOOT_CARDS:
+		if not used.has(c) and not c in feet[0] and not c in feet[1]:
+			rest.append(c)
+	mode = R.FOOT
+	round_no = 2
+	st = {"hands": [hand, opp_hand], "reds": [reds, []],
+		"melds": [[{"rank": 12, "cards": kings}, {"rank": 8, "cards": nines}, {"rank": 4, "cards": fives}],
+			[{"rank": 11, "cards": theirs_q}, {"rank": 6, "cards": theirs_7}]],
+		"stock": rest, "discard": pile, "turn": 0, "phase": "play", "taken": 0, "laid": 0, "open_need": 0,
+		"mins": [90, 90], "result": {}, "number": hand_no, "mode": R.FOOT, "feet": feet}
 	undo_stack.clear()
 	_clear_marks()
 	ledger_done = false
@@ -928,6 +1067,29 @@ func qa_mode(mode: String) -> void:
 			sheets.open_menu()
 		"out":
 			_qa_table()
+			_qa_one_card()
+		"foot":
+			_qa_foot_table(0)
+			hint()
+		"foot_ready":
+			_qa_foot_table(1)
+		"foot_launch":
+			qa_reset(1)
+			set_mode(R.FOOT)
+		"foot_mid":
+			qa_reset(1)
+			set_mode(R.FOOT)
+			qa_play_moves(7)
+			render()
+		"foot_help":
+			_qa_foot_table(0)
+			hint()
+			sheets.open_help()
+		"foot_menu":
+			_qa_foot_table(0)
+			sheets.open_menu()
+		"foot_out":
+			_qa_foot_table(1)
 			_qa_one_card()
 		"win":
 			_qa_table()

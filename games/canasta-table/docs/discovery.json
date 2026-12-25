@@ -2,7 +2,7 @@
   "schema_version": 1,
   "game_slug": "canasta-table",
   "stage": "draft",
-  "player_job": "Play Canasta Table offline against the computer with unlimited undo and hints that explain themselves, with no ads, account or timer.",
+  "player_job": "Play Hand and Foot or classic Canasta offline against the computer, with a visible list of what is still needed to go out, hints that say why, and no ads, coins, account or timer.",
   "distinctness": "Canasta Table is a single-player card game with its own rules engine, board, palette and layout, distinct from the other games in this catalog.",
   "stop_test": "If the app is not in the US App Store top 10 for 'canasta offline' within 30 days of going live, or brings fewer than 300 installs in 60 days, stop investing.",
   "intents": [
@@ -12,15 +12,16 @@
       "locale": "en-US",
       "primary_query": "canasta offline",
       "secondary_queries": [
-        "canasta",
+        "hand and foot card game",
+        "canasta hand and foot",
         "canasta no ads"
       ],
       "evidence": {
         "status": "observed",
-        "source": "iTunes Search API top 10; docs/research/offline-aso-keyword-scan-2026-12-13.csv",
-        "observed_on": "2026-12-13",
-        "metric": "top-10 rating counts for the query",
-        "value": "see scan CSV",
+        "source": "iTunes Search API, U.S., top 200 per term; docs/research/aso-daily/20261225.md",
+        "observed_on": "2026-12-25",
+        "metric": "our rank and top-10 rating counts",
+        "value": "rank 9 for 'canasta offline'; not in 170 results for 'hand and foot offline', where 8 of the top 10 have under 2,000 ratings",
         "coverage": "US App Store only; no popularity, install or MAU data",
         "competitor_audit": "see scan CSV row",
         "gap": "whether a calm ad-free offline app can rank is the thing being tested"
@@ -38,17 +39,18 @@
       "locale": "en-US",
       "primary_query": "canasta offline",
       "secondary_queries": [
-        "canasta",
+        "hand and foot card game",
+        "canasta hand and foot",
         "canasta no ads"
       ],
       "evidence": {
-        "status": "unknown",
-        "source": "not yet read",
-        "observed_on": "",
-        "metric": "",
-        "value": null,
-        "coverage": "",
-        "competitor_audit": "",
+        "status": "observed",
+        "source": "Google Play web search 'hand and foot canasta offline' and 'canasta offline', en-US/US, signed state unknown; docs/research/aso-daily/20261225.md",
+        "observed_on": "2026-12-25",
+        "metric": "titles and star ratings shown",
+        "value": "about 20 titles carry Hand and Foot; most show no star rating",
+        "coverage": "one read; no install, popularity or rank data for us",
+        "competitor_audit": "see run log",
         "gap": "unknown"
       },
       "metadata_file": "games/canasta-table/docs/store/en-US.json",
@@ -66,7 +68,7 @@
       "test_evidence": "tools/run_game_tests.sh games/canasta-table"
     },
     {
-      "claim": "Computer opponent at three levels with unlimited undo",
+      "claim": "Computer opponent, and unlimited undo inside your own turn",
       "build_evidence": "games/canasta-table/scripts/rules.gd",
       "test_evidence": "games/canasta-table/tests/test_rules.gd"
     },
@@ -74,6 +76,26 @@
       "claim": "Undo, hints and a reason for each hint",
       "build_evidence": "games/canasta-table/scripts/main.gd, sheets.gd",
       "test_evidence": "games/canasta-table/tests/test_scene.gd, test_help_sheet.gd"
+    },
+    {
+      "claim": "Hand and Foot: three decks, 11 + 11 cards, four rounds",
+      "build_evidence": "games/canasta-table/scripts/rules.gd",
+      "test_evidence": "games/canasta-table/tests/test_foot_rules.gd, test_foot_scene.gd"
+    },
+    {
+      "claim": "A checklist shows what you still need to go out",
+      "build_evidence": "games/canasta-table/scripts/goal_strip.gd",
+      "test_evidence": "games/canasta-table/tests/test_foot_scene.gd"
+    },
+    {
+      "claim": "A plain shuffle, and the computer never looks at your cards",
+      "build_evidence": "games/canasta-table/scripts/rules.gd (deal), ai.gd",
+      "test_evidence": "games/canasta-table/tests/test_foot_rules.gd (_fair: swapped seats give swapped scores)"
+    },
+    {
+      "claim": "Each game waits where you left it",
+      "build_evidence": "games/canasta-table/scripts/main.gd (set_mode, parked)",
+      "test_evidence": "games/canasta-table/tests/test_foot_scene.gd"
     }
   ],
   "web": {
