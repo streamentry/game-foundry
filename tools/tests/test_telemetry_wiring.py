@@ -82,6 +82,33 @@ class GodotGamesTests(unittest.TestCase):
                     missing.append(f"{slug}:{plat}.{desc_key}")
         self.assertEqual(missing, [], "store descriptions must disclose anonymous usage statistics per docs/TELEMETRY.md")
 
+    def test_no_store_copy_denies_telemetry_or_network_requests(self):
+        denied = re.compile(
+            r"makes no network requests|no network requests|sends no data|"
+            r"no data is collected|no data collected|does not collect",
+            re.I,
+        )
+        hits = []
+        for store_path in sorted((ROOT / "games").glob("*/docs/store/en-US.json")):
+            slug = store_path.parents[2].name
+            data = json.loads(store_path.read_text(encoding="utf-8"))
+            ap = data.get("apple") or {}
+            gp = data.get("google_play") or {}
+            fields = [
+                ("apple.description", ap.get("description")),
+                ("apple.promotional_text", ap.get("promotional_text")),
+                ("apple.review_notes", ap.get("review_notes")),
+                ("google_play.short_description", gp.get("short_description")),
+                ("google_play.full_description", gp.get("full_description")),
+            ]
+            for rk, rv in (ap.get("review_items") or {}).items():
+                fields.append((f"apple.review_items.{rk}", rv))
+            for fname, val in fields:
+                match = denied.search(str(val or ""))
+                if match:
+                    hits.append(f"{slug}:{fname} ({match.group(0)!r})")
+        self.assertEqual(hits, [], "store copy must not deny telemetry or network requests")
+
 
 class MosseloraTests(unittest.TestCase):
     GAME = ROOT / "games" / "evergrove"
