@@ -1,5 +1,24 @@
 # AGENTS.md — Game Foundry
 
+## Submit after the automated tests (owner, 2026-12-25)
+
+The owner's words, in chat on 2026-12-25: "submit all games", then "update agents.md files to submit apps/games into store after automation test, after apps are reviewed by app/android to check for complaint we will continue upgrade and test the app in testflight".
+
+**This section comes before every release gate below and in the release documents where they differ.**
+
+- **Submit once the automated tests pass.** A product goes to the App Store and Google Play as soon as this repo's automated checks pass on the exact commit and a signed build of that commit is uploaded. This holds for new products and updates, apps and games. No further word from the owner is needed.
+- **Not needed before submission any more:** a screen check on a simulator or device by an agent, physical-device QA, rubric scores, player or user tests, native review of translations, and side-by-side runs against rivals. Record each as "not checked" in the product's `publishing_status.json` and release record. Never record it as passed.
+- **Testing continues after the store's answer.** Read what Apple and Google say first. Then keep improving and testing the product in TestFlight (and Play's test tracks) and ship the fixes as updates.
+
+What this does not change (the agent's reading of the owner's words; ask the owner if a case is unclear):
+
+- Store answers stay truthful: privacy labels match the telemetry in the build, age rating and declarations match what the product does, and the listing claims nothing the build lacks.
+- Screenshots come from the real build, made by this repo's own scripts. No invented screens.
+- A failed automated check, a failed build or a known crash still blocks the submission.
+- No near-copies of our own or other products, and no fake reviews, ratings, evidence or test results.
+- Signing in, passwords, 2FA codes, CAPTCHAs, payments and new account agreements stay with the owner.
+- Tell the owner about every new rejection or account warning. Resubmit a rejected product only with a changed build or changed store information that answers the store's point.
+
 ## First priority: complete all 250 games
 
 Bring every entry in the [ranked queue](docs/portfolio/top-250.md) ([CSV](docs/portfolio/top-250.csv)) to store review readiness. This takes priority over earlier portfolio allocations, shortlists, unrelated new ideas and discretionary polish. Protect live users and address urgent defects and store rejections promptly.
