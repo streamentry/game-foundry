@@ -5,7 +5,10 @@
 set -u
 GODOT="${GODOT:-/Volumes/SSD/godot-4.7.2/Godot.app/Contents/MacOS/Godot}"
 game="${1:?game dir required}"
-log_dir="$(mktemp -d "${TMPDIR:-/tmp}/gametests.XXXX")"
+# macOS ends TMPDIR with a slash. A HOME with "//" in it makes Godot open the project folder as
+# user://, so tests would neither find nor clear their saves.
+tmp="${TMPDIR:-/tmp}"
+log_dir="$(mktemp -d "${tmp%/}/gametests.XXXX")"
 # Fresh HOME per suite run: user:// lives under $HOME, so this isolates save files
 # from earlier runs and from other checkouts of a game with the same project name.
 export HOME="$log_dir/home"; mkdir -p "$HOME"

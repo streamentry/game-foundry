@@ -12,7 +12,12 @@
     "keywords": "number,grid,area,geometry,math,offline,no timer,squares,blocks,divide,japanese,relaxing,daily,paper",
     "release_notes": "Big gardens are here: an endless supply of larger puzzles, 8 × 8, 8 × 10 and 9 × 12, at three levels, with hints that give their reason. The game now speaks 47 languages.",
     "support_url": "https://runlumi.app/games/shikaku-garden/",
-    "privacy_policy_url": "https://runlumi.app/games/privacy/"
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "review_items": {
+      "purpose": "Shikaku Garden: Box Logic is an original, offline single-player puzzle game for adults who enjoy calm logic puzzles. It has no ads, no purchases and no timer. CHANGED SINCE VERSION 1.0.0, which was rejected under guideline 4.2: Big gardens, an endless supply of larger boards made on the device in three sizes and three levels of reasoning, each with one answer; every board is now drawn by dragging, with a badge that counts the squares, and flowers when it is finished; hints name their reason; a help sheet with pictures behind the \"?\" button; a map of 100 gardens with a picture of each finished one; 47 languages.",
+      "setup": "no account, login, sample file or configuration. Launch the app and garden 1 is ready. Drag from corner to corner to draw a rectangle, or tap two opposite corners. The \"?\" button explains the rules. The button \"Big gardens\" under the board opens the endless larger boards; no progress is needed for it. Finishing one of the 100 gardens opens the next. Progress is saved on the device only. The statistics server also stores the country a request comes from."
+    },
+    "promotional_text": "Draw each rectangle, let the badge count its squares, and watch the finished garden flower. 100 gardens, then endless bigger ones. Offline, no ads and no timer."
   },
   "google_play": {
     "title": "Shikaku Garden",

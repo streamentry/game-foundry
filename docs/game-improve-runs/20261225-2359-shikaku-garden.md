@@ -45,9 +45,17 @@ Eight pictures from the real game (map is new, all retaken). English keywords re
 
 Phones, the simulator (refuses unattended sessions), Android, VoiceOver and TalkBack, players, native review of 46 languages. Return reminders are not built. The store's review prompt has not been seen.
 
-## Store
+## Store (2026-12-26)
 
-App Store: 1.0.0 (4) REJECTED (read through the API on 2026-12-26). Google Play: no record. What was built, uploaded and still waits is in `games/shikaku-garden/publishing_status.json`.
+- **Merged:** streamentry/game-foundry#578 as `58ff69ec5`, 9 of 9 checks on `651146ad5`, the commit the build was made from.
+- **Build 1.1.0 (11):** signed IPA and AAB. Read from the packages: version, bundle ID, iOS 15, no non-exempt encryption, three collected data types (Coarse Location, Device ID, Product Interaction; not linked, no tracking), valid signatures.
+- **App Store:** build 11 uploaded. The draft is now 1.1.0, release after approval, with 50 listing languages, 8 pictures in each of two sizes, and new review notes. **Not submitted:** App Store Connect asked for a sign-in, so the App Privacy label could not be read or set.
+- **Found while reading the draft back:** the review notes still said "eight original boards" and "The app makes no network requests", and the English text and support link were the old ones; `asc_new_version.py` had stopped at "What's New", which Apple refuses on a first version, and `i18n_store.py` leaves English out. Fixed: `review_items` and `promotional_text` in `docs/store/en-US.json`, sent with `review_notes.py` and `asc_listing_text.py`.
+- **Google Play:** no record. Play Console asked for a sign-in too. Ready: the signed bundle, 8 pictures, a new header made from a real finished garden (`store/assets/shikaku-garden/v1/play-feature-1024x500.png`).
+
+- **Same cause elsewhere (read only, all games not live):** the builds with statistics now in review (Battleship Harbor, Killer Sudoku Table, Quiet Shot) have correct notes. Number Pyramid and Word Ladder Lane still say "no network requests" from their old builds: run `review_notes.py` for them before their next submission.
+
+- **The "intermittent" `test_review_request` failure is explained:** `tools/run_game_tests.sh` put its HOME under `$TMPDIR/`, and macOS ends that variable with a slash. With `//` in HOME, Godot opened the project folder as `user://`, so the test could not clear its saves. It failed on every run with `//` and never without. Fixed in the script, with `tools/tests/test_run_game_tests.py`. Not a fault of the game.
 
 ## Next
 
