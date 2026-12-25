@@ -8,12 +8,13 @@
  "apple": {
   "name": "Long Acre: Dots and Boxes",
   "subtitle": "Offline, no ads, fair computer",
-  "promotional_text": "Plant hedges, close fields and learn why the computer left two of them open.",
-  "description": "Dots and Boxes as a map of fields. Plant a hedge between two posts. Close the fourth side and the field is yours, then plant again. More fields wins.\n\nPlay three neighbours: Wren is gentle, Bram is steady and Maud counts lanes. Or pass one phone between two people. Boards run from 4 by 4 to 7 by 7.\n\nNothing is hidden. Every hedge the computer plants since your turn is marked and numbered. When it leaves fields open on purpose, the game marks them and tells you why.\n\nLanes shows how many fields each corridor gives away. Hint points at a hedge and explains it. Undo goes all the way back to your first hedge.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "promotional_text": "Plant hedges, close fields and learn why Maud left some of them open.",
+  "description": "Dots and Boxes as a map of fields. Plant a hedge between two posts. Close the fourth side and the field is yours, then plant again. More fields wins.\n\nPlay three neighbours: Wren is gentle, Bram is steady and Maud counts lanes. Or pass one phone between two people. Boards run from 4 by 4 to 7 by 7.\n\nNothing is hidden. The hedges the computer plants since your turn are marked, and numbered when there are several. When Maud leaves fields open on purpose, the game rings them and tells you why.\n\nLanes shows how many fields each corridor gives away. Hint points at a hedge and explains it. Undo goes back as far as your first hedge, until the game ends.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
   "keywords": "dots boxes,squares,lines,paper game,pen,strategy,two player,no wifi,board,classic,pass and play",
   "release_notes": "First release.",
   "support_url": "https://runlumi.app/games/long-acre/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "subcategory": "GAMES_BOARD",
   "review_items": {
    "purpose": "Long Acre is an original offline Dots and Boxes game for one player against the computer or two people on one phone, with no ads, purchases or sign-in.",
    "setup": "no account, login, sample file or configuration. Launch the app and a game starts with three short coach lines.",
@@ -23,7 +24,7 @@
  "google_play": {
   "title": "Long Acre: Dots and Boxes",
   "short_description": "Offline Dots and Boxes. No ads, no timer, undo, and a computer that explains.",
-  "full_description": "Dots and Boxes as a map of fields. Plant a hedge between two posts. Close the fourth side and the field is yours, then plant again. More fields wins.\n\nPlay three neighbours: Wren is gentle, Bram is steady and Maud counts lanes. Or pass one phone between two people. Boards run from 4 by 4 to 7 by 7.\n\nNothing is hidden. Every hedge the computer plants since your turn is marked and numbered. When it leaves fields open on purpose, the game marks them and tells you why.\n\nLanes shows how many fields each corridor gives away. Hint points at a hedge and explains it. Undo goes all the way back to your first hedge.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "full_description": "Dots and Boxes as a map of fields. Plant a hedge between two posts. Close the fourth side and the field is yours, then plant again. More fields wins.\n\nPlay three neighbours: Wren is gentle, Bram is steady and Maud counts lanes. Or pass one phone between two people. Boards run from 4 by 4 to 7 by 7.\n\nNothing is hidden. The hedges the computer plants since your turn are marked, and numbered when there are several. When Maud leaves fields open on purpose, the game rings them and tells you why.\n\nLanes shows how many fields each corridor gives away. Hint points at a hedge and explains it. Undo goes back as far as your first hedge, until the game ends.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
   "support_url": "https://runlumi.app/games/long-acre/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
@@ -36,7 +37,7 @@
   "price": "free",
   "territories": "all available",
   "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
-  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
   "category": "Games › Board (primary), Games › Puzzle (secondary)",
   "automatic_release": "AFTER_APPROVAL",
   "audience_fit_40_plus": "unknown"

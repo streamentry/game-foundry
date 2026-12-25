@@ -129,11 +129,14 @@ def main() -> None:
     apple = apple_lookup(ids)
     with futures.ThreadPoolExecutor(8) as pool:
         play = dict(pool.map(play_live, slugs))
+    previous = json.loads(OUT.read_text()).get("games", {}) if OUT.is_file() else {}
     games = {}
     for slug in slugs:
         entry = {"apple": apple.get(slug) or {"id": ids.get(slug, ""), "live": False}}
         entry["play"] = {"package": package(slug), "live": play[slug],
                          "url": f"https://play.google.com/store/apps/details?id={package(slug)}"}
+        if previous.get(slug, {}).get("submitted") is False and not (entry["apple"]["live"] or play[slug]):
+            entry["submitted"] = False  # set by hand; the stores cannot tell us this
         games[slug] = entry
     snapshot = {
         "checked": dt.date.today().isoformat(),

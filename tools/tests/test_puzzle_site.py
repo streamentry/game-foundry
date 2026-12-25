@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import unittest
+from dataclasses import replace
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -21,6 +22,8 @@ sys.path.insert(0, str(ROOT / "tools" / "store_catalog"))
 
 import site_content  # noqa: E402
 import site_i18n  # noqa: E402
+import site_model  # noqa: E402
+import site_render  # noqa: E402
 from site_locales import MOUNT as LOCALE_MOUNT, SOURCE, Locale, published  # noqa: E402
 
 PUBLIC = ROOT / "sites" / "puzzles" / "public"
@@ -291,6 +294,28 @@ class PuzzleSiteTest(unittest.TestCase):
                     entry = self.live[slug][store]
                     shown = f'href="{entry["url"]}"' if entry.get("live") else f"{name}: soon"
                     self.assertIn(shown, block.group(0))
+
+    def test_never_submitted_games_are_not_called_in_review(self) -> None:
+        """"In store review" is a claim: a game marked submitted=false says "Coming soon" instead,
+        and no unreleased game claims it can be downloaded."""
+        categories = site_model.load_categories()
+        games = site_model.load_games(categories)
+        table = site_i18n.english(categories, games)
+        unreleased = {"apple": {"live": False}, "play": {"live": False}}
+        game = games[self.slugs[0]]
+        site_render.use(site_i18n.Translator(SOURCE, table))
+        never = replace(game, store=site_model.Store(**unreleased, submitted=False))
+        waiting = replace(game, store=site_model.Store(**unreleased))
+        self.assertEqual("Coming soon", site_render.where(never))
+        self.assertEqual("In store review", site_render.where(waiting))
+        self.assertNotIn("download", site_render.generic_faq(never)[0][1])
+        for url, page_slug in ((f"{BASE}/{slug}/", slug) for slug in self.slugs):
+            if self.live[page_slug].get("submitted") is False:
+                card = re.compile(rf'href="/games/{page_slug}/".*?class="where">([^<]*)<')
+                labels = [label for other in self.urls for label in card.findall(local_path(other).read_text())]
+                with self.subTest(url=url):
+                    self.assertTrue(labels)
+                    self.assertFalse({"In store review"} & set(labels))
 
     def test_game_pages_answer_the_basics(self) -> None:
         for slug in self.slugs:

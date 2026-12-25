@@ -1,23 +1,24 @@
 {
   "schema_version": 1,
   "game_slug": "number-pyramid",
-  "source_commit": "5dc8efa8",
-  "source_note": "Listing master drafted from the current build's README, design notes and scripts; describes only implemented behavior.",
+  "source_commit": "e703dc9",
+  "source_note": "Rewritten 2026-12-25 for the quarry version; describes only what the build does.",
   "status": "release candidate — owner review pending",
   "source_locale": "en-US",
   "apple": {
     "name": "Number Pyramid: Sum Stack",
     "subtitle": "Add your way to the top",
-    "description": "Find the four digits, 1 to 9, along the bottom of a pyramid. Each of the six stones above equals the sum of the two directly beneath it, and a few clue labels are fixed to guide you.\n\nSelect a bottom stone and enter a digit; the stones above show their sums as you go.\n\n200 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "description": "Rebuild a pyramid of limestone blocks on a sunny quarry ledge. Every stone is the sum of the two directly below it. A few numbers are already carved. Find the four digits, 1 to 9, along the bottom.\n\nTap a bottom stone and choose a number. The stones above add up as you go, and each carved clue shows whether it matches. When every sum is right, the pyramid turns to gold.\n\n• 200 original pyramids in 20 chapters, from Quarry Road to Summit Stone\n• Every pyramid has exactly one solution\n• Three short tips on the first pyramid, and hints when you want them\n• Undo and Restart at any time, and no timer\n• One shared pyramid each day\n• Larger text, High contrast and Reduce motion\n• Plays offline, with progress saved on your device\n\nNo ads, no purchases and no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "keywords": "sums,addition,math,arithmetic,stones,logic,digits,grid,puzzle",
     "support_url": "https://runlumi.app/games/number-pyramid/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
-    "release_notes": "Printed clues now show whether your stones match them, and a mismatch is named in words. Your stones, sums and clues look different at a glance. New players get three short tips on the first board, and a solved pyramid is marked Set in stone."
+    "release_notes": "Version 1.1.0: a new look. The pyramid is now a stack of limestone blocks on a quarry ledge, and it turns to gold when every sum is right. There are 200 pyramids in 20 chapters, with hints, three short tips on the first pyramid and one shared pyramid each day.",
+    "promotional_text": "Limestone blocks, a few carved numbers and one way to make every sum fit. 200 pyramids to rebuild at your own pace, offline."
   },
   "google_play": {
     "title": "Number Pyramid",
     "short_description": "Rebuild a pyramid of numbers from a few scattered clues.",
-    "full_description": "Find the four digits, 1 to 9, along the bottom of a pyramid. Each of the six stones above equals the sum of the two directly beneath it, and a few clue labels are fixed to guide you.\n\nSelect a bottom stone and enter a digit; the stones above show their sums as you go.\n\n200 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "full_description": "Rebuild a pyramid of limestone blocks on a sunny quarry ledge. Every stone is the sum of the two directly below it. A few numbers are already carved. Find the four digits, 1 to 9, along the bottom.\n\nTap a bottom stone and choose a number. The stones above add up as you go, and each carved clue shows whether it matches. When every sum is right, the pyramid turns to gold.\n\n• 200 original pyramids in 20 chapters, from Quarry Road to Summit Stone\n• Every pyramid has exactly one solution\n• Three short tips on the first pyramid, and hints when you want them\n• Undo and Restart at any time, and no timer\n• One shared pyramid each day\n• Larger text, High contrast and Reduce motion\n• Plays offline, with progress saved on your device\n\nNo ads, no purchases and no account. Sends anonymous usage statistics, which you can turn off in Settings.",
     "support_url": "https://runlumi.app/games/number-pyramid/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -25,12 +26,12 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.numberpyramid",
     "package_id": "com.streamentry.numberpyramid",
-    "version_name": "1.0.2",
-    "version_code": 9,
+    "version_name": "1.1.0",
+    "version_code": 10,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",
-    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
     "automatic_release": "AFTER_APPROVAL",
     "audience_fit_45_plus": "unknown",
     "apple_id": "6840300200",

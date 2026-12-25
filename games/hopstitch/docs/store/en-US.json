@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "game_slug": "hopstitch",
+ "source_commit": "4ac2789dbcc618e6c154d21c4de118c62107ff96",
+ "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+ "status": "draft — owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Hopstitch: Chinese Checkers",
+  "subtitle": "See every hop. Offline, no ads",
+  "promotional_text": "Pick up a button, see every hole it can reach, and check the whole path before it moves.",
+  "description": "Chinese Checkers on a felt star, played with sewing buttons. Move to the next hole, or hop over a button and keep hopping. First to fill the point across the star wins.\n\nOn a phone a long hop is easy to misjudge. Pick up a button and every hole it can reach lights up. Tap one and the whole path is drawn, with the landings numbered, before anything moves. Tap again, or press Move.\n\nPlay one, two, three or five computer players at three levels. Their last moves stay drawn on the star until you draw a path of your own. Each player has a different button: its own outline and its own marking, not only its own colour.\n\nSet out the full star, or start a short game with everyone's first moves already made. Hint shows a move and says why. Undo goes back as far as your first move, until the game ends. Close the app and your game is still there.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dark look are built in. Menus and help are in 37 languages; the translations are machine drafts.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "keywords": "sternhalma,halma,star board,marbles,jump,board game,strategy,solo,bots,no wifi,hint,undo",
+  "release_notes": "First release.",
+  "support_url": "https://runlumi.app/games/hopstitch/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "subcategory": "GAMES_BOARD",
+  "review_items": {
+   "purpose": "Hopstitch is an original offline Chinese Checkers (Sternhalma) game for one player against one, two, three or five computer players, with no ads, purchases or sign-in.",
+   "setup": "no account, login, sample file or configuration. Launch the app and a short game starts with four short coach lines.",
+   "material": "not applicable. Traditional public-domain board game. No real money, wagering, prizes or purchases. All art and text are original to this app; sounds are CC0 and fonts are SIL OFL."
+  }
+ },
+ "google_play": {
+  "title": "Hopstitch: Chinese Checkers",
+  "short_description": "Offline Chinese Checkers. See the whole hop before you move. No ads, no timer.",
+  "full_description": "Chinese Checkers on a felt star, played with sewing buttons. Move to the next hole, or hop over a button and keep hopping. First to fill the point across the star wins.\n\nOn a phone a long hop is easy to misjudge. Pick up a button and every hole it can reach lights up. Tap one and the whole path is drawn, with the landings numbered, before anything moves. Tap again, or press Move.\n\nPlay one, two, three or five computer players at three levels. Their last moves stay drawn on the star until you draw a path of your own. Each player has a different button: its own outline and its own marking, not only its own colour.\n\nSet out the full star, or start a short game with everyone's first moves already made. Hint shows a move and says why. Undo goes back as far as your first move, until the game ends. Close the app and your game is still there.\n\nPlays offline, with no ads, no timer and no account. Larger text, high contrast and a dark look are built in. Menus and help are in 37 languages; the translations are machine drafts.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "support_url": "https://runlumi.app/games/hopstitch/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.hopstitch",
+  "package_id": "com.streamentry.hopstitch",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+  "category": "Games › Board (primary), Games › Strategy (secondary)",
+  "automatic_release": "AFTER_APPROVAL",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'chinese checkers offline'; iTunes Search API read 2026-12-25; no search volume (unknown)",
+ "english_review": "not yet reviewed by the account owner"
+}

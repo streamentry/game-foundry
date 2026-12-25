@@ -78,6 +78,10 @@
    "en": "In store review",
    "text": "На проверке в магазине"
   },
+  "card.soon": {
+   "en": "Coming soon",
+   "text": "Скоро"
+  },
   "date.full": {
    "en": "{day} {month} {year}",
    "text": "{day} {month} {year} г."
@@ -1030,6 +1034,14 @@
   "game.yatzy-veranda.blurb": {
    "en": "A free, offline Yatzy dice game.",
    "text": "Бесплатная игра в кости ятзи офлайн."
+  },
+  "game.long-acre.type": {
+   "en": "Dots and Boxes",
+   "text": "Точки и квадраты"
+  },
+  "game.long-acre.blurb": {
+   "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
+   "text": "Бесплатная офлайн-игра «Точки и квадраты», нарисованная как карта полей."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",

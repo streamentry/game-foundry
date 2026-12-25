@@ -78,6 +78,10 @@
    "en": "In store review",
    "text": "ストア審査中"
   },
+  "card.soon": {
+   "en": "Coming soon",
+   "text": "近日公開"
+  },
   "date.full": {
    "en": "{day} {month} {year}",
    "text": "{year}年{month}{day}日"
@@ -1033,6 +1037,14 @@
   "game.yatzy-veranda.blurb": {
    "en": "A free, offline Yatzy dice game.",
    "text": "無料でオフラインのヤッツィー（ダイスゲーム）です。"
+  },
+  "game.long-acre.type": {
+   "en": "Dots and Boxes",
+   "text": "ドット・アンド・ボックス"
+  },
+  "game.long-acre.blurb": {
+   "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
+   "text": "畑の地図として描かれた、無料でオフラインで遊べるドット・アンド・ボックスです。"
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",

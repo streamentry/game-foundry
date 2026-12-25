@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "game_slug": "hopstitch",
+  "stage": "draft",
+  "player_job": "Play Chinese Checkers offline on a phone against one to five computer players and see exactly where a long hop goes before making it, with no ads, timer or account.",
+  "distinctness": "Our only race game on a star board. Closest siblings are Checkers Porch (captures on squares), Reversi Table (flipping discs) and Four in a Row Table (dropping discs). Original felt, button and thread art; no competitor names, art or trade dress.",
+  "stop_test": "Park it if fewer than 8 of 10 players in a test finish their first game without help, or if they do not return within a week.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "chinese checkers offline",
+      "secondary_queries": [
+        "chinese checkers no ads",
+        "chinese checkers vs computer"
+      ],
+      "evidence": {
+        "status": "observed",
+        "source": "iTunes Search API https://itunes.apple.com/search?term=chinese+checkers+offline&country=us&entity=software&limit=15 (first 10 of 15 results read); App Store pages of the rivals listed in DESIGN.md",
+        "observed_on": "2026-12-25",
+        "metric": "ratings of the five Chinese Checkers titles in the first 10 results: 2041, 405, 21, 104, 309; no volume figure available",
+        "value": null,
+        "coverage": "US App Store, English, one observation; Google Play not observed for this query",
+        "competitor_audit": "Largest: Chinese Checkers - Jump Game (2,041 ratings, 4.43, 4.8 of 2026-11-09); some reviews complain about pop-up ads and odd computer play. Chinese Checkers HD (104, 3.94): a 2024 review reports several ads before play. JumpStar (21, 4.71) and BBChecker (405, 4.48) say they have no ads; BBChecker mentions coloured multi-hop paths and JumpStar replays of long jumps; Chinese Checkers-A.I. Enhanced (309, 4.44) says unlimited undo. Read from listings, not played; review samples are small.",
+        "gap": "Hypothesis, untested: on a phone the star is small and long hops are misjudged. Path drawn and numbered before the move, other players' last moves kept on the star, buttons told apart by shape, short game, 37 languages. No ads, offline play, undo and drawn paths each exist somewhere among rivals; none is unique alone."
+      },
+      "metadata_file": "games/hopstitch/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "The whole path is drawn before anything moves",
+      "build_evidence": "scripts/main.gd tap_hole, scripts/star.gd _picked",
+      "test_evidence": "tests/test_scene.gd _first_moves"
+    },
+    {
+      "claim": "The other players' last moves stay drawn",
+      "build_evidence": "scripts/main.gd trail, scripts/star.gd _threads",
+      "test_evidence": "tests/test_scene.gd _others_paths"
+    },
+    {
+      "claim": "Buttons differ without colour",
+      "build_evidence": "scripts/sewn.gd outline, HOLES",
+      "test_evidence": "tests/test_looks.gd _shapes"
+    },
+    {
+      "claim": "Undo goes back as far as your first move",
+      "build_evidence": "scripts/main.gd undo",
+      "test_evidence": "tests/test_scene.gd _undo, _short_game"
+    },
+    {
+      "claim": "Plays offline",
+      "build_evidence": "no network use except the optional usage statistics",
+      "test_evidence": "not yet tested in airplane mode on a device"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": 15,
+    "min_cohort": 100,
+    "organic_installs_60d": 1000,
+    "review_date": "2027-03-31",
+    "attribution_limitations": "Search API rank is not install data; no demand volume observed."
+  }
+}
