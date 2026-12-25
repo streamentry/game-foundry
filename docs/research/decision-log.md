@@ -1952,3 +1952,7 @@ Asked in chat, the owner chose new visuals made with Codex, then resubmission, f
 ## 2026-12-25 — Shikaku Garden 1.1.0: the owner allows the resubmission after a screen check
 
 Asked in chat "Resubmit Shikaku Garden to Apple after a screen check?", the owner answered "Yes, resubmit it". **Found while preparing it:** the source lacked six things a store build needs: only Apple's encryption for statistics on iPhone (`foundry_apple_net`), the privacy manifest's two statistics entries, iOS 15 as the minimum, the store version in the statistics, and two export filters. All are fixed, and `test_release_config.gd` and `test_apple_net.gd` check them. **Not submitted:** the screen check needs a session the owner starts by hand or a phone.
+
+## 2026-12-25 — Millpond (Nine Men's Morris, IR-027, rank 19) built as a standalone game; demand not validated
+
+Built by the launch-factory task from a brief decided beforehand. **What the evidence is:** five rival listings read on 2026-12-25, nothing installed or played; no search volume. **What it changed:** nothing in the ranking; the queue's question about local search interest stays open. **Standalone, not a mode:** no game of ours has these rules. **Risk:** Apple may see one more board game from this account as similar (two 4.3(a) rejections on 2026-12-16). **Stop:** fewer than 50 first downloads in the 60 days after going live means no expansion and a move into a future board-game suite. Not submitted. Record: `docs/game-improve-runs/20261225-2031-millpond.md`.

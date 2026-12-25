@@ -93,7 +93,7 @@ A placed stone drops in, a moved stone slides (0.34 s), a taken stone fades unde
 Plain and short, like someone explaining across the board. "Mill! Take a stone with a dashed ring." "Too far. A stone moves one step along a line."
 
 ## Hint
-Shows the step on the board first; "?" gives the reason. The reason is one of six sentences, each tied to a fact the code checks on the board (closes a mill; blocks a mill they could close next turn; makes two on a line with the third point empty; breaks up their two; or "looking ahead, the computer found nothing better"). `tests/test_ai.gd › _hints_are_true` checks them.
+Shows the step on the board first; "?" gives the reason. The reason is one of six sentences. Four are tied to a fact the code checks on the board (closes a mill; blocks a mill they could close next turn; makes two on a line with the third point empty; breaks up their two). The other two say only that the computer looked ahead and found no better step, or no better stone to take. The hint follows the search, so now and then it prefers another step to a mill you could close at once. `tests/test_ai.gd › _hints_are_true` checks them.
 
 ## Undo, save, tally
 - Undo against the computer goes back to just before your last turn, with your take and the reply. With two players it goes back one step. Not after the game has ended.

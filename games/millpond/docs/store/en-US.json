@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "game_slug": "millpond",
- "source_commit": "pending",
+ "source_commit": "cc30d512fd35f42d20cb23df596822a6dc873216",
  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
  "status": "draft — owner review pending",
  "source_locale": "en-US",
