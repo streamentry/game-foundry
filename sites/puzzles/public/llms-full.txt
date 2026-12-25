@@ -1303,7 +1303,7 @@ How to play:
 1. Tap one cell to set the first corner of a rectangle, then tap the opposite corner to place it. In Big gardens you can also drag from corner to corner while a badge counts the squares.
 2. In the 100 gardens, a rectangle is accepted only if it stays inside the board, does not overlap an earlier one, contains exactly one number, and its area equals that number. In Big gardens, a new rectangle replaces the ones it overlaps.
 3. Fill the whole board with rectangles so that every number has its own box. Undo and Restart work at any time.
-4. Stuck? The first press of Hint shows where to look and why. The next press places that rectangle. In the 100 gardens, finishing one opens the next.
+4. Stuck? The first press of Hint shows where to look, and in Big gardens also why. The next press places that rectangle. In the 100 gardens, finishing one opens the next.
 
 What does a number in a garden mean? A number is the size of its box. A 6 must sit in a rectangle of six squares, such as 2 by 3 or 1 by 6. Each box holds exactly one number, so a box with no number or with two numbers is not accepted.
 
@@ -1316,13 +1316,13 @@ Features:
 - Big gardens: an endless supply of larger puzzles, 8 × 8, 8 × 10 and 9 × 12
 - Three levels for Big gardens: Gentle, Steady and Deep
 - One answer for every garden, and Big gardens never need a guess
-- Hints that show where to look and give the reason
+- Hints that show where to look and, in Big gardens, give the reason
 - Undo and Restart whenever you like, and no timer
 - Larger text, high contrast and reduced motion
 - Playable in 47 languages
 
 Tips:
-- Start with the 1s. A 1 is a single square, so it is already decided.
+- Start with the 5s and 7s. They can only be a straight strip, one square wide, so few places can hold them.
 - Use the larger numbers to narrow the shapes. A 12 can be 3 by 4, 2 by 6 or 1 by 12, and the numbers around it often rule most of those out.
 - A corner square can only be covered by a rectangle that reaches into that corner, so trace the few shapes that could fit there.
 - Use the first press of Hint to see where to look, and place the box yourself before pressing again.

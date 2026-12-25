@@ -54,6 +54,15 @@ class ShikakuListing(unittest.TestCase):
                 bullets = [line for line in body.split("\n") if line.startswith("• ")]
                 self.assertEqual(len(bullets), BULLETS_EN)
 
+    def test_reasoned_hints_are_promised_for_big_gardens_only(self):
+        """In the 100 gardens a hint may only say how many rectangles still fit."""
+        for lang, text in listings().items():
+            with self.subTest(lang=lang):
+                bullets = [line for line in text["description"].split("\n") if line.startswith("• ")]
+                name = re.split(r"\s*[(（:：፦՝៖]|\s-\s", bullets[1][2:])[0].strip("„“”«»「」״\"' ")
+                self.assertIn(name, bullets[4])
+                self.assertNotIn("9 × 12", bullets[4])
+
     def test_mode_names_match_the_game(self):
         for lang, text in listings().items():
             code = IN_GAME.get(lang, lang)

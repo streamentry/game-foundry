@@ -12,7 +12,7 @@
     "Tap one cell to set the first corner of a rectangle, then tap the opposite corner to place it. In Big gardens you can also drag from corner to corner while a badge counts the squares.",
     "In the 100 gardens, a rectangle is accepted only if it stays inside the board, does not overlap an earlier one, contains exactly one number, and its area equals that number. In Big gardens, a new rectangle replaces the ones it overlaps.",
     "Fill the whole board with rectangles so that every number has its own box. Undo and Restart work at any time.",
-    "Stuck? The first press of Hint shows where to look and why. The next press places that rectangle. In the 100 gardens, finishing one opens the next."
+    "Stuck? The first press of Hint shows where to look, and in Big gardens also why. The next press places that rectangle. In the 100 gardens, finishing one opens the next."
   ],
   "rules_notes": [
     {
@@ -29,7 +29,7 @@
     }
   ],
   "tips": [
-    "Start with the 1s. A 1 is a single square, so it is already decided.",
+    "Start with the 5s and 7s. They can only be a straight strip, one square wide, so few places can hold them.",
     "Use the larger numbers to narrow the shapes. A 12 can be 3 by 4, 2 by 6 or 1 by 12, and the numbers around it often rule most of those out.",
     "A corner square can only be covered by a rectangle that reaches into that corner, so trace the few shapes that could fit there.",
     "Use the first press of Hint to see where to look, and place the box yourself before pressing again."
@@ -74,7 +74,7 @@
       "file": "games/shikaku-garden/scripts/rectangle_rules.gd"
     },
     {
-      "claim": "in the 100 gardens a hint names a number and the reason, mistakes first, then places its rectangle",
+      "claim": "in the 100 gardens a hint names a number and how many rectangles still fit, mistakes first, then places its rectangle",
       "file": "games/shikaku-garden/scripts/hints.gd"
     },
     {

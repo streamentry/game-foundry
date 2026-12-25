@@ -3,7 +3,7 @@ extends SceneTree
 
 const Solver = preload("res://scripts/big_solver.gd")
 const Milestones = preload("res://scripts/milestones.gd")
-const SAVES: Array = ["playtest_v1.json", "big_gardens.json", "milestones.json", "display.json", "settings.json"]
+const SAVES: Array = ["shikaku_garden_v1.json", "daily.json", "daily_board.json", "big_gardens.json", "milestones.json", "display.json", "settings.json"]
 
 var failures: int = 0
 
