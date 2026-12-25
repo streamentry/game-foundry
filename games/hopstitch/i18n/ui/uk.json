@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Товстий перламутровий шов: промінь, який треба заповнити",
  "Tape measure: how far each player has come": "Сантиметр: скільки пройшов кожен гравець",
  "When a button is in the way": "Коли ґудзик заважає",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Ґудзик, що дійшов до променя навпроти, лишається там. У потрібній вам лунці може бути чужий ґудзик. Коли п'ять ваших ґудзиків усередині або промінь повний, ваш може ступити чи стрибнути туди й помінятися місцями.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Ґудзик, що дійшов до променя навпроти, лишається там. У потрібній вам лунці може бути чужий ґудзик. Коли п'ять ваших ґудзиків усередині, промінь повний або минуло шістдесят кіл, ваш може ступити чи стрибнути туди й помінятися місцями.",
  "Close": "Закрити",
  "Why?": "Чому?",
  "No hint used yet.": "Підказок ще не було.",
@@ -95,5 +95,6 @@
  "Length": "Тривалість",
  "Short game": "Коротка гра",
  "Full game": "Повна гра",
- "In a short game everyone's first moves are already made.": "У короткій грі перші ходи всіх уже зроблено."
+ "In a short game everyone's first moves are already made.": "У короткій грі перші ходи всіх уже зроблено.",
+ "This ends the game you are playing.": "Поточна гра закінчиться."
 }

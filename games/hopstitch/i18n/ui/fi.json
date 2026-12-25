@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Paksu helmiäispäärme: täytettävä sakara",
  "Tape measure: how far each player has come": "Mittanauha: miten pitkällä kukin on",
  "When a button is in the way": "Kun nappi on tiellä",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Vastapäiseen sakaraan päässyt nappi pysyy siellä. Tarvitsemassasi reiässä voi olla toisen nappi. Kun viisi nappiasi on perillä tai sakara on täynnä, omasi saa siirtyä tai hypätä siihen ja vaihtaa paikkaa.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Vastapäiseen sakaraan päässyt nappi pysyy siellä. Tarvitsemassasi reiässä voi olla toisen nappi. Kun viisi nappiasi on perillä, sakara on täynnä tai kuusikymmentä kierrosta on pelattu, omasi saa siirtyä tai hypätä siihen ja vaihtaa paikkaa.",
  "Close": "Sulje",
  "Why?": "Miksi?",
  "No hint used yet.": "Vihjettä ei ole vielä käytetty.",
@@ -95,5 +95,6 @@
  "Length": "Pituus",
  "Short game": "Lyhyt peli",
  "Full game": "Koko peli",
- "In a short game everyone's first moves are already made.": "Lyhyessä pelissä kaikkien ensimmäiset siirrot on jo tehty."
+ "In a short game everyone's first moves are already made.": "Lyhyessä pelissä kaikkien ensimmäiset siirrot on jo tehty.",
+ "This ends the game you are playing.": "Tämä päättää kesken olevan pelin."
 }

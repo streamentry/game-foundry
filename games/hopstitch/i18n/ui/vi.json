@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Viền xà cừ đậm: cánh cần lấp đầy",
  "Tape measure: how far each player has come": "Thước dây: mỗi người đã đi được bao xa",
  "When a button is in the way": "Khi có nút chắn đường",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Nút đã tới cánh đối diện thì ở lại đó. Nút của người khác có thể nằm trong lỗ bạn cần. Khi năm nút của bạn đã vào, hoặc cánh đó đã đầy, nút của bạn được đi hoặc nhảy vào đó và đổi chỗ.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Nút đã tới cánh đối diện thì ở lại đó. Nút của người khác có thể nằm trong lỗ bạn cần. Khi năm nút của bạn đã vào, cánh đó đã đầy, hoặc đã qua sáu mươi vòng, nút của bạn được đi hoặc nhảy vào đó và đổi chỗ.",
  "Close": "Đóng",
  "Why?": "Vì sao?",
  "No hint used yet.": "Chưa dùng gợi ý nào.",
@@ -95,5 +95,6 @@
  "Length": "Độ dài",
  "Short game": "Ván ngắn",
  "Full game": "Ván đầy đủ",
- "In a short game everyone's first moves are already made.": "Trong ván ngắn, những nước đầu của mọi người đã được đi sẵn."
+ "In a short game everyone's first moves are already made.": "Trong ván ngắn, những nước đầu của mọi người đã được đi sẵn.",
+ "This ends the game you are playing.": "Việc này kết thúc ván đang chơi."
 }

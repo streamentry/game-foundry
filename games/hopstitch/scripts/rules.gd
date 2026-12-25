@@ -12,6 +12,7 @@ const SEATS := {2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 6: [0, 1, 2, 3, 4, 5]}
 const DIRS := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, -1)]
 ## Buttons of yours in the far point from which the rest may trade places with a blocker.
 const TRADE_FROM := 5
+const TRADE_ROUND := 60  # and from this round on in any case, so no wall holds for ever
 
 static var _cells: Array[Vector2i] = []  # hole -> (q, row); q + row + s = 0
 static var _index := {}
@@ -100,6 +101,14 @@ static func distance(a: int, b: int) -> int:
 	return maxi(maxi(absi(d.x), absi(d.y)), absi(d.x + d.y))
 
 
+## Rows between a hole and the tip of a point.
+static func rows_left(p: int, h: int) -> int:
+	count()
+	var c := _cells[h]
+	var s := -c.x - c.y
+	return 8 - [c.y, -c.x, s, -c.y, c.x, -s][p]
+
+
 static func start_of(st: Dictionary, side: int) -> int:
 	return SEATS[st["n"]][side]
 
@@ -130,7 +139,7 @@ static func trades_open(st: Dictionary, side: int) -> bool:
 	var full := true
 	for h in point(goal_of(st, side)):
 		full = full and st["board"][h] != -1
-	return full or home_count(st, side) >= TRADE_FROM
+	return full or home_count(st, side) >= TRADE_FROM or st["log"].size() >= TRADE_ROUND * int(st["n"])
 
 
 ## Moving to `to` trades places with another side's button.
@@ -228,9 +237,11 @@ static func play(st: Dictionary, from: int, to: int) -> Dictionary:
 	out["log"].append([from, to])
 	out["by"].append(st["turn"])
 	out["paths"].append(m[to])
-	if home_count(out, st["turn"]) == 10:
-		out["winner"] = st["turn"]
-		return out
+	for i in st["n"]:  # the mover first; its trade may also have filled another side's point
+		var side: int = (int(st["turn"]) + i) % int(st["n"])
+		if home_count(out, side) == 10:
+			out["winner"] = side
+			return out
 	for _i in st["n"]:  # a side with no move at all is passed over
 		out["turn"] = (int(out["turn"]) + 1) % int(st["n"])
 		if can_move(out):

@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Debeli sedefni rub: krak koji puniš",
  "Tape measure: how far each player has come": "Krojački metar: koliko je tko stigao",
  "When a button is in the way": "Kad je gumb na putu",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Gumb koji je stigao u krak nasuprot ondje ostaje. U rupici koja ti treba može biti tuđi gumb. Kad je pet tvojih gumba unutra ili je krak pun, tvoj smije ući ili skočiti onamo i zamijeniti mjesto.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Gumb koji je stigao u krak nasuprot ondje ostaje. U rupici koja ti treba može biti tuđi gumb. Kad je pet tvojih gumba unutra, krak je pun ili je prošlo šezdeset krugova, tvoj smije ući ili skočiti onamo i zamijeniti mjesto.",
  "Close": "Zatvori",
  "Why?": "Zašto?",
  "No hint used yet.": "Savjet još nije korišten.",
@@ -95,5 +95,6 @@
  "Length": "Duljina",
  "Short game": "Kratka igra",
  "Full game": "Cijela igra",
- "In a short game everyone's first moves are already made.": "U kratkoj igri prvi su potezi svih već odigrani."
+ "In a short game everyone's first moves are already made.": "U kratkoj igri prvi su potezi svih već odigrani.",
+ "This ends the game you are playing.": "Time završava igra u tijeku."
 }

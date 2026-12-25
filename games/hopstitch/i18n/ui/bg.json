@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Дебел седефен шев: лъчът за запълване",
  "Tape measure: how far each player has come": "Шивашки метър: докъде е стигнал всеки",
  "When a button is in the way": "Когато пречи копче",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Копче, стигнало лъча отсреща, остава там. В дупката, която ти трябва, може да има чуждо копче. Щом пет твои копчета са вътре или лъчът е пълен, твоето може да мине или скочи там и да си разменят местата.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Копче, стигнало лъча отсреща, остава там. В дупката, която ти трябва, може да има чуждо копче. Щом пет твои копчета са вътре, лъчът е пълен или са минали шейсет кръга, твоето може да мине или скочи там и да си разменят местата.",
  "Close": "Затвори",
  "Why?": "Защо?",
  "No hint used yet.": "Още не е ползвана подсказка.",
@@ -95,5 +95,6 @@
  "Length": "Дължина",
  "Short game": "Кратка игра",
  "Full game": "Цяла игра",
- "In a short game everyone's first moves are already made.": "В кратката игра първите ходове на всички вече са направени."
+ "In a short game everyone's first moves are already made.": "В кратката игра първите ходове на всички вече са направени.",
+ "This ends the game you are playing.": "Това ще приключи текущата игра."
 }

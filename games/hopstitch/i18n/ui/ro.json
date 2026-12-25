@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Tiv gros de sidef: vârful de umplut",
  "Tape measure: how far each player has come": "Centimetru: cât a înaintat fiecare",
  "When a button is in the way": "Când un nasture stă în cale",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Un nasture ajuns în vârful opus rămâne acolo. Nasturele altcuiva poate sta în gaura de care ai nevoie. Când cinci dintre nasturii tăi sunt înăuntru sau vârful e plin, al tău poate merge ori sări acolo și face schimb de loc.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Un nasture ajuns în vârful opus rămâne acolo. Nasturele altcuiva poate sta în gaura de care ai nevoie. Când cinci dintre nasturii tăi sunt înăuntru, vârful e plin sau au trecut șaizeci de runde, al tău poate merge ori sări acolo și face schimb de loc.",
  "Close": "Închide",
  "Why?": "De ce?",
  "No hint used yet.": "Niciun indiciu încă.",
@@ -95,5 +95,6 @@
  "Length": "Durată",
  "Short game": "Joc scurt",
  "Full game": "Joc întreg",
- "In a short game everyone's first moves are already made.": "În jocul scurt, primele mutări ale tuturor sunt deja făcute."
+ "In a short game everyone's first moves are already made.": "În jocul scurt, primele mutări ale tuturor sunt deja făcute.",
+ "This ends the game you are playing.": "Asta încheie jocul în curs."
 }

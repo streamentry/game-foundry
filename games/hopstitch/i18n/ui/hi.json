@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "सीप की मोटी सिलाई: वह नोक जो भरनी है",
  "Tape measure: how far each player has come": "नापने का फ़ीता: हर खिलाड़ी कितना आगे आया",
  "When a button is in the way": "जब कोई बटन रास्ते में हो",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "सामने की नोक में पहुँचा बटन वहीं रहता है। जो छेद आपको चाहिए, उसमें किसी और का बटन हो सकता है। जब आपके पाँच बटन अंदर हों, या वह नोक भरी हो, तो आपका बटन वहाँ जाकर या छलाँग लगाकर जगह बदल सकता है।",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "सामने की नोक में पहुँचा बटन वहीं रहता है। जो छेद आपको चाहिए, उसमें किसी और का बटन हो सकता है। जब आपके पाँच बटन अंदर हों, वह नोक भरी हो, या साठ दौर बीत चुके हों, तो आपका बटन वहाँ जाकर या छलाँग लगाकर जगह बदल सकता है।",
  "Close": "बंद करें",
  "Why?": "क्यों?",
  "No hint used yet.": "अभी तक कोई संकेत नहीं लिया।",
@@ -95,5 +95,6 @@
  "Length": "अवधि",
  "Short game": "छोटा खेल",
  "Full game": "पूरा खेल",
- "In a short game everyone's first moves are already made.": "छोटे खेल में सबकी पहली चालें पहले से चली हुई होती हैं।"
+ "In a short game everyone's first moves are already made.": "छोटे खेल में सबकी पहली चालें पहले से चली हुई होती हैं।",
+ "This ends the game you are playing.": "इससे आपका चल रहा खेल खत्म हो जाएगा।"
 }

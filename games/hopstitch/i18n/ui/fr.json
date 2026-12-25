@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Gros ourlet nacré : la pointe à remplir",
  "Tape measure: how far each player has come": "Mètre ruban : le chemin parcouru par chacun",
  "When a button is in the way": "Quand un bouton gêne",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Un bouton arrivé dans la pointe d'en face y reste. Le bouton d'un autre peut occuper le trou qu'il vous faut. Dès que cinq de vos boutons y sont, ou que la pointe est pleine, le vôtre peut y aller ou y sauter et échanger leurs places.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Un bouton arrivé dans la pointe d'en face y reste. Le bouton d'un autre peut occuper le trou qu'il vous faut. Dès que cinq de vos boutons y sont, que la pointe est pleine ou que soixante tours sont passés, le vôtre peut y aller ou y sauter et échanger leurs places.",
  "Close": "Fermer",
  "Why?": "Pourquoi ?",
  "No hint used yet.": "Aucun indice utilisé.",
@@ -95,5 +95,6 @@
  "Length": "Durée",
  "Short game": "Partie courte",
  "Full game": "Partie entière",
- "In a short game everyone's first moves are already made.": "Dans une partie courte, les premiers coups de chacun sont déjà joués."
+ "In a short game everyone's first moves are already made.": "Dans une partie courte, les premiers coups de chacun sont déjà joués.",
+ "This ends the game you are playing.": "Cela met fin à votre partie en cours."
 }

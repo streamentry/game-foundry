@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "굵은 진주색 단: 채워야 할 꼭짓점",
  "Tape measure: how far each player has come": "줄자: 각자 얼마나 왔는지",
  "When a button is in the way": "단추가 길을 막을 때",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "맞은편 꼭짓점에 들어간 단추는 거기 머뭅니다. 필요한 구멍에 다른 사람의 단추가 있을 수 있어요. 내 단추 다섯 개가 들어갔거나 그 꼭짓점이 가득 차면, 내 단추가 그리로 가거나 뛰어서 자리를 바꿀 수 있습니다.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "맞은편 꼭짓점에 들어간 단추는 거기 머뭅니다. 필요한 구멍에 다른 사람의 단추가 있을 수 있어요. 내 단추 다섯 개가 들어갔거나 그 꼭짓점이 가득 찼거나 60바퀴가 지나면, 내 단추가 그리로 가거나 뛰어서 자리를 바꿀 수 있습니다.",
  "Close": "닫기",
  "Why?": "왜?",
  "No hint used yet.": "아직 힌트를 쓰지 않았습니다.",
@@ -95,5 +95,6 @@
  "Length": "길이",
  "Short game": "짧은 게임",
  "Full game": "전체 게임",
- "In a short game everyone's first moves are already made.": "짧은 게임에서는 모두의 첫 수들이 이미 놓여 있습니다."
+ "In a short game everyone's first moves are already made.": "짧은 게임에서는 모두의 첫 수들이 이미 놓여 있습니다.",
+ "This ends the game you are playing.": "지금 하던 게임이 끝납니다."
 }

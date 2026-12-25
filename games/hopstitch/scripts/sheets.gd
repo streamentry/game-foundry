@@ -194,7 +194,7 @@ func open_help() -> void:
 	_key(v, "hem", "Bold pearl hem: the point to fill")
 	_key(v, "tape", "Tape measure: how far each player has come")
 	_heading(v, "When a button is in the way")
-	_text(v, I18n.t("A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places."))
+	_text(v, I18n.t("A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places."))
 	if host.why_text == "":
 		_why(v)
 	var close := _button(v, I18n.t("Close"), close_and_return, true)
@@ -245,16 +245,16 @@ func open_menu(refocus: String = "") -> void:
 	_heading(v, "Other players")
 	var many := _flow(v)
 	for n in R.SEATS:
-		_button(many, str(n - 1), func() -> void: host.set_up({"n": n}), false, host.data["n"] == n).name = "Sides_%d" % n
+		_button(many, str(n - 1), func() -> void: _ask({"n": n}), false, host.data["n"] == n).name = "Sides_%d" % n
 	_heading(v, "How well they play")
 	var who := _flow(v)
 	for level in AI.LEVELS:
-		_button(who, I18n.t(Palette.LEVEL_NAMES[level]), func() -> void: host.set_up({"level": level}), false, host.data["level"] == level).name = "Level_" + level
+		_button(who, I18n.t(Palette.LEVEL_NAMES[level]), func() -> void: _ask({"level": level}), false, host.data["level"] == level).name = "Level_" + level
 	_text(v, I18n.t("Gentle misses long hops. Steady takes the move that gains most now. Sharp also plans its next one. Changing this starts a new game."), 16)
 	_heading(v, "Length")
 	var long := _flow(v)
-	_button(long, I18n.t("Short game"), func() -> void: host.set_up({"short": true}), false, host.data["short"]).name = "Short"
-	_button(long, I18n.t("Full game"), func() -> void: host.set_up({"short": false}), false, not host.data["short"]).name = "Full"
+	_button(long, I18n.t("Short game"), func() -> void: _ask({"short": true}), false, host.data["short"]).name = "Short"
+	_button(long, I18n.t("Full game"), func() -> void: _ask({"short": false}), false, not host.data["short"]).name = "Full"
 	_text(v, I18n.t("In a short game everyone's first moves are already made."), 16)
 	_records(v)
 	_heading(v, "Settings")
@@ -292,6 +292,20 @@ func open_menu(refocus: String = "") -> void:
 	close.name = "CloseButton"
 	var target := v.find_child(refocus, true, false) if refocus != "" else null
 	_focus_later(target if target != null else v.find_child("NewGame", true, false))
+
+
+## Settings that need a new game ask before they end one you have played in.
+func _ask(changes: Dictionary) -> void:
+	if host.my_moves() == 0 or R.is_over(host.st) or changes.keys().all(func(k: String) -> bool: return host.data[k] == changes[k]):
+		host.set_up(changes)
+		return
+	var v := _sheet("ConfirmSheet", host.menu_btn)
+	_heading(v, "New game", 24)
+	_text(v, I18n.t("This ends the game you are playing."))
+	_button(v, I18n.t("New game"), func() -> void: host.set_up(changes)).name = "StartNew"
+	var keep := _button(v, I18n.t("Keep what I have"), func() -> void: open_menu(), true)
+	keep.name = "KeepGame"
+	_focus_later(keep)
 
 
 func _records(v: Control) -> void:

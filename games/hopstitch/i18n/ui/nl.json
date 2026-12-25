@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Dikke parelmoeren zoom: de punt die je vult",
  "Tape measure: how far each player has come": "Meetlint: hoe ver elke speler is",
  "When a button is in the way": "Als er een knoop in de weg zit",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Een knoop die de punt aan de overkant heeft bereikt, blijft daar. In het gat dat jij nodig hebt kan een knoop van een ander zitten. Zodra vijf van jouw knopen binnen zijn, of die punt vol is, mag de jouwe erheen gaan of springen en van plaats ruilen.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Een knoop die de punt aan de overkant heeft bereikt, blijft daar. In het gat dat jij nodig hebt kan een knoop van een ander zitten. Zodra vijf van jouw knopen binnen zijn, die punt vol is of er zestig rondes voorbij zijn, mag de jouwe erheen gaan of springen en van plaats ruilen.",
  "Close": "Sluiten",
  "Why?": "Waarom?",
  "No hint used yet.": "Nog geen hint gebruikt.",
@@ -95,5 +95,6 @@
  "Length": "Lengte",
  "Short game": "Kort spel",
  "Full game": "Heel spel",
- "In a short game everyone's first moves are already made.": "Bij een kort spel zijn ieders eerste zetten al gedaan."
+ "In a short game everyone's first moves are already made.": "Bij een kort spel zijn ieders eerste zetten al gedaan.",
+ "This ends the game you are playing.": "Dit beëindigt je huidige spel."
 }

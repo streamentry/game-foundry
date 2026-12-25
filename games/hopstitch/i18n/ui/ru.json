@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Толстый перламутровый шов: луч, который надо заполнить",
  "Tape measure: how far each player has come": "Сантиметр: сколько прошёл каждый игрок",
  "When a button is in the way": "Когда пуговица мешает",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Пуговица, дошедшая до луча напротив, остаётся там. В нужной вам лунке может быть чужая пуговица. Когда пять ваших пуговиц внутри или луч полон, ваша может шагнуть или прыгнуть туда и поменяться местами.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Пуговица, дошедшая до луча напротив, остаётся там. В нужной вам лунке может быть чужая пуговица. Когда пять ваших пуговиц внутри, луч полон или прошло шестьдесят кругов, ваша может шагнуть или прыгнуть туда и поменяться местами.",
  "Close": "Закрыть",
  "Why?": "Почему?",
  "No hint used yet.": "Подсказок ещё не было.",
@@ -95,5 +95,6 @@
  "Length": "Длина",
  "Short game": "Короткая игра",
  "Full game": "Полная игра",
- "In a short game everyone's first moves are already made.": "В короткой игре первые ходы всех уже сделаны."
+ "In a short game everyone's first moves are already made.": "В короткой игре первые ходы всех уже сделаны.",
+ "This ends the game you are playing.": "Текущая игра закончится."
 }

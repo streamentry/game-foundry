@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Orlo spesso di madreperla: la punta da riempire",
  "Tape measure: how far each player has come": "Metro da sarta: quanta strada ha fatto ognuno",
  "When a button is in the way": "Quando un bottone è d'intralcio",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Un bottone arrivato nella punta di fronte resta lì. Il bottone di un altro può occupare il foro che ti serve. Quando cinque tuoi bottoni sono dentro, o la punta è piena, il tuo può andare o saltare su quel foro e scambiare i posti.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Un bottone arrivato nella punta di fronte resta lì. Il bottone di un altro può occupare il foro che ti serve. Quando cinque tuoi bottoni sono dentro, la punta è piena o sono passati sessanta giri, il tuo può andare o saltare su quel foro e scambiare i posti.",
  "Close": "Chiudi",
  "Why?": "Perché?",
  "No hint used yet.": "Nessun indizio usato.",
@@ -95,5 +95,6 @@
  "Length": "Durata",
  "Short game": "Partita breve",
  "Full game": "Partita intera",
- "In a short game everyone's first moves are already made.": "Nella partita breve le prime mosse di tutti sono già fatte."
+ "In a short game everyone's first moves are already made.": "Nella partita breve le prime mosse di tutti sono già fatte.",
+ "This ends the game you are playing.": "Così finisce la partita in corso."
 }

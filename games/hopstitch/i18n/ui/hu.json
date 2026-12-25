@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Vastag gyöngyház szegély: a megtöltendő csúcs",
  "Tape measure: how far each player has come": "Mérőszalag: ki meddig jutott",
  "When a button is in the way": "Ha egy gomb útban van",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "A szemközti csúcsba ért gomb ott marad. A lyukban, amelyre szükséged van, más gombja ülhet. Ha öt gombod már bent van, vagy a csúcs tele van, a tiéd odaléphet vagy odaugorhat, és helyet cserélnek.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "A szemközti csúcsba ért gomb ott marad. A lyukban, amelyre szükséged van, más gombja ülhet. Ha öt gombod már bent van, a csúcs tele van, vagy eltelt hatvan kör, a tiéd odaléphet vagy odaugorhat, és helyet cserélnek.",
  "Close": "Bezárás",
  "Why?": "Miért?",
  "No hint used yet.": "Még nem kértél tippet.",
@@ -95,5 +95,6 @@
  "Length": "Hossz",
  "Short game": "Rövid játék",
  "Full game": "Teljes játék",
- "In a short game everyone's first moves are already made.": "A rövid játékban mindenki első lépései már megtörténtek."
+ "In a short game everyone's first moves are already made.": "A rövid játékban mindenki első lépései már megtörténtek.",
+ "This ends the game you are playing.": "Ezzel véget ér a folyamatban lévő játék."
 }

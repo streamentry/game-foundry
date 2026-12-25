@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Vora gruixuda de nacre: la punta que has d'omplir",
  "Tape measure: how far each player has come": "Cinta mètrica: fins on ha arribat cadascú",
  "When a button is in the way": "Quan un botó fa nosa",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Un botó que ha arribat a la punta del davant s'hi queda. El botó d'un altre pot ocupar el forat que necessites. Quan cinc dels teus botons hi siguin, o la punta sigui plena, el teu pot anar o saltar a aquell forat i canviar de lloc.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Un botó que ha arribat a la punta del davant s'hi queda. El botó d'un altre pot ocupar el forat que necessites. Quan cinc dels teus botons hi siguin, la punta sigui plena o hagin passat seixanta rondes, el teu pot anar o saltar a aquell forat i canviar de lloc.",
  "Close": "Tanca",
  "Why?": "Per què?",
  "No hint used yet.": "Encara cap pista.",
@@ -95,5 +95,6 @@
  "Length": "Durada",
  "Short game": "Partida curta",
  "Full game": "Partida sencera",
- "In a short game everyone's first moves are already made.": "En una partida curta, les primeres jugades de tothom ja són fetes."
+ "In a short game everyone's first moves are already made.": "En una partida curta, les primeres jugades de tothom ja són fetes.",
+ "This ends the game you are playing.": "Això acaba la partida en curs."
 }

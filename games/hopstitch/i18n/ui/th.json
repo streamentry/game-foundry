@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "ตะเข็บมุกเส้นหนา: แฉกที่ต้องเติม",
  "Tape measure: how far each player has come": "สายวัด: ผู้เล่นแต่ละคนไปได้ไกลแค่ไหน",
  "When a button is in the way": "เมื่อมีกระดุมขวางทาง",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "กระดุมที่ถึงแฉกตรงข้ามแล้วจะอยู่ที่นั่น กระดุมของคนอื่นอาจอยู่ในรูที่คุณต้องการ เมื่อกระดุมของคุณเข้าไปห้าเม็ด หรือแฉกนั้นเต็ม กระดุมของคุณเดินหรือกระโดดไปที่นั่นแล้วสลับที่กันได้",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "กระดุมที่ถึงแฉกตรงข้ามแล้วจะอยู่ที่นั่น กระดุมของคนอื่นอาจอยู่ในรูที่คุณต้องการ เมื่อกระดุมของคุณเข้าไปห้าเม็ด แฉกนั้นเต็ม หรือผ่านไปหกสิบรอบแล้ว กระดุมของคุณเดินหรือกระโดดไปที่นั่นแล้วสลับที่กันได้",
  "Close": "ปิด",
  "Why?": "ทำไม",
  "No hint used yet.": "ยังไม่ได้ใช้คำใบ้",
@@ -95,5 +95,6 @@
  "Length": "ความยาว",
  "Short game": "เกมสั้น",
  "Full game": "เกมเต็ม",
- "In a short game everyone's first moves are already made.": "ในเกมสั้น ตาแรก ๆ ของทุกคนเดินไว้แล้ว"
+ "In a short game everyone's first moves are already made.": "ในเกมสั้น ตาแรก ๆ ของทุกคนเดินไว้แล้ว",
+ "This ends the game you are playing.": "การทำเช่นนี้จะจบเกมที่กำลังเล่นอยู่"
 }

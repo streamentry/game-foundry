@@ -12,6 +12,7 @@ const WALK := 0.6  # pull towards the nearest open hole of the far point
 const NEXT := 0.9  # what the sharp level's own next move is worth now
 const LOOK_AT := 12  # moves the sharp level thinks through
 const OPENING_ROUNDS := 8
+const NEXT_AT := 10  # follow-ups it weighs for each
 const GENTLE_PICKS := 4
 const GENTLE_HOPS := 2
 const BACKTRACK := 2.5  # undoing one of its own last moves
@@ -95,7 +96,7 @@ static func choose(st: Dictionary, level: String, rng: RandomNumberGenerator) ->
 
 
 ## A short game: every side's first moves are already made, all by the steady level, so
-## nobody starts ahead. The same number always gives the same star.
+## nobody starts far ahead. The same number always gives the same star.
 static func opening(n: int, first: int, number: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(["opening", number])
@@ -125,12 +126,17 @@ static func _left_lately(st: Dictionary, side: int) -> Dictionary:
 
 ## The best this side could do with its next move if nobody else moved.
 static func _next_gain(st: Dictionary, m: Dictionary, side: int, goal: int) -> float:
-	var then := {"n": st["n"], "turn": side, "winner": -1, "board": R.moved(st["board"], m["from"], m["to"])}
+	var then := {"n": st["n"], "turn": side, "winner": -1, "log": st["log"], "board": R.moved(st["board"], m["from"], m["to"])}
 	if R.home_count(then, side) == 10:
 		return 100.0  # this wins at once
 	var now := cost(then["board"], side, goal)
+	var moves: Array = R.all_moves(then)
+	if moves.size() > NEXT_AT:  # weigh only the ones that bring a button furthest on
+		var costs: PackedFloat32Array = _cost[goal]
+		moves.sort_custom(func(a: Array, b: Array) -> bool: return costs[a[0]] - costs[a[1]] > costs[b[0]] - costs[b[1]])
+		moves = moves.slice(0, NEXT_AT)
 	var best := 0.0
-	for x in R.all_moves(then):
+	for x in moves:
 		best = maxf(best, now - cost(R.moved(then["board"], x[0], x[1]), side, goal))
 	return best
 
@@ -145,27 +151,30 @@ static func hint(st: Dictionary) -> Dictionary:
 		return {}
 	var side: int = st["turn"]
 	var goal := R.goal_of(st, side)
-	var tip: int = R.point(goal)[0]
+	var now := cost(st["board"], side, goal)
+	var open := 0.0  # the most any move gains at once
+	for x in R.all_moves(st):
+		open = maxf(open, now - cost(R.moved(st["board"], x[0], x[1]), side, goal))
 	var hops: int = m["path"].size() - 1 if R.distance(m["from"], m["path"][1]) == 2 else 0
 	m["hops"] = hops
-	m["closer"] = R.distance(m["from"], tip) - R.distance(m["to"], tip)
+	m["closer"] = R.rows_left(goal, m["from"]) - R.rows_left(goal, m["to"])
 	var after := {"n": st["n"], "board": R.moved(st["board"], m["from"], m["to"])}
 	var last := true
 	for h in R.holes_of(st, side):
-		last = last and R.distance(h, tip) <= R.distance(m["from"], tip)
+		last = last and R.rows_left(goal, h) <= R.rows_left(goal, m["from"])
 	if R.home_count(after, side) == 10:
 		m["kind"] = "win"
 	elif R.is_trade(st, m["to"]):
 		m["kind"] = "trade"
 	elif R.point_of(m["to"]) == goal and R.point_of(m["from"]) != goal:
 		m["kind"] = "home"
-	elif R.point_of(m["from"]) == goal:
+	elif R.point_of(m["from"]) == goal and m["closer"] > 0:
 		m["kind"] = "room"
 	elif last and m["closer"] > 0:
 		m["kind"] = "tail"
 	elif hops > 0 and m["closer"] > 0:
 		m["kind"] = "hop"
-	elif m["next"] > m["gain"]:
+	elif hops <= 1 and m["next"] > open + 0.01:
 		m["kind"] = "setup"
 	else:
 		m["kind"] = "step"

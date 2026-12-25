@@ -44,8 +44,8 @@ A haberdasher's counter. The star is cut from felt, the pieces are odd buttons f
 
 ## Rules
 In README.md. Two decisions of ours:
-- **Blocked point.** The plain rule lets one button that never leaves home stop its visitor for ever. Ours lets the visitor trade places with it, late: from five buttons in, or when the point is full. We chose a trade over "a full point counts as a win", because that can hand out a win half way through a game.
-- **No leaving.** A button in the point across stays in it, so every game moves towards an end.
+- **Blocked point.** The plain rule lets one button that never leaves home stop its visitor for ever. Ours lets the visitor trade places with it, late: from five buttons in, when the point is full, or after sixty rounds in any case. A trade can also put the last button of the side it moves into its own point; that side then wins. We chose a trade over "a full point counts as a win", because that can hand out a win half way through a game.
+- **No leaving.** A button in the point across stays in it, so buttons home only ever add up. Computer players always finish in our tests; a person who only shuffles can keep a game going until the others win.
 
 ## Opponents
 Otto, Vera, Tilly, Hugo and Ines have fixed points and buttons. One level for all.
@@ -81,7 +81,7 @@ Type: **Nunito** Black (name, headings, numbers), round like the buttons, with *
 | lit | #FFD873 | #FFD873 | reachable holes, your path |
 | tape | #F7D98B | #C9A24C | tape measure |
 
-Buttons: pearl #FBF4E6 round with a cross, brass #E9AC3C hexagon with a bar, coral #FF937C scalloped with one hole, sky #8FCBF5 square with an upright bar, fern #80D39C five petals with three holes, violet #CDB0F7 rounded triangle with a ring. Each is at least 3:1 on the felt and each has its own outline; tests check both.
+Buttons: pearl #FBF4E6 round with a cross, brass #E9AC3C hexagon with a bar, coral #FF937C scalloped with one hole, sky #8FCBF5 square with an upright bar, fern #80D39C five petals with three holes, violet #CDB0F7 rounded triangle with a ring. Each is at least 3:1 on the felt and each has its own outline and marking; tests check both.
 Follows the system light or dark setting; Menu can fix Day or Dusk.
 
 ## Motion and sound
@@ -91,7 +91,7 @@ A button flies 200 ms a hop with a small lift. Others wait 320 ms between moves.
 Someone sorting buttons at a kitchen table: short, dry, observant. No exclamation marks, no praise for routine moves, nothing about age or brains.
 
 ## Return nudges
-Two kinds from real state, 20 lines each in `scripts/nudges.gd`: *loose thread* (a game you left, naming whoever is furthest on) and *last button* (a game lost with eight or nine of yours home). One a day, three a week, quiet hours, pause after two ignored. The unconventional part: the lines are gossip about the other players at the table, never about you. The lines were written by the build agent and need a person's review. **The native notification bridge is not in the build, so the switch stays hidden and nothing is sent.**
+Two kinds from real state, 20 lines each in `scripts/nudges.gd`: *loose thread* (a game you left, naming whoever is furthest on) and *last button* (a game lost with eight or nine of yours home). One a day, three a week, quiet hours, pause after two ignored. The unconventional part: most lines are gossip about the other players at the table, not advice to you. The lines were written by the build agent and need a person's review. **The native notification bridge is not in the build, so the switch stays hidden and nothing is sent.**
 
 ## Review request
 `review_bridge.gd` counts finished games over three separate days. Asked only when the result sheet is closed. **Needs the native bridge, not in the build.**

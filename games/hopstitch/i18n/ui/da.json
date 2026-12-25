@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Kraftig perlemorssøm: spidsen, du skal fylde",
  "Tape measure: how far each player has come": "Målebånd: hvor langt hver spiller er nået",
  "When a button is in the way": "Når en knap er i vejen",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "En knap, der har nået spidsen overfor, bliver der. En andens knap kan sidde i det hul, du skal bruge. Når fem af dine knapper er inde, eller spidsen er fuld, må din flytte eller hoppe derhen og bytte plads.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "En knap, der har nået spidsen overfor, bliver der. En andens knap kan sidde i det hul, du skal bruge. Når fem af dine knapper er inde, spidsen er fuld, eller tres runder er gået, må din flytte eller hoppe derhen og bytte plads.",
  "Close": "Luk",
  "Why?": "Hvorfor?",
  "No hint used yet.": "Intet tip brugt endnu.",
@@ -95,5 +95,6 @@
  "Length": "Længde",
  "Short game": "Kort spil",
  "Full game": "Helt spil",
- "In a short game everyone's first moves are already made.": "I et kort spil er alles første træk allerede gjort."
+ "In a short game everyone's first moves are already made.": "I et kort spil er alles første træk allerede gjort.",
+ "This ends the game you are playing.": "Det afslutter dit igangværende spil."
 }

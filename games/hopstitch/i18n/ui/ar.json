@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "حاشية صدفية عريضة: الرأس الذي تملؤه",
  "Tape measure: how far each player has come": "شريط القياس: كم تقدم كل لاعب",
  "When a button is in the way": "عندما يسد زر الطريق",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "الزر الذي وصل إلى الرأس المقابل يبقى هناك. قد يشغل زر لاعب آخر الثقب الذي تحتاجه. عندما تدخل خمسة من أزرارك، أو يمتلئ ذلك الرأس، يمكن لزرك أن ينتقل أو يقفز إليه ويتبادلا المكان.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "الزر الذي وصل إلى الرأس المقابل يبقى هناك. قد يشغل زر لاعب آخر الثقب الذي تحتاجه. عندما تدخل خمسة من أزرارك، أو يمتلئ ذلك الرأس، أو تمر ستون جولة، يمكن لزرك أن ينتقل أو يقفز إليه ويتبادلا المكان.",
  "Close": "إغلاق",
  "Why?": "لماذا؟",
  "No hint used yet.": "لم يُستخدم أي تلميح بعد.",
@@ -95,5 +95,6 @@
  "Length": "المدة",
  "Short game": "لعبة قصيرة",
  "Full game": "لعبة كاملة",
- "In a short game everyone's first moves are already made.": "في اللعبة القصيرة تكون النقلات الأولى للجميع قد لُعبت بالفعل."
+ "In a short game everyone's first moves are already made.": "في اللعبة القصيرة تكون النقلات الأولى للجميع قد لُعبت بالفعل.",
+ "This ends the game you are playing.": "هذا ينهي اللعبة الجارية."
 }

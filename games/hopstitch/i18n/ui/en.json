@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Bold pearl hem: the point to fill",
  "Tape measure: how far each player has come": "Tape measure: how far each player has come",
  "When a button is in the way": "When a button is in the way",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.",
  "Close": "Close",
  "Why?": "Why?",
  "No hint used yet.": "No hint used yet.",
@@ -95,5 +95,6 @@
  "Length": "Length",
  "Short game": "Short game",
  "Full game": "Full game",
- "In a short game everyone's first moves are already made.": "In a short game everyone's first moves are already made."
+ "In a short game everyone's first moves are already made.": "In a short game everyone's first moves are already made.",
+ "This ends the game you are playing.": "This ends the game you are playing."
 }

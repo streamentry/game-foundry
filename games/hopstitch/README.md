@@ -8,7 +8,8 @@ Chinese Checkers (Sternhalma) on a felt star, played with sewing buttons. Pick u
 - 121 holes, ten buttons a side. Two, three, four or six sides; five has no fair star.
 - Move one button to a neighbouring hole, or hop over exactly one neighbouring button into the empty hole behind it, and keep hopping while you can. Nothing is captured. A chain never lands twice in one hole.
 - First to fill the point across wins. A button that reaches that point may only move inside it.
-- **Blocked point:** once five of your buttons are in the point across, or that point is full, your button may step or hop onto someone else's button there and trade places with it.
+- **Blocked point:** once five of your buttons are in the point across, that point is full, or sixty rounds are over, your button may step or hop onto someone else's button there and trade places with it.
+- A trade can fill another side's point; that side then wins.
 - A side with no legal move is passed over. The side that starts moves on by one each game.
 - A short game starts after eight rounds played for everyone by the steady level. Undo does not go into those.
 

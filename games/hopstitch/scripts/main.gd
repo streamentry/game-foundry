@@ -99,6 +99,18 @@ func _input(event: InputEvent) -> void:
 		using_keys = false
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_close_sheet()
+
+
+func _close_sheet() -> bool:
+	var open := sheet_layer.get_child_count() > 0
+	if open:
+		sheets.close_and_return()
+	return open
+
+
 func _resume() -> void:
 	if R.is_over(st):
 		if data["counted"]:
@@ -400,6 +412,8 @@ func _clear_marks() -> void:
 
 
 func _drop() -> void:
+	if hinted:
+		why_text = ""
 	picked = -1
 	reach = {}
 	aim = -1
@@ -451,6 +465,8 @@ func tap_hole(h: int) -> void:
 	if h == -1 or h == picked:
 		_drop()
 	elif reach.has(h):
+		if hinted and h != aim:
+			why_text = ""
 		if h == aim or not data["twice"]:
 			aim = h
 			commit()
@@ -705,6 +721,9 @@ func _notification(what: int) -> void:
 			nudges.scheduler.set_in_session(true)
 			if is_node_ready() and data.get("look") == "auto" and pal != Palette.tokens("auto") and sheet_layer.get_child_count() == 0:
 				rebuild()
+		NOTIFICATION_WM_GO_BACK_REQUEST:  # Android's Back: close the sheet, or leave
+			if not is_node_ready() or not _close_sheet():
+				get_tree().quit()
 		NOTIFICATION_APPLICATION_PAUSED:
 			nudges.scheduler.set_in_session(false)
 			if is_node_ready() and Nudges.available():

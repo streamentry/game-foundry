@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Kelim mutiara tebal: bucu untuk dipenuhi",
  "Tape measure: how far each player has come": "Pita ukur: sejauh mana setiap pemain",
  "When a button is in the way": "Apabila butang menghalang",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Butang yang sudah sampai ke bucu bertentangan kekal di sana. Butang orang lain boleh berada di lubang yang anda perlukan. Setelah lima butang anda masuk, atau bucu itu penuh, butang anda boleh gerak atau lompat ke situ dan bertukar tempat.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Butang yang sudah sampai ke bucu bertentangan kekal di sana. Butang orang lain boleh berada di lubang yang anda perlukan. Setelah lima butang anda masuk, bucu itu penuh, atau enam puluh pusingan berlalu, butang anda boleh gerak atau lompat ke situ dan bertukar tempat.",
  "Close": "Tutup",
  "Why?": "Mengapa?",
  "No hint used yet.": "Belum guna petunjuk.",
@@ -95,5 +95,6 @@
  "Length": "Tempoh",
  "Short game": "Permainan pendek",
  "Full game": "Permainan penuh",
- "In a short game everyone's first moves are already made.": "Dalam permainan pendek, langkah awal semua pemain sudah dibuat."
+ "In a short game everyone's first moves are already made.": "Dalam permainan pendek, langkah awal semua pemain sudah dibuat.",
+ "This ends the game you are playing.": "Ini menamatkan permainan semasa anda."
 }

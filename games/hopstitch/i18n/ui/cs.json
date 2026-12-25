@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Silný perleťový lem: cíp, který máš zaplnit",
  "Tape measure: how far each player has come": "Krejčovský metr: jak daleko kdo je",
  "When a button is in the way": "Když je knoflík v cestě",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Knoflík, který dorazil do protějšího cípu, tam zůstane. V dírce, kterou potřebuješ, může být cizí knoflík. Jakmile je tvých pět knoflíků uvnitř nebo je cíp plný, může tam tvůj vstoupit či skočit a vyměnit si místo.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Knoflík, který dorazil do protějšího cípu, tam zůstane. V dírce, kterou potřebuješ, může být cizí knoflík. Jakmile je tvých pět knoflíků uvnitř, cíp je plný nebo uběhlo šedesát kol, může tam tvůj vstoupit či skočit a vyměnit si místo.",
  "Close": "Zavřít",
  "Why?": "Proč?",
  "No hint used yet.": "Zatím bez rady.",
@@ -95,5 +95,6 @@
  "Length": "Délka",
  "Short game": "Krátká hra",
  "Full game": "Celá hra",
- "In a short game everyone's first moves are already made.": "V krátké hře už jsou první tahy všech hotové."
+ "In a short game everyone's first moves are already made.": "V krátké hře už jsou první tahy všech hotové.",
+ "This ends the game you are playing.": "Tím skončí rozehraná hra."
 }

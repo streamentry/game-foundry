@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "粗的珍珠色縫邊：要填滿的角",
  "Tape measure: how far each player has come": "捲尺：每位玩家走了多遠",
  "When a button is in the way": "有鈕扣擋路時",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "到達對面那個角的鈕扣會留在那裡。你需要的孔裡可能有別人的鈕扣。當你有五顆鈕扣進去，或那個角已滿，你的鈕扣就可以走到或跳到那裡，互換位置。",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "到達對面那個角的鈕扣會留在那裡。你需要的孔裡可能有別人的鈕扣。當你有五顆鈕扣進去，或那個角已滿，或已過六十輪，你的鈕扣就可以走到或跳到那裡，互換位置。",
  "Close": "關閉",
  "Why?": "為什麼？",
  "No hint used yet.": "還沒用過提示。",
@@ -95,5 +95,6 @@
  "Length": "時長",
  "Short game": "短局",
  "Full game": "完整局",
- "In a short game everyone's first moves are already made.": "短局開始時，每個人的前幾步都已走好。"
+ "In a short game everyone's first moves are already made.": "短局開始時，每個人的前幾步都已走好。",
+ "This ends the game you are playing.": "這會結束目前這一局。"
 }

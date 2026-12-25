@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Kraftig pärlemorfåll: udden du ska fylla",
  "Tape measure: how far each player has come": "Måttband: hur långt varje spelare har kommit",
  "When a button is in the way": "När en knapp är i vägen",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "En knapp som nått udden mittemot stannar där. Någon annans knapp kan sitta i hålet du behöver. När fem av dina knappar är inne, eller udden är full, får din flytta eller hoppa dit och byta plats.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "En knapp som nått udden mittemot stannar där. Någon annans knapp kan sitta i hålet du behöver. När fem av dina knappar är inne, udden är full eller sextio rundor har gått, får din flytta eller hoppa dit och byta plats.",
  "Close": "Stäng",
  "Why?": "Varför?",
  "No hint used yet.": "Inget tips använt än.",
@@ -95,5 +95,6 @@
  "Length": "Längd",
  "Short game": "Kort spel",
  "Full game": "Helt spel",
- "In a short game everyone's first moves are already made.": "I ett kort spel är allas första drag redan gjorda."
+ "In a short game everyone's first moves are already made.": "I ett kort spel är allas första drag redan gjorda.",
+ "This ends the game you are playing.": "Det avslutar spelet du håller på med."
 }

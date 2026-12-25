@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Kräftiger Perlmuttsaum: die Zacke, die du füllst",
  "Tape measure: how far each player has come": "Maßband: wie weit jeder Spieler ist",
  "When a button is in the way": "Wenn ein Knopf im Weg ist",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Ein Knopf, der die Zacke gegenüber erreicht hat, bleibt dort. In dem Loch, das du brauchst, kann ein fremder Knopf sitzen. Sobald fünf deiner Knöpfe drin sind oder die Zacke voll ist, darf deiner darauf ziehen oder springen und den Platz tauschen.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Ein Knopf, der die Zacke gegenüber erreicht hat, bleibt dort. In dem Loch, das du brauchst, kann ein fremder Knopf sitzen., Sobald fünf deiner Knöpfe drin sind, die Zacke voll ist oder sechzig Runden vorbei sind, darf deiner darauf ziehen oder springen und den Platz tauschen.",
  "Close": "Schließen",
  "Why?": "Warum?",
  "No hint used yet.": "Noch kein Tipp benutzt.",
@@ -95,5 +95,6 @@
  "Length": "Länge",
  "Short game": "Kurzes Spiel",
  "Full game": "Ganzes Spiel",
- "In a short game everyone's first moves are already made.": "Beim kurzen Spiel sind die ersten Züge aller schon gemacht."
+ "In a short game everyone's first moves are already made.": "Beim kurzen Spiel sind die ersten Züge aller schon gemacht.",
+ "This ends the game you are playing.": "Das beendet dein laufendes Spiel."
 }

@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Kalın sedef dikiş: dolduracağın uç",
  "Tape measure: how far each player has come": "Mezura: her oyuncu ne kadar ilerledi",
  "When a button is in the way": "Bir düğme yolu kapatınca",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Karşıdaki uca varan düğme orada kalır. Gereken delikte başkasının düğmesi olabilir. Beş düğmen içerideyse ya da uç doluysa, seninki oraya gidip veya atlayıp onunla yer değiştirebilir.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Karşıdaki uca varan düğme orada kalır. Gereken delikte başkasının düğmesi olabilir. Beş düğmen içerideyse, uç doluysa ya da altmış tur geçtiyse, seninki oraya gidip veya atlayıp onunla yer değiştirebilir.",
  "Close": "Kapat",
  "Why?": "Neden?",
  "No hint used yet.": "Henüz ipucu kullanılmadı.",
@@ -95,5 +95,6 @@
  "Length": "Uzunluk",
  "Short game": "Kısa oyun",
  "Full game": "Tam oyun",
- "In a short game everyone's first moves are already made.": "Kısa oyunda herkesin ilk hamleleri yapılmış olur."
+ "In a short game everyone's first moves are already made.": "Kısa oyunda herkesin ilk hamleleri yapılmış olur.",
+ "This ends the game you are playing.": "Bu, oynadığın oyunu bitirir."
 }

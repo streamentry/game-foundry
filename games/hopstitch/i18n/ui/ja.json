@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "太い真珠色の縁：埋める角",
  "Tape measure: how far each player has come": "巻尺：それぞれの進み具合",
  "When a button is in the way": "ボタンが邪魔なとき",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "向かいの角に着いたボタンはそこから出ません。必要な穴にほかの人のボタンがあることもあります。あなたのボタンが5つ入るか、その角が満杯になると、そこへ動くか飛んで場所を入れ替えられます。",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "向かいの角に着いたボタンはそこから出ません。必要な穴にほかの人のボタンがあることもあります。あなたのボタンが5つ入るか、その角が満杯になるか、60巡が過ぎると、そこへ動くか飛んで場所を入れ替えられます。",
  "Close": "閉じる",
  "Why?": "理由は",
  "No hint used yet.": "ヒントはまだ使っていません。",
@@ -95,5 +95,6 @@
  "Length": "長さ",
  "Short game": "短いゲーム",
  "Full game": "通常のゲーム",
- "In a short game everyone's first moves are already made.": "短いゲームでは、全員の最初の数手が済んでいます。"
+ "In a short game everyone's first moves are already made.": "短いゲームでは、全員の最初の数手が済んでいます。",
+ "This ends the game you are playing.": "今のゲームは終わります。"
 }

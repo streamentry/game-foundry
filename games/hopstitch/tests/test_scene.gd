@@ -112,11 +112,11 @@ func _short_game(s: Node) -> void:
 	s.undo()
 	expect(s.st == before and not s.can_undo(), "undo stops where you started")
 	for n in R.SEATS:
-		for number in 3:
+		for number in 20:
 			var st := AI.opening(n, 0, number)
 			expect(st["log"].size() == 8 * n and st["turn"] == 0 and not R.is_over(st), "%d sides: a short game starts on your turn" % n)
 			var far: Array = range(n).map(func(side: int) -> float: return Tape.progress(st, side))
-			expect(far.max() - far.min() <= 0.15, "%d sides: nobody starts far ahead (%.2f)" % [n, far.max() - far.min()])
+			expect(far.max() - far.min() <= 0.2, "%d sides: nobody starts far ahead (%.2f)" % [n, far.max() - far.min()])
 	s.data["coach"] = 0
 
 

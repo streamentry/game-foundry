@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Χοντρό φιλντισένιο στρίφωμα: η ακτίνα που γεμίζεις",
  "Tape measure: how far each player has come": "Μεζούρα: πόσο έχει προχωρήσει ο καθένας",
  "When a button is in the way": "Όταν ένα κουμπί είναι στη μέση",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Ένα κουμπί που έφτασε στην απέναντι ακτίνα μένει εκεί. Στην τρύπα που χρειάζεσαι μπορεί να είναι ξένο κουμπί. Μόλις μπουν πέντε δικά σου, ή γεμίσει η ακτίνα, το δικό σου μπορεί να πάει ή να πηδήξει εκεί και να αλλάξουν θέση.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Ένα κουμπί που έφτασε στην απέναντι ακτίνα μένει εκεί. Στην τρύπα που χρειάζεσαι μπορεί να είναι ξένο κουμπί. Μόλις μπουν πέντε δικά σου, γεμίσει η ακτίνα ή περάσουν εξήντα γύροι, το δικό σου μπορεί να πάει ή να πηδήξει εκεί και να αλλάξουν θέση.",
  "Close": "Κλείσιμο",
  "Why?": "Γιατί;",
  "No hint used yet.": "Καμία υπόδειξη ακόμη.",
@@ -95,5 +95,6 @@
  "Length": "Διάρκεια",
  "Short game": "Σύντομο",
  "Full game": "Ολόκληρο",
- "In a short game everyone's first moves are already made.": "Στο σύντομο παιχνίδι οι πρώτες κινήσεις όλων έχουν ήδη γίνει."
+ "In a short game everyone's first moves are already made.": "Στο σύντομο παιχνίδι οι πρώτες κινήσεις όλων έχουν ήδη γίνει.",
+ "This ends the game you are playing.": "Αυτό τελειώνει το παιχνίδι που παίζεις."
 }

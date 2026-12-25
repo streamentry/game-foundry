@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "מכפלת צדף עבה: הקצה שיש למלא",
  "Tape measure: how far each player has come": "סרט מדידה: כמה התקדם כל שחקן",
  "When a button is in the way": "כשכפתור חוסם את הדרך",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "כפתור שהגיע לקצה ממול נשאר שם. כפתור של מישהו אחר יכול לשבת בחור שצריך. כשחמישה מהכפתורים שלך בפנים, או שהקצה מלא, הכפתור שלך רשאי לזוז או לקפוץ לשם ולהחליף מקום.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "כפתור שהגיע לקצה ממול נשאר שם. כפתור של מישהו אחר יכול לשבת בחור שצריך. כשחמישה מהכפתורים שלך בפנים, הקצה מלא, או שעברו שישים סיבובים, הכפתור שלך רשאי לזוז או לקפוץ לשם ולהחליף מקום.",
  "Close": "סגירה",
  "Why?": "למה?",
  "No hint used yet.": "עדיין לא נעשה שימוש ברמז.",
@@ -95,5 +95,6 @@
  "Length": "אורך",
  "Short game": "משחק קצר",
  "Full game": "משחק מלא",
- "In a short game everyone's first moves are already made.": "במשחק קצר המהלכים הראשונים של כולם כבר נעשו."
+ "In a short game everyone's first moves are already made.": "במשחק קצר המהלכים הראשונים של כולם כבר נעשו.",
+ "This ends the game you are playing.": "זה מסיים את המשחק הנוכחי."
 }

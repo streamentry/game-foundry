@@ -38,7 +38,7 @@
  "Bold pearl hem: the point to fill": "Gruby perłowy ścieg: ramię do zapełnienia",
  "Tape measure: how far each player has come": "Miarka krawiecka: jak daleko jest każdy gracz",
  "When a button is in the way": "Gdy guzik stoi na drodze",
- "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, yours may move or hop onto it and trade places.": "Guzik, który dotarł do ramienia naprzeciwko, już tam zostaje. W potrzebnej ci dziurce może siedzieć cudzy guzik. Gdy pięć twoich guzików jest w środku albo ramię jest pełne, twój może tam wejść lub wskoczyć i zamienić się miejscem.",
+ "A button that has reached the point across stays there. Someone else's button can sit in the hole you need. Once five of your buttons are in, or that point is full, or sixty rounds are over, yours may move or hop onto it and trade places.": "Guzik, który dotarł do ramienia naprzeciwko, już tam zostaje. W potrzebnej ci dziurce może siedzieć cudzy guzik. Gdy pięć twoich guzików jest w środku, ramię jest pełne albo minęło sześćdziesiąt rund, twój może tam wejść lub wskoczyć i zamienić się miejscem.",
  "Close": "Zamknij",
  "Why?": "Dlaczego?",
  "No hint used yet.": "Jeszcze bez podpowiedzi.",
@@ -95,5 +95,6 @@
  "Length": "Długość",
  "Short game": "Krótka gra",
  "Full game": "Pełna gra",
- "In a short game everyone's first moves are already made.": "W krótkiej grze pierwsze ruchy wszystkich są już wykonane."
+ "In a short game everyone's first moves are already made.": "W krótkiej grze pierwsze ruchy wszystkich są już wykonane.",
+ "This ends the game you are playing.": "To zakończy bieżącą grę."
 }
