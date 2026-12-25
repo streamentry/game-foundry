@@ -26,6 +26,7 @@ func _run() -> void:
 	_filled_by_a_trade()
 	_wall()
 	_true_reasons()
+	_false_step()
 	root.size = Vector2i(375, 667)
 	var s: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(s)
@@ -102,8 +103,38 @@ func _true_reasons() -> void:
 					var now := AI.cost(st["board"], st["turn"], goal)
 					for m in R.all_moves(st):
 						expect(now - AI.cost(R.moved(st["board"], m[0], m[1]), st["turn"], goal) < h["next"], "the move it opens beats every move open now")
+				"step": _no_better_hop(st, h)
 			var c := AI.choose(st, "steady" if rng.randf() < 0.5 else "gentle", rng)
 			st = R.play(st, c["from"], c["to"])
+
+
+## A game between two computer sides in which the sharp level likes a small move although a long hop is open.
+func _false_step() -> void:
+	var st := R.new_game(2, 0)
+	for move in ("115-104 4-15 120-102 5-14 112-92 0-18 116-80 3-16 113-70 6-28 104-60 7-29 92-51 15-40 114-105 9-31 119-69 "
+		+ "29-50 111-89 18-43 102-77 16-41 60-0 41-79 89-66 40-61 80-15 31-54 70-52 14-39 117-114 28-49 114-92 39-60 "
+		+ "105-40 43-64 51-6 50-70 69-28 61-80 92-51 2-4 52-2 70-91 51-41 1-3 41-5 79-104 15-7 4-15 77-56 80-103 "
+		+ "66-57 3-14 56-3 91-111 57-58 8-16 28-8 14-27 3-1 16-39 118-115 27-50 115-102 49-67 58-49 50-70 102-90 "
+		+ "104-115 90-79 60-81 49-28 64-73 28-29 111-118 40-4 70-93 29-16 15-28 16-3 81-106 79-69 39-49 69-59 49-69 "
+		+ "59-50 28-40").split(" "):
+		var holes: PackedStringArray = move.split("-")
+		var was: int = st["log"].size()
+		st = R.play(st, int(holes[0]), int(holes[1]))
+		expect(st["log"].size() == was + 1, "%s is legal" % move)
+	var h := AI.hint(st)
+	expect(h["kind"] != "step", "a hint does not say that no better hop is open when one is")
+
+
+## "No better hop is open" is said only when that is so. A hole left lately does not count: going back gains nothing.
+func _no_better_hop(st: Dictionary, h: Dictionary) -> void:
+	var goal := R.goal_of(st, st["turn"])
+	var now := AI.cost(st["board"], st["turn"], goal)
+	var left := AI._left_lately(st, st["turn"])
+	for m in R.all_moves(st):
+		if R.distance(m[0], m[2][1]) != 2 or left.has(m[1]) or R.rows_left(goal, m[1]) >= R.rows_left(goal, m[0]):
+			continue
+		var gain := now - AI.cost(R.moved(st["board"], m[0], m[1]), st["turn"], goal)
+		expect(gain <= h["gain"] + 0.06, "no hop open now is better than the step (%s after %d moves)" % [m[2], st["log"].size()])
 
 
 ## A settings tap does not throw a started game away without asking.
