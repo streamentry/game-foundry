@@ -53,6 +53,8 @@ Phones, the simulator (refuses unattended sessions), Android, VoiceOver and Talk
 - **Found while reading the draft back:** the review notes still said "eight original boards" and "The app makes no network requests", and the English text and support link were the old ones; `asc_new_version.py` had stopped at "What's New", which Apple refuses on a first version, and `i18n_store.py` leaves English out. Fixed: `review_items` and `promotional_text` in `docs/store/en-US.json`, sent with `review_notes.py` and `asc_listing_text.py`.
 - **Google Play:** no record. Play Console asked for a sign-in too. Ready: the signed bundle, 8 pictures, a new header made from a real finished garden (`store/assets/shikaku-garden/v1/play-feature-1024x500.png`).
 
+- **Same cause elsewhere (read only, all games not live):** the builds with statistics now in review (Battleship Harbor, Killer Sudoku Table, Quiet Shot) have correct notes. Number Pyramid and Word Ladder Lane still say "no network requests" from their old builds: run `review_notes.py` for them before their next submission.
+
 ## Next
 
 After Apple's answer: phones in TestFlight, then reasons for the journey's hints that mark squares as Big gardens do.
