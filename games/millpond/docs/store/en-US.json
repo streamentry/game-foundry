@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "game_slug": "millpond",
+ "source_commit": "pending",
+ "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+ "status": "draft — owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Millpond: Nine Men's Morris",
+  "subtitle": "Mill offline, rules on board",
+  "promotional_text": "Every legal step is marked on the slate before you tap, and the computer's turn is played back one step at a time.",
+  "description": "Nine Men's Morris, also called Mill or Mühle, on a slab of slate by a mill pond. Place your nine stones, move them along the lines, close a mill of three and take a stone.\n\nThe rules are on the board. Before you tap, chalk rings show where a stone may go and a halo shows which of your stones can move. After a mill, the stones you may take get a dashed ring, and a small shield marks the ones that are safe in a mill. A tap that cannot be played says why.\n\nEach side has a marker for its phase: placing, with the number of stones left, moving, or flying. The computer's turn is played one step at a time and stays marked on the slate while you think. Replay shows it again.\n\nPlay Lotte, Emil or Gerda, from easy-going to far-sighted, or pass one phone between two people. Flying with three stones can be switched off. Hint shows a step and says why. Undo takes back your last turn and the reply, until the game ends. Close the app and your game is still there.\n\nPlays offline, with no ads, no timer, no purchases and no account. Larger text, high contrast and a night look are built in. Menus and help are in 37 languages; the translations are machine drafts.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "keywords": "mill,mills,muhle,merels,molenspel,board game,strategy,two player,no wifi,classic,hint,undo",
+  "release_notes": "First release.",
+  "support_url": "https://runlumi.app/games/millpond/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "subcategory": "GAMES_BOARD",
+  "review_items": {
+   "purpose": "Millpond is an original offline Nine Men's Morris (Mill) game for one player against the computer or two people on one phone, with no ads, purchases or sign-in.",
+   "setup": "no account, login, sample file or configuration. Launch the app and a game starts on the empty board with one line of guidance.",
+   "material": "not applicable. Traditional public-domain board game. No real money, wagering, prizes or purchases. All art and text are original to this app; sounds are CC0 and fonts are SIL OFL."
+  }
+ },
+ "google_play": {
+  "title": "Millpond: Nine Men's Morris",
+  "short_description": "Offline Nine Men's Morris. Legal moves shown on the board. No ads, no timer.",
+  "full_description": "Nine Men's Morris, also called Mill or Mühle, on a slab of slate by a mill pond. Place your nine stones, move them along the lines, close a mill of three and take a stone.\n\nThe rules are on the board. Before you tap, chalk rings show where a stone may go and a halo shows which of your stones can move. After a mill, the stones you may take get a dashed ring, and a small shield marks the ones that are safe in a mill. A tap that cannot be played says why.\n\nEach side has a marker for its phase: placing, with the number of stones left, moving, or flying. The computer's turn is played one step at a time and stays marked on the slate while you think. Replay shows it again.\n\nPlay Lotte, Emil or Gerda, from easy-going to far-sighted, or pass one phone between two people. Flying with three stones can be switched off. Hint shows a step and says why. Undo takes back your last turn and the reply, until the game ends. Close the app and your game is still there.\n\nPlays offline, with no ads, no timer, no purchases and no account. Larger text, high contrast and a night look are built in. Menus and help are in 37 languages; the translations are machine drafts.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "support_url": "https://runlumi.app/games/millpond/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.millpond",
+  "package_id": "com.streamentry.millpond",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID). Not used for tracking. Google Play Data safety: App activity (App interactions) and Device or other IDs, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+  "category": "Games › Board (primary), Games › Strategy (secondary)",
+  "automatic_release": "AFTER_APPROVAL",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'nine mens morris offline'; rival listings read 2026-12-25; no search volume (unknown); demand not validated",
+ "english_review": "not yet reviewed by the account owner"
+}

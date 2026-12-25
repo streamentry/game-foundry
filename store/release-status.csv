@@ -223,3 +223,5 @@ Note & Dissolve,iOS,Apple ID 6842235354,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Add
 Pinochle Parlor: Card Game,iOS,Apple ID 6841287404,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
 The Second Arrow,iOS,Apple ID 6842235097,1.0.1,,READY_FOR_SALE,AFTER_APPROVAL,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
 Stillness Detective,Android,package com.streamentry.stillnessdetective,live,,production:completed,n/a,Added from store_live.json (2026-12-22); previously absent from ledger,2026-12-22
+Millpond,iOS,none,1.0.0,none,APP_NOT_CREATED,AFTER_APPROVAL,"Built 2026-12-25; no store record, no signed build, App Store profile not registered, support page not published; see games/millpond/publishing_status.json",2026-12-25
+Millpond,Android,package com.streamentry.millpond,1.0.0,none,APP_NOT_CREATED,n/a,"No Play record and no signed AAB; Play Console not checked; 62 older products wait for a Play record first",2026-12-25
