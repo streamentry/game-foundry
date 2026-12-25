@@ -1,8 +1,9 @@
 {
  "lang": "fil",
  "status": "machine translation — native review pending",
+ "game_language": "not in the game yet",
  "subtitle": "Palaisipang hugis-parihaba",
  "keywords": "parihaba,numero,lohika,grid,lawak,heometriya",
- "short_description": "Hatiin ang grid sa mga parihabang tugma sa laki ng bawat clue.",
- "description": "Hatiin ang grid sa mga parihaba. Bawat parihaba ay dapat nasa loob ng board, maglaman ng eksaktong isang clue, at sakupin ang bilang ng cell na ipinapakita ng clue na iyon. Lutasin ang 100 orihinal na board gamit ang pag-tap sa sulok para pumili, undo, restart, unti-unting pagbubukas ng progreso, at lokal na pag-save. Walang timer."
+ "short_description": "100 number puzzle na parihaba, tapos walang katapusang mas malalaki. Walang ad.",
+ "description": "Ang Shikaku ay number puzzle tungkol sa espasyo. Hatiin ang hardin sa mga parihaba para ang bawat isa ay may eksaktong isang numero at sumakop ng eksaktong ganoon karaming parisukat. Punuin ang lahat ng parisukat at tapos na ang hardin.\n\n• 100 orihinal na hardin sa sampung kabanata, mula 4 × 4 hanggang 7 × 7\n• Malalaking hardin (Big gardens): walang katapusang mas malalaking puzzle, 8 × 8, 8 × 10 at 9 × 12\n• Tatlong antas para sa malalaking hardin: banayad (Gentle), katamtaman (Steady) at malalim (Deep)\n• Iisa ang sagot sa bawat hardin, at hindi kailanman kailangang manghula sa malalaking hardin\n• Mga hint na nagtuturo kung saan titingin at nagbibigay ng dahilan (Malalaking hardin)\n• Mag-undo at mag-restart kung kailan mo gusto, at walang timer\n• Mas malaking text, mataas na contrast at bawas na galaw\n• Malalaro sa 47 wika, pero wala pa sa Filipino\n\nSa malalaking hardin, mag-drag mula sulok hanggang sulok o i-tap ang dalawang magkatapat na sulok. Maglatag ng bagong parihaba sa ibabaw ng luma para palitan ito. Kapag natakpan ang huling parisukat, mamumulaklak ang hardin. May sariling hindi pa tapos na hardin ang bawat laki at antas, kaya puwede mong iwan ang isa at balikan ito.\n\nAng board ngayong araw (Today's board) ay iisang hardin para sa lahat sa araw na iyon. Hindi nito kailanman binabago ang puwesto mo sa 100 hardin.\n\nNalalaro offline, walang ad at hindi kailangan ng account. Nananatili sa device mo ang iyong progreso. Nagpapadala ang laro ng anonymous na estadistika ng paggamit, na puwede mong i-off sa laro."
 }

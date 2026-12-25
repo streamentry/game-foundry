@@ -15,9 +15,22 @@ const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
 const GardenMap = preload("res://scripts/garden_map.gd")
 const GardenThumb = preload("res://scripts/garden_thumb.gd")
+const BigGardens = preload("res://scripts/big_gardens.gd")
+const I18n = preload("res://scripts/i18n.gd")
+const LanguageList = preload("res://scripts/language_list.gd")
+const SafeFile = preload("res://scripts/safe_file.gd")
+const Display = preload("res://scripts/display.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+const QaShots = preload("res://scripts/qa_shots.gd")
 
 const SETTINGS_PATH: String = "user://settings.json"
 const HISTORY_LIMIT: int = 64
+const FONT_PATH: String = "res://theme/system_sans.tres"
+## Raise with every store release (it follows the build number; the last one prepared was 9): the store's review request is made
+## at most once for each.
+const RELEASE: int = 10
+## A finished garden has to rest this long, untouched, before the review request.
+const REVIEW_REST_SECONDS: float = 4.0
 const OUTER_STROKE: int = 3
 const FRAME_STROKE: int = 4
 const PAPER = Color("#F7F7EF")
@@ -76,6 +89,10 @@ var map_prev_chapter: Button
 var map_next_chapter: Button
 ## Chapter shown by the garden map. Browsing it never changes the saved journey.
 var map_chapter: int = 0
+## The endless larger boards, a screen of their own above the journey.
+var big_gardens: BigGardens
+var big_button: Button
+var journey_view: ScrollContainer
 var motion := Motion.new()
 ## Mown-stripe texture for unclaimed lawn squares, built once from code (no image file).
 var _lawn_texture: Texture2D
@@ -86,20 +103,89 @@ var journey_state: Dictionary = {}
 var history: Array = []
 ## Milestone line for the latest journey solve, shown with the solve message.
 var solve_note: String = ""
+## The player's language, or "" to follow the device.
+var language: String = ""
+var language_button: Button
+var language_list: LanguageList
+## When the store may be asked to show its own review prompt. Tests replace it.
+var review := ReviewBridge.new()
+var _review_rest := Timer.new()
 
 
 func _ready() -> void:
     motion.watch_buttons(self)
+    review.load_state()
+    _review_rest.one_shot = true
+    _review_rest.wait_time = REVIEW_REST_SECONDS
+    _review_rest.timeout.connect(_ask_for_review)
+    add_child(_review_rest)
     state = Progress.load_saved()
     motion.reduced_motion = _load_reduced_motion()
+    var chosen: Variant = _settings().get("language", "")
+    language = chosen if chosen is String and I18n.is_known(chosen) else ""
+    # A locale set by hand (a test, or --language) stays unless the player has chosen one.
+    if language != "" or TranslationServer.get_locale() == TranslationServer.standardize_locale(OS.get_locale()):
+        I18n.apply(language)
+    _use_readable_language()
     var linked: int = _linked_level()
     if linked >= 0:
         Progress.change_level(state, linked)
+    _start()
+
+
+## Builds the screen in the current language and puts the player back where they were.
+func _start() -> void:
     _build_view()
     _load_puzzle()
     # A player who closed the app mid-daily comes back to today's board (G7).
     if DailyBoard.was_open(Daily.today()):
         _toggle_daily()
+    if big_gardens.was_open():
+        _open_big()
+
+
+## Letters the device's font lacks come from fallbacks; a script that cannot be drawn at all
+## shows English instead of empty boxes.
+func _use_readable_language(with_names: bool = false) -> void:
+    if not I18n.attach_fallbacks([load(FONT_PATH)], with_names):
+        TranslationServer.set_locale("en")
+        I18n.attach_fallbacks([load(FONT_PATH)], with_names)
+
+
+## Rebuilds every text at once. The open board, its Undo steps and a waiting corner stay.
+func set_language(code: String) -> void:
+    language = code if I18n.is_known(code) else ""
+    _save_settings()
+    I18n.apply(language)
+    _use_readable_language()
+    var steps: Array = history.duplicate()
+    var corner: int = starting_cell
+    var board: String = _level_key()
+    var big_steps: Dictionary = big_gardens.open_steps()
+    if _in_daily():
+        _save_daily(true)
+        state = journey_state
+        journey_state = {}
+    for child in get_children():
+        if child != _review_rest:
+            remove_child(child)
+            child.queue_free()
+    _start()
+    big_gardens.kept_steps = big_steps
+    # Past midnight today's board is another one, and its steps would not fit.
+    if _level_key() == board:
+        history = steps
+        starting_cell = corner
+        _refresh()
+    language_button.grab_focus()
+    await get_tree().process_frame
+    if is_instance_valid(language_button) and language_button.is_inside_tree():
+        journey_view.ensure_control_visible(language_button)
+
+
+func _open_languages() -> void:
+    _use_readable_language(true)
+    language_list.open(language)
 
 
 func _linked_level() -> int:
@@ -160,8 +246,42 @@ func _button(message: String, callback: Callable, kind: String = KIND_OUTLINE) -
     focus.set_corner_radius_all(12)
     button.add_theme_stylebox_override("focus", focus)
     button.pressed.connect(callback)
+    button.theme_changed.connect(_fit_words_soon.bind(button))
+    button.tree_entered.connect(_fit_words_soon.bind(button))
     _restyle(button, kind)
     return button
+
+
+## Many style changes arrive together; the width is measured once, after them.
+func _fit_words_soon(button: Button) -> void:
+    if button.has_meta(&"fit_due"):
+        return
+    button.set_meta(&"fit_due", true)
+    (func() -> void:
+        if is_instance_valid(button) and button.is_inside_tree():
+            button.remove_meta(&"fit_due")
+            _fit_words(button)).call_deferred()
+
+
+## A button is never narrower than its longest word, so no word breaks in the middle. Its row
+## wraps instead.
+func _fit_words(button: Button) -> void:
+    if not button.has_meta(&"least_width"):
+        button.set_meta(&"least_width", button.custom_minimum_size.x)
+    var box: StyleBox = button.get_theme_stylebox("normal")
+    var need: float = _longest_word(button.atr(button.text), button.get_theme_font("font"),
+        button.get_theme_font_size("font_size")) + box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT)
+    button.custom_minimum_size.x = maxf(button.get_meta(&"least_width"), ceilf(need))
+
+
+## Width of the longest word. Japanese, Chinese and Thai may break inside a line of letters.
+func _longest_word(text: String, font: Font, font_size: int) -> float:
+    if TranslationServer.get_locale().left(2) in ["ja", "zh", "th"]:
+        return 0.0
+    var widest: float = 0.0
+    for word in text.replace("\n", " ").split(" ", false):
+        widest = maxf(widest, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+    return widest
 
 
 ## Applies one button weight. Safe to call again, because the tools and Next change weight after a solve.
@@ -209,9 +329,11 @@ func _box(bg: Color, border: Color, border_px: int, shadow: int) -> StyleBoxFlat
     return box
 
 
-func _row() -> HBoxContainer:
-    var value := HBoxContainer.new()
-    value.add_theme_constant_override("separation", 8)
+## Buttons side by side; they wrap to a second line when their words need the room.
+func _row() -> HFlowContainer:
+    var value := HFlowContainer.new()
+    value.add_theme_constant_override("h_separation", 8)
+    value.add_theme_constant_override("v_separation", 8)
     return value
 
 
@@ -223,11 +345,14 @@ func _build_view() -> void:
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
     var scroll := ScrollContainer.new()
+    journey_view = scroll
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # scrolls by touch; no permanent bar
     add_child(scroll)
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     SafeArea.attach(scroll)
-    (func() -> void: Feedback.attach_toggles(self)).call_deferred()
+    (func() -> void:
+        Feedback.attach_toggles(self)
+        _name_switches()).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
     var margin := MarginContainer.new()
@@ -253,6 +378,8 @@ func _build_view() -> void:
     column.add_child(chapter_label)
 
     board_box = CenterContainer.new()
+    # Rows and columns run the same way in every language, as the hints name them.
+    board_box.layout_direction = Control.LAYOUT_DIRECTION_LTR
     board_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     column.add_child(board_box)
 
@@ -290,6 +417,9 @@ func _build_view() -> void:
     actions.add_child(hint_button)
     actions.add_child(restart_button)
     column.add_child(actions)
+    big_button = _button("Big gardens", _open_big, KIND_OUTLINE)
+    big_button.accessibility_description = tr("Endless larger gardens. Does not change your progress.")
+    column.add_child(big_button)
 
     # Quiet text navigation: wraps onto a second line rather than squeezing the labels.
     var navigate := HFlowContainer.new()
@@ -310,6 +440,9 @@ func _build_view() -> void:
     daily_label = _label("", 16, MUTED)
     column.add_child(daily_label)
 
+    language_button = _button("Language", _open_languages, KIND_OUTLINE)
+    column.add_child(language_button)
+
     reduce_toggle = CheckButton.new()
     reduce_toggle.text = "Reduce motion"
     reduce_toggle.accessibility_name = tr("Reduce motion")
@@ -322,8 +455,55 @@ func _build_view() -> void:
     reduce_toggle.toggled.connect(_set_reduced_motion)
     column.add_child(reduce_toggle)
 
-
     _build_map()
+    language_list = LanguageList.attach(self)
+    big_gardens = BigGardens.attach(self)
+    big_gardens.closed.connect(_close_big)
+
+
+## The shared switches name themselves in English for screen readers.
+func _name_switches() -> void:
+    for item in find_children("*", "CheckButton", true, false):
+        item.accessibility_name = tr(item.accessibility_name)
+        item.accessibility_description = tr(item.accessibility_description)
+
+
+func _open_big() -> void:
+    big_gardens.open()
+
+
+func _close_big() -> void:
+    big_button.grab_focus()
+    if big_gardens.is_solved():
+        _ask_for_review()
+
+
+## Every finished garden counts, on any board. Only the counts and days stay on the device.
+func round_finished() -> void:
+    review.record_completion(review.completions() + 1)
+    _review_rest.start()
+
+
+## A tap or key means the player is busy; the request then waits for the next quiet moment.
+func _input(event: InputEvent) -> void:
+    if event.is_pressed():
+        _review_rest.stop()
+
+
+## The store's own review prompt, at most once per release and only at a pause after a finished
+## garden, never over a board in play (rules in foundry/review_gate.gd).
+func _ask_for_review() -> void:
+    _review_rest.stop()
+    if map_overlay.visible or language_list.visible:
+        return
+    if big_gardens.visible:
+        if big_gardens.help.visible or not big_gardens.is_solved():
+            return
+    elif not Rules.complete(puzzle, state["rectangles"]):
+        # Back from a finished big garden: a pause only while the journey garden is untouched.
+        if not big_gardens.is_solved() or not state["rectangles"].is_empty() or starting_cell >= 0:
+            return
+    review.maybe_request_review(RELEASE, true)
 
 
 ## The garden map sits above the board, so its own controls get the taps while it is open.
@@ -366,7 +546,7 @@ func _build_map() -> void:
     column.add_child(chapters)
 
     map_grid = GridContainer.new()
-    map_grid.columns = 4
+    map_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     map_grid.add_theme_constant_override("h_separation", 8)
     map_grid.add_theme_constant_override("v_separation", 8)
     column.add_child(map_grid)
@@ -379,6 +559,8 @@ func _open_map() -> void:
         return
     map_chapter = Chapters.index_of(int(state["level"]) + 1)
     _refresh_map()
+    if Rules.complete(puzzle, state["rectangles"]):
+        _ask_for_review()
     map_overlay.visible = true
     for tile in map_grid.get_children():
         if tile.get_meta("current", false):
@@ -415,6 +597,7 @@ func _refresh_map() -> void:
     for child in map_grid.get_children():
         map_grid.remove_child(child)
         child.queue_free()
+    map_grid.columns = _map_columns()
     var level: int = int(state["level"])
     var unlocked: int = int(state["unlocked"])
     var complete: bool = Rules.complete(puzzle, state["rectangles"])
@@ -430,6 +613,15 @@ func _refresh_map() -> void:
         if tile["state"] == "solved":
             GardenThumb.attach(button, index, int(tile["number"]), str(tile["word"]), COLORS)
         map_grid.add_child(button)
+
+
+## Four gardens in a row, or fewer where the words on the tiles are long.
+func _map_columns() -> int:
+    var font_size: int = ceili(16 * (Display.LARGE_SCALE if Display.large_text else 1.0))
+    var tile: float = GardenThumb.TILE_SIZE.x
+    for word in ["Solved", "Here", "Open", "Locked"]:
+        tile = maxf(tile, _longest_word(tr(word), get_theme_font("font", "Button"), font_size) + 18.0)
+    return clampi(int((get_viewport_rect().size.x - 36.0 + 8.0) / (tile + 8.0)), 2, 4)
 
 
 ## Jumps to an unlocked garden. Tapping the garden already on the board only closes the map,
@@ -560,6 +752,7 @@ func _place(rect: Array) -> Dictionary:
 ## A daily board feeds the streak; a journey board feeds the badges. Neither changes the other.
 func _on_solved() -> void:
     solve_note = ""
+    round_finished()
     if _in_daily():
         Daily.record_solve(Daily.today())
     else:
@@ -739,7 +932,8 @@ func _refresh_meta() -> void:
 func _refresh_daily() -> void:
     var caption := "Back to my boards" if _in_daily() else "Today's board"
     daily_button.text = caption
-    daily_button.accessibility_name = caption
+    daily_button.accessibility_name = tr(caption)
+    _fit_words_soon(daily_button)
     daily_label.text = Daily.status_text(Daily.today())
 
 
@@ -798,11 +992,13 @@ func _stone_style() -> StyleBoxFlat:
 
 func _refresh(message: String = "") -> void:
     var n: int = puzzle["size"]
-    if _in_daily():
-        heading.text = tr("TODAY'S GARDEN  •  %s  •  %d×%d") % [puzzle["name"], n, n]
-    else:
-        heading.text = tr("GARDEN %d OF %d  •  %s  •  %d×%d") % [
-            int(state["level"]) + 1, Factory.COUNT, puzzle["name"], n, n]
+    var titles: PackedStringArray = [tr("TODAY'S GARDEN") if _in_daily()
+        else tr("GARDEN %d OF %d") % [int(state["level"]) + 1, Factory.COUNT]]
+    # The gardens' own names are English; other languages leave them out.
+    if TranslationServer.get_locale().begins_with("en"):
+        titles.append(puzzle["name"])
+    titles.append("%d×%d" % [n, n])
+    heading.text = "  •  ".join(titles)
     _refresh_meta()
     _refresh_daily()
     var occupied: int = 0
@@ -894,31 +1090,29 @@ func _save() -> void:
         _save_daily(true)
 
 
-func _load_reduced_motion() -> bool:
+func _settings() -> Dictionary:
     if not FileAccess.file_exists(SETTINGS_PATH):
-        return false
-    var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
-    if file == null:
-        return false
+        return {}
     var json := JSON.new()
-    if json.parse(file.get_as_text()) != OK or typeof(json.data) != TYPE_DICTIONARY:
-        return false
-    return (json.data as Dictionary).get("reduced_motion", false) == true
+    if json.parse(FileAccess.get_file_as_string(SETTINGS_PATH)) != OK or typeof(json.data) != TYPE_DICTIONARY:
+        return {}
+    return json.data
 
 
-func _save_reduced_motion(on: bool) -> void:
-    var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-    if file == null:
-        push_warning("Shikaku Garden could not save the motion setting. It applies for this session.")
-        return
-    file.store_string(JSON.stringify({"reduced_motion": on}))
-    file.close()
+func _load_reduced_motion() -> bool:
+    var saved: Variant = _settings().get("reduced_motion", false)
+    return saved is bool and saved
+
+
+func _save_settings() -> void:
+    if not SafeFile.write_text(SETTINGS_PATH, JSON.stringify({"reduced_motion": motion.reduced_motion, "language": language})):
+        push_warning("Shikaku Garden could not save its settings. They apply for this session.")
 
 
 func _set_reduced_motion(on: bool) -> void:
     motion.reduced_motion = on
     reduce_toggle.set_pressed_no_signal(on)
-    _save_reduced_motion(on)
+    _save_settings()
 
 
 func _share() -> void:
@@ -929,3 +1123,8 @@ func _share() -> void:
             message += "\n" + str(base) + "?level=" + str(int(state["level"]) + 1)
     DisplayServer.clipboard_set(message)
     status.text = tr("Challenge text is ready. Your phone may ask before it copies.")
+
+
+## Shows one state for a store picture or a screen check (tools/qa_shot.gd).
+func qa_mode(mode: String) -> void:
+    QaShots.show(self, mode)

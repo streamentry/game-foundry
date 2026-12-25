@@ -1,8 +1,9 @@
 {
  "lang": "sq",
  "status": "machine translation — native review pending",
+ "game_language": "not in the game yet",
  "subtitle": "Enigmë me drejtkëndësha",
  "keywords": "drejtkëndësh,enigmë numrash,logjikë,rrjet,sipërfaqe,gjeometri",
- "short_description": "Ndaj rrjetin në drejtkëndësha me madhësinë e treguar nga numri.",
- "description": "Ndaj rrjetin në drejtkëndësha. Çdo drejtkëndësh duhet të qëndrojë brenda tabelës, të përmbajë saktësisht një shenjë dhe të mbulojë numrin e qelizave që tregon ajo shenjë. Zgjidh 100 tabela origjinale me qoshe që zgjidhen me prekje, me zhbërje, rifillim, progres të zhbllokuar dhe ruajtje lokale. Nuk ka kohëmatës."
+ "short_description": "100 enigma me numra e drejtkëndësha, pastaj më të mëdha pa fund. Pa reklama.",
+ "description": "Shikaku është një enigmë me numra për hapësirën. Ndaje kopshtin në drejtkëndësha, në mënyrë që secili të përmbajë saktësisht një numër dhe të mbulojë saktësisht aq kuti. Mbushi të gjitha kutitë dhe kopshti është gati.\n\n• 100 kopshte origjinale në dhjetë kapituj, nga 4 × 4 deri në 7 × 7\n• Kopshte të mëdha (Big gardens): një burim i pafund enigmash më të mëdha, 8 × 8, 8 × 10 dhe 9 × 12\n• Tri nivele për kopshtet e mëdha: i butë (Gentle), i matur (Steady) dhe i thellë (Deep)\n• Një zgjidhje e vetme për çdo kopsht, dhe te kopshtet e mëdha nuk duhet kurrë të hamendësosh\n• Ndihma që tregojnë ku të shikosh dhe japin arsyen (Kopshte të mëdha)\n• Zhbëj dhe rifillo kur të duash, pa kohëmatës\n• Tekst më i madh, kontrast i lartë dhe më pak lëvizje\n• Mund të luhet në 47 gjuhë, por ende jo në shqip\n\nTe kopshtet e mëdha, tërhiq nga një cep te tjetri ose prek dy cepa të kundërt. Vendos një drejtkëndësh të ri mbi një të vjetër për ta zëvendësuar. Kur mbulohet kutia e fundit, kopshti lulëzon. Çdo madhësi dhe nivel ruan kopshtin e vet të papërfunduar, kështu që mund ta lësh njërin dhe t'i kthehesh më vonë.\n\nTabela e ditës (Today's board) është i njëjti kopsht për të gjithë atë ditë. Ajo nuk e ndryshon kurrë vendin tënd në 100 kopshtet.\n\nLuhet pa internet, pa reklama dhe pa llogari. Përparimi yt mbetet në pajisjen tënde. Loja dërgon statistika anonime të përdorimit, të cilat mund t'i çaktivizosh brenda lojës."
 }

@@ -1297,20 +1297,32 @@ Questions:
 URL: https://runlumi.app/games/shikaku-garden/
 Available: not available to download yet
 
-Shikaku Garden is a free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original gardens from 4×4 to 7×7. Divide the grid into rectangles so that each rectangle holds exactly one number and its area equals that number. Every garden has one full solution, and Undo and Restart are always available.
+Shikaku Garden is a free Shikaku puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original gardens from 4×4 to 7×7, and Big gardens, an endless supply of 8×8, 8×10 and 9×12 puzzles at three levels. Divide the grid into rectangles so that each rectangle holds exactly one number and its area equals that number. Every garden has one full solution, and Undo and Restart are always available.
 
 How to play:
-1. Tap one cell to set the first corner of a rectangle, then tap the opposite corner to place it.
-2. A rectangle is accepted only if it stays inside the board, does not overlap an earlier one, contains exactly one number, and its area equals that number.
+1. Tap one cell to set the first corner of a rectangle, then tap the opposite corner to place it. In Big gardens you can also drag from corner to corner while a badge counts the squares.
+2. In the 100 gardens, a rectangle is accepted only if it stays inside the board, does not overlap an earlier one, contains exactly one number, and its area equals that number. In Big gardens, a new rectangle replaces the ones it overlaps.
 3. Fill the whole board with rectangles so that every number has its own box. Undo and Restart work at any time.
-4. Stuck? Hint points to the number with the fewest boxes that can still fit around it, and the next press places its box. The next garden unlocks when the rules are satisfied.
+4. Stuck? The first press of Hint shows where to look, and in Big gardens also why. The next press places that rectangle. In the 100 gardens, finishing one opens the next.
 
 What does a number in a garden mean? A number is the size of its box. A 6 must sit in a rectangle of six squares, such as 2 by 3 or 1 by 6. Each box holds exactly one number, so a box with no number or with two numbers is not accepted.
 
-What is saved between sessions? Partial progress and the gardens you have unlocked are saved on your device. Invalid saved boxes are discarded safely when the game loads.
+What do Gentle, Steady and Deep mean? They name the reasoning a big garden needs. Gentle looks at one number at a time. Steady also asks which number can reach a square. Deep also asks which squares a number must take, however you lay it. None of them needs a guess.
+
+What is saved between sessions? Partial progress and the gardens you have unlocked are saved on your device. In Big gardens, each size and level keeps its own unfinished garden. Invalid saved boxes are discarded safely when the game loads.
+
+Features:
+- 100 original gardens in ten chapters, from 4 × 4 to 7 × 7
+- Big gardens: an endless supply of larger puzzles, 8 × 8, 8 × 10 and 9 × 12
+- Three levels for Big gardens: Gentle, Steady and Deep
+- One answer for every garden, and Big gardens never need a guess
+- Hints that show where to look and, in Big gardens, give the reason
+- Undo and Restart whenever you like, and no timer
+- Larger text, high contrast and reduced motion
+- Playable in 47 languages
 
 Tips:
-- Start with the 1s. A 1 is a single square, so it is already decided.
+- Start with the 5s and 7s. They can only be a straight strip, one square wide, so few places can hold them.
 - Use the larger numbers to narrow the shapes. A 12 can be 3 by 4, 2 by 6 or 1 by 12, and the numbers around it often rule most of those out.
 - A corner square can only be covered by a rectangle that reaches into that corner, so trace the few shapes that could fit there.
 - Use the first press of Hint to see where to look, and place the box yourself before pressing again.
@@ -1321,9 +1333,10 @@ Questions:
 - Which devices can I play Shikaku Garden on? Shikaku Garden is not available to download yet.
 - Does Shikaku Garden collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Shikaku Garden has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Shikaku Garden? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
-- How many gardens are there? There are 100 original gardens from 4×4 to 7×7, arranged in chapters of ten. Each garden unlocks the next once its rules are satisfied.
+- How many gardens are there? There are 100 original gardens from 4×4 to 7×7, arranged in chapters of ten. Each garden unlocks the next once its rules are satisfied. Big gardens add an endless supply of 8×8, 8×10 and 9×12 puzzles, made on your device and open from the start.
 - Does Shikaku Garden have a timer? No. There is no timer and no time penalty, and Undo and Restart work on every garden.
-- Which shapes can I place? Only rectangles that stay inside the board, hold exactly one number, and have an area equal to that number. Boxes that overlap an earlier box are not accepted.
+- Which shapes can I place? Only rectangles that stay inside the board, hold exactly one number, and have an area equal to that number.
+- Which languages does the game speak? 47, chosen in the game or taken from your device. All except English are drafts that native speakers have not reviewed yet.
 
 ### Star Atlas (Star Battle)
 

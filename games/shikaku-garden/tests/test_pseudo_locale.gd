@@ -82,6 +82,25 @@ func _check_scene(label: String) -> void:
 	root.add_child(scene)
 	for i in range(6):
 		await process_frame
+	await _check_view(scene, label)
+	# The big gardens screen, then its help sheet, are held to the same rules.
+	scene.big_gardens.open()
+	while scene.big_gardens.puzzle.is_empty():
+		await process_frame
+	scene.big_gardens.choices.visible = true
+	await process_frame
+	await _check_view(scene, label + ", big gardens")
+	scene.big_gardens.hint()
+	scene.big_gardens._open_help()
+	await process_frame
+	await _check_view(scene, label + ", big gardens help")
+	scene.big_gardens.help.close()
+	scene.big_gardens.close()
+	scene.queue_free()
+	await process_frame
+
+
+func _check_view(scene: Node, label: String) -> void:
 	var exempt: Array = []
 	if scene.has_method("localization_exempt"):
 		exempt = scene.call("localization_exempt")
@@ -111,8 +130,6 @@ func _check_scene(label: String) -> void:
 	expect(short.is_empty(), "%s: buttons stay %d pt tall: %s" % [label, int(MIN_BUTTON), ", ".join(short)])
 	for node in scene.find_children("*", "ScrollContainer", true, false):
 		expect(not (node as ScrollContainer).get_h_scroll_bar().visible, "%s: no horizontal scrolling (%s)" % [label, node.name])
-	scene.queue_free()
-	await process_frame
 
 
 func _run() -> void:

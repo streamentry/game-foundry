@@ -1,8 +1,9 @@
 {
  "lang": "lt",
  "status": "machine translation — native review pending",
+ "game_language": "not in the game yet",
  "subtitle": "Stačiakampių galvosūkis",
  "keywords": "plotas,geometrija,logika,tinklelis,skaičių galvosūkis",
- "short_description": "Padalyk tinklelį į stačiakampius, atitinkančius užuominų dydžius.",
- "description": "Padalyk tinklelį į stačiakampius. Kiekvienas stačiakampis turi tilpti lentos ribose, turėti tiksliai vieną užuominą ir apimti tiek langelių, kiek rodo ta užuomina. Išspręsk 100 originalias lentas, pasirinkdamas kampus palietimais, su atšaukimu, paleidimu iš naujo, atrakinta eiga ir vietiniais išsaugojimais. Laikmačio nėra."
+ "short_description": "100 skaičių galvosūkių su stačiakampiais, tada begalė didesnių. Be reklamų.",
+ "description": "Shikaku – tai skaičių galvosūkis apie erdvę. Padalyk sodą į stačiakampius taip, kad kiekviename būtų lygiai vienas skaičius ir kiekvienas apimtų lygiai tiek langelių. Užpildyk visus langelius, ir sodas baigtas.\n\n• 100 originalių sodų dešimtyje skyrių, nuo 4 × 4 iki 7 × 7\n• Dideli sodai (Big gardens): begalė didesnių galvosūkių, 8 × 8, 8 × 10 ir 9 × 12\n• Trys didelių sodų lygiai: švelnus (Gentle), vidutinis (Steady) ir gilus (Deep)\n• Kiekvienas sodas turi vieną sprendimą, o dideliuose soduose niekada nereikia spėlioti\n• Užuominos, kurios parodo, kur žiūrėti, ir paaiškina kodėl (Dideli sodai)\n• Atšauk ėjimą ar pradėk iš naujo kada panorėjęs, be laikmačio\n• Didesnis tekstas, didelis kontrastas ir mažiau judesio\n• Galima žaisti 47 kalbomis, bet lietuviškai – dar ne\n\nDideliuose soduose vilk nuo kampo iki kampo arba paliesk du priešingus kampus. Norėdamas pakeisti seną stačiakampį, uždėk ant jo naują. Kai uždengiamas paskutinis langelis, sodas pražysta. Kiekvienas dydis ir lygis išsaugo savo nebaigtą sodą, todėl gali vieną atidėti ir vėliau prie jo sugrįžti.\n\nDienos lenta (Today's board) tą dieną visiems yra tas pats sodas. Ji niekada nekeičia tavo vietos tarp 100 sodų.\n\nVeikia neprisijungus, be reklamų ir be paskyros. Tavo pažanga lieka tavo įrenginyje. Žaidimas siunčia anoniminę naudojimo statistiką, kurią gali išjungti pačiame žaidime."
 }

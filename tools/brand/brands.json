@@ -628,5 +628,21 @@
     "text": {
       "path": "games/quiet-shot/fonts/Lato-Regular.ttf"
     }
+  },
+  "shikaku-garden": {
+    "name": "Shikaku Garden",
+    "tagline": "Rectangle puzzles that flower",
+    "icon": "",
+    "bg": "#E9EFD9",
+    "bg2": "#C7D7B0",
+    "ink": "#1E3F2E",
+    "muted": "#54665E",
+    "accent": "#277A65",
+    "display": {
+      "path": "games/ledger-math/fonts/IBMPlexSerif-Bold.ttf"
+    },
+    "text": {
+      "path": "games/crazy-eights-table/fonts/Lato-Regular.ttf"
+    }
   }
 }

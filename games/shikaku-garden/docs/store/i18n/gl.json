@@ -1,8 +1,9 @@
 {
  "lang": "gl",
  "status": "machine translation — native review pending",
+ "game_language": "not in the game yet",
  "subtitle": "Crebacabezas de rectángulos",
  "keywords": "rectángulo,crebacabezas,lóxica,cuadrícula,área,xeometría,números",
- "short_description": "Divide a cuadrícula en rectángulos do tamaño que indican as pistas.",
- "description": "Divide a cuadrícula en rectángulos. Cada rectángulo debe quedar dentro do taboleiro, conter exactamente unha pista e cubrir o número de celas que indica esa pista. Resolve 100 taboleiros orixinais con esquinas que se seleccionan tocando, desfacer, reiniciar, progresión desbloqueada e gardados locais. Non hai cronómetro."
+ "short_description": "100 retos numéricos de rectángulos, logo infinitos máis grandes. Sen anuncios.",
+ "description": "Shikaku é un crebacabezas numérico sobre o espazo. Divide o xardín en rectángulos de xeito que cada un conteña exactamente un número e cubra exactamente esa cantidade de celas. Enche todas as celas e o xardín estará rematado.\n\n• 100 xardíns orixinais en dez capítulos, de 4 × 4 a 7 × 7\n• Xardíns grandes (Big gardens): unha fonte inesgotable de crebacabezas maiores, 8 × 8, 8 × 10 e 9 × 12\n• Tres niveis para os xardíns grandes: suave (Gentle), moderado (Steady) e profundo (Deep)\n• Unha única solución para cada xardín, e nos xardíns grandes nunca hai que adiviñar\n• Pistas que amosan onde mirar e explican o motivo (Xardíns grandes)\n• Desfai e reinicia cando queiras, e sen cronómetro\n• Texto máis grande, alto contraste e movemento reducido\n• Pódese xogar en 47 linguas, pero aínda non en galego\n\nNos xardíns grandes, arrastra de esquina a esquina ou toca dúas esquinas opostas. Pon un rectángulo novo enriba dun vello para substituílo. Cando se cobre a última cela, o xardín florece. Cada tamaño e nivel garda o seu propio xardín sen rematar, así que podes deixar un e volver a el máis tarde.\n\nO taboleiro de hoxe (Today's board) é o mesmo xardín para todo o mundo ese día. Nunca cambia o teu lugar nos 100 xardíns.\n\nXógase sen conexión, sen anuncios e sen conta. O teu progreso queda no teu dispositivo. O xogo envía estatísticas de uso anónimas, que podes desactivar no propio xogo."
 }

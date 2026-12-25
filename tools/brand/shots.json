@@ -756,5 +756,35 @@
    "launch",
    "No timer. No ads. Plays offline."
   ]
+ ],
+ "shikaku-garden": [
+  [
+   "big",
+   "Big gardens that never run out"
+  ],
+  [
+   "drag",
+   "Drag a rectangle, count its squares"
+  ],
+  [
+   "hint",
+   "Hints that give the reason"
+  ],
+  [
+   "flower",
+   "Finish a garden and it flowers"
+  ],
+  [
+   "sizes",
+   "Three sizes, three levels"
+  ],
+  [
+   "journey",
+   "100 smaller gardens to begin with"
+  ],
+  [
+   "large",
+   "Larger text and high contrast"
+  ]
  ]
 }
