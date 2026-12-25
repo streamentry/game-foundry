@@ -198,8 +198,8 @@ read garden (size, numbers, beds already placed)
 ```
 
 Undo and Restart work at any point. Undo returns the exact previous state: the board, a pending
-first corner, and the unlocked-garden count (up to 64 steps per garden). Restart clears the
-undo history. A rejected second tap changes nothing.
+first corner, and the unlocked-garden count (up to 64 steps per garden). Restart is
+one Undo step too. A rejected rectangle changes nothing.
 
 ## Level plan
 

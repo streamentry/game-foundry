@@ -173,8 +173,10 @@ func _check_cancels() -> void:
     got = _fresh()
     layer.locked = true
     _drag(Vector2i(1, 1), Vector2i(3, 2))
+    expect(got["laid"].is_empty(), "a finished garden takes no drag")
+    got["tapped"].clear()
     _tap(Vector2i(2, 2))
-    expect(got["laid"].is_empty() and got["tapped"].is_empty(), "a locked layer emits nothing")
+    expect(got["tapped"] == [Vector2i(2, 2)] and got["laid"].is_empty(), "but a tap is passed on once, for an answer")
     layer.locked = false
 
 

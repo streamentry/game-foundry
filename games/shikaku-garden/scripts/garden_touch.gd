@@ -63,6 +63,16 @@ func watch_focus(square: Button, at: Vector2i) -> void:
             queue_redraw())
 
 
+## A finished garden takes no drags, but a tap still gets the answer that it is finished.
+func _gui_input(event: InputEvent) -> void:
+    if locked and not puzzle.is_empty():
+        if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+            tapped.emit(_square_at(event.position))
+            accept_event()
+        return
+    super(event)
+
+
 func _tapped(at: Vector2i) -> void:
     tapped.emit(at)
 
@@ -83,7 +93,7 @@ func _draw() -> void:
     _draw_marks()
     if _from != NONE and _from != _to:
         _draw_preview(_rect_between(_from, _to))
-    elif _focused != NONE and marks.is_empty() and _focused.x < int(puzzle["cols"]) and _focused.y < int(puzzle["rows"]):
+    elif _focused != NONE and _focused.x < int(puzzle["cols"]) and _focused.y < int(puzzle["rows"]):
         _rounded(_box_of([_focused.y, _focused.x, 1, 1], 1.0), Color.TRANSPARENT, INK, 3, 7)
 
 

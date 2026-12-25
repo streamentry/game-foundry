@@ -22,10 +22,12 @@ Proposal: `games/shikaku-garden/docs/improvements/ideas-20261225-2359.md`.
 
 ## Tests (Godot 4.7.2, headless, a fresh HOME for each file)
 
-- `--import` rc=0; 42 of 42 files in `games/shikaku-garden/tests` rc=0, no SCRIPT ERROR, Parse Error or FAIL line. New: `test_help_sheet` (185 checks), `test_journey_drag` (31, with 600 random drags and taps), `test_garden_touch` (29), `test_garden_map_solved` (27), `test_touch_scroll` (taken over).
+- `--import` rc=0; 42 of 42 files in `games/shikaku-garden/tests` rc=0, no SCRIPT ERROR, Parse Error or FAIL line. New: `test_help_sheet` (185 checks), `test_journey_drag` (46, with 600 random drags and taps), `test_garden_touch` (30), `test_garden_map_solved` (27), `test_touch_scroll` (taken over).
 - **Existing tests changed:** `test_chapters` reads the chapter on the garden map, where it now stands; `test_daily_flow` follows a renamed label; `test_design_tokens` no longer asks for the "Kicker" text role, which is gone; `test_garden_thumb` and `test_store_shots` check more.
 - Store text: see the pull request for the Python checks.
 - Captures looked at: launch, middle, drag, hint, finished, help, map, Larger text, at 414x896 or 375x667, before and after.
+
+**Independent review (one Sonnet agent, before the merge).** 0 critical, 0 high, 2 medium, 5 low. All seven fixed, each with a check in `tests/test_journey_drag.gd` except two: screen readers were told to choose a corner on a bed that a tap lifts; Android's Back left the game from the help sheet (it now closes the page on top, on every page); a second finger could leave a drag hanging; a slipping tap counted as a drag; a tap on a finished garden got no answer; the numbers on beds kept their size when Larger text was switched on (no check); the focus ring vanished after a "mistake" hint (no check). Restart can now be undone. The fixes were not reviewed again. Left open: if today's board stays open past midnight, its solve is recorded under the new date.
 
 ## Checklist rows moved
 

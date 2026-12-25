@@ -131,6 +131,8 @@ func _ready() -> void:
     _review_rest.timeout.connect(_ask_for_review)
     add_child(_review_rest)
     get_viewport().size_changed.connect(_fit_cells)
+    # Android's Back closes the page on top first (see _notification).
+    get_tree().quit_on_go_back = false
     state = Progress.load_saved()
     motion.reduced_motion = _load_reduced_motion()
     var chosen: Variant = _settings().get("language", "")
@@ -367,7 +369,10 @@ func _build_view() -> void:
     TouchScroll.attach(scroll)
     (func() -> void:
         Feedback.attach_toggles(self)
-        _name_switches()).call_deferred()
+        _name_switches()
+        # The numbers on the beds are drawn, so the text switches have to ask for a new picture.
+        for item in find_children("*", "CheckButton", true, false):
+            item.toggled.connect(func(_on: bool) -> void: touch.queue_redraw(), CONNECT_DEFERRED)).call_deferred()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
     var margin := MarginContainer.new()
@@ -524,6 +529,29 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if help.visible and event.is_action_pressed(&"ui_cancel"):
         help.close()
         get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_WM_GO_BACK_REQUEST and not go_back():
+        get_tree().quit()
+
+
+## Closes the page on top. False when only the journey is showing.
+func go_back() -> bool:
+    if help.visible:
+        help.close()
+    elif language_list.visible:
+        language_list.close()
+    elif big_gardens.visible:
+        if big_gardens.help.visible:
+            big_gardens.help.close()
+        else:
+            big_gardens.close()
+    elif map_overlay.visible:
+        _close_map()
+    else:
+        return false
+    return true
 
 
 ## The last hint's reason for the "?" sheet: the hint's own sentence, without the line about the next tap.
@@ -957,14 +985,16 @@ func _undo() -> void:
 
 
 func _restart() -> void:
+    help.why = ""
+    HintLog.reset_pending()
+    if state["rectangles"].is_empty() and starting_cell < 0:
+        return
+    _remember()
     starting_cell = -1
     state["rectangles"] = []
-    history.clear()
-    help.why = ""
     solve_note = ""
-    HintLog.reset_pending()
     _save()
-    _refresh(tr("Starting again. Try your first rectangle."))
+    _refresh(tr("Starting again. Undo brings your beds back."))
     motion.stagger_in(cell_buttons)
 
 
@@ -1142,7 +1172,8 @@ func _refresh(message: String = "") -> void:
                 r + 1, c + 1,
                 tr("clue %d") % clue if clue > 0 else tr("empty"),
                 cover]
-            cell.accessibility_description = tr("Select this cell as a rectangle corner.")
+            cell.accessibility_description = tr("Select this cell as a rectangle corner.") if region < 0 \
+                else tr("Tap a rectangle to lift it. Lay a new one over it to replace it.")
             var style: StyleBox
             var covered: bool = region >= 0 and not selected
             if selected:

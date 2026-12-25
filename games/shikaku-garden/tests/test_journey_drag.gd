@@ -89,6 +89,7 @@ func _run() -> void:
     await _check_first_garden()
     await _check_replacing()
     await _check_hint_marks()
+    await _check_review_fixes()
     await _check_last_garden()
     await _check_language_change()
     _check_colours()
@@ -171,6 +172,66 @@ func _check_hint_marks() -> void:
     expect(app.help.why != "", "and the reason is kept for the help sheet")
     app._hint()
     expect(app.state["rectangles"].size() == 1 and app.touch.marked_clue < 0, "the second lays it and clears the mark")
+
+
+## Faults an independent review found on 2026-12-26.
+func _check_review_fixes() -> void:
+    await _open(5)
+    var beds: Array = Factory.solution(5)
+    var wide: Array = beds.filter(func(bed: Array) -> bool: return bed[2] * bed[3] > 1)[0]
+    var first: int = int(wide[0]) * int(app.puzzle["size"]) + int(wide[1])
+    expect(app.cell_buttons[first].accessibility_description.contains("corner"), "lawn is offered as a corner")
+    _drag(wide)
+    expect(app.cell_buttons[first].accessibility_description.contains("lift"), "a bed is offered to be lifted")
+
+    # A tap that slips a few pixels over the edge of a square is still a tap.
+    var step := Vector2(1, 0) if wide[3] > 1 else Vector2(0, 1)
+    var edge: Vector2 = _point(wide[0], wide[1]) + step * (app.cell_side * 0.5 - 2.0)
+    _mouse(edge, true)
+    var slip := InputEventMouseMotion.new()
+    slip.position = edge + step * 6.0
+    slip.global_position = slip.position
+    slip.button_mask = MOUSE_BUTTON_MASK_LEFT
+    root.push_input(slip, true)
+    _mouse(slip.position, false)
+    expect(app.state["rectangles"].is_empty() and app.starting_cell < 0, "a slipping tap lifts the bed")
+
+    _drag(wide)
+    app._restart()
+    expect(app.state["rectangles"].is_empty(), "Restart empties the garden")
+    app._undo()
+    expect(app.state["rectangles"] == [wide], "and Undo brings it back")
+
+    # A second finger opens the help sheet in the middle of a drag.
+    _mouse(_point(0, 0), true)
+    var move := InputEventMouseMotion.new()
+    move.position = _point(2, 2)
+    move.global_position = move.position
+    move.button_mask = MOUSE_BUTTON_MASK_LEFT
+    root.push_input(move, true)
+    app._open_help()
+    expect(not app.touch._pressing, "opening the help drops the drag")
+    app.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+    expect(not app.help.visible and app.journey_view.visible, "Android's Back closes the help")
+    _mouse(_point(2, 2), false)
+    expect(app.state["rectangles"] == [wide], "and nothing was laid")
+
+    app._open_map()
+    expect(app.go_back() and not app.map_overlay.visible, "Back closes the map")
+    app._open_languages()
+    expect(app.go_back() and not app.language_list.visible, "Back closes the languages")
+    app._open_big()
+    app.big_gardens._open_help()
+    expect(app.go_back() and app.big_gardens.visible, "Back closes the help of Big gardens first")
+    expect(app.go_back() and not app.big_gardens.visible, "then Big gardens")
+    expect(not app.go_back(), "on the journey Back may leave the game")
+    expect(not app.get_tree().quit_on_go_back, "and the game decides, not the engine")
+
+    for bed in beds:
+        _drag(bed)
+    app.status.text = ""
+    _tap(0, 0)
+    expect(app.status.text != "", "a tap on a finished garden gets an answer")
 
 
 func _check_last_garden() -> void:

@@ -23,6 +23,8 @@ const STONE_RIM = Color("#8F8A74")
 const NONE := Vector2i(-1, -1)
 const FRAME: float = 3.0
 const BLOOM_SECONDS: float = 1.1
+## A finger may slip this far before a tap becomes a drag.
+const TAP_SLOP: float = 10.0
 
 ## Bed fills, in the order of main.gd COLORS, each with its flower colour.
 const BEDS: Array = [
@@ -48,6 +50,7 @@ var _from: Vector2i = NONE
 var _to: Vector2i = NONE
 var _cursor := Vector2i.ZERO
 var _pressing: bool = false
+var _pressed_at := Vector2.ZERO
 ## True once a drag has left its first square, so coming back to it cancels instead of tapping.
 var _strayed: bool = false
 var _flowering: Tween
@@ -130,6 +133,7 @@ func _gui_input(event: InputEvent) -> void:
         if event.pressed:
             Feedback.arm()
             _pressing = true
+            _pressed_at = event.position
             _from = _square_at(event.position)
             _to = _from
             _cursor = _from
@@ -141,7 +145,7 @@ func _gui_input(event: InputEvent) -> void:
         queue_redraw()
     elif event is InputEventMouseMotion and _pressing:
         var at: Vector2i = _square_at(event.position)
-        if at != _to:
+        if at != _to and (_strayed or event.position.distance_to(_pressed_at) > TAP_SLOP):
             _to = at
             _strayed = true
             Feedback.play("tap", self)
@@ -163,6 +167,9 @@ func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
         if _pressing:
             _drop_drag()
+    elif what == NOTIFICATION_VISIBILITY_CHANGED and _pressing and not is_visible_in_tree():
+        # Another finger opened a page over the board.
+        _drop_drag()
 
 
 func _released() -> void:
