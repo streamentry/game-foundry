@@ -2,7 +2,7 @@
 
 ## Standard idea registry
 
-The [standard idea registry](idea-registry.csv) is the intake record for 600 offline-mobile concepts across 30 search clusters: `IR-001`–`IR-100` capture the first batch, and `IR-101`–`IR-600` capture the follow-on batch supplied on 2026-12-17. Each record keeps a consistent format for player need, core loop, differentiator, keyword hypothesis, first falsification test, overlap links, offline/platform assumptions, evidence state, and decision state.
+The [standard idea registry](idea-registry.csv) is the intake record for 603 offline-mobile concepts across 30 search clusters: `IR-001`–`IR-100` capture the first batch, and `IR-101`–`IR-600` capture the follow-on batch supplied on 2026-12-17. Three [ricochet variations](#ricochet-variations) follow as `IR-601`–`IR-603`. Each record keeps a consistent format for player need, core loop, differentiator, keyword hypothesis, first falsification test, overlap links, offline/platform assumptions, evidence state, and decision state.
 
 These are **captured hypotheses, not researched opportunities, production selections, or release approvals**. The submitted claims about 2026 store sentiment, a 74% install share, keyword saturation, install rates, retention, high-LTV niches, and example-game causal effects are unverified. D30 retention alone cannot establish 1,000 MAU from 5–10 installs/day; that requires observed cohort retention over time, a clear active-user definition, and channel attribution. Fit with Game Foundry's 40+ audience is untested, and monetization remains undecided across the registry. A claim that concepts are non-overlapping is not accepted until the portfolio and existing intent records have been checked. Offline and ad-free terms are hypotheses until verified in the build. Brand or “-style” references are mechanic shorthand, not proposed product names or permission to copy; check distinct design and naming before development.
 
@@ -112,3 +112,17 @@ See [the latest catalog scan](../research/catalog-snapshot-2026-11-15.md), [the 
 Keyword overlap is deliberate research design: `takuzu` vs `binary puzzle`, `word ladder` vs `daily word ladder`, or `jigsaw offline` vs `large piece jigsaw` can be **one product addressing multiple search intents**. Do not turn alternate keywords or audience segments into near-identical App Store submissions.
 
 The [mindful-mechanics concepts](mindful-mechanics-2026-11-29.md) record ten founder-supplied Dharma-inspired game ideas, `MM-001`–`MM-010`, in which the mechanic itself carries the insight (letting go, noting, stillness). Demand and 40+ age fit are **unknown**; the prototypes started on 2026-11-29 are engineering experiments, and no calm, wellbeing or health benefit may be claimed.
+
+## Ricochet variations
+
+On 2026-12-26 the owner shared a Core / Break Stage 12 screenshot. Keep the pleasure of one precise entry setting off a cascade. Use original boards, artwork and rules. The screenshot gives no evidence of replay demand.
+
+Test these as alternatives within one offline game before considering separate releases. Compare with IR-276, IR-277 and IR-287. Keep the ranked production queue unchanged.
+
+| ID and working title | First playable challenge | What to observe |
+| --- | --- | --- |
+| IR-601 Tidewheel | Show two concentric currents and a striped inlet. Tap to change tracks. Auto-launch on alignment. Slow mode halves the speed of both currents. | Can players deliberately repeat a successful entry after the inlet changes speed? |
+| IR-602 Lantern Quarry | Start with one movable mirror and one fixed mirror. Preview the first bounce. Leave a dotted trail after a miss. Add the second movable mirror on board two. | Can players point out which missing block changes the return path and correct the next shot? |
+| IR-603 Pearl Diver | Pause at the gate. Show the haul, banked total and next drain position. Offer Bank and Dive. Banking or losing the haul ends a run. Force a bank after four safe dives. | Do players change their choice when close to 20, or is one option always best? |
+
+Start with Lantern Quarry because the same board can reveal whether players learn from a miss. After the registry search test, try three boards with five adults aged 40+. Use large targets, shape cues and instant retries. Advance only if four can explain their decision without coaching and three voluntarily replay. Otherwise revise once and retest, then park if either threshold still fails. These are proposed screening rules, not results.
