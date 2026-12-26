@@ -13,7 +13,12 @@
     "support_url": "https://runlumi.app/games/number-pyramid/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "release_notes": "Version 1.1.0 is a bigger game.\n\n• 60 big pyramids, five or six stones wide: write on every stone, adding up and subtracting down\n• The quarry map: every puzzle you solve lays a golden stone in its chapter's pyramid\n• A new look: limestone blocks on a quarry ledge\n• Rules, marks and hint reasons behind the ? button, so the pyramid has the screen to itself\n• 37 languages",
-    "promotional_text": "New: 60 big pyramids where you write on every stone, and a quarry map where each solved puzzle lays a golden stone. Offline, at your own pace."
+    "promotional_text": "New: 60 big pyramids where you write on every stone, and a quarry map where each solved puzzle lays a golden stone. Offline, at your own pace.",
+    "review_items": {
+      "purpose": "Number Pyramid is an original, offline single-player puzzle about sums, for adults who enjoy calm number puzzles. CHANGED SINCE VERSION 1.0.0, which was rejected under guideline 4.3(a): the game is larger and plays differently. New are 60 big pyramids, five or six stones wide, where the player writes on every stone and works down by subtraction as well as up; every one can be finished by three kinds of step, checked by our own solver, with no guessing. New is the quarry map, where each chapter is a pyramid built from the puzzles the player has solved. Hints light exactly the stones that settle the next number and show the sum. All art was made for this game: painted limestone blocks on a quarry ledge. The rules, a key to every mark and the reason for the last hint are behind the ? button. 37 languages.",
+      "setup": "no account, sign-in, sample file or configuration. The app opens on puzzle 1: tap a bottom stone, then a number. To see the new part at once, tap the pyramid button at the top right, then \"Big pyramids\", then any stone; no progress is needed. The ? button explains the rules. The Menu button has text size, contrast, language and the statistics switch. Progress is saved on the device only. The statistics server also stores the country a request comes from.",
+      "material": "not applicable. All puzzles, art and text are original to this app. Sounds are public domain (Kenney, CC0) and fonts use the SIL Open Font License."
+    }
   },
   "google_play": {
     "title": "Number Pyramid",
