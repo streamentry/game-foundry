@@ -94,7 +94,10 @@ jobs:
           name: Foundry20-Android-${{ github.sha }}
           path: ${{ runner.temp }}/native
       - name: Install and launch all four APKs on API 35
-        run: bash tools/browser_trio/android-smoke.sh
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+        run: xvfb-run -a bash tools/browser_trio/android-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
