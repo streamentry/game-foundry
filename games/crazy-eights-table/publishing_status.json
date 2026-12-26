@@ -1,0 +1,35 @@
+{
+  "product": "Crazy Eights Table",
+  "type": "game",
+  "bundle_id": "com.streamentry.crazyeightstable",
+  "version": "1.1.0",
+  "build": "4",
+  "commit": "f54d29c3b",
+  "stage": "submitted",
+  "demand_validated": false,
+  "updated_at": "2026-12-26T10:25:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "in_review",
+      "published": false,
+      "store_id": "6846762259",
+      "reason_code": null,
+      "reason": "1.1.0 (4) is WAITING_FOR_REVIEW with automatic release. 1.0.2 (3) is live. Not checked: a real device, players, native review of translations.",
+      "next_action": "Read Apple's answer.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-26T10:05:00+07:00"
+    },
+    "google_play": {
+      "status": "in_review",
+      "published": false,
+      "store_id": "com.streamentry.crazyeightstable",
+      "reason_code": null,
+      "reason": "1.1.0 (code 4) is in review on the production track; Data safety changed with it. 1.0.2 (code 3) is live.",
+      "next_action": "Read Google's answer, then send the 85 translated listings waiting in Publishing overview.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-26T10:20:00+07:00"
+    }
+  }
+}
