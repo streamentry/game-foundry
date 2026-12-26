@@ -1039,8 +1039,8 @@
    "text": "Satranç bulmacaları"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "60 özgün bulmacalı ücretsiz, çevrimdışı bir satranç bulmaca oyunu: bir hamlede mat, iki hamlede mat ve taş kazandıran çatallar."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "100 özgün bulmacalı ücretsiz, çevrimdışı bir satranç bulmaca oyunu: bir veya iki hamlede 40 mat, 20 çatal ve 40 şah-piyon oyun sonu."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

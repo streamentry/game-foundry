@@ -1015,8 +1015,8 @@
    "text": "체스 퍼즐"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "창작 퍼즐 60개가 담긴 무료 오프라인 체스 퍼즐 게임입니다. 한 수 메이트, 두 수 메이트, 기물을 얻는 포크 문제가 있습니다."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "창작 퍼즐 100개가 담긴 무료 오프라인 체스 퍼즐 게임입니다. 한 수 또는 두 수 메이트 40개, 포크 20개, 킹과 폰 엔드게임 40개가 있습니다."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

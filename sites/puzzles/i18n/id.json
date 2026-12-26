@@ -1050,8 +1050,8 @@
    "text": "Teka-teki Catur"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "Game teka-teki catur offline gratis dengan 60 teka-teki orisinal: skakmat satu langkah, skakmat dua langkah, dan garpu yang memenangkan materi."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "Game teka-teki catur offline gratis dengan 100 teka-teki orisinal: 40 skakmat satu atau dua langkah, 20 garpu, dan 40 permainan akhir raja dan bidak."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

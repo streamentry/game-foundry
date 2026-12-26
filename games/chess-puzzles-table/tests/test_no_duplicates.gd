@@ -1,7 +1,7 @@
 extends SceneTree
 ## Puzzle uniqueness: no two puzzles share a board and side to move, nor the same position
 ## after a left-right mirror (files a<->h), nor after a colour swap (colours exchanged, ranks
-## flipped, side to move toggled). Also: ids are unique and there are six groups of ten.
+## flipped, side to move toggled). Also: ids are unique and there are ten groups of ten.
 ## A combined mirror-and-colour-swap check is reported separately so it is visible.
 const R = preload("res://scripts/rules.gd")
 const P = preload("res://scripts/puzzles.gd")
@@ -40,11 +40,11 @@ func _ids_and_groups() -> void:
 		expect(not ids.has(tag), "%s: id is unique" % tag)
 		ids[tag] = true
 		per_group[int(p["group"])] = int(per_group.get(int(p["group"]), 0)) + 1
-	expect(P.GROUPS.size() == 6, "there are six groups (%d)" % P.GROUPS.size())
+	expect(P.GROUPS.size() == 10, "there are ten groups (%d)" % P.GROUPS.size())
 	for g in P.GROUPS.size():
 		expect(per_group.get(g, 0) == 10, "group %d has exactly ten puzzles (%d)" % [g, per_group.get(g, 0)])
 		expect(P.group_indices(g).size() == 10, "group %d indexes ten puzzles" % g)
-	expect(P.count() == 60, "there are 60 puzzles (%d)" % P.count())
+	expect(P.count() == 100, "there are 100 puzzles (%d)" % P.count())
 
 
 ## Board plus side to move, as one comparable string.

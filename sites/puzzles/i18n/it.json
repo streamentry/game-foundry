@@ -1041,8 +1041,8 @@
    "text": "Problemi di scacchi"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "Un gioco gratuito di problemi di scacchi offline con 60 posizioni originali: matto in una mossa, matto in due e forchette che guadagnano materiale."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "Un gioco gratuito di problemi di scacchi offline con 100 posizioni originali: 40 matti in una o due mosse, 20 forchette e 40 finali di re e pedone."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

@@ -1015,8 +1015,8 @@
    "text": "ألغاز الشطرنج"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "لعبة ألغاز شطرنج مجانية دون إنترنت فيها 60 لغزًا أصليًا: كش مات في نقلة، وكش مات في نقلتين، وشوكات تكسب قطعًا."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "لعبة ألغاز شطرنج مجانية دون إنترنت فيها 100 لغز أصلي: 40 لغز كش مات في نقلة أو نقلتين، و20 شوكة، و40 نهاية ملك وبيدق."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

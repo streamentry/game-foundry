@@ -1,0 +1,35 @@
+{
+  "product": "Chess Puzzles Table",
+  "type": "game",
+  "bundle_id": "com.streamentry.chesspuzzlestable",
+  "version": "1.1.0",
+  "build": "2",
+  "commit": "pending",
+  "stage": "draft",
+  "demand_validated": false,
+  "updated_at": "2026-12-27T03:10:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "live",
+      "published": true,
+      "store_id": "6846772157",
+      "reason_code": null,
+      "reason": "1.0.0 (1) is live (API, 2026-12-27). 1.1.0 (2) is not built yet.",
+      "next_action": "Build 1.1.0 (2) after the merge and upload it.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-27T02:06:00+07:00"
+    },
+    "google_play": {
+      "status": "in_review",
+      "published": false,
+      "store_id": "com.streamentry.chesspuzzlestable",
+      "reason_code": null,
+      "reason": "First release 1.0.0 (1) in review since 2026-12-25 (Publishing overview, 2026-12-27). Data safety already names approximate location, app interactions and device or other IDs.",
+      "next_action": "Replace it with 1.1.0 (2) after the merge.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-27T02:20:00+07:00"
+    }
+  }
+}

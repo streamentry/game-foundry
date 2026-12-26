@@ -5,6 +5,7 @@ extends Control
 const R = preload("res://scripts/rules.gd")
 const Art = preload("res://scripts/piece_art.gd")
 const BoardView = preload("res://scripts/board_view.gd")
+const Strip = preload("res://scripts/strip.gd")
 
 const INK := Color("#1B232C")
 const CREAM := Color("#FBF4E2")
@@ -85,6 +86,15 @@ func _draw() -> void:
 				var closed := pts.duplicate()
 				closed.append(pts[0])
 				draw_polyline(closed, INK if i == 0 else Color("#5A6B7A"), 2.5, true)
+		"climb":
+			_sq(s, true)
+			Strip.draw_goal(self, "promote", s, true)
+		"hold":
+			_sq(s, false)
+			Strip.draw_goal(self, "hold", s)
+		"facing":
+			_sq(s, false)
+			BoardView.draw_facing(self, s)
 		"tick":
 			draw_circle(Vector2(24, 24), 15.0, BoardView.EMBER)
 			draw_polyline(PackedVector2Array([Vector2(16, 24), Vector2(22, 30), Vector2(33, 17)]), INK, 4.0, true)

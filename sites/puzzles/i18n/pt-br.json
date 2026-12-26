@@ -1037,8 +1037,8 @@
    "text": "Problemas de xadrez"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "Um jogo de problemas de xadrez grátis e offline com 60 problemas originais: mate em um, mate em dois e garfos que ganham material."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "Um jogo de problemas de xadrez grátis e offline com 100 problemas originais: 40 mates em um ou dois lances, 20 garfos e 40 finais de rei e peão."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

@@ -1016,8 +1016,8 @@
    "text": "Шахматные задачи"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "Бесплатная офлайн-игра с шахматными задачами: 60 оригинальных позиций на мат в один ход, мат в два хода и вилки с выигрышем материала."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "Бесплатная офлайн-игра со 100 оригинальными шахматными задачами: 40 матов в один или два хода, 20 вилок и 40 пешечных окончаний."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

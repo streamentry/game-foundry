@@ -1018,8 +1018,8 @@
    "text": "チェスパズル"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "60問のオリジナル問題を収録した、無料のオフラインチェスパズルです。1手詰め、2手詰め、駒得になる両取りがあります。"
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "100問のオリジナル問題を収録した、無料のオフラインチェスパズルです。1手または2手のメイト40問、フォーク20問、キングとポーンの終盤40問があります。"
   },
   "game.farkle-table.type": {
    "en": "Farkle",

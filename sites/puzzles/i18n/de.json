@@ -1046,8 +1046,8 @@
    "text": "Schachaufgaben"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "Ein kostenloses Offline-Spiel mit 60 eigenen Schachaufgaben: Matt in einem Zug, Matt in zwei Zügen und Gabeln, die Material gewinnen."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "Ein kostenloses Offline-Spiel mit 100 eigenen Schachaufgaben: 40-mal Matt in einem oder zwei Zügen, 20 Gabeln und 40 Bauernendspiele."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

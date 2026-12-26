@@ -3,27 +3,27 @@
  "game_slug": "chess-puzzles-table",
  "source_commit": "pending",
  "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
- "status": "draft \u2014 owner review pending",
+ "status": "draft — owner review pending",
  "source_locale": "en-US",
  "apple": {
   "name": "Chess Puzzles Table: Offline",
-  "subtitle": "Chess puzzles, no ads or timer",
-  "promotional_text": "Sixty offline chess puzzles: mates and forks, with hints that explain themselves, at your own pace.",
-  "description": "Solve sixty offline chess puzzles at your own pace, with no ads, no timer and no account.\n\nMate in one, mate in two and knight and piece forks, every puzzle checked by a solver. Tap a piece, tap a square; a wrong move is shown with one plain sentence about why, and you can retry or undo. Hints show the piece first and explain in one sentence. Large squares, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your progress saves on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
-  "keywords": "chess puzzles,chess,mate in one,mate in two,fork,tactics,brain,offline,logic,board game",
-  "release_notes": "First release: sixty original chess puzzles (mates and forks) with hints that explain themselves.",
+  "subtitle": "Mate puzzles & pawn endgames",
+  "promotional_text": "New: 40 king and pawn endings against a defence that never errs. Wrong move? \"Show me\" plays out why. 100 puzzles, 39 languages, no ads, no timer.",
+  "description": "One hundred chess puzzles to think over in peace. Offline, no ads, no timer, no account.\n\n• 40 mates: in one move, or in two\n• 20 forks: one move, two threats\n• 40 king and pawn endings, played to the very end: bring the pawn home, or hold the draw with your king alone\n\nIn the endings the other side never makes a mistake: every king and pawn position was worked out in advance, so the game knows for certain what wins and what draws. Any move that keeps the win is accepted, not only ours.\n\nWrong move? You get one plain sentence on why, and \"Show me\" plays out what happens next. Then you try again. Nothing is counted against you.\n\n• Hints show the piece first, then the square; tap ? for the reason\n• Two linked bars show when the kings stand face to face, the heart of these endings\n• Undo at any time, even after you have solved it\n• A puzzle for today. Miss a day and you lose nothing\n• Every puzzle was made for this game and checked by a solver\n• Play as White or as Black\n• Large squares, larger text, high contrast, reduced motion, and switches for sound and vibration\n• Your place is saved after every move\n• Game text in 39 languages (machine translations, native review pending); English is the reference\n\nYou should know how the pieces move; the game does not teach the rules from the beginning.\n\nPlays offline. No ads, no account, no purchases. Sends anonymous usage statistics, which you can turn off in Settings.",
+  "keywords": "endgame,endings,checkmate,tactics,fork,king,opposition,study,practice,brain,logic,wifi,untimed",
+  "release_notes": "40 new puzzles: king and pawn endings, played to the very end. The other side never makes a mistake, and any move that keeps the win counts. After a wrong move, \"Show me\" plays out what happens next. Also new: the game in 39 languages, a layout that fits small phones and iPad windows, and links to help and privacy in the menu.",
   "support_url": "https://runlumi.app/games/chess-puzzles-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "review_items": {
-   "purpose": "Chess Puzzles Table: Offline is an original, offline single-player chess puzzle game with large on-screen controls and no ads, purchases or sign-in.",
-   "setup": "no account, login, sample file or configuration. Launch the app and a game starts with a short guide.",
+   "purpose": "Chess Puzzles Table: Offline is an original, offline single-player chess puzzle game: mates, forks and king and pawn endings, with large on-screen controls and no ads, purchases or sign-in.",
+   "setup": "No account, login, sample file or configuration. Launch the app and the first puzzle opens with a short guide. New in 1.1.0: Puzzles, then any of the four groups named King and pawn.",
    "material": "not applicable. Traditional public-domain game. No real money, wagering, prizes or purchases. All art and text are original to this app."
   }
  },
  "google_play": {
   "title": "Chess Puzzles Table: Offline",
-  "short_description": "Offline chess puzzles: mate in one, mate in two, forks. No ads, no timer.",
-  "full_description": "Solve sixty offline chess puzzles at your own pace, with no ads, no timer and no account.\n\nMate in one, mate in two and knight and piece forks, every puzzle checked by a solver. Tap a piece, tap a square; a wrong move is shown with one plain sentence about why, and you can retry or undo. Hints show the piece first and explain in one sentence. Large squares, high contrast and larger text are built in.\n\nNo accounts, purchases or tracking. Your progress saves on your device. Sends anonymous usage statistics, which you can turn off in Settings.",
+  "short_description": "Mates, forks and pawn endgames. 100 offline chess puzzles, no ads, no timer.",
+  "full_description": "One hundred chess puzzles to think over in peace. Offline, no ads, no timer, no account.\n\n• 40 mates: in one move, or in two\n• 20 forks: one move, two threats\n• 40 king and pawn endings, played to the very end: bring the pawn home, or hold the draw with your king alone\n\nIn the endings the other side never makes a mistake: every king and pawn position was worked out in advance, so the game knows for certain what wins and what draws. Any move that keeps the win is accepted, not only ours.\n\nWrong move? You get one plain sentence on why, and \"Show me\" plays out what happens next. Then you try again. Nothing is counted against you.\n\n• Hints show the piece first, then the square; tap ? for the reason\n• Two linked bars show when the kings stand face to face, the heart of these endings\n• Undo at any time, even after you have solved it\n• A puzzle for today. Miss a day and you lose nothing\n• Every puzzle was made for this game and checked by a solver\n• Play as White or as Black\n• Large squares, larger text, high contrast, reduced motion, and switches for sound and vibration\n• Your place is saved after every move\n• Game text in 39 languages (machine translations, native review pending); English is the reference\n\nYou should know how the pieces move; the game does not teach the rules from the beginning.\n\nPlays offline. No ads, no account, no purchases. Sends anonymous usage statistics, which you can turn off in Settings.",
   "support_url": "https://runlumi.app/games/chess-puzzles-table/",
   "privacy_policy_url": "https://runlumi.app/games/privacy/",
   "support_email": "hi@mosselora.com"
@@ -31,17 +31,17 @@
  "release_decisions": {
   "bundle_id": "com.streamentry.chesspuzzlestable",
   "package_id": "com.streamentry.chesspuzzlestable",
-  "version_name": "1.0.0",
-  "version_code": 1,
+  "version_name": "1.1.0",
+  "version_code": 2,
   "price": "free",
   "territories": "all available",
   "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
   "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
-  "category": "Games \u203a Board (primary), Games \u203a Strategy (secondary)",
+  "category": "Games › Board (primary), Games › Strategy (secondary)",
   "automatic_release": "AFTER_APPROVAL",
   "audience_fit_40_plus": "unknown",
   "apple_id": "6846772157"
  },
- "keyword_status": "targets 'chess puzzles offline' (see docs/research/top-20-offline-aso-games-2026-12-13.md); Apple top-10 scan 2026-12-13; no popularity score (unknown)",
+ "keyword_status": "primary intent 'chess puzzles offline'; supporting 'chess endgame', 'chess endings' (US search read 2026-12-27: we are not in the first 200 for either; top 10 for 'chess endgame' mostly under 500 ratings). Search volume unknown.",
  "english_review": "not yet reviewed by the account owner"
 }
