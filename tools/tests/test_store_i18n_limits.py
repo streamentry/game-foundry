@@ -53,11 +53,15 @@ class StoreI18nLimitsTests(unittest.TestCase):
             norm_sub = str(data.get("subtitle") or "").strip().casefold()
             if norm_name and norm_sub and norm_name == norm_sub:
                 issues.append(f"{slug}/{path.name}: subtitle duplicates name")
+            for single_line_key in ("name", "title", "subtitle", "keywords", "short_description"):
+                val = data.get(single_line_key)
+                if isinstance(val, str) and any(ord(ch) < 32 or ord(ch) == 127 for ch in val):
+                    issues.append(f"{slug}/{path.name}: control char in {single_line_key}")
         self.assertEqual(issues, [])
 
     def test_all_en_us_store_masters_keywords_pass_hygiene(self):
         files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
-        self.assertGreaterEqual(len(files), 91)
+        self.assertGreaterEqual(len(files), 92)
         issues = []
         for path in files:
             slug = path.parents[2].name
