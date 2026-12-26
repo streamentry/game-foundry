@@ -53,7 +53,7 @@ class StoreI18nLimitsTests(unittest.TestCase):
 
     def test_all_en_us_store_masters_keywords_pass_hygiene(self):
         files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
-        self.assertGreaterEqual(len(files), 87)
+        self.assertGreaterEqual(len(files), 91)
         issues = []
         for path in files:
             slug = path.parents[2].name
