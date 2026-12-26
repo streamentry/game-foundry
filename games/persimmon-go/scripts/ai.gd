@@ -14,6 +14,7 @@ const MAX_THINK_MS := 5000
 ## Level-independent safety cap: from this move on every level passes, so games always end.
 const MAX_PLAY_ON := 150
 const OPENING_MOVES := 20
+const OPEN_GROUND := 4  # empty points in one area; with more than this Otis never passes
 const EXPLORE := 1.2
 const PRIOR_TEMP := 4.0
 const DIRS := [-11, 11, -1, 1]
@@ -130,10 +131,10 @@ static func estimate_dead(st: Dictionary, seed_no: int, playouts: int = 120) -> 
 
 ## A strong point for the side to move (a third of the sharp playouts), and what it does, as
 ## checked on the board: take, save, press, look, or pass when passing is right.
-static func hint(st: Dictionary, search: Search) -> Dictionary:
+static func hint(st: Dictionary, search: Search, playouts: int = SHARP_PLAYOUTS / 3) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var p := choose(st, "sharp", rng, search, SHARP_PLAYOUTS / 3)
+	var p := choose(st, "sharp", rng, search, playouts)
 	return {"p": p, "kind": kind_of(st, p)}
 
 
@@ -166,13 +167,23 @@ static func _steady(b: B.Board, cands: Array, colour: int, move_no: int, rng: Ra
 	var best := -INF
 	for s in scores:
 		best = maxf(best, float(s))
-	if move_no >= OPENING_MOVES and best < 0.0:
+	if move_no >= OPENING_MOVES and best < 0.0 and not _open_ground(b, cands):
 		return R.PASS
 	var pool := []
 	for i in cands.size():
 		if float(scores[i]) >= best - 1.5:
 			pool.append(cands[i])
 	return pool[rng.randi_range(0, pool.size() - 1)]
+
+
+## True while a candidate lies in an empty area too large to be the last shared points of a game.
+## Edge moves score below zero early on, so the score alone must never end a game.
+static func _open_ground(b: B.Board, cands: Array) -> bool:
+	for p in cands:
+		b.region(B.QQ[p])
+		if B.group_of(b).size() > OPEN_GROUND:
+			return true
+	return false
 
 
 ## Nell: sees a group in its last breath six times in ten, sees her own danger half the time,

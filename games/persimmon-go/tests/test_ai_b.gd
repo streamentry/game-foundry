@@ -7,6 +7,7 @@ extends "res://tests/test_ai.gd"
 func _initialize() -> void:
 	var started := Time.get_ticks_msec()
 	test_sharp_beats_steady()
+	_check_games(_run_games("steady", "steady", 16), "steady v steady")
 	print("run_ms=%d" % (Time.get_ticks_msec() - started))
 	print("checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)

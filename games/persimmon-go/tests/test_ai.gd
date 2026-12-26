@@ -53,7 +53,7 @@ func _pick(level: String, st: Dictionary, rng: RandomNumberGenerator, search: AI
 
 
 ## One game between two levels. Colours alternate: even games level a is black.
-## Returns {"winner_level", "moves", "ended", "early_pass", "illegal"}.
+## Returns {"winner_level", "moves", "ended", "early_pass", "illegal", "unowned"}.
 func _play_game(a: String, b: String, g: int) -> Dictionary:
 	var black_level := a if g % 2 == 0 else b
 	var white_level := b if g % 2 == 0 else a
@@ -77,7 +77,8 @@ func _play_game(a: String, b: String, g: int) -> Dictionary:
 	var dead: Array = AI.estimate_dead(st, g, 60)
 	var result: Dictionary = R.count(st["board"], dead, 0)
 	var winner_level := black_level if int(result["winner"]) == 0 else white_level
-	return {"winner_level": winner_level, "moves": moves, "ended": bool(st["counting"]), "early_pass": early_pass, "illegal": illegal}
+	return {"winner_level": winner_level, "moves": moves, "ended": bool(st["counting"]), "early_pass": early_pass, "illegal": illegal,
+		"unowned": (result["owner"] as Array).count(0)}
 
 
 func _games_worker(job: Array) -> Array:
@@ -110,7 +111,9 @@ func _check_games(results: Array, label: String) -> void:
 	var unended := 0
 	var early := 0
 	var longest := 0
+	var unowned := 0
 	for r in results:
+		unowned = maxi(unowned, int(r["unowned"]))
 		illegal += int(r["illegal"])
 		unended += 0 if bool(r["ended"]) else 1
 		early += 1 if bool(r["early_pass"]) else 0
@@ -119,6 +122,7 @@ func _check_games(results: Array, label: String) -> void:
 	expect(unended == 0, "%s: every game ends by two passes (%d not ended)" % [label, unended])
 	expect(early == 0, "%s: nobody passes in the first 20 moves (%d games did)" % [label, early])
 	expect(longest < 200, "%s: every game ends before 200 moves (longest %d)" % [label, longest])
+	expect(unowned <= 6, "%s: nobody ends a game with open ground left (%d unowned points)" % [label, unowned])
 	print("%s: longest game %d moves" % [label, longest])
 
 
