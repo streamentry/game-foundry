@@ -56,7 +56,7 @@ class ReleaseAuditTests(unittest.TestCase):
     def test_audit_runs_on_repository(self):
         rep = release_audit.audit(ROOT)
         self.assertGreaterEqual(rep["ios_live_count"], 68)
-        self.assertGreaterEqual(rep["csv_rows"], 234)
+        self.assertGreaterEqual(rep["csv_rows"], 235)
 
     def test_exact_duplicate_rows_are_flagged_and_strict_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
