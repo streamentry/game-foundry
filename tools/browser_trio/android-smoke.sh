@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 image="system-images;android-35;google_apis;x86_64"
 sudo chmod 666 /dev/kvm
 sdkmanager "emulator" "$image" >/dev/null
 echo no | avdmanager create avd -n atlas -k "$image" --device pixel_2
+avdmanager list avd
+emulator -list-avds | grep -Fx atlas
 adb start-server
 df -h /
 emulator -accel-check
