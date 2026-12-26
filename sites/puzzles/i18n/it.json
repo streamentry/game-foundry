@@ -1086,6 +1086,15 @@
    "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
    "text": "Un gioco del mulino gratuito e offline, detto anche tria o filetto, su una lastra d'ardesia."
   },
+  "game.persimmon-go.type": {
+   "en": "Go",
+   "text": "Go",
+   "keep": true
+  },
+  "game.persimmon-go.blurb": {
+   "en": "A free, offline game of Go on a 9x9 board.",
+   "text": "Un gioco di go gratuito e offline su un tavoliere 9x9."
+  },
   "game.reversi-table.type": {
    "en": "Reversi",
    "text": "Reversi",
