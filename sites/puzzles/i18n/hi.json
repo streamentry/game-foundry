@@ -1209,6 +1209,14 @@
   "game.reversi-table.blurb": {
    "en": "A free, offline Reversi game for one or two players.",
    "text": "एक या दो खिलाड़ियों के लिए मुफ़्त, ऑफ़लाइन रिवर्सी गेम।"
+  },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "चाइनीज़ चेकर्स"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "फ़ेल्ट के सितारे पर बटनों से खेला जाने वाला मुफ़्त, ऑफ़लाइन चाइनीज़ चेकर्स।"
   }
  }
 }

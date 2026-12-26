@@ -68,7 +68,6 @@
  "Device language": "Γλώσσα συσκευής",
  "Buttons in the point across": "Κουμπιά στην απέναντι ακτίνα",
  "Play again": "Ξανά",
- "See the star": "Δες το αστέρι",
  "Row %d, hole %d": "Σειρά %d, τρύπα %d",
  "Hops: %d": "Άλματα: %d",
  "One step": "Ένα βήμα",
@@ -96,5 +95,17 @@
  "Short game": "Σύντομο",
  "Full game": "Ολόκληρο",
  "In a short game everyone's first moves are already made.": "Στο σύντομο παιχνίδι οι πρώτες κινήσεις όλων έχουν ήδη γίνει.",
- "This ends the game you are playing.": "Αυτό τελειώνει το παιχνίδι που παίζεις."
+ "This ends the game you are playing.": "Αυτό τελειώνει το παιχνίδι που παίζεις.",
+ "Look back": "Ανασκόπηση",
+ "One turn back": "Ένας γύρος πίσω",
+ "One turn on": "Ένας γύρος μπροστά",
+ "Play from here": "Παίξε από εδώ",
+ "Turn %d of %d": "Γύρος %d από %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Γύρος %d. Σειρές πιο κοντά: κίνησή σου %d, χρυσό άλμα %d.",
+ "Practice": "Εξάσκηση",
+ "Practice games are not counted.": "Τα παιχνίδια εξάσκησης δεν μετρούν.",
+ "Your longest hop: %d": "Το μεγαλύτερο άλμα σου: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Ανασκόπηση: η φιλντισένια κλωστή είναι η κίνησή σου, η χρυσή ένα άλμα που ήταν ανοιχτό.",
+ "Privacy policy": "Πολιτική απορρήτου",
+ "Support": "Υποστήριξη"
 }

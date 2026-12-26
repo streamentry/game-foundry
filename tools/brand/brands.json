@@ -694,5 +694,23 @@
       "path": "games/long-acre/fonts/Manrope-Variable.ttf",
       "weight": 600
     }
+  },
+  "hopstitch": {
+    "name": "Hopstitch",
+    "tagline": "Chinese Checkers, sewn",
+    "icon": "icon-v2.png",
+    "bg": "#2B1230",
+    "bg2": "#3A1A40",
+    "ink": "#FBF4E6",
+    "muted": "#E9D3DA",
+    "accent": "#FFD873",
+    "photo": "store/assets/hopstitch/concepts/header-v1.png",
+    "display": {
+      "path": "games/hopstitch/fonts/Nunito-Variable.ttf",
+      "weight": 900
+    },
+    "text": {
+      "path": "games/hopstitch/fonts/AtkinsonHyperlegible-Regular.ttf"
+    }
   }
 }

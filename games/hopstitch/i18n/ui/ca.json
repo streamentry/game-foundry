@@ -68,7 +68,6 @@
  "Device language": "Llengua del dispositiu",
  "Buttons in the point across": "Botons a la punta del davant",
  "Play again": "Torna a jugar",
- "See the star": "Mira l'estrella",
  "Row %d, hole %d": "Fila %d, forat %d",
  "Hops: %d": "Salts: %d",
  "One step": "Un pas",
@@ -96,5 +95,17 @@
  "Short game": "Partida curta",
  "Full game": "Partida sencera",
  "In a short game everyone's first moves are already made.": "En una partida curta, les primeres jugades de tothom ja són fetes.",
- "This ends the game you are playing.": "Això acaba la partida en curs."
+ "This ends the game you are playing.": "Això acaba la partida en curs.",
+ "Look back": "Repassar",
+ "One turn back": "Un torn enrere",
+ "One turn on": "Un torn endavant",
+ "Play from here": "Juga des d'aquí",
+ "Turn %d of %d": "Torn %d de %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Torn %d. Files més a prop: jugada %d, salt daurat %d.",
+ "Practice": "Pràctica",
+ "Practice games are not counted.": "Les partides de pràctica no compten.",
+ "Your longest hop: %d": "El teu salt més llarg: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Repàs: el fil de nacre és la teva jugada, el daurat un salt que estava obert.",
+ "Privacy policy": "Política de privadesa",
+ "Support": "Suport"
 }

@@ -25,6 +25,8 @@ const FACE := [Color("#FBF4E6"), Color("#E9AC3C"), Color("#FF937C"), Color("#8FC
 const THREAD := [Color("#7A4A3A"), Color("#5C3800"), Color("#6E1B14"), Color("#12456B"), Color("#0D4A2A"), Color("#432080")]
 const NAMES := ["", "Otto", "Vera", "Tilly", "Hugo", "Ines"]
 const LEVEL_NAMES := {"gentle": "Gentle", "steady": "Steady", "sharp": "Sharp"}
+const PRIVACY_URL := "https://runlumi.app/games/privacy/"
+const SUPPORT_URL := "https://runlumi.app/games/hopstitch/"
 
 ## Each line is cleared by the action it teaches.
 const COACH := [

@@ -68,7 +68,6 @@
  "Device language": "Az eszköz nyelve",
  "Buttons in the point across": "Gombok a szemközti csúcsban",
  "Play again": "Újra",
- "See the star": "A csillag megtekintése",
  "Row %d, hole %d": "%d. sor, %d. lyuk",
  "Hops: %d": "Ugrások: %d",
  "One step": "Egy lépés",
@@ -96,5 +95,17 @@
  "Short game": "Rövid játék",
  "Full game": "Teljes játék",
  "In a short game everyone's first moves are already made.": "A rövid játékban mindenki első lépései már megtörténtek.",
- "This ends the game you are playing.": "Ezzel véget ér a folyamatban lévő játék."
+ "This ends the game you are playing.": "Ezzel véget ér a folyamatban lévő játék.",
+ "Look back": "Visszatekintés",
+ "One turn back": "Egy körrel vissza",
+ "One turn on": "Egy körrel előre",
+ "Play from here": "Innen játszom",
+ "Turn %d of %d": "%d. kör / %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "%d. kör. Sorral közelebb: a lépésed %d, ez az ugrás %d.",
+ "Practice": "Gyakorlás",
+ "Practice games are not counted.": "A gyakorló játékok nem számítanak bele.",
+ "Your longest hop: %d": "A leghosszabb ugrásod: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Visszatekintés: a gyöngyházszínű fonal a lépésed, az arany az ugrás, amely nyitva volt.",
+ "Privacy policy": "Adatvédelmi szabályzat",
+ "Support": "Támogatás"
 }

@@ -660,6 +660,15 @@
     <image:image><image:loc>https://runlumi.app/games/yatzy-veranda/shot-4.webp</image:loc></image:image>
   </url>
   <url>
+    <loc>https://runlumi.app/games/hopstitch/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://runlumi.app/games/hopstitch/icon.png</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/hopstitch/shot-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/hopstitch/shot-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/hopstitch/shot-3.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/hopstitch/shot-4.webp</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://runlumi.app/games/long-acre/</loc>
     <lastmod>2026-12-26</lastmod>
     <image:image><image:loc>https://runlumi.app/games/long-acre/icon.png</image:loc></image:image>

@@ -2263,6 +2263,44 @@ Questions:
 - What happens if I leave in the middle of a turn? The dice stay the same. Leave in the middle of a turn and come back to the same dice.
 - Who is Maren? Maren is the computer opponent. She uses the same dice and rules as you, with no extra dice, and takes her turns at a readable pace.
 
+### Hopstitch (Chinese Checkers)
+
+URL: https://runlumi.app/games/hopstitch/
+Available: not available to download yet
+
+Hopstitch is a free, offline Chinese Checkers game played with sewing buttons on a felt star. Pick up a button and every hole it can reach lights up; tap one and the whole hop is drawn and numbered before anything moves. You play one, two, three or five computer players. There are no ads, no timer and no account.
+
+How to play:
+1. Move one button to a neighbouring hole, or hop over exactly one button into the empty hole behind it.
+2. After a hop you may keep hopping, in any direction, over anyone's buttons. Nothing is taken off the star.
+3. A button that has reached the point across from you stays in that point.
+4. The first side to fill the point across the star with its ten buttons wins.
+
+How many can play? You and one, two, three or five computer players, so two, three, four or six sides. Five sides cannot be set out fairly on a six-pointed star. Hopstitch has no two-player mode for people.
+
+What if someone's button blocks the point you need? House rules differ here. In Hopstitch, once five of your buttons are in the point across, or that point is full, or sixty rounds are over, your button may move or hop onto the one in the way and trade places with it.
+
+What is a short game? Everyone's first eight moves are already made, so there are hops to find at once. A full game starts with every button at home.
+
+Tips:
+- Look for a line of buttons with a gap behind each one: that is a ladder for a long hop.
+- Do not leave your last buttons behind. With nothing to hop over, they walk home one hole at a time.
+- Fill the far end of the point across first, so later buttons have room.
+- Press Hint to see a move as a drawn thread, then tap ? to read the reason.
+
+Questions:
+- Is Hopstitch free? Hopstitch will be free. There are no ads, no in-app purchases and no subscription.
+- Does Hopstitch work offline? Yes. Hopstitch plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
+- Which devices can I play Hopstitch on? Hopstitch is not available to download yet.
+- Does Hopstitch collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Hopstitch has no ads, no account and no third-party analytics. The statistics are not sold or shared.
+- Where is my progress saved in Hopstitch? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
+- How strong are the computer players? There are three levels. Gentle misses long hops, Steady takes the move that gains most now, and Sharp also plans its next one. The level never changes by itself.
+- Can I see where the other players moved? Yes. The last move of every other player stays drawn on the star, with numbered landings, until you draw a path of your own.
+- Can I look back at a finished game? Yes. Look back goes through your own turns. Your move is drawn as a pearl thread, and where another hop would have come at least three rows closer, that hop is drawn in gold. Play from here goes on from any turn as a practice game that is not counted.
+- Can I undo a move? Yes, as far back as your first move, until the game ends.
+- Are the players told apart only by colour? No. Every player has a button with its own outline and its own marking: round, hexagon, scalloped, square, five petals and triangle.
+- Which languages are the menus and help in? Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed.
+
 ### Long Acre (Dots and Boxes)
 
 URL: https://runlumi.app/games/long-acre/

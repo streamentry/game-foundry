@@ -896,5 +896,39 @@
    "menu",
    "From gentle Wren to sharp Maud"
   ]
- ]
+ ],
+  "hopstitch": [
+    [
+      "aim",
+      "See the whole hop before you move"
+    ],
+    [
+      "trail",
+      "Watch where the others went"
+    ],
+    [
+      "look_back",
+      "After the game: the hop you missed"
+    ],
+    [
+      "six",
+      "Up to six sides on one star"
+    ],
+    [
+      "why",
+      "A hint that says why"
+    ],
+    [
+      "dusk-aim",
+      "Softer colours for the evening"
+    ],
+    [
+      "large-pick",
+      "Larger text, every hole lit"
+    ],
+    [
+      "menu",
+      "From gentle to sharp, short or full"
+    ]
+  ]
 }

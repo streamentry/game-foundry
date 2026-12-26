@@ -1209,6 +1209,14 @@
   "game.reversi-table.blurb": {
    "en": "A free, offline Reversi game for one or two players.",
    "text": "لعبة ريفيرسي مجانية تعمل دون إنترنت للاعب واحد أو لاعبين."
+  },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "الداما الصينية"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "لعبة داما صينية مجانية تعمل دون اتصال، تُلعب بأزرار خياطة على نجمة من اللباد."
   }
  }
 }

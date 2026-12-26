@@ -68,7 +68,6 @@
  "Device language": "Limba dispozitivului",
  "Buttons in the point across": "Nasturi în vârful opus",
  "Play again": "Joacă iar",
- "See the star": "Vezi steaua",
  "Row %d, hole %d": "Rândul %d, gaura %d",
  "Hops: %d": "Sărituri: %d",
  "One step": "Un pas",
@@ -96,5 +95,17 @@
  "Short game": "Joc scurt",
  "Full game": "Joc întreg",
  "In a short game everyone's first moves are already made.": "În jocul scurt, primele mutări ale tuturor sunt deja făcute.",
- "This ends the game you are playing.": "Asta încheie jocul în curs."
+ "This ends the game you are playing.": "Asta încheie jocul în curs.",
+ "Look back": "Privire înapoi",
+ "One turn back": "O mutare înapoi",
+ "One turn on": "O mutare înainte",
+ "Play from here": "Joacă de aici",
+ "Turn %d of %d": "Mutarea %d din %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Mutarea %d. Rânduri mai aproape: mutarea ta %d, saltul %d.",
+ "Practice": "Antrenament",
+ "Practice games are not counted.": "Jocurile de antrenament nu se numără.",
+ "Your longest hop: %d": "Cel mai lung salt: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "La retrospectivă: firul de sidef este mutarea ta, cel auriu un salt care era deschis",
+ "Privacy policy": "Politica de confidențialitate",
+ "Support": "Asistență"
 }

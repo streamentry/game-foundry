@@ -68,7 +68,6 @@
  "Device language": "Enhedens sprog",
  "Buttons in the point across": "Knapper i spidsen overfor",
  "Play again": "Spil igen",
- "See the star": "Se stjernen",
  "Row %d, hole %d": "Række %d, hul %d",
  "Hops: %d": "Hop: %d",
  "One step": "Et skridt",
@@ -96,5 +95,17 @@
  "Short game": "Kort spil",
  "Full game": "Helt spil",
  "In a short game everyone's first moves are already made.": "I et kort spil er alles første træk allerede gjort.",
- "This ends the game you are playing.": "Det afslutter dit igangværende spil."
+ "This ends the game you are playing.": "Det afslutter dit igangværende spil.",
+ "Look back": "Gennemgå spillet",
+ "One turn back": "Én tur tilbage",
+ "One turn on": "Én tur frem",
+ "Play from here": "Spil herfra",
+ "Turn %d of %d": "Tur %d af %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Tur %d. Rækker tættere: dit træk %d, det gyldne hop %d.",
+ "Practice": "Træning",
+ "Practice games are not counted.": "Træningsspil tæller ikke med.",
+ "Your longest hop: %d": "Dit længste hop: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Set tilbage: perlemorstråden er dit træk, den gyldne et hop, der var åbent.",
+ "Privacy policy": "Privatlivspolitik",
+ "Support": "Support"
 }

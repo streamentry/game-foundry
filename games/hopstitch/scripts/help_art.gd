@@ -58,6 +58,12 @@ func _draw() -> void:
 			draw_arc(Vector2(13, c.y), 8.0, 0, TAU, 28, Palette.FACE[4], 2.5, true)
 			Sewn.thread(self, PackedVector2Array([Vector2(13, c.y), Vector2(size.x - 13, c.y)]), Palette.FACE[4], 2.6, pal["hole"])
 			Sewn.button(self, Vector2(size.x - 13, c.y), 9, 4)
+		"look":  # two threads from one hole: yours in pearl, the longer one in gold
+			var from := Vector2(9, size.y - 10)
+			Sewn.thread(self, PackedVector2Array([from, Vector2(c.x - 2, 11), Vector2(size.x - 9, 11)]), pal["lit"], 3.0, pal["hole"])
+			Sewn.thread(self, PackedVector2Array([from, Vector2(size.x - 14, size.y - 10)]), Palette.FACE[0], 2.6, pal["hole"])
+			_ring(Vector2(size.x - 9, 11), 6)
+			draw_arc(Vector2(size.x - 14, size.y - 10), 6.0, 0, TAU, 28, Palette.FACE[0], 2.4, true)
 		"hem":
 			for s in [[Vector2(6, size.y - 6), Vector2(c.x, 6)], [Vector2(c.x, 6), Vector2(size.x - 6, size.y - 6)]]:
 				for i in 4:

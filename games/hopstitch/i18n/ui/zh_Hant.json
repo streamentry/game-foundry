@@ -68,7 +68,6 @@
  "Device language": "裝置語言",
  "Buttons in the point across": "進入對面角的鈕扣",
  "Play again": "再玩一局",
- "See the star": "看星盤",
  "Row %d, hole %d": "第%d列，第%d孔",
  "Hops: %d": "跳躍：%d",
  "One step": "走一步",
@@ -96,5 +95,17 @@
  "Short game": "短局",
  "Full game": "完整局",
  "In a short game everyone's first moves are already made.": "短局開始時，每個人的前幾步都已走好。",
- "This ends the game you are playing.": "這會結束目前這一局。"
+ "This ends the game you are playing.": "這會結束目前這一局。",
+ "Look back": "回看對局",
+ "One turn back": "退回一手",
+ "One turn on": "前進一手",
+ "Play from here": "從這裡繼續",
+ "Turn %d of %d": "第%d手，共%d手",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "第%d手。更近的列數：你的一步%d，這次跳躍%d。",
+ "Practice": "練習",
+ "Practice games are not counted.": "練習局不計入戰績。",
+ "Your longest hop: %d": "你最長的一次跳躍：%d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "回看：珍珠色線是你的一步，金色線是當時可以走的一次跳躍",
+ "Privacy policy": "隱私權政策",
+ "Support": "支援"
 }

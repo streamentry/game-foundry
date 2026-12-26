@@ -68,7 +68,6 @@
  "Device language": "Язык устройства",
  "Buttons in the point across": "Пуговиц в луче напротив",
  "Play again": "Ещё раз",
- "See the star": "Посмотреть звезду",
  "Row %d, hole %d": "Ряд %d, лунка %d",
  "Hops: %d": "Прыжки: %d",
  "One step": "Один шаг",
@@ -96,5 +95,17 @@
  "Short game": "Короткая игра",
  "Full game": "Полная игра",
  "In a short game everyone's first moves are already made.": "В короткой игре первые ходы всех уже сделаны.",
- "This ends the game you are playing.": "Текущая игра закончится."
+ "This ends the game you are playing.": "Текущая игра закончится.",
+ "Look back": "Разбор партии",
+ "One turn back": "Ход назад",
+ "One turn on": "Ход вперёд",
+ "Play from here": "Играть отсюда",
+ "Turn %d of %d": "Ход %d из %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Ход %d. Рядов ближе: ваш ход %d, этот прыжок %d.",
+ "Practice": "Тренировка",
+ "Practice games are not counted.": "Тренировочные партии не засчитываются.",
+ "Your longest hop: %d": "Самый длинный прыжок: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Разбор: перламутровая нить — ваш ход, золотая — прыжок, который был открыт",
+ "Privacy policy": "Политика конфиденциальности",
+ "Support": "Поддержка"
 }

@@ -6,6 +6,8 @@ const R = preload("res://scripts/rules.gd")
 const AI = preload("res://scripts/ai.gd")
 const Palette = preload("res://scripts/palette.gd")
 const I18n = preload("res://scripts/i18n.gd")
+const Feedback = preload("res://scripts/kit/feedback.gd")
+const Display = preload("res://scripts/kit/display.gd")
 
 const PATH := "user://hopstitch_v1.json"
 const VERSION := 1
@@ -13,7 +15,7 @@ const MAX_BYTES := 200000
 
 
 static func defaults() -> Dictionary:
-	return {"n": 3, "level": "gentle", "first": 0, "log": [], "game_no": 1, "counted": false,
+	return {"n": 3, "level": "gentle", "first": 0, "log": [], "game_no": 1, "counted": false, "practice": false,
 		"coach": 0, "reduced_motion": false, "fast": false, "short": true, "lead": 0, "twice": true, "look": "auto",
 		"lang": "", "finished": 0, "records": {}}
 
@@ -37,7 +39,7 @@ static func clean(raw: Variant) -> Dictionary:
 	out["game_no"] = _whole(raw.get("game_no"), 1, 9999999, 1)
 	out["coach"] = _whole(raw.get("coach"), 0, Palette.COACH.size(), 0)
 	out["finished"] = _whole(raw.get("finished"), 0, 9999999, 0)
-	for k in ["counted", "reduced_motion", "fast", "twice", "short"]:
+	for k in ["counted", "practice", "reduced_motion", "fast", "twice", "short"]:
 		if raw.get(k) is bool:
 			out[k] = raw[k]
 	out["look"] = raw["look"] if raw.get("look") is String and raw["look"] in Palette.LOOKS else "auto"
@@ -45,6 +47,7 @@ static func clean(raw: Variant) -> Dictionary:
 	var game := R.replay(n, out["first"], raw.get("log"))
 	if game.is_empty():
 		out["counted"] = false
+		out["practice"] = false
 	else:
 		out["log"] = game["log"]
 		out["lead"] = _whole(raw.get("lead"), 0, out["log"].size(), 0)
@@ -85,9 +88,29 @@ static func _unwrap(text: String) -> Dictionary:
 	return clean(json.data.get("state"))
 
 
-## The backup is plain JSON a person can read.
+## The backup is plain JSON a person can read. Sound, vibration and display settings are kept
+## outside the game, so the backup carries them too.
 static func backup(data: Dictionary) -> String:
-	return JSON.stringify({"game": "Hopstitch", "version": VERSION, "state": data}, "  ")
+	return JSON.stringify({"game": "Hopstitch", "version": VERSION, "state": data,
+		"display": {"sound": Feedback.sound_on, "vibration": Feedback.haptics_on,
+			"larger_text": Display.large_text, "high_contrast": Display.high_contrast}}, "  ")
+
+
+## Applies the display settings of a backup made by backup(). Old backups without them change nothing.
+## Call only with text that restore() accepted.
+static func apply_display(text: String) -> void:
+	var v: Variant = JSON.parse_string(text)
+	var d: Variant = v.get("display") if v is Dictionary else null
+	if not d is Dictionary:
+		return
+	Feedback.set_sound(bool_of(d.get("sound"), Feedback.sound_on))
+	Feedback.set_haptics(bool_of(d.get("vibration"), Feedback.haptics_on))
+	Display.set_large_text(bool_of(d.get("larger_text"), Display.large_text))
+	Display.set_high_contrast(bool_of(d.get("high_contrast"), Display.high_contrast))
+
+
+static func bool_of(v: Variant, fallback: bool) -> bool:
+	return v if v is bool else fallback
 
 
 ## {} when the text is not a Hopstitch backup, so nothing is replaced by mistake.

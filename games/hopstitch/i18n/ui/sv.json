@@ -68,7 +68,6 @@
  "Device language": "Enhetens språk",
  "Buttons in the point across": "Knappar i udden mittemot",
  "Play again": "Spela igen",
- "See the star": "Se stjärnan",
  "Row %d, hole %d": "Rad %d, hål %d",
  "Hops: %d": "Hopp: %d",
  "One step": "Ett steg",
@@ -96,5 +95,17 @@
  "Short game": "Kort spel",
  "Full game": "Helt spel",
  "In a short game everyone's first moves are already made.": "I ett kort spel är allas första drag redan gjorda.",
- "This ends the game you are playing.": "Det avslutar spelet du håller på med."
+ "This ends the game you are playing.": "Det avslutar spelet du håller på med.",
+ "Look back": "Titta tillbaka",
+ "One turn back": "Ett drag tillbaka",
+ "One turn on": "Ett drag framåt",
+ "Play from here": "Spela härifrån",
+ "Turn %d of %d": "Drag %d av %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Drag %d. Rader närmare: ditt drag %d, detta hopp %d.",
+ "Practice": "Övning",
+ "Practice games are not counted.": "Övningspartier räknas inte.",
+ "Your longest hop: %d": "Ditt längsta hopp: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Vid återblick: pärlemortråden är ditt drag, den gyllene ett hopp som var öppet",
+ "Privacy policy": "Integritetspolicy",
+ "Support": "Support"
 }

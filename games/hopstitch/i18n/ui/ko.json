@@ -68,7 +68,6 @@
  "Device language": "기기 언어",
  "Buttons in the point across": "맞은편 꼭짓점에 있는 단추",
  "Play again": "다시 하기",
- "See the star": "별 보기",
  "Row %d, hole %d": "%d번째 줄, %d번째 구멍",
  "Hops: %d": "점프: %d",
  "One step": "한 칸",
@@ -96,5 +95,17 @@
  "Short game": "짧은 게임",
  "Full game": "전체 게임",
  "In a short game everyone's first moves are already made.": "짧은 게임에서는 모두의 첫 수들이 이미 놓여 있습니다.",
- "This ends the game you are playing.": "지금 하던 게임이 끝납니다."
+ "This ends the game you are playing.": "지금 하던 게임이 끝납니다.",
+ "Look back": "되돌아보기",
+ "One turn back": "한 차례 전으로",
+ "One turn on": "한 차례 후로",
+ "Play from here": "여기서부터 하기",
+ "Turn %d of %d": "%d차례 / 총 %d차례",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "%d차례. 가까워진 줄: 내 수 %d, 이번 점프 %d.",
+ "Practice": "연습",
+ "Practice games are not counted.": "연습 게임은 전적에 들어가지 않아요.",
+ "Your longest hop: %d": "가장 긴 점프: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "되돌아보기: 진주색 실은 내 수, 금색 실은 열려 있던 점프예요.",
+ "Privacy policy": "개인정보 처리방침",
+ "Support": "고객 지원"
 }

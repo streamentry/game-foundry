@@ -11,6 +11,10 @@ const Star = preload("res://scripts/star.gd")
 const Tape = preload("res://scripts/tape.gd")
 const Glyph = preload("res://scripts/glyph.gd")
 const QaAutoplay = preload("res://scripts/qa_autoplay.gd")
+const QaStage = preload("res://scripts/qa_stage.gd")
+const Fit = preload("res://scripts/fit.gd")
+const Walk = preload("res://scripts/walk.gd")
+const Reasons = preload("res://scripts/reasons.gd")
 const Sheets = preload("res://scripts/sheets.gd")
 const Nudges = preload("res://scripts/nudges.gd")
 const I18n = preload("res://scripts/i18n.gd")
@@ -23,7 +27,7 @@ const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
 const PAUSE := 0.32  # seconds before another side moves
 const PAUSE_FAST := 0.12
-const RELEASE := 1  # raise with every store release (review request limit)
+const RELEASE := 2  # raise with every store release (review request limit)
 
 var data: Dictionary = {}  # saved settings and records, see save.gd
 var st: Dictionary = {}  # the current game, see rules.gd
@@ -35,6 +39,7 @@ var picked := -1  # your button in the air
 var reach := {}  # where it can go: hole -> path
 var aim := -1  # the hole whose path is drawn, waiting for the second tap
 var hinted := false  # picked and aim come from the hint
+var result_pending := false  # over, but the result is not shown yet: the action row keeps its place
 var result_waiting := false  # the game ended while a sheet was open
 var using_keys := false  # a keyboard or controller was used last, so focus should show
 var instant := false
@@ -47,12 +52,16 @@ var f_ui_bold: Font
 var motion := Motion.new()
 var review := ReviewBridge.new()
 var nudges := Nudges.new()
+var walk_ui := Walk.new(self)  # looking back at a finished game
 var sheets: Sheets
 var star: Star
 var tape: Tape
 var scroll: ScrollContainer
 var margin: MarginContainer
 var page: VBoxContainer
+var court: VBoxContainer  # the star and the tape, with spare height above and below
+var title_label: Label
+var quit_app: Callable  # replaced by tests, so no test really quits
 var fx_layer: Control
 var sheet_layer: Control
 var title_sub: Label
@@ -75,6 +84,8 @@ func _ready() -> void:
 		add_child(auto)
 	Display.watch(self)
 	get_viewport().size_changed.connect(_resized)
+	get_tree().quit_on_go_back = false  # Back closes a sheet first, see _notification
+	quit_app = get_tree().quit
 	_resume()
 
 
@@ -84,6 +95,8 @@ func _adopt(d: Dictionary) -> void:
 	epoch += 1
 	busy = false
 	result_waiting = false
+	result_pending = false
+	walk_ui.forget()
 	motion.reduced_motion = data["reduced_motion"]
 	st = R.replay(data["n"], data["first"], data["log"])
 	if data["log"].is_empty():
@@ -132,8 +145,9 @@ func my_moves() -> int:
 	return st["by"].slice(data["lead"]).count(0)
 
 
+## The whole finished game is saved while looking back, never the position being looked at.
 func persist() -> void:
-	data["log"] = st["log"].duplicate(true)
+	data["log"] = full_state()["log"].duplicate(true)
 	data["n"] = st["n"]
 	data["first"] = st["first"]
 	data["reduced_motion"] = motion.reduced_motion
@@ -144,6 +158,7 @@ func adopt_backup(text: String) -> bool:
 	var d := Save.restore(text)
 	if d.is_empty():
 		return false
+	Save.apply_display(text)
 	_adopt(d)
 	persist()
 	_resume()
@@ -250,7 +265,7 @@ func _build() -> void:
 	margin = MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 4 if side in ["left", "right"] else 8)
+		margin.add_theme_constant_override("margin_" + side, 2 if side in ["left", "right"] else 8)
 	scroll.add_child(margin)
 	page = VBoxContainer.new()
 	page.add_theme_constant_override("separation", 6)
@@ -258,26 +273,48 @@ func _build() -> void:
 	margin.add_child(page)
 	SafeArea.attach(scroll)
 	_build_header()
-	star = Star.new()
-	star.setup(self)
-	star.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	star.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	star.tapped.connect(tap_hole)
-	page.add_child(star)
-	star.rebuild_tags()
-	tape = Tape.new()
-	tape.host = self
-	tape.custom_minimum_size = Vector2(0, 44)
-	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_child(tape)
+	_build_court()
 	status = Look.label(page, "", f_ui_bold, 18, pal["ink"], HORIZONTAL_ALIGNMENT_CENTER)
 	status.custom_minimum_size.y = 46
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status.accessibility_live = AccessibilityServer.LIVE_POLITE
 	_build_actions()
 	scroll.resized.connect(_fit_page)
+	# The actions row and the header take their widths only in layout; fit again once they have.
+	page.resized.connect(func() -> void: _fit_page.call_deferred())
 	fx_layer = _layer(90)
 	sheet_layer = _layer(100)
+
+
+## The star and the tape under it. Spare height is shared by the two spacers, above and below.
+func _build_court() -> void:
+	court = VBoxContainer.new()
+	court.add_theme_constant_override("separation", 0)
+	court.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	court.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(court)
+	court.add_child(_spacer())
+	star = Star.new()
+	star.setup(self)
+	star.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	star.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	star.tapped.connect(tap_hole)
+	court.add_child(star)
+	star.rebuild_tags()
+	tape = Tape.new()
+	tape.host = self
+	tape.custom_minimum_size = Vector2(0, 44)
+	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	court.add_child(tape)
+	court.add_child(_spacer())
+
+
+## A flexible gap, see _build_court().
+func _spacer() -> Control:
+	var c := Control.new()
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
 
 
 ## Menu, the woven label, Help.
@@ -296,7 +333,7 @@ func _build_header() -> void:
 	titles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	titles.add_theme_constant_override("separation", -5)
 	row.add_child(titles)
-	Look.label(titles, "Hopstitch", f_title, 25, pal["key"], HORIZONTAL_ALIGNMENT_CENTER)
+	title_label = Look.label(titles, "Hopstitch", f_title, 25, pal["key"], HORIZONTAL_ALIGNMENT_CENTER)
 	title_sub = Look.label(titles, "", f_ui, 16, pal["soft"], HORIZONTAL_ALIGNMENT_CENTER)
 	help_btn = pill("?", tr("Help"), 52)
 	help_btn.add_theme_font_override("font", f_title)
@@ -331,6 +368,7 @@ func _build_actions() -> void:
 			face.content_margin_left = 9.0
 			face.content_margin_right = 9.0
 		row.add_child(b)
+	walk_ui.build(row)
 
 
 func _on(b: Button, action: Callable) -> void:
@@ -355,6 +393,7 @@ func _resized() -> void:
 
 func _fit_page() -> void:
 	if scroll != null and margin != null:
+		Fit.apply(self)
 		margin.custom_minimum_size.y = maxf(0.0, scroll.size.y)
 		# After a shrink the scroll bar was judged against the old height and would keep its room.
 		scroll.queue_sort.call_deferred()
@@ -367,26 +406,39 @@ func side_name(side: int) -> String:
 
 ## The side to talk about: the winner, or whoever is furthest on besides you.
 func rival() -> String:
-	if R.is_over(st):
-		return side_name(st["winner"])
+	var game := full_state()
+	if R.is_over(game):
+		return side_name(game["winner"])
 	var best := 1
-	for side in range(1, st["n"]):
-		if Tape.progress(st, side) > Tape.progress(st, best):
+	for side in range(1, game["n"]):
+		if Tape.progress(game, side) > Tape.progress(game, best):
 			best = side
 	return side_name(best)
 
 
+## Over, or looking back at a finished game.
+func is_done() -> bool:
+	return walk_ui.active() or R.is_over(st)
+
+
+## The game itself, also while an earlier position of it is on the star.
+func full_state() -> Dictionary:
+	return walk_ui.full if walk_ui.active() else st
+
+
 func _others_turn() -> bool:
-	return st["turn"] != 0 and not R.is_over(st)
+	return st["turn"] != 0 and not is_done()
 
 
 func my_turn() -> bool:
-	return not busy and not R.is_over(st) and st["turn"] == 0
+	return not busy and not is_done() and st["turn"] == 0
 
 
 ## The moves made since your last one. Their paths stay drawn until you move.
 func trail() -> Array:
 	var out: Array = []
+	if walk_ui.active():
+		return out
 	var i: int = st["by"].size() - 1
 	while i >= int(data["lead"]) and st["by"][i] != 0:
 		out.push_front(i)
@@ -428,9 +480,13 @@ func new_game() -> void:
 	epoch += 1
 	busy = false
 	result_waiting = false
+	var had_moves: bool = full_state()["log"].size() > int(data["lead"])
 	data["game_no"] = int(data["game_no"]) + 1
-	data["first"] = ((int(data["first"]) + 1) if st["log"].size() > int(data["lead"]) else int(data["first"])) % int(data["n"])
+	data["first"] = (int(data["first"]) + (1 if had_moves else 0)) % int(data["n"])
 	data["counted"] = false
+	data["practice"] = false
+	result_pending = false
+	walk_ui.forget()
 	_deal()
 	_clear_marks()
 	star.land()
@@ -450,6 +506,7 @@ func set_up(changes: Dictionary) -> void:
 	for k in changes:
 		data[k] = changes[k]
 	if changes.has("n"):
+		walk_ui.forget()
 		data["first"] = 0
 		data["lead"] = 0
 		st = R.new_game(data["n"], 0)
@@ -521,7 +578,7 @@ func _coach(step: int) -> void:
 
 
 func can_undo() -> bool:
-	return not busy and not R.is_over(st) and my_moves() > 0
+	return not busy and not is_done() and my_moves() > 0
 
 
 ## Back to just before your last move, with everything the others did after it.
@@ -552,27 +609,8 @@ func hint() -> void:
 	reach = R.moves_from(st, picked)
 	aim = m["to"]
 	hinted = true
-	why_text = _reason(m)
+	why_text = Reasons.of(m)
 	render()
-
-
-func _reason(m: Dictionary) -> String:
-	match m["kind"]:
-		"win":
-			return tr("This fills the point across and wins.")
-		"trade":
-			return tr("A button is in the way there. Near the end you may trade places with it.")
-		"home":
-			return tr("This brings one more button into the point across.")
-		"room":
-			return tr("Moving deeper into the point across makes room for your next button.")
-		"tail":
-			return tr("This is one of your last buttons. Buttons left behind cost the most moves later.")
-		"hop":
-			return tr("Hops: %d. Rows closer to the point across: %d.") % [m["hops"], m["closer"]]
-		"setup":
-			return tr("A small move now. It opens a better one for your next turn.")
-	return tr("No better hop is open. This keeps your buttons moving.")
 
 
 # ── the other sides ─────────────────────────────────────────────────────────
@@ -625,11 +663,13 @@ func _finish() -> void:
 		data["counted"] = true
 		data["finished"] = int(data["finished"]) + 1
 		data["coach"] = Palette.COACH.size()
-		var r: Dictionary = data["records"].get(data["level"], {"played": 0, "won": 0}).duplicate()
-		r["played"] += 1
-		r["won"] += 1 if st["winner"] == 0 else 0
-		data["records"][data["level"]] = r
+		if not data["practice"]:  # practice games change no record
+			var r: Dictionary = data["records"].get(data["level"], {"played": 0, "won": 0}).duplicate()
+			r["played"] += 1
+			r["won"] += 1 if st["winner"] == 0 else 0
+			data["records"][data["level"]] = r
 		review.record_completion(data["finished"])
+	result_pending = true
 	persist()
 	render()
 	if instant or motion.reduced_motion:
@@ -679,6 +719,8 @@ func result_text() -> String:
 
 
 func status_text() -> String:
+	if walk_ui.active():
+		return walk_ui.status()
 	if R.is_over(st):
 		return result_text()
 	if busy:
@@ -706,10 +748,13 @@ func render() -> void:
 	if star == null or status == null or not is_inside_tree():
 		return
 	title_sub.text = "%s · %s" % [tr("Sides: %d") % st["n"], tr(Palette.LEVEL_NAMES[data["level"]])]
+	if data["practice"]:
+		title_sub.text += " · " + tr("Practice")
 	status.text = status_text()
 	undo_btn.disabled = not can_undo()
 	hint_btn.disabled = not my_turn()
 	move_btn.disabled = aim < 0 or not my_turn()
+	walk_ui.refresh()
 	star.refresh()
 	tape.queue_redraw()
 	status.accessibility_description = star.description()
@@ -721,135 +766,35 @@ func _notification(what: int) -> void:
 			nudges.scheduler.set_in_session(true)
 			if is_node_ready() and data.get("look") == "auto" and pal != Palette.tokens("auto") and sheet_layer.get_child_count() == 0:
 				rebuild()
-		NOTIFICATION_WM_GO_BACK_REQUEST:  # Android's Back: close the sheet, or leave
-			if not is_node_ready() or not _close_sheet():
-				get_tree().quit()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			# Android's Back closes the sheet on top, then ends looking back, then saves and leaves.
+			if is_node_ready() and not sheets.back() and not walk_ui.back_to_end():
+				persist()
+				quit_app.call()
 		NOTIFICATION_APPLICATION_PAUSED:
 			nudges.scheduler.set_in_session(false)
 			if is_node_ready() and Nudges.available():
-				nudges.offer(st, rival(), ReviewBridge.local_day_ordinal() + 2, data["lead"])
+				nudges.offer(full_state(), rival(), ReviewBridge.local_day_ordinal() + 2, data["lead"])
 
 
 # ── QA hooks (tests, tools/qa_shot.gd, store capture) ───────────────────────
 ## A fresh six-sided game against the steady level, for the store's second picture.
 func qa_reset(seed_no: int, sides: int = 6, level: String = "steady") -> void:
-	instant = true
-	data["coach"] = Palette.COACH.size()
-	data["n"] = sides
-	data["level"] = level
-	data["game_no"] = seed_no
-	data["first"] = 0
-	data["short"] = false
-	data["lead"] = 0
-	st = R.new_game(sides, 0)
-	new_game()
+	QaStage.reset(self, seed_no, sides, level)
 
 
-## Plays n of your turns with the steady level's choices, then shows the path of the longest
-## forward hop you have, as two taps would.
 func qa_play_moves(count: int) -> void:
-	_qa_moves(count)
-	_qa_aim()
+	QaStage.play_moves(self, count)
 
 
 func _qa_moves(count: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3
-	for _i in count:
-		if my_turn():
-			var m := AI.choose(st, "steady", rng)
-			picked = m["from"]
-			reach = R.moves_from(st, picked)
-			aim = m["to"]
-			commit()
+	QaStage.moves(self, count)
 
 
 func _qa_aim(least: int = 0) -> bool:
-	if not my_turn():
-		return false
-	var best: Array = []
-	var tip: int = R.point(R.goal_of(st, 0))[0]
-	for m in R.all_moves(st):
-		if R.distance(m[1], tip) < R.distance(m[0], tip) and (best.is_empty() or m[2].size() > best[2].size()):
-			best = m
-	if best.is_empty() or best[2].size() < least:
-		return false
-	_drop()
-	picked = best[0]
-	reach = R.moves_from(st, picked)
-	aim = best[1]
-	render()
-	return true
+	return QaStage.aim(self, least)
 
 
 ## A mode may carry looks in front: "day-mid", "dusk-large-help", "high-six".
 func qa_mode(mode: String) -> void:
-	var was := instant
-	instant = true
-	while mode.contains("-"):
-		var front := mode.get_slice("-", 0)
-		mode = mode.trim_prefix(front + "-")
-		if front == "large":
-			Display.set_large_text(true)
-		elif front == "high":
-			Display.set_high_contrast(true)
-		elif I18n.is_known(front):
-			sheets._set_language(front)
-			sheets.close_sheets()
-		else:
-			data["look"] = front
-			rebuild()
-	match mode:
-		"launch":
-			qa_reset(1, 3, "gentle")
-			data["short"] = true
-			new_game()
-			data["coach"] = 0
-		"mid", "menu", "help":
-			qa_reset(4, 3)
-			_qa_moves(12)
-		"pick":
-			qa_reset(4, 3)
-			_qa_moves(8)
-			for h in R.holes_of(st, 0):
-				if R.moves_from(st, h).size() > reach.size():
-					_drop()
-					picked = h
-					reach = R.moves_from(st, h)
-		"aim":
-			for s in 40:
-				qa_reset(4 + s, 3)
-				_qa_moves(9 + s % 4)
-				if _qa_aim(5):
-					break
-		"hint", "why":
-			qa_reset(4, 3)
-			_qa_moves(9)
-			hint()
-		"trail":
-			for s in 40:
-				qa_reset(4 + s, 2, "sharp")
-				_qa_moves(8 + s % 5)
-				if st["paths"][-1].size() >= 5:
-					break
-		"six":
-			qa_reset(9, 6)
-			_qa_moves(9)
-		"four":
-			qa_reset(9, 4)
-			_qa_moves(9)
-		"win", "lose":
-			for s in 30:
-				qa_reset(3 + s, 2, "gentle" if mode == "win" else "sharp")
-				for _i in 200:
-					if R.is_over(st):
-						break
-					_qa_moves(1)
-				if (st["winner"] == 0) == (mode == "win"):
-					break
-	if mode == "menu":
-		sheets.open_menu()
-	elif mode in ["help", "why"]:
-		sheets.open_help()
-	instant = was
-	render()
+	QaStage.enter(self, mode)

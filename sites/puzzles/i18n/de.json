@@ -1244,6 +1244,14 @@
   "game.reversi-table.blurb": {
    "en": "A free, offline Reversi game for one or two players.",
    "text": "Ein kostenloses Offline-Reversi für eine oder zwei Personen."
+  },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Sternhalma"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Ein kostenloses Offline-Sternhalma, gespielt mit Knöpfen auf einem Filzstern."
   }
  }
 }

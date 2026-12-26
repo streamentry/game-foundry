@@ -68,7 +68,6 @@
  "Device language": "Device language",
  "Buttons in the point across": "Buttons in the point across",
  "Play again": "Play again",
- "See the star": "See the star",
  "Row %d, hole %d": "Row %d, hole %d",
  "Hops: %d": "Hops: %d",
  "One step": "One step",
@@ -96,5 +95,17 @@
  "Short game": "Short game",
  "Full game": "Full game",
  "In a short game everyone's first moves are already made.": "In a short game everyone's first moves are already made.",
- "This ends the game you are playing.": "This ends the game you are playing."
+ "This ends the game you are playing.": "This ends the game you are playing.",
+ "Look back": "Look back",
+ "One turn back": "One turn back",
+ "One turn on": "One turn on",
+ "Play from here": "Play from here",
+ "Turn %d of %d": "Turn %d of %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Turn %d. Rows closer: your move %d, this hop %d.",
+ "Practice": "Practice",
+ "Practice games are not counted.": "Practice games are not counted.",
+ "Your longest hop: %d": "Your longest hop: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Looking back: the pearl thread is your move, the gold one a hop that was open",
+ "Privacy policy": "Privacy policy",
+ "Support": "Support"
 }

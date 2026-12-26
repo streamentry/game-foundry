@@ -68,7 +68,6 @@
  "Device language": "Cihaz dili",
  "Buttons in the point across": "Karşıdaki uçtaki düğmeler",
  "Play again": "Yine oyna",
- "See the star": "Yıldıza bak",
  "Row %d, hole %d": "Sıra %d, delik %d",
  "Hops: %d": "Atlama: %d",
  "One step": "Bir adım",
@@ -96,5 +95,17 @@
  "Short game": "Kısa oyun",
  "Full game": "Tam oyun",
  "In a short game everyone's first moves are already made.": "Kısa oyunda herkesin ilk hamleleri yapılmış olur.",
- "This ends the game you are playing.": "Bu, oynadığın oyunu bitirir."
+ "This ends the game you are playing.": "Bu, oynadığın oyunu bitirir.",
+ "Look back": "Oyunu incele",
+ "One turn back": "Bir hamle geri",
+ "One turn on": "Bir hamle ileri",
+ "Play from here": "Buradan oyna",
+ "Turn %d of %d": "Hamle %d / %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Hamle %d. Yaklaşılan sıra: hamlen %d, bu atlama %d.",
+ "Practice": "Antrenman",
+ "Practice games are not counted.": "Antrenman oyunları sayılmaz.",
+ "Your longest hop: %d": "En uzun atlaman: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Geriye bakış: sedef iplik hamleni, altın olan açıkta kalan bir atlamayı gösterir.",
+ "Privacy policy": "Gizlilik politikası",
+ "Support": "Destek"
 }

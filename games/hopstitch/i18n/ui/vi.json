@@ -68,7 +68,6 @@
  "Device language": "Ngôn ngữ thiết bị",
  "Buttons in the point across": "Số nút trong cánh đối diện",
  "Play again": "Chơi lại",
- "See the star": "Xem ngôi sao",
  "Row %d, hole %d": "Hàng %d, lỗ %d",
  "Hops: %d": "Số lần nhảy: %d",
  "One step": "Một bước",
@@ -96,5 +95,17 @@
  "Short game": "Ván ngắn",
  "Full game": "Ván đầy đủ",
  "In a short game everyone's first moves are already made.": "Trong ván ngắn, những nước đầu của mọi người đã được đi sẵn.",
- "This ends the game you are playing.": "Việc này kết thúc ván đang chơi."
+ "This ends the game you are playing.": "Việc này kết thúc ván đang chơi.",
+ "Look back": "Xem lại ván",
+ "One turn back": "Lùi một nước",
+ "One turn on": "Tiến một nước",
+ "Play from here": "Chơi từ đây",
+ "Turn %d of %d": "Nước %d / %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Nước %d. Hàng gần hơn: nước bạn %d, cú nhảy này %d.",
+ "Practice": "Luyện tập",
+ "Practice games are not counted.": "Ván luyện tập không được tính.",
+ "Your longest hop: %d": "Cú nhảy dài nhất: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Xem lại: sợi xà cừ là nước của bạn, sợi vàng là cú nhảy đã mở",
+ "Privacy policy": "Chính sách quyền riêng tư",
+ "Support": "Hỗ trợ"
 }

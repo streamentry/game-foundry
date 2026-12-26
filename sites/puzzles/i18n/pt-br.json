@@ -1235,6 +1235,14 @@
   "game.reversi-table.blurb": {
    "en": "A free, offline Reversi game for one or two players.",
    "text": "Um Reversi grátis e offline para uma ou duas pessoas."
+  },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Damas chinesas"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Damas chinesas grátis e offline, jogadas com botões sobre uma estrela de feltro."
   }
  }
 }

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Chinese Checkers",
+  "also_called": ["Sternhalma", "Star Halma"],
+  "seo_title": "Chinese Checkers Offline, No Ads | Hopstitch",
+  "meta_description": "Hopstitch is free, offline Chinese Checkers. See the whole hop, numbered, before you move. One to five computer players. Hints and Undo. No ads, no timer.",
+  "answer": "Hopstitch is a free, offline Chinese Checkers game played with sewing buttons on a felt star. Pick up a button and every hole it can reach lights up; tap one and the whole hop is drawn and numbered before anything moves. You play one, two, three or five computer players. There are no ads, no timer and no account.",
+  "how_to_play": [
+    "Move one button to a neighbouring hole, or hop over exactly one button into the empty hole behind it.",
+    "After a hop you may keep hopping, in any direction, over anyone's buttons. Nothing is taken off the star.",
+    "A button that has reached the point across from you stays in that point.",
+    "The first side to fill the point across the star with its ten buttons wins."
+  ],
+  "rules_notes": [
+    {
+      "heading": "How many can play?",
+      "text": "You and one, two, three or five computer players, so two, three, four or six sides. Five sides cannot be set out fairly on a six-pointed star. Hopstitch has no two-player mode for people."
+    },
+    {
+      "heading": "What if someone's button blocks the point you need?",
+      "text": "House rules differ here. In Hopstitch, once five of your buttons are in the point across, or that point is full, or sixty rounds are over, your button may move or hop onto the one in the way and trade places with it."
+    },
+    {
+      "heading": "What is a short game?",
+      "text": "Everyone's first eight moves are already made, so there are hops to find at once. A full game starts with every button at home."
+    }
+  ],
+  "tips": [
+    "Look for a line of buttons with a gap behind each one: that is a ladder for a long hop.",
+    "Do not leave your last buttons behind. With nothing to hop over, they walk home one hole at a time.",
+    "Fill the far end of the point across first, so later buttons have room.",
+    "Press Hint to see a move as a drawn thread, then tap ? to read the reason."
+  ],
+  "faq": [
+    {
+      "q": "How strong are the computer players?",
+      "a": "There are three levels. Gentle misses long hops, Steady takes the move that gains most now, and Sharp also plans its next one. The level never changes by itself."
+    },
+    {
+      "q": "Can I see where the other players moved?",
+      "a": "Yes. The last move of every other player stays drawn on the star, with numbered landings, until you draw a path of your own."
+    },
+    {
+      "q": "Can I look back at a finished game?",
+      "a": "Yes. Look back goes through your own turns. Your move is drawn as a pearl thread, and where another hop would have come at least three rows closer, that hop is drawn in gold. Play from here goes on from any turn as a practice game that is not counted."
+    },
+    {
+      "q": "Can I undo a move?",
+      "a": "Yes, as far back as your first move, until the game ends."
+    },
+    {
+      "q": "Are the players told apart only by colour?",
+      "a": "No. Every player has a button with its own outline and its own marking: round, hexagon, scalloped, square, five petals and triangle."
+    },
+    {
+      "q": "Which languages are the menus and help in?",
+      "a": "Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "121 holes, ten buttons a side, two, three, four or six sides, hops chain, nothing captured, buttons stay in the far point, trading places late, short game after eight rounds, Undo until the game ends, offline, no ads, no timer, no account, 37 languages as machine drafts",
+      "file": "games/hopstitch/README.md"
+    },
+    {
+      "claim": "move legality, hop chains, late trades from five buttons, a full point or sixty rounds, winner",
+      "file": "games/hopstitch/scripts/rules.gd"
+    },
+    {
+      "claim": "gentle misses long hops, steady takes the largest gain now, sharp also weighs its next move",
+      "file": "games/hopstitch/scripts/ai.gd"
+    },
+    {
+      "claim": "reachable holes light up, numbered path before the move, other players' last moves stay drawn, Hint with a reason under ?, Undo",
+      "file": "games/hopstitch/scripts/main.gd"
+    },
+    {
+      "claim": "Look back shows your move and a hop at least three rows closer when one was open; practice games are not counted",
+      "file": "games/hopstitch/scripts/look_back.gd"
+    },
+    {
+      "claim": "six button outlines and markings",
+      "file": "games/hopstitch/scripts/sewn.gd"
+    }
+  ]
+}

@@ -1209,6 +1209,14 @@
   "game.reversi-table.blurb": {
    "en": "A free, offline Reversi game for one or two players.",
    "text": "一款免费的离线黑白棋，可单人或双人游玩。"
+  },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "中国跳棋"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "免费的离线中国跳棋，在毛毡星星上用纽扣来下。"
   }
  }
 }

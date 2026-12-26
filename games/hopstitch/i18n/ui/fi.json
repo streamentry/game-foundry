@@ -68,7 +68,6 @@
  "Device language": "Laitteen kieli",
  "Buttons in the point across": "Nappeja vastapäisessä sakarassa",
  "Play again": "Pelaa uudestaan",
- "See the star": "Katso tähteä",
  "Row %d, hole %d": "Rivi %d, reikä %d",
  "Hops: %d": "Hyppyjä: %d",
  "One step": "Yksi askel",
@@ -96,5 +95,17 @@
  "Short game": "Lyhyt peli",
  "Full game": "Koko peli",
  "In a short game everyone's first moves are already made.": "Lyhyessä pelissä kaikkien ensimmäiset siirrot on jo tehty.",
- "This ends the game you are playing.": "Tämä päättää kesken olevan pelin."
+ "This ends the game you are playing.": "Tämä päättää kesken olevan pelin.",
+ "Look back": "Tarkastele peliä",
+ "One turn back": "Yksi vuoro taakse",
+ "One turn on": "Yksi vuoro eteen",
+ "Play from here": "Pelaa tästä",
+ "Turn %d of %d": "Vuoro %d / %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Vuoro %d. Rivejä lähempänä: siirtosi %d, kultainen hyppy %d.",
+ "Practice": "Harjoitus",
+ "Practice games are not counted.": "Harjoituspelejä ei lasketa.",
+ "Your longest hop: %d": "Pisin hyppysi: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Takaisin katsoen: helmiäislanka on siirtosi, kultainen näyttää hypyn, joka oli auki.",
+ "Privacy policy": "Tietosuojakäytäntö",
+ "Support": "Tuki"
 }

@@ -68,7 +68,6 @@
  "Device language": "Taal van toestel",
  "Buttons in the point across": "Knopen in de punt aan de overkant",
  "Play again": "Nog een keer",
- "See the star": "Bekijk de ster",
  "Row %d, hole %d": "Rij %d, gat %d",
  "Hops: %d": "Sprongen: %d",
  "One step": "Eén stap",
@@ -96,5 +95,17 @@
  "Short game": "Kort spel",
  "Full game": "Heel spel",
  "In a short game everyone's first moves are already made.": "Bij een kort spel zijn ieders eerste zetten al gedaan.",
- "This ends the game you are playing.": "Dit beëindigt je huidige spel."
+ "This ends the game you are playing.": "Dit beëindigt je huidige spel.",
+ "Look back": "Terugkijken",
+ "One turn back": "Eén beurt terug",
+ "One turn on": "Eén beurt verder",
+ "Play from here": "Vanaf hier spelen",
+ "Turn %d of %d": "Beurt %d van %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Beurt %d. Rijen dichterbij: jouw zet %d, deze sprong %d.",
+ "Practice": "Oefenen",
+ "Practice games are not counted.": "Oefenspellen tellen niet mee.",
+ "Your longest hop: %d": "Je langste sprong: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Terugkijken: de parelmoeren draad is je zet, de gouden een sprong die open stond.",
+ "Privacy policy": "Privacybeleid",
+ "Support": "Ondersteuning"
 }
