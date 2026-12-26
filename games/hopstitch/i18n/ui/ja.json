@@ -68,7 +68,6 @@
  "Device language": "端末の言語",
  "Buttons in the point across": "向かいの角に入ったボタン",
  "Play again": "もう一度遊ぶ",
- "See the star": "星を見る",
  "Row %d, hole %d": "%d列目、%d番目の穴",
  "Hops: %d": "ジャンプ：%d",
  "One step": "1歩",
@@ -96,5 +95,17 @@
  "Short game": "短いゲーム",
  "Full game": "通常のゲーム",
  "In a short game everyone's first moves are already made.": "短いゲームでは、全員の最初の数手が済んでいます。",
- "This ends the game you are playing.": "今のゲームは終わります。"
+ "This ends the game you are playing.": "今のゲームは終わります。",
+ "Look back": "振り返る",
+ "One turn back": "1番戻る",
+ "One turn on": "1番進む",
+ "Play from here": "ここから遊ぶ",
+ "Turn %d of %d": "%d番目（全%d番）",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "%d番。近づいた列：あなたの手 %d、このジャンプ %d。",
+ "Practice": "練習",
+ "Practice games are not counted.": "練習ゲームは記録されません。",
+ "Your longest hop: %d": "最長ジャンプ：%d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "振り返り：真珠色の糸があなたの手、金色の糸は開いていたジャンプです。",
+ "Privacy policy": "プライバシーポリシー",
+ "Support": "サポート"
 }

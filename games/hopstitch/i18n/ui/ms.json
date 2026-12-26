@@ -68,7 +68,6 @@
  "Device language": "Bahasa peranti",
  "Buttons in the point across": "Butang di bucu bertentangan",
  "Play again": "Main lagi",
- "See the star": "Lihat bintang",
  "Row %d, hole %d": "Baris %d, lubang %d",
  "Hops: %d": "Lompatan: %d",
  "One step": "Satu langkah",
@@ -96,5 +95,17 @@
  "Short game": "Permainan pendek",
  "Full game": "Permainan penuh",
  "In a short game everyone's first moves are already made.": "Dalam permainan pendek, langkah awal semua pemain sudah dibuat.",
- "This ends the game you are playing.": "Ini menamatkan permainan semasa anda."
+ "This ends the game you are playing.": "Ini menamatkan permainan semasa anda.",
+ "Look back": "Imbas semula",
+ "One turn back": "Satu giliran lalu",
+ "One turn on": "Satu giliran seterusnya",
+ "Play from here": "Main dari sini",
+ "Turn %d of %d": "Giliran %d daripada %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Giliran %d. Baris lebih dekat: gerakan %d, lompatan ini %d.",
+ "Practice": "Latihan",
+ "Practice games are not counted.": "Permainan latihan tidak dikira.",
+ "Your longest hop: %d": "Lompatan terpanjang anda: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Imbas semula: benang mutiara ialah gerakan anda, yang emas lompatan yang tersedia.",
+ "Privacy policy": "Dasar privasi",
+ "Support": "Sokongan"
 }

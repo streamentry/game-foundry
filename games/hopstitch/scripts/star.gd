@@ -195,6 +195,13 @@ func description() -> String:
 	var parts: Array = []
 	for side in host.st["n"]:
 		parts.append("%s: %s" % [host.side_name(side), "; ".join(R.holes_of(host.st, side).map(where))])
+	var walk: Variant = _walk()
+	if walk != null:  # looking back: your own move, and the missed hop
+		for path in walk.mine():
+			parts.append(tr("%s moved: %s") % [host.side_name(0), " > ".join(path.map(where))])
+		for path in walk.missed():
+			parts.append((tr("Hops: %d") % (path.size() - 1)) + ": " + " > ".join(path.map(where)))
+		return ". ".join(parts)
 	for i in host.trail():
 		var path: Array = host.st["paths"][i]
 		parts.append(tr("%s moved: %s") % [host.side_name(host.st["by"][i]), " > ".join(path.map(where))])
@@ -249,9 +256,59 @@ func _draw() -> void:
 		if side >= 0 and not (not flying.is_empty() and flying["path"][-1] == h) and h != host.picked:
 			Sewn.button(self, at(h), gap * BUTTON, R.start_of(st, side))
 	_landings(pal, st)
+	_looking(pal, st)
 	_picked(pal)
 	_flying()
 	_rings(pal)
+
+
+## The walk row while looking back, or null. The host may not have one yet.
+func _walk() -> Variant:
+	var w: Variant = host.get("walk_ui")
+	return w if w != null and w.active() else null
+
+
+## While looking back: the missed hop in gold with numbered landings, and your own move as a
+## pearl thread. Where both use one segment, they are pulled apart sideways.
+func _looking(pal: Dictionary, st: Dictionary) -> void:
+	var walk: Variant = _walk()
+	if walk == null:
+		return
+	var gold: Array = walk.missed()
+	var mine: Array = walk.mine()
+	var gap_off := gap * 0.09 if not gold.is_empty() and not mine.is_empty() and _shares(gold[0], mine[0]) else 0.0
+	if not gold.is_empty():
+		var path: Array = gold[0]
+		Sewn.thread(self, _offset(path, -gap_off), pal["lit"], maxf(3.2, gap * 0.14), pal["hole"])
+		for k in range(1, path.size() - 1):
+			Sewn.badge(self, at(path[k]), str(k), pal["lit"], pal["on_lit"], gap * 0.34, host.f_num)
+		Sewn.button(self, at(path[-1]), gap * BUTTON * 1.1, R.start_of(st, 0), 0.45)
+		draw_arc(at(path[-1]), gap * 0.62, 0, TAU, 36, pal["lit"], maxf(3.0, gap * 0.12), true)
+	if not mine.is_empty():
+		var path: Array = mine[0]
+		Sewn.thread(self, _offset(path, gap_off), Palette.FACE[0], maxf(2.0, gap * 0.08), pal["hole"])
+		draw_arc(at(path[0]), gap * 0.36, 0, TAU, 28, Palette.FACE[0], maxf(2.0, gap * 0.08), true)
+		draw_arc(at(path[-1]), gap * 0.5, 0, TAU, 36, Palette.FACE[0], maxf(2.0, gap * 0.08), true)
+
+
+## The path's holes, each pushed sideways by `amount` (perpendicular to the path there).
+func _offset(path: Array, amount: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in path.size():
+		var a: Vector2 = at(path[maxi(i - 1, 0)])
+		var b: Vector2 = at(path[mini(i + 1, path.size() - 1)])
+		var d := b - a
+		out.append(at(path[i]) + Vector2(-d.y, d.x).normalized() * amount)
+	return out
+
+
+## True when two paths share a step, in either direction.
+func _shares(a: Array, b: Array) -> bool:
+	for i in a.size() - 1:
+		for k in b.size() - 1:
+			if (a[i] == b[k] and a[i + 1] == b[k + 1]) or (a[i] == b[k + 1] and a[i + 1] == b[k]):
+				return true
+	return false
 
 
 func _hexagon() -> PackedVector2Array:
@@ -306,7 +363,7 @@ func _line_of(path: Array) -> PackedVector2Array:
 ## The last move of every side since yours, in that side's colour. While your own path is
 ## drawn they step back, so there is one path to read.
 func _threads(pal: Dictionary, st: Dictionary) -> void:
-	if host.aim >= 0:
+	if host.aim >= 0 or _walk() != null:
 		return
 	for i in host.trail():
 		var kind := R.start_of(st, st["by"][i])
@@ -317,7 +374,7 @@ func _threads(pal: Dictionary, st: Dictionary) -> void:
 
 ## Numbers on the landings, above the buttons a thread runs over.
 func _landings(_pal: Dictionary, st: Dictionary) -> void:
-	if host.aim >= 0:
+	if host.aim >= 0 or _walk() != null:
 		return
 	for i in host.trail():
 		var kind := R.start_of(st, st["by"][i])

@@ -68,7 +68,6 @@
  "Device language": "Jezik uređaja",
  "Buttons in the point across": "Gumbi u kraku nasuprot",
  "Play again": "Igraj opet",
- "See the star": "Pogledaj zvijezdu",
  "Row %d, hole %d": "Red %d, rupica %d",
  "Hops: %d": "Skokovi: %d",
  "One step": "Jedan korak",
@@ -96,5 +95,17 @@
  "Short game": "Kratka igra",
  "Full game": "Cijela igra",
  "In a short game everyone's first moves are already made.": "U kratkoj igri prvi su potezi svih već odigrani.",
- "This ends the game you are playing.": "Time završava igra u tijeku."
+ "This ends the game you are playing.": "Time završava igra u tijeku.",
+ "Look back": "Pregledaj igru",
+ "One turn back": "Jedan red unatrag",
+ "One turn on": "Jedan red unaprijed",
+ "Play from here": "Igraj odavde",
+ "Turn %d of %d": "Red %d od %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Red %d. Redaka bliže: tvoj potez %d, ovaj skok %d.",
+ "Practice": "Vježba",
+ "Practice games are not counted.": "Igre za vježbu se ne broje.",
+ "Your longest hop: %d": "Tvoj najdulji skok: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Pogled unatrag: sedefna nit je tvoj potez, a zlatna prikazuje skok koji je bio otvoren.",
+ "Privacy policy": "Politika privatnosti",
+ "Support": "Podrška"
 }

@@ -68,7 +68,6 @@
  "Device language": "Langue de l'appareil",
  "Buttons in the point across": "Boutons dans la pointe d'en face",
  "Play again": "Rejouer",
- "See the star": "Voir l'étoile",
  "Row %d, hole %d": "Rangée %d, trou %d",
  "Hops: %d": "Sauts : %d",
  "One step": "Un pas",
@@ -96,5 +95,17 @@
  "Short game": "Partie courte",
  "Full game": "Partie entière",
  "In a short game everyone's first moves are already made.": "Dans une partie courte, les premiers coups de chacun sont déjà joués.",
- "This ends the game you are playing.": "Cela met fin à votre partie en cours."
+ "This ends the game you are playing.": "Cela met fin à votre partie en cours.",
+ "Look back": "Revoir la partie",
+ "One turn back": "Un tour en arrière",
+ "One turn on": "Un tour en avant",
+ "Play from here": "Jouer à partir d'ici",
+ "Turn %d of %d": "Tour %d de %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Tour %d. Rangées gagnées : ton coup %d, saut doré %d.",
+ "Practice": "Entraînement",
+ "Practice games are not counted.": "Les parties d'entraînement ne comptent pas.",
+ "Your longest hop: %d": "Ton plus long saut : %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Retour : le fil nacré est ton coup, le doré est un saut qui était ouvert.",
+ "Privacy policy": "Politique de confidentialité",
+ "Support": "Soutien"
 }

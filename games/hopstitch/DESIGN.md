@@ -62,7 +62,19 @@ Opens on a short game with two others at the gentle level, your turn, a chain of
 
 **Signature moment:** the thread running through four or five numbered landings, then the button hopping along it.
 
+## Look back
+When a game is over, Undo, Hint and Move give way to one turn back, one turn on and **Play from here** (Play again at the end). *Look back* on the result sheet goes through your own turns only. Your move is a pearl thread; where another hop would have come at least three rows closer, that hop is a gold thread with numbered landings, the same drawing as before a move. It opens on the turn with the largest difference.
+
+**What the game may say.** "Turn 27. Rows closer: your move 1, this hop 8." Both numbers are counted from the move list: rows between start and landing, towards the tip of the point across. The hop was legal at that moment. The game does not call it the better move, because the largest hop is not always that. Nothing is said about the move that ended the game or about moves dealt in a short game.
+
+**Play from here** starts a practice game from that turn. It is marked Practice, never changes the record and says so; Undo stops where it began. Looking back never changes the saved game.
+
+## Keeping a game
+New game, other players, another level and another length ask first once you have moved. Android's Back closes the open sheet, then returns from looking back, before it leaves the game. With a keyboard, holding Enter on an arrow stops at the last turn; it never reaches Play.
+
 ## Layout
+In a window under 660 pt high (an iPhone app on an iPad gets 375 x 600) spacing, title and keys tighten so the star keeps at least 24 pt between holes and nothing scrolls, in every language at normal text size. The status line always reserves two lines, so the star never moves.
+
 Header: Menu, name and table line, "?". The star across the full width. Tape measure. One status line of at most 10 words. Undo, Hint, Move.
 Holes are at least 27 pt apart on a 375 pt phone, under the 44 pt target size, so the star does not rely on exact taps: a touch goes to the nearest hole that means something within about 35 pt, a ring follows the finger, and it counts on lifting. A second tap or the Move key (52 pt) confirms. Keyboard and screen-reader targets are 44 pt.
 
@@ -94,13 +106,13 @@ Someone sorting buttons at a kitchen table: short, dry, observant. No exclamatio
 Two kinds from real state, 20 lines each in `scripts/nudges.gd`: *loose thread* (a game you left, naming whoever is furthest on) and *last button* (a game lost with eight or nine of yours home). One a day, three a week, quiet hours, pause after two ignored. The unconventional part: most lines are gossip about the other players at the table, not advice to you. The lines were written by the build agent and need a person's review. **The native notification bridge is not in the build, so the switch stays hidden and nothing is sent.**
 
 ## Review request
-`review_bridge.gd` counts finished games over three separate days. Asked only when the result sheet is closed. **Needs the native bridge, not in the build.**
+`review_bridge.gd` counts finished games over three separate days. Asked only when the result sheet is closed. Asked through the store's own sheet (`addons/foundry_review`), and not when the player goes on to Look back. Never seen on a device yet.
 
 ## Performance budget
 A choice within 250 ms on this Mac, headless. Phones not measured.
 
 ## Data
-`user://hopstitch_v1.json`, atomic write. Menu copies a readable JSON backup to the clipboard and restores it.
+`user://hopstitch_v1.json`, atomic write. Menu copies a readable JSON backup to the clipboard and restores it: game, record, look, language, sound, vibration, text size and contrast.
 
 ## Not doing
 No timer, ads, purchases, account, online play, streaks, coins or daily pressure. No health claims.

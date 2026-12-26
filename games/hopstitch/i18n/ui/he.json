@@ -68,7 +68,6 @@
  "Device language": "שפת המכשיר",
  "Buttons in the point across": "כפתורים בקצה ממול",
  "Play again": "לשחק שוב",
- "See the star": "צפייה בכוכב",
  "Row %d, hole %d": "שורה %d, חור %d",
  "Hops: %d": "קפיצות: %d",
  "One step": "צעד אחד",
@@ -96,5 +95,17 @@
  "Short game": "משחק קצר",
  "Full game": "משחק מלא",
  "In a short game everyone's first moves are already made.": "במשחק קצר המהלכים הראשונים של כולם כבר נעשו.",
- "This ends the game you are playing.": "זה מסיים את המשחק הנוכחי."
+ "This ends the game you are playing.": "זה מסיים את המשחק הנוכחי.",
+ "Look back": "לסקור את המשחק",
+ "One turn back": "תור אחד אחורה",
+ "One turn on": "תור אחד קדימה",
+ "Play from here": "לשחק מכאן",
+ "Turn %d of %d": "תור %d מתוך %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "תור %d. שורות קרוב יותר: המהלך שלכם %d, הקפיצה הזו %d.",
+ "Practice": "תרגול",
+ "Practice games are not counted.": "משחקי תרגול לא נספרים.",
+ "Your longest hop: %d": "הקפיצה הארוכה ביותר שלכם: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "במבט לאחור: חוט הצדף הוא המהלך שלכם, והזהוב קפיצה שהייתה פתוחה",
+ "Privacy policy": "מדיניות פרטיות",
+ "Support": "תמיכה"
 }

@@ -1,7 +1,7 @@
 extends SceneTree
 ## The "?" button, the key for every board mark, "Why?" and focus return; and the text
 ## budget of the play screen with sheets closed.
-const KEY_TEXTS := ["Pearl, two crossed", "Other shapes", "Bright ring", "Thread with numbers", "Coloured ring", "Bold pearl hem", "Tape measure"]
+const KEY_TEXTS := ["Pearl, two crossed", "Other shapes", "Bright ring", "Thread with numbers", "Coloured ring", "Bold pearl hem", "Tape measure", "Looking back"]
 const STATUS_MAX := 10
 var checks := 0
 var failures := 0

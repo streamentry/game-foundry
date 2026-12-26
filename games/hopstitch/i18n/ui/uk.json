@@ -68,7 +68,6 @@
  "Device language": "Мова пристрою",
  "Buttons in the point across": "Ґудзиків у промені навпроти",
  "Play again": "Ще раз",
- "See the star": "Подивитися на зірку",
  "Row %d, hole %d": "Ряд %d, лунка %d",
  "Hops: %d": "Стрибки: %d",
  "One step": "Один крок",
@@ -96,5 +95,17 @@
  "Short game": "Коротка гра",
  "Full game": "Повна гра",
  "In a short game everyone's first moves are already made.": "У короткій грі перші ходи всіх уже зроблено.",
- "This ends the game you are playing.": "Поточна гра закінчиться."
+ "This ends the game you are playing.": "Поточна гра закінчиться.",
+ "Look back": "Переглянути гру",
+ "One turn back": "Хід назад",
+ "One turn on": "Хід вперед",
+ "Play from here": "Грати звідси",
+ "Turn %d of %d": "Хід %d з %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Хід %d. Рядів ближче: ваш хід %d, цей стрибок %d.",
+ "Practice": "Тренування",
+ "Practice games are not counted.": "Тренувальні партії не враховуються.",
+ "Your longest hop: %d": "Найдовший стрибок: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Перегляд: перламутрова нитка — ваш хід, золота — стрибок, який був відкритий",
+ "Privacy policy": "Політика конфіденційності",
+ "Support": "Підтримка"
 }

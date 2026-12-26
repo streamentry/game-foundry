@@ -68,7 +68,6 @@
  "Device language": "डिवाइस की भाषा",
  "Buttons in the point across": "सामने की नोक में बटन",
  "Play again": "फिर खेलें",
- "See the star": "तारा देखें",
  "Row %d, hole %d": "पंक्ति %d, छेद %d",
  "Hops: %d": "छलाँगें: %d",
  "One step": "एक कदम",
@@ -96,5 +95,17 @@
  "Short game": "छोटा खेल",
  "Full game": "पूरा खेल",
  "In a short game everyone's first moves are already made.": "छोटे खेल में सबकी पहली चालें पहले से चली हुई होती हैं।",
- "This ends the game you are playing.": "इससे आपका चल रहा खेल खत्म हो जाएगा।"
+ "This ends the game you are playing.": "इससे आपका चल रहा खेल खत्म हो जाएगा।",
+ "Look back": "पीछे देखें",
+ "One turn back": "एक बारी पीछे",
+ "One turn on": "एक बारी आगे",
+ "Play from here": "यहीं से खेलें",
+ "Turn %d of %d": "बारी %d, कुल %d में से",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "बारी %d। पंक्तियाँ पास: आपकी चाल %d, यह छलाँग %d।",
+ "Practice": "अभ्यास",
+ "Practice games are not counted.": "अभ्यास के खेल नहीं गिने जाते।",
+ "Your longest hop: %d": "आपकी सबसे लंबी छलाँग: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "पीछे देखें: सीप वाला धागा आपकी चाल है, सुनहरा वह छलाँग जो खुली थी।",
+ "Privacy policy": "गोपनीयता नीति",
+ "Support": "सहायता"
 }

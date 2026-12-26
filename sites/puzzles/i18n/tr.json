@@ -1237,6 +1237,14 @@
   "game.reversi-table.blurb": {
    "en": "A free, offline Reversi game for one or two players.",
    "text": "Bir veya iki kişilik, ücretsiz ve çevrimdışı bir Reversi oyunu."
+  },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Çin daması"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Keçe bir yıldızın üzerinde düğmelerle oynanan ücretsiz, çevrimdışı Çin daması."
   }
  }
 }

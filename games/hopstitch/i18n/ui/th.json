@@ -68,7 +68,6 @@
  "Device language": "ภาษาของเครื่อง",
  "Buttons in the point across": "กระดุมในแฉกตรงข้าม",
  "Play again": "เล่นอีกครั้ง",
- "See the star": "ดูดาว",
  "Row %d, hole %d": "แถว %d รู %d",
  "Hops: %d": "กระโดด: %d",
  "One step": "หนึ่งก้าว",
@@ -96,5 +95,17 @@
  "Short game": "เกมสั้น",
  "Full game": "เกมเต็ม",
  "In a short game everyone's first moves are already made.": "ในเกมสั้น ตาแรก ๆ ของทุกคนเดินไว้แล้ว",
- "This ends the game you are playing.": "การทำเช่นนี้จะจบเกมที่กำลังเล่นอยู่"
+ "This ends the game you are playing.": "การทำเช่นนี้จะจบเกมที่กำลังเล่นอยู่",
+ "Look back": "ย้อนดูเกม",
+ "One turn back": "ย้อนกลับหนึ่งตา",
+ "One turn on": "ไปข้างหน้าหนึ่งตา",
+ "Play from here": "เล่นจากตรงนี้",
+ "Turn %d of %d": "ตาที่ %d จาก %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "ตาที่ %d. ใกล้ขึ้น: ตาของคุณ %d แถว, การกระโดดนี้ %d แถว",
+ "Practice": "ฝึกซ้อม",
+ "Practice games are not counted.": "เกมฝึกซ้อมจะไม่นับ",
+ "Your longest hop: %d": "การกระโดดไกลที่สุด: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "ดูย้อน: ด้ายมุกคือตาของคุณ ด้ายทองคือการกระโดดที่เปิดอยู่",
+ "Privacy policy": "นโยบายความเป็นส่วนตัว",
+ "Support": "ฝ่ายสนับสนุน"
 }

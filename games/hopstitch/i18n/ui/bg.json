@@ -68,7 +68,6 @@
  "Device language": "Езикът на устройството",
  "Buttons in the point across": "Копчета в лъча отсреща",
  "Play again": "Играй пак",
- "See the star": "Виж звездата",
  "Row %d, hole %d": "Ред %d, дупка %d",
  "Hops: %d": "Скокове: %d",
  "One step": "Една стъпка",
@@ -96,5 +95,17 @@
  "Short game": "Кратка игра",
  "Full game": "Цяла игра",
  "In a short game everyone's first moves are already made.": "В кратката игра първите ходове на всички вече са направени.",
- "This ends the game you are playing.": "Това ще приключи текущата игра."
+ "This ends the game you are playing.": "Това ще приключи текущата игра.",
+ "Look back": "Прегледай играта",
+ "One turn back": "Един ход назад",
+ "One turn on": "Един ход напред",
+ "Play from here": "Играй оттук",
+ "Turn %d of %d": "Ход %d от %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Ход %d. Редове по-близо: твоят %d, златният скок %d.",
+ "Practice": "Тренировка",
+ "Practice games are not counted.": "Тренировъчните игри не се броят.",
+ "Your longest hop: %d": "Най-дългият ти скок: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Прегледът: седефеният конец е твоят ход, а златният — скок, който е бил възможен.",
+ "Privacy policy": "Политика за поверителност",
+ "Support": "Поддръжка"
 }

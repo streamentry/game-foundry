@@ -1240,6 +1240,14 @@
   "game.reversi-table.blurb": {
    "en": "A free, offline Reversi game for one or two players.",
    "text": "Trò chơi cờ lật miễn phí, chơi ngoại tuyến, dành cho một hoặc hai người."
+  },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Cờ nhảy"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Cờ nhảy miễn phí, ngoại tuyến, chơi bằng những chiếc cúc áo trên ngôi sao bằng nỉ."
   }
  }
 }

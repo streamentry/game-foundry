@@ -1210,6 +1210,14 @@
   "game.reversi-table.blurb": {
    "en": "A free, offline Reversi game for one or two players.",
    "text": "Бесплатные реверси без интернета для одного или двух игроков."
+  },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Китайские шашки"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Бесплатные китайские шашки офлайн: пуговицы на звезде из фетра."
   }
  }
 }

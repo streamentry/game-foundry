@@ -68,7 +68,6 @@
  "Device language": "Jazyk zařízení",
  "Buttons in the point across": "Knoflíky v protějším cípu",
  "Play again": "Hrát znovu",
- "See the star": "Zobrazit hvězdu",
  "Row %d, hole %d": "Řada %d, dírka %d",
  "Hops: %d": "Skoky: %d",
  "One step": "Jeden krok",
@@ -96,5 +95,17 @@
  "Short game": "Krátká hra",
  "Full game": "Celá hra",
  "In a short game everyone's first moves are already made.": "V krátké hře už jsou první tahy všech hotové.",
- "This ends the game you are playing.": "Tím skončí rozehraná hra."
+ "This ends the game you are playing.": "Tím skončí rozehraná hra.",
+ "Look back": "Projít hru",
+ "One turn back": "O tah zpět",
+ "One turn on": "O tah dopředu",
+ "Play from here": "Hrát odsud",
+ "Turn %d of %d": "Tah %d z %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Tah %d. Řady blíž: tvůj tah %d, zlatý skok %d.",
+ "Practice": "Trénink",
+ "Practice games are not counted.": "Tréninkové hry se nepočítají.",
+ "Your longest hop: %d": "Tvůj nejdelší skok: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Zpětně: perleťová nit je tvůj tah, zlatá ukazuje skok, který byl možný.",
+ "Privacy policy": "Ochrana údajů",
+ "Support": "Podpora"
 }

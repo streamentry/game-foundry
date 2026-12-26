@@ -5,7 +5,7 @@ extends SceneTree
 const Display = preload("res://scripts/kit/display.gd")
 const I18n = preload("res://scripts/i18n.gd")
 const SIZES := [Vector2i(375, 667), Vector2i(414, 896)]
-const SCREENS := ["aim", "six", "menu", "why", "lose"]
+const SCREENS := ["aim", "six", "menu", "why", "lose", "look_back", "careless"]
 ## Words that are the same as English in some languages, and names.
 const SAME_OK := ["Menu", "Automatic", "Restore", "Hint", "Hopstitch", "Vibration", "Sound"]
 ## The languages are split between two test files that run at the same time.

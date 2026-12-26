@@ -68,7 +68,6 @@
  "Device language": "لغة الجهاز",
  "Buttons in the point across": "الأزرار في الرأس المقابل",
  "Play again": "العب مجددًا",
- "See the star": "شاهد النجمة",
  "Row %d, hole %d": "الصف %d، الثقب %d",
  "Hops: %d": "القفزات: %d",
  "One step": "خطوة واحدة",
@@ -96,5 +95,17 @@
  "Short game": "لعبة قصيرة",
  "Full game": "لعبة كاملة",
  "In a short game everyone's first moves are already made.": "في اللعبة القصيرة تكون النقلات الأولى للجميع قد لُعبت بالفعل.",
- "This ends the game you are playing.": "هذا ينهي اللعبة الجارية."
+ "This ends the game you are playing.": "هذا ينهي اللعبة الجارية.",
+ "Look back": "استعراض اللعبة",
+ "One turn back": "دور واحد للخلف",
+ "One turn on": "دور واحد للأمام",
+ "Play from here": "العب من هنا",
+ "Turn %d of %d": "الدور %d من %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "الدور %d. صفوف أقرب: نقلتك %d، والقفزة الذهبية %d.",
+ "Practice": "تدريب",
+ "Practice games are not counted.": "ألعاب التدريب لا تُحتسب.",
+ "Your longest hop: %d": "أطول قفزة لك: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "الاستعراض: الخيط اللؤلؤي هو نقلتك، والذهبي قفزة كانت مفتوحة.",
+ "Privacy policy": "سياسة الخصوصية",
+ "Support": "الدعم"
 }

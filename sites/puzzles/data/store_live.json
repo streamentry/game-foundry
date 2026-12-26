@@ -857,6 +857,18 @@
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.hitorigrove"
    }
   },
+  "hopstitch": {
+   "apple": {
+    "id": null,
+    "live": false
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.hopstitch",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.hopstitch"
+   },
+   "submitted": false
+  },
   "kakuro-compass": {
    "apple": {
     "content_rating": "4+",

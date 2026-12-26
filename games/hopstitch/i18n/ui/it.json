@@ -68,7 +68,6 @@
  "Device language": "Lingua del dispositivo",
  "Buttons in the point across": "Bottoni nella punta di fronte",
  "Play again": "Rigioca",
- "See the star": "Guarda la stella",
  "Row %d, hole %d": "Fila %d, foro %d",
  "Hops: %d": "Salti: %d",
  "One step": "Un passo",
@@ -96,5 +95,17 @@
  "Short game": "Partita breve",
  "Full game": "Partita intera",
  "In a short game everyone's first moves are already made.": "Nella partita breve le prime mosse di tutti sono già fatte.",
- "This ends the game you are playing.": "Così finisce la partita in corso."
+ "This ends the game you are playing.": "Così finisce la partita in corso.",
+ "Look back": "Rivedi partita",
+ "One turn back": "Un turno indietro",
+ "One turn on": "Un turno avanti",
+ "Play from here": "Gioca da qui",
+ "Turn %d of %d": "Turno %d di %d",
+ "Turn %d. Rows closer: your move %d, this hop %d.": "Turno %d. File più vicine: tua mossa %d, questo salto %d.",
+ "Practice": "Allenamento",
+ "Practice games are not counted.": "Le partite di allenamento non contano.",
+ "Your longest hop: %d": "Il tuo salto più lungo: %d",
+ "Looking back: the pearl thread is your move, the gold one a hop that was open": "Rivedendo: il filo di madreperla è la tua mossa, quello dorato un salto che era aperto.",
+ "Privacy policy": "Informativa sulla privacy",
+ "Support": "Assistenza"
 }
