@@ -1,0 +1,13 @@
+{
+  "apple": {
+    "name": "Porcelain Studio",
+    "subtitle": "Pottery Pattern Puzzle",
+    "description": "Use stencils and glazes to match layered pottery designs.",
+    "keywords": "pottery,pattern,puzzle,offline"
+  },
+  "google_play": {
+    "title": "Porcelain Studio",
+    "short_description": "Use stencils and glazes to match layered pottery designs.",
+    "full_description": "Use stencils and glazes to match layered pottery designs. Play 24 stages with undo and hints."
+  }
+}
