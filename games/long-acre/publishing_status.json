@@ -3,33 +3,33 @@
   "type": "game",
   "bundle_id": "com.streamentry.longacre",
   "version": "1.0.0",
-  "build": "1",
-  "commit": "2a3fd3a72024b0316e535e5fc473d586867bb1a9",
-  "stage": "built",
+  "build": "2",
+  "commit": "048bfc794bb4242aa0a0d14716faa43a2494a917",
+  "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-25T19:00:00+07:00",
+  "updated_at": "2026-12-26T15:50:00+07:00",
   "stores": {
     "app_store": {
-      "status": "blocked",
+      "status": "uploaded",
       "published": false,
       "store_id": "6852078164",
-      "reason_code": "permission_refused",
-      "reason": "Not submitted; no signed build yet. Done on 2026-12-25 by launch-factory: bundle ID and App Store profile registered through the API; App Store Connect record created in the built-in browser (Apple ID 6852078164, SKU long-acre); listing text in 38 locales, category Games > Board, content rights, age rating (every item none), free price, availability (all territories except China mainland), review contact and notes, release type AFTER_APPROVAL and 3 iPhone pictures from the real game pushed with the repo's scripts. App Privacy is answered in App Store Connect (Data Not Linked to You: Device ID and Product Interaction, analytics, no tracking, matching the privacy manifest) but NOT published: the session's permission check refused the click on Publish ('Permission for this action was denied by the Claude Code auto mode classifier'). Also open: the store tool only submits a commit that is on origin/main with green CI, and this task does not merge; the support page https://runlumi.app/games/long-acre/ answered 404 at 18:44 and is deployed only after the merge. The owner's rule of 2026-12-25 (submit after the automated tests) removed the earlier gates (demand, native review, device run); they are not checked, not passed. Not in the build: the native review-request plugin and local notifications. Not checked: any device or simulator, a signed build, the store pictures in day colours.",
-      "next_action": "Owner: open App Store Connect > Long Acre > App Privacy and press Publish. After the pull request is merged with green CI: build and upload 1.0.0 (1) from main with build_all.sh and upload_ios.sh, check that the support page answers 200, then storekit submit.",
+      "reason_code": "needs_owner",
+      "reason": "1.0.0 (2) from 048bfc794 (CI green) is uploaded, processed and attached to version 1.0.0; 50 locales, eight new pictures in two sizes, review notes, release type AFTER_APPROVAL. Not submitted: App Privacy is answered but not published. The answers were corrected on 2026-12-26 (Coarse Location was missing) and match the build's privacy manifest: Product Interaction, Coarse Location, Device ID; analytics; not linked; no tracking. The session's permission check refused the last Publish click, as on 2026-12-25. Not checked: phones, simulator (this Mac refused to start any simulator build, also a game that passed before), players, native review of translations.",
+      "next_action": "Owner: App Store Connect > Long Acre > App Privacy > Publish. Then submit: STORE_VERSION=1.0.0 python3 tools/store_catalog/asc_submit.py $STORE_OUT/apple_apps.json long-acre.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-25T18:46:00+07:00"
+      "checked_at": "2026-12-26T15:50:00+07:00"
     },
     "google_play": {
-      "status": "blocked",
+      "status": "in_review",
       "published": false,
-      "store_id": null,
-      "reason_code": "quota",
-      "reason": "No Play Console record. The store registry of 2026-12-25 18:35 lists 62 products without a Play record, and finished products that were waiting earlier come first. No signed AAB yet. Play Console not opened in this run.",
-      "next_action": "The store-publisher task creates the Play record when this game's turn comes; then build the AAB from main and fill the Play forms.",
+      "store_id": "com.streamentry.longacre",
+      "reason_code": null,
+      "reason": "Record created 2026-12-26 (app 4974156316425847063). 1.0.0 (2) from 048bfc794 sent for review at 15:46 as one change set of 99: full rollout, 177 countries and regions, 87 listings, eight pictures, header, all 11 declarations. Rated Everyone / PEGI 3. Managed publishing off, so it goes live on approval. Not approved, not live.",
+      "next_action": "Wait for Google (up to 7 days or more).",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2026-12-26T15:50:00+07:00"
     }
   }
 }
