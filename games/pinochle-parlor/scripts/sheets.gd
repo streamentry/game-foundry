@@ -51,6 +51,12 @@ func close() -> void:
 		to.grab_focus()
 
 
+## Deferred, so the sheet may be gone again by the time this runs.
+static func _focus(b: Variant) -> void:
+	if is_instance_valid(b) and (b as Control).is_inside_tree():
+		(b as Control).grab_focus()
+
+
 ## A key-shaped button in the Pinochle look. Brass is the primary action.
 static func key_button(parent: Node, text: String, cb: Callable, primary: bool, f: Font, anim) -> Button:
 	var fill := BRASS if primary else NAVY_LIFT
@@ -96,7 +102,7 @@ func help(partners: bool, why: String, opener: Control) -> void:
 	help_root = v
 	Help.fill(self, v, partners, why)
 	var b := key_button(v, "Close", close, true, fonts["bold"], motion)
-	b.grab_focus.call_deferred()
+	_focus.call_deferred(b)
 
 
 func menu(four: bool, partners: bool = false) -> void:
@@ -148,7 +154,7 @@ func confirm(title: String, text: String, yes: String, act: Callable) -> void:
 	row.add_theme_constant_override("separation", 8)
 	v.add_child(row)
 	key_button(row, yes, act, false, fonts["bold"], motion)
-	key_button(row, "Keep playing", close, true, fonts["bold"], motion).grab_focus.call_deferred()
+	_focus.call_deferred(key_button(row, "Keep playing", close, true, fonts["bold"], motion))
 
 
 ## The end of a partners hand: did the bid hold, where the points came from, and the game score.
@@ -183,7 +189,7 @@ func partners_result(st: Dictionary, stats: Dictionary, go_on: Callable) -> void
 	row.add_theme_constant_override("separation", 8)
 	v.add_child(row)
 	key_button(row, "See table", close, false, fonts["bold"], motion)
-	key_button(row, "New game" if over else "Next hand", go_on, true, fonts["bold"], motion).grab_focus.call_deferred()
+	_focus.call_deferred(key_button(row, "New game" if over else "Next hand", go_on, true, fonts["bold"], motion))
 
 
 static func _signed(n: int) -> String:
@@ -222,7 +228,7 @@ func summary(stamp_text: String, stamp_color: Color, title: String, lines: Array
 	v.add_child(row)
 	key_button(row, "Close", close, false, fonts["bold"], motion)
 	var nx := key_button(row, "Next deal", actions["next"], true, fonts["bold"], motion)
-	nx.grab_focus.call_deferred()
+	_focus.call_deferred(nx)
 	st.resized.connect(func() -> void:
 		st.pivot_offset = st.size / 2.0)
 	if not motion.reduced_motion and host.is_inside_tree():

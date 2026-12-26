@@ -40,6 +40,9 @@ var plaques: Array = []
 var status_label: Label
 var count_line: Label
 var count_label: Label
+var hand_head: HBoxContainer
+var hand_grid: GridContainer
+var compact := false  # a short phone: everything needed to play fits without scrolling
 var meld_head: Label
 var meld_tray: HFlowContainer
 var trump_card: CardFace
@@ -122,10 +125,10 @@ func build_table(parent: Node) -> void:
 
 
 func build_hand(parent: Node) -> void:
-	var head := HBoxContainer.new()
-	parent.add_child(head)
-	Look.label(head, "Your hand", F.bold, 17, IVORY)
-	count_label = Look.label(head, "", F.bold, 16, MUTED, HORIZONTAL_ALIGNMENT_RIGHT, false)
+	hand_head = HBoxContainer.new()
+	parent.add_child(hand_head)
+	Look.label(hand_head, "Your hand", F.bold, 17, IVORY)
+	count_label = Look.label(hand_head, "", F.bold, 16, MUTED, HORIZONTAL_ALIGNMENT_RIGHT, false)
 	meld_head = Look.label(parent, "", F.bold, 16, IVORY)
 	meld_tray = HFlowContainer.new()
 	meld_tray.add_theme_constant_override("h_separation", 6)
@@ -136,6 +139,7 @@ func build_hand(parent: Node) -> void:
 	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(room)
 	var grid := GridContainer.new()
+	hand_grid = grid
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 12)
@@ -151,19 +155,23 @@ func build_hand(parent: Node) -> void:
 		hand_faces.append(f)
 
 
-func layout(width: float) -> void:
+func layout(width: float, height: float = 896.0) -> void:
+	compact = height < 780.0
+	hand_head.visible = not compact
+	trump_name.visible = not compact  # the turned card shows the suit
+	hand_grid.add_theme_constant_override("v_separation", 8 if compact else 12)
 	# 18 px gutters each side, 8 px the ScrollContainer reserves for its scrollbar, 5 gaps of 6 px.
 	var cw := clampf((width - 36.0 - 8.0 - 30.0) / 6.0, 42.0, 64.0)
 	hand_size = Vector2(cw, cw * SLOT_RATIO)
 	for f in hand_faces:
 		f.custom_minimum_size = hand_size
-	var sw := clampf(cw * 1.12, 50.0, 84.0)
+	var sw := clampf(cw * (0.94 if compact else 1.12), 50.0, 84.0)
 	slot_size = Vector2(sw, sw * SLOT_RATIO)
 	you_well.custom_minimum_size = slot_size
 	cpu_well.custom_minimum_size = slot_size
 	you_face.custom_minimum_size = slot_size
 	cpu_face.custom_minimum_size = slot_size
-	var tw := clampf(cw * 0.9, 40.0, 64.0)
+	var tw := clampf(cw * (0.74 if compact else 0.9), 40.0, 64.0)
 	trump_size = Vector2(tw, tw * SLOT_RATIO)
 	trump_card.custom_minimum_size = trump_size
 
@@ -185,6 +193,7 @@ func set_top(turned: int, trump: int, stock_n: int, totals: Array, melds_pts: Ar
 
 func set_trick(you: int, cpu: int, status: String) -> void:
 	status_label.text = status
+	status_label.visible = status != ""
 	_show(you_face, you, false)
 	_show(cpu_face, cpu, true)
 
@@ -231,6 +240,9 @@ func set_melds(lines: Array, total: int, pending: bool) -> void:
 		meld_head.text = "Your melds · %d points, score once to begin" % total
 	else:
 		meld_head.text = "Your melds · %d points scored" % total
+	# Once scored they are behind the button "Melds this deal".
+	meld_head.visible = pending and not compact
+	meld_tray.visible = pending
 	for ch in meld_tray.get_children():
 		meld_tray.remove_child(ch)
 		ch.queue_free()
@@ -331,11 +343,15 @@ func _plaque(parent: Node) -> Dictionary:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	p.add_child(v)
+	var name_l := Look.label(v, "You", F.bold, 17, IVORY)
+	var score_l := Look.label(v, "0", F.score, 34, IVORY)
+	var split := HBoxContainer.new()
+	v.add_child(split)
 	return {
-		"name": Look.label(v, "You", F.bold, 17, IVORY),
-		"score": Look.label(v, "0", F.score, 34, IVORY),
-		"meld": Look.label(v, "Meld 0", F.ui, 16, MUTED),
-		"tricks": Look.label(v, "Tricks 0", F.ui, 16, MUTED),
+		"name": name_l,
+		"score": score_l,
+		"meld": Look.label(split, "Meld 0", F.ui, 16, MUTED, HORIZONTAL_ALIGNMENT_LEFT, false),
+		"tricks": Look.label(split, "Tricks 0", F.ui, 16, MUTED, HORIZONTAL_ALIGNMENT_RIGHT, false),
 		"panel": p,
 	}
 

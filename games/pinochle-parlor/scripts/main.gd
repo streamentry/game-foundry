@@ -101,8 +101,6 @@ func _ready() -> void:
 	_fonts()
 	var restored := _load()
 	motion.reduced_motion = reduced_motion
-	_fit_window()
-	get_window().size_changed.connect(_fit_window)
 	_build()
 	if restored:
 		render()
@@ -149,18 +147,6 @@ func _hand_done() -> void:
 func _at_rest() -> void:
 	var idle: bool = room.st.get("phase", "") == "over" if mode == "partners" else finished
 	review.maybe_request_review(RELEASE, idle)
-
-
-## The design size is 414 x 896. A shorter phone would shrink all of it, buttons included, to fit
-## that height; it gets a shorter page at full width instead (down to an iPhone SE's shape).
-func _fit_window() -> void:
-	var w := get_window()
-	if get_viewport() != w or w.size.x <= 0:
-		return
-	var tall := clampf(414.0 * w.size.y / w.size.x, 736.0, 896.0)
-	var want := Vector2i(414, int(round(tall)))
-	if w.content_scale_size != want:
-		w.content_scale_size = want
 
 
 func _fonts() -> void:
@@ -415,20 +401,29 @@ func _build_coach() -> void:
 	coach_label = Look.label(row, "", F["ui"], 17, INK)
 	coach_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coach_ok = Sheets.key_button(row, "Got it", _advance_coach, false, F["bold"], motion)
-	coach_ok.custom_minimum_size = Vector2(96, 48)
+	coach_ok.custom_minimum_size = Vector2(96, 50)
 	coach_ok.size_flags_horizontal = Control.SIZE_SHRINK_END
 	coach_ok.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func _build_actions() -> void:
-	action_btn = Sheets.key_button(page, "Melds this deal", _on_action, true, F["bold"], motion)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	page.add_child(row)
+	action_btn = Sheets.key_button(row, "Melds this deal", _on_action, true, F["bold"], motion)
 	action_btn.custom_minimum_size = Vector2(0, 56)
-	suggest_btn = Sheets.key_button(page, "Suggest", suggest_card, false, F["bold"], motion)
-	suggest_btn.custom_minimum_size = Vector2(0, 48)
+	suggest_btn = Sheets.key_button(row, "Suggest", suggest_card, false, F["bold"], motion)
+	suggest_btn.custom_minimum_size = Vector2(0, 56)
 
 
 func _layout() -> void:
-	table.layout(size.x)
+	var was: bool = table.compact
+	table.layout(size.x, size.y)
+	page.add_theme_constant_override("separation", 5 if table.compact else 10)
+	page.get_parent().add_theme_constant_override("margin_top", 6 if table.compact else 10)
+	page.get_parent().add_theme_constant_override("margin_bottom", 6 if table.compact else 18)
+	if was != table.compact and not hands[0].is_empty():
+		render()
 
 
 # ── flow ────────────────────────────────────────────────────────────────────
@@ -504,8 +499,8 @@ func human(c: int) -> void:
 	tricks_played += 1
 	trick_you = c
 	trick_cpu = other
-	note = "You played the %s, the Host played the %s. %s takes %d." % [
-		card_words(c), card_words(other), "You" if winner == 0 else "The Host", pts]
+	note = "You: %s. Host: %s. %s %d." % [
+		card_words(c), card_words(other), "You take" if winner == 0 else "The Host takes", pts]
 	leader = winner
 	if not stock.is_empty():
 		hands[winner].append(stock.pop_back())
@@ -728,7 +723,7 @@ func _trick_status() -> String:
 	if finished:
 		return "Deal complete"
 	if melds_pending:
-		return "Score your melds to begin"
+		return "" if table.compact else "Score your melds to begin"
 	var head := "Trick %d of %d · " % [mini(tricks_played + 1, TRICKS), TRICKS]
 	if lead < 0:
 		return head + "Your lead"

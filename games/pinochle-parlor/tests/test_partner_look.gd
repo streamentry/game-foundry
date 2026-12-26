@@ -59,6 +59,7 @@ func _run() -> void:
 		scene.qa_mode(state)
 		await process_frame
 		_letters("two-hand " + state)
+	await _two_hand()
 	await _help()
 	Display.set_high_contrast(true)
 	Display.apply(scene)
@@ -71,6 +72,32 @@ func _run() -> void:
 	Display.clear_saved()
 	print("partner look checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+
+## The two-hand page keeps to the screen and to 44 pt after every change of size.
+func _two_hand() -> void:
+	scene.qa_mode("mid")
+	for size in [Vector2i(414, 896), Vector2i(1024, 1366), Vector2i(375, 667), Vector2i(430, 932), Vector2i(320, 568), Vector2i(375, 667)]:
+		root.size = size
+		for i in 3:
+			await process_frame
+		var view: Vector2 = scene.get_viewport().get_visible_rect().size
+		var pt: float = root.size.x / view.x
+		expect(scene.scroll.size.x <= view.x + 1.0, "two-hand %s: page %d in %d" % [size, scene.scroll.size.x, view.x])
+		for b in scene.scroll.find_children("*", "Button", true, false):
+			if b.is_visible_in_tree() and b.mouse_filter != Control.MOUSE_FILTER_IGNORE and size.x >= 375:
+				expect(minf(b.size.x, b.size.y) * pt >= 44.0, "two-hand %s: %s is %s pt" % [size, b.accessibility_name if b.text == "" else b.text, b.size * pt])
+	# Nothing needed to play is below the edge of an iPhone SE or a tall phone.
+	for size in [Vector2i(375, 667), Vector2i(414, 896)]:
+		root.size = size
+		for state in ["mid", "melds", "late"]:
+			scene.qa_mode(state)
+			for i in 4:
+				await process_frame
+			var bar: VScrollBar = scene.scroll.get_v_scroll_bar()
+			expect(bar.max_value <= bar.page + 1.0, "two-hand %s %s fits: %d in %d" % [state, size, bar.max_value, bar.page])
+	root.size = Vector2i(414, 896)
+	await process_frame
 
 
 func _letters(label: String) -> void:
