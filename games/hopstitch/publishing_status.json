@@ -4,32 +4,32 @@
   "bundle_id": "com.streamentry.hopstitch",
   "version": "1.0.0",
   "build": "2",
-  "commit": "4ac2789dbcc618e6c154d21c4de118c62107ff96",
-  "stage": "built",
+  "commit": "1cf10561dcf965f43a04323955696f94ef0ced92",
+  "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-26T16:45:00+07:00",
+  "updated_at": "2026-12-26T17:10:00+07:00",
   "stores": {
     "app_store": {
       "status": "not_started",
       "published": false,
       "store_id": null,
-      "reason_code": "technical",
-      "reason": "Bundle ID and App Store profile registered; no App Store Connect record yet (needs a signed-in browser). 1.0.0 (2) is being merged. Not checked: any device or simulator, VoiceOver and TalkBack, airplane mode, players, native review of translations.",
-      "next_action": "Build 1.0.0 (2) from main once CI is green, upload and submit.",
-      "owner_action_required": false,
+      "reason_code": "needs_owner",
+      "reason": "No App Store Connect record. Apple's API cannot create one, and the browser available to the run was signed out of App Store Connect all through it. Ready and waiting: bundle ID V54HTXU6LL, App Store profile, signed 1.0.0 (2) IPA from 1cf10561d (CI green), 50 locales, eight pictures. Not checked: any device or simulator, VoiceOver, airplane mode, players, native review of translations.",
+      "next_action": "Owner: sign in to App Store Connect in the app's browser pane. Then: create the record (name Hopstitch: Chinese Checkers, com.streamentry.hopstitch, SKU hopstitch), answer and publish App Privacy, add the Apple ID to $STORE_OUT/apple_apps.json, upload the IPA, push listing and pictures, submit with STORE_VERSION=1.0.0.",
+      "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-26T16:45:00+07:00"
+      "checked_at": "2026-12-26T17:10:00+07:00"
     },
     "google_play": {
-      "status": "not_started",
+      "status": "in_review",
       "published": false,
       "store_id": "com.streamentry.hopstitch",
-      "reason_code": "technical",
-      "reason": "Record created 2026-12-26 (app 4974006545205181965), declarations being filled. No build uploaded yet. Not checked: any device, TalkBack, airplane mode, players, native review of translations.",
-      "next_action": "Build 1.0.0 (2) from main once CI is green, upload and submit.",
+      "reason_code": null,
+      "reason": "Record created 2026-12-26 (app 4974006545205181965). 1.0.0 (2) from 1cf10561d sent for review at 17:08 as one change set of 99: full rollout, 177 countries and regions and the rest of the world, 87 listings, eight pictures, header, all 11 declarations. Rated Everyone / PEGI 3. Managed publishing off, so it goes live on approval. Not approved, not live. Not checked: any device, TalkBack, airplane mode, players, native review of translations.",
+      "next_action": "Wait for Google (up to 7 days or more).",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-26T16:45:00+07:00"
+      "checked_at": "2026-12-26T17:10:00+07:00"
     }
   }
 }
