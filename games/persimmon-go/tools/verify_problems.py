@@ -62,6 +62,10 @@ with tempfile.TemporaryDirectory() as d:
         j.stdin.write("\n".join(feed[k::6]) + "\n"); j.stdin.close()
     out = sorted("".join(j.stdout.read() for j in jobs).splitlines(), key=lambda s: s[4:6])
 print("\n".join(out))
+stored = [int(x) for x in re.search(r"const ANSWERS := \[(.*?)\]", src, re.S).group(1).split(",")]
+found = [int(m.group(1)) if (m := re.search(r"answers \[(\d+) \]", l)) else -1 for l in out]
+if stored != found:
+    sys.exit(f"stored answers differ: {[i for i in range(60) if stored[i] != found[i]]}")
 good = sum(l.startswith("ok") for l in out)
 print(f"checks={len(out)} good={good}")
 sys.exit(good != 60)

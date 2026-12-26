@@ -84,6 +84,16 @@ const LIST := [
 # END GENERATED PROBLEMS
 
 
+## The one first move that works in each position. Proven by tools/verify_problems.py, which also
+## compares this list with its own search; tests/test_problems.gd proves it again where it can.
+const ANSWERS := [31, 73, 13, 48, 41, 39, 32, 28, 40, 40,
+	74, 62, 18, 70, 25, 35, 73, 27, 23, 7,
+	40, 25, 1, 54, 73, 61, 76, 18, 5, 26,
+	14, 15, 34, 66, 20, 14, 38, 23, 12, 21,
+	0, 79, 7, 1, 79, 72, 80, 63, 26, 17,
+	8, 7, 79, 73, 0, 17, 71, 80, 79, 17]
+
+
 static func count() -> int:
 	return LIST.size()
 
@@ -146,6 +156,8 @@ static func status(i: int, st: Dictionary) -> String:
 
 ## Does black's point keep the promise from here (black to move)?
 static func works(i: int, st: Dictionary, point: int) -> bool:
+	if (st["log"] as Array).is_empty():
+		return point == ANSWERS[i]
 	if int(st["turn"]) != 0 or point == PASS or st["counting"] or _captured(i, st):
 		return false
 	if not _in_play(i, point) or R.why_not(st, point) != "":
@@ -163,9 +175,11 @@ static func works(i: int, st: Dictionary, point: int) -> bool:
 
 ## Black's first working point from here, -1 if none.
 static func hint(i: int, st: Dictionary) -> int:
-	if int(st["turn"]) != 0:
+	if int(st["turn"]) != 0 or st["counting"]:
 		return -1
-	for p in _moves(i, st):
+	if (st["log"] as Array).is_empty():
+		return ANSWERS[i]
+	for p in _near_first(i, st):
 		if p != PASS and works(i, st, p):
 			return p
 	return -1
@@ -223,6 +237,11 @@ static func why_failed(i: int, before_st: Dictionary, reply: int) -> Dictionary:
 	if taken == 0:
 		kind = "out" if (ch == 0 or ch == 1 or ch == 3) else ("dead" if (ch == 2 or ch == 4) else "alive")
 	return {"kind": kind, "breaths": breaths}
+
+
+## Lines already proven, by position, moves left and log. Only the main thread asks.
+static var _known := {}
+const KNOWN_MAX := 20000
 
 
 # ── solver internals (pure functions of rules.gd states) ───────────────────
@@ -376,10 +395,18 @@ static func _defeats(i: int, before: Dictionary, child: Dictionary) -> bool:
 
 
 static func _any_work(i: int, st: Dictionary) -> bool:
+	return hint(i, st) >= 0
+
+
+## The moves of a side, those on and next to the marked group's breaths first: most answers are
+## found there, and then the others need no proof.
+static func _near_first(i: int, st: Dictionary) -> Array:
+	var breaths: Array = R.group(st["board"], _mark(i))["breaths"]
+	var near: Array = []
+	var far: Array = []
 	for p in _moves(i, st):
-		if p != PASS and works(i, st, p):
-			return true
-	return false
+		(near if _beside(p, breaths) else far).append(p)
+	return near + far
 
 
 ## Black (attacker, 0-3 and 5 black; in 2 white) takes the marked group within k black
@@ -389,6 +416,30 @@ static func _take(i: int, st: Dictionary, k: int) -> bool:
 		return true
 	if k <= 0:
 		return false
+	if k == 1 and int(st["turn"]) == 0:
+		return _take_now(i, st, k)
+	# The same line is asked about several times in one turn (status, works, answer).
+	var key := [i, k, st["log"]]
+	if _known.has(key):
+		return _known[key]
+	var found := _take_now(i, st, k)
+	if _known.size() >= KNOWN_MAX:
+		_known.clear()
+	_known[key] = found
+	return found
+
+
+## Does a legal stone on p take the marked group at once?
+static func _takes_mark(st: Dictionary, p: int, m: int) -> bool:
+	var pv: Dictionary = R.preview(st, p)
+	return pv["why"] == "" and m in pv["takes"]
+
+
+static func _beside(p: int, breaths: Array) -> bool:
+	return p < R.CELLS and (p in breaths or R.neighbours(p).any(func(n: int) -> bool: return n in breaths))
+
+
+static func _take_now(i: int, st: Dictionary, k: int) -> bool:
 	var m := _mark(i)
 	if int(st["turn"]) == 0:
 		var breaths: Array = (R.group(st["board"], m)["breaths"] as Array)
@@ -396,14 +447,14 @@ static func _take(i: int, st: Dictionary, k: int) -> bool:
 			return false
 		if k == 1:
 			for p in breaths:
-				if R.why_not(st, p) == "" and int(_child(st, p)["board"][m]) != _tgt(i):
+				if _takes_mark(st, p, m):
 					return true
 			return false
-		for p in _moves(i, st):
+		for p in _near_first(i, st):
 			if _take(i, _child(st, p), k - 1):
 				return true
 		return false
-	for p in _moves(i, st):
+	for p in _near_first(i, st):
 		if not _take(i, _child(st, p), k):
 			return false
 	return true
@@ -421,12 +472,12 @@ static func _save(i: int, st: Dictionary, w: int) -> bool:
 			if breaths.size() != 1:
 				return false
 			var p: int = breaths[0]
-			return R.why_not(st, p) == "" and int(_child(st, p)["board"][_mark(i)]) != _tgt(i)
-		for p in _moves(i, st):
+			return _takes_mark(st, p, _mark(i))
+		for p in _near_first(i, st):
 			if _save(i, _child(st, p), w - 1):
 				return true
 		return false
-	for p in _moves(i, st):
+	for p in _near_first(i, st):
 		if not _save(i, _child(st, p), w):
 			return false
 	return true

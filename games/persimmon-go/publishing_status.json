@@ -7,7 +7,7 @@
   "commit": "",
   "stage": "draft",
   "demand_validated": false,
-  "updated_at": "2026-12-26T23:59:00+07:00",
+  "updated_at": "2026-12-26T23:17:00+07:00",
   "stores": {
     "app_store": {
       "status": "not_started",
@@ -18,7 +18,7 @@
       "next_action": "Merge, build from main, then create the record.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-26T23:59:00+07:00"
+      "checked_at": "2026-12-26T23:17:00+07:00"
     },
     "google_play": {
       "status": "not_started",
@@ -29,7 +29,7 @@
       "next_action": "Merge, build from main, then create the record.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-26T23:59:00+07:00"
+      "checked_at": "2026-12-26T23:17:00+07:00"
     }
   }
 }
