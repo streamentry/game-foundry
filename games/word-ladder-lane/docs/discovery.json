@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_slug": "word-ladder-lane",
   "stage": "draft",
-  "player_job": "Climb from a start word to a goal word changing one letter per step using offered word cards within an exact step budget across 200 original boards, offline with no ads or timer.",
-  "distinctness": "Our standalone Word Ladder (doublets) puzzle; differs from Word Square Studio (symmetric row/column words) and Daily Fill-In (crossword). Aligns letters in straight columns on every rung, includes a daily board, two-stage hints that point before telling and a post-solve route recap; no competitor names or assets used.",
+  "player_job": "Climb from a start word to a goal word, finding each word yourself by changing one letter, over 200 ladders that can all be climbed, offline, with no ads, payment or timer.",
+  "distinctness": "Our only game in which the player makes words by changing a letter (letter wheel, climbed ladder, free routes). Word Square Studio and Daily Fill-In place given words, Vowel Garden restores vowels, Codeword Press and Acrostic Notes use an A to Z key grid. No competitor names or assets used.",
   "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'word ladder puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
   "intents": [
     {
@@ -12,19 +12,19 @@
       "locale": "en-US",
       "primary_query": "word ladder puzzles",
       "secondary_queries": [
+        "word ladder",
         "word ladder offline",
-        "change one letter game",
         "doublets word puzzle"
       ],
       "evidence": {
         "status": "unknown",
-        "source": "",
-        "observed_on": "",
-        "metric": "",
+        "source": "Apple iTunes Search API and customer review feed, US, 25 results per query",
+        "observed_on": "2026-12-27",
+        "metric": "US ratings of direct word-ladder results",
         "value": null,
-        "coverage": "",
-        "competitor_audit": "",
-        "gap": ""
+        "coverage": "Queries 'word ladder', 'word ladder puzzles', 'word ladder offline', 'doublets word puzzle'. Search volume, downloads and Google Play: unknown.",
+        "competitor_audit": "17 direct word-ladder apps; 16 have 0 to 37 US ratings: Word Ladder 6450907105 (37, average 3.32), Word Rungs 6844878288 (22, 2.91), Word Ladder - brain games 6471902631 (7, 5.0). Word Ladder 1527106984 (120, 4.35) adds clues. Repeated in recent 1 to 3 star reviews: ladders that cannot be solved (4 of the 5 newest reviews of 6450907105), payment after five levels (4 of 4 for Word Rungs), ads between levels and missing daily puzzles (1527106984). Listings and reviews read; nothing installed or played.",
+        "gap": "Every ladder proven climbable by two independent searches, hints from any position that keep to the rules, no payment and no ads. The few ratings may mean little demand."
       },
       "metadata_file": "games/word-ladder-lane/docs/store/en-US.json",
       "native_review": {
@@ -67,9 +67,9 @@
       "test_evidence": "tools/tests/test_telemetry_wiring.py"
     },
     {
-      "claim": "200 original Word Ladder boards with aligned columns, optimal route oracle, post-solve recap, daily board, high contrast and safe-area layout",
+      "claim": "200 ladders that can all be climbed, any route that fits counts, hints from any position, lane map with stars, shared daily ladder, 37 languages",
       "build_evidence": "games/word-ladder-lane/scripts/",
-      "test_evidence": "games/word-ladder-lane/tests/test_rules.gd, test_levels.gd, test_column_align.gd, test_route_oracle.gd, test_recap.gd, test_solved_state.gd, test_daily_board.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+      "test_evidence": "games/word-ladder-lane/tests/test_solver.gd, test_hints.gd, test_rules.gd, test_word_list.gd, test_lane_map.gd, test_best_climbs.gd, test_daily_flow.gd, test_locales.gd, test_contrast.gd, test_text_size.gd, test_fit.gd"
     }
   ],
   "web": {

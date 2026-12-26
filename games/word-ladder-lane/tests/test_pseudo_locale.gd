@@ -122,6 +122,7 @@ func _run() -> void:
 		return
 	TranslationServer.add_translation(pseudo)
 	TranslationServer.set_locale("zz")
+	load("res://scripts/i18n.gd").test_locale = "zz"
 	root.size = Vector2i(390, 844)
 	Display.clear_saved()
 	await _check_scene("normal text")
@@ -130,5 +131,6 @@ func _run() -> void:
 	Display.clear_saved()
 	TranslationServer.remove_translation(pseudo)
 	TranslationServer.set_locale("en")
+	load("res://scripts/i18n.gd").test_locale = ""
 	print("pseudo locale checks=%d failures=%d keys=%d" % [checks, failures, keys.size()])
 	quit(1 if failures > 0 else 0)

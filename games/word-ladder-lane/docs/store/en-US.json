@@ -1,24 +1,29 @@
 {
   "schema_version": 1,
   "game_slug": "word-ladder-lane",
-  "source_commit": "5dc8efa8",
-  "source_note": "Listing master drafted from the current build's README, design notes and scripts; describes only implemented behavior.",
+  "source_commit": "see docs/game-improve-runs/20261227-0011-word-ladder-lane.md",
+  "source_note": "Rewritten 2026-12-27 for 1.1.0, in which the player makes the word with a letter wheel; describes only what the build does.",
   "status": "release candidate — owner review pending",
   "source_locale": "en-US",
   "apple": {
     "name": "Word Ladder Lane",
-    "subtitle": "Change one letter at a time",
-    "description": "Start from one word and reach the goal word by changing exactly one letter at a time, using only the word cards on offer. Each board gives an exact step budget, the length of the shortest route.\n\nTap an eligible next-word card. The current ladder, the goal and your step count stay on screen.\n\nStuck? The first Hint points to the rung to look at; a second press fills in one step, and Undo takes it back. Reaching the goal marks the board and shows the route you climbed. A shared board waits each day, and 20 named chapters mark the way. Larger text, high contrast, reduce motion, sound and vibration switches sit under the board.\n\n200 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
-    "keywords": "doublets,letters,vocabulary,spelling,daily,offline,brain teaser,logic,steps,puzzle,english",
+    "subtitle": "Change a letter, make a word",
+    "description": "Stand on a word. Change one letter. Climb.\n\nA word ladder leads from one word to another, one letter at a time: COLD, CORD, CARD, WARD, WARM. This is that old game on a real ladder, leaning on a green hill below a red-roofed cottage.\n\nYOU FIND THE WORD\nThere are no answers to pick from. Tap a letter of your word, turn the wooden wheel to another letter and press Climb. If it makes a word the game knows, and it knows 2,459, you are one rung up. If not, you stay where you are and the game says why.\n\nTAKE YOUR OWN WAY\nEvery route that fits the rungs counts, and each ladder has two rungs more than the shortest climb needs. Took a detour? Climb on, or take a step back.\n\n200 LADDERS UP THE LANE\nTwenty chapters lead from two-step ladders to six-step ones. The map shows where you have been. A star marks a ladder climbed in the fewest steps. When you reach the goal, evening falls and the cottage lights its windows.\n\n• Every ladder can be climbed, and none is locked behind a payment\n• Hints name the letter to change first, and the new letter only if you ask again\n• Hints work from wherever you stand, and tell you when to step back\n• The rules, a key to every mark and the reason for the last hint are behind the ? button\n• One shared ladder each day\n• Undo at any time, and no timer\n• Large letters, Larger text, High contrast and Reduce motion\n• Menus and help in 37 languages; the puzzle words are English\n• Plays offline, with progress saved on your device\n\nNo ads, no purchases and no account. Sends anonymous usage statistics, which you can turn off in the Menu.",
+    "keywords": "doublets,puzzle,vocabulary,spelling,offline,adults,english,daily,brain,relax,chain,steps,calm",
     "support_url": "https://runlumi.app/games/word-ladder-lane/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
-    "promotional_text": "Climb from word to word, one letter at a time. 200 original boards, a daily board and hints that point before they tell. No timer, no ads, plays offline.",
-    "release_notes": "Letters now sit in straight columns on every rung, so each change is easy to compare. Reaching the goal marks the board: the rails turn gold and the route you climbed is shown, with the dead-end cards you stepped past. A short guide on the first board shows how to start."
+    "promotional_text": "New: you find the word yourself. Tap a letter, turn the wooden wheel, climb. 200 ladders, any route that fits, a map of the lane. Offline, no timer.",
+    "release_notes": "Version 1.1.0 is a new way to play.\n\n• You make the word: tap a letter, turn the wooden wheel to another one and press Climb. The word cards are gone\n• Any route counts, and every ladder has two rungs to spare\n• 200 new ladders, up to six steps long\n• A map of the whole lane, with a star for the shortest climbs\n• A new look: a ladder on a green hill, and evening when you reach the goal\n• Menus, help and hints in 37 languages\n\nYour place on the lane and your badges stay as they were.",
+    "review_items": {
+      "purpose": "Word Ladder Lane is an original, offline single-player word puzzle for adults who enjoy calm word games. CHANGED SINCE VERSION 1.0.0, which was rejected under guideline 4.3(a) as similar to other apps we submitted: the way it is played is new. In 1.0.0 the player tapped ready-made word cards. Those are gone. Now the player makes each word: tap one of four letters on the ladder, turn a cart wheel of letters to another one, press Climb. Any of 2,459 words is accepted, every route that fits the rungs counts, and the hints are worked out from wherever the player stands. None of our other apps has a letter wheel, a climbed ladder or free word entry of this kind. Also new: 200 new ladders, a map of the lane, all art (a ladder on a hillside with a cottage that lights up at the end), 37 languages.",
+      "setup": "no account, sign-in, sample file or configuration. The app opens on ladder 1, GROW to BLOW: tap the R, turn the wheel at the foot of the screen to L, press Climb (GLOW), then tap the G, turn to B and climb again. The ? button explains the rules and every mark. The Menu has the map, text size, contrast, language and the statistics switch. Progress is saved on the device only. The statistics server also stores the country a request comes from.",
+      "material": "not applicable. All puzzles, word lists, art and text are original to this app. Sounds are public domain (Kenney, CC0) and fonts use the SIL Open Font License."
+    }
   },
   "google_play": {
     "title": "Word Ladder Lane",
-    "short_description": "Climb from one word to another, one letter per step.",
-    "full_description": "Start from one word and reach the goal word by changing exactly one letter at a time, using only the word cards on offer. Each board gives an exact step budget, the length of the shortest route.\n\nTap an eligible next-word card. The current ladder, the goal and your step count stay on screen.\n\nStuck? The first Hint points to the rung to look at; a second press fills in one step, and Undo takes it back. Reaching the goal marks the board and shows the route you climbed. A shared board waits each day, and 20 named chapters mark the way. Larger text, high contrast, reduce motion, sound and vibration switches sit under the board.\n\n200 original boards, each unlocking the next once solved. Undo and Restart are always available, there is no timer, and your progress saves on this device. Plays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+    "short_description": "Change one letter, make a new word, climb. 200 word ladders, offline, no ads.",
+    "full_description": "Stand on a word. Change one letter. Climb.\n\nA word ladder leads from one word to another, one letter at a time: COLD, CORD, CARD, WARD, WARM. This is that old game on a real ladder, leaning on a green hill below a red-roofed cottage.\n\nYOU FIND THE WORD\nThere are no answers to pick from. Tap a letter of your word, turn the wooden wheel to another letter and press Climb. If it makes a word the game knows, and it knows 2,459, you are one rung up. If not, you stay where you are and the game says why.\n\nTAKE YOUR OWN WAY\nEvery route that fits the rungs counts, and each ladder has two rungs more than the shortest climb needs. Took a detour? Climb on, or take a step back.\n\n200 LADDERS UP THE LANE\nTwenty chapters lead from two-step ladders to six-step ones. The map shows where you have been. A star marks a ladder climbed in the fewest steps. When you reach the goal, evening falls and the cottage lights its windows.\n\n• Every ladder can be climbed, and none is locked behind a payment\n• Hints name the letter to change first, and the new letter only if you ask again\n• Hints work from wherever you stand, and tell you when to step back\n• The rules, a key to every mark and the reason for the last hint are behind the ? button\n• One shared ladder each day\n• Undo at any time, and no timer\n• Large letters, Larger text, High contrast and Reduce motion\n• Menus and help in 37 languages; the puzzle words are English\n• Plays offline, with progress saved on your device\n\nNo ads, no purchases and no account. Sends anonymous usage statistics, which you can turn off in the Menu.",
     "support_url": "https://runlumi.app/games/word-ladder-lane/",
     "privacy_policy_url": "https://runlumi.app/games/privacy/",
     "support_email": "hi@mosselora.com"
@@ -26,8 +31,8 @@
   "release_decisions": {
     "bundle_id": "com.streamentry.wordladderlane",
     "package_id": "com.streamentry.wordladderlane",
-    "version_name": "1.0.2",
-    "version_code": 9,
+    "version_name": "1.1.0",
+    "version_code": 11,
     "price": "free",
     "territories": "all available",
     "age_rating": "4+ / Everyone (no objectionable content) — owner to confirm",

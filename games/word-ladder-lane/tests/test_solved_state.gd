@@ -1,103 +1,95 @@
 extends SceneTree
-const Factory=preload("res://scripts/level_factory.gd")
-const Rules=preload("res://scripts/rules.gd")
-const Progress=preload("res://scripts/progress.gd")
-const DailyBoard=preload("res://scripts/daily_board.gd")
-const Main=preload("res://scripts/main.gd")
-var checks:int=0
-var failures:int=0
+## The solved state on the real scene: the goal board and the planks take the ACCENT border and the goal
+## says "Goal reached" once the ladder is climbed; they go back to RAIL and "GOAL" after Undo or Start again;
+## the same holds with reduced motion.
+const Factory = preload("res://scripts/level_factory.gd")
+const Look = preload("res://scripts/look.gd")
+const Daily = preload("res://scripts/daily.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
-func expect(ok:bool,message:String)->void:
-    checks+=1
-    if not ok:
-        failures+=1
-        push_error("FAIL: "+message)
+var checks := 0
+var failures := 0
 
-func _initialize()->void:
-    var watchdog:SceneTreeTimer=create_timer(18.0)
-    watchdog.timeout.connect(_watchdog)
-    call_deferred("_run")
 
-func _watchdog()->void:
-    push_error("Solved state test watchdog: UI playthrough did not exit; inspect preceding runtime error")
-    quit(1)
+func expect(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: " + what)
 
-func _clear_saves()->void:
-    DailyBoard.clear_all()
-    if FileAccess.file_exists(Progress.FILE_PATH):
-        DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
 
-func _tile_is_success(tile:Control)->bool:
-    var shape:=tile.get_theme_stylebox("panel") as StyleBoxFlat
-    return shape!=null and shape.border_color==Main.SUCCESS
+func _initialize() -> void:
+	var watchdog := create_timer(55.0)
+	watchdog.timeout.connect(func() -> void:
+		push_error("FAIL: solved state watchdog, the test did not finish")
+		quit(1))
+	call_deferred("_run")
 
-func _any_success_tile(app)->bool:
-    for row in app.ladder_rows:
-        for tile in row:
-            if _tile_is_success(tile):return true
-    return false
 
-func _check_unsolved(app,label:String)->void:
-    expect(app.goal_caption.text=="GOAL","%s: goal caption reads GOAL"%label)
-    expect(str(app.goal_tiles[0].get_parent().accessibility_name).begins_with("GOAL "),"%s: goal row is announced as GOAL"%label)
-    expect(app.frame_style.border_color==Main.RAIL,"%s: frame border is RAIL"%label)
-    expect(not _any_success_tile(app),"%s: no tile carries the SUCCESS border"%label)
+func _clean() -> void:
+	for file in DirAccess.get_files_at("user://"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + file))
+	Daily.clear_all()
+	DailyBoard.clear_all()
+	Milestones.clear_all()
+	HintLog.clear_all()
 
-func _check_solved(app,label:String)->void:
-    expect(app.goal_caption.text=="REACHED","%s: goal caption reads REACHED"%label)
-    expect(str(app.goal_tiles[0].get_parent().accessibility_name).begins_with("REACHED "),"%s: goal row is announced as REACHED"%label)
-    expect(app.frame_style.border_color==Main.ACCENT,"%s: frame border is ACCENT"%label)
-    var last:Array=app.ladder_rows[-1]
-    expect(last.size()==4,"%s: final rung has four tiles"%label)
-    for tile in last:
-        var shape:=tile.get_theme_stylebox("panel") as StyleBoxFlat
-        expect(shape!=null and shape.border_color==Main.SUCCESS,"%s: final rung tile has SUCCESS border"%label)
-        expect(shape!=null and shape.border_width_left==3,"%s: final rung tile border is 3 px"%label)
 
-func _play(app,answer:Array)->void:
-    for step in answer:
-        app._choose(int(step))
+func _border(box: Control) -> Color:
+	var shape := box.get_theme_stylebox("panel") as StyleBoxFlat
+	return shape.border_color if shape != null else Color(0, 0, 0, 0)
 
-func _run()->void:
-    _clear_saves()
-    var packed:PackedScene=load("res://scenes/main.tscn")
-    expect(packed!=null,"project scene loads")
-    if packed==null:
-        quit(1)
-        return
-    var app=packed.instantiate()
-    root.add_child(app)
-    await process_frame
-    var answer:Array=Factory.reference_solution(0)
-    var level:Dictionary=Factory.make(0)
 
-    _check_unsolved(app,"unsolved start")
+## Checks the goal board, every plank and the ladder flag against the expected state.
+func _check(app, solved: bool, label: String) -> void:
+	var want: Color = Look.ACCENT if solved else Look.RAIL
+	expect(app.ladder.solved == solved, "%s: the ladder says solved is %s" % [label, str(solved)])
+	expect(app.ladder.goal_board.accessibility_name == (("Goal reached: %s" if solved else "GOAL: %s") % app.level["goal"]),
+		"%s: the goal is announced as %s (got %s)" % [label, "reached" if solved else "GOAL", app.ladder.goal_board.accessibility_name])
+	expect(_border(app.ladder.goal_board) == want, "%s: the goal board border is %s" % [label, "ACCENT" if solved else "RAIL"])
+	expect(app.ladder.planks.size() == app.state["path"].size(), "%s: one plank for START and each climbed word" % label)
+	for plank in app.ladder.planks:
+		expect(_border(plank) == want, "%s: every plank border is %s" % [label, "ACCENT" if solved else "RAIL"])
 
-    _play(app,answer)
-    await process_frame
-    expect(Rules.complete(level,app.state["entries"]),"first board solved through player controls")
-    _check_solved(app,"solved")
 
-    app._undo()
-    await process_frame
-    _check_unsolved(app,"after Undo")
+func _run() -> void:
+	_clean()
+	var app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	var route: Array = Factory.reference_solution(0)
 
-    app._choose(int(answer[answer.size()-1]))
-    await process_frame
-    _check_solved(app,"solved again after Undo")
+	app.qa_climb(route[0])
+	await process_frame
+	_check(app, false, "one step")
 
-    app._restart()
-    await process_frame
-    _check_unsolved(app,"after Restart")
+	app.qa_climb(route[1])
+	await process_frame
+	_check(app, true, "solved")
 
-    app.motion.reduced_motion=true
-    _play(app,answer)
-    await process_frame
-    expect(Rules.complete(level,app.state["entries"]),"reduced-motion board solved")
-    _check_solved(app,"reduced motion solved")
+	app.undo_button.pressed.emit()
+	await process_frame
+	_check(app, false, "after Undo")
 
-    app.queue_free()
-    await process_frame
-    _clear_saves()
-    print("Solved state: %d checks, %d failures"%[checks,failures])
-    quit(0 if failures==0 else 1)
+	app.qa_climb(route[1])
+	await process_frame
+	_check(app, true, "solved again after Undo")
+
+	app.sheets.restart_button.pressed.emit()
+	await process_frame
+	_check(app, false, "after Start again")
+
+	app._set_reduced_motion(true, false)
+	for word in route:
+		app.qa_climb(word)
+	await process_frame
+	_check(app, true, "solved with reduced motion")
+	expect(app.state["path"] == route, "the reduced-motion climb is the route")
+
+	app.queue_free()
+	await process_frame
+	_clean()
+	print("solved state checks=%d failures=%d" % [checks, failures])
+	quit(1 if failures > 0 else 0)

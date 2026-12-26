@@ -285,20 +285,21 @@
   },
   "word-ladder-lane": {
     "name": "Word Ladder Lane",
-    "tagline": "One letter at a time",
+    "tagline": "Change a letter, make a word",
     "icon": "",
-    "bg": "#66401F",
-    "bg2": "#4E2E15",
-    "ink": "#FBF3E0",
-    "muted": "#F1E3C4",
-    "accent": "#EDB94F",
+    "bg": "#173526",
+    "bg2": "#24503A",
+    "ink": "#FFF8E8",
+    "muted": "#DDE6CF",
+    "accent": "#EDB93F",
     "display": {
-      "path": "games/checkers-porch/fonts/Alegreya-Variable.ttf",
-      "weight": 700
+      "path": "games/word-ladder-lane/fonts/IBMPlexSerif-Bold.ttf"
     },
     "text": {
-      "path": "games/daily-fill-in/fonts/AtkinsonHyperlegible-Regular.ttf"
-    }
+      "path": "games/word-ladder-lane/fonts/Nunito-Variable.ttf",
+      "weight": 600
+    },
+    "photo": "store/assets/word-ladder-lane/concepts/header-v1.png"
   },
   "word-search-shores": {
     "name": "Word Search Shores",

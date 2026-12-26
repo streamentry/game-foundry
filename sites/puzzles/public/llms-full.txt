@@ -1840,24 +1840,35 @@ Questions:
 URL: https://runlumi.app/games/word-ladder-lane/
 Available: not available to download yet
 
-Word Ladder Lane is a free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account. Change one letter at a time to climb from a start word to a goal word, using only the word cards on offer. It has 200 original boards, and each sets an exact step budget equal to the shortest route.
+Word Ladder Lane is a free word ladder puzzle, also called Doublets, that plays fully offline, with no ads, no timer and no account. You change one letter of a four-letter word to make another, step by step, until you reach the goal word. You find each word yourself: there are no answers to pick from. It has 200 ladders, and every route that fits the rungs counts.
 
 How to play:
-1. Start from the first word on the ladder. Each board names a goal word and an exact step budget, which is the length of the shortest route.
-2. Each step changes exactly one letter, and the new word must be one of the eligible next-word cards on offer.
-3. Tap a card to climb to that word. A word can be used only once in a ladder.
-4. The current ladder, the goal and your step count stay on screen. Reach the goal in exactly the budgeted number of steps to finish.
-5. Reaching the goal marks the board and shows the route you climbed.
+1. The current word stands on the ladder on four letter tiles. The goal word is on the board at the top.
+2. Tap the letter you want to change, then turn the wooden wheel to another letter.
+3. Press Climb. If the new word is in the game's list, you climb one rung. If not, you stay where you are and the game says why.
+4. A word can stand on a ladder only once. Bare rungs show how many steps you still have.
+5. Reach the goal on any rung and the ladder is done.
 
-Why is the step budget exact? No route can be shorter than the shortest route, so each budget equals the length of the shortest route. A board is finished when the goal is reached in exactly that many steps.
+Is there only one right route? No. Any route that fits the rungs counts. Each ladder has two rungs more than its shortest route needs, so a small detour is fine.
 
-Can I type any four-letter word? No. Each board shows its own word cards, and you can climb only through those cards. This keeps every board to one accepted shortest route, so the game does not check spelling guesses.
+Which words does the game accept? 2,459 four-letter English words, in American and common British spelling. If a real word is missing, the game says that it is not in its word list, and nothing is lost.
+
+Features:
+- Every ladder can be climbed, and none is locked behind a payment
+- Hints name the letter to change first, and the new letter only if you ask again
+- Hints work from wherever you stand, and tell you when to step back
+- The rules, a key to every mark and the reason for the last hint are behind the ? button
+- One shared ladder each day
+- Undo at any time, and no timer
+- Large letters, Larger text, High contrast and Reduce motion
+- Menus and help in 37 languages; the puzzle words are English
+- Plays offline, with progress saved on your device
 
 Tips:
-- Work backwards from the goal. Find the card that differs from the goal by one letter, then the card that differs from that one.
-- Count the steps left after each move. If the goal can no longer be reached in the steps you have, use Undo to step back to an earlier rung.
-- A word already on the ladder cannot be used again, so do not spend steps going back over a rung you have passed.
-- If you are stuck, press Hint once to see the rung to look at. A second press fills in one step, and Undo takes it back.
+- Compare the word you stand on with the goal. Letters that already match stand on light plates on the goal board.
+- Look for a vowel you can change early. Swapping a vowel often opens more words than swapping a consonant.
+- Work backwards too: think of words one letter away from the goal, and aim for one of those.
+- Stuck? The first Hint names the letter to change. Tap Hint again for the new letter.
 
 Questions:
 - Is Word Ladder Lane free? Word Ladder Lane will be free. There are no ads, no in-app purchases and no subscription.
@@ -1865,9 +1876,10 @@ Questions:
 - Which devices can I play Word Ladder Lane on? Word Ladder Lane is not available to download yet.
 - Does Word Ladder Lane collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Word Ladder Lane has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Word Ladder Lane? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
-- How many boards are in Word Ladder Lane? 200 original boards in 20 named chapters, plus a shared board each day. Each board unlocks the next once it is solved.
-- Does the game check my spelling? You cannot type a word. You choose from the word cards on offer, so a word that is not on the board cannot be entered.
-- What happens if I take too many steps? The step budget is exact, so a ladder that can no longer reach the goal in the steps left is a dead end. Undo steps you back to an earlier rung.
+- How many ladders are in Word Ladder Lane? 200 ladders in twenty named chapters, from two steps to six, plus one shared ladder each day. Each ladder opens the next, and the map lets you go back to any ladder you have opened.
+- What does the star on the map mean? You climbed that ladder in the fewest steps possible. It is only there for people who enjoy looking for a shorter way.
+- What happens if I run out of rungs? Nothing is lost. Undo takes back a step at a time, and Hint says how many steps to go back to reach the goal again.
+- Can I play it in my language? Menus, help and hints come in 37 languages. The puzzle words are English.
 
 ### Word Square Studio (Word Square)
 

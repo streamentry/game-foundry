@@ -100,7 +100,7 @@ class DiscoveryContractTests(unittest.TestCase):
 
     def test_all_manifests_pass_technical_preflight(self):
         rows = module.build_evidence_report(ROOT)
-        self.assertGreaterEqual(len(rows), 92)
+        self.assertGreaterEqual(len(rows), 93)
         failing = {r["slug"]: r["preflight_errors"] for r in rows if r["preflight_errors"]}
         self.assertEqual(failing, {})
 
@@ -109,7 +109,7 @@ class DiscoveryContractTests(unittest.TestCase):
             p.parent.parent.parent.name
             for p in (ROOT / "games").glob("*/docs/store/en-US.json")
         )
-        self.assertGreaterEqual(len(store_ready), 92)
+        self.assertGreaterEqual(len(store_ready), 93)
         rows_by_slug = {r["slug"]: r for r in module.build_evidence_report(ROOT)}
         missing = [slug for slug in store_ready if slug not in rows_by_slug]
         self.assertEqual(missing, [], f"store-ready games missing docs/discovery.json: {missing}")

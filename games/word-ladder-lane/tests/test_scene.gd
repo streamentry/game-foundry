@@ -1,80 +1,111 @@
 extends SceneTree
-const Factory=preload("res://scripts/level_factory.gd")
-const Rules=preload("res://scripts/rules.gd")
-const Progress=preload("res://scripts/progress.gd")
+## The core loop on the real scene: a fresh start with Next locked, refused words that say why and
+## change nothing (unchanged, not in the list, already on the ladder), a legal climb, Undo (a try is
+## dropped first), the win, Next, Previous and the save file.
+const Factory = preload("res://scripts/level_factory.gd")
+const Rules = preload("res://scripts/rules.gd")
+const Progress = preload("res://scripts/progress.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
-var checks:int=0
-var failures:int=0
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
 
-func expect(ok:bool,message:String)->void:
-    checks+=1
-    if not ok:
-        failures+=1
-        push_error("FAIL: "+message)
+var checks := 0
+var failures := 0
 
-func _initialize()->void:
-    var watchdog:SceneTreeTimer=create_timer(18.0)
-    watchdog.timeout.connect(_watchdog)
-    call_deferred("_run")
 
-func _watchdog()->void:
-    push_error("Scene test watchdog: UI playthrough did not exit; inspect preceding runtime error")
-    quit(1)
+func expect(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: " + what)
 
-func _run()->void:
-    DailyBoard.clear_all()
-    if FileAccess.file_exists(Progress.FILE_PATH):
-        DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
-    var packed:PackedScene=load("res://scenes/main.tscn")
-    expect(packed!=null,"project scene loads")
-    if packed==null:
-        quit(1)
-        return
-    var app=packed.instantiate()
-    root.add_child(app)
-    await process_frame
-    expect(app.state["level"]==0,"first level opens offline")
-    expect(app.next_button.disabled,"next level stays locked before solve")
-    var board:Dictionary=app.level
-    var answer:Array=Factory.reference_solution(0)
-    var before:Array=app.state["entries"].duplicate()
-    expect(app.choices.get_child_count()>=1,"word choice cards appear")
-    app._choose(int(answer[0]))
-    expect(int(app.state["entries"][0])==int(answer[0]),"first word card changes one letter")
-    app._undo()
-    expect(app.state["entries"]==before,"Undo removes last word")
-    # Every word card of the level is on screen, decoys included.
-    expect(app.choices.get_child_count()==board["words"].size(),"every word card of the level is shown")
-    var decoy:int=0
-    for i in range(board["words"].size()):
-        if not Rules.options(board,app.state["entries"]).has(i+1):
-            decoy=i+1
-            break
-    expect(decoy>0,"board 1 shows a card that is not a legal next word")
-    app.choice_buttons[decoy].pressed.emit()
-    expect(app.state["entries"]==before,"a decoy card leaves the ladder unchanged")
-    expect(app.status_label.text=="%s is not one letter from %s."%[str(board["words"][decoy-1]),str(board["start"])],
-        "a decoy card says why it cannot move: "+app.status_label.text)
-    app.choice_buttons[int(answer[0])].pressed.emit()
-    expect(int(app.state["entries"][0])==int(answer[0]),"a legal card still makes the move")
-    expect(app.choice_buttons[int(answer[0])].disabled,"a word already on the ladder is disabled")
-    app._undo()
-    app._restart()
-    for step in answer:
-        app._choose(int(step))
-    expect(Rules.complete(app.level,app.state["entries"]),
-        "first board solved through actual player controls")
-    expect(not app.next_button.disabled,"correct solution unlocks next")
-    expect(FileAccess.file_exists(Progress.FILE_PATH),"successful input saved locally")
-    app._next()
-    await process_frame
-    expect(app.state["level"]==1,"second original puzzle loads")
-    app._previous()
-    await process_frame
-    expect(app.state["level"]==0,"Previous returns to first level")
-    app.queue_free()
-    await process_frame
-    if FileAccess.file_exists(Progress.FILE_PATH):
-        DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.FILE_PATH))
-    print("Scene: %d checks, %d failures"%[checks,failures])
-    quit(0 if failures==0 else 1)
+
+func _initialize() -> void:
+	var watchdog := create_timer(55.0)
+	watchdog.timeout.connect(func() -> void:
+		push_error("FAIL: scene watchdog, the test did not finish")
+		quit(1))
+	call_deferred("_run")
+
+
+func _clean() -> void:
+	for file in DirAccess.get_files_at("user://"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + file))
+	DailyBoard.clear_all()
+	Daily.clear_all()
+	Milestones.clear_all()
+	HintLog.clear_all()
+
+
+func _run() -> void:
+	_clean()
+	var app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	var sheets = app.sheets
+	var route: Array = Factory.reference_solution(0)   # START, then two steps
+
+	expect(app.state["level"] == 0 and app.state["path"] == [], "a fresh start opens ladder 1 with nothing climbed")
+	expect(app.heading.text == "Ladder 1", "the heading names ladder 1 (got %s)" % app.heading.text)
+	expect(sheets.next_button.disabled, "Next ladder is locked before ladder 1 is climbed")
+	expect(app.status_label.text == "Tap the letter you want to change.", "the first line says what to do")
+
+	# Refused: nothing chosen, then a chosen letter left unchanged.
+	app.climb_button.pressed.emit()
+	expect(app.status_label.text == "Tap the letter you want to change." and app.state["path"].is_empty(),
+		"Climb with no letter chosen changes nothing and says what to do")
+	app.select(0)
+	app.climb_button.pressed.emit()
+	expect(app.status_label.text == "Turn the wheel to a new letter.", "an unchanged letter is refused with a reason (got %s)" % app.status_label.text)
+	expect(app.state["path"].is_empty(), "an unchanged letter leaves the ladder as it was")
+
+	# Refused: a made-up word is not in the list.
+	var odd: String = str(app.level["start"]).substr(0, 3) + "X"
+	app.qa_try(odd)
+	app.climb_button.pressed.emit()
+	expect(app.status_label.text == "%s is not in this game's word list." % odd, "a word outside the list says so (got %s)" % app.status_label.text)
+	expect(app.state["path"].is_empty(), "a word outside the list changes nothing")
+
+	# Legal: the first word of the stored route.
+	app.qa_climb(route[0])
+	expect(app.state["path"] == [route[0]], "a legal word climbs one rung")
+	expect(app.status_label.text == "One letter a step, up to %s." % app.level["goal"], "after a step the line names the goal (got %s)" % app.status_label.text)
+
+	# Refused: START is already on the ladder.
+	app.qa_try(app.level["start"])
+	app.climb_button.pressed.emit()
+	expect(app.status_label.text == "%s is already on this ladder." % app.level["start"], "a word already on the ladder says so (got %s)" % app.status_label.text)
+	expect(app.state["path"] == [route[0]], "a word already on the ladder changes nothing")
+
+	# Undo: the first press drops the letter being tried, the second takes back the step.
+	app.undo_button.pressed.emit()
+	expect(app.state["path"] == [route[0]] and app.chosen == -1, "Undo first drops the letter being tried")
+	app.undo_button.pressed.emit()
+	expect(app.state["path"].is_empty(), "Undo takes back the last step")
+
+	# Solve ladder 1, which saves and unlocks ladder 2.
+	for word in route:
+		app.qa_climb(word)
+	expect(Rules.complete(app.level, app.state["path"]) and app.solved_box.visible, "the win shows the way on")
+	expect(not sheets.next_button.disabled, "Next ladder opens after the win")
+	expect(FileAccess.file_exists(Progress.FILE_PATH), "the win is written to the save file")
+	expect(Progress.load_saved()["path"] == route and int(Progress.load_saved()["unlocked"]) == 2, "the saved climb and unlocked count are right")
+
+	sheets.next_button.pressed.emit()
+	await process_frame
+	expect(app.state["level"] == 1 and app.state["path"] == [], "Next ladder opens ladder 2 with nothing climbed")
+	expect(app.heading.text == "Ladder 2", "the heading moves to ladder 2")
+	expect(sheets.next_button.disabled, "Next stays locked on ladder 2 until it is climbed")
+
+	sheets.previous_button.pressed.emit()
+	await process_frame
+	expect(app.state["level"] == 0 and app.heading.text == "Ladder 1", "Previous returns to ladder 1")
+	expect(sheets.previous_button.disabled, "Previous is locked on ladder 1")
+	expect(int(Progress.load_saved()["level"]) == 0 and int(Progress.load_saved()["unlocked"]) == 2, "the save follows Previous")
+
+	_clean()
+	app.queue_free()
+	await process_frame
+	print("scene checks=%d failures=%d" % [checks, failures])
+	quit(1 if failures > 0 else 0)
