@@ -45,17 +45,18 @@ G3, G6, L2, L3 (60 more boards, solver and uniqueness), G4 (Restart can be undon
 
 ## Not verified
 
-Phones, tablets, simulators, Android, VoiceOver and TalkBack, airplane mode, players, native review of the translations. Return nudges are not built. No backup or export of progress. The public game page still describes the version that is live.
+Phones, tablets, simulators, Android, VoiceOver and TalkBack, airplane mode, players, native review of the translations. Return nudges are not built. No backup or export of progress. 
 
 ## Store (2026-12-26)
 
 - **Merged:** streamentry/game-foundry#593 as `228c6b4b9`, 9 of 9 checks; main's own CI run green on that commit before anything was submitted. Signed 1.1.0 (10) built from it: IPA and AAB, versions, bundle ID, signatures and privacy manifest read back from the packages; no advertising ID in the bundle.
 - **App Store:** build 10 uploaded, processed and submitted at 12:01 (UTC+7), WAITING_FOR_REVIEW, automatic release, submission b16817a2. The rejected submission was withdrawn first. 50 locales, eight new pictures in each of two sizes (the old rejected pictures were still in the 6.5-inch set), review notes that say what changed since the rejection. App Privacy was already right: Coarse Location, Device ID and Product Interaction, analytics, not linked, published on 2026-12-25.
-- **Google Play:** one change set in review: 1.1.0 (code 10) at full rollout, English and 86 translated listings, pictures and header, and two forms. Data safety said that nothing is collected, which was true for 1.0.2 only; now approximate location, app interactions and device or other IDs, collected, not shared, optional, analytics, encrypted, no accounts, deleted within 90 days as the policy says. The privacy policy address is runlumi.app/games/privacy. Managed publishing off. The icon sent is identical to the live one.
-- **Neither is approved or live.**
+- **Google Play: live.** Approved the same day; the public page shows 1.1.0 in 178 countries (read at 12:30). One change set: 1.1.0 (code 10) at full rollout, English and 86 translated listings, pictures and header, and two forms. Data safety said that nothing is collected, which was true for 1.0.2 only; now approximate location, app interactions and device or other IDs, collected, not shared, optional, analytics, encrypted, no accounts, deleted within 90 days as the policy says. The privacy policy address is runlumi.app/games/privacy. Managed publishing off. The icon sent is identical to the live one.
+- **The App Store version is submitted, not approved.** Google Play is live.
+- **Web page:** runlumi.app/games/number-pyramid rewritten for 1.1.0 with the new pictures, and the store snapshot refreshed for all games; the merge deploys it.
 
 **Held up:** from about 10:55 to 11:44 this Mac had no network, not even to itself; the Android trial build and two local web tests failed for that reason and passed afterwards. The cause was not found and no setting was changed.
 
 ## Next
 
-Apple's answer. After another 4.3(a) rejection: stop and tell the owner. The owner decides whether Android gets the new icon. Shikaku Garden still has no Google Play record. When 1.1.0 is live, update the public game page.
+Apple's answer. After another 4.3(a) rejection: stop and tell the owner. The owner decides whether Android gets the new icon. Shikaku Garden still has no Google Play record.

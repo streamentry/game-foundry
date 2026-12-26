@@ -5,7 +5,7 @@
   "version": "1.1.0",
   "build": "10",
   "commit": "228c6b4b94a27b5f700064c8f602ad057adb52ec",
-  "stage": "submitted",
+  "stage": "live",
   "demand_validated": false,
   "updated_at": "2026-12-26T12:15:00+07:00",
   "stores": {
@@ -21,15 +21,15 @@
       "checked_at": "2026-12-26T12:02:00+07:00"
     },
     "google_play": {
-      "status": "in_review",
+      "status": "live",
       "published": true,
       "store_id": "com.streamentry.numberpyramid",
       "reason_code": null,
-      "reason": "1.1.0 (code 10) is in review on the production track; 1.0.2 (code 9) is live. The Android icon is still the one that is live. Not checked: phones, tablets, simulators, Android devices, VoiceOver and TalkBack, airplane mode, players, native review of the translations.",
-      "next_action": "Read Google's answer. Owner: decide whether Android gets the new icon.",
+      "reason": "1.1.0 (code 10) is live in 178 countries; the public page was read on 2026-12-26. The Android icon is still the one that is live. Not checked: phones, tablets, simulators, Android devices, VoiceOver and TalkBack, airplane mode, players, native review of the translations.",
+      "next_action": "Owner: decide whether Android gets the new icon.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-26T12:12:00+07:00"
+      "checked_at": "2026-12-26T12:32:00+07:00"
     }
   }
 }

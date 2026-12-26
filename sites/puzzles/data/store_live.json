@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-22",
+ "checked": "2026-12-26",
  "country": "US",
  "developer": {
   "apple": "https://apps.apple.com/us/developer/id1857847432",
@@ -870,11 +870,11 @@
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-16",
-    "size_bytes": 68985856,
-    "store_name": "Kakuro Compass",
-    "updated": "2026-12-16",
+    "size_bytes": 69694464,
+    "store_name": "Kakuro Compass: Offline",
+    "updated": "2026-12-22",
     "url": "https://apps.apple.com/us/app/id6840299757",
-    "version": "1.0.0"
+    "version": "1.0.2"
    },
    "play": {
     "live": true,
@@ -1066,7 +1066,7 @@
   },
   "long-acre": {
    "apple": {
-    "id": "",
+    "id": "6852078164",
     "live": false
    },
    "play": {
@@ -1443,18 +1443,54 @@
     "id": "6846721044",
     "ipad": true,
     "languages": [
-     "EN"
+     "AR",
+     "BG",
+     "BN",
+     "CA",
+     "CS",
+     "DA",
+     "DE",
+     "EL",
+     "EN",
+     "ES",
+     "FA",
+     "FI",
+     "FR",
+     "HE",
+     "HI",
+     "HR",
+     "HU",
+     "ID",
+     "IT",
+     "JA",
+     "KO",
+     "MS",
+     "NB",
+     "NL",
+     "PL",
+     "PT",
+     "RO",
+     "RU",
+     "SK",
+     "SV",
+     "TH",
+     "TR",
+     "UK",
+     "UR",
+     "VI",
+     "ZH",
+     "ZH"
     ],
     "live": true,
     "minimum_os": "15.0",
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-13",
-    "size_bytes": 67523584,
+    "size_bytes": 73673728,
     "store_name": "Pyramid Table: Offline",
-    "updated": "2026-12-13",
+    "updated": "2026-12-22",
     "url": "https://apps.apple.com/us/app/id6846721044",
-    "version": "1.0.0"
+    "version": "1.0.1"
    },
    "play": {
     "live": true,
@@ -1525,7 +1561,7 @@
   },
   "reversi-table": {
    "apple": {
-    "id": "",
+    "id": "6851992769",
     "live": false
    },
    "play": {
@@ -1802,18 +1838,54 @@
     "id": "6842456618",
     "ipad": true,
     "languages": [
-     "EN"
+     "AR",
+     "BG",
+     "BN",
+     "CA",
+     "CS",
+     "DA",
+     "DE",
+     "EL",
+     "EN",
+     "ES",
+     "FA",
+     "FI",
+     "FR",
+     "HE",
+     "HI",
+     "HR",
+     "HU",
+     "ID",
+     "IT",
+     "JA",
+     "KO",
+     "MS",
+     "NB",
+     "NL",
+     "PL",
+     "PT",
+     "RO",
+     "RU",
+     "SK",
+     "SV",
+     "TH",
+     "TR",
+     "UK",
+     "UR",
+     "VI",
+     "ZH",
+     "ZH"
     ],
     "live": true,
     "minimum_os": "15.0",
     "price": 0.0,
     "rating_count": 0,
     "released": "2026-12-03",
-    "size_bytes": 67453952,
+    "size_bytes": 73632768,
     "store_name": "Tangram Atelier: Shape Puzzle",
-    "updated": "2026-12-05",
+    "updated": "2026-12-22",
     "url": "https://apps.apple.com/us/app/id6842456618",
-    "version": "1.0.2"
+    "version": "1.3.0"
    },
    "play": {
     "live": true,

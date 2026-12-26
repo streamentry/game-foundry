@@ -360,6 +360,7 @@ Which Crazy Eights rules does this build use? Crazy Eights Table uses a 52-card 
 
 Features:
 - Optional action cards: a 2 makes the next player draw two and miss a turn, a queen skips the next player, an ace reverses the direction of play. Classic rules stay the default
+- Draw by choice: keep a card back, such as an 8, and draw instead. Prefer the strict rule? Switch it off
 - House rule: draw one card, then pass, instead of drawing until you can play
 - Hints show the card and say why; tap ? to read the reason
 - Unlimited undo for your draws and your 8
@@ -923,31 +924,32 @@ Questions:
 URL: https://runlumi.app/games/number-pyramid/
 Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.numberpyramid)
 
-Number Pyramid is a free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account. Find the four bottom digits, each from 1 to 9. Every stone above equals the sum of the two stones directly beneath it, and a few fixed clues guide the way. It has 200 original boards, and each board unlocks the next once it is solved.
+Number Pyramid is a free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account. Every stone equals the sum of the two stones directly beneath it; a few numbers are carved, and you find the rest. It has 200 pyramids with four stones along the bottom and 60 big pyramids, five or six stones wide, where you write on every stone.
 
 How to play:
-1. Find the four digits along the bottom of the pyramid. Each digit is a whole number from 1 to 9.
-2. Each of the six stones above equals the sum of the two stones directly beneath it, so the sums build up to the top stone.
-3. Some clue labels are printed on the pyramid and never change. Start with those.
-4. Select a bottom stone, then enter a digit. The stones above show their sums as you go.
-5. The board is solved when the four bottom digits match every sum and every clue.
+1. Every stone is the sum of the two stones directly beneath it. Carved stones are clues and never change.
+2. In the 200 journey pyramids, choose a bottom stone and enter a digit from 1 to 9. The stones above add up as you go.
+3. In the 60 big pyramids, write on every stone that is not carved. Add two neighbours to go up, or take one part away from their sum to go down.
+4. A sum that does not work is marked, and the line under the pyramid names it.
+5. A pyramid is solved when every sum is right. It turns to gold and lays a golden stone in the quarry map.
 
-How do the sums build up? The bottom row has four stones, the row above has three, the next has two and the top has one. Each stone is the sum of the two below it, so the top stone counts the outer bottom digits once and the two middle bottom digits three times each.
+What is the middle trick? Take three stones side by side. In the stone two rows above, the middle one counts twice. So take both outer stones away from that top stone, and half of what is left is the middle stone. For example, 20 − 4 − 6 = 10, so the middle stone is 5.
 
-What does Hint show? The first Hint points at one stone or clue and gives its reason. Tap Hint again to see the number that goes there.
+What does Hint show? The first Hint lights up the stones to look at. Tap Hint again to fill one in; on big pyramids it also shows the sum. The ? button gives the reason.
 
 Features:
-- 200 original pyramids in 20 chapters, from Quarry Road to Summit Stone
 - Every pyramid has exactly one solution
-- Three short tips on the first pyramid, and hints when you want them
+- Hints light up the stones to look at, and on big pyramids they show the sum
+- The rules, a key to every mark and the reason for the last hint are behind the ? button
 - Undo and Restart at any time, and no timer
 - One shared pyramid each day
 - Larger text, High contrast and Reduce motion
+- 37 languages in the game
 - Plays offline, with progress saved on your device
 
 Tips:
 - Every stone above the bottom row is at least 2, since the smallest sum of two digits from 1 to 9 is 2.
-- The two middle bottom digits count three times in the top stone, so a large top total usually means large middle digits. Test them first.
+- With four stones along the bottom, the two middle digits count three times in the top stone, so a large top total usually means large middle digits. Test them first.
 - Work from the printed clues outward. Each clue narrows the stones beneath it before you enter anything.
 - Use Undo to step back a single entry when a sum stops matching, rather than clearing the whole pyramid.
 
@@ -958,8 +960,8 @@ Questions:
 - Does Number Pyramid collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Number Pyramid has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Number Pyramid? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Number Pyramid? No one. It is a single-player puzzle. You solve each board at your own pace, with no countdown and no opponent.
-- How many boards are there? There are 200 original boards. Each board unlocks the next once it is solved, and there is no timer.
-- Does every board have one solution? Yes. Each original board has exactly one four-digit answer along the bottom, checked by a solver.
+- How many puzzles are there? There are 260: 200 journey pyramids in 20 chapters, where each one opens the next, and 60 big pyramids that you can play in any order. There is no timer.
+- Does every pyramid have one solution? Yes. A solver checked that each of the 260 pyramids has exactly one solution, and that every big pyramid can be finished one sure step at a time, without guessing.
 
 ### Ledger Math Crossword (Math crossword)
 
