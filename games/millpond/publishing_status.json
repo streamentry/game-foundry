@@ -4,32 +4,32 @@
   "bundle_id": "com.streamentry.millpond",
   "version": "1.0.0",
   "build": "2",
-  "commit": "cc30d512fd35f42d20cb23df596822a6dc873216",
-  "stage": "built",
+  "commit": "fe3abf9060432312d1ab13a6f2288d8f2767a110",
+  "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-26T19:20:00+07:00",
+  "updated_at": "2026-12-26T19:45:00+07:00",
   "stores": {
     "app_store": {
       "status": "not_started",
       "published": false,
       "store_id": null,
       "reason_code": "needs_owner",
-      "reason": "Bundle ID and App Store profile registered 2026-12-26. No App Store Connect record: Apple's API cannot create one and the browser pane is signed out. Not checked: any device or simulator, VoiceOver and TalkBack, airplane mode, players, native review of translations.",
+      "reason": "Signed 1.0.0 (2) is ready; bundle ID and App Store profile registered. No App Store Connect record: Apple's API cannot create one and the browser pane is signed out. Not checked: any device or simulator, VoiceOver, airplane mode, players, native review of translations.",
       "next_action": "Owner signs in to App Store Connect in the browser pane; then create the record, upload 1.0.0 (2) and submit; the owner publishes App Privacy.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-26T19:20:00+07:00"
+      "checked_at": "2026-12-26T19:35:00+07:00"
     },
     "google_play": {
-      "status": "not_started",
+      "status": "in_review",
       "published": false,
       "store_id": "com.streamentry.millpond",
-      "reason_code": "technical",
-      "reason": "Record created 2026-12-26 (app 4976245248700607823), all declarations and the content rating saved, 178 countries and regions set. No build uploaded yet. Not checked: any device or simulator, VoiceOver and TalkBack, airplane mode, players, native review of translations.",
-      "next_action": "Build 1.0.0 (2) from main once CI is green, upload and send for review.",
+      "reason_code": null,
+      "reason": "1.0.0 (2) from fe3abf906 sent for review 2026-12-26 19:38 (UTC+7), 99 changes. Not approved, not live. Not checked: any device, TalkBack, airplane mode, players, native review of translations.",
+      "next_action": "Wait for Google's answer.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-26T19:20:00+07:00"
+      "checked_at": "2026-12-26T19:45:00+07:00"
     }
   }
 }
