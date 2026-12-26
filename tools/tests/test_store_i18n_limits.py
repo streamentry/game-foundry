@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class StoreI18nLimitsTests(unittest.TestCase):
     def test_all_localized_store_files_pass_platform_limits(self):
         files = sorted((ROOT / "games").glob("*/docs/store/i18n/*.json"))
-        self.assertGreaterEqual(len(files), 4708)
+        self.assertGreaterEqual(len(files), 4823)
         issues = []
         for path in files:
             slug = path.parents[3].name
@@ -49,6 +49,10 @@ class StoreI18nLimitsTests(unittest.TestCase):
             ):
                 if required_key in data and not str(data[required_key] or "").strip():
                     issues.append(f"{slug}/{path.name}: empty {required_key}")
+            norm_name = str(data.get("name") or "").strip().casefold()
+            norm_sub = str(data.get("subtitle") or "").strip().casefold()
+            if norm_name and norm_sub and norm_name == norm_sub:
+                issues.append(f"{slug}/{path.name}: subtitle duplicates name")
         self.assertEqual(issues, [])
 
     def test_all_en_us_store_masters_keywords_pass_hygiene(self):
