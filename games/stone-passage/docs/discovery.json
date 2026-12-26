@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "game_slug": "stone-passage",
+  "stage": "draft",
+  "player_job": "A spatial challenge with unlimited undo and a shortest-route hint.",
+  "distinctness": "An irreversible latch opens the jade bridge. A breadth-first search gives par and recovery from any reachable position.",
+  "stop_test": "After one revision, pause if fewer than four of five adults 40+ can explain their next move or fewer than three voluntarily replay.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "rolling block puzzle",
+      "secondary_queries": [],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/stone-passage/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "rolling block puzzle",
+      "secondary_queries": [],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/stone-passage/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
