@@ -1034,6 +1034,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "免费离线的快艇骰子（Yatzy）游戏。"
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "中国跳棋"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "免费的离线中国跳棋，在毛毡星星上用纽扣来下。"
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "点格棋"
@@ -1041,6 +1049,22 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "一款免费、可离线游玩的点格棋，画成一张田地地图。"
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "九子棋"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "免费的离线九子棋（又称 Mill 或 Mühle），在一方石板上对弈。"
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "黑白棋"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "一款免费的离线黑白棋，可单人或双人游玩。"
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1201,22 +1225,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "免费离线的60秒行走游戏，场景是一条虚构的夜市街道，无广告，无内购，无需账号。"
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "黑白棋"
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "一款免费的离线黑白棋，可单人或双人游玩。"
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "中国跳棋"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "免费的离线中国跳棋，在毛毡星星上用纽扣来下。"
   }
  }
 }

@@ -10,6 +10,7 @@ const Display = preload("res://scripts/kit/display.gd")
 signal tapped(point: int)
 
 const PAD := 28.0  # room outside the outer square, so corner targets keep 44 pt
+const TARGET := 44.0  # the smallest point target on a phone 360 pt wide or more
 const SLIDE := 0.34
 const HOLD := 0.36
 const QUICK := 0.16
@@ -53,7 +54,8 @@ func _place() -> void:
 	unit = clampf((minf(size.x, size.y) - PAD * 2.0) / 6.0, 24.0, 92.0)
 	var span := unit * 6.0 + PAD * 2.0
 	centre = Vector2(size.x / 2.0, span / 2.0 + maxf(0.0, size.y - span) * 0.5).floor()
-	var side := minf(unit, 64.0)
+	# With Larger text the points can sit closer than 44 pt; their targets then overlap by a few points.
+	var side := minf(maxf(unit, TARGET if size.x >= 360.0 else 0.0), 64.0)
 	for b in points:
 		b.size = Vector2(side, side)
 		b.position = at(b.point) - b.size / 2.0

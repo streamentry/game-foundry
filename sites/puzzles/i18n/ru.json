@@ -1035,6 +1035,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "Бесплатная игра в кости ятзи офлайн."
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Китайские шашки"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Бесплатные китайские шашки офлайн: пуговицы на звезде из фетра."
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "Точки и квадраты"
@@ -1042,6 +1050,22 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "Бесплатная офлайн-игра «Точки и квадраты», нарисованная как карта полей."
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "Мельница"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "Бесплатная «Мельница» офлайн (она же Mill или Mühle) на сланцевой плите."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "Реверси"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "Бесплатные реверси без интернета для одного или двух игроков."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1202,22 +1226,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "Бесплатная офлайн-игра: прогулка длиной 60 секунд по вымышленной улице ночного рынка, без рекламы, покупок и аккаунта."
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "Реверси"
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "Бесплатные реверси без интернета для одного или двух игроков."
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "Китайские шашки"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "Бесплатные китайские шашки офлайн: пуговицы на звезде из фетра."
   }
  }
 }

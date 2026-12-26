@@ -1034,6 +1034,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "मुफ़्त, ऑफ़लाइन यात्ज़ी पासे वाला गेम।"
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "चाइनीज़ चेकर्स"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "फ़ेल्ट के सितारे पर बटनों से खेला जाने वाला मुफ़्त, ऑफ़लाइन चाइनीज़ चेकर्स।"
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "डॉट्स एंड बॉक्सेस"
@@ -1041,6 +1049,22 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "एक मुफ़्त, ऑफ़लाइन डॉट्स एंड बॉक्सेस खेल, जो खेतों के नक्शे की तरह बना है।"
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "नौ गोटी"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "स्लेट की पटिया पर मुफ़्त, ऑफ़लाइन नौ गोटी, जिसे Mill या Mühle भी कहते हैं।"
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "रिवर्सी"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "एक या दो खिलाड़ियों के लिए मुफ़्त, ऑफ़लाइन रिवर्सी गेम।"
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1201,22 +1225,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "एक काल्पनिक नाइट-मार्केट गली में रचा गया 60 सेकंड का मुफ़्त, ऑफ़लाइन चलने का गेम, न विज्ञापन, न खरीदारी, न अकाउंट।"
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "रिवर्सी"
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "एक या दो खिलाड़ियों के लिए मुफ़्त, ऑफ़लाइन रिवर्सी गेम।"
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "चाइनीज़ चेकर्स"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "फ़ेल्ट के सितारे पर बटनों से खेला जाने वाला मुफ़्त, ऑफ़लाइन चाइनीज़ चेकर्स।"
   }
  }
 }

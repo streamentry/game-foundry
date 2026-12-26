@@ -34,5 +34,8 @@ func _initialize() -> void:
 	check(presets.contains("permissions/internet=true"), "Android may send the usage statistics")
 	check(presets.contains("permissions/vibrate=true"), "Android may play the haptics the game asks for")
 	check(presets.count('include_filter="telemetry.cfg"') == 2, "both store builds carry the statistics settings")
+	check(FileAccess.file_exists("res://addons/foundry_review/foundry_review.gdextension")
+		and "res://addons/foundry_review/plugin.cfg" in ProjectSettings.get_setting("editor_plugins/enabled", PackedStringArray()),
+		"the store's own review request is in the build")
 	print("test_release_config failures = ", failures)
 	quit(1 if failures else 0)

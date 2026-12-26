@@ -938,5 +938,39 @@
       "menu",
       "From gentle to sharp, short or full"
     ]
+  ],
+  "millpond": [
+    [
+      "move+morning",
+      "Nine Men's Morris on slate"
+    ],
+    [
+      "mill+morning",
+      "Close a mill, take a stone"
+    ],
+    [
+      "problem+morning",
+      "48 mill problems, one first step each"
+    ],
+    [
+      "trail+morning",
+      "See what the computer just did"
+    ],
+    [
+      "why+morning",
+      "A hint that says why"
+    ],
+    [
+      "fly+night",
+      "Three stones left: they fly"
+    ],
+    [
+      "place+large+morning",
+      "Larger text, every legal point ringed"
+    ],
+    [
+      "two+morning",
+      "Two players, one phone"
+    ]
   ]
 }

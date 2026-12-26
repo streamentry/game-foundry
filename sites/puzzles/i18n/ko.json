@@ -1034,6 +1034,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "무료 오프라인 야추 주사위 게임입니다."
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "차이니즈 체커"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "펠트 별 위에서 단추로 즐기는 무료 오프라인 차이니즈 체커."
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "점과 상자"
@@ -1041,6 +1049,22 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "밭 지도처럼 그려진 무료 오프라인 점과 상자 게임입니다."
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "나인 멘스 모리스"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "석판 위에서 즐기는 무료 오프라인 나인 멘스 모리스(밀, 뮐레라고도 합니다)."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "리버시"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "혼자 또는 둘이서 즐기는 무료 오프라인 리버시 게임입니다."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1201,22 +1225,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "가상의 야시장 거리를 무대로 한 60초짜리 무료 오프라인 걷기 게임입니다. 광고, 결제, 계정이 없습니다."
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "리버시"
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "혼자 또는 둘이서 즐기는 무료 오프라인 리버시 게임입니다."
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "차이니즈 체커"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "펠트 별 위에서 단추로 즐기는 무료 오프라인 차이니즈 체커."
   }
  }
 }

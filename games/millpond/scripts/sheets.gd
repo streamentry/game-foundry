@@ -14,12 +14,17 @@ const Telemetry = preload("res://scripts/telemetry/telemetry.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Feedback = preload("res://scripts/kit/feedback.gd")
 const I18n = preload("res://scripts/i18n.gd")
+const ProblemShelf = preload("res://scripts/problem_shelf.gd")
 
 var host = null
 var pal: Dictionary = {}
 var help_root: Control = null
 var help_return: Control = null
 var resting := false  # the open sheet is the result, so closing it is a pause
+var open_name := ""  # the node name of the open sheet, for Back
+var confirm_return := ""  # the menu control to show again when a game is kept
+## Opens a store link (the privacy policy, support). Tests replace it to capture the address.
+var open_url: Callable = OS.shell_open
 
 
 func _init(h) -> void:
@@ -40,6 +45,8 @@ func close_sheets() -> void:
 	host.scroll.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	help_root = null
 	resting = false
+	open_name = ""
+	host._fit_page()  # Larger text may have been switched in the menu
 
 
 func close_and_return() -> void:
@@ -60,6 +67,7 @@ func close_and_return() -> void:
 func _sheet(node_name: String, back: Control) -> VBoxContainer:
 	close_sheets()
 	help_return = back
+	open_name = node_name
 	var layer: Control = host.sheet_layer
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	# Keyboard focus stays inside the sheet.
@@ -179,26 +187,47 @@ func _switch(v: Control, node_name: String, text: String, on: bool, action: Call
 	return b
 
 
+## Focus a sheet's control once the sheet has its size. A sheet to read (`top`) stays at its
+## first line. Lives here because a sheet can be replaced while this waits.
 func _focus_later(b: Control, top: bool = false) -> void:
-	host.focus_later(b, top)
+	for _i in 2:
+		await host.get_tree().process_frame
+	if not is_instance_valid(b) or not b.is_inside_tree():
+		return
+	b.grab_focus(not host.using_keys)
+	await host.get_tree().process_frame
+	if not is_instance_valid(b) or not b.is_inside_tree():
+		return
+	var sc: Node = b.get_parent()
+	while sc != null and not sc is ScrollContainer:
+		sc = sc.get_parent()
+	if sc != null:
+		(sc as ScrollContainer).scroll_vertical = 0
+		if not top:
+			(sc as ScrollContainer).ensure_control_visible(b)
 
 
 # ── help ────────────────────────────────────────────────────────────────────
 func open_help() -> void:
 	var v := _sheet("HelpSheet", host.help_btn)
 	help_root = v
+	if host.problems.active():
+		_heading(v, "Mill problems", 26)
+		_text(v, I18n.t(ProblemShelf.EXPLAIN))
 	if host.why_text != "":
 		_why(v)
 	_heading(v, "How to play", 26)
 	_step(v, "1", "Take turns placing your nine stones on empty points.", "place")
 	_step(v, "2", "Three of your stones on one line are a mill. Each mill you close takes one of the other side's stones.", "mill")
 	_step(v, "3", "When all stones are placed, move one stone a step along a line.", "move")
-	if host.data["fly"]:
+	var fly: bool = host.st["fly"]  # a problem always allows flying, whatever the menu says
+	var two: bool = host.data["two"] and not host.problems.active()
+	if fly:
 		_step(v, "4", "A side with three stones left may fly: its stones go to any empty point.", "fly")
-	_step(v, "5" if host.data["fly"] else "4", "You win when the other side has two stones left, or cannot move.", "win")
+	_step(v, "5" if fly else "4", "You win when the other side has two stones left, or cannot move.", "win")
 	_heading(v, "Key")
-	_key(v, "lime", "Pale stone with a band" if host.data["two"] else "Pale stone with a band: yours")
-	_key(v, "basalt", "Dark stone with a ring" if host.data["two"] else "Dark stone with a ring: the other side's")
+	_key(v, "lime", "Pale stone with a band" if two else "Pale stone with a band: yours")
+	_key(v, "basalt", "Dark stone with a ring" if two else "Dark stone with a ring: the other side's")
 	_key(v, "ring", "Chalk ring on a point: a stone may go here")
 	_key(v, "halo", "Halo round a stone: it can move")
 	_key(v, "take", "Dashed ring: this stone may be taken")
@@ -210,7 +239,7 @@ func open_help() -> void:
 	_heading(v, "Good to know")
 	_text(v, I18n.t("A stone in a mill cannot be taken while the other side has a stone outside a mill. Closing two mills with one stone still takes one stone. Opening a mill and closing it again counts again."))
 	_text(v, I18n.t("A draw: the same position three times, or 100 moves in a row without a mill."))
-	if not host.data["fly"]:
+	if not fly:
 		_text(v, I18n.t("Flying is switched off in the menu."))
 	if host.why_text == "":
 		_why(v)
@@ -258,16 +287,21 @@ func _key(v: Control, kind: String, text: String) -> void:
 func open_menu(refocus: String = "") -> void:
 	var v := _sheet("MenuSheet", host.menu_btn)
 	_heading(v, "Menu", 26)
-	_button(v, I18n.t("New game"), func() -> void: host.set_up({}), true).name = "NewGame"
+	var playing: bool = host.problems.active()
+	if playing:
+		_button(v, I18n.t("Back to your game"), _back_to_game, true).name = "BackToGame"
+	_button(v, I18n.t("New game"), func() -> void: host.set_up({}, false, "NewGame"), not playing).name = "NewGame"
+	_button(v, I18n.t("Mill problems"), open_shelf).name = "MillProblems"
 	_heading(v, "Play against")
 	var who := _flow(v)
 	for level in AI.LEVELS:
 		var on: bool = not host.data["two"] and host.data["level"] == level
-		_button(who, Palette.NAMES[level], func() -> void: host.set_up({"level": level, "two": false}), false, on).name = "Level_" + level
+		_button(who, Palette.NAMES[level], func() -> void: host.set_up({"level": level, "two": false}, false, "Level_" + level), false, on).name = "Level_" + level
 	_text(v, I18n.t("Lotte is easy-going, Emil is steady, Gerda looks far ahead. Changing this starts a new game."), 16)
-	_button(v, I18n.t("Two players, one phone"), func() -> void: host.set_up({"two": true}), false, host.data["two"]).name = "TwoPlayers"
+	_button(v, I18n.t("Two players, one phone"), func() -> void: host.set_up({"two": true}, false, "TwoPlayers"), false, host.data["two"]).name = "TwoPlayers"
 	_heading(v, "Rules")
-	_switch(v, "FlyToggle", "Flying with three stones", host.data["fly"], func(on: bool) -> void: host.set_up({"fly": on}))
+	# With no game in play the menu stays open, focused on this switch, behind the new game.
+	_switch(v, "FlyToggle", "Flying with three stones", host.data["fly"], func(on: bool) -> void: host.set_up({"fly": on}, false, "FlyToggle", true))
 	_records(v)
 	_heading(v, "Settings")
 	_switch(v, "ReduceMotionToggle", "Reduce motion", host.motion.reduced_motion, func(on: bool) -> void:
@@ -294,10 +328,29 @@ func open_menu(refocus: String = "") -> void:
 	var stats: Node = Telemetry.instance()
 	if stats != null and stats.available():
 		_text(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), 16)
+	_button(v, I18n.t("Privacy policy"), _open_link.bind(Palette.PRIVACY_URL)).name = "PrivacyButton"
+	_button(v, I18n.t("Support"), _open_link.bind(Palette.SUPPORT_URL)).name = "SupportButton"
 	var close := _button(v, I18n.t("Close"), close_and_return, true)
 	close.name = "CloseButton"
 	var target := v.find_child(refocus, true, false) if refocus != "" else null
-	_focus_later(target if target != null else v.find_child("NewGame", true, false))
+	_focus_later(target if target != null else v.find_child("BackToGame" if playing else "NewGame", true, false))
+
+
+## The problem is left and the game you had is shown again, with the menu closed.
+func _back_to_game() -> void:
+	host.problems.leave()
+	close_sheets()
+	host.menu_btn.grab_focus(not host.using_keys)
+
+
+## The shelf of Mill problems, opened from the menu.
+func open_shelf() -> void:
+	ProblemShelf.new(self).open()
+
+
+## The store links open outside the game and leave the menu open behind them.
+func _open_link(address: String) -> void:
+	open_url.call(address)
 
 
 func _records(v: Control) -> void:
@@ -318,13 +371,15 @@ func record_line(level: String) -> String:
 	return I18n.t("Against %s: won %d of %d, drawn %d.") % [Palette.NAMES[level], r["won"], r["played"], r["drawn"]]
 
 
-## A game in play is not thrown away by one tap.
-func confirm_restart(changes: Dictionary) -> void:
+## A game in play is not thrown away by one tap. "Keep playing" shows the menu again with the
+## control that was pressed in focus.
+func confirm_restart(changes: Dictionary, refocus: String = "NewGame") -> void:
 	var v := _sheet("RestartSheet", host.menu_btn)
+	confirm_return = refocus
 	_heading(v, "Start a new game?", 24)
 	_text(v, I18n.t("The game you are playing ends here and is not counted."))
 	_button(v, I18n.t("Start a new game"), func() -> void: host.set_up(changes, true)).name = "RestartYes"
-	var keep := _button(v, I18n.t("Keep playing"), func() -> void: open_menu("NewGame"), true)
+	var keep := _button(v, I18n.t("Keep playing"), func() -> void: open_menu(refocus), true)
 	keep.name = "RestartNo"
 	_focus_later(keep)
 
@@ -370,12 +425,30 @@ func confirm_restore(text: String) -> void:
 		return
 	var v := _sheet("RestoreSheet", host.menu_btn)
 	_heading(v, "Restore this backup?", 24)
-	_text(v, I18n.t("It replaces your game, your finished games, and the opponent, rules, colours and language saved with them. Sound, vibration, text size and contrast stay as they are."))
+	_text(v, I18n.t("It replaces your game, your finished games, your solved problems and your settings."))
 	_button(v, I18n.t("Restore"), func() -> void:
 		if host.adopt_backup(text):
 			host.sheets.close_sheets()).name = "RestoreYes"
 	var keep := _button(v, I18n.t("Keep what I have"), func() -> void: open_menu("BackupRestore"), true)
 	_focus_later(keep)
+
+
+## Android's Back: the open sheet goes back the way its own button does. False when none is open.
+func back() -> bool:
+	if host.sheet_layer.get_child_count() == 0:
+		return false
+	match open_name:
+		"LanguageSheet":
+			open_menu("LanguageButton")
+		"RestartSheet":
+			open_menu(confirm_return)
+		"RestoreSheet":
+			open_menu("BackupRestore")
+		"ProblemShelf":
+			open_menu("MillProblems")
+		_:
+			close_and_return()
+	return true
 
 
 # ── language ────────────────────────────────────────────────────────────────
@@ -409,7 +482,7 @@ func _set_language(code: String) -> void:
 
 # ── result ──────────────────────────────────────────────────────────────────
 func show_result() -> void:
-	if not R.is_over(host.st):
+	if host.problems.active() or not R.is_over(host.st):
 		return
 	var v := _sheet("ResultSheet", host.menu_btn)
 	resting = true

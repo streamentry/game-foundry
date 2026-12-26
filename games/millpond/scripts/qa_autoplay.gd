@@ -22,6 +22,7 @@ func _ready() -> void:
 
 func _play() -> void:
 	await get_tree().create_timer(1.0).timeout
+	host.problems.leave()  # a problem is left first: this plays the game you left
 	var made := 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3

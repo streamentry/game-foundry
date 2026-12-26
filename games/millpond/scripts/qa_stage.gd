@@ -9,7 +9,11 @@ const Palette = preload("res://scripts/palette.gd")
 const I18n = preload("res://scripts/i18n.gd")
 const Display = preload("res://scripts/kit/display.gd")
 
+const Problems = preload("res://scripts/problems.gd")
+
 const QA_NODES := 3000  # the sharp level's budget while staging, so it is quick
+const PROBLEM_MODES := ["problem", "problem_wrong", "problem_solved", "shelf"]
+const PROBLEM_QA := 12  # the problem the stages open: Moving, number 13
 
 static var _qa_made := {}
 
@@ -83,7 +87,9 @@ static func enter(h, mode: String) -> void:
 	h.data["two"] = false
 	h.data["fly"] = true
 	h.data["level"] = "steady"
-	if _qa_made.has(mode):
+	if mode in PROBLEM_MODES:
+		_stage_problem(h, mode)
+	elif _qa_made.has(mode):
 		# Staged once, then replayed: the same game every time, and quick.
 		var made: Dictionary = _qa_made[mode]
 		for k in ["two", "level", "first", "game_no"]:
@@ -116,6 +122,27 @@ static func enter(h, mode: String) -> void:
 	h.sharp_nodes = AI.SHARP_NODES
 	h.instant = DisplayServer.get_name() == "headless"
 	h.render()
+
+
+## Mill problems: an open problem before, during and after a wrong step, and the shelf.
+static func _stage_problem(h, mode: String) -> void:
+	h.problems.leave()
+	match mode:
+		"problem":
+			h.problems.open(PROBLEM_QA)
+		"problem_wrong":
+			h.problems.open(PROBLEM_QA)
+			h.problems.tap_step(h.problems.wrong_step())
+		"problem_solved":
+			h.problems.open(PROBLEM_QA)
+			h.problems.tap_step(int(Problems.LIST[PROBLEM_QA]["s"]))
+			for _i in 2:  # then any step the hint shows, until the mill closes
+				h.problems.hint()
+				if not h.hint_steps.is_empty():
+					h.problems.tap_step(h.hint_steps[0])
+		"shelf":
+			h.data["solved"] = [0, 1, 2, 3, 4, 5, 6]
+			h.sheets.open_shelf()
 
 
 static func _stage(h, mode: String) -> void:

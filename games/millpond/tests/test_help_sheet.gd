@@ -75,11 +75,21 @@ func _run() -> void:
 	await _settle()
 	expect((s.sheets.help_sheet().find_child("WhyLabel", true, false) as Label).text == s.why_text, "Why? explains the last hint")
 	s.sheets.close_and_return()
-	for mode in ["place", "mill", "move", "select", "fly", "trail", "hint", "two", "win", "lose"]:
+	for mode in ["place", "mill", "move", "select", "fly", "trail", "hint", "two", "win", "lose", "problem", "problem_wrong", "problem_solved"]:
 		s.qa_mode(mode)
 		await _settle(2)
 		s.sheets.close_sheets()
 		_budget(s, mode)
+	# A problem's "?" starts with its heading and the explanation, then the usual text.
+	s.qa_mode("problem")
+	await _settle(2)
+	s.sheets.open_help()
+	await _settle(2)
+	var ph: Control = s.sheets.help_sheet()
+	expect(ph != null and (ph.get_child(0) as Label).text == "Mill problems", "a problem's help starts with Mill problems")
+	expect((ph.get_child(1) as Label).text == "You are pale and move first. One first step lets you close a mill in time, whatever the other side does.", "a problem's help explains the rule")
+	expect((ph.get_child(2) as Label).text == "How to play", "the usual text follows when no hint has been used")
+	s.sheets.close_and_return()
 	s.queue_free()
 	await _settle(1)
 	print("help sheet checks=%d failures=%d" % [checks, failures])

@@ -404,8 +404,11 @@ func _restart_asks(s: Node) -> void:
 	expect(s.st["first"] == 1, "the side that starts alternates")
 	# Before your first stone nothing is lost, so nothing is asked.
 	s.sheets.open_menu()
-	(s.sheet_layer.find_child("FlyToggle", true, false) as CheckButton).button_pressed = false
-	expect(not s.data["fly"] and not s.st["fly"] and s.sheet_layer.get_child_count() == 0, "switching flying off starts a game without it")
+	var fly_switch := s.sheet_layer.find_child("FlyToggle", true, false) as CheckButton
+	fly_switch.grab_focus()
+	fly_switch.button_pressed = false
+	expect(not s.data["fly"] and not s.st["fly"] and s.sheet_layer.find_child("MenuSheet", true, false) != null, "switching flying off starts a game without it and keeps the menu open")
+	expect(root.gui_get_focus_owner() == s.sheet_layer.find_child("FlyToggle", true, false), "and focus stays on the switch")
 	s.sheets.open_help()
 	await process_frame
 	var said := false

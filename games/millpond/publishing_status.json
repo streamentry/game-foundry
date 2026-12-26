@@ -3,33 +3,33 @@
   "type": "game",
   "bundle_id": "com.streamentry.millpond",
   "version": "1.0.0",
-  "build": "1",
+  "build": "2",
   "commit": "cc30d512fd35f42d20cb23df596822a6dc873216",
   "stage": "built",
   "demand_validated": false,
-  "updated_at": "2026-12-25T22:05:29+07:00",
+  "updated_at": "2026-12-26T19:20:00+07:00",
   "stores": {
     "app_store": {
       "status": "not_started",
       "published": false,
       "store_id": null,
       "reason_code": "needs_owner",
-      "reason": "No store record and no signed build. The store tool submits only a commit that is on origin/main with green CI, and this task may not merge, so the owner must merge the pull request first. App Privacy must be published by the owner in App Store Connect. The App Store profile in export_presets.cfg is empty until it is registered, and the support page https://runlumi.app/games/millpond/ is not published. Built 2026-12-25 by launch-factory; the game's 14 test files and the repo's Python checks pass on this commit locally. Not checked: any phone, tablet or simulator, Android, VoiceOver and TalkBack, airplane mode on a device, players, the rivals (read from listings only), native review of the 36 translations, a trademark search for the name. Not in the build: the native review-request plugin and local notifications. tools/check_discovery.py --release millpond fails (no measured demand, no native review, no reviewed public page); the owner's rule of 2026-12-25 does not ask for these before submission, and they are not passed.",
-      "next_action": "Owner: merge the pull request once CI is green. Then register the bundle ID and App Store profile, create the App Store Connect record, publish the support page, build and upload 1.0.0 (1) from main; owner publishes App Privacy (Data Not Linked to You: Device ID and Product Interaction, analytics, no tracking); then submit with release type AFTER_APPROVAL.",
+      "reason": "Bundle ID and App Store profile registered 2026-12-26. No App Store Connect record: Apple's API cannot create one and the browser pane is signed out. Not checked: any device or simulator, VoiceOver and TalkBack, airplane mode, players, native review of translations.",
+      "next_action": "Owner signs in to App Store Connect in the browser pane; then create the record, upload 1.0.0 (2) and submit; the owner publishes App Privacy.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2026-12-26T19:20:00+07:00"
     },
     "google_play": {
       "status": "not_started",
       "published": false,
-      "store_id": null,
-      "reason_code": "gate_failed",
-      "reason": "No Play Console record and no signed AAB. 62 older products wait for a Play record first, so this game's record is not created yet. This is an ordering gate of ours, not a quota answer from Google. Play Console was not opened in this run. Not checked: any phone, tablet or simulator, Android, VoiceOver and TalkBack, airplane mode on a device, players, the rivals (read from listings only), native review of the 36 translations, a trademark search for the name. Not in the build: the native review-request plugin and local notifications. tools/check_discovery.py --release millpond fails (no measured demand, no native review, no reviewed public page); the owner's rule of 2026-12-25 does not ask for these before submission, and they are not passed.",
-      "next_action": "After the pull request is merged and the 62 older products have their Play records, create the Play record, build the AAB from main and fill the Play forms.",
-      "owner_action_required": true,
+      "store_id": "com.streamentry.millpond",
+      "reason_code": "technical",
+      "reason": "Record created 2026-12-26 (app 4976245248700607823), all declarations and the content rating saved, 178 countries and regions set. No build uploaded yet. Not checked: any device or simulator, VoiceOver and TalkBack, airplane mode, players, native review of translations.",
+      "next_action": "Build 1.0.0 (2) from main once CI is green, upload and send for review.",
+      "owner_action_required": false,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2026-12-26T19:20:00+07:00"
     }
   }
 }

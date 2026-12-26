@@ -50,6 +50,8 @@ static func _coach_line(h) -> String:
 
 
 static func status(h) -> String:
+	if h.problems.active():
+		return h.problems.line()
 	if R.is_over(h.st):
 		return result(h)
 	if h.busy != "" and h.warn != "":
@@ -80,3 +82,32 @@ static func status(h) -> String:
 		"fly":
 			return h.tr("Your turn. Fly a stone to any point.")
 	return h.tr("Your turn. Move a stone.")
+
+
+## Records what the coach has taught: a placing, a move, a flight and a mill.
+static func mark_coach(h, code: int, flew: bool, mill: bool) -> void:
+	var bits := int(h.data["coach"])
+	match R.kind(code):
+		"place":
+			bits |= Palette.COACH_BITS["place"]
+		"move":
+			bits |= Palette.COACH_BITS["fly"] if flew else Palette.COACH_BITS["move"]
+	if mill:
+		bits |= Palette.COACH_BITS["mill"]
+	h.data["coach"] = bits
+
+
+## Why the computer's hint is the move it is, in one sentence.
+static func hint_why(h, kind: String) -> String:
+	match kind:
+		"mill":
+			return h.tr("It closes a mill, so you take a stone.")
+		"block":
+			return h.tr("It blocks a mill the other side could close on its next turn.")
+		"pair":
+			return h.tr("It puts two of your stones on a line whose third point is empty.")
+		"take_pair":
+			return h.tr("It breaks up two stones that were one short of a mill.")
+		"take":
+			return h.tr("Looking ahead, the computer found no better stone to take.")
+	return h.tr("Looking ahead, the computer found nothing better.")

@@ -1062,6 +1062,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "Un gioco di dadi Yatzy gratuito e offline."
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Dama cinese"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Una dama cinese gratuita e offline, giocata con bottoni su una stella di feltro."
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "Punti e quadrati"
@@ -1069,6 +1077,23 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "Un gioco di punti e quadrati gratuito e offline, disegnato come una mappa di campi."
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "Mulino"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "Un gioco del mulino gratuito e offline, detto anche tria o filetto, su una lastra d'ardesia."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "Reversi",
+   "keep": true
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "Un Reversi gratuito e offline per una o due persone."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1230,23 +1255,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "Un gioco di camminata di 60 secondi gratuito e offline, in una strada immaginaria di un mercato notturno, senza pubblicità, acquisti o account."
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "Reversi",
-   "keep": true
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "Un Reversi gratuito e offline per una o due persone."
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "Dama cinese"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "Una dama cinese gratuita e offline, giocata con bottoni su una stella di feltro."
   }
  }
 }

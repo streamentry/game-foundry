@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Nine Men's Morris",
+  "also_called": [
+    "Mill",
+    "Merels",
+    "Mühle"
+  ],
+  "seo_title": "Nine Men's Morris Offline, No Ads | Millpond",
+  "meta_description": "Millpond is free, offline Nine Men's Morris (Mill). Every legal step is marked before you tap. Three opponents, two players, 48 mill problems. No ads, no timer.",
+  "answer": "Millpond is a free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate. Every legal step is marked on the board before you tap, and the computer's turn is played back one step at a time. You play three opponents or a person beside you, or solve 48 small mill problems. There are no ads, no timer and no account.",
+  "how_to_play": [
+    "Take turns placing your nine stones on empty points.",
+    "Three of your stones on one line are a mill. Each mill you close takes one of the other side's stones.",
+    "When all stones are placed, move one stone a step along a line to an empty point.",
+    "A side with three stones left may fly: its stones go to any empty point.",
+    "You win when the other side has two stones left, or cannot move."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Which stones may be taken?",
+      "text": "A stone in a mill cannot be taken while the other side has a stone outside a mill. When all its stones are in mills, any may be taken. Millpond marks the stones you may take with a dashed ring and the safe ones with a small shield."
+    },
+    {
+      "heading": "What if one stone closes two mills?",
+      "text": "Rule books differ. In Millpond it takes one stone. Opening a mill and closing it again counts again."
+    },
+    {
+      "heading": "Is flying always allowed?",
+      "text": "No. Some people play without it, so it is a switch in the menu. It is on by default. In the mill problems it is always on."
+    },
+    {
+      "heading": "When is it a draw?",
+      "text": "When the same position comes up three times, or when 100 moves in a row go by without a mill once all stones are placed."
+    }
+  ],
+  "tips": [
+    "Leave yourself two lines that each need one more stone. The other side can stop only one of them.",
+    "The points where four lines meet, in the middle of the sides of the middle square, give a stone the most ways to go.",
+    "Do not fill the corners first: a corner stone has only two ways out.",
+    "Press Hint to see a step, then tap ? to read the reason."
+  ],
+  "faq": [
+    {
+      "q": "What are the mill problems?",
+      "a": "They are 48 small positions in four chapters: placing, moving, flying and three turns. You are pale and move first. One first step lets you close a mill in time, whatever the other side does. After a wrong step the other side shows how it stops you, and you can take the step back."
+    },
+    {
+      "q": "How strong are the opponents?",
+      "a": "Lotte is easy-going and overlooks things, Emil looks two turns ahead, and Gerda searches further. The level never changes by itself."
+    },
+    {
+      "q": "Can two people play?",
+      "a": "Yes, on one phone, taking turns. There is no online play."
+    },
+    {
+      "q": "Can I undo a move?",
+      "a": "Yes. Against the computer, Undo takes back your last turn and the reply, until the game ends."
+    },
+    {
+      "q": "Can I tell the stones apart without colour?",
+      "a": "Yes. Pale stones have a band and dark stones have a ring."
+    },
+    {
+      "q": "Which languages are the menus and help in?",
+      "a": "Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "nine stones, placing, moving, flying, mills, takes, draws, Undo, three opponents, two players on one phone, offline, no ads, no timer, no account, 37 languages as machine drafts",
+      "file": "games/millpond/README.md"
+    },
+    {
+      "claim": "legal steps, safe stones, one take for two mills, third repetition, 100 moves without a mill",
+      "file": "games/millpond/scripts/rules.gd"
+    },
+    {
+      "claim": "Lotte overlooks mills, Emil looks two turns ahead, Gerda searches further",
+      "file": "games/millpond/scripts/ai.gd"
+    },
+    {
+      "claim": "48 problems, four chapters, one first step",
+      "file": "games/millpond/scripts/problems.gd"
+    },
+    {
+      "claim": "pale stones have a band, dark stones a ring, marks for legal steps",
+      "file": "games/millpond/scripts/board.gd"
+    }
+  ]
+}
