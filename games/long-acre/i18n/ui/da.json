@@ -50,7 +50,6 @@
  "Keep what I have": "Behold mit",
  "Device language": "Enhedens sprog",
  "Play again": "Spil igen",
- "See the field": "Se marken",
  "How to play": "Sådan spiller du",
  "Key": "Symboler",
  "Why leave a field open?": "Hvorfor lade en mark stå åben?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Marker, du bør lade ligge med vilje: %d. Her er det mere værd end at lukke dem.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Den giver marker væk med vilje, for det vinder mere senere. Marker, den giver: %d.",
  "Planted since your turn: %s": "Plantet siden din tur: %s",
- "Left open on purpose: %s": "Efterladt åbne med vilje: %s"
+ "Left open on purpose: %s": "Efterladt åbne med vilje: %s",
+ "Look back": "Kig tilbage",
+ "Hedge %d of %d": "Hæk %d af %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Hæk %d, marker givet væk: %d. En sikker hæk var åben.",
+ "One hedge back": "Én hæk tilbage",
+ "One hedge on": "Én hæk frem",
+ "Play from here": "Spil herfra",
+ "Practice": "Øvelse",
+ "Practice games are not counted.": "Øvelsesspil tæller ikke med.",
+ "Start a new game?": "Start et nyt spil?",
+ "The game on the field is not finished.": "Spillet på marken er ikke færdigt.",
+ "Keep playing": "Spil videre",
+ "Privacy policy": "Privatlivspolitik",
+ "Support": "Kundehjælp"
 }

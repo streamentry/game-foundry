@@ -183,6 +183,17 @@ static func _off_regular(font: FontFile) -> int:
 	return absi(font.font_weight - 400) + absi(font.font_stretch - 100)
 
 
+## False when `text_font` has letters of the current language that `font` lacks. Headings would
+## then mix two faces inside one word, so the caller sets them in `text_font` instead.
+static func sets_whole_words(font: Font, text_font: Font) -> bool:
+	var text := translated_sample()
+	for i in text.length():
+		var c := text.unicode_at(i)
+		if c > 0x7F and String.chr(c).to_upper() != String.chr(c).to_lower() and not font.has_char(c) and text_font.has_char(c):
+			return false
+	return true
+
+
 ## True when the font or one of its fallbacks draws every letter of `text`, with real
 ## width (some iOS fonts claim Sinhala letters but draw them with none).
 static func renders(font: Font, text: String) -> bool:

@@ -50,7 +50,6 @@
  "Keep what I have": "להשאיר את מה שיש",
  "Device language": "שפת המכשיר",
  "Play again": "לשחק שוב",
- "See the field": "לראות את הלוח",
  "How to play": "איך משחקים",
  "Key": "מקרא",
  "Why leave a field open?": "למה להשאיר שדה פתוח?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "השאירו את השדות האלה בכוונה: %d. כאן זה שווה יותר מלסגור אותם.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "היא מוסרת שדות בכוונה, כי זה מרוויח יותר בהמשך. שדות שהיא מוסרת: %d.",
  "Planted since your turn: %s": "נשתלו מאז תורכם: %s",
- "Left open on purpose: %s": "הושארו פתוחים בכוונה: %s"
+ "Left open on purpose: %s": "הושארו פתוחים בכוונה: %s",
+ "Look back": "חזרה על המשחק",
+ "Hedge %d of %d": "משוכה %d מתוך %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "משוכה %d, שדות שנמסרו: %d. משוכה בטוחה הייתה פתוחה.",
+ "One hedge back": "משוכה אחת אחורה",
+ "One hedge on": "משוכה אחת קדימה",
+ "Play from here": "להמשיך מכאן",
+ "Practice": "אימון",
+ "Practice games are not counted.": "משחקי אימון אינם נספרים.",
+ "Start a new game?": "להתחיל משחק חדש?",
+ "The game on the field is not finished.": "המשחק על הלוח טרם הסתיים.",
+ "Keep playing": "להמשיך לשחק",
+ "Privacy policy": "מדיניות פרטיות",
+ "Support": "עזרה ללקוחות"
 }

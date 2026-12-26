@@ -19,6 +19,10 @@ var pal: Dictionary = {}
 var help_root: Control = null
 var help_return: Control = null
 var resting := false  # the open sheet is the result, so closing it is a pause
+var open_name := ""  # the node name of the open sheet, for Back
+var confirm_return := ""  # the menu control to focus when a game is kept
+## Opens a store link (the privacy policy, support). Tests replace it to capture the address.
+var open_url: Callable = OS.shell_open
 
 
 func _init(h) -> void:
@@ -39,6 +43,8 @@ func close_sheets() -> void:
 	host.scroll.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	help_root = null
 	resting = false
+	open_name = ""
+	host._fit_page()  # Larger text may have been switched in the menu
 
 
 func close_and_return() -> void:
@@ -58,6 +64,7 @@ func close_and_return() -> void:
 func _sheet(node_name: String, back: Control) -> VBoxContainer:
 	close_sheets()
 	help_return = back
+	open_name = node_name
 	var layer: Control = host.sheet_layer
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	# Keyboard focus stays inside the sheet.
@@ -247,18 +254,18 @@ func _key(v: Control, kind: String, text: String) -> void:
 func open_menu(refocus: String = "") -> void:
 	var v := _sheet("MenuSheet", host.menu_btn)
 	_heading(v, "Menu", 26)
-	_button(v, I18n.t("New game"), host.new_game, true).name = "NewGame"
+	_button(v, I18n.t("New game"), func() -> void: _ask_if_started(host.new_game, "NewGame"), true).name = "NewGame"
 	_heading(v, "Play against")
 	var who := _flow(v)
 	for level in AI.LEVELS:
 		var on: bool = not host.data["two"] and host.data["level"] == level
-		_button(who, Palette.NAMES[level], func() -> void: host.set_up({"level": level, "two": false}), false, on).name = "Level_" + level
+		_button(who, Palette.NAMES[level], func() -> void: _set_up_asked({"level": level, "two": false}, "Level_" + level), false, on).name = "Level_" + level
 	_text(v, I18n.t("Wren is gentle, Bram is steady, Maud counts lanes. Changing this starts a new game."), 16)
-	_button(v, I18n.t("Two players, one phone"), func() -> void: host.set_up({"two": true}), false, host.data["two"]).name = "TwoPlayers"
+	_button(v, I18n.t("Two players, one phone"), func() -> void: _set_up_asked({"two": true}, "TwoPlayers"), false, host.data["two"]).name = "TwoPlayers"
 	_heading(v, "Field size")
 	var sizes := _flow(v)
 	for n in R.SIZES:
-		_button(sizes, str(n), func() -> void: host.set_up({"n": n}), false, host.data["n"] == n).name = "Size_%d" % n
+		_button(sizes, str(n), func() -> void: _set_up_asked({"n": n}, "Size_%d" % n), false, host.data["n"] == n).name = "Size_%d" % n
 	_records(v)
 	_heading(v, "Settings")
 	_switch(v, "ReduceMotionToggle", "Reduce motion", host.motion.reduced_motion, func(on: bool) -> void:
@@ -285,10 +292,68 @@ func open_menu(refocus: String = "") -> void:
 	var stats: Node = Telemetry.instance()
 	if stats != null and stats.available():
 		_text(v, I18n.t("No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off)."), 16)
+	_button(v, I18n.t("Privacy policy"), _open_link.bind(Palette.PRIVACY_URL)).name = "PrivacyButton"
+	_button(v, I18n.t("Support"), _open_link.bind(Palette.SUPPORT_URL)).name = "SupportButton"
 	var close := _button(v, I18n.t("Close"), close_and_return, true)
 	close.name = "CloseButton"
 	var target := v.find_child(refocus, true, false) if refocus != "" else null
 	_focus_later(target if target != null else v.find_child("NewGame", true, false))
+
+
+## The store links open outside the game and leave the menu open behind them.
+func _open_link(address: String) -> void:
+	open_url.call(address)
+
+
+## A new game or another setting. A game in progress is asked about first.
+func _set_up_asked(changes: Dictionary, refocus: String) -> void:
+	if changes.keys().all(func(k: String) -> bool: return host.data[k] == changes[k]):
+		host.set_up(changes)  # already chosen: just closes the menu
+	else:
+		_ask_if_started(func() -> void: host.set_up(changes), refocus)
+
+
+func _ask_if_started(action: Callable, refocus: String) -> void:
+	if _started():
+		_confirm(action, refocus)
+	else:
+		action.call()
+
+
+## A game with a hedge by you (or any hedge in two-player mode) that is neither finished nor
+## being looked back at.
+func _started() -> bool:
+	if host.is_done():
+		return false
+	var by: Array = host.st["by"]
+	return not by.is_empty() if host.data["two"] else 0 in by
+
+
+func _confirm(action: Callable, refocus: String) -> void:
+	var v := _sheet("ConfirmSheet", host.menu_btn)
+	confirm_return = refocus
+	_heading(v, "Start a new game?", 24)
+	_text(v, I18n.t("The game on the field is not finished."))
+	_button(v, I18n.t("New game"), action).name = "ConfirmYes"
+	var keep := _button(v, I18n.t("Keep playing"), func() -> void: open_menu(refocus), true)
+	keep.name = "ConfirmNo"
+	_focus_later(keep)
+
+
+## Android's Back: the open sheet goes back the way its own button does. False when none is open.
+func back() -> bool:
+	if host.sheet_layer.get_child_count() == 0:
+		return false
+	match open_name:
+		"LanguageSheet":
+			open_menu("LanguageButton")
+		"ConfirmSheet":
+			open_menu(confirm_return)
+		"RestoreSheet":
+			open_menu("BackupRestore")
+		_:
+			close_and_return()
+	return true
 
 
 func _records(v: Control) -> void:
@@ -385,6 +450,8 @@ func show_result() -> void:
 	if not R.is_over(host.st):
 		return
 	var v := _sheet("ResultSheet", host.menu_btn)
+	host.result_pending = false
+	host.walk_ui.refresh()
 	resting = true
 	var w := R.winner(host.st)
 	Look.label(v, host.result_text(), host.f_title, 30, pal["ink"], HORIZONTAL_ALIGNMENT_CENTER)
@@ -399,7 +466,9 @@ func show_result() -> void:
 		col.add_child(art)
 		Look.label(col, str(host.st["score"][side]), host.f_num, 44, pal["ink"], HORIZONTAL_ALIGNMENT_CENTER)
 		Look.label(col, host.side_name(side), host.f_ui_bold, 18, pal["ink"], HORIZONTAL_ALIGNMENT_CENTER)
-	if not host.data["two"]:
+	if host.data["practice"]:
+		Look.label(v, I18n.t("Practice games are not counted."), host.f_ui, 18, pal["soft"], HORIZONTAL_ALIGNMENT_CENTER)
+	elif not host.data["two"]:
 		var r: Dictionary = host.data["records"].get(host.data["level"], {"won": 0, "played": 0})
 		Look.label(v, I18n.t("Against %s you have won %d of %d.") % [host.opponent(), r["won"], r["played"]], host.f_ui, 18, pal["soft"], HORIZONTAL_ALIGNMENT_CENTER)
 	var again := _button(v, I18n.t("Play again"), func() -> void:
@@ -407,7 +476,11 @@ func show_result() -> void:
 		host.at_rest()
 		host.new_game(), true)
 	again.name = "PlayAgain"
-	_button(v, I18n.t("See the field"), close_and_return)
+	var look := _button(v, I18n.t("Look back"), func() -> void:
+		resting = false  # still busy with the game: no review request now
+		close_and_return()
+		host.walk_ui.look_back())
+	look.name = "LookBack"
 	_focus_later(again)
 	if w == 0 or host.data["two"]:
 		host.motion.celebrate(host.fx_layer, host.field.get_global_rect().get_center(), [pal["wheat"], pal["flax"], pal["hedge"]])

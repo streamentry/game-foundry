@@ -50,7 +50,6 @@
  "Keep what I have": "Houd wat ik heb",
  "Device language": "Taal van toestel",
  "Play again": "Nog een keer",
- "See the field": "Bekijk het veld",
  "How to play": "Speluitleg",
  "Key": "Legenda",
  "Why leave a field open?": "Waarom een veld open laten?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Velden die je expres moet laten liggen: %d. Hier levert dat meer op dan ze sluiten.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Hij geeft expres velden weg, omdat dat later meer oplevert. Weggegeven velden: %d.",
  "Planted since your turn: %s": "Geplant sinds jouw beurt: %s",
- "Left open on purpose: %s": "Expres open gelaten: %s"
+ "Left open on purpose: %s": "Expres open gelaten: %s",
+ "Look back": "Terugkijken",
+ "Hedge %d of %d": "Heg %d van %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Heg %d, weggegeven velden: %d. Een veilige heg was open.",
+ "One hedge back": "Eén heg terug",
+ "One hedge on": "Eén heg verder",
+ "Play from here": "Vanaf hier spelen",
+ "Practice": "Oefenen",
+ "Practice games are not counted.": "Oefenspellen tellen niet mee.",
+ "Start a new game?": "Nieuw spel starten?",
+ "The game on the field is not finished.": "Het spel op het veld is nog niet af.",
+ "Keep playing": "Verder spelen",
+ "Privacy policy": "Privacybeleid",
+ "Support": "Klantenservice"
 }

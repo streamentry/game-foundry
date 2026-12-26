@@ -20,7 +20,7 @@ func _initialize() -> void:
 		"statistics report the store version on both platforms")
 	check(presets.contains("ITSAppUsesNonExemptEncryption</key><false/>") and FileAccess.file_exists("res://addons/foundry_apple_net/foundry_apple_net.gdextension"),
 		"the encryption answer comes with Apple's own encryption")
-	for kind in ["product_interaction", "device_id"]:
+	for kind in ["product_interaction", "device_id", "coarse_location"]:
 		for answer in ["collected=true", "linked_to_user=false", "used_for_tracking=false", "collection_purposes=1"]:
 			check(presets.contains("privacy/collected_data/%s/%s" % [kind, answer]),
 				"the privacy manifest declares the usage statistics: %s %s" % [kind, answer])
@@ -30,5 +30,8 @@ func _initialize() -> void:
 	check(presets.contains("permissions/internet=true"), "Android may send the usage statistics")
 	check(presets.contains("permissions/vibrate=true"), "Android may play the haptics the game asks for")
 	check(presets.count('include_filter="telemetry.cfg"') == 2, "both store builds carry the statistics settings")
+	check(FileAccess.file_exists("res://addons/foundry_review/foundry_review.gdextension")
+		and "res://addons/foundry_review/plugin.cfg" in ProjectSettings.get_setting("editor_plugins/enabled", PackedStringArray()),
+		"the store's own review request is in the build")
 	print("test_release_config failures = ", failures)
 	quit(1 if failures else 0)

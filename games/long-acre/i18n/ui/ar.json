@@ -50,7 +50,6 @@
  "Keep what I have": "إبقاء ما لديّ",
  "Device language": "لغة الجهاز",
  "Play again": "العب مجددًا",
- "See the field": "عرض الأرض",
  "How to play": "طريقة اللعب",
  "Key": "المفتاح",
  "Why leave a field open?": "لماذا يُترك حقل مفتوحًا؟",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "اترك هذه الحقول عمدًا: %d. وهذا هنا أنفع من إغلاقها.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "إنه يمنح حقولًا عمدًا، لأن ذلك يكسب أكثر لاحقًا. عدد الحقول التي يمنحها: %d.",
  "Planted since your turn: %s": "غُرس منذ دورك: %s",
- "Left open on purpose: %s": "تُرك مفتوحًا عمدًا: %s"
+ "Left open on purpose: %s": "تُرك مفتوحًا عمدًا: %s",
+ "Look back": "مراجعة الخطوات",
+ "Hedge %d of %d": "السياج %d من %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "السياج %d، الحقول الممنوحة: %d. كان هناك سياج آمن مفتوح.",
+ "One hedge back": "سياج واحد للخلف",
+ "One hedge on": "سياج واحد للأمام",
+ "Play from here": "ابدأ اللعب من هنا",
+ "Practice": "تدريب",
+ "Practice games are not counted.": "ألعاب التدريب لا تُحسب.",
+ "Start a new game?": "هل تريد بدء لعبة جديدة؟",
+ "The game on the field is not finished.": "اللعبة الجارية على اللوحة لم تنتهِ بعد.",
+ "Keep playing": "واصل اللعب",
+ "Privacy policy": "سياسة الخصوصية",
+ "Support": "مساعدة العملاء"
 }

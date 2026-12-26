@@ -50,7 +50,6 @@
  "Keep what I have": "Kekalkan yang ada",
  "Device language": "Bahasa peranti",
  "Play again": "Main lagi",
- "See the field": "Lihat papan",
  "How to play": "Cara bermain",
  "Key": "Legenda",
  "Why leave a field open?": "Mengapa biarkan ladang terbuka?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Sengaja biarkan ladang ini: %d. Di sini itu lebih berbaloi daripada menutupnya.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Pagar ini sengaja melepaskan ladang, kerana hasilnya lebih besar kemudian. Ladang dilepaskan: %d.",
  "Planted since your turn: %s": "Dipasang sejak giliran anda: %s",
- "Left open on purpose: %s": "Sengaja dibiarkan terbuka: %s"
+ "Left open on purpose: %s": "Sengaja dibiarkan terbuka: %s",
+ "Look back": "Semak semula",
+ "Hedge %d of %d": "Pagar %d daripada %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Pagar %d menyerahkan %d ladang. Pagar yang selamat masih terbuka.",
+ "One hedge back": "Satu pagar ke belakang",
+ "One hedge on": "Satu pagar ke hadapan",
+ "Play from here": "Main dari sini",
+ "Practice": "Latihan",
+ "Practice games are not counted.": "Permainan latihan tidak dikira.",
+ "Start a new game?": "Mulakan permainan baharu?",
+ "The game on the field is not finished.": "Permainan di papan belum tamat.",
+ "Keep playing": "Terus bermain",
+ "Privacy policy": "Dasar privasi",
+ "Support": "Bantuan pelanggan"
 }

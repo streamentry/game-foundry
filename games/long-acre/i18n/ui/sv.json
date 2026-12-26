@@ -50,7 +50,6 @@
  "Keep what I have": "Behåll mitt",
  "Device language": "Enhetens språk",
  "Play again": "Spela igen",
- "See the field": "Se fältet",
  "How to play": "Så spelar du",
  "Key": "Symboler",
  "Why leave a field open?": "Varför lämna ett fält öppet?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Fält att lämna med flit: %d. Här är det värt mer än att stänga dem.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Den ger bort fält med flit, för det vinner mer senare. Fält som ges bort: %d.",
  "Planted since your turn: %s": "Planterat sedan din tur: %s",
- "Left open on purpose: %s": "Lämnade öppna med flit: %s"
+ "Left open on purpose: %s": "Lämnade öppna med flit: %s",
+ "Look back": "Titta tillbaka",
+ "Hedge %d of %d": "Häck %d av %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Häck %d gav bort %d fält. En säker häck var öppen.",
+ "One hedge back": "En häck tillbaka",
+ "One hedge on": "En häck framåt",
+ "Play from here": "Spela härifrån",
+ "Practice": "Övning",
+ "Practice games are not counted.": "Övningspartier räknas inte.",
+ "Start a new game?": "Starta ett nytt parti?",
+ "The game on the field is not finished.": "Partiet på spelplanen är inte klart.",
+ "Keep playing": "Spela vidare",
+ "Privacy policy": "Integritetspolicy",
+ "Support": "Kundsupport"
 }

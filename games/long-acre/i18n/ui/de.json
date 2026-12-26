@@ -50,7 +50,6 @@
  "Keep what I have": "Alles behalten",
  "Device language": "Gerätesprache",
  "Play again": "Noch einmal",
- "See the field": "Feld ansehen",
  "How to play": "Spielregeln",
  "Key": "Legende",
  "Why leave a field open?": "Warum ein Feld offen lassen?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Felder, die du absichtlich liegen lassen solltest: %d. Hier bringt das mehr, als sie zu schließen.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Sie gibt absichtlich Felder her, weil das später mehr bringt. Abgegebene Felder: %d.",
  "Planted since your turn: %s": "Seit deinem Zug gepflanzt: %s",
- "Left open on purpose: %s": "Absichtlich offen gelassen: %s"
+ "Left open on purpose: %s": "Absichtlich offen gelassen: %s",
+ "Look back": "Zurückblicken",
+ "Hedge %d of %d": "Hecke %d von %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Hecke %d, abgegebene Felder: %d. Eine sichere Hecke war offen.",
+ "One hedge back": "Eine Hecke zurück",
+ "One hedge on": "Eine Hecke weiter",
+ "Play from here": "Von hier spielen",
+ "Practice": "Übung",
+ "Practice games are not counted.": "Übungsspiele zählen nicht.",
+ "Start a new game?": "Neues Spiel beginnen?",
+ "The game on the field is not finished.": "Das Spiel auf dem Feld ist noch nicht zu Ende.",
+ "Keep playing": "Weiterspielen",
+ "Privacy policy": "Datenschutz",
+ "Support": "Kundenhilfe"
 }

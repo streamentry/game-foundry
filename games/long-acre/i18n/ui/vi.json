@@ -50,7 +50,6 @@
  "Keep what I have": "Giữ như hiện tại",
  "Device language": "Ngôn ngữ thiết bị",
  "Play again": "Chơi lại",
- "See the field": "Xem bàn chơi",
  "How to play": "Cách chơi",
  "Key": "Chú giải",
  "Why leave a field open?": "Sao lại chừa ruộng?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Cố ý chừa số ruộng này: %d. Ở đây làm vậy lợi hơn là khép chúng.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Rào này cố ý nhường ruộng, vì về sau sẽ lợi hơn. Số ruộng nhường: %d.",
  "Planted since your turn: %s": "Trồng sau lượt của bạn: %s",
- "Left open on purpose: %s": "Cố ý chừa lại: %s"
+ "Left open on purpose: %s": "Cố ý chừa lại: %s",
+ "Look back": "Xem lại",
+ "Hedge %d of %d": "Hàng rào %d trên %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Hàng rào %d nhường %d ruộng. Khi đó còn một hàng rào an toàn đang mở.",
+ "One hedge back": "Lùi một hàng rào",
+ "One hedge on": "Tiến một hàng rào",
+ "Play from here": "Chơi tiếp từ đây",
+ "Practice": "Luyện tập",
+ "Practice games are not counted.": "Ván luyện tập không được tính.",
+ "Start a new game?": "Bắt đầu ván mới?",
+ "The game on the field is not finished.": "Ván trên bàn chơi chưa kết thúc.",
+ "Keep playing": "Chơi tiếp",
+ "Privacy policy": "Chính sách quyền riêng tư",
+ "Support": "Hỗ trợ khách hàng"
 }

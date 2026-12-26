@@ -50,7 +50,6 @@
  "Keep what I have": "Marad a mostani",
  "Device language": "Az eszköz nyelve",
  "Play again": "Újra",
- "See the field": "Mutasd a táblát",
  "How to play": "Játékszabály",
  "Key": "Jelek",
  "Why leave a field open?": "Miért hagyjunk nyitva mezőt?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Hagyd ki szándékkal ezeket a mezőket: %d. Itt ez többet ér, mint bezárni őket.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Szándékkal ad át mezőket, mert az később többet hoz. Átadott mezők: %d.",
  "Planted since your turn: %s": "A köröd óta ültetve: %s",
- "Left open on purpose: %s": "Szándékkal nyitva hagyva: %s"
+ "Left open on purpose: %s": "Szándékkal nyitva hagyva: %s",
+ "Look back": "Visszatekintés",
+ "Hedge %d of %d": "Sövény %d / %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "%d. sövény %d mezőt adott át. Egy biztonságos sövény nyitva volt.",
+ "One hedge back": "Egy sövénnyel vissza",
+ "One hedge on": "Egy sövénnyel előre",
+ "Play from here": "Innentől játszom",
+ "Practice": "Gyakorlás",
+ "Practice games are not counted.": "A gyakorló játékok nem számítanak.",
+ "Start a new game?": "Új játékot kezdesz?",
+ "The game on the field is not finished.": "A játék még nincs befejezve.",
+ "Keep playing": "Játszom tovább",
+ "Privacy policy": "Adatvédelmi szabályzat",
+ "Support": "Ügyfélszolgálat"
 }

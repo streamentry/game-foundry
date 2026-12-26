@@ -81,9 +81,23 @@ func _check(scene: Node, loc: String, where: String) -> void:
 			_check_text(c, loc, tag)
 
 
+## True when the font's own face draws all cased letters of the word, or none of them.
+func _one_face(font: Font, word: String) -> bool:
+	var face: Font = font.base_font if font is FontVariation else font
+	var own := {}
+	for i in word.length():
+		if word[i].to_upper() != word[i].to_lower():
+			own[face.has_char(word.unicode_at(i))] = true
+	return own.size() <= 1
+
+
 func _check_text(c: Control, loc: String, tag: String) -> void:
 	var text: String = c.atr(c.get("text"))
 	var font := c.get_theme_font("font")
+	for word in text.replace("\n", " ").split(" ", false):
+		expect(_one_face(font, word), "%s: one typeface draws the word %s" % [tag, word])
+		var plain := word.to_upper() == word.to_lower() or not loc in ["ru", "uk", "bg", "el"]
+		expect(plain or (font as FontVariation).base_font.has_char(word.unicode_at(0)) or word.unicode_at(0) < 0x80, "%s: a bundled face draws %s" % [tag, word])
 	if loc != "en":
 		var bare := text
 		expect(not english.has(bare) or bare in SAME_OK or String(TranslationServer.translate(bare)) == bare, "%s is translated" % tag)

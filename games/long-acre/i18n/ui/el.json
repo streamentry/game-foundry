@@ -50,7 +50,6 @@
  "Keep what I have": "Κράτα τα τωρινά",
  "Device language": "Γλώσσα συσκευής",
  "Play again": "Ξανά",
- "See the field": "Δες το ταμπλό",
  "How to play": "Πώς παίζεται",
  "Key": "Υπόμνημα",
  "Why leave a field open?": "Γιατί να αφήσεις χωράφι ανοιχτό;",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Άφησε επίτηδες αυτά τα χωράφια: %d. Εδώ αυτό αξίζει πιο πολύ από το να τα κλείσεις.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Χαρίζει χωράφια επίτηδες, γιατί έτσι κερδίζεις πιο πολλά μετά. Χωράφια που δίνει: %d.",
  "Planted since your turn: %s": "Φυτεύτηκαν μετά τη σειρά σου: %s",
- "Left open on purpose: %s": "Ανοιχτά επίτηδες: %s"
+ "Left open on purpose: %s": "Ανοιχτά επίτηδες: %s",
+ "Look back": "Ανασκόπηση",
+ "Hedge %d of %d": "Φράχτης %d από %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Φράχτης %d: χαρισμένα χωράφια — %d. Ένας ασφαλής ήταν ανοιχτός.",
+ "One hedge back": "Ένας φράχτης πίσω",
+ "One hedge on": "Ένας φράχτης μπροστά",
+ "Play from here": "Παίξε από εδώ",
+ "Practice": "Εξάσκηση",
+ "Practice games are not counted.": "Τα παιχνίδια εξάσκησης δεν μετρούν.",
+ "Start a new game?": "Να ξεκινήσω νέο παιχνίδι;",
+ "The game on the field is not finished.": "Το παιχνίδι στο χωράφι δεν έχει τελειώσει.",
+ "Keep playing": "Συνέχισε",
+ "Privacy policy": "Πολιτική απορρήτου",
+ "Support": "Βοήθεια πελατών"
 }

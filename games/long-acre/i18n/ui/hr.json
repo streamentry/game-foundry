@@ -50,7 +50,6 @@
  "Keep what I have": "Zadrži sadašnje",
  "Device language": "Jezik uređaja",
  "Play again": "Igraj opet",
- "See the field": "Pogledaj ploču",
  "How to play": "Kako se igra",
  "Key": "Legenda",
  "Why leave a field open?": "Zašto ostaviti polje otvoreno?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Namjerno ostavi ova polja: %d. Ovdje to vrijedi više nego zatvoriti ih.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Namjerno prepušta polja jer se tako kasnije dobiva više. Prepuštena polja: %d.",
  "Planted since your turn: %s": "Posađeno od tvog poteza: %s",
- "Left open on purpose: %s": "Namjerno ostavljena otvorenima: %s"
+ "Left open on purpose: %s": "Namjerno ostavljena otvorenima: %s",
+ "Look back": "Pregledaj",
+ "Hedge %d of %d": "Živica %d od %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Živica %d: prepuštena polja — %d. Sigurna je bila otvorena.",
+ "One hedge back": "Jedna živica natrag",
+ "One hedge on": "Jedna živica naprijed",
+ "Play from here": "Igraj odavde",
+ "Practice": "Vježba",
+ "Practice games are not counted.": "Igre za vježbu se ne broje.",
+ "Start a new game?": "Započeti novu igru?",
+ "The game on the field is not finished.": "Igra na polju nije završena.",
+ "Keep playing": "Nastavi igrati",
+ "Privacy policy": "Politika privatnosti",
+ "Support": "Pomoć korisnicima"
 }

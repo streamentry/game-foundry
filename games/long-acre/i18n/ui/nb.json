@@ -50,7 +50,6 @@
  "Keep what I have": "Behold mitt",
  "Device language": "Enhetens språk",
  "Play again": "Spill igjen",
- "See the field": "Se åkeren",
  "How to play": "Slik spiller du",
  "Key": "Symboler",
  "Why leave a field open?": "Hvorfor la en åker stå åpen?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Åkre du bør la ligge med vilje: %d. Her er det verdt mer enn å lukke dem.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Den gir bort åkre med vilje, for det vinner mer senere. Åkre den gir: %d.",
  "Planted since your turn: %s": "Plantet siden din tur: %s",
- "Left open on purpose: %s": "Latt åpne med vilje: %s"
+ "Left open on purpose: %s": "Latt åpne med vilje: %s",
+ "Look back": "Se tilbake",
+ "Hedge %d of %d": "Hekk %d av %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Hekk %d, åkre gitt bort: %d. En trygg hekk var åpen.",
+ "One hedge back": "Én hekk tilbake",
+ "One hedge on": "Én hekk frem",
+ "Play from here": "Spill herfra",
+ "Practice": "Øving",
+ "Practice games are not counted.": "Øvingsspill telles ikke.",
+ "Start a new game?": "Starte et nytt spill?",
+ "The game on the field is not finished.": "Spillet på brettet er ikke ferdig.",
+ "Keep playing": "Spill videre",
+ "Privacy policy": "Personvernerklæring",
+ "Support": "Kundehjelp"
 }

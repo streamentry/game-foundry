@@ -2296,7 +2296,7 @@ Questions:
 - Where is my progress saved in Long Acre? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
 - Who do I play against in Long Acre? Wren is gentle and sometimes plays without a plan. Bram is steady and never leaves fields on purpose. Maud is sharp and counts lanes. The level never changes by itself.
 - Can two people play on one phone? Yes. Choose Two players, one phone in the menu, then pass the phone between turns.
-- Can I undo a move? Yes. Undo goes back to just before your last hedge, and you can keep pressing it back to your first one. It stops working once the game is over.
+- Can I undo a move or replay a game? Undo goes back to just before your last hedge, as far as your first one, until the game ends. After that, Look back steps through every hedge and points at one that gave fields away while a safe hedge was open, if there was one. Play from here goes on from any point as a practice game that is not counted.
 - Why did the computer not close a field it could have closed? Maud sometimes leaves fields open to keep control of the lanes. The game rings those fields, says so, and explains why when you tap ?.
 - Which languages are the menus and help in? Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed.
 - Can I change how the game looks? Yes. The menu has Larger text, High contrast, Reduce motion and a choice of day or dusk colours, or colours that follow your device.

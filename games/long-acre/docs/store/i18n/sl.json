@@ -1,0 +1,10 @@
+{
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Brez povezave in brez oglasov",
+ "keywords": "pike in kvadratki,škatle,črte,igra na papirju,svinčnik,strategija,za dva,namizna igra",
+ "short_description": "Pike in kvadratki brez povezave. Brez oglasov in ure, potezo lahko razveljavite.",
+ "promotional_text": "Sadite žive meje, zapirajte polja in izvedite, zakaj je računalnik dve pustil odprti.",
+ "description": "Pike in kvadratki kot zemljevid polj. Med dva količka posadite živo mejo. Zaprite četrto stranico in polje je vaše, nato sadite še enkrat. Zmaga več polj.\n\nIgrajte proti trem sosedom: Wren je nežen, Bram je zanesljiv, Maud pa šteje prehode. Ali pa si dva podajata en telefon. Plošče segajo od 4 × 4 do 7 × 7.\n\nNič ni skrito. Vsaka živa meja, ki jo je računalnik posadil po vaši potezi, je označena in oštevilčena. Kadar polja namenoma pusti odprta, jih igra označi in pove, zakaj.\n\nLanes (prehodi) pokaže, koliko polj odda posamezen prehod. Hint (namig) pokaže na živo mejo in jo razloži. Undo (razveljavi) seže vse do vaše prve žive meje.\n\nPo igri gre Look back (pogled nazaj) skozi vse žive meje. Če je katera od vaših oddala polja, čeprav je bilo še kako varno mesto prosto, igra pokaže nanjo in od tam lahko igrate naprej.\n\nDeluje brez povezave, brez oglasov, ure in računa. Vgrajeni so večje besedilo, visok kontrast in videz v mraku. Meniji in pomoč so v 37 jezikih. Slovenščine med njimi še ni.\n\nVaša igra ostane v vaši napravi. Anonimno statistiko uporabe lahko izklopite v meniju.",
+ "release_notes": "Prva izdaja."
+}

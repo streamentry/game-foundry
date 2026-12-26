@@ -50,7 +50,6 @@
  "Keep what I have": "Pidä nykyiset",
  "Device language": "Laitteen kieli",
  "Play again": "Pelaa uudestaan",
- "See the field": "Katso peltoa",
  "How to play": "Peliohje",
  "Key": "Selite",
  "Why leave a field open?": "Miksi jättää pelto auki?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Jätä tahallaan peltoja: %d. Tässä se kannattaa enemmän kuin niiden sulkeminen.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Se antaa peltoja pois tahallaan, koska niin voittaa myöhemmin enemmän. Pois annettavia peltoja: %d.",
  "Planted since your turn: %s": "Istutettu vuorosi jälkeen: %s",
- "Left open on purpose: %s": "Tahallaan auki jätetyt: %s"
+ "Left open on purpose: %s": "Tahallaan auki jätetyt: %s",
+ "Look back": "Kertaa peli",
+ "Hedge %d of %d": "Pensasaita %d / %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Pensasaita %d, annettuja peltoja: %d. Turvallinen oli auki.",
+ "One hedge back": "Yksi pensasaita takaisin",
+ "One hedge on": "Yksi pensasaita eteenpäin",
+ "Play from here": "Pelaa tästä",
+ "Practice": "Harjoitus",
+ "Practice games are not counted.": "Harjoituspelejä ei lasketa.",
+ "Start a new game?": "Aloitetaanko uusi peli?",
+ "The game on the field is not finished.": "Peli on vielä kesken.",
+ "Keep playing": "Jatka peliä",
+ "Privacy policy": "Tietosuojakäytäntö",
+ "Support": "Asiakastuki"
 }

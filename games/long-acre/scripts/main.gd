@@ -20,9 +20,13 @@ const Display = preload("res://scripts/kit/display.gd")
 const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+const LookBack = preload("res://scripts/look_back.gd")
+const Walk = preload("res://scripts/walk.gd")
+const Fit = preload("res://scripts/fit.gd")
+const QaStage = preload("res://scripts/qa_stage.gd")
 
 const STEP := 0.42  # seconds between the computer's hedges
-const RELEASE := 1  # raise with every store release (review request limit)
+const RELEASE := 2  # raise with every store release (review request limit)
 
 var data: Dictionary = {}  # saved settings and records, see save.gd
 var st: Dictionary = {}  # the current game, see rules.gd
@@ -32,6 +36,7 @@ var note := ""
 var warn := ""
 var gift_why := ""
 var hint_why := ""
+var result_pending := false  # over, but the result is not shown yet: the action row keeps its place
 var result_waiting := false  # the game ended while a sheet was open
 var using_keys := false  # a keyboard or controller was used last, so focus should show
 var why_text: String:
@@ -41,6 +46,10 @@ var gift: Array = []  # fields the computer left on purpose
 var hint_edge := -1
 var show_lanes := false
 var instant := false
+var walk: Array = []  # the full log of the finished game while looking back
+var walk_at := -1  # the position being looked at, -1 when not looking back
+var costly_cache := {}
+var costly_known := false
 
 var pal: Dictionary = {}
 var f_title: Font
@@ -66,6 +75,9 @@ var menu_btn: Button
 var undo_btn: Button
 var hint_btn: Button
 var lanes_btn: Button
+var walk_ui: Walk
+var title_label: Label
+var quit_app: Callable  # replaced by tests, so no test really quits
 
 
 func _ready() -> void:
@@ -79,6 +91,8 @@ func _ready() -> void:
 		add_child(auto)
 	Display.watch(self)
 	get_viewport().size_changed.connect(_resized)
+	get_tree().quit_on_go_back = false  # Back closes a sheet first, see _notification
+	quit_app = get_tree().quit
 	_resume()
 
 
@@ -88,6 +102,7 @@ func _adopt(d: Dictionary) -> void:
 	epoch += 1
 	busy = false
 	result_waiting = false
+	_forget_walk()
 	motion.reduced_motion = data["reduced_motion"]
 	show_lanes = data["lanes"]
 	st = R.replay(data["n"], data["first"], data["log"])
@@ -113,8 +128,9 @@ func _resume() -> void:
 		_start_computer()
 
 
+## The whole finished game is saved while looking back, never the position being looked at.
 func persist() -> void:
-	data["log"] = st["log"].duplicate()
+	data["log"] = full_log().duplicate()
 	data["n"] = st["n"]
 	data["first"] = st["first"]
 	data["lanes"] = show_lanes
@@ -126,6 +142,7 @@ func adopt_backup(text: String) -> bool:
 	var d := Save.restore(text)
 	if d.is_empty():
 		return false
+	Save.apply_display(text)
 	_adopt(d)
 	persist()
 	_resume()
@@ -175,6 +192,8 @@ func _fonts() -> void:
 	f_num = Look.font("res://fonts/Arvo-Bold.ttf", 700, {}, {"lnum": 1})
 	f_ui = Look.font("res://fonts/Manrope-Variable.ttf", 500)
 	f_ui_bold = Look.font("res://fonts/Manrope-Variable.ttf", 700)
+	if not I18n.sets_whole_words(f_title, f_ui_bold):
+		f_title = Look.font("res://fonts/Manrope-Variable.ttf", 800)
 	if not I18n.attach_fallbacks([f_ui, f_ui_bold, f_title, f_num]):
 		push_warning("No readable font for %s; showing English" % TranslationServer.get_locale())
 		TranslationServer.set_locale("en")
@@ -244,10 +263,10 @@ func _build_header() -> void:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override("separation", -2)
 	row.add_child(titles)
-	Look.label(titles, "Long Acre", f_title, 26, pal["ink"])
+	title_label = Look.label(titles, "Long Acre", f_num, 26, pal["ink"])
 	title_sub = Look.label(titles, "", f_ui, 16, pal["soft"])
 	help_btn = ghost("?", tr("Help"), 52)
-	help_btn.add_theme_font_override("font", f_title)
+	help_btn.add_theme_font_override("font", f_num)
 	help_btn.add_theme_font_size_override("font_size", 24)
 	help_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_on(help_btn, func() -> void: sheets.open_help())
@@ -291,6 +310,8 @@ func _build_actions() -> void:
 	for b in [undo_btn, hint_btn, lanes_btn]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(b)
+	walk_ui = Walk.new(self)
+	walk_ui.build(row)
 
 
 func _on(b: Button, action: Callable) -> void:
@@ -315,6 +336,7 @@ func _resized() -> void:
 
 func _fit_page() -> void:
 	if scroll != null and margin != null:
+		Fit.apply(self)
 		margin.custom_minimum_size.y = maxf(0.0, scroll.size.y)
 		# After a shrink the scroll bar was judged against the old height and would keep its room.
 		scroll.queue_sort.call_deferred()
@@ -331,18 +353,53 @@ func side_name(side: int) -> String:
 	return tr("You") if side == 0 else opponent()
 
 
+## Over, or looking back at a finished game.
+func is_done() -> bool:
+	return walk_at >= 0 or R.is_over(st)
+
+
+## The whole game: the saved move list, also while looking back.
+func full_log() -> Array:
+	return walk if walk_at >= 0 else st["log"]
+
+
+func full_state() -> Dictionary:
+	return R.replay(st["n"], st["first"], walk) if walk_at >= 0 else st
+
+
+## The position looked at: the hedges planted so far, or all of them.
+func position() -> int:
+	return walk_at if walk_at >= 0 else full_log().size()
+
+
+func costly_hedge() -> Dictionary:
+	if not costly_known:
+		costly_cache = LookBack.costly(full_state(), data["two"])
+		costly_known = true
+	return costly_cache
+
+
+func _forget_walk() -> void:
+	result_pending = false
+	walk = []
+	walk_at = -1
+	costly_known = false
+
+
 func _computers_turn() -> bool:
-	return not data["two"] and st["turn"] == 1 and not R.is_over(st)
+	return not data["two"] and st["turn"] == 1 and not is_done()
 
 
 func my_turn() -> bool:
-	return not busy and not R.is_over(st) and not _computers_turn()
+	return not busy and not is_done() and not _computers_turn()
 
 
 ## Hedges the other side has planted since your last turn. They stay marked for the whole of
 ## your turn, also after you close a field.
 func trail() -> Array:
 	var out: Array = []
+	if walk_at >= 0:
+		return [st["log"][-1]] if not st["log"].is_empty() else out
 	var by: Array = st["by"]
 	var i := by.size() - 1
 	if not busy and not R.is_over(st):
@@ -374,9 +431,12 @@ func new_game() -> void:
 	epoch += 1
 	busy = false
 	result_waiting = false
+	var had_moves := not full_log().is_empty()
 	data["game_no"] = int(data["game_no"]) + 1
-	data["first"] = 1 - int(data["first"]) if not st["log"].is_empty() else int(data["first"])
+	data["first"] = 1 - int(data["first"]) if had_moves else int(data["first"])
 	data["counted"] = false
+	data["practice"] = false
+	_forget_walk()
 	st = R.new_game(data["n"], data["first"])
 	_clear_marks()
 	field.rebuild(st["n"])
@@ -431,7 +491,7 @@ func _coach(won: Array) -> void:
 
 
 func can_undo() -> bool:
-	return not busy and not R.is_over(st) and st["by"].size() > 0 and (data["two"] or 0 in st["by"])
+	return not busy and not is_done() and st["by"].size() > 0 and (data["two"] or 0 in st["by"])
 
 
 ## Back to just before your last hedge, with everything the computer planted after it.
@@ -521,7 +581,7 @@ func _find_gift() -> void:
 	gift = []
 	gift_why = ""
 	note = ""
-	if data["two"] or data["level"] != "sharp" or st["turn"] != 0 or R.is_over(st) or st["by"].is_empty() or st["by"][-1] != 1:
+	if walk_at >= 0 or data["two"] or data["level"] != "sharp" or st["turn"] != 0 or R.is_over(st) or st["by"].is_empty() or st["by"][-1] != 1:
 		return
 	var p := AI.gift_of(st)
 	if p.is_empty():
@@ -539,17 +599,19 @@ func _find_gift() -> void:
 func _finish() -> void:
 	busy = false
 	_clear_marks()
+	costly_known = false
 	if not data["counted"]:
 		data["counted"] = true
 		data["finished"] = int(data["finished"]) + 1
 		data["coach"] = Palette.COACH.size()
-		if not data["two"]:
+		if not data["two"] and not data["practice"]:  # practice games change no record
 			var r: Dictionary = data["records"].get(data["level"], {"played": 0, "won": 0, "tied": 0}).duplicate()
 			r["played"] += 1
 			r["won"] += 1 if R.winner(st) == 0 else 0
 			r["tied"] += 1 if R.winner(st) == -1 else 0
 			data["records"][data["level"]] = r
 		review.record_completion(data["finished"])
+	result_pending = true
 	persist()
 	render()
 	if instant or motion.reduced_motion:
@@ -604,6 +666,8 @@ func result_text() -> String:
 
 
 func status_text() -> String:
+	if walk_at >= 0:
+		return walk_ui.status()
 	if R.is_over(st):
 		return result_text()
 	if busy:
@@ -625,6 +689,8 @@ func render() -> void:
 	if field == null or status == null or not is_inside_tree():
 		return
 	title_sub.text = "%d × %d · %s" % [st["n"], st["n"], tr("Two players") if data["two"] else opponent()]
+	if data["practice"] and not data["two"]:
+		title_sub.text += " · " + tr("Practice")
 	status.text = status_text()
 	for p in plaques:
 		p.refresh()
@@ -633,6 +699,7 @@ func render() -> void:
 	hint_btn.disabled = not my_turn()
 	lanes_btn.icon = Tick.texture(pal["ink"]) if show_lanes else null
 	lanes_btn.accessibility_name = tr("%s, selected") % tr("Lanes") if show_lanes else tr("Lanes")
+	walk_ui.refresh()
 	field.refresh()
 	status.accessibility_description = field.description()
 
@@ -643,88 +710,26 @@ func _notification(what: int) -> void:
 			nudges.scheduler.set_in_session(true)
 			if is_node_ready() and data.get("look") == "auto" and pal != Palette.tokens("auto") and sheet_layer.get_child_count() == 0:
 				rebuild()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			# Android's Back closes the sheet on top; with none open it saves and leaves.
+			# While looking back it returns to the end of the game first.
+			if is_node_ready() and not sheets.back() and not walk_ui.back_to_end():
+				persist()
+				quit_app.call()
 		NOTIFICATION_APPLICATION_PAUSED:
 			nudges.scheduler.set_in_session(false)
 			if is_node_ready() and Nudges.available():
-				nudges.offer(st, data["two"], opponent(), ReviewBridge.local_day_ordinal() + 2)
+				nudges.offer(full_state(), data["two"], opponent(), ReviewBridge.local_day_ordinal() + 2)
 
 
 # ── QA hooks (tests, tools/qa_shot.gd, store capture) ───────────────────────
 func qa_reset(seed_no: int) -> void:
-	instant = true
-	data["coach"] = Palette.COACH.size()
-	data["game_no"] = seed_no
-	data["first"] = 0
-	st = R.new_game(data["n"], 0)
-	new_game()
+	QaStage.reset(self, seed_no)
 
 
-## Plays n of your turns with the steady level's choices.
 func qa_play_moves(count: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3
-	for _i in count:
-		if my_turn():
-			tap_edge(AI.choose(st["n"], st["drawn"], "steady", rng)["edge"])
-
-
-func _qa_until(done: Callable) -> void:
-	for _i in 200:
-		if done.call() or R.is_over(st):
-			return
-		qa_play_moves(1)
+	QaStage.play_moves(self, count)
 
 
 func qa_mode(mode: String) -> void:
-	instant = true
-	data["two"] = false
-	data["n"] = 5
-	data["level"] = "steady"
-	show_lanes = false
-	match mode:
-		"launch":
-			qa_reset(1)
-			data["coach"] = 0
-		"mid":
-			qa_reset(4)
-			qa_play_moves(15)
-		"hint":
-			qa_reset(4)
-			qa_play_moves(9)
-			hint()
-		"lanes", "gift", "why":
-			data["n"] = 6 if mode == "lanes" else 5
-			data["level"] = "sharp"
-			for s in 40:
-				qa_reset(2 + s)
-				_qa_until(func() -> bool: return not gift.is_empty())
-				if not gift.is_empty():
-					break
-			show_lanes = mode == "lanes"
-			if mode == "why":
-				sheets.open_help()
-		"big":
-			data["n"] = 7
-			data["level"] = "sharp"
-			qa_reset(6)
-			qa_play_moves(26)
-		"two":
-			data["two"] = true
-			qa_reset(8)
-			qa_play_moves(30)
-		"win", "lose":
-			data["level"] = "gentle" if mode == "win" else "sharp"
-			for s in 40:
-				qa_reset(3 + s)
-				_qa_until(func() -> bool: return false)
-				if R.winner(st) == (0 if mode == "win" else 1):
-					break
-		"menu":
-			qa_reset(4)
-			qa_play_moves(8)
-			sheets.open_menu()
-		"help":
-			qa_reset(4)
-			sheets.open_help()
-	instant = DisplayServer.get_name() == "headless"
-	render()
+	QaStage.enter(self, mode)

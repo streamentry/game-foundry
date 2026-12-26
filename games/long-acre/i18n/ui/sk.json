@@ -50,7 +50,6 @@
  "Keep what I have": "Nechať, čo mám",
  "Device language": "Jazyk zariadenia",
  "Play again": "Hrať znova",
- "See the field": "Ukázať plochu",
  "How to play": "Ako hrať",
  "Key": "Legenda",
  "Why leave a field open?": "Prečo nechať pole otvorené?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Polia na zámerné ponechanie: %d. Tu sa to oplatí viac ako ich uzavrieť.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Odovzdáva polia naschvál, lebo tým sa neskôr získa viac. Odovzdané polia: %d.",
  "Planted since your turn: %s": "Zasadené po tvojom ťahu: %s",
- "Left open on purpose: %s": "Naschvál nechané otvorené: %s"
+ "Left open on purpose: %s": "Naschvál nechané otvorené: %s",
+ "Look back": "Prejsť späť",
+ "Hedge %d of %d": "Plot %d z %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Plot %d: odovzdané polia — %d. Bezpečný plot bol otvorený.",
+ "One hedge back": "O jeden plot späť",
+ "One hedge on": "O jeden plot vpred",
+ "Play from here": "Hrať odtiaľto",
+ "Practice": "Tréning",
+ "Practice games are not counted.": "Tréningové hry sa nepočítajú.",
+ "Start a new game?": "Začať novú hru?",
+ "The game on the field is not finished.": "Hra na poli ešte neskončila.",
+ "Keep playing": "Hrať ďalej",
+ "Privacy policy": "Zásady ochrany osobných údajov",
+ "Support": "Zákaznícka podpora"
 }

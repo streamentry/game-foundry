@@ -676,5 +676,23 @@
     "text": {
       "path": "games/number-pyramid/fonts/Figtree-Variable.ttf"
     }
+  },
+  "long-acre": {
+    "name": "Long Acre",
+    "tagline": "Dots and Boxes, planted",
+    "icon": "icon-v1.png",
+    "bg": "#1A2A1D",
+    "bg2": "#22381F",
+    "ink": "#F7F3E4",
+    "muted": "#E3DBC2",
+    "accent": "#E3B04B",
+    "photo": "store/assets/long-acre/concepts/header-v1.png",
+    "display": {
+      "path": "games/long-acre/fonts/Arvo-Bold.ttf"
+    },
+    "text": {
+      "path": "games/long-acre/fonts/Manrope-Variable.ttf",
+      "weight": 600
+    }
   }
 }

@@ -50,7 +50,6 @@
  "Keep what I have": "Mevcut kalsın",
  "Device language": "Cihaz dili",
  "Play again": "Yine oyna",
- "See the field": "Tahtayı gör",
  "How to play": "Nasıl oynanır",
  "Key": "Lejant",
  "Why leave a field open?": "Neden bir tarla açık bırakılır?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Bu tarlaları bilerek bırak: %d. Burada bu, onları kapatmaktan daha kazançlı.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Bilerek tarla veriyor, çünkü bu sonra daha çok kazandırır. Verdiği tarla: %d.",
  "Planted since your turn: %s": "Sıranın ardından dikilenler: %s",
- "Left open on purpose: %s": "Bilerek açık bırakılanlar: %s"
+ "Left open on purpose: %s": "Bilerek açık bırakılanlar: %s",
+ "Look back": "Oyunu incele",
+ "Hedge %d of %d": "Çit %d / %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "%d. çit %d tarla verdi. Güvenli bir çit açıktaydı.",
+ "One hedge back": "Bir çit geri",
+ "One hedge on": "Bir çit ileri",
+ "Play from here": "Buradan oyna",
+ "Practice": "Alıştırma",
+ "Practice games are not counted.": "Alıştırma oyunları sayılmaz.",
+ "Start a new game?": "Yeni oyun başlatılsın mı?",
+ "The game on the field is not finished.": "Tarladaki oyun henüz bitmedi.",
+ "Keep playing": "Oyuna devam",
+ "Privacy policy": "Gizlilik politikası",
+ "Support": "Müşteri desteği"
 }
