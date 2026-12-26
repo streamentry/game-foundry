@@ -29,8 +29,9 @@ func _watchdog()->void:
 func _unit()->void:
     var c=Coach.new()
     expect(c.text().begins_with("Step 1 of 3: "),"coach starts at step 1")
-    expect(not c.advance("enter"),"enter before select is ignored")
-    expect(c.step==0 and not c.done,"ignored event leaves the step alone")
+    var typed=Coach.new()
+    expect(typed.advance("enter") and typed.text().begins_with("Step 3 of 3: "),"a number typed at once also moves on: a stone is chosen from the start")
+    expect(not typed.advance("select") and typed.step==2,"an event of an earlier step is ignored")
     expect(c.advance("select"),"select advances step 1 to 2")
     expect(c.step==1 and c.text().begins_with("Step 2 of 3: "),"step 2 text shows")
     expect(not c.advance("select"),"second select at step 2 is ignored")

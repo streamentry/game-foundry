@@ -660,5 +660,21 @@
     "text": {
       "path": "games/reversi-table/fonts/Lato-Regular.ttf"
     }
+  },
+  "number-pyramid": {
+    "name": "Number Pyramid",
+    "tagline": "Add up. Take down.",
+    "icon": "",
+    "bg": "#C3E7FC",
+    "bg2": "#FBF5E8",
+    "ink": "#1D3140",
+    "muted": "#44596A",
+    "accent": "#C99A2E",
+    "display": {
+      "path": "games/number-pyramid/fonts/Arvo-Bold.ttf"
+    },
+    "text": {
+      "path": "games/number-pyramid/fonts/Figtree-Variable.ttf"
+    }
   }
 }

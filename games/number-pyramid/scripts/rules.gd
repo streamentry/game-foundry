@@ -56,15 +56,6 @@ static func complete(level:Dictionary,entries:Array)->bool:
         if int(all[int(p)])!=int(clues(level)[p]):return false
     return true
 
-## Where each upper stone sits, for the feedback text (same wording as hints.gd).
-const PLACES:Dictionary={
-    4:"left stone of the middle row",
-    5:"middle stone of the middle row",
-    6:"right stone of the middle row",
-    7:"left stone of the upper row",
-    8:"right stone of the upper row",
-    9:"top stone",
-}
 ## Bottom stones each upper stone is computed from (see values()).
 const DEPENDS:Dictionary={
     4:[0,1],
@@ -98,12 +89,11 @@ static func _filled(entries:Array,stones:Array)->bool:
         if int(entries[int(i)])==0:return false
     return true
 
-## Names the lowest-position clue that disagrees with the player's stones, or "".
+## What the player's stones make at the lowest printed clue that disagrees with them, or "".
 static func first_mismatch_text(level:Dictionary,entries:Array)->String:
     for item in clue_report(level,entries):
         if str(item["state"])=="mismatch":
-            return _t("The printed %d on the %s: your stones make %d.") % [
-                int(item["printed"]), _t(PLACES[int(item["pos"])]), int(item["computed"])]
+            return _t("Your stones make %d, not %d.") % [int(item["computed"]), int(item["printed"])]
     return ""
 
 ## Translated through the game's string table (QA Z4); English when no table matches.
@@ -115,7 +105,7 @@ static func status(level:Dictionary,entries:Array)->String:
     var filled:int=0
     for n in entries:
         if int(n)>0:filled+=1
-    return _t("Bottom %d/4. Every higher number is the sum of two below.")%filled
+    return _t("%d of 4 bottom stones filled.")%filled
 
 static func count_solutions(level:Dictionary,limit:int=2)->int:
     if not valid_level(level):return 0

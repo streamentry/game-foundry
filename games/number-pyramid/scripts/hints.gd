@@ -1,8 +1,7 @@
 extends RefCounted
 ## Pure hint logic for Number Pyramid (contract in hint_log.gd).
-## Mistakes first: a bottom number that differs from the solution. Otherwise the
-## bottom stone with the fewest numbers still possible, given the numbers already
-## placed and every printed clue, and the printed clue that narrows it most.
+## Mistakes first: a bottom number that differs from the solution. Otherwise the bottom stone
+## that the fewest printed clues settle, together with exactly those clues.
 
 const Rules = preload("res://scripts/rules.gd")
 
@@ -13,16 +12,6 @@ const WEIGHTS: Array = [
     [1, 2, 1, 0], [0, 1, 2, 1],
     [1, 3, 3, 1],
 ]
-## Where each upper stone sits, for the nudge text.
-const PLACES: Dictionary = {
-    4: "left stone of the middle row",
-    5: "middle stone of the middle row",
-    6: "right stone of the middle row",
-    7: "left stone of the upper row",
-    8: "right stone of the upper row",
-    9: "top stone",
-}
-
 
 static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dictionary:
     for i in range(4):
@@ -36,40 +25,44 @@ static func next_hint(level: Dictionary, entries: Array, solution: Array) -> Dic
             unknown.append(i)
     if unknown.is_empty():
         return {"kind": "none", "cells": [], "area": [], "text": _t("Every bottom number is in place.")}
-    var clues: Dictionary = Rules.clues(level)
-    var everything: Dictionary = _possible(entries, unknown, clues)
-    var target := -1
-    var target_count := 1 << 30
-    for i in unknown:
-        var count: int = everything[int(i)].size()
-        if count < target_count:
-            target = int(i)
-            target_count = count
-    var clue := -1
-    var clue_count := 1 << 30
-    for p in clues:
-        if int(p) < 4:
-            continue
-        var narrowed: int = _possible(entries, unknown, {int(p): int(clues[p])})[target].size()
-        if narrowed < clue_count:
-            clue = int(p)
-            clue_count = narrowed
+    var found := _deciding(entries, unknown, Rules.clues(level))
+    var target: int = found["stone"]
     var number := target + 1
     var value := int(solution[target])
-    var text := ""
-    var area: Array = [target]
-    if clue < 0:
-        text = _t("Look at bottom stone %d, the one with the fewest numbers still open. Tap Hint again to see it.") % number
-    elif target_count == 1:
-        text = _t("Look at the printed clues, starting with the %d on the %s: with the stones you have, bottom stone %d can only be one number. Tap Hint again to see it.") % [
-            int(clues[clue]), _t(PLACES[clue]), number]
-        area = [clue, target]
-    else:
-        text = _t("Look at the %d on the %s: with the stones you have, bottom stone %d has %d possible numbers. Tap Hint again to see it.") % [
-            int(clues[clue]), _t(PLACES[clue]), number, target_count]
-        area = [clue, target]
+    var area: Array = found["clues"].duplicate()
+    area.append(target)
+    var text := _t("Look at the lit stones. With the stones you have, bottom stone %d can only be one number.") % number
     return {"kind": "reveal", "cells": [target], "value": value, "area": area,
         "text": text, "reveal_text": _t("Bottom stone %d is %d.") % [number, value]}
+
+
+## The open bottom stone that the fewest printed clues settle, and those clues. Every board has one
+## solution, so all its clues together always settle every stone.
+static func _deciding(entries: Array, unknown: Array, clues: Dictionary) -> Dictionary:
+    var upper: Array = clues.keys().filter(func(p: Variant) -> bool: return int(p) >= 4)
+    upper.sort()
+    var fitting: Dictionary = {}
+    for p in upper:
+        fitting[p] = _fillings(entries, unknown, {int(p): int(clues[p])})
+    for size in range(1, upper.size() + 1):
+        for group in _groups(upper, size, 0):
+            var left: Array = fitting[group[0]].filter(func(digits: Array) -> bool:
+                return group.all(func(p: Variant) -> bool: return _fits(digits, {int(p): int(clues[p])})))
+            for stone in unknown:
+                if left.all(func(digits: Array) -> bool: return digits[int(stone)] == left[0][int(stone)]):
+                    return {"stone": int(stone), "clues": group}
+    return {"stone": int(unknown[0]), "clues": upper}
+
+
+## Every way to pick `size` items of `items`, in order.
+static func _groups(items: Array, size: int, from: int) -> Array:
+    if size == 0:
+        return [[]]
+    var out: Array = []
+    for i in range(from, items.size() - size + 1):
+        for rest in _groups(items, size - 1, i + 1):
+            out.append([items[i]] + rest)
+    return out
 
 
 ## Translated through the game's string table (QA Z4); English when no table matches.
@@ -77,29 +70,25 @@ static func _t(text: String) -> String:
     return str(TranslationServer.translate(text))
 
 
-## Every number each unknown bottom stone can take, given the numbers already
-## placed and the printed clues in `clue_set` (stone position -> sum).
-static func _possible(entries: Array, unknown: Array, clue_set: Dictionary) -> Dictionary:
-    var found: Dictionary = {}
-    for i in unknown:
-        found[int(i)] = {}
+## Every way to fill the open bottom stones that fits the clues in `clue_set`.
+static func _fillings(entries: Array, unknown: Array, clue_set: Dictionary) -> Array:
     var digits: Array = []
     for i in range(4):
         digits.append(int(entries[i]))
-    _search(0, unknown, digits, clue_set, found)
-    return found
+    var out: Array = []
+    _search(0, unknown, digits, clue_set, out)
+    return out
 
 
-static func _search(depth: int, unknown: Array, digits: Array, clue_set: Dictionary, found: Dictionary) -> void:
+static func _search(depth: int, unknown: Array, digits: Array, clue_set: Dictionary, out: Array) -> void:
     if depth == unknown.size():
         if _fits(digits, clue_set):
-            for i in unknown:
-                found[int(i)][int(digits[int(i)])] = true
+            out.append(digits.duplicate())
         return
     var pos := int(unknown[depth])
     for digit in range(1, 10):
         digits[pos] = digit
-        _search(depth + 1, unknown, digits, clue_set, found)
+        _search(depth + 1, unknown, digits, clue_set, out)
     digits[pos] = 0
 
 

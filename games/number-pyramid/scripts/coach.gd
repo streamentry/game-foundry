@@ -14,7 +14,7 @@ func advance(event:String)->bool:
     if step==0 and event=="select":
         step=1
         return true
-    if step==1 and event=="enter":
+    if event=="enter" and step<2:   # a stone is chosen from the start, so a number may come first
         step=2
         return true
     return false

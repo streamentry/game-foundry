@@ -1,8 +1,8 @@
 {
   "lang": "hu",
   "status": "machine translation — native review pending",
-  "subtitle": "Összegezz a csúcsig",
-  "keywords": "összeg,összeadás,matek,aritmetika,kövek,logika,számjegyek,rács,rejtvény",
-  "short_description": "Rakd össze a felső köveket néhány szétszórt támpontból.",
-  "description": "Találd meg az 1-től 9-ig terjedő négy számjegyet a piramis alsó sorában. A felette lévő hat kő mindig a két alatta lévő kő összegével egyenlő, néhány rögzített címke pedig segít.\n\nVálassz egy alsó követ, és írj be egy számjegyet; a felette lévő kövek a haladás közben mutatják az összegeket.\n\n200 eredeti tábla van, és mindegyiket az előző megoldása nyitja meg. A visszavonás és az újrakezdés mindig elérhető, nincs időzítő, a haladás pedig ezen az eszközön mentődik. Offline is játszható. Nincs reklám, nincs fiók. Névtelen használati statisztikát küld, amely a Beállításokban kikapcsolható."
+  "subtitle": "Adj össze, és juss a csúcsra",
+  "keywords": "matematika,kivonás,számtan,logika,rejtvény,offline,felnőtt,agy,kövek,számjegyek,nyugodt",
+  "short_description": "Építsd újra a számpiramist néhány szétszórt adott szám alapján.",
+  "description": "Építs újra piramisokat mészkőtömbökből egy napsütötte kőbánya-teraszon. Minden kő a közvetlenül alatta lévő két kő összege. Néhány szám már be van vésve. Találd meg a többit.\n\nKEZDD KICSIBEN\n200 piramis, alul négy kővel. Válassz egy követ, válassz egy számot, és a fölötte lévő kövek összeadódnak, ahogy haladsz. Minden bevésett adott szám megmutatja, hogy egyezik-e.\n\nAZUTÁN ÉPÍTS NAGYOT\n60 nagy piramis, öt vagy hat kő széles, ahol minden kőre írsz. Adj össze felfelé, vonj ki lefelé, és tanuld meg a középső trükköt. Mindegyik befejezhető, egyszerre egy biztos lépéssel. Találgatás nélkül.\n\nNÉZD, AHOGY MEGTELIK A KŐBÁNYA\nTíz rejtvény alkot egy fejezetet, és minden fejezet saját piramis. Minden megoldott rejtvény egy aranykövet rak bele. Koppints bármelyik nyitott kőre, hogy újra játszd.\n\n• Minden piramisnak pontosan egy megoldása van\n• A tippek megvilágítják a nézendő köveket, a nagy piramisoknál pedig megmutatják az összeget\n• A szabályok, minden jelölés kulcsa és az utolsó tipp indoka a ? gomb mögött vannak\n• Visszavonás és Újrakezdés bármikor, időzítő nélkül\n• Naponta egy közös piramis\n• Nagyobb szöveg, Nagy kontraszt és Kevesebb mozgás\n• 37 nyelv a játékban\n• Internet nélkül is játszható, a haladás az eszközön mentődik\n\nNincs hirdetés, nincs vásárlás és nincs fiók. Anonim használati statisztikákat küld, amelyeket a Menüben kikapcsolhatsz."
 }

@@ -828,5 +828,39 @@
    "menu",
    "Three neighbours, 37 languages"
   ]
+ ],
+ "number-pyramid": [
+  [
+   "big_six",
+   "Fill the whole pyramid"
+  ],
+  [
+   "mid",
+   "Start with four stones"
+  ],
+  [
+   "big_hint",
+   "Hints that light the way"
+  ],
+  [
+   "big_wrong",
+   "See which sum is off"
+  ],
+  [
+   "big_solved",
+   "Every sum right, all gold"
+  ],
+  [
+   "map",
+   "Every win lays a golden stone"
+  ],
+  [
+   "help_big",
+   "Learn the middle trick"
+  ],
+  [
+   "large",
+   "Larger text, higher contrast"
+  ]
  ]
 }

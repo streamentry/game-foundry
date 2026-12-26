@@ -1,8 +1,8 @@
 {
   "lang": "sk",
   "status": "machine translation — native review pending",
-  "subtitle": "Sčítajte cestu k vrcholu",
-  "keywords": "súčty,sčítanie,matematika,aritmetika,kamene,logika,číslice,mriežka",
-  "short_description": "Obnovte pyramídu čísel z pár roztrúsených nápoved.",
-  "description": "Nájdite štyri číslice od 1 do 9 pozdĺž spodku pyramídy. Každý zo šiestich kameňov nad nimi sa rovná súčtu dvoch kameňov priamo pod ním a niekoľko popisov je pevne zadaných ako nápoveda.\n\nVyberte spodný kameň a zadajte číslicu; kamene nad ním ukazujú svoje súčty, ako postupujete.\n\n200 pôvodných hracích plôch, pričom každú ďalšiu odomknete vyriešením predchádzajúcej. Tlačidlá Späť a Začať znova sú vždy k dispozícii, časovač tu nie je a váš postup sa ukladá v tomto zariadení. Hrá sa offline. Bez reklám, bez účtu. Odosiela anonymné štatistiky používania, ktoré sa dajú vypnúť v Nastaveniach."
+  "subtitle": "Sčítaj, odčítaj, bez reklám",
+  "keywords": "matematika,sčítanie,odčítanie,logika,hlavolam,offline,kamene,čísla,pokoj,mozog",
+  "short_description": "Doplň pyramídu sčítaním a odčítaním. 260 hádaniek, offline, bez reklám.",
+  "description": "Stavaj znova pyramídy z vápencových kvádrov na slnečnej lomovej rímse. Každý kameň je súčtom dvoch kameňov priamo pod ním. Niekoľko čísel je už vytesaných. Nájdi zvyšok.\n\nZAČNI MALO\n200 pyramíd so štyrmi kameňmi dole. Vyber kameň, vyber číslo a kamene nad ním sa sčítavajú, ako postupuješ. Každé vytesané vodítko ukazuje, či sedí.\n\nPOTOM STAVAJ VEĽKO\n60 veľkých pyramíd, päť alebo šesť kameňov na šírku, kde píšeš na každý kameň. Sčítavaj smerom nahor, odčítavaj smerom nadol a nauč sa trik so stredom. Každú možno dokončiť jeden istý krok po druhom. Žiadne hádanie.\n\nSLEDUJ, AKO SA LOM PLNÍ\nDesať hádaniek tvorí kapitolu a každá kapitola je vlastná pyramída. Každá vyriešená hádanka do nej položí zlatý kameň. Klepni na ľubovoľný otvorený kameň a hádanku zahraj znova.\n\n• Každá pyramída má presne jedno riešenie\n• Nápovedy osvetlia kamene na pozretie a na veľkých pyramídach ukazujú aj súčet\n• Pravidlá, legenda všetkých značiek a dôvod poslednej nápovedy sú za tlačidlom ?\n• Vrátiť a Začať znova kedykoľvek, bez časomiery\n• Jedna zdieľaná pyramída denne\n• Väčší text, Vysoký kontrast a Obmedziť pohyb\n• 37 jazykov v hre\n• Hrá offline, postup sa ukladá v zariadení\n\nBez reklám, bez nákupov a bez účtu. Odosiela anonymné štatistiky používania, ktoré možno vypnúť v Menu."
 }

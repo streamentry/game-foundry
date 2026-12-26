@@ -114,12 +114,14 @@ func _run() -> void:
 	expect(input_count == 4 - bottom_clues, "bottom stones not printed are input stones")
 	expect(sum_count + clue_count + input_count == 10, "every stone has exactly one kind")
 
-	var key: Label = app.key_label
-	expect(key != null, "key label exists")
-	if key != null:
-		expect(key.is_visible_in_tree(), "key label is visible")
-		expect(key.get_theme_font_size("font_size") >= 16, "key label is at least 16 px")
-		expect(key.text.contains("Carved stones are printed clues"), "key label names the carved clues")
+	# The key to the marks is behind "?", one tap away.
+	app.help_button.pressed.emit()
+	await process_frame
+	var words: Array = app.help.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree())
+	expect(words.any(func(l: Label) -> bool: return l.text.contains("A clue. It never changes.")), "the ? sheet names the carved clues")
+	for l in words:
+		expect((l as Label).get_theme_font_size("font_size") >= 16, "help text is at least 16 px")
+	app.help.close()
 
 	# High contrast reaches the painted stones: 7:1 on every solid stone.
 	Display.set_high_contrast(true)

@@ -1,8 +1,8 @@
 {
   "lang": "sv",
   "status": "machine translation — native review pending",
-  "subtitle": "Addera dig till toppen",
-  "keywords": "summor,addition,matte,räkning,stenar,logik,siffror,rutnät",
-  "short_description": "Bygg upp en pyramid av tal utifrån några spridda ledtrådar.",
-  "description": "Hitta de fyra siffrorna 1 till 9 längs pyramidens botten. Varje av de sex stenarna ovanför är lika med summan av de två som ligger direkt under, och några ledtrådsetiketter är fasta för att guida dig.\n\nVälj en bottensten och skriv en siffra; stenarna ovanför visar sina summor när du spelar.\n\n200 originala banor; varje bana låser upp nästa när den är löst. Ångra och Starta om finns alltid tillgängliga, det finns ingen timer, och dina framsteg sparas på den här enheten. Fungerar offline. Ingen reklam, inget konto. Skickar anonym användningsstatistik, som kan stängas av under Inställningar."
+  "subtitle": "Addera, dra av, reklamfritt",
+  "keywords": "matematik,addition,subtraktion,räkna,logik,pussel,offline,vuxna,huvudräkning,stenar,siffror,lugn",
+  "short_description": "Fyll pyramiden med plus och minus. 260 pussel, offline, reklamfritt.",
+  "description": "Bygg upp pyramider av kalkstensblock på en solig stenbrottskant. Varje sten är summan av de två stenar som ligger direkt under. Några siffror är redan inhuggna. Hitta resten.\n\nBÖRJA SMÅTT\n200 pyramider med fyra stenar längst ner. Välj en sten, välj en siffra, och stenarna ovanför adderas allt eftersom du går uppåt. Varje inhuggen ledtråd visar om den stämmer.\n\nBYGG SEDAN STORT\n60 stora pyramider, fem eller sex stenar breda, där du skriver på varje sten. Addera på väg upp, subtrahera på väg ner och lär dig mittentrycket. Varje pyramid kan lösas ett säkert steg i taget. Inga gissningar.\n\nSE STENBROTTET FYLLAS\nTio pussel bildar ett kapitel, och varje kapitel är en egen pyramid. Varje pussel du löser lägger en gyllene sten i den. Tryck på en öppen sten för att spela den igen.\n\n• Varje pyramid har exakt en lösning\n• Tips lyser upp de stenar du ska titta på, och på stora pyramider visar de summan\n• Reglerna, en förklaring av varje märke och skälet till det senaste tipset finns bakom ?-knappen\n• Ångra och Börja om när som helst, och ingen timer\n• En delad pyramid varje dag\n• Större text, Hög kontrast och Minska rörelser\n• 37 språk i spelet\n• Spelas offline, och framstegen sparas på din enhet\n\nInga annonser, inga köp och inget konto. Skickar anonym användarstatistik, som du kan stänga av i menyn."
 }

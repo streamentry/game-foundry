@@ -1,8 +1,8 @@
 {
   "lang": "tr",
   "status": "machine translation — native review pending",
-  "subtitle": "En tepeye doğru topla",
-  "keywords": "toplam,toplama,matematik,taş,mantık,rakamlar,ızgara",
-  "short_description": "Birkaç dağınık ipucundan bir sayı piramidini yeniden kur.",
-  "description": "Bir piramidin tabanı boyunca 1 ile 9 arasındaki dört rakamı bul. Tabanın üstündeki altı taşın her biri, hemen altındaki iki taşın toplamına eşittir ve yol göstermesi için bazı ipucu etiketleri sabittir.\n\nTabandaki bir taşı seç ve bir rakam gir; üstteki taşlar ilerledikçe toplamlarını gösterir.\n\nHer biri bitirildiğinde bir sonrakini açan 200 özgün tahta. Geri Al ve Yeniden Başlat her zaman kullanılabilir, zamanlayıcı yoktur ve ilerlemeniz bu cihazda kaydedilir. Çevrimdışı oynanır. Reklam yok, hesap yok. Anonim kullanım istatistikleri gönderir; bunu Ayarlar'dan kapatabilirsiniz."
+  "subtitle": "Topla, çıkar, reklamsız",
+  "keywords": "matematik,toplama,çıkarma,mantık,bulmaca,offline,taşlar,sayılar,zeka,sakin",
+  "short_description": "Toplama ve çıkarmayla piramidi tamamla. 260 bulmaca, offline, reklamsız.",
+  "description": "Güneşli bir taş ocağı çıkıntısında kireçtaşı bloklarından piramitleri yeniden kur. Her taş, hemen altındaki iki taşın toplamıdır. Birkaç sayı zaten oyulmuş. Gerisini bul.\n\nKÜÇÜK BAŞLA\nAltında dört taş olan 200 piramit. Bir taş seç, bir sayı seç; ilerledikçe üstteki taşlar toplanır. Oyulmuş her ipucu, uyup uymadığını gösterir.\n\nSONRA BÜYÜK KUR\nBeş veya altı taş genişliğinde, her taşa yazdığın 60 büyük piramit. Yukarı çıkarken topla, aşağı inerken çıkar ve orta numarasını öğren. Her biri adım adım, emin adımlarla tamamlanabilir. Tahmin yok.\n\nTAŞ OCAĞININ DOLUŞUNU İZLE\nOn bulmaca bir bölüm oluşturur ve her bölüm kendi piramidi olur. Çözdüğün her bulmaca oraya altın bir taş koyar. Yeniden oynamak için açık herhangi bir taşa dokun.\n\n• Her piramidin tam bir çözümü vardır\n• İpuçları bakılacak taşları vurgular; büyük piramitlerde toplamı da gösterir\n• Kurallar, tüm işaretlerin açıklaması ve son ipucunun nedeni ? düğmesinin arkasındadır\n• Geri al ve Baştan başla her zaman kullanılabilir; süre yoktur\n• Her gün bir ortak piramit\n• Büyük yazı, Yüksek kontrast ve Hareketi azalt\n• Oyunda 37 dil\n• Çevrimdışı çalışır, ilerleme cihazında kaydedilir\n\nReklam, satın alma ve hesap yok. Kapatılabilen anonim kullanım istatistikleri gönderir; Menü'den kapatabilirsin."
 }
