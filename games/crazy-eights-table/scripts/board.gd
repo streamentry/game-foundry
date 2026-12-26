@@ -273,13 +273,14 @@ func _place_table(w: float, y: float, st: Dictionary, pcw: float, pch: float) ->
 	var x_disc: float = x_stock + pcw + 14.0
 	var x_badge: float = x_disc + pcw + 14.0
 	var stock_n: int = (st["stock"] as Array).size()
-	var must_draw: bool = host.my_turn() and R.can_draw(st, 0)
-	stock_card.visible = stock_n > 0
+	var must_draw: bool = host.my_turn() and R.must_draw(st, 0)
+	var may_draw: bool = host.my_turn() and R.can_draw(st, 0)
+	stock_card.visible = stock_n > 0 or may_draw  # empty but refillable: it is still the way to draw
 	_geo(stock_card, Vector2(x_stock, y), Vector2(pcw, pch))
 	stock_card.pivot_offset = Vector2(pcw, pch) / 2.0
 	stock_card.lifted = must_draw or host.hint_kind == "stock"
 	stock_card.badge = "Try" if host.hint_kind == "stock" else ""
-	stock_card.accessibility_name = "Stock, %d cards. Tap to draw" % stock_n if must_draw else "Stock, %d cards" % stock_n
+	stock_card.accessibility_name = "Stock, %d cards. Tap to draw" % stock_n if may_draw else "Stock, %d cards" % stock_n
 	_label_at(stock_count, Vector2(x0, y + pch / 2.0 - 18.0), Vector2(40, 36))
 	stock_count.text = str(stock_n)
 	stock_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

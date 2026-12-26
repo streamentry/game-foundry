@@ -1,10 +1,10 @@
 {
-  "lang": "ro",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, fără reclame",
-  "keywords": "opt,8s,crazy8,carti,joc de carti,clasic,calculator,doi,sari,inversare,familie,solo",
-  "short_description": "Crazy 8s offline, contra calculatorului. Fără reclame și fără cronometru.",
-  "description": "Joacă Crazy Eights (Crazy 8s) clasic, împotriva a unu până la trei jucători de calculator, offline, fără reclame, fără cronometru și fără cont.\n\nPotrivește culoarea sau rangul, joacă un 8 ca să alegi culoarea și fii primul care își golește mâna. Scorul cel mai mic la 100 de puncte câștigă, sau joacă o singură mână pe rând.\n\n• Cărți de acțiune opționale: un 2 îl face pe următorul jucător să tragă două cărți și să piardă o tură, o damă sare peste următorul jucător, iar un as inversează sensul jocului. Regulile clasice rămân implicite\n• Regulă a casei: trage o carte, apoi pasează, în loc să tragi până poți juca\n• Sugestiile arată cartea și spun de ce; atinge ? ca să citești motivul\n• Anulare nelimitată pentru tragerile tale și pentru 8-ul tău\n• Jucători de calculator corecți: văd doar propriile cărți și teancul, iar fiecare împărțire vine din numărul lor de mână\n• Cărți mari, cu costume opționale în patru culori, contrast ridicat și text mai mare\n• Jocul se salvează după fiecare mutare\n\nFără conturi, achiziții sau urmărire. Jocul se salvează pe dispozitivul tău. Textul jocului este în engleză.",
-  "promotional_text": "Nou: cărți de acțiune opționale. Un 2 face următorul jucător să tragă două, o damă sare, iar un as inversează sensul. Fără reclame, fără cronometru.",
-  "release_notes": "Regulă nouă a casei: cărți de acțiune. Un 2 face următorul jucător să tragă două și să piardă o tură, o damă sare peste următorul jucător, iar un as inversează sensul jocului. Activează-le din meniu; regulile clasice rămân implicite. O săgeată pe masă arată în ce sens merge jocul."
+ "lang": "ro",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, fără reclame",
+ "keywords": "opt,8s,crazy8,carti,joc de carti,clasic,calculator,doi,sari,inversare,familie,solo",
+ "short_description": "Crazy 8s offline, contra calculatorului. Fără reclame și fără cronometru.",
+ "description": "Joacă Crazy Eights (Crazy 8s) clasic, împotriva a unu până la trei jucători de calculator, offline, fără reclame, fără cronometru și fără cont.\n\nPotrivește culoarea sau rangul, joacă un 8 ca să alegi culoarea și fii primul care își golește mâna. Scorul cel mai mic la 100 de puncte câștigă, sau joacă o singură mână pe rând.\n\n• Cărți de acțiune opționale: un 2 îl face pe următorul jucător să tragă două cărți și să piardă o tură, o damă sare peste următorul jucător, iar un as inversează sensul jocului. Regulile clasice rămân implicite\n• Trage o carte chiar dacă poți juca, ca să păstrezi un 8\n• Regulă a casei: trage o carte, apoi pasează, în loc să tragi până poți juca\n• Sugestiile arată cartea și spun de ce; atinge ? ca să citești motivul\n• Anulare nelimitată pentru tragerile tale și pentru 8-ul tău\n• Jucători de calculator corecți: văd doar propriile cărți și teancul, iar fiecare împărțire vine din numărul lor de mână\n• Cărți mari, cu costume opționale în patru culori, contrast ridicat și text mai mare\n• Jocul se salvează după fiecare mutare\n\nFără conturi, achiziții sau urmărire. Jocul se salvează pe dispozitivul tău. Textul jocului este în engleză.",
+ "promotional_text": "Nou: trage o carte chiar dacă poți juca, ca să păstrezi un 8.",
+ "release_notes": "Nou: trage o carte chiar dacă poți juca, ca să păstrezi un 8.\nRemediat: simboluri lipsă pe cărți și mâini care se terminau prea devreme."
 }

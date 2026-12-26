@@ -1,10 +1,10 @@
 {
-  "lang": "ca",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, sense anuncis",
-  "keywords": "8s,vuit bojos,mau mau,clàssic,contra ordinador,robar dues,saltar,invertir",
-  "short_description": "Crazy 8s contra l'ordinador, cartes d'acció. Sense anuncis ni temporitzador.",
-  "description": "Juga al clàssic Crazy 8s contra un a tres jugadors controlats per l'ordinador, sense connexió, sense anuncis, sense temporitzador i sense compte.\n\nCombina per pal o valor, juga un 8 per triar el pal i sigues el primer a buidar la mà. La puntuació més baixa guanya en arribar a 100, o juga una mà cada vegada.\n\n• Cartes d'acció opcionals: un 2 fa que el següent jugador robi dues cartes i perdi el torn, una reina salta el següent jugador, un as inverteix el sentit del joc. Les regles clàssiques són les predeterminades\n• Regla de casa: roba una carta i passa, en lloc de robar fins que puguis jugar\n• Les pistes mostren la carta i expliquen per què; toca ? per llegir el motiu\n• Desfer il·limitat per a les teves robades i el teu 8\n• Jugadors d'ordinador justos: només veuen les seves cartes i la pila, i cada repartiment ve del seu número de mà\n• Cartes grans amb símbols opcionals de quatre colors, alt contrast i text més gran\n• La partida es desa després de cada jugada\n\nSense comptes, compres ni seguiment. La teva partida es desa al teu dispositiu. El text del joc és en anglès.",
-  "promotional_text": "Novetat: cartes d'acció opcionals. Un 2 fa robar dues cartes, una reina salta i un as inverteix el sentit. Sense anuncis ni temporitzador.",
-  "release_notes": "Nova regla de casa: cartes d'acció. Un 2 fa que el següent jugador robi dues cartes i perdi el torn, una reina salta el següent jugador i un as inverteix el sentit del joc. Activa-la al menú; les regles clàssiques continuen per defecte. Una fletxa a la taula indica cap a on va el joc."
+ "lang": "ca",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, sense anuncis",
+ "keywords": "8s,vuit bojos,mau mau,clàssic,contra ordinador,robar dues,saltar,invertir",
+ "short_description": "Crazy 8s contra l'ordinador, cartes d'acció. Sense anuncis ni temporitzador.",
+ "description": "Juga al clàssic Crazy 8s contra un a tres jugadors controlats per l'ordinador, sense connexió, sense anuncis, sense temporitzador i sense compte.\n\nCombina per pal o valor, juga un 8 per triar el pal i sigues el primer a buidar la mà. La puntuació més baixa guanya en arribar a 100, o juga una mà cada vegada.\n\n• Cartes d'acció opcionals: un 2 fa que el següent jugador robi dues cartes i perdi el torn, una reina salta el següent jugador, un as inverteix el sentit del joc. Les regles clàssiques són les predeterminades\n• Roba una carta encara que puguis jugar, per guardar un 8\n• Regla de casa: roba una carta i passa, en lloc de robar fins que puguis jugar\n• Les pistes mostren la carta i expliquen per què; toca ? per llegir el motiu\n• Desfer il·limitat per a les teves robades i el teu 8\n• Jugadors d'ordinador justos: només veuen les seves cartes i la pila, i cada repartiment ve del seu número de mà\n• Cartes grans amb símbols opcionals de quatre colors, alt contrast i text més gran\n• La partida es desa després de cada jugada\n\nSense comptes, compres ni seguiment. La teva partida es desa al teu dispositiu. El text del joc és en anglès.",
+ "promotional_text": "Novetat: roba una carta encara que puguis jugar, per guardar un 8.",
+ "release_notes": "Novetat: roba una carta encara que puguis jugar, per guardar un 8.\nCorregit: pals que faltaven a les cartes i mans que acabaven massa aviat."
 }

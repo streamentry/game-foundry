@@ -1,10 +1,10 @@
 {
-  "lang": "tr",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, reklamsız",
-  "keywords": "çılgın sekizler,8s,crazy8,kağıt oyunu,klasik,bilgisayar,iki,atla,ters,aile",
-  "short_description": "Bilgisayara karşı çevrimdışı Crazy 8s. Reklam ya da zamanlayıcı yok.",
-  "description": "Klasik Çılgın Sekizler (Crazy 8s) oyununu bir ila üç bilgisayar oyuncusuna karşı çevrimdışı oynayın; reklam, zamanlayıcı ve hesap yok.\n\nRenk ya da değeri eşleştirin, rengi seçmek için bir 8 oynayın ve elinizi ilk boşaltan olun. 100 puana ulaşıldığında en düşük puan kazanır, ya da her seferinde tek el oynayın.\n\n• İsteğe bağlı aksiyon kartları: bir 2, sıradaki oyuncunun iki kart çekip bir turu kaçırmasını sağlar; bir kız sıradaki oyuncuyu atlatır; bir as oyun yönünü değiştirir. Klasik kurallar varsayılan olarak kalır\n• Ev kuralı: oynayabilene kadar çekmek yerine bir kart çekin ve pas geçin\n• İpuçları kartı gösterir ve nedenini açıklar; nedeni okumak için ? simgesine dokunun\n• Çekişleriniz ve 8'iniz için sınırsız geri alma\n• Adil bilgisayar oyuncuları: yalnızca kendi kartlarını ve desteyi görürler; her dağıtım kendi el numaralarından gelir\n• İsteğe bağlı dört renkli semboller, yüksek kontrast ve büyük yazıyla büyük kartlar\n• Oyun her hamleden sonra kaydedilir\n\nHesap, satın alma ya da izleme yok. Oyununuz cihazınızda kaydedilir. Oyun metni İngilizcedir.",
-  "promotional_text": "Yeni: isteğe bağlı aksiyon kartları. Bir 2 sıradaki oyuncuya iki kart çektirir, kız atlatır, as yönü değiştirir. Reklam yok, zamanlayıcı yok.",
-  "release_notes": "Yeni ev kuralı: aksiyon kartları. Bir 2 sıradaki oyuncuya iki kart çektirir ve bir turunu kaçırtır, kız sıradaki oyuncuyu atlatır, as oyun yönünü değiştirir. Menüden açın; klasik kurallar varsayılan olarak kalır. Masadaki ok oyunun hangi yöne gittiğini gösterir."
+ "lang": "tr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, reklamsız",
+ "keywords": "çılgın sekizler,8s,crazy8,kağıt oyunu,klasik,bilgisayar,iki,atla,ters,aile",
+ "short_description": "Bilgisayara karşı çevrimdışı Crazy 8s. Reklam ya da zamanlayıcı yok.",
+ "description": "Klasik Çılgın Sekizler (Crazy 8s) oyununu bir ila üç bilgisayar oyuncusuna karşı çevrimdışı oynayın; reklam, zamanlayıcı ve hesap yok.\n\nRenk ya da değeri eşleştirin, rengi seçmek için bir 8 oynayın ve elinizi ilk boşaltan olun. 100 puana ulaşıldığında en düşük puan kazanır, ya da her seferinde tek el oynayın.\n\n• İsteğe bağlı aksiyon kartları: bir 2, sıradaki oyuncunun iki kart çekip bir turu kaçırmasını sağlar; bir kız sıradaki oyuncuyu atlatır; bir as oyun yönünü değiştirir. Klasik kurallar varsayılan olarak kalır\n• Oynayabilecek olsanız bile 8'i saklamak için kart çekin\n• Ev kuralı: oynayabilene kadar çekmek yerine bir kart çekin ve pas geçin\n• İpuçları kartı gösterir ve nedenini açıklar; nedeni okumak için ? simgesine dokunun\n• Çekişleriniz ve 8'iniz için sınırsız geri alma\n• Adil bilgisayar oyuncuları: yalnızca kendi kartlarını ve desteyi görürler; her dağıtım kendi el numaralarından gelir\n• İsteğe bağlı dört renkli semboller, yüksek kontrast ve büyük yazıyla büyük kartlar\n• Oyun her hamleden sonra kaydedilir\n\nHesap, satın alma ya da izleme yok. Oyununuz cihazınızda kaydedilir. Oyun metni İngilizcedir.",
+ "promotional_text": "Yeni: oynayabilecek olsanız bile 8'i saklamak için kart çekin.",
+ "release_notes": "Yeni: oynayabilecek olsanız bile 8'i saklamak için kart çekin.\nDüzeltildi: kartlarda eksik simgeler ve çok erken biten eller."
 }

@@ -1,10 +1,10 @@
 {
-  "lang": "ms",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, tiada iklan",
-  "keywords": "8s,crazy8,lapan,kad,komputer,klasik,keluarga,solo,kad gila",
-  "short_description": "Crazy 8s lawan komputer secara luar talian. Tiada iklan atau pemasa.",
-  "description": "Mainkan Crazy Eights (Crazy 8s) klasik menentang satu hingga tiga pemain komputer, luar talian, tanpa iklan, tanpa pemasa dan tanpa akaun.\n\nPadankan warna atau nilai, mainkan 8 untuk menamakan warna, dan jadilah yang pertama menghabiskan kad anda. Skor terendah pada 100 menang, atau mainkan satu pusingan pada satu masa.\n\n• Kad aksi pilihan: Kad 2 membuatkan pemain seterusnya mengambil dua kad dan terlepas giliran, Ratu melangkau pemain seterusnya, As membalikkan arah permainan. Peraturan klasik kekal sebagai lalai\n• Peraturan rumah: ambil satu kad, kemudian lepas giliran, bukan ambil sehingga boleh main\n• Petunjuk menunjukkan kad dan sebabnya; ketik ? untuk membaca sebabnya\n• Buat asal tanpa had untuk kad yang diambil dan 8 anda\n• Pemain komputer yang adil: mereka hanya melihat kad sendiri dan timbunan, dan setiap agihan datang daripada nombor tangannya\n• Kad besar dengan simbol empat warna pilihan, kontras tinggi dan teks lebih besar\n• Permainan disimpan selepas setiap langkah\n\nTiada akaun, pembelian atau penjejakan. Permainan anda disimpan pada peranti anda. Teks permainan dalam bahasa Inggeris.",
-  "promotional_text": "Baharu: kad aksi pilihan. Kad 2 memaksa pemain seterusnya ambil dua kad, Ratu melangkau giliran dan As membalikkan arah. Tiada iklan, tiada pemasa.",
-  "release_notes": "Peraturan rumah baharu: kad aksi. Kad 2 memaksa pemain seterusnya ambil dua kad dan terlepas giliran, Ratu melangkau pemain seterusnya, As membalikkan arah permainan. Hidupkan dalam menu; peraturan klasik kekal sebagai lalai. Anak panah di atas meja menunjukkan arah permainan."
+ "lang": "ms",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, tiada iklan",
+ "keywords": "8s,crazy8,lapan,kad,komputer,klasik,keluarga,solo,kad gila",
+ "short_description": "Crazy 8s lawan komputer secara luar talian. Tiada iklan atau pemasa.",
+ "description": "Mainkan Crazy Eights (Crazy 8s) klasik menentang satu hingga tiga pemain komputer, luar talian, tanpa iklan, tanpa pemasa dan tanpa akaun.\n\nPadankan warna atau nilai, mainkan 8 untuk menamakan warna, dan jadilah yang pertama menghabiskan kad anda. Skor terendah pada 100 menang, atau mainkan satu pusingan pada satu masa.\n\n• Kad aksi pilihan: Kad 2 membuatkan pemain seterusnya mengambil dua kad dan terlepas giliran, Ratu melangkau pemain seterusnya, As membalikkan arah permainan. Peraturan klasik kekal sebagai lalai\n• Ambil kad walaupun anda boleh bermain, untuk menyimpan 8\n• Peraturan rumah: ambil satu kad, kemudian lepas giliran, bukan ambil sehingga boleh main\n• Petunjuk menunjukkan kad dan sebabnya; ketik ? untuk membaca sebabnya\n• Buat asal tanpa had untuk kad yang diambil dan 8 anda\n• Pemain komputer yang adil: mereka hanya melihat kad sendiri dan timbunan, dan setiap agihan datang daripada nombor tangannya\n• Kad besar dengan simbol empat warna pilihan, kontras tinggi dan teks lebih besar\n• Permainan disimpan selepas setiap langkah\n\nTiada akaun, pembelian atau penjejakan. Permainan anda disimpan pada peranti anda. Teks permainan dalam bahasa Inggeris.",
+ "promotional_text": "Baharu: ambil kad walaupun anda boleh bermain, untuk menyimpan 8.",
+ "release_notes": "Baharu: ambil kad walaupun anda boleh bermain, untuk menyimpan 8.\nDibaiki: simbol yang hilang pada kad dan pusingan yang tamat terlalu awal."
 }

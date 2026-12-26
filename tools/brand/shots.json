@@ -613,6 +613,10 @@
    "Hints show the move"
   ],
   [
+   "saveeight",
+   "Save your 8: draw instead"
+  ],
+  [
    "actionplay",
    "Optional draw two, skip, reverse"
   ],
@@ -622,7 +626,7 @@
   ],
   [
    "win",
-   "First to 100"
+   "Lowest score wins"
   ]
  ],
  "backgammon-table": [

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "category": "card-games",
+  "game_type": "Crazy Eights",
+  "also_called": [
+    "Crazy 8s"
+  ],
+  "seo_title": "Crazy Eights Offline, No Ads | Crazy Eights Table",
+  "meta_description": "Crazy Eights Table is free, offline Crazy Eights for one to three computer players. Optional action cards and hints. No ads, no timer.",
+  "answer": "Crazy Eights Table is a free, offline Crazy Eights card game for you against one to three computer players. You match the suit or rank of the top card, play an 8 to name the suit, and race to empty your hand. The match runs to 100 points with the lowest total winning, or you can play one hand only. There are no ads, no timer, no wagers and no account.",
+  "how_to_play": [
+    "Two players are dealt 5 cards each, and three or four players 7 each. One card starts the pile, and it is never an 8.",
+    "Play a card that matches the top card's suit or rank. An 8 is wild: you can play it at any time, then name the suit the next player must follow.",
+    "If you have no match, draw from the stock until you can play. If there is nothing left to draw, your turn passes.",
+    "The hand ends when someone empties their hand, or when every player passes in a row. Cards left in hand score against their owner: 8 is 50, J, Q, K and 10 are 10, ace is 1, and others count their number.",
+    "Once anyone reaches 100, the match ends and the lowest total wins. Turn on One hand only in the menu to play a single hand."
+  ],
+  "rules_notes": [
+    {
+      "heading": "What is the draw rule in this build?",
+      "text": "By default, with no match you draw from the stock until you can play. The house rule Draw one card, then pass draws a single card, and then you play or pass. From version 1.1.0 you may also draw when a card fits, for example to keep an 8; a menu switch turns that off. A draw by choice never reshuffles the pile, and the computer players never draw by choice."
+    },
+    {
+      "heading": "What do action cards do?",
+      "text": "Action cards are an optional house rule, off by default. A 2 makes the next player draw two cards and miss a turn, a queen skips the next player, and an ace reverses the direction of play. With two players an ace is a skip. Going out on an action card ends the hand at once, and nobody draws."
+    },
+    {
+      "heading": "How is a blocked table decided?",
+      "text": "If every player in a row passes with nothing left to draw, the table is blocked. The lowest hand wins: fewest points, then fewest cards, then the lowest seat. The winner adds nothing, and everyone else adds the points left in their hand."
+    },
+    {
+      "heading": "Which Crazy Eights rules does this build use?",
+      "text": "Crazy Eights Table uses a 52-card deck with one to three computer players. It has no stacking of 2s, no draw-five and no jokers. There is no penalty for going out on an 8, and nobody calls last card."
+    }
+  ],
+  "tips": [
+    "Keep your 8s for later unless an 8 is your last card. An 8 left in your hand is worth 50 points against you.",
+    "Get rid of 8s, tens and face cards when you can, because the cards left in your hand are the ones that score.",
+    "When you name a suit after an 8, name the suit you hold most of, so you keep more cards you can play next.",
+    "If you are unsure, press Hint to see the card to play, then tap ? to read why."
+  ],
+  "faq": [
+    {
+      "q": "Who do I play against in Crazy Eights Table?",
+      "a": "One to three computer players. They are named Computer when you play alone, and Ada, Ben and Eli when there are more. They see only their own cards and the pile."
+    },
+    {
+      "q": "How do I choose the number of opponents?",
+      "a": "Pick one, two or three opponents from the menu. The deal changes with the number of players."
+    },
+    {
+      "q": "What does the round arrow show?",
+      "a": "When action cards are on and there are three or more players, a round arrow left of the stock shows the direction of play."
+    },
+    {
+      "q": "Can I undo a move?",
+      "a": "Yes. Undo takes back each draw in your turn, and the 8 you played while the suit picker is open. It ends when your turn passes."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "52-card deck, five or seven cards each, starter never an 8, match suit or rank, 8 wild and named suit, draw until you can play, draw-one house rule, reshuffle from pile, blocked table and lowest hand rule, scoring 8 is 50, J Q K and 10 are 10, ace 1, match to 100 and lowest total wins, one hand only, action cards 2 queen ace, no stacking, no draw-five, no jokers, no last card call",
+      "file": "games/crazy-eights-table/README.md"
+    },
+    {
+      "claim": "card points, hand size by player count, deal rule, draw and pass rules, action card effects, blocked table winner rule, match winner rule",
+      "file": "games/crazy-eights-table/scripts/rules.gd"
+    },
+    {
+      "claim": "menu switches for draw one card then pass, action cards and one hand only, opponents one to three, help steps, round arrow, action help text",
+      "file": "games/crazy-eights-table/scripts/sheets.gd"
+    },
+    {
+      "claim": "opponent names Computer, Ada, Ben and Eli; computer sees only its own cards and pile",
+      "file": "games/crazy-eights-table/scripts/ai.gd"
+    },
+    {
+      "claim": "undo takes back draws and the 8 while the suit picker is open, ends when the turn passes",
+      "file": "games/crazy-eights-table/README.md"
+    },
+    {
+      "claim": "offline, no ads, no timer, no wagers, no account, one to three computer players, action cards optional, draw one card then pass, one hand only, lowest score at 100, hint and why",
+      "file": "games/crazy-eights-table/docs/store/en-US.json"
+    }
+  ]
+}

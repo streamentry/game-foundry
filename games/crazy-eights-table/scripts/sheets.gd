@@ -20,6 +20,8 @@ const AMBER_EDGE := Color("#8A5A0B")
 const LINE := Color("#E0D6EC")
 const FELT := Color("#3A2A5C")
 const SHADOW := Color(0, 0, 0, 0.4)
+const PRIVACY_URL := "https://runlumi.app/games/privacy/"
+const SUPPORT_URL := "https://runlumi.app/games/crazy-eights-table/"
 const NO_HINT := "No hint used yet."
 const MINI := Vector2(38, 54)
 const TINY := Vector2(32, 45)
@@ -28,6 +30,8 @@ const SUIT_SHOW := [3, 2, 0, 1]  # spades, hearts, clubs, diamonds
 var host = null
 var help_root: Control = null
 var help_return: Control = null
+## Opens the menu's web links. Tests replace it to capture the address.
+var open_url: Callable = OS.shell_open
 
 
 func _init(h) -> void:
@@ -71,7 +75,13 @@ func _sheet(scrollable: bool = true, frac: float = 0.72, cap: float = 660.0, dis
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		sc.custom_minimum_size = Vector2(0, minf(host.get_viewport_rect().size.y * frac, cap))
 		panel.add_child(sc)
-		sc.add_child(v)
+		var inset := MarginContainer.new()  # keeps buttons clear of the scroll bar and focus rings whole
+		inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for side in ["left", "top", "bottom"]:
+			inset.add_theme_constant_override("margin_" + side, 6)
+		inset.add_theme_constant_override("margin_right", 14)
+		sc.add_child(inset)
+		inset.add_child(v)
 	else:
 		panel.add_child(v)
 	if not host.motion.reduced_motion and host.is_inside_tree():
@@ -141,7 +151,7 @@ func open_help() -> void:
 	_step(v, 2, "An 8 is wild. Play it any time, then name the suit you want.", _illus_wild())
 	_step(v, 3, "No match? Draw until you can play. Empty your hand first to win.", _illus_draw())
 	_heading(v, "Key")
-	_key(v, _mini_back(), "Stock: tap to draw when you cannot play")
+	_key(v, _mini_back(), "Stock: tap to draw when nothing fits, or to keep a card back" if host.draw_any else "Stock: tap to draw when you cannot play")
 	_key(v, _mini(c_of("6", 2)), "Discard pile: play onto this card")
 	_key(v, _mini(c_of("9", 2), true), "Raised card: you can play it")
 	_key(v, _mini(c_of("4", 1), false, MINI, true), "Dim card: no match right now")
@@ -177,7 +187,11 @@ func _step(v: VBoxContainer, n: int, text: String, art: Control) -> void:
 	var l := _text(col, text)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if art != null:
-		col.add_child(art)
+		# Raised cards stand above their own box; the margin keeps them off the words.
+		var room := MarginContainer.new()
+		room.add_theme_constant_override("margin_top", 8)
+		room.add_child(art)
+		col.add_child(room)
 
 
 func _mini(c: int, lifted: bool = false, dims: Vector2 = MINI, dim: bool = false, badge: String = "") -> CardFace:
@@ -396,6 +410,8 @@ func open_menu() -> void:
 		_opp_button(opp, n)
 	_text(v, "Changing the number starts a new game.", 16, SOFT_INK)
 	_heading(v, "House rules", 22)
+	v.add_child(_switch("DrawAnyToggle", "Draw even if a card fits", host.draw_any, func(on: bool) -> void:
+		host.set_draw_any(on)))
 	v.add_child(_switch("DrawOneToggle", "Draw one card, then pass", host.draw_one, func(on: bool) -> void:
 		host.set_draw_one(on)))
 	v.add_child(_switch("ActionCardsToggle", "Action cards", host.actions, func(on: bool) -> void:
@@ -407,7 +423,10 @@ func open_menu() -> void:
 		close_sheets()
 		host.new_game())
 	_text(v, "Cards left in a hand score against you: 8 is 50, J Q K 10 are 10, ace is 1, others their number. At 100 the lowest total wins.", 16, SOFT_INK)
+	_text(v, "Every deal comes from its hand number. The computer sees only its own cards and the pile.", 16, SOFT_INK)
 	_text(v, "No ads, no account. Plays offline. Sends anonymous usage statistics (you can switch this off).", 16, SOFT_INK)
+	_button(v, "Privacy policy", func() -> void: open_url.call(PRIVACY_URL)).name = "PrivacyButton"
+	_button(v, "Support", func() -> void: open_url.call(SUPPORT_URL)).name = "SupportButton"
 	_button(v, "Close", _close_and_return, true)
 
 
@@ -436,7 +455,9 @@ func _switch(node_name: String, text: String, on: bool, cb: Callable) -> CheckBu
 	b.button_pressed = on
 	b.add_theme_font_override("font", host.f_ui_bold)
 	b.add_theme_font_size_override("font_size", 18)
-	b.add_theme_color_override("font_color", INK)
+	# Every state: a switched-on label fell back to the theme's white and vanished on the sheet.
+	for state in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(state, INK)
 	b.custom_minimum_size.y = 48
 	Look.dress_switch(b, VIOLET, Color("#8E82A8"), CREAM)
 	b.toggled.connect(cb)

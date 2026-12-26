@@ -1,10 +1,10 @@
 {
-  "lang": "sl",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, brez oglasov",
-  "keywords": "8s,crazy8,divje osmice,kartaška,klasika,računalnik,preskoči,obrni,družina,solo",
-  "short_description": "Crazy 8s offline proti računalniku. Brez oglasov in časovnika.",
-  "description": "Igrajte klasične Divje osmice (Crazy 8s) proti enemu do trem računalniškim igralcem, brez povezave, brez oglasov, brez časovnika in brez računa.\n\nUjemajte barvo ali vrednost, z osmico izberite barvo in bodite prvi, ki izprazni roko. Najnižji rezultat ob 100 točkah zmaga, ali pa igrajte po eno roko naenkrat.\n\n• Izbirne akcijske karte: dvojka naslednjega igralca prisili, da potegne dve karti in izgubi potezo, dama preskoči naslednjega igralca, as pa obrne smer igre. Klasična pravila ostanejo privzeta\n• Domače pravilo: potegnite eno karto in nato podajte, namesto da vlečete, dokler ne morete igrati\n• Namigi pokažejo karto in povedo, zakaj; tapnite ?, da preberete razlog\n• Neomejeno razveljavljanje za vaše poteze s potegom in za vašo osmico\n• Pošteni računalniški igralci: vidijo le svoje karte in kup, vsaka razdelitev pa izhaja iz njihove številke roke\n• Velike karte z izbirnimi štiribarvnimi znaki, visok kontrast in večje besedilo\n• Igra se shrani po vsaki potezi\n\nBrez računov, nakupov in sledenja. Vaša igra se shrani v napravo. Besedilo igre je v angleščini.",
-  "promotional_text": "Novo: izbirne akcijske karte. Dvojka naslednjega igralca prisili k vleku dveh kart, dama preskoči, as pa obrne smer. Brez oglasov in časovnika.",
-  "release_notes": "Novo domače pravilo: akcijske karte. Dvojka naslednjega igralca prisili, da potegne dve karti in izgubi potezo, dama preskoči naslednjega igralca, as pa obrne smer igre. Vklopite jih v meniju; klasična pravila ostanejo privzeta. Puščica na mizi kaže smer igre."
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, brez oglasov",
+ "keywords": "8s,crazy8,divje osmice,kartaška,klasika,računalnik,preskoči,obrni,družina,solo",
+ "short_description": "Crazy 8s offline proti računalniku. Brez oglasov in časovnika.",
+ "description": "Igrajte klasične Divje osmice (Crazy 8s) proti enemu do trem računalniškim igralcem, brez povezave, brez oglasov, brez časovnika in brez računa.\n\nUjemajte barvo ali vrednost, z osmico izberite barvo in bodite prvi, ki izprazni roko. Najnižji rezultat ob 100 točkah zmaga, ali pa igrajte po eno roko naenkrat.\n\n• Izbirne akcijske karte: dvojka naslednjega igralca prisili, da potegne dve karti in izgubi potezo, dama preskoči naslednjega igralca, as pa obrne smer igre. Klasična pravila ostanejo privzeta\n• Potegnite karto, tudi če lahko igrate, da prihranite osmico\n• Domače pravilo: potegnite eno karto in nato podajte, namesto da vlečete, dokler ne morete igrati\n• Namigi pokažejo karto in povedo, zakaj; tapnite ?, da preberete razlog\n• Neomejeno razveljavljanje za vaše poteze s potegom in za vašo osmico\n• Pošteni računalniški igralci: vidijo le svoje karte in kup, vsaka razdelitev pa izhaja iz njihove številke roke\n• Velike karte z izbirnimi štiribarvnimi znaki, visok kontrast in večje besedilo\n• Igra se shrani po vsaki potezi\n\nBrez računov, nakupov in sledenja. Vaša igra se shrani v napravo. Besedilo igre je v angleščini.",
+ "promotional_text": "Novo: potegnite karto, tudi če lahko igrate, da prihranite osmico.",
+ "release_notes": "Novo: potegnite karto, tudi če lahko igrate, da prihranite osmico.\nPopravljeno: manjkajoče barve na kartah in igre, ki so se končale prezgodaj."
 }
