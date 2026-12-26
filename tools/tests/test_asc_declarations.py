@@ -52,6 +52,26 @@ class ReleaseTypeTests(unittest.TestCase):
         self.assertIn('prev_rel.get("automatic_release", "AFTER_APPROVAL")', src)
         self.assertNotIn('prev_rel.get("automatic_release", "not requested")', src)
 
+    def test_ios_privacy_manifests_declare_all_three_telemetry_types(self):
+        required = ("product_interaction", "device_id", "coarse_location")
+        bad = []
+        checked = 0
+        for ep in sorted((ROOT / "games").glob("*/export_presets.cfg")):
+            txt = ep.read_text(encoding="utf-8", errors="replace")
+            if "privacy/collected_data/product_interaction" not in txt:
+                continue
+            checked += 1
+            for kind in required:
+                for key, expected in (
+                    (f"privacy/collected_data/{kind}/collected", "true"),
+                    (f"privacy/collected_data/{kind}/linked_to_user", "false"),
+                    (f"privacy/collected_data/{kind}/used_for_tracking", "false"),
+                ):
+                    if f"{key}={expected}" not in txt:
+                        bad.append(f"{ep.parent.name}: missing {key}={expected}")
+        self.assertGreaterEqual(checked, 21)
+        self.assertEqual(bad, [])
+
 
 if __name__ == "__main__":
     unittest.main()

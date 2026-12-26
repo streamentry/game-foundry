@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class StoreI18nLimitsTests(unittest.TestCase):
     def test_all_localized_store_files_pass_platform_limits(self):
         files = sorted((ROOT / "games").glob("*/docs/store/i18n/*.json"))
-        self.assertGreaterEqual(len(files), 4898)
+        self.assertGreaterEqual(len(files), 4974)
         issues = []
         for path in files:
             slug = path.parents[3].name
