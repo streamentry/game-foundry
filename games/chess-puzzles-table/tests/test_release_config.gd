@@ -20,7 +20,7 @@ func _initialize() -> void:
 	check(presets.contains("ITSAppUsesNonExemptEncryption</key><false/>"), "the encryption answer is declared on iOS")
 	check(FileAccess.file_exists("res://addons/foundry_apple_net/foundry_apple_net.gdextension"),
 		"the iPhone statistics use Apple's encryption: the Apple network add-on is vendored (tools/sync_foundry_telemetry.py --apple)")
-	for kind in ["product_interaction", "device_id"]:
+	for kind in ["product_interaction", "device_id", "coarse_location"]:
 		for answer in ["collected=true", "linked_to_user=false", "used_for_tracking=false", "collection_purposes=1"]:
 			check(presets.contains("privacy/collected_data/%s/%s" % [kind, answer]),
 				"the privacy manifest declares the usage statistics: %s %s" % [kind, answer])
@@ -30,5 +30,6 @@ func _initialize() -> void:
 	check(presets.contains("permissions/internet=true"), "Android may send the usage statistics")
 	check(presets.contains("permissions/vibrate=true"), "Android may play the haptics the game asks for")
 	check(presets.count('include_filter="telemetry.cfg') == 2, "both store builds carry the statistics settings")
+	check(presets.count("assets/endings/*.bin") == 3, "every build carries the table of endings")
 	print("test_release_config failures = ", failures)
 	quit(1 if failures else 0)

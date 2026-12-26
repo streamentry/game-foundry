@@ -47,9 +47,11 @@ G1, G3, G8 (proved endings, any keeping move, reasons that are tested for truth)
 Phones, tablets, simulators, Android, VoiceOver and TalkBack, airplane mode, players of any age, whether a player opens a second ending (the question of the queue), the review prompt, native review of 38 game and 75 store languages (weakest by the translators' own account: Romansh, Khmer, Lao, Zulu, Swahili, Amharic, Burmese, Odia, Sinhala, Mongolian, Kazakh). Return nudges are not built. No backup or export of progress.
 
 ## Merge
-[streamentry/game-foundry#620](https://github.com/streamentry/game-foundry/pull/620), merged as a017ee585 **with three failing checks. That broke the rule "merge only when all checks are green"**: the lead put the merge in the same command as the reading of the checks and did not see the result first. No build was made and nothing was sent to a store from that state, and the site was not deployed from it. The causes, all in tests and none in the game:
+[streamentry/game-foundry#620](https://github.com/streamentry/game-foundry/pull/620), merged as a017ee585 **with three failing checks. That broke the rule "merge only when all checks are green"**: the lead put the merge in the same command as the reading of the checks and did not see the result first. No store build was sent from that state; the site was deployed from it by CI. The causes, all in tests and none in the game:
 - `test_daily_milestones` looked at today's puzzle; in UTC it was still 26 December, whose puzzle is an ending with a different last line. It now looks at one puzzle of each kind on every day.
 - `test_menu_links` expected puzzle 1 and found the save of an earlier test: the CI script shares one HOME, the lead's own runs did not. It now compares before and after.
 - Euchre Table's `test_scene` (not touched by this change) failed on a rare random deal in which your partner goes alone. The deals are fixed now.
 
 The suite was then also run the way CI does it: 25 of 25.
+
+Fixed in [streamentry/game-foundry#622](https://github.com/streamentry/game-foundry/pull/622), merged as 614360273 with 39 of 39 checks green, read before the merge. The first signed build then showed that the iPhone privacy manifest did not name coarse location, which our policy declares; the preset and `test_release_config` were corrected and both packages built again.
