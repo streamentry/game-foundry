@@ -1,0 +1,13 @@
+{
+  "apple": {
+    "name": "Pocket Atlas",
+    "subtitle": "Offline puzzles and arcade",
+    "keywords": "games,word,logic,arcade,offline",
+    "description": "Play 17 bite-sized games offline. Draw a rail, defend an orchard, find hidden words or race across rooftops. Pause and resume each game separately."
+  },
+  "google_play": {
+    "title": "Pocket Atlas",
+    "short_description": "Explore seventeen offline games with separate local progress.",
+    "full_description": "Play 17 bite-sized games offline. Draw a rail, defend an orchard, find hidden words or race across rooftops. Pause and resume each game separately."
+  }
+}
