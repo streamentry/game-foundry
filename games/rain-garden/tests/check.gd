@@ -7,6 +7,12 @@ func check(v,label):
 		printerr("FAIL ",label)
 		errors+=1
 func run():
+	# Source tests can run before import. In a PCK the icon must resolve in isolation.
+	if OS.get_cmdline_user_args().has("packed"):
+		var path = ProjectSettings.get_setting("application/config/icon","")
+		var texture = ResourceLoader.load(path) if ResourceLoader.exists(path) else null
+		check(texture is Texture2D and texture.get_width()>0 and texture.get_height()>0,"packaged icon")
+		print("Packaged icon check: ",path)
 	var scene = load("res://main.tscn")
 	var ui = scene.instantiate()
 	ui.file="user://e2e.db"

@@ -27,10 +27,11 @@ def build(output):
         for slug in GAMES:
             game = ROOT / "games" / slug
             dest = Path(scratch) / (slug.title().replace("-","")+".pck")
+            run(game,"--import")
             run(game,"-s",HERE/"pack.gd","--",dest)
             run(scratch,"--main-pack",dest,"--quit-after","5")
-            log = run(scratch,"--main-pack",dest,"-s",game/"tests/check.gd")
-            if "24 clears, 0 failures" not in log or "3000 randomized taps" not in log:
+            log = run(scratch,"--main-pack",dest,"-s",game/"tests/check.gd","--","packed")
+            if "Packaged icon check:" not in log or "24 clears, 0 failures" not in log or "3000 randomized taps" not in log:
                 raise SystemExit("Missing test evidence")
         zipname=output/"GardenStonePorcelain.zip"
         with ZipFile(zipname,"w",ZIP_DEFLATED) as z:

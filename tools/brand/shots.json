@@ -486,19 +486,27 @@
  "tripeaks-table": [
   [
    "launch",
-   "No timer, no ads"
+   "TriPeaks. Every deal can be won."
+  ],
+  [
+   "stuck",
+   "Stuck? Go back to where you can still win"
   ],
   [
    "mid",
-   "Hints show the move"
+   "Hints that lead to a win"
+  ],
+  [
+   "menu",
+   "A new deal every day, no streaks"
   ],
   [
    "help",
-   "Rules one tap away"
+   "Rules in pictures, one tap away"
   ],
   [
    "win",
-   "Clear the table"
+   "No ads, no timer, no coins"
   ]
  ],
  "gin-rummy-table": [

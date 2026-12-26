@@ -1,0 +1,10 @@
+{
+ "lang": "sl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Zmagljiv pasjans brez oglasov",
+ "keywords": "tri vrhovi,kartna igra,klasični pasjans,dnevni,offline,namig,razveljavi,brez časa,razdelitev",
+ "short_description": "Zmagljivi pasjans TriPeaks. Brez povezave, brez oglasov in brez časovnika.",
+ "description": "Pasjans TriPeaks, v katerem se da vsaka razdelitev zmagati. Brez povezave, za enega igralca, v vašem tempu.\n\nOdstranite vseh 28 kart s treh vrhov. Odigrajte katero koli odprto karto, ki je za eno vrednost višja ali nižja od karte na kupu (as in kralj štejeta kot sosednji karti). Nič ne ustreza? Obrnite karto iz talona.\n\n• Vsako razdelitev se da zmagati: vgrajeni reševalec je preveril vsako, razdelitve, ki se jih ne da zmagati, pa so izpuščene\n• Obtičali ste? En gumb vas vrne na zadnje mesto, kjer se je razdelitev še dala rešiti\n• Nova dnevna razdelitev, ista za vse. Če en dan zamudite, nič ne izgubite\n• 4,800 oštevilčenih razdelitev: ko končate eno, je naslednja en dotik stran\n• Namigi pokažejo naslednjo potezo poti do zmage ali jasno povedo, da ni več nobene; tapnite ?, če želite vedeti zakaj\n• Razveljavite vse do prve karte\n• Karte z neobveznimi štirimi barvami simbolov\n• Stikala Večje besedilo, Visok kontrast, Zmanjšaj gibanje ter Zvok in Vibracije\n• Igra shrani stanje po vsaki potezi\n• Besedilo igre v 39 jezikih (strojni prevodi, čaka na pregled izvornega govorca); angleščina je referenca\n\nNi časovnika, kovancev, ki bi se porabili, denarja in stav.\n\nDeluje brez povezave. Brez oglasov in računa. Pošilja anonimne statistike uporabe, ki jih lahko izklopite v Nastavitvah.",
+ "promotional_text": "Novo: vsako razdelitev se da zmagati. Obtičali ste? Vrnite se na zadnje mesto, kjer je še šlo. Dnevna razdelitev in 39 jezikov. Brez oglasov in časovnika.",
+ "release_notes": "Vsako razdelitev se zdaj da zmagati: reševalec je preveril vsako, nekaj nemogočih pa smo izpustili. Ko obtičite, vas en gumb vrne na zadnje mesto, kjer se je razdelitev še dala rešiti. Novo: dnevna razdelitev, namigi, ki sledijo poti do zmage, bolj jasni znaki barv in igra v 39 jezikih."
+}

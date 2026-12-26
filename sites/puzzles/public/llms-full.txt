@@ -553,13 +553,16 @@ What does Hint do? Hint runs a bounded search. If it finds a line that clears th
 Which TriPeaks rules does this build use? TriPeaks Table deals 52 cards: 28 on the three peaks, 23 in the stock, and one card to start the pile. Suit does not matter, and the only wrap is Ace and King.
 
 Features:
-- Numbered deals: finish one, the next is a tap away
-- Undo as far back as you like
-- An optional hint lights a card; tap ? to see why it works
-- A run counter shows your streak, with no pressure
+- Every deal can be won: the built-in solver checked each one, and deals that cannot be won are left out
+- Stuck? One button takes you back to the last place where the deal could still be won
+- A new daily deal, the same for everyone. Miss a day and you lose nothing
+- More than 4,800 numbered deals: finish one, the next is a tap away
+- Hints show the next move of a way to win, or say plainly that none is left; tap ? to see why
+- Undo all the way back to the first card
 - Clear cards with optional four-colour suits
 - Larger text, High contrast, Reduce motion, and Sound and Vibration switches
 - The game saves after every move
+- Game text in 39 languages (machine translations, native review pending); English is the reference
 
 Tips:
 - Work from the bottom row up. Each card you clear there may turn a card above it face up.

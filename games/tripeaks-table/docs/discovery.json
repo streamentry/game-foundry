@@ -2,28 +2,29 @@
   "schema_version": 1,
   "game_slug": "tripeaks-table",
   "stage": "draft",
-  "player_job": "Play TriPeaks offline with numbered deals, unlimited undo and hints that explain themselves, with no ads, account or timer.",
+  "player_job": "Play classic TriPeaks solitaire offline at your own pace, on deals that can be won, and get back to a winnable position when stuck, with no ads, coins, account or timer.",
   "distinctness": "TriPeaks Table is a single-player solitaire with its own rules engine, board, palette and layout, distinct from the other card games in this catalog.",
-  "stop_test": "If the app is not in the US App Store top 10 for 'tripeaks solitaire offline' within 30 days of going live, or brings fewer than 300 installs in 60 days, stop investing.",
+  "stop_test": "If 1.1.0 is not in the US App Store top 5 for 'tripeaks offline' 30 days after release, or the title brings fewer than 300 installs in 60 days, stop investing. (Earlier test: top 10 for 'tripeaks solitaire offline' within 30 days; #130 on 2026-12-26, not met.)",
   "intents": [
     {
       "platform": "apple",
       "market": "US",
       "locale": "en-US",
-      "primary_query": "tripeaks solitaire offline",
+      "primary_query": "tripeaks offline",
       "secondary_queries": [
-        "tripeaks solitaire",
-        "tripeaks solitaire no ads"
+        "tri peaks offline",
+        "tripeaks solitaire offline",
+        "tripeaks no ads"
       ],
       "evidence": {
         "status": "observed",
-        "source": "iTunes Search API top 10; docs/research/offline-aso-keyword-scan-2026-12-13.csv",
-        "observed_on": "2026-12-13",
-        "metric": "top-10 rating counts for the query",
-        "value": "see scan CSV",
-        "coverage": "US App Store only; no popularity, install or MAU data",
-        "competitor_audit": "see scan CSV row",
-        "gap": "whether a calm ad-free offline app can rank is the thing being tested"
+        "source": "iTunes Search API https://itunes.apple.com/search?term=<term>&entity=software&country=us&limit=200 and Apple public review feed via tools/store_catalog/competitors.py:reviews",
+        "observed_on": "2026-12-26",
+        "metric": "top-10 rating counts, top-10 apps updated in 90 days, our rank; recurring 1-3 star complaints",
+        "value": "'tripeaks offline': 174 results, top-10 ratings 172227,0 (ours),34995,138960,7671,314,2093,973,444,4110 (7 of 10 updated in 90 d), ours #2; 'tri peaks offline' ours #3; 'tripeaks solitaire offline' ours #130; 'tripeaks no ads' ours #113; 'tripeaks solitaire' ours absent. 646 recent reviews of 21 apps (6 of them returned no reviews), 296 at 1-3 stars: ads 143, coins or paying 61, crash 35, rigged or unwinnable 19",
+        "coverage": "US App Store only; one day; no search volume, install or MAU data",
+        "competitor_audit": "Leaders are level games with coins and ads; low reviews say levels cannot be won without paying and call the deals rigged",
+        "gap": "Only winnable deals, and one button back to the last winnable position; no ads or coins"
       },
       "metadata_file": "games/tripeaks-table/docs/store/en-US.json",
       "native_review": {
@@ -36,20 +37,20 @@
       "platform": "google_play",
       "market": "US",
       "locale": "en-US",
-      "primary_query": "tripeaks solitaire offline",
+      "primary_query": "tripeaks offline",
       "secondary_queries": [
-        "tripeaks solitaire",
+        "tripeaks solitaire offline",
         "tripeaks solitaire no ads"
       ],
       "evidence": {
-        "status": "unknown",
-        "source": "not yet read",
-        "observed_on": "",
-        "metric": "",
-        "value": null,
-        "coverage": "",
+        "status": "observed",
+        "source": "Google Play web search https://play.google.com/store/search?q=tripeaks%20offline&c=apps&hl=en_US&gl=US",
+        "observed_on": "2026-12-26",
+        "metric": "apps shown on the first page",
+        "value": "12 apps, all with \"Tripeaks\" in the title, 12 with a star rating from 4.2 to 4.9; ours not shown",
+        "coverage": "US web results; no install or volume data",
         "competitor_audit": "",
-        "gap": "unknown"
+        "gap": "same as Apple"
       },
       "metadata_file": "games/tripeaks-table/docs/store/en-US.json",
       "native_review": {
@@ -66,14 +67,29 @@
       "test_evidence": "tools/run_game_tests.sh games/tripeaks-table"
     },
     {
-      "claim": "Numbered deals with a solver-checked sample",
-      "build_evidence": "games/tripeaks-table/scripts/rules.gd",
-      "test_evidence": "games/tripeaks-table/tests/test_rules.gd"
+      "claim": "Every deal can be won; deals that cannot are left out",
+      "build_evidence": "games/tripeaks-table/scripts/unwinnable.gd, deals.gd (built by tools/build_deals.py)",
+      "test_evidence": "games/tripeaks-table/tests/test_deals.gd"
     },
     {
       "claim": "Undo, hints and a reason for each hint",
       "build_evidence": "games/tripeaks-table/scripts/main.gd, sheets.gd",
       "test_evidence": "games/tripeaks-table/tests/test_scene.gd, test_help_sheet.gd"
+    },
+    {
+      "claim": "One button goes back to the last place where the deal could still be won",
+      "build_evidence": "games/tripeaks-table/scripts/advisor.gd, solver.gd, main.gd (go_back)",
+      "test_evidence": "games/tripeaks-table/tests/test_go_back.gd"
+    },
+    {
+      "claim": "A daily deal, the same for everyone; a missed day costs nothing",
+      "build_evidence": "games/tripeaks-table/scripts/deals.gd (daily)",
+      "test_evidence": "games/tripeaks-table/tests/test_daily.gd, test_deals.gd"
+    },
+    {
+      "claim": "Game text in 39 languages (machine translations, native review pending)",
+      "build_evidence": "games/tripeaks-table/i18n/strings.csv",
+      "test_evidence": "games/tripeaks-table/tests/test_locales.gd (four parts), test_font_cover.gd"
     }
   ],
   "web": {

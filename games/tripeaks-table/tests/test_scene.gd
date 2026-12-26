@@ -3,6 +3,7 @@ extends SceneTree
 ## illegal taps, undo, hint, saving and resuming mid-deal, a damaged save, a stuck deal
 ## and a cleared deal.
 const R = preload("res://scripts/rules.gd")
+const Solver = preload("res://scripts/solver.gd")
 const SAVE := "user://tripeaks_v1.json"
 var checks := 0
 var failures := 0
@@ -96,7 +97,7 @@ func _run() -> void:
 	scene.undo()
 	expect(scene.moves == before and R.key(scene.st) == key_now, "undo restores the exact state")
 	# Play a stretch of the deal by taps, then save and resume.
-	var path := R.solve(scene.st, 60000)
+	var path := Solver.solve(scene.st)
 	expect(not path.is_empty(), "deal 1 can be cleared")
 	for m in path.slice(0, 12):
 		_tap(scene, m)
@@ -143,7 +144,9 @@ func _run() -> void:
 	fourth.undo()
 	expect(fourth.moves == moves_stuck - 1, "undo steps back out of a stuck deal")
 	fourth.hint()
-	expect(not fourth.hint_move.is_empty() and R.can_move(fourth.st, fourth.hint_move), "the hint works after undoing out of a stuck deal")
+	expect(fourth.back_moves() > 0 and fourth.hint_move.is_empty(), "a hint in a lost position offers the way back, not a hopeless card")
+	fourth.board.back_btn.pressed.emit()
+	expect(not fourth.hint_move.is_empty() and R.can_move(fourth.st, fourth.hint_move), "after going back the hint is a legal move")
 	# A cleared deal.
 	fourth.qa_mode("win")
 	await _settle(4)

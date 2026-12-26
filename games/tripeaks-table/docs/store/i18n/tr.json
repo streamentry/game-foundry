@@ -1,0 +1,10 @@
+{
+ "lang": "tr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Kazanılabilir pasyans",
+ "keywords": "üç zirve,kart oyunu,klasik,günlük,çevrimdışı,ipucu,geri al,süresiz,solitaire,kağıt oyunu",
+ "short_description": "Her dağıtımı kazanılabilen TriPeaks pasyansı. Çevrimdışı, reklamsız, süresiz.",
+ "description": "Her dağıtımın kazanılabildiği TriPeaks pasyansı. Çevrimdışı, tek oyunculu, kendi hızınızda.\n\nÜç zirveden 28 kartın tamamını kaldırın. Desteki karttan bir değer yukarı veya aşağıdaki açık herhangi bir kartı oynayın (As ile Papaz komşu sayılır). Hiçbiri uymuyor mu? Stoktan bir kart çevirin.\n\n• Her dağıtım kazanılabilir: yerleşik çözücü her birini denetledi, kazanılamayan dağıtımlar dışarıda bırakıldı\n• Takıldınız mı? Tek bir düğme sizi, dağıtımın hâlâ kazanılabildiği son yere geri götürür\n• Herkes için aynı yeni bir günlük dağıtım. Bir gün kaçırırsanız hiçbir şey kaybetmezsiniz\n• 4.800 numaralı dağıtım: birini bitirin, sonraki bir dokunuş uzakta\n• İpuçları bir kazanma yolunun sonraki hamlesini gösterir ya da artık hamle kalmadığını açıkça söyler; nedenini görmek için ? simgesine dokunun\n• İlk karta kadar geri alın\n• İsteğe bağlı dört renkli takımlarla kartları temizleyin\n• Büyük yazı, Yüksek kontrast, Hareketi azalt ile Ses ve Titreşim anahtarları\n• Oyun her hamleden sonra kaydedilir\n• Oyun metinleri 39 dilde (makine çevirisi, ana dil incelemesi bekliyor); referans dil İngilizcedir\n\nZamanlayıcı, tükenecek jetonlar, para ya da bahis yoktur.\n\nÇevrimdışı oynanır. Reklam yok, hesap gerekmez. Ayarlar'dan kapatabileceğiniz anonim kullanım istatistikleri gönderir.",
+ "promotional_text": "Yeni: her dağıtım kazanılabilir. Takıldınız mı? Hâlâ kazanılabildiği son yere dönün. Günlük dağıtım ve 39 dil de geldi. Reklam ve zamanlayıcı yok.",
+ "release_notes": "Artık her dağıtım kazanılabilir: çözücü her birini denetledi, kazanılamayan birkaçı ise dışarıda bırakıldı. Takıldığınızda tek bir düğme, dağıtımın hâlâ kazanılabildiği son yere geri götürür. Yeni: günlük dağıtım, kazanma yolunu izleyen ipuçları, daha belirgin kart takımları ve 39 dilde oyun."
+}
