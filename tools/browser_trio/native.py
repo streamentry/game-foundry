@@ -60,6 +60,7 @@ def build(platform, dest):
                                             "gradle_build/use_gradle_build=false")
                 contents = contents.replace("gradle_build/export_format=1","gradle_build/export_format=0")
                 contents = contents.replace('gradle_build/target_sdk="36"', 'gradle_build/target_sdk=""')
+                contents = contents.replace("architectures/x86_64=false", "architectures/x86_64=true")
             else:
                 contents = contents.replace("application/export_project_only=false",
                                             "application/export_project_only=true")
@@ -70,6 +71,13 @@ def build(platform, dest):
             log = run(GODOT, "--headless", "--fixed-fps", "120", "-s", test, cwd=game)
             if ("17 entries and returns passed" if slug == "pocket-atlas" else "24 clears, 0 failures") not in log:
                 raise RuntimeError(log[-1500:])
+            if slug == "pocket-atlas":
+                for entry in range(4, 21):
+                    result = run(GODOT, "--headless", "--fixed-fps", "120", "-s",
+                                 "tests/rounds.gd", "--", str(entry), cwd=game)
+                    if "12 stages / 0 failures" not in result:
+                        raise RuntimeError(result[-1500:])
+                    print(result.strip().splitlines()[-1], flush=True)
             if platform == "Android":
                 apk = dest / (slug+".apk")
                 run(GODOT, "--headless", "--export-debug", platform, apk, cwd=game)
