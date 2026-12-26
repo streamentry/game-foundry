@@ -38,6 +38,30 @@ class StoreI18nLimitsTests(unittest.TestCase):
                 issues.append(f"{slug}/{path.name}: description > 4000 chars")
             if len(data.get("release_notes") or "") > 4000:
                 issues.append(f"{slug}/{path.name}: release_notes > 4000 chars")
+            for required_key in ("name", "description"):
+                if required_key in data and not str(data[required_key] or "").strip():
+                    issues.append(f"{slug}/{path.name}: empty {required_key}")
+        self.assertEqual(issues, [])
+
+    def test_all_en_us_store_masters_keywords_pass_hygiene(self):
+        files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
+        self.assertGreaterEqual(len(files), 87)
+        issues = []
+        for path in files:
+            slug = path.parents[2].name
+            data = json.loads(path.read_text(encoding="utf-8"))
+            kw = (data.get("apple") or {}).get("keywords") or ""
+            if not kw:
+                continue
+            if len(kw.encode("utf-8")) > 100:
+                issues.append(f"{slug}/en-US.json: keywords > 100 UTF-8 bytes")
+            if kw.startswith(",") or kw.endswith(",") or ",," in kw or kw != kw.strip():
+                issues.append(f"{slug}/en-US.json: malformed keyword separator")
+            if ", " in kw:
+                issues.append(f"{slug}/en-US.json: space after comma in keywords")
+            parts = [p.strip().casefold() for p in kw.split(",") if p.strip()]
+            if len(parts) != len(set(parts)):
+                issues.append(f"{slug}/en-US.json: duplicate keyword phrase")
         self.assertEqual(issues, [])
 
 
