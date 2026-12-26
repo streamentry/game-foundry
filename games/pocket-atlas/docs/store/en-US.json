@@ -1,13 +1,35 @@
 {
+  "schema_version": 1,
+  "game_slug": "pocket-atlas",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
   "apple": {
     "name": "Pocket Atlas",
     "subtitle": "Offline puzzles and arcade",
+    "description": "Play 17 bite-sized games offline. Draw a rail, defend an orchard, find hidden words or race across rooftops. Pause and resume each game separately.\n\nNo ads, no purchases and no account. Your progress stays on your device. Anonymous usage statistics can be switched off in the menu.",
     "keywords": "games,word,logic,arcade,offline",
-    "description": "Play 17 bite-sized games offline. Draw a rail, defend an orchard, find hidden words or race across rooftops. Pause and resume each game separately."
+    "support_url": "https://runlumi.app/games/pocket-atlas/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "release_notes": "First release."
   },
   "google_play": {
     "title": "Pocket Atlas",
     "short_description": "Explore seventeen offline games with separate local progress.",
-    "full_description": "Play 17 bite-sized games offline. Draw a rail, defend an orchard, find hidden words or race across rooftops. Pause and resume each game separately."
+    "full_description": "Play 17 bite-sized games offline. Draw a rail, defend an orchard, find hidden words or race across rooftops. Pause and resume each game separately.\n\nNo ads, no purchases and no account. Your progress stays on your device. Anonymous usage statistics can be switched off in the menu.",
+    "support_url": "https://runlumi.app/games/pocket-atlas/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.pocketatlas",
+    "package_id": "com.streamentry.pocketatlas",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "age_rating": "undecided; answer from the store build",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+    "category": "undecided",
+    "automatic_release": "AFTER_APPROVAL",
+    "audience_fit_40_plus": "unknown"
   }
 }
