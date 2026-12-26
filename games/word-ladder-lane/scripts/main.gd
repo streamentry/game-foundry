@@ -95,6 +95,16 @@ func _ready() -> void:
 
 # ---- screen --------------------------------------------------------------------------------
 
+## The safe-area helper ties each page to the window for good; let go of pages about to be thrown away.
+func _forget_window_links() -> void:
+	var changed := get_viewport().size_changed
+	for link in changed.get_connections():
+		for bound in (link["callable"] as Callable).get_bound_arguments():
+			if not is_instance_valid(bound) or (bound is Node and is_ancestor_of(bound)):
+				changed.disconnect(link["callable"])
+				break
+
+
 ## Fonts first: a language no font on this device can draw is shown in English, never as blanks.
 func _set_language() -> void:
 	I18n.apply(language)
@@ -109,6 +119,7 @@ func choose_language(code: String) -> void:
 	_save_settings()
 	_set_language()
 	var tried := [chosen, trying]
+	_forget_window_links()
 	for child in get_children():
 		if child != _review_rest:
 			remove_child(child)

@@ -31,6 +31,7 @@ Proposal: `games/word-ladder-lane/docs/improvements/ideas-20261227-0011.md`.
 - **Four words taken out, one never set as a goal,** so that "no" is a plain answer on the age-rating forms (NUDE, LUST, DOPE, DRUG; WINE). The game still accepts ordinary words such as WINE, BEER or KILL when a player types them.
 - **Seen in captures, missed by tests:** the path on the map ran beside the stones; wide German and Russian buttons covered two letters of the wheel. Both are tested now.
 - **Independent review: 1 high, 4 medium, 3 low, all reproduced, all fixed,** each with a check in `tests/test_regressions.gd` except the reworded help line. The high one: a double tap on the winning Climb pressed "Climb it again". The fixes were not reviewed again.
+- **Found by CI:** after a language change the old pages stayed tied to the window and raised an error at every resize; fixed and tested. And the first CI run failed on a wrong word in our own status file, then on a font check that asked a machine without fonts for Arabic and Hebrew letters; the check now asks that of macOS only.
 
 ## Tests (Godot 4.7.2, headless, a fresh HOME for each file)
 - 37 of 37 files pass. Largest: `test_locales` in three parts (591,731 checks: 37 languages, ten screens, three sizes, normal and larger text), `test_hints` (11,257: every hint from 2,516 positions), `test_word_list` (7,873), `test_fit` (2,808: six window sizes), `test_solver` (2,443: a second search proves all 200 shortest routes), `test_ui_sweep` (3,000 taps), `test_undo_fuzz` (1,000 climbs).

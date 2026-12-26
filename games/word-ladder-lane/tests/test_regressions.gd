@@ -99,7 +99,9 @@ func _rtl(app: Control) -> void:
 
 func _language(app: Control) -> void:
 	app.hint()
+	var links := root.size_changed.get_connections().size()
 	app.choose_language("de")
+	expect(root.size_changed.get_connections().size() == links, "pages of the old language let go of the window (%d, before %d)" % [root.size_changed.get_connections().size(), links])
 	app._open_help()
 	expect(not app.sheets.why_label.text.contains("Fewest"), "Why? follows the language (%s)" % app.sheets.why_label.text)
 	app.sheets.close()

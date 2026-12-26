@@ -178,7 +178,9 @@ func _check_text(app: Control, c: Control, loc: String, tag: String) -> void:
 		for word in text.split(" ", false):
 			var wide := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
 			expect(wide <= room + 1.0, "%s: the word %s fits (%d of %d)" % [tag, word, wide, room])
-	if loc.begins_with("zh") or OS.get_name() == "macOS":
+	# A bare test machine has no fonts for the names of other languages; Chinese text itself is bundled.
+	var own_name := I18n.LANGS.any(func(p: Array) -> bool: return text.ends_with(p[1]))
+	if OS.get_name() == "macOS" or (loc.begins_with("zh") and not own_name):
 		for i in text.length():
 			var code := text.unicode_at(i)
 			if code > 0x20 and not font.has_char(code) and not font.fallbacks.any(func(f: Font) -> bool: return f.has_char(code)):
