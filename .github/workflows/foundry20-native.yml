@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: foundry20-native-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   native:
     strategy:
@@ -79,11 +79,24 @@ jobs:
           path: ${{ runner.temp }}/native
           if-no-files-found: error
           retention-days: 7
+
+  emulator:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/browser_trio
+      - uses: actions/download-artifact@v4
+        with:
+          name: Foundry20-Android-${{ github.sha }}
+          path: ${{ runner.temp }}/native
       - name: Install and launch all four APKs on API 35
-        if: runner.os == 'Linux'
         run: bash tools/browser_trio/android-smoke.sh
       - uses: actions/upload-artifact@v4
-        if: always() && runner.os == 'Linux'
+        if: always()
         with:
           name: Foundry20-screens-${{ github.sha }}
           path: ${{ runner.temp }}/screens/*.png

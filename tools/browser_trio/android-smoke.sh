@@ -4,11 +4,19 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/c
 image="system-images;android-35;google_apis;x86_64"
 sudo chmod 666 /dev/kvm
 sdkmanager "emulator" "$image" >/dev/null
-echo no | avdmanager create avd -n atlas -k "$image" --device pixel_6
-emulator -avd atlas -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+echo no | avdmanager create avd -n atlas -k "$image" --device pixel_2
+adb start-server
+df -h /
+emulator -accel-check
+emulator -avd atlas -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -cores 2 -partition-size 2048 >"$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
-trap 'kill "$pid" || true' EXIT
-timeout 240 adb wait-for-device
+trap 'tail -40 "$RUNNER_TEMP/emulator.log"; kill "$pid" || true' EXIT
+for i in {1..120}; do
+  if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/emulator.log"; exit 1; fi
+  if adb get-state 2>/dev/null | grep -q device; then break; fi
+  sleep 2
+done
+adb get-state || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
 timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
 adb shell input keyevent 82
 mkdir -p "$RUNNER_TEMP/screens"
