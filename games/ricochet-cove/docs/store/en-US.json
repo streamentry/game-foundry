@@ -1,0 +1,13 @@
+{
+  "apple": {
+    "name": "Ricochet Cove",
+    "subtitle": "Brick breaker & mirror puzzles",
+    "keywords": "marble,arcade,aim,orbit,lantern,pearl,offline",
+    "description": "Time a launch in Tidewheel, turn mirrors in Lantern Quarry and risk a haul in Pearl Diver. Play 12 stages per game and return to each round offline."
+  },
+  "google_play": {
+    "title": "Ricochet Cove",
+    "short_description": "Switch tracks, turn mirrors and dive for pearls in three offline games.",
+    "full_description": "Time a launch in Tidewheel, turn mirrors in Lantern Quarry and risk a haul in Pearl Diver. Play 12 stages per game and return to each round offline."
+  }
+}

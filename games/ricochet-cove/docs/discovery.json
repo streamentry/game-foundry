@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "game_slug": "ricochet-cove",
+  "stage": "draft",
+  "player_job": "Finish a short round of timing, spatial planning or risk taking with a single finger.",
+  "distinctness": "Switch lanes to time launch, redirect one beam through reflecting chalk or bank a haul before the next dive.",
+  "stop_test": "For each game, park after one revision if fewer than four of five adults 40+ explain a decision or fewer than three freely replay.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "circular brick breaker",
+      "secondary_queries": [
+        "one shot ricochet puzzle",
+        "brick breaker push your luck"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/ricochet-cove/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    },
+    {
+      "platform": "google_play",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "circular brick breaker",
+      "secondary_queries": [
+        "one shot ricochet puzzle",
+        "brick breaker push your luck"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "",
+        "observed_on": "",
+        "metric": "",
+        "value": null,
+        "coverage": "",
+        "competitor_audit": "",
+        "gap": ""
+      },
+      "metadata_file": "games/ricochet-cove/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": null,
+    "min_cohort": null,
+    "organic_installs_60d": null,
+    "review_date": "",
+    "attribution_limitations": ""
+  }
+}
