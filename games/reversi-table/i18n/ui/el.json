@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Στέλνει στον δικό μας διακομιστή ανώνυμα πόσες φορές άνοιξε η εφαρμογή και τον χρόνο παιχνιδιού. Κλείσ' το για να σταματήσει και να σβηστούν από τη συσκευή.",
  "It replaces your game, your finished games and your settings.": "Αντικαθιστά το παιχνίδι σου, τα ολοκληρωμένα παιχνίδια και τις ρυθμίσεις σου.",
  "You": "Εσύ",
- "No ads, no account. Plays offline.": "Χωρίς διαφημίσεις και λογαριασμό. Παίζεται εκτός σύνδεσης."
+ "No ads, no account. Plays offline.": "Χωρίς διαφημίσεις και λογαριασμό. Παίζεται εκτός σύνδεσης.",
+ "Privacy policy": "Πολιτική απορρήτου",
+ "Support": "Βοήθεια πελατών",
+ "Tap an empty square that traps their discs.": "Πάτα ένα κενό τετράγωνο που παγιδεύει αντίπαλους δίσκους.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Τα μαύρα παίζουν πρώτα από το κέντρο. Πάτα ένα κενό τετράγωνο για να βάλεις δίσκο· κάθε σειρά αντίπαλων δίσκων που κλείνει γυρίζει. Αν η πλευρά που παίζει δεν έχει επιτρεπτή κίνηση, προσπερνά τη σειρά και το παιχνίδι το λέει. Το παιχνίδι τελειώνει όταν καμία πλευρά δεν μπορεί να παίξει. Νικά η πλευρά με περισσότερους δίσκους· ίσο πλήθος είναι ισοπαλία."
 }

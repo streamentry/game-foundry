@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Mengirim jumlah anonim pembukaan aplikasi dan waktu bermain ke server kami. Matikan untuk berhenti mengirim dan menghapusnya dari perangkat ini.",
  "It replaces your game, your finished games and your settings.": "Ini menggantikan permainan Anda, permainan yang selesai, dan pengaturan Anda.",
  "You": "Anda",
- "No ads, no account. Plays offline.": "Tanpa iklan, tanpa akun. Bisa dimainkan offline."
+ "No ads, no account. Plays offline.": "Tanpa iklan, tanpa akun. Bisa dimainkan offline.",
+ "Privacy policy": "Kebijakan privasi",
+ "Support": "Bantuan pelanggan",
+ "Tap an empty square that traps their discs.": "Ketuk kotak kosong yang mengurung kepingan lawan.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Hitam jalan lebih dulu dari tengah. Ketuk kotak kosong untuk meletakkan kepingan; setiap deret kepingan lawan yang terkurung akan berbalik. Pihak yang tidak punya langkah akan dilewati dan diberi tahu. Permainan berakhir saat kedua pihak tidak bisa jalan. Pihak dengan kepingan lebih banyak menang; jumlah sama berarti seri."
 }

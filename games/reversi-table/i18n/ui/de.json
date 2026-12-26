@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sendet anonyme Zahlen zu App-Starts und Spielzeit an unseren eigenen Server. Ausschalten beendet das Senden und löscht sie von diesem Gerät.",
  "It replaces your game, your finished games and your settings.": "Das ersetzt dein Spiel, deine beendeten Spiele und deine Einstellungen.",
  "You": "Du",
- "No ads, no account. Plays offline.": "Keine Werbung, kein Konto. Spielt offline."
+ "No ads, no account. Plays offline.": "Keine Werbung, kein Konto. Spielt offline.",
+ "Privacy policy": "Datenschutz",
+ "Support": "Kundenhilfe",
+ "Tap an empty square that traps their discs.": "Tippe auf ein leeres Feld, das gegnerische Scheiben einschließt.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Schwarz beginnt in der Mitte. Tippe auf ein leeres Feld, um eine Scheibe zu setzen; jede Reihe gegnerischer Scheiben, die sie einschließt, dreht sich um. Hat die Seite am Zug keinen erlaubten Zug, setzt sie aus, und das Spiel sagt es. Das Spiel endet, wenn keine Seite mehr ziehen kann. Die Seite mit mehr Scheiben gewinnt; bei gleicher Anzahl ist es ein Unentschieden."
 }

@@ -82,6 +82,8 @@ A dry, kind neighbour at a table under a lamp. What is unusual about it: the nei
 ## Settings (Menu)
 New game; opponent (Iris, Marek, Odile) or two players, from the next game; finished games (won, played and drawn against each neighbour; no streaks, no rating); show legal moves; show arrows on hints; Reduce motion; sound; vibration; larger text; high contrast; "Share anonymous usage statistics" (in builds that can send them); language; backup (copy or restore as text); show the first tips again.
 
+The Menu ends with two links that open in the browser and leave the Menu open: Privacy policy and Support (`tests/test_menu_links.gd`). With "Show legal moves" off, the "?" sheet speaks of empty squares and shows no dot.
+
 ## Accessibility
 Each cell is a Button with `accessibility_name` like "Row 3, column 4, ink disc" / "empty, legal move, flips 2". The status line mirrors every pass and result in text. Undo always available on your turn. No timer. No colour-only state (see discs, marks, corners).
 
@@ -96,6 +98,8 @@ Each cell is a Button with `accessibility_name` like "Row 3, column 4, ink disc"
 
 ## Simulation test
 200 seeded AI-vs-AI games (all three levels against each other) terminate within 60 placements + passes each, finish with `is_over`, and the disc counts sum to ≤ 64 and match `winner`. A brute-force check on 500 random positions verifies `legal_moves` against an independent naive flip scanner.
+
+The games are split over `tests/test_sim_a.gd`, `test_sim_b.gd` and `test_sim_odile.gd`, which can run side by side, each with its own HOME.
 
 ## Icon direction
 A bone disc in mid-flip, its ink underside showing, above an ink disc on the felt; lamp light from the upper left. Rendered by `art/make_icon.py`, a small ray marcher with no third-party art; `tools/brand/brand_kit.py` makes the launcher icons and store graphics from it.

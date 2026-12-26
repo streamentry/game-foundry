@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Gửi số lần mở ứng dụng và thời gian chơi, ẩn danh, đến máy chủ của chúng tôi. Tắt để ngừng gửi và xóa chúng khỏi thiết bị này.",
  "It replaces your game, your finished games and your settings.": "Thao tác này thay thế ván đang chơi, các ván đã xong và cài đặt của bạn.",
  "You": "Bạn",
- "No ads, no account. Plays offline.": "Không quảng cáo, không cần tài khoản. Chơi được khi ngoại tuyến."
+ "No ads, no account. Plays offline.": "Không quảng cáo, không cần tài khoản. Chơi được khi ngoại tuyến.",
+ "Privacy policy": "Chính sách quyền riêng tư",
+ "Support": "Hỗ trợ khách hàng",
+ "Tap an empty square that traps their discs.": "Chạm vào ô trống để kẹp quân đối phương.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Quân đen đi trước từ giữa bàn cờ. Chạm vào ô trống để đặt quân; mọi dãy quân đối phương bị kẹp sẽ lật. Bên không có nước đi sẽ bỏ lượt và được báo. Ván kết thúc khi cả hai bên đều không đi được. Bên nhiều quân hơn thắng; bằng nhau thì hòa."
 }

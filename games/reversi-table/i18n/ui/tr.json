@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Uygulamanın açılma sayısını ve oyun süresini anonim olarak kendi sunucumuza gönderir. Gönderimi durdurup verileri bu cihazdan silmek için kapat.",
  "It replaces your game, your finished games and your settings.": "Oyununun, biten oyunlarının ve ayarlarının yerini alır.",
  "You": "Sen",
- "No ads, no account. Plays offline.": "Reklam yok, hesap yok. Çevrimdışı oynanır."
+ "No ads, no account. Plays offline.": "Reklam yok, hesap yok. Çevrimdışı oynanır.",
+ "Privacy policy": "Gizlilik politikası",
+ "Support": "Müşteri desteği",
+ "Tap an empty square that traps their discs.": "Rakibin taşlarını kapatan boş kareye dokun.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Siyah taşlar ortadan başlar. Taş koymak için boş kareye dokun; kapattığın rakip taş dizileri döner. Sırası gelen tarafın geçerli hamlesi yoksa pas geçer ve oyun bunu söyler. İki taraf da oynayamayınca oyun biter. Daha çok taşı olan kazanır; eşit sayı berabere demektir."
 }

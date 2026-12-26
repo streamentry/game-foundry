@@ -2,7 +2,7 @@ extends Control
 ## Reversi Table: flow and presentation. Rules: rules.gd. Opponents: ai.gd. Board: board.gd, disc.gd.
 ## Sheets: sheets.gd, help_sheet.gd. Tokens and copy: palette.gd. Identity: ../DESIGN.md.
 
-const RELEASE := 1  # raise with every store release (review request limit)
+const RELEASE := 2  # raise with every store release (review request limit)
 
 const R = preload("res://scripts/rules.gd")
 const AI = preload("res://scripts/ai.gd")

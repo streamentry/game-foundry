@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Šalje na naš poslužitelj anonimne podatke o broju otvaranja i vremenu igranja. Isključi da slanje prestane i da se podaci izbrišu s uređaja.",
  "It replaces your game, your finished games and your settings.": "Zamjenjuje tvoju igru, završene igre i postavke.",
  "You": "Ti",
- "No ads, no account. Plays offline.": "Bez oglasa, bez računa. Radi offline."
+ "No ads, no account. Plays offline.": "Bez oglasa, bez računa. Radi offline.",
+ "Privacy policy": "Politika privatnosti",
+ "Support": "Pomoć korisnicima",
+ "Tap an empty square that traps their discs.": "Dodirni prazno polje koje hvata protivničke žetone.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Crni igraju prvi iz središta. Dodirni prazno polje da staviš žeton; svaki niz protivničkih žetona koji zatvori okrene se. Ako strana na potezu nema dopušten potez, preskače ga i igra to kaže. Igra završava kad nijedna strana ne može igrati. Pobjeđuje strana s više žetona; jednaki brojevi znače neriješeno."
 }

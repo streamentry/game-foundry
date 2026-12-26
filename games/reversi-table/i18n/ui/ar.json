@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "يرسل إلى خادمنا أعدادًا مجهولة الهوية لمرات فتح التطبيق ووقت اللعب. أوقفه ليتوقف الإرسال وتُحذف من هذا الجهاز.",
  "It replaces your game, your finished games and your settings.": "سيحل محل لعبتك وألعابك المنتهية وإعداداتك.",
  "You": "أنت",
- "No ads, no account. Plays offline.": "بلا إعلانات ولا حساب. يعمل دون اتصال."
+ "No ads, no account. Plays offline.": "بلا إعلانات ولا حساب. يعمل دون اتصال.",
+ "Privacy policy": "سياسة الخصوصية",
+ "Support": "مساعدة العملاء",
+ "Tap an empty square that traps their discs.": "انقر مربعًا فارغًا يحاصر أقراص الخصم.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "يبدأ الأسود من المركز. انقر مربعًا فارغًا لتضع قرصًا؛ وينقلب كل صف من أقراص الخصم يُغلقه. إذا لم تكن لدى الجانب الذي عليه الدور حركة مسموحة فإنه يتخطى، وتخبر اللعبة بذلك. تنتهي اللعبة عندما لا يستطيع أي جانب الحركة. يفوز الجانب ذو الأقراص الأكثر، والعدد المتساوي تعادل."
 }

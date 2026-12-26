@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Invia al nostro server conteggi anonimi di aperture dell'app e tempo di gioco. Disattiva per smettere e cancellarli da questo dispositivo.",
  "It replaces your game, your finished games and your settings.": "Sostituisce la tua partita, le partite finite e le impostazioni.",
  "You": "Tu",
- "No ads, no account. Plays offline.": "Niente pubblicità, niente account. Funziona offline."
+ "No ads, no account. Plays offline.": "Niente pubblicità, niente account. Funziona offline.",
+ "Privacy policy": "Informativa sulla privacy",
+ "Support": "Assistenza clienti",
+ "Tap an empty square that traps their discs.": "Tocca una casella vuota che intrappola le pedine avversarie.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Le nere muovono per prime dal centro. Tocca una casella vuota per posare una pedina; ogni fila di pedine avversarie che chiude si gira. Se chi deve muovere non ha mosse legali, passa, e la partita lo dice. La partita finisce quando nessuno dei due può muovere. Vince chi ha più pedine; a parità di numero è patta."
 }

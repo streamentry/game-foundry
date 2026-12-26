@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia al nostre servidor recomptes anònims d'obertures i temps de joc. Desactiva-ho per deixar d'enviar-los i esborrar-los d'aquest dispositiu.",
  "It replaces your game, your finished games and your settings.": "Substitueix la teva partida, les partides acabades i la configuració.",
  "You": "Tu",
- "No ads, no account. Plays offline.": "Sense anuncis, sense compte. Funciona sense connexió."
+ "No ads, no account. Plays offline.": "Sense anuncis, sense compte. Funciona sense connexió.",
+ "Privacy policy": "Política de privadesa",
+ "Support": "Atenció al client",
+ "Tap an empty square that traps their discs.": "Toca una casella buida que atrapa fitxes rivals.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Les negres juguen primer, des del centre. Toca una casella buida per posar una fitxa; cada fila de fitxes rivals que tanqui es gira. Si el costat que ha de jugar no té cap jugada vàlida, passa, i la partida ho diu. La partida acaba quan cap dels dos costats pot jugar. Guanya el costat amb més fitxes; amb el mateix nombre, és empat."
 }

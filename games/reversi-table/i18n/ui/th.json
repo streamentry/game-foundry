@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ส่งจำนวนครั้งที่เปิดแอปและเวลาเล่นแบบไม่ระบุตัวตนไปยังเซิร์ฟเวอร์ของเราเอง ปิดเพื่อหยุดส่งและลบออกจากเครื่องนี้",
  "It replaces your game, your finished games and your settings.": "จะแทนที่เกมปัจจุบัน เกมที่เล่นจบแล้ว และการตั้งค่าของคุณ",
  "You": "คุณ",
- "No ads, no account. Plays offline.": "ไม่มีโฆษณา ไม่ต้องมีบัญชี เล่นออฟไลน์ได้"
+ "No ads, no account. Plays offline.": "ไม่มีโฆษณา ไม่ต้องมีบัญชี เล่นออฟไลน์ได้",
+ "Privacy policy": "นโยบายความเป็นส่วนตัว",
+ "Support": "ฝ่ายช่วยเหลือลูกค้า",
+ "Tap an empty square that traps their discs.": "แตะช่องว่างที่ล้อมหมากของอีกฝ่ายได้",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "หมากดำเดินก่อนจากกลางกระดาน แตะช่องว่างเพื่อวางหมาก หมากของอีกฝ่ายที่ถูกล้อมจะพลิกทั้งหมด ฝั่งที่ไม่มีที่วางจะข้ามตาและเกมจะแจ้งให้ทราบ เกมจบเมื่อทั้งสองฝ่ายไม่มีที่วาง ฝ่ายที่มีหมากมากกว่าชนะ ถ้าเท่ากันคือเสมอ"
 }

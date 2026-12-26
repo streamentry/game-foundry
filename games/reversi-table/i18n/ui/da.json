@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sender anonyme tal for appstarter og spilletid til vores egen server. Slå fra for at stoppe og slette dem fra denne enhed.",
  "It replaces your game, your finished games and your settings.": "Det erstatter dit spil, dine afsluttede spil og dine indstillinger.",
  "You": "Du",
- "No ads, no account. Plays offline.": "Ingen reklamer, ingen konto. Spiller offline."
+ "No ads, no account. Plays offline.": "Ingen reklamer, ingen konto. Spiller offline.",
+ "Privacy policy": "Privatlivspolitik",
+ "Support": "Kundehjælp",
+ "Tap an empty square that traps their discs.": "Tryk på et tomt felt, der fanger modstanderens brikker.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Sort begynder fra midten. Tryk på et tomt felt for at lægge en brik; hver række af modstanderens brikker, den lukker, vender om. Hvis siden, der skal trække, ikke har et lovligt træk, springer den over, og spillet siger det. Spillet slutter, når ingen af siderne kan trække. Siden med flest brikker vinder; lige mange er uafgjort."
 }

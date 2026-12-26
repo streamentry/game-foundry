@@ -49,6 +49,9 @@ const CORNER_COMPUTER := "%s took the corner. Fair play."
 const VARIANT := "Four-disc start, passes allowed"
 const NEW_GAME_CONFIRM := "Start a new game? The game in progress will not be finished."
 const HOW_TO := "Ink moves first from the centre. Tap a dotted square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw."
+const HOW_TO_PLAIN := "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw."
+const PRIVACY_URL := "https://runlumi.app/games/privacy/"
+const SUPPORT_URL := "https://runlumi.app/games/reversi-table/"
 const NO_ADS := "No ads, no account. Plays offline. Shares anonymous usage statistics (you can switch this off)."
 
 

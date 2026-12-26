@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Stuurt anonieme tellingen van app-starts en speeltijd naar onze eigen server. Zet het uit om te stoppen en ze van dit toestel te wissen.",
  "It replaces your game, your finished games and your settings.": "Dit vervangt je spel, je afgeronde spellen en je instellingen.",
  "You": "Jij",
- "No ads, no account. Plays offline.": "Geen advertenties, geen account. Speelt offline."
+ "No ads, no account. Plays offline.": "Geen advertenties, geen account. Speelt offline.",
+ "Privacy policy": "Privacybeleid",
+ "Support": "Klantenservice",
+ "Tap an empty square that traps their discs.": "Tik op een leeg vakje dat tegenstanderschijven insluit.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Zwart begint in het midden. Tik op een leeg vakje om een schijf te leggen; elke reeks schijven van de tegenstander die je afsluit, wordt omgedraaid. Heeft de speler aan zet geen geldige zet, dan slaat die de beurt over en zegt het spel dat. Het spel eindigt als geen van beide kanten nog kan zetten. De kant met de meeste schijven wint; gelijk aantal is gelijkspel."
 }

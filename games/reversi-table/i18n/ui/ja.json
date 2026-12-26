@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "アプリを開いた回数とプレイ時間を匿名で自社サーバーに送ります。オフにすると送信を止め、この端末の記録を削除します。",
  "It replaces your game, your finished games and your settings.": "今のゲーム、終わったゲームの記録、設定が置き換わります。",
  "You": "あなた",
- "No ads, no account. Plays offline.": "広告なし、アカウントなし。オフラインで遊べます。"
+ "No ads, no account. Plays offline.": "広告なし、アカウントなし。オフラインで遊べます。",
+ "Privacy policy": "プライバシーポリシー",
+ "Support": "サポート",
+ "Tap an empty square that traps their discs.": "相手の石を挟む空きマスをタップします。",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "黒（先手）が中央から始めます。空きマスをタップして石を置くと、その石が挟んだ相手の石がすべて裏返ります。置けない側はパスになり、お知らせします。どちらも置けなくなったら終わります。石が多いほうが勝ち、同数なら引き分けです。"
 }

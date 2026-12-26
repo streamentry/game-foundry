@@ -20,6 +20,8 @@ var sheet_layer: Control
 var _resting := false
 ## The control that had focus when the help sheet opened; closing any sheet gives it back.
 var _return_focus: Control = null
+## Opens a store link (the privacy policy, support). Tests replace it to capture the address.
+var open_url: Callable = OS.shell_open
 
 func _init(owner: Control) -> void:
 	g = owner
@@ -217,10 +219,17 @@ func open_menu(animate: bool = true, show: String = "") -> void:
 	_button(inner, T.t("Show the first tips again"), g.replay_tips)
 	var stats: Node = Telemetry.instance()
 	_text(inner, T.t(P.NO_ADS) if stats != null and stats.available() else T.t("No ads, no account. Plays offline."))
+	_button(inner, T.t("Privacy policy"), _open_link.bind(P.PRIVACY_URL)).name = "PrivacyButton"
+	_button(inner, T.t("Support"), _open_link.bind(P.SUPPORT_URL)).name = "SupportButton"
 	var close := _button(v, T.t("Close"), close_all)
 	close.name = "MenuClose"
 	if show != "":
 		_reveal.call_deferred(inner.find_child(show, true, false))
+
+
+## The menu's store links open in the browser and leave the menu open behind them.
+func _open_link(address: String) -> void:
+	open_url.call(address)
 
 
 ## Scrolls a reopened menu back to the control that was used.

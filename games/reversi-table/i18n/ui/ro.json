@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Trimite pe serverul nostru numărători anonime ale deschiderilor și timpului de joc. Oprește ca să nu mai trimiți și să le ștergi de pe acest dispozitiv.",
  "It replaces your game, your finished games and your settings.": "Înlocuiește jocul tău, jocurile terminate și setările.",
  "You": "Tu",
- "No ads, no account. Plays offline.": "Fără reclame, fără cont. Se joacă offline."
+ "No ads, no account. Plays offline.": "Fără reclame, fără cont. Se joacă offline.",
+ "Privacy policy": "Politica de confidențialitate",
+ "Support": "Asistență clienți",
+ "Tap an empty square that traps their discs.": "Atinge un pătrat gol care prinde piesele adversarului.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Piesele negre mută primele, din centru. Atinge un pătrat gol ca să pui o piesă; fiecare șir de piese adverse pe care îl închide se întoarce. Dacă cel care mută nu are mutare legală, trece, iar jocul spune asta. Jocul se termină când niciuna dintre părți nu poate muta. Câștigă cel cu mai multe piese; numere egale înseamnă remiză."
 }

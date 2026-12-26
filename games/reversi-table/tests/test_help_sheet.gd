@@ -5,6 +5,7 @@ extends SceneTree
 ## hint's sentence; two-player mode opens it too.
 const Save = preload("res://scripts/save.gd")
 const HelpSheet = preload("res://scripts/help_sheet.gd")
+const DiscView = preload("res://scripts/disc.gd")
 const MAIN := "res://scenes/main.tscn"
 const MIN_PT := 44.0
 
@@ -180,6 +181,52 @@ func _run() -> void:
 	# 7. A new game clears the last hint's reason.
 	scene.new_game()
 	expect(scene.why_text() == "", "a new game clears the reason")
+
+	# 8. With "Show legal moves" off, the sheet speaks of an empty square and has no dot anywhere;
+	# with it on, all three are there (the rules in full, step 1 and the dot key row).
+	const PLAIN_STEP := "Tap an empty square that traps their discs."
+	const DOT_ROW := "Legal move: you can place a disc here"
+	const DOTTED := "dotted"
+	scene.set_legal_dots(false)
+	await _settle(3)
+	help = _help_buttons(scene)[0]
+	help.grab_focus()
+	help.pressed.emit()
+	await _settle(3)
+	var plain := _sheet_texts(scene)
+	expect(_sheet_open(scene) and plain.has(PLAIN_STEP), "legal moves off: step 1 speaks of an empty square")
+	expect(not plain.has(String(HelpSheet.STEPS[0])), "legal moves off: step 1 does not speak of a dotted square")
+	expect(not plain.has(DOT_ROW), "legal moves off: the sheet has no legal-move row")
+	var dotted_text := false
+	for line in plain:
+		if String(line).containsn(DOTTED):
+			dotted_text = true
+	expect(not dotted_text, "legal moves off: no label or name says dotted")
+	var step_art: Control = null
+	for node in scene.sheet_layer.find_children("*", "Control", true, false):
+		if (node as Control).accessibility_name == "Picture of step 1":
+			step_art = node
+	var dots_in_picture := 0
+	if step_art != null:
+		for piece in step_art.get_children():
+			if piece is DiscView and (piece as DiscView).legal:
+				dots_in_picture += 1
+	expect(step_art != null and dots_in_picture == 0, "legal moves off: step 1's picture has no dot")
+	scene.sheets.close_all()
+	await _settle(2)
+
+	scene.set_legal_dots(true)
+	await _settle(3)
+	help = _help_buttons(scene)[0]
+	help.grab_focus()
+	help.pressed.emit()
+	await _settle(3)
+	var dotted := _sheet_texts(scene)
+	expect(dotted.has(String(HelpSheet.STEPS[0])), "legal moves on: step 1 speaks of a dotted square")
+	expect(dotted.has(DOT_ROW), "legal moves on: the sheet has the legal-move row")
+	expect(not dotted.has(PLAIN_STEP), "legal moves on: step 1 does not speak of an empty square")
+	scene.sheets.close_all()
+	await _settle(2)
 
 	await _free(scene)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Save.PATH))

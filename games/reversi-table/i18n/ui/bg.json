@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Праща до наш сървър анонимен брой отваряния и време за игра. Изключи, за да спре пращането и да се изтрият от устройството.",
  "It replaces your game, your finished games and your settings.": "Заменя играта ти, завършените игри и настройките.",
  "You": "Ти",
- "No ads, no account. Plays offline.": "Без реклами, без акаунт. Играе офлайн."
+ "No ads, no account. Plays offline.": "Без реклами, без акаунт. Играе офлайн.",
+ "Privacy policy": "Политика за поверителност",
+ "Support": "Помощ за клиенти",
+ "Tap an empty square that traps their discs.": "Докосни празно поле, което залавя чужди фишки.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Черните играят първи от центъра. Докосни празно поле, за да сложиш фишка; всяка редица от чужди фишки, която затвориш, се обръща. Ако страната на ход няма позволен ход, тя пропуска и играта казва така. Играта свършва, когато никоя страна не може да ходи. Печели страната с повече фишки; равен брой е наравно."
 }

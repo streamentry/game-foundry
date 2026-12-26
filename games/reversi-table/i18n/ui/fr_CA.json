@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envoie à notre serveur le nombre anonyme d'ouvertures et le temps de jeu. Désactive pour arrêter l'envoi et les effacer de cet appareil.",
  "It replaces your game, your finished games and your settings.": "Cela remplace ta partie, tes parties terminées et tes réglages.",
  "You": "Toi",
- "No ads, no account. Plays offline.": "Sans publicité, sans compte. Joue hors connexion."
+ "No ads, no account. Plays offline.": "Sans publicité, sans compte. Joue hors connexion.",
+ "Privacy policy": "Politique de confidentialité",
+ "Support": "Aide aux clients",
+ "Tap an empty square that traps their discs.": "Touche une case vide qui encadre des pions adverses.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Le noir commence au centre. Touche une case vide pour poser un pion ; chaque rangée de pions adverses qu'il encadre se retourne. Si le camp qui doit jouer n'a aucun coup légal, il passe, et la partie l'indique. La partie se termine quand aucun camp ne peut plus jouer. Le camp qui a le plus de pions gagne ; à égalité, c'est un match nul."
 }

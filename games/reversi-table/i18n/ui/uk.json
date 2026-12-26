@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Надсилає на наш сервер анонімні дані про кількість запусків і час гри. Вимкни, щоб припинити надсилання й видалити їх із пристрою.",
  "It replaces your game, your finished games and your settings.": "Замінить поточну гру, завершені ігри та налаштування.",
  "You": "Ти",
- "No ads, no account. Plays offline.": "Без реклами й акаунта. Працює офлайн."
+ "No ads, no account. Plays offline.": "Без реклами й акаунта. Працює офлайн.",
+ "Privacy policy": "Політика конфіденційності",
+ "Support": "Підтримка",
+ "Tap an empty square that traps their discs.": "Торкнись порожньої клітинки, яка замикає чужі фішки.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Чорні ходять першими із центру. Торкнись порожньої клітинки, щоб покласти фішку; кожен ряд чужих фішок, який вона замикає, перевертається. Якщо сторона, що ходить, не має дозволеного ходу, вона пропускає, і гра про це каже. Гра закінчується, коли жодна сторона не може ходити. Перемагає той, у кого більше фішок; однакова кількість — нічия."
 }

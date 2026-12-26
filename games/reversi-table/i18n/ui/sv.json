@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Skickar anonyma siffror om appstarter och speltid till vår egen server. Stäng av för att sluta skicka och radera dem från enheten.",
  "It replaces your game, your finished games and your settings.": "Det ersätter ditt spel, dina avslutade spel och dina inställningar.",
  "You": "Du",
- "No ads, no account. Plays offline.": "Inga annonser, inget konto. Spelar offline."
+ "No ads, no account. Plays offline.": "Inga annonser, inget konto. Spelar offline.",
+ "Privacy policy": "Integritetspolicy",
+ "Support": "Kundsupport",
+ "Tap an empty square that traps their discs.": "Tryck på en tom ruta som fångar motståndarens brickor.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Svart börjar från mitten. Tryck på en tom ruta för att lägga en bricka; varje rad med motståndarbrickor som den stänger vänds. Om sidan som ska dra saknar tillåtet drag passar den, och partiet säger till. Partiet är slut när ingen av sidorna kan dra. Sidan med flest brickor vinner; lika många är oavgjort."
 }
