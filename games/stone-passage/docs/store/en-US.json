@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "game_slug": "stone-passage",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
+  "apple": {
+    "name": "Stone Passage",
+    "subtitle": "Rolling Block Puzzle",
+    "description": "Roll a stone across fragile paths and bridges to stand on the shrine.\n\nNo ads, no purchases and no account. Your progress stays on your device. Anonymous usage statistics can be switched off in the menu.",
+    "keywords": "rolling,block,puzzle,offline",
+    "support_url": "https://runlumi.app/games/stone-passage/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "release_notes": "First release."
+  },
+  "google_play": {
+    "title": "Stone Passage",
+    "short_description": "Roll a stone across fragile paths and bridges to stand on the shrine.",
+    "full_description": "Roll a stone across fragile paths and bridges to stand on the shrine. Play 24 stages with undo and hints.\n\nNo ads, no purchases and no account. Your progress stays on your device. Anonymous usage statistics can be switched off in the menu.",
+    "support_url": "https://runlumi.app/games/stone-passage/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.stonepassage",
+    "package_id": "com.streamentry.stonepassage",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "age_rating": "undecided; answer from the store build",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+    "category": "undecided",
+    "automatic_release": "AFTER_APPROVAL",
+    "audience_fit_40_plus": "unknown"
+  }
+}

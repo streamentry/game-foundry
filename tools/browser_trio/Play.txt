@@ -1,0 +1,32 @@
+THREE OFFLINE PUZZLE GAMES
+
+Extract the archive. Use Godot 4.8 Standard for desktop.
+https://godotengine.org/download/
+
+Open a terminal in the extracted folder and use one command.
+Replace godot with the path to the Godot executable if necessary.
+
+godot --main-pack RainGarden.pck
+godot --main-pack StonePassage.pck
+godot --main-pack PorcelainStudio.pck
+
+For example, with Godot installed in Applications on a Mac:
+/Applications/Godot.app/Contents/MacOS/Godot --main-pack RainGarden.pck
+
+Rain Garden
+Trace from the pulsing spring down the hillside. Move one row at a time.
+Stay inside open pools, collect your gold rings and finish at the flower.
+Complete one stream before tracing the next.
+
+Stone Passage
+Swipe along an edge or press a diagonal arrow to roll the stone.
+Stand upright on gold. Lie flat across cracks. A jade switch opens
+the bridge permanently for that attempt.
+
+Porcelain Studio
+The left pot is the commission. The right pot is yours.
+Select a stencil, shift its dark bands up or down and tap a glaze.
+Each layer covers earlier work. Match all six bands to add it to the shelf.
+
+Tap ? for help, pause for options and Stages to replay an unlocked board.
+Z undoes a move and H takes one hint step. Each game saves locally.
