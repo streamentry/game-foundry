@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_slug": "number-pyramid",
   "stage": "draft",
-  "player_job": "Find the four base digits 1-9 of a sum pyramid where every stone equals the sum of the two beneath it across 200 original boards, offline with no ads or timer.",
-  "distinctness": "Our standalone Number Pyramid addition puzzle; differs from Ledger Math (accounting sums) and Killer Sudoku Table (cage sums). Distinguishes player stones, computed sums and printed clues visually, names clue mismatches in words and marks solved pyramids Set in stone; no competitor names or assets used.",
+  "player_job": "Find the missing numbers of a sum pyramid, from four stones along the bottom to six, offline and without a timer.",
+  "distinctness": "Our only number-pyramid game; Ledger Math adds up accounts and Killer Sudoku Table uses cages. Closest rival on the US App Store (page read 2026-12-26, not installed or played): Number Pyramid: Math Puzzles, a school-grades app for children in 5 languages that sells its harder grades and also lets you fill any box. Expected lead, untested with players: made for adults, 260 pyramids at no cost, a proof that three sure steps finish every big pyramid, a map built from solved puzzles, 37 languages. We trail on multiplication and division, custom sizes, a scratchpad and any player evidence.",
   "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'number pyramid puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
   "intents": [
     {
@@ -18,13 +18,13 @@
       ],
       "evidence": {
         "status": "unknown",
-        "source": "",
-        "observed_on": "",
+        "source": "iTunes Search API, US, query 'number pyramid': organic order Number Pyramid: Mental Math, Number Pyramid: Math Puzzles, Pyramid Math - Number Puzzle, then solitaire and number-match games",
+        "observed_on": "2026-12-26",
         "metric": "",
         "value": null,
         "coverage": "",
-        "competitor_audit": "",
-        "gap": ""
+        "competitor_audit": "Store pages of the three direct rivals read through the API on 2026-12-26; they show 0, 1 and 5 US ratings. Nothing installed or played; written reviews not read.",
+        "gap": "Search volume unknown. So few ratings may mean little demand, not an open market."
       },
       "metadata_file": "games/number-pyramid/docs/store/en-US.json",
       "native_review": {
@@ -67,9 +67,14 @@
       "test_evidence": "tools/tests/test_telemetry_wiring.py"
     },
     {
-      "claim": "200 original Number Pyramid boards with clue mismatch reporting, deduction traces, distinct stone kinds, solve plaque, high contrast and safe-area layout",
-      "build_evidence": "games/number-pyramid/scripts/",
-      "test_evidence": "games/number-pyramid/tests/test_rules.gd, test_levels.gd, test_clue_report.gd, test_deduction_trace.gd, test_stone_kinds.gd, test_solve_plaque.gd, test_contrast.gd, test_text_size.gd, test_safe_area.gd"
+      "claim": "200 journey pyramids and 60 big pyramids, each with exactly one solution; every big pyramid is finished by three sure steps",
+      "build_evidence": "games/number-pyramid/scripts/level_factory.gd, big_factory.gd, big_rules.gd",
+      "test_evidence": "games/number-pyramid/tests/test_rules.gd, test_levels.gd, test_big_levels.gd, test_big_hints.gd"
+    },
+    {
+      "claim": "37 languages in the game (machine drafts, native review pending)",
+      "build_evidence": "games/number-pyramid/i18n/strings.csv",
+      "test_evidence": "games/number-pyramid/tests/test_locales.gd and parts b to d"
     }
   ],
   "web": {

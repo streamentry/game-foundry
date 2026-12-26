@@ -1,8 +1,8 @@
 {
   "lang": "da",
   "status": "machine translation — native review pending",
-  "subtitle": "Læg dig vej op til toppen",
-  "keywords": "summer,addition,matematik,regning,sten,logik,cifre,gitter",
-  "short_description": "Genopbyg en pyramide af tal ud fra få spredte ledetråde.",
-  "description": "Find de fire cifre 1 til 9 langs bunden af en pyramide. Hver af de seks sten ovenover er lig med summen af de to direkte under den, og nogle ledetrådsmærker er faste for at vejlede dig.\n\nVælg en bundsten og indtast et ciffer; stenene ovenover viser deres summer, efterhånden som du spiller.\n\n200 originale bræt; hvert bræt låser det næste op, når det er løst. Fortryd og Start forfra er altid tilgængelige, der er ingen timer, og dine fremskridt gemmes på denne enhed. Virker offline. Ingen reklamer, ingen konto. Sender anonyme brugsstatistikker, som kan slås fra under Indstillinger."
+  "subtitle": "Læg til, træk fra, reklamefri",
+  "keywords": "matematik,addition,subtraktion,regning,logik,gåde,offline,voksne,hovedregning,sten,cifre,rolig",
+  "short_description": "Fyld pyramiden ved at lægge til og trække fra. 260 baner, offline, reklamefri.",
+  "description": "Genopbyg pyramider af kalkstensblokke på en solbeskinnet stenbrudskant. Hver sten er summen af de to sten direkte under den. Nogle tal er allerede udhugget. Find resten.\n\nSTART I DET SMÅ\n200 pyramider med fire sten i bunden. Vælg en sten, vælg et tal, og stenene ovenover lægger sig sammen, efterhånden som du går op. Hvert udhugget hint viser, om det passer.\n\nBYG DEREFTER STORT\n60 store pyramider, fem eller seks sten brede, hvor du skriver på hver sten. Læg til på vej op, træk fra på vej ned, og lær midtertricket. Hver enkelt kan fuldføres ét sikkert skridt ad gangen. Ingen gætteri.\n\nSE STENBRUDDET FYLDES\nTi baner danner et kapitel, og hvert kapitel er en pyramide for sig. Hver bane, du løser, lægger en gylden sten i den. Tryk på en åben sten for at spille den igen.\n\n• Hver pyramide har præcis én løsning\n• Hints lyser de sten op, du skal kigge på, og på store pyramider viser de summen\n• Reglerne, en nøgle til alle markeringer og begrundelsen for det sidste hint findes bag ?-knappen\n• Fortryd og Start forfra når som helst, og ingen timer\n• Én fælles pyramide hver dag\n• Større tekst, Høj kontrast og Reducer bevægelse\n• 37 sprog i spillet\n• Spilles offline, og fremskridt gemmes på din enhed\n\nIngen reklamer, ingen køb og ingen konto. Sender anonyme brugsstatistikker, som du kan slå fra i menuen."
 }

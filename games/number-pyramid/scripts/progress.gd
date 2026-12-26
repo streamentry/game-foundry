@@ -27,8 +27,24 @@ static func validated(raw:Variant)->Dictionary:
     if not Rules.valid_entries(Factory.make(index),data.get("entries",null)):return fresh()
     var entries:Array=[]
     for v in data["entries"]:entries.append(int(v))
-    return {"version":VERSION,"level":index,"unlocked":int(data["unlocked"]),
+    var out:Dictionary={"version":VERSION,"level":index,"unlocked":int(data["unlocked"]),
         "entries":entries}
+    var parked:Dictionary=_parked(data.get("parked",null),int(data["unlocked"]))
+    if not parked.is_empty():out["parked"]=parked
+    return out
+
+## Stones left on other journey boards, by board index as text. Anything that is not valid is dropped.
+static func _parked(raw:Variant,unlocked:int)->Dictionary:
+    var out:Dictionary={}
+    if typeof(raw)!=TYPE_DICTIONARY:return out
+    for key in raw:
+        var text:String=str(key)
+        if not text.is_valid_int() or str(int(text))!=text or int(text)<0 or int(text)>=mini(unlocked,Factory.COUNT):continue
+        if not Rules.valid_entries(Factory.make(int(text)),raw[key]):continue
+        var stones:Array=[]
+        for v in raw[key]:stones.append(int(v))
+        out[text]=stones
+    return out
 
 static func load_saved()->Dictionary:
     if not FileAccess.file_exists(FILE_PATH):return fresh()
@@ -51,8 +67,17 @@ static func save(state:Dictionary)->bool:
         ProjectSettings.globalize_path(FILE_PATH))==OK
 
 static func set_level(state:Dictionary,index:int)->void:
+    var parked:Dictionary=state.get("parked",{}).duplicate(true)
+    var here:Dictionary=Factory.make(int(state["level"]))
+    # A board left half done keeps its stones; a finished one starts afresh, to be played again.
+    if state["entries"]!=Rules.blank(here) and not Rules.complete(here,state["entries"]):
+        parked[str(int(state["level"]))]=state["entries"].duplicate()
     state["level"]=clampi(index,0,Factory.COUNT-1)
-    state["entries"]=Rules.blank(Factory.make(int(state["level"])))
+    var kept:Variant=parked.get(str(int(state["level"])),null)
+    parked.erase(str(int(state["level"])))
+    state["entries"]=kept if kept!=null else Rules.blank(Factory.make(int(state["level"])))
+    if parked.is_empty():state.erase("parked")
+    else:state["parked"]=parked
 
 static func update(state:Dictionary,index:int,value:int)->bool:
     var board:Dictionary=Factory.make(int(state["level"]))

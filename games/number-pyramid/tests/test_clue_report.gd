@@ -54,8 +54,8 @@ func _run()->void:
     expect(_states(report)==["mismatch","mismatch","match"],"wrong foundation marks the disagreeing clues")
     expect(int(report[0]["computed"])==10,"mismatch reports what the stones make")
     var text:String=Rules.first_mismatch_text(board,wrong)
-    expect(text.contains("The printed 9") and text.contains("left stone of the middle row") and text.contains("your stones make 10"),
-        "first mismatch names the lowest-position clue and the computed value: '%s'"%text)
+    expect(text=="Your stones make 10, not 9.",
+        "first mismatch names the computed value and the lowest-position clue: '%s'"%text)
 
     # Reference solutions: every clue matches on all 200 boards.
     var all_match:bool=true
@@ -101,8 +101,8 @@ func _run()->void:
             # Wrong digit for every free foundation stone (solution is %s).
             app._enter(int(solution[i])%9+1)
         expect(not Rules.complete(app.level,app.state["entries"]),"wrong foundation is not complete")
-        expect(app.feedback.text.contains("your stones make"),"scene feedback names the sum that disagrees: '%s'"%app.feedback.text)
-        expect(app.feedback.text.contains("Bottom 4/4"),"scene feedback keeps the status line")
+        expect(app.feedback.text.contains("Your stones make"),"scene feedback names the sum that disagrees: '%s'"%app.feedback.text)
+        expect(app.feedback.text.count(".")==1,"scene feedback is one short sentence")
         app.queue_free()
         await process_frame
     if FileAccess.file_exists(Progress.FILE_PATH):

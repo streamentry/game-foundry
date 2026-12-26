@@ -1,8 +1,8 @@
 {
   "lang": "hr",
   "status": "machine translation — native review pending",
-  "subtitle": "Zbrajaj put do vrha",
-  "keywords": "zbrajanje,zbroj,matematika,aritmetika,kamenje,logika,znamenke,mreža,zagonetka",
-  "short_description": "Obnovi piramidu brojeva iz nekoliko raspršenih tragova.",
-  "description": "Pronađi četiri znamenke od 1 do 9 duž dna piramide. Svaki od šest kamenova iznad jednak je zbroju dva kamena izravno ispod, a nekoliko oznaka s brojevima fiksno je kako bi te vodilo.\n\nOdaberi kamen na dnu i unesi znamenku; kamenovi iznad pokazuju svoje zbrojeve dok igraš.\n\n200 originalnih ploča, a svaka otključava sljedeću kad je riješiš. Poništi i Ponovno pokreni uvijek su dostupni, nema vremenskog ograničenja, a napredak se sprema na ovom uređaju. Radi bez interneta. Bez oglasa, bez računa. Šalje anonimnu statistiku korištenja, koja se može isključiti u Postavkama."
+  "subtitle": "Zbrajaj i oduzimaj do vrha",
+  "keywords": "matematika,oduzimanje,aritmetika,logika,zagonetka,offline,odrasli,mentalno,kamenje,znamenke,mirno",
+  "short_description": "Obnovi piramidu brojeva iz nekoliko raspršenih oznaka.",
+  "description": "Obnovi piramide od kamenih blokova od vapnenca na sunčanoj kamenolomskoj terasi. Svaki kamen je zbroj dvaju kamenova koji se nalaze izravno ispod njega. Nekoliko brojeva već je uklesano. Pronađi ostale.\n\nZAPOČNI MALO\n200 piramida s četiri kamena u dnu. Odaberi kamen, odaberi broj, a kamenovi iznad zbrajaju se kako napreduješ. Svaki uklesani broj pokazuje odgovara li.\n\nZATIM GRADI VELIKO\n60 velikih piramida, pet ili šest kamenova u širinu, gdje upisuješ na svakom kamenu. Zbrajaj pri penjanju, oduzimaj pri spuštanju i nauči trik sa sredinom. Svaka se može dovršiti jedan siguran korak po korak. Bez nagađanja.\n\nGLEDAJ KAKO SE KAMENOLOM PUNI\nDeset zagonetki čini poglavlje, a svako je poglavlje piramida za sebe. Svaka riješena zagonetka u nju postavlja zlatni kamen. Dodirni bilo koji otvoreni kamen za ponovnu igru.\n\n• Svaka piramida ima točno jedno rješenje\n• Savjeti osvjetljavaju kamenove na koje treba pogledati, a na velikim piramidama pokazuju zbroj\n• Pravila, ključ svih oznaka i razlog zadnjeg savjeta nalaze se iza gumba ?\n• Poništi i Ponovno pokreni u bilo kojem trenutku, bez sata\n• Jedna zajednička piramida svaki dan\n• Veći tekst, Visoki kontrast i Smanji kretanje\n• 37 jezika u igri\n• Radi bez interneta, a napredak se sprema na tvom uređaju\n\nBez oglasa, bez kupnji i bez računa. Šalje anonimnu statistiku korištenja, koju možeš isključiti u Izborniku."
 }

@@ -86,8 +86,8 @@ func _run() -> void:
     for i in range(4):
         await process_frame
     var button := scene.find_children("*", "Button", true, false).filter(
-        func(b: Button) -> bool: return b.text == "Hint")
-    expect(button.size() == 1, "one Hint button")
+        func(b: Button) -> bool: return b.text == "Hint" and b.is_visible_in_tree())
+    expect(button.size() == 1, "one Hint button on the play screen")
     if button.size() == 1:
         var hint_button: Button = button[0]
         expect(hint_button.custom_minimum_size.y >= 44.0, "Hint button is at least 44 pt tall")
@@ -95,6 +95,7 @@ func _run() -> void:
         hint_button.pressed.emit()
         expect(scene.state["entries"] == start, "first press only shows where to look")
         expect(scene.feedback.text.begins_with("Look at"), "first press explains where to look")
+        expect(scene.why.begins_with("Look at"), "the reason waits behind the ? button")
         hint_button.pressed.emit()
         var changed := 0
         for i in range(start.size()):

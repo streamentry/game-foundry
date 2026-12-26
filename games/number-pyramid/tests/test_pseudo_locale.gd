@@ -9,6 +9,7 @@ extends SceneTree
 ##   2. nothing runs past the visible width, and buttons stay at least 44 pt tall;
 ##   3. no horizontal scroll bar appears.
 const Display = preload("res://scripts/display.gd")
+const Look = preload("res://scripts/look.gd")
 const TABLE := "res://i18n/strings.csv"
 const MIN_BUTTON := 44.0
 var checks: int = 0
@@ -72,14 +73,44 @@ func _shown(control: Control) -> String:
 	return text
 
 
+## A page behind another one is checked on its own, not through the page in front of it.
+func _covered(control: Control) -> bool:
+	var page: Node = control
+	while page.get_parent() != null and page.get_parent().get_script() != load("res://scripts/main.gd"):
+		page = page.get_parent()
+	if page.get_parent() == null:
+		return false
+	for i in range(page.get_index() + 1, page.get_parent().get_child_count()):
+		var above := page.get_parent().get_child(i)
+		if above is Control and (above as Control).visible and (above as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+			return true
+	return false
+
+
 func _wordy(text: String) -> bool:
 	var regex := RegEx.create_from_string("[A-Za-z]{3,}")
 	return regex.search(text) != null
 
 
+## Every screen of the game, opened as a player would.
+const SCREENS := ["launch", "mid", "wrong", "hint", "solved", "map", "map_big", "big", "big_hint", "big_wrong", "big_solved", "help", "help_big", "menu"]
+
+
 func _check_scene(label: String) -> void:
+	for screen in SCREENS:
+		await _check_screen(label + ", " + screen, screen)
+
+
+func _check_screen(label: String, screen: String) -> void:
+	for file in DirAccess.get_files_at("user://"):
+		if file.ends_with(".json") and file != "display.json":
+			DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + file))
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
+	TranslationServer.set_locale("zz")   # the game sets the device's language when it starts
+	scene.rebuild()
+	if screen != "launch":
+		scene.qa_mode(screen)
 	for i in range(6):
 		await process_frame
 	var exempt: Array = []
@@ -91,7 +122,7 @@ func _check_scene(label: String) -> void:
 	var short: PackedStringArray = []
 	for node in scene.find_children("*", "Control", true, false):
 		var control := node as Control
-		if not control.is_visible_in_tree() or not (control is Label or control is BaseButton):
+		if not control.is_visible_in_tree() or _covered(control) or not (control is Label or control is BaseButton):
 			continue
 		var text := _shown(control)
 		if text == "":
@@ -111,6 +142,7 @@ func _check_scene(label: String) -> void:
 	expect(short.is_empty(), "%s: buttons stay %d pt tall: %s" % [label, int(MIN_BUTTON), ", ".join(short)])
 	for node in scene.find_children("*", "ScrollContainer", true, false):
 		expect(not (node as ScrollContainer).get_h_scroll_bar().visible, "%s: no horizontal scrolling (%s)" % [label, node.name])
+	Look.clear_pages(scene)
 	scene.queue_free()
 	await process_frame
 

@@ -1,8 +1,8 @@
 {
   "lang": "vi",
   "status": "machine translation — native review pending",
-  "subtitle": "Cộng đường lên đỉnh",
-  "keywords": "tổng,cộng,toán,số học,viên đá,logic,chữ số,lưới,câu đố",
-  "short_description": "Dựng lại kim tự tháp số từ vài gợi ý rải rác.",
-  "description": "Tìm bốn chữ số từ 1 đến 9 dọc theo đáy kim tự tháp. Mỗi viên đá trong sáu viên phía trên bằng tổng của hai viên ngay bên dưới, và một vài nhãn gợi ý được cố định để dẫn đường.\n\nChọn một viên đá ở đáy và nhập một chữ số; các viên đá phía trên hiển thị tổng của chúng khi bạn chơi.\n\n200 bảng gốc, mỗi bảng mở bảng tiếp theo khi hoàn thành. Luôn có Hoàn tác và Chơi lại, không có đồng hồ đếm giờ, và tiến trình được lưu trên thiết bị này. Chơi được khi ngoại tuyến. Không quảng cáo, không cần tài khoản. Gửi thống kê sử dụng ẩn danh, có thể tắt trong Cài đặt."
+  "subtitle": "Cộng trừ, không quảng cáo",
+  "keywords": "cộng,trừ,toán,logic,câu đố,ngoại tuyến,đá,người lớn,thư giãn,tính nhẩm,số",
+  "short_description": "Cộng và trừ để xếp kim tự tháp. 260 câu đố, ngoại tuyến, không quảng cáo.",
+  "description": "Hãy dựng lại những kim tự tháp từ các khối đá vôi trên mỏ đá đầy nắng. Mỗi viên đá là tổng của hai viên ngay dưới nó. Một vài số đã được khắc sẵn. Hãy tìm phần còn lại.\n\nBẮT ĐẦU NHỎ\n200 kim tự tháp với bốn viên đá dưới cùng. Chọn một viên đá, chọn một số, và các viên đá phía trên sẽ cộng dồn lên khi bạn tiến. Mỗi gợi số đã khắc sẽ cho biết nó có khớp hay không.\n\nRỒI XÂY LỚN\n60 kim tự tháp lớn, rộng năm hoặc sáu viên đá, nơi bạn ghi số lên mọi viên. Cộng khi đi lên, trừ khi đi xuống, và học mẹo ở giữa. Mỗi kim tự tháp đều có thể hoàn thành từng bước chắc chắn. Không cần đoán.\n\nXEM MỎ ĐÁ ĐẦY DẦN\nMười câu đố tạo thành một chương, và mỗi chương là một kim tự tháp riêng. Mỗi câu đố bạn giải sẽ đặt một viên đá vàng vào đó. Chạm vào bất kỳ viên đá đang mở nào để chơi lại.\n\n• Mỗi kim tự tháp có đúng một lời giải\n• Gợi ý làm sáng các viên đá nên xem, và trên kim tự tháp lớn còn hiển thị tổng\n• Luật chơi, bảng chú giải mọi dấu hiệu và lý do của gợi ý cuối nằm sau nút ?\n• Hoàn tác và Chơi lại bất cứ lúc nào, và không có đồng hồ đếm giờ\n• Một kim tự tháp chung mỗi ngày\n• Chữ lớn hơn, Độ tương phản cao và Giảm chuyển động\n• 37 ngôn ngữ trong game\n• Chơi ngoại tuyến, tiến trình được lưu trên thiết bị của bạn\n\nKhông quảng cáo, không mua hàng trong ứng dụng và không cần tài khoản. Gửi thống kê sử dụng ẩn danh, bạn có thể tắt trong Menu."
 }

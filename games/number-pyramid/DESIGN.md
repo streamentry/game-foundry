@@ -1,4 +1,4 @@
-# Number Pyramid — visual, motion and QA system v0.2
+# Number Pyramid — visual, motion and QA system v0.3
 
 > **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
@@ -37,17 +37,19 @@ Arvo for the puzzle name and every number, Figtree (weight 500, 750 for the way 
 
 | Role | Size | Example |
 | --- | --- | --- |
-| Puzzle name, stone numbers | 26 | "Puzzle 1 · Oak Stack", "17" |
+| Screen title, stone numbers | 26 (big pyramids 18 to 26) | "Puzzle 1", "17" |
 | Number keys | 24 | "7" |
-| Way on | 20 | "Next: Summit Walls" |
-| Tools | 17 | "Undo" |
-| Plaque | 18 | "SET IN STONE" |
-| Everything else | 16 | Chapter, tips, status, rules, switches |
+| Way on, chapter names on the map | 20 | "Next: Summit Walls" |
+| Plaque, stones on the map | 18 | "SET IN STONE" |
+| Tools, help sentences | 17 | "Undo" |
+| Everything else | 16 | Chapter, tips, status, switches |
+
+Words in a title use Arvo only in languages whose every letter it has; elsewhere they use Figtree Bold, so one word never mixes two faces. Letters neither font has come from the device; Chinese comes from bundled Noto Sans subsets.
 
 ## 4. Spacing and layout
 
-- **Order:** on the scene: name, chapter and next badge, tips or plaque, pyramid. On the sheet: status, number keys, tools, then help, rules, switches and navigation.
-- **First screen:** pyramid, keys and tools fit at iPhone, iPhone SE and iPad shapes with normal text (`tests/test_first_screen.gd`).
+- **Play first.** The play screen holds the title, the chapter, the pyramid, one status line, the keys and the tools. Three round buttons in the header lead to the quarry map, the "?" sheet and the Menu. At most 14 words on it (`tests/test_help_sheet.gd`).
+- **First screen:** pyramid, keys and tools fit at iPhone, iPhone SE and iPad shapes with normal text (`tests/test_first_screen.gd`), in all 37 languages (`tests/test_locales.gd`).
 - **Pyramid:** stones touch, so it reads as one stack. Four stones fill a phone's width; height, safe area and Larger text limit them (50–96 px high).
 - **Scene (`scripts/quarry_view.gd`):** anchored at its foot, so the ledge stays under the pyramid at every size.
 - Gutters 16 px; 12 px between blocks on the sheet. Keys 58 px high, tools 54 px, way on 64 px.
@@ -55,10 +57,13 @@ Arvo for the puzzle name and every number, Figtree (weight 500, 750 for the way 
 ## 5. Components
 
 - **Number keys:** 1 to 9 and Erase in two rows of five.
-- **Way on:** after a win one button takes the keys' place: "Next: name", "Back to my boards" after today's board, "Today's board" after the last puzzle. Undo or Restart brings the keys back.
+- **Way on:** after a win one button takes the keys' place: "Next: name", "Back to my boards" after today's board, "Today's board" after the last puzzle; under it "See it in the quarry" opens the map. Undo or Restart brings the keys back.
 - **Plaque:** white with a gold line, above the pyramid after a win.
 - **Tools:** Undo, Hint and Restart, sand-coloured with a lower edge; faded when there is nothing to do.
-- **Navigation:** Previous, Next, Today's board and Copy challenge as quiet text.
+- **Quarry map** (`scripts/quarry_map.gd`): a chapter has ten boards and 1 + 2 + 3 + 4 is ten, so each chapter is a pyramid of ten stones. A solved board is a gold stone with a carved line and a tick; the current one has the blue ring; locked ones are see-through. Big pyramids stand in four pyramids of fifteen.
+- **"?" sheet** (`scripts/help_sheet.gd`): three pictures made of real stones, a key to every mark, and the reason for the last hint. The answer joins the reason only after the second press of Hint.
+- **Menu** (`scripts/menu_sheet.gd`): Previous, Next, Today's board, badges, switches, language, privacy policy, help and contact.
+- **Look** (`scripts/look.gd`): the one place for colours, buttons and stones.
 - **Switches:** green with a tick when on, sand with a dark knob when off.
 
 ## 6. States
@@ -66,9 +71,9 @@ Arvo for the puzzle name and every number, Figtree (weight 500, 750 for the way 
 | State | Visual |
 | --- | --- |
 | Idle | Stones at rest, no outline |
-| Selected | 4 px `focus` border on the foundation stone, and the line under the board reads "Tap a number to fill in the selected bottom stone." |
+| Selected | 4 px `focus` border on the foundation stone,  |
 | Related / peer | Derived stones above that depend on the selected stone are not highlighted; their values update instead |
-| Conflict | A printed clue that disagrees with the player's stones shows `≠ n`, a 4 px `error` border and a named status line. The rejected-entry shake is wired but rarely visible |
+| Conflict | A printed clue that disagrees with the player's stones shows `≠ n`, a 4 px `error` border and one line: "Your stones make 15, not 13." The rejected-entry shake is wired but rarely visible |
 | Completed group | Not a separate state; the foundation row is covered by the solved sweep |
 | Solved | Every clue reads `= n`; sweep wave from foundation to apex, confetti burst, plaque appears with a soft pulse; status text becomes `success` |
 
@@ -99,7 +104,7 @@ When on, every motion call applies the final state synchronously: no tweens, no 
 - **Haptics:** light patterns for tap, place, mistakes and solve, each switchable with Vibration; see § Sound and haptics.
 - **Sound:** none shipped.
 - **Accessibility checklist:** 48 px targets; text 16 px or larger with 200% scaling still scrolls rather than clipping; contrast table above; focus ring on every control; accessibility names on stones (`Stone N, value`, clue flagged); reduce-motion toggle visible on the first screen; no timer; no color-only signals.
-- **Icon:** six limestone blocks with a glowing top stone under a blue sky; same art family as the game (2026-12-24). The game is live on Google Play with the earlier icon, so the owner confirms the change before an Android update.
+- **Icon:** six limestone blocks with a glowing top stone under a blue sky; same art family as the game (2026-12-24). Google Play has the earlier icon live, and only the owner replaces a live icon, so Android builds keep it (`icon_live*.png` in the Android preset) until the owner decides.
 - **Screenshots:** initial board, mid-entry, solved state, and the reduced-motion state.
 
 ## 10. QA checklist
@@ -157,9 +162,27 @@ next: Next unlocks the following board; today's board is recorded     Progress.u
         +--> back to "read the printed clues"
 ```
 
+## Big pyramids
+
+Sixty pyramids, boards 1 to 30 with five stones along the bottom and 31 to 60 with six, all open from the start. The player writes on every stone that is not carved; numbers have up to three digits.
+
+- **Three steps finish every one** (`scripts/big_rules.gd`): *add* two neighbours; *take* one part from their sum; *middle*: for neighbours a, b, c the stone two rows up is a + 2b + c, so b is half of what is left. No step is a guess. Because each step needs only clues and earlier answers, any correct set of filled stones leaves a next step.
+- **Levels** (`tools/levelgen/number-pyramid-big.py`): whether the steps finish a board depends only on where its clues stand, so every pattern of positions was graded and each board has a pattern of its own (mirror images count as the same). Score = steps + 2 per subtraction + 5 per middle step + 1 for each moment with only one stone to work out: 13 to 35, then 34 to 53. The middle step comes alone on board 3 and twice on 17 boards (four of them five wide). Every tenth board but 30 and 60 is a rest. An independent count finds exactly one solution for each.
+- **A sum that does not work** rings its three stones and says "17 and 13 make 30, not 29." It waits while the number being typed could still become right.
+- **Hints:** the first press lights the stones to look at and asks the question; the second writes the number and shows the sum.
+- **Saved** apart from the journey in `user://big_pyramids_v1.json`; every board keeps its stones. They do not count toward badges.
+
+## Return nudges
+
+Not built. No build has a notification bridge, nothing is asked and nothing is sent.
+
+## Store review request
+
+After three finished pyramids on three days, at most once per version and per 120 days, 2.5 quiet seconds after a win with nothing on top (`scripts/foundry/review_gate.gd`, `tests/test_pages.gd`).
+
 ## Level plan
 
-All 200 boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Each board has exactly one base answer (checked by brute force over 9^4 bases). The printed clues set the difficulty.
+All 200 journey boards share one shape: four editable bottom stones (digits 1–9), six computed sums, and the apex, which is ten stones in four rows. Each board has exactly one base answer (checked by brute force over 9^4 bases). The printed clues set the difficulty.
 
 **Ideas.** An idea is one feature a board can add: how many clues are printed, how many foundation digits are printed, a sum printed on a row, a large or small printed sum, or a printed 9 or 1 on the foundation. `ideas_in()` in `scripts/level_plan.gd` computes a board's idea tags from its clues, and `ideas_of()` in `tools/levelgen/number-pyramid.py` mirrors it. `tests/test_level_plan.gd` walks the boards in order and prints the schedule.
 
@@ -212,11 +235,13 @@ All 200 boards share one shape: four editable bottom stones (digits 1–9), six 
 
 ## Hints, daily board and badges
 
-- **Hints** (`scripts/hints.gd`, pure logic, and `scripts/hint_log.gd`): a mistake is flagged first (a bottom digit that differs from the answer). Otherwise the hint names the bottom stone with the fewest possible digits, given the digits placed and the printed clues. The first press is a nudge: it pulses the upper stones and names the printed clue to look at, and it changes nothing. A second press on the same board fills that one stone through the normal, undoable move path. Hints are free and unlimited. Reveals are counted per board and shown on the solve message ("Solved with 1 hint."). The Hint button is disabled once the board is solved.
+- **Saved stones:** a journey board left half done keeps its stones when another is opened from the map; a solved board opens fresh. Restart is one Undo step.
+- **Which stones light up:** the fewest printed clues that settle one bottom stone, never more than three (`tests/test_regressions.gd` proves it on all 200 boards).
+- **Hints** (`scripts/hints.gd`, pure logic, and `scripts/hint_log.gd`): a mistake is flagged first (a bottom digit that differs from the answer). Otherwise it names the bottom stone that the fewest printed clues settle. The first press is a nudge: it pulses the upper stones and lights the printed clue to look at; the reason in words is behind "?"; it changes nothing. A second press on the same board fills that one stone through the normal, undoable move path. Hints are free and unlimited. Reveals are counted per board and shown on the solve message ("Solved with 1 hint."). The Hint button is disabled once the board is solved.
 - **Hint key:** the journey board number, or `Daily.level_key(today)` while today's board is open.
-- **Today's board** (`scripts/daily.gd`): the same board for everyone on a local date, `Daily.index_for(today, 200)`. The button sits under the Previous/Next row (54 pt tall). Pressing it copies the state, keeps the journey in `journey_state` and never writes it while the daily board is open, and disables Previous/Next. Pressing the same button again ("Back to my boards") returns to the journey board. A daily solve calls `Daily.record_solve(today)`. The streak forgives one missed day. The label under the button reads `Daily.status_text(today)`. A daily solve does not unlock journey boards and does not count toward badges.
+- **Today's board** (`scripts/daily.gd`): the same board for everyone on a local date, `Daily.index_for(today, 200)`. The button sits under the Previous/Next row (54 pt tall). It is on the quarry map and in the Menu. Pressing it copies the state, keeps the journey in `journey_state` and never writes it while the daily board is open, and disables Previous/Next. Pressing the same button again ("Back to my boards") returns to the journey board. A daily solve calls `Daily.record_solve(today)`. The streak forgives one missed day. The label under the button reads `Daily.status_text(today)`. A daily solve does not unlock journey boards and does not count toward badges.
 - **Badges** (`scripts/milestones.gd`): each distinct journey board solved calls `Milestones.record(board number, 200)`, which returns the badge line appended to the solve message. Badges at 10 (First Ten), 25 (Quarter Hundred) and 50 (Half Hundred), and "Every Board" at 200. The line under the heading shows `Milestones.badges_text(200)` and `Milestones.next_text(200)`, joined by "  •  ".
-- **Known gap:** an in-progress daily board is not written to disk, so it is lost if the app is closed before the solve. Only the daily solve (streak) is saved.
+- Today's board keeps its stones when the app is closed (`scripts/daily_board.gd`).
 
 ## Events
 

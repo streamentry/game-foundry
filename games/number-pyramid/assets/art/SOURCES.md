@@ -13,3 +13,7 @@ limestone, sage green and sky blue; no people, animals, words, numbers, logos, U
 | `stone.png`, `stone-carved.png`, `stone-gold.png` | One limestone block from the front: plain, carved, glowing gold | Background removed, 330 × 214 |
 | `../../icon.png`, `../../icon_bg.png` | Six stacked blocks, the top one glowing | 1024 px; adaptive size with extended edges |
 | `switch-*.svg` | Drawn by hand in SVG | None |
+
+## 2026-12-26
+
+`tool-map.svg`, `tool-menu.svg`, `tool-back.svg`, `tool-close.svg` and `tick.svg` were drawn by hand (written as SVG) for this game. No generated or third-party art.

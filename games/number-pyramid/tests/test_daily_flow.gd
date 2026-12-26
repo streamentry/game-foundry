@@ -109,7 +109,8 @@ func _run() -> void:
     _solve_through_moves(scene, journey_level)
     expect(Milestones.solved_count() == 1, "solving journey board 1 counts once")
     expect(int(scene.state["unlocked"]) == unlocked_before + 1, "solving journey board 1 unlocks board 2")
-    expect(scene.badge_label.text == "9 more boards to the First Ten badge.",
+    scene.menu.open()
+    expect(scene.badge_label.is_visible_in_tree() and scene.badge_label.text == "9 more boards to the First Ten badge.",
         "the badge line shows the next goal (got \"%s\")" % scene.badge_label.text)
 
     scene.queue_free()

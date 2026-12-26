@@ -1,8 +1,8 @@
 {
   "lang": "pl",
   "status": "machine translation — native review pending",
-  "subtitle": "Dodawaj drogę na szczyt",
-  "keywords": "sumy,dodawanie,matematyka,rachunki,kamienie,logika,cyfry,siatka",
-  "short_description": "Odtwórz piramidę liczb na podstawie kilku rozrzuconych wskazówek.",
-  "description": "Znajdź cztery cyfry od 1 do 9 wzdłuż dolnej części piramidy. Każdy z sześciu kamieni powyżej jest równy sumie dwóch bezpośrednio pod nim, a kilka etykiet ze wskazówkami jest stałych, by cię prowadzić.\n\nWybierz dolny kamień i wpisz cyfrę; kamienie wyżej pokazują swoje sumy w trakcie gry.\n\n200 oryginalnych plansz; każda kolejna odblokowuje się po rozwiązaniu poprzedniej. Cofnij i Zacznij od nowa są zawsze dostępne, nie ma zegara, a Twój postęp zapisuje się na tym urządzeniu. Działa offline. Bez reklam, bez konta. Wysyła anonimowe statystyki użycia, które można wyłączyć w Ustawieniach."
+  "subtitle": "Dodawaj, odejmuj, bez reklam",
+  "keywords": "matematyka,dodawanie,odejmowanie,logika,łamigłówka,offline,kamienie,liczby,spokój,mózg",
+  "short_description": "Dodawaj i odejmuj, by ułożyć piramidę. 260 łamigłówek, offline, bez reklam.",
+  "description": "Odbudowuj piramidy z wapiennych bloków na słonecznej półce kamieniołomu. Każdy kamień to suma dwóch kamieni bezpośrednio pod nim. Kilka liczb jest już wyrytych. Znajdź resztę.\n\nZACZNIJ OD MAŁYCH\n200 piramid z czterema kamieniami u dołu. Wybierz kamień, wybierz liczbę, a kamienie nad nim sumują się w miarę postępów. Każda wyryta wskazówka pokazuje, czy się zgadza.\n\nPOTEM BUDUJ DUŻE\n60 dużych piramid, pięć lub sześć kamieni szerokości, gdzie piszesz na każdym kamieniu. Dodawaj w górę, odejmuj w dół i poznaj sztuczkę ze środkiem. Każdą można ukończyć krok po kroku, pewnie. Bez zgadywania.\n\nOBSERWUJ, JAK KAMIENIOŁOM SIĘ ZAPEŁNIA\nDziesięć łamigłówek tworzy rozdział, a każdy rozdział to osobna piramida. Każda rozwiązana łamigłówka kładzie w niej złoty kamień. Stuknij dowolny otwarty kamień, aby zagrać ponownie.\n\n• Każda piramida ma dokładnie jedno rozwiązanie\n• Podpowiedzi podświetlają kamienie do obejrzenia, a na dużych piramidach pokazują też sumę\n• Zasady, objaśnienie wszystkich znaków i powód ostatniej podpowiedzi są za przyciskiem ?\n• Cofnij i Zacznij od nowa w każdej chwili, bez zegara\n• Jedna wspólna piramida dziennie\n• Większy tekst, Wysoki kontrast i Ogranicz ruch\n• 37 języków w grze\n• Działa offline, a postęp zapisuje się na urządzeniu\n\nBez reklam, bez zakupów i bez konta. Wysyła anonimowe statystyki użytkowania, które można wyłączyć w Menu."
 }
