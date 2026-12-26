@@ -1,0 +1,81 @@
+name: Foundry 20 native playtests
+on:
+  workflow_dispatch:
+  push:
+    branches: [qa/foundry20-native]
+permissions:
+  contents: read
+concurrency:
+  group: foundry20-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: Android
+          - os: macos-15
+            platform: iOS
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      GODOT_VERSION: '4.7.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            games/rain-garden
+            games/stone-passage
+            games/porcelain-studio
+            games/pocket-atlas
+            tools/browser_trio
+      - uses: actions/setup-java@v4
+        if: runner.os == 'Linux'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned editor and templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          version="${GODOT_VERSION}-stable"
+          url="https://github.com/godotengine/godot/releases/download/$version"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            archive="Godot_v${version}_linux.x86_64.zip"
+            data="$HOME/.local/share/godot"
+          else
+            archive="Godot_v${version}_macos.universal.zip"
+            data="$HOME/Library/Application Support/Godot"
+          fi
+          tpl="Godot_v${version}_export_templates.tpz"
+          for file in "$archive" "$tpl" SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 "$url/$file" -o "$file"
+          done
+          for file in "$archive" "$tpl"; do
+            grep -F "$file" SHA512-SUMS.txt | shasum -a 512 -c -
+          done
+          unzip -q "$archive"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            editor="$RUNNER_TEMP/Godot_v${version}_linux.x86_64"
+            unzip -q "$tpl" templates/android_debug.apk
+          else
+            editor="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+            unzip -q "$tpl" templates/ios.zip
+          fi
+          mkdir -p "$data/export_templates/${GODOT_VERSION}.stable"
+          cp templates/* "$data/export_templates/${GODOT_VERSION}.stable/"
+          chmod +x "$editor"
+          "$editor" --version
+          echo "GODOT=$editor" >> "$GITHUB_ENV"
+      - name: Build and verify all four projects
+        run: python3 tools/browser_trio/native.py ${{ matrix.platform }} "$RUNNER_TEMP/native"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Foundry20-${{ matrix.platform }}-${{ github.sha }}
+          path: ${{ runner.temp }}/native
+          if-no-files-found: error
+          retention-days: 7
