@@ -1,88 +1,60 @@
 extends RefCounted
-## Choose a chain of four-letter English words from an explicitly shown
-## small lexicon. Each step changes exactly one position; no repeated
-## word. Reach goal in the specified move budget, no spelling guesses.
+## The rules of a ladder, without a screen. `level` is {start, goal, par, limit, ...}; `path` is the
+## Array of words climbed so far, START not included.
+const Words = preload("res://scripts/words.gd")
+const LENGTH := 4
 
-static func blank(level:Dictionary)->Array:
-    var out:Array=[]
-    out.resize(int(level["moves"]))
-    out.fill(0)
-    return out
 
-static func one_letter(a:String,b:String)->bool:
-    if a.length()!=4 or b.length()!=4:return false
-    var count:int=0
-    for i in range(4):
-        if a[i]!=b[i]:count+=1
-    return count==1
+static func one_letter(a: String, b: String) -> bool:
+	if a.length() != LENGTH or b.length() != LENGTH:
+		return false
+	var changed := 0
+	for i in LENGTH:
+		changed += int(a[i] != b[i])
+	return changed == 1
 
-static func valid_level(level:Dictionary)->bool:
-    if int(level.get("moves",0))<2 or int(level.get("moves",0))>6:return false
-    if typeof(level.get("words"))!=TYPE_ARRAY or level["words"].size()<level["moves"]:return false
-    if str(level["start"]).length()!=4 or str(level["goal"]).length()!=4:return false
-    var seen:Dictionary={str(level["start"]):true}
-    for word in level["words"]:
-        var w:String=str(word)
-        if w.length()!=4 or w!=w.to_upper() or seen.has(w):return false
-        seen[w]=true
-    return level["words"].has(level["goal"])
 
-static func valid_entries(level:Dictionary,raw:Variant)->bool:
-    if typeof(raw)!=TYPE_ARRAY or raw.size()!=int(level["moves"]):return false
-    var seen:Dictionary={str(level["start"]):true}
-    var previous:String=str(level["start"])
-    var encountered_blank:bool=false
-    for v in raw:
-        if typeof(v) not in [TYPE_INT,TYPE_FLOAT]:return false
-        var n:float=float(v)
-        if not is_finite(n) or floorf(n)!=n or n<0.0 or n>level["words"].size():return false
-        if n==0:
-            encountered_blank=true
-            continue
-        if encountered_blank:return false
-        var word:String=str(level["words"][int(n)-1])
-        if seen.has(word) or not one_letter(previous,word):return false
-        seen[word]=true
-        previous=word
-    return true
+static func valid_level(level: Dictionary) -> bool:
+	var start := str(level.get("start", ""))
+	var goal := str(level.get("goal", ""))
+	return start != goal and Words.is_word(start) and Words.is_word(goal) \
+		and int(level.get("par", 0)) >= 1 and int(level.get("limit", 0)) >= int(level.get("par", 0))
 
-static func complete(level:Dictionary,entries:Array)->bool:
-    if not valid_entries(level,entries):return false
-    if entries.has(0):return false
-    return str(level["words"][int(entries[-1])-1])==str(level["goal"])
 
-static func status(level:Dictionary,entries:Array)->String:
-    if complete(level,entries):return str(TranslationServer.translate("A complete word ladder. Every move changes one letter."))
-    if not valid_entries(level,entries):return str(TranslationServer.translate("Use unique words, with one letter changed per move."))
-    return "" # nothing to report: the rule is already said under the heading
+static func current(level: Dictionary, path: Array) -> String:
+	return str(level["start"]) if path.is_empty() else str(path[-1])
 
-static func options(level:Dictionary,entries:Array)->Array:
-    var current:String=str(level["start"])
-    var seen:Dictionary={current:true}
-    for v in entries:
-        if int(v)==0:break
-        current=str(level["words"][int(v)-1])
-        seen[current]=true
-    var out:Array=[]
-    for i in range(level["words"].size()):
-        var w:String=str(level["words"][i])
-        if not seen.has(w) and one_letter(current,w):
-            out.append(i+1)
-    return out
 
-static func count_solutions(level:Dictionary,limit:int=2)->int:
-    if not valid_level(level):return 0
-    var out:Dictionary={"count":0}
-    _search(level,blank(level),0,out,limit)
-    return int(out["count"])
+static func complete(level: Dictionary, path: Array) -> bool:
+	return not path.is_empty() and path[-1] == level["goal"] and valid_path(level, path)
 
-static func _search(level:Dictionary,state:Array,depth:int,out:Dictionary,limit:int)->void:
-    if int(out["count"])>=limit:return
-    if depth==state.size():
-        if complete(level,state):out["count"]=int(out["count"])+1
-        return
-    for candidate in options(level,state):
-        state[depth]=candidate
-        _search(level,state,depth+1,out,limit)
-        state[depth]=0
-        if int(out["count"])>=limit:return
+
+## Why `word` cannot be the next step: "" when it can, otherwise "done" (goal already reached),
+## "full" (no rung left), "same", "many" (more than one letter), "unknown" or "used".
+static func check_step(level: Dictionary, path: Array, word: String) -> String:
+	var now := current(level, path)
+	if now == level["goal"]:
+		return "done"
+	if path.size() >= int(level["limit"]):
+		return "full"
+	if word == now:
+		return "same"
+	if not Words.is_word(word):
+		return "unknown"
+	if not one_letter(now, word):
+		return "many"
+	if word == level["start"] or path.has(word):
+		return "used"
+	return ""
+
+
+## True for any climb the player could really have made. Safe on data read from disk.
+static func valid_path(level: Dictionary, path: Variant) -> bool:
+	if typeof(path) != TYPE_ARRAY or (path as Array).size() > int(level["limit"]):
+		return false
+	var climbed: Array = []
+	for word in path:
+		if typeof(word) != TYPE_STRING or check_step(level, climbed, word) != "":
+			return false
+		climbed.append(word)
+	return true

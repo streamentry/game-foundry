@@ -1,0 +1,7 @@
+# Offensive words. They must never be on a list the game ships (tests/test_word_list.gd).
+ANAL ANUS ARSE BONG BOOB CLIT COCK COON CRAP CUMS CUNT DAGO DAMN DICK DONG DYKE FAGS FART FUCK GIMP
+GOOK HELL HICK HOMO HUMP JAPS JISM JIZZ KIKE KYKE LEZO MICK MOFO MONG MUFF NAZI ORGY PAKI PIMP PISS
+POOF PORN PRAT PUDS PUSS RAPE SEXY SHAG SHAT SHIT SLAG SLUT SMUT SODS SPIC SUCK TARD TITS TOKE TURD
+TWAT WANK WOGS WOPS
+# Not offensive, but the age-rating forms ask about nudity and drugs: with these four left out the answer is a plain no.
+DOPE DRUG LUST NUDE
