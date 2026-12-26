@@ -14,6 +14,12 @@ const CardFace = preload("res://scripts/kit/card_face.gd")
 const Board = preload("res://scripts/board.gd")
 const Sheets = preload("res://scripts/sheets.gd")
 const Qa = preload("res://scripts/qa.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+
+## Raise with every store release (the build number): the system review request is made at
+## most once per release.
+const RELEASE := 4
+const REST_S := 2.5
 
 const FELT := Color("#3A2A5C")
 const FELT_DEEP := Color("#231838")
@@ -42,6 +48,7 @@ var hand_no := 1
 var opponents := 1
 var draw_one := false
 var actions := false  # house rule: 2 draws two, queen skips, ace reverses
+var draw_any := true  # you may draw although a card fits (to keep an 8, say)
 var single := false
 var scores: Array = [0, 0]
 var st: Dictionary = {}
@@ -71,6 +78,7 @@ var look: Dictionary = {}
 var motion := Motion.new()
 var board: Board
 var sheets: Sheets
+var review := ReviewBridge.new()
 var scroll: ScrollContainer
 var margin: MarginContainer
 var page: VBoxContainer
@@ -91,6 +99,7 @@ func _ready() -> void:
 	instant = DisplayServer.get_name() == "headless"
 	_fonts()
 	_load()
+	review.load_state()
 	motion.reduced_motion = reduced_motion
 	board = Board.new(self)
 	sheets = Sheets.new(self)
@@ -160,6 +169,7 @@ func _load() -> void:
 	opponents = _int_or(s.get("opponents"), 1, 3, 1)
 	draw_one = s.get("draw_one", false) == true
 	actions = s.get("actions", false) == true
+	draw_any = s.get("draw_any", true) != false
 	single = s.get("single", false) == true
 	var sc: Variant = s.get("scores")
 	scores = _zero_scores()
@@ -191,6 +201,7 @@ func _restore(g: Dictionary) -> bool:
 	st = restored
 	st["draw_one"] = draw_one
 	st["actions"] = actions
+	st["draw_any"] = draw_any
 	hand_no = int(st["number"]) if int(st["number"]) >= 1 else hand_no
 	undo_stack.clear()
 	var hist: Variant = g.get("undo", [])
@@ -207,7 +218,7 @@ func _restore(g: Dictionary) -> bool:
 
 
 func persist() -> void:
-	save_data({"hand_no": hand_no, "opponents": opponents, "draw_one": draw_one, "actions": actions, "single": single, "scores": scores,
+	save_data({"hand_no": hand_no, "opponents": opponents, "draw_one": draw_one, "actions": actions, "draw_any": draw_any, "single": single, "scores": scores,
 		"coach": coach_step, "reduced_motion": reduced_motion, "four_colour": four_colour,
 		"games_played": games_played, "games_won": games_won,
 		"hands_played": hands_played, "hands_won": hands_won, "game": snapshot()})
@@ -384,7 +395,7 @@ func start_hand(n: int) -> void:
 	hand_no = clampi(n, 1, 999999)
 	if scores.size() != players():
 		scores = _zero_scores()
-	st = R.deal(hand_no, players(), draw_one, actions)
+	st = R.deal(hand_no, players(), draw_one, actions, draw_any)
 	undo_stack.clear()
 	_clear_marks()
 	why_text = ""
@@ -421,10 +432,28 @@ func set_opponents(n: int) -> void:
 	new_game()
 
 
+## Hints and refusals given under the old rule no longer hold.
+func _forget_advice() -> void:
+	_clear_marks()
+	note = ""
+	why_text = ""
+
+
 func set_draw_one(on: bool) -> void:
 	draw_one = on
+	_forget_advice()
 	if not st.is_empty():
 		st["draw_one"] = on
+	persist()
+	render()
+
+
+## Turning it off means a card that fits must be played.
+func set_draw_any(on: bool) -> void:
+	draw_any = on
+	_forget_advice()
+	if not st.is_empty():
+		st["draw_any"] = on
 	persist()
 	render()
 
@@ -433,6 +462,7 @@ func set_draw_one(on: bool) -> void:
 ## direction back to clockwise.
 func set_actions(on: bool) -> void:
 	actions = on
+	_forget_advice()
 	if not st.is_empty():
 		st["actions"] = on
 		if not on:
@@ -465,6 +495,7 @@ func undo() -> void:
 	st = undo_stack.pop_back()
 	st["draw_one"] = draw_one
 	st["actions"] = actions
+	st["draw_any"] = draw_any
 	if not actions:
 		st["dir"] = 1
 	_clear_marks()
@@ -499,7 +530,12 @@ func tap_stock() -> void:
 		return
 	if not R.can_draw(st, 0):
 		if not R.legal_plays(st, 0).is_empty():
-			_refuse("You have a card to play.")
+			if not draw_any:
+				_refuse("You have a card to play.")
+			elif draw_one and int(st["drew"]) >= 1:
+				_refuse("You already drew. Play or pass.")
+			else:
+				_refuse("The stock is empty. Play a card.")
 		elif R.can_pass(st, 0):
 			_refuse("Nothing to draw. Pass.")
 		else:
@@ -616,8 +652,17 @@ func _end_hand() -> void:
 			games_won += 1
 	busy = false
 	persist()
+	review.record_completion(maxi(hands_played, review.completions() + 1))
 	render()
 	sheets.show_hand_end.call_deferred()
+	if not instant and is_inside_tree():
+		get_tree().create_timer(REST_S).timeout.connect(at_rest)
+
+
+## A finished hand is saved and its result is on screen: the one pause where the system review
+## request may appear. The bridge decides; without the native plugin it does nothing.
+func at_rest() -> void:
+	review.maybe_request_review(RELEASE, not busy and not st.is_empty() and st["phase"] == "over")
 
 
 # ── the computer ────────────────────────────────────────────────────────────
@@ -646,7 +691,7 @@ func _ai_play() -> void:
 	var who := int(st["turn"])
 	var parts: Array = []
 	var drawn := 0
-	while R.can_draw(st, who):
+	while R.must_draw(st, who):
 		st = R.draw(st, who)
 		drawn += 1
 	if drawn > 0:
@@ -742,7 +787,8 @@ func status_text() -> String:
 		return note if note != "" else "%s is thinking." % pname(int(st["turn"]))
 	if note != "":
 		return note
-	var must_draw: bool = R.can_draw(st, 0)
+	var must_draw: bool = R.must_draw(st, 0)
+	var fits: Array = R.legal_plays(st, 0)
 	if hint_kind == "card":
 		return "Try the marked card."
 	if hint_kind == "stock":
@@ -754,7 +800,9 @@ func status_text() -> String:
 	if must_draw:
 		return "No match. Tap the stock to draw."
 	if R.can_pass(st, 0):
-		return "Nothing to play. Pass."
+		return "Nothing to play. Pass." if fits.is_empty() else "Play a card or pass."
+	if R.can_draw(st, 0) and fits.all(func(c: int) -> bool: return R.is_eight(c)):
+		return "Play the 8, or draw to save it."
 	return "Match the suit or number."
 
 

@@ -76,6 +76,8 @@ func _game(scene: Node, players: int, seed_no: int) -> void:
 	# Draw-one games (odd seeds) are the only way a human can pass with cards still in the
 	# stock, so both rules get covered.
 	scene.set_draw_one(seed_no % 2 == 1)
+	# Two games in three allow a draw by choice (1.1.0); the rest must still refuse it.
+	scene.set_draw_any(seed_no % 3 != 0)
 	await _settle(1)
 	expect(scene.players() == players and R.valid(scene.st), "%d players: a valid table is dealt" % players)
 	var shadow: Array = []
@@ -152,9 +154,9 @@ func _step(scene: Node, shadow: Array, rng: RandomNumberGenerator, players: int)
 		var bad: int = illegal[rng.randi_range(0, illegal.size() - 1)]
 		scene.tap_card(bad)
 		_record(scene, shadow, before, pre, false, "tapping an unplayable card", tag)
-	elif R.can_draw(st, 0) and (pick < 0.85 or legal.is_empty()):
+	elif (R.can_draw(st, 0) or (not legal.is_empty() and not scene.draw_any)) and (pick < 0.85 or legal.is_empty()):
 		scene.tap_stock()
-		if legal.is_empty():
+		if legal.is_empty() or scene.draw_any:
 			draws += 1
 			_record(scene, shadow, before, pre, true, "drawing", tag)
 		else:

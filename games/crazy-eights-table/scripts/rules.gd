@@ -6,7 +6,8 @@ extends RefCounted
 ## (top = last), turn, phase ("play", "suit" while you still have to name a suit after
 ## an 8, "over"), suit (the suit in force, 0..3), drew (cards drawn this turn), passes
 ## (consecutive passes), draw_one (house rule), reshuffles, result, number, actions (house
-## rule: 2 draws two, queen skips, ace reverses) and dir (+1 or -1, the direction of play).
+## rule: 2 draws two, queen skips, ace reverses), dir (+1 or -1, the direction of play) and
+## draw_any (you may draw although you hold a playable card).
 ## Functions return NEW states; nothing is mutated in place.
 
 const RANKS := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -61,10 +62,6 @@ static func name_of(c: int) -> String:
 	return "%s of %s" % [rn, SUIT_WORD[suit(c)]]
 
 
-static func short_of(c: int) -> String:
-	return "%s%s" % [RANKS[rank(c)], ["♣", "♦", "♥", "♠"][suit(c)]]
-
-
 static func hand_size(players: int) -> int:
 	return 5 if players == 2 else 7
 
@@ -73,7 +70,7 @@ static func hand_size(players: int) -> int:
 ## A hand from a number and a player count: the same inputs always give the same
 ## cards. Hand 1 starts with you, then the lead moves round the table. The starter
 ## card is never an 8 (the first non-8 of the stock is turned over).
-static func deal(number: int, players: int = 2, draw_one: bool = false, actions: bool = false) -> Dictionary:
+static func deal(number: int, players: int = 2, draw_one: bool = false, actions: bool = false, draw_any: bool = false) -> Dictionary:
 	var n := clampi(players, MIN_PLAYERS, MAX_PLAYERS)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = number * 2654435761 + 4242 + n * 977
@@ -98,7 +95,7 @@ static func deal(number: int, players: int = 2, draw_one: bool = false, actions:
 	return {
 		"players": n, "hands": hands, "stock": rest, "discard": [top], "turn": (maxi(number, 1) - 1) % n,
 		"phase": "play", "suit": suit(top), "drew": 0, "passes": 0, "draw_one": draw_one,
-		"reshuffles": 0, "result": {}, "number": number, "actions": actions, "dir": 1,
+		"reshuffles": 0, "result": {}, "number": number, "actions": actions, "dir": 1, "draw_any": draw_any,
 	}
 
 
@@ -112,6 +109,7 @@ static func copy(st: Dictionary) -> Dictionary:
 		"suit": st["suit"], "drew": st["drew"], "passes": st["passes"], "draw_one": st["draw_one"],
 		"reshuffles": st["reshuffles"], "result": (st["result"] as Dictionary).duplicate(true), "number": st["number"],
 		"actions": st.get("actions", false) == true, "dir": -1 if int(st.get("dir", 1)) < 0 else 1,
+		"draw_any": st.get("draw_any", false) == true,
 	}
 
 
@@ -142,19 +140,28 @@ static func can_play(st: Dictionary, who: int, c: int) -> bool:
 	return c in legal_plays(st, who)
 
 
+## You may draw when nothing matches and, with draw_any, also when you would rather keep a
+## card back. A draw by choice takes only from the stock: it never reshuffles the pile.
 static func can_draw(st: Dictionary, who: int) -> bool:
 	if st["phase"] != "play" or int(st["turn"]) != who:
 		return false
-	if not legal_plays(st, who).is_empty():
-		return false
 	if bool(st["draw_one"]) and int(st["drew"]) >= 1:
 		return false
+	if not legal_plays(st, who).is_empty():
+		return st.get("draw_any", false) == true and not (st["stock"] as Array).is_empty()
 	return not (st["stock"] as Array).is_empty() or (st["discard"] as Array).size() > 1
+
+
+## Drawing is the only move: nothing in the hand matches.
+static func must_draw(st: Dictionary, who: int) -> bool:
+	return can_draw(st, who) and legal_plays(st, who).is_empty()
 
 
 static func can_pass(st: Dictionary, who: int) -> bool:
 	if st["phase"] != "play" or int(st["turn"]) != who:
 		return false
+	if st.get("draw_any", false) == true and bool(st["draw_one"]) and int(st["drew"]) >= 1:
+		return true  # one card drawn: play or pass, whatever it was
 	return legal_plays(st, who).is_empty() and not can_draw(st, who)
 
 
@@ -270,7 +277,8 @@ static func pass_turn(st: Dictionary, who: int) -> Dictionary:
 	if not can_pass(st, who):
 		return st
 	var n := copy(st)
-	n["passes"] = int(n["passes"]) + 1
+	# Only a pass with nothing left to draw counts towards a blocked table.
+	n["passes"] = 0 if int(n["drew"]) > 0 else int(n["passes"]) + 1
 	if int(n["passes"]) >= int(n["players"]):
 		return _finish(n, -1, "blocked")
 	return _advance(n)
@@ -359,6 +367,7 @@ static func normalised(st: Dictionary) -> Dictionary:
 		"draw_one": st["draw_one"] == true, "reshuffles": int(st["reshuffles"]),
 		"result": _norm_result(res), "number": int(st["number"]),
 		"actions": st.get("actions", false) == true, "dir": -1 if _num(st.get("dir", 1)) and int(st.get("dir", 1)) < 0 else 1,
+		"draw_any": st.get("draw_any", false) == true,
 	}
 
 

@@ -1,10 +1,10 @@
 {
-  "lang": "da",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, uden reklamer",
-  "keywords": "8s,mau mau,sidste kort,klassisk,mod computer,træk to,spring over,vend,kortspil",
-  "short_description": "Crazy 8s mod computeren med valgfrie handlingskort. Ingen reklamer eller timer.",
-  "description": "Spil klassisk Crazy 8s mod en til tre computerspillere: offline, uden reklamer, uden timer og uden konto.\n\nMatch farve eller værdi, spil en 8 for at vælge farve, og vær først til at tømme din hånd. Den laveste score vinder ved 100, eller spil én hånd ad gangen.\n\n• Valgfrie handlingskort: en 2 får næste spiller til at trække to kort og springe en tur over, en dame springer næste spiller over, og et es vender spilretningen. De klassiske regler er standard\n• Husregel: træk ét kort og pas i stedet for at trække, indtil du kan spille\n• Hints viser kortet og forklarer hvorfor; tryk på ? for at læse begrundelsen\n• Ubegrænset fortryd for dine træk og din 8\n• Fair computerspillere: de ser kun deres egne kort og bunken, og hver uddeling kommer fra deres hånds nummer\n• Store kort med valgfri firefarvede symboler, høj kontrast og større tekst\n• Spillet gemmes efter hvert træk\n\nIngen konti, køb eller sporing. Dit spil gemmes på din enhed. Spilteksten er på engelsk.",
-  "promotional_text": "Nyt: valgfrie handlingskort. En 2 får næste spiller til at trække to kort, en dame springer over, og et es vender retningen. Ingen reklamer eller timer.",
-  "release_notes": "Ny husregel: handlingskort. En 2 får næste spiller til at trække to kort og springe en tur over, en dame springer næste spiller over, og et es vender spilretningen. Slå til i menuen; de klassiske regler er stadig standard. En pil på bordet viser, hvilken vej spillet går."
+ "lang": "da",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, uden reklamer",
+ "keywords": "8s,mau mau,sidste kort,klassisk,mod computer,træk to,spring over,vend,kortspil",
+ "short_description": "Crazy 8s mod computeren med valgfrie handlingskort. Ingen reklamer eller timer.",
+ "description": "Spil klassisk Crazy 8s mod en til tre computerspillere: offline, uden reklamer, uden timer og uden konto.\n\nMatch farve eller værdi, spil en 8 for at vælge farve, og vær først til at tømme din hånd. Den laveste score vinder ved 100, eller spil én hånd ad gangen.\n\n• Valgfrie handlingskort: en 2 får næste spiller til at trække to kort og springe en tur over, en dame springer næste spiller over, og et es vender spilretningen. De klassiske regler er standard\n• Træk et kort, selv om du kan spille, og gem en 8'er\n• Husregel: træk ét kort og pas i stedet for at trække, indtil du kan spille\n• Hints viser kortet og forklarer hvorfor; tryk på ? for at læse begrundelsen\n• Ubegrænset fortryd for dine træk og din 8\n• Fair computerspillere: de ser kun deres egne kort og bunken, og hver uddeling kommer fra deres hånds nummer\n• Store kort med valgfri firefarvede symboler, høj kontrast og større tekst\n• Spillet gemmes efter hvert træk\n\nIngen konti, køb eller sporing. Dit spil gemmes på din enhed. Spilteksten er på engelsk.",
+ "promotional_text": "Nyt: træk et kort, selv om du kan spille, og gem en 8'er.",
+ "release_notes": "Nyt: træk et kort, selv om du kan spille, og gem en 8'er.\nRettet: manglende kulører på kortene og hænder, der sluttede for tidligt."
 }

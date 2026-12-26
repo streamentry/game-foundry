@@ -66,7 +66,7 @@ static func table(h, mine: String, theirs: Array, top: String, suit_code: String
 	var s: int = R.SUITS.find(suit_code) if suit_code != "" else R.suit(tc)
 	h.st = {"players": hands.size(), "hands": hands, "stock": rest, "discard": [tc], "turn": 0, "phase": "play",
 		"suit": s, "drew": 0, "passes": 0, "draw_one": h.draw_one, "reshuffles": 0, "result": {}, "number": h.hand_no,
-		"actions": h.actions, "dir": 1}
+		"actions": h.actions, "dir": 1, "draw_any": h.draw_any}
 	h.undo_stack.clear()
 	h._clear_marks()
 	h.note = ""
@@ -93,6 +93,12 @@ static func mode(h, name: String) -> void:
 			var theirs := ["3H 5D 9S 7C 2D", "AD 4C JD", "6D QD 3C"]
 			table(h, "8S 4H 9H KD 2C 6S QC", theirs.slice(0, h.opponents), "5S")
 			h.tap_card(codes("8S")[0])
+		"saveeight":
+			# Only the 8 fits: play it, or draw to keep it.
+			if h.opponents != 1:
+				h.set_opponents(1)
+			reset(h, 5)
+			table(h, "8D 4S KC 9C 2S", ["3H 5D 9S 7C"], "6H")
 		"menu":
 			reset(h, 5)
 			h.sheets.open_menu()

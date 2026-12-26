@@ -1976,3 +1976,7 @@ Big gardens answered the "not enough content" rejection, but the first screen a 
 ## 2026-12-26 — Reversi Table submitted; every game needs its privacy policy inside the app
 
 **Decision:** Google Play gets Reversi Table 1.0.1, not 1.0.0, because Google asks for a privacy policy link inside the app and no game here had one. **Evidence:** Play Console's privacy policy form; a search of 96 games found none. **Next:** the same link in the other 95, live games first. Shikaku Garden 1.1.0 (11) went back to App Review the same morning.
+
+## 2026-12-26 — ASO bet: Crazy Eights Table 1.1.0, draw by choice and a game that cannot get stuck
+
+**Decision:** upgrade Crazy Eights instead of FreeCell or a new game. **Evidence:** #27 for "crazy eights offline", nine of the top ten under 2,000 ratings; the leader's reviews ask to draw although a card fits. **Found on the way:** in the live 1.0.2, 118 to 138 of 1,000 simulated hands left the player with no control, and 423 of 1,000 two-player "draw one" hands ended as blocked with cards left; both fixed. **Learned:** tests that call the game's methods do not notice a control that is not on the screen. **Unknown:** rank effect, retention, real phones. Review: `docs/research/aso-daily/20261226.md`.

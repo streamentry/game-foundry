@@ -1,10 +1,10 @@
 {
-  "lang": "gl",
-  "status": "machine translation — native review pending",
-  "subtitle": "Oito tolos, sen anuncios",
-  "keywords": "crazy 8s,8s,cartas,mau mau,ordenador,familia,clasico,xogo de cartas,sen conexion",
-  "short_description": "Oito tolos sen conexión contra o ordenador. Sen anuncios nin temporizador.",
-  "description": "Xoga ao clásico Crazy Eights (Crazy 8s) contra un a tres xogadores do ordenador, sen conexión, sen anuncios, sen temporizador e sen conta.\n\nCombina o palo ou o valor, xoga un 8 para escoller o palo e sé o primeiro en baleirar a túa man. Gaña quen teña a puntuación máis baixa ao chegar a 100, ou xoga unha man de cada vez.\n\n• Cartas de acción opcionais: un 2 fai que o seguinte xogador colla dúas cartas e perda o turno, unha dama fai saltar o seguinte xogador e un as inverte o sentido da partida. As regras clásicas seguen sendo as predeterminadas\n• Regra da casa: colle unha carta e logo pasa, en vez de coller ata poder xogar\n• As pistas mostran a carta e explican o motivo; toca o ? para ler a razón\n• Desfacer sen límite das túas roubadas e do teu 8\n• Xogadores do ordenador xustos: só ven as súas cartas e a pila, e cada reparto procede do seu número de man\n• Cartas grandes, cores de catro tons opcionais, alto contraste e texto máis grande\n• A partida gárdase despois de cada xogada\n\nSen contas, compras nin seguimento. A túa partida gárdase no teu dispositivo. O texto do xogo está en inglés.",
-  "promotional_text": "Novo: cartas de acción opcionais. Un 2 fai que o seguinte colla dúas cartas, unha dama fai saltar o turno e un as inverte o sentido. Sen anuncios nin temporizador.",
-  "release_notes": "Nova regra da casa: cartas de acción. Un 2 fai que o seguinte xogador colla dúas cartas e perda o turno, unha dama fai saltar o seguinte xogador e un as inverte o sentido da partida. Actívao no menú; as regras clásicas seguen sendo as predeterminadas. Unha frecha na mesa indica en que sentido avanza a partida."
+ "lang": "gl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Oito tolos, sen anuncios",
+ "keywords": "crazy 8s,8s,cartas,mau mau,ordenador,familia,clasico,xogo de cartas,sen conexion",
+ "short_description": "Oito tolos sen conexión contra o ordenador. Sen anuncios nin temporizador.",
+ "description": "Xoga ao clásico Crazy Eights (Crazy 8s) contra un a tres xogadores do ordenador, sen conexión, sen anuncios, sen temporizador e sen conta.\n\nCombina o palo ou o valor, xoga un 8 para escoller o palo e sé o primeiro en baleirar a túa man. Gaña quen teña a puntuación máis baixa ao chegar a 100, ou xoga unha man de cada vez.\n\n• Cartas de acción opcionais: un 2 fai que o seguinte xogador colla dúas cartas e perda o turno, unha dama fai saltar o seguinte xogador e un as inverte o sentido da partida. As regras clásicas seguen sendo as predeterminadas\n• Colle unha carta aínda que poidas xogar, para gardar un 8\n• Regra da casa: colle unha carta e logo pasa, en vez de coller ata poder xogar\n• As pistas mostran a carta e explican o motivo; toca o ? para ler a razón\n• Desfacer sen límite das túas roubadas e do teu 8\n• Xogadores do ordenador xustos: só ven as súas cartas e a pila, e cada reparto procede do seu número de man\n• Cartas grandes, cores de catro tons opcionais, alto contraste e texto máis grande\n• A partida gárdase despois de cada xogada\n\nSen contas, compras nin seguimento. A túa partida gárdase no teu dispositivo. O texto do xogo está en inglés.",
+ "promotional_text": "Novo: colle unha carta aínda que poidas xogar, para gardar un 8.",
+ "release_notes": "Novo: colle unha carta aínda que poidas xogar, para gardar un 8.\nCorrixido: paus que faltaban nas cartas e mans que remataban demasiado cedo."
 }

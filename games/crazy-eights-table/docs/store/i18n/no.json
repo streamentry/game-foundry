@@ -1,10 +1,10 @@
 {
-  "lang": "no",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, uten reklame",
-  "keywords": "8s,crazy8,åtte,kortspill,mot datamaskin,klassisk,familie,alene,handlingskort",
-  "short_description": "Offline Crazy 8s mot datamaskinen. Ingen reklame eller timer.",
-  "description": "Spill det klassiske Crazy Eights (Crazy 8s) mot én til tre datamaskinspillere, offline, uten reklame, uten timer og uten konto.\n\nLegg en kort i samme farge eller verdi, legg en 8 for å velge farge, og vær først ut med å tømme hånden. Lavest poengsum når 100 vinner, eller spill én runde om gangen.\n\n• Valgfrie handlingskort: en 2 gjør at neste spiller trekker to kort og hopper over en tur, en dame hopper over neste spiller, en ess snur spillretningen. Klassiske regler er standard\n• Husregel: trekk ett kort og gi så fra deg, i stedet for å trekke til du kan spille\n• Hint viser kortet og forklarer hvorfor; trykk på ? for å lese begrunnelsen\n• Ubegrenset angring for dine trekk og din 8\n• Rettferdige datamaskinspillere: de ser bare sine egne kort og stabelen, og hver utdeling kommer fra håndnummeret\n• Store kort med valgfrie fargesymboler i fire farger, høy kontrast og større tekst\n• Spillet lagres etter hvert trekk\n\nIngen kontoer, kjøp eller sporing. Spillet ditt lagres på enheten. Spillteksten er på engelsk.",
-  "promotional_text": "Nytt: valgfrie handlingskort. En 2 gir neste spiller to kort og en tapt tur, en dame hopper over, en ess snur retningen. Ingen reklame, ingen timer.",
-  "release_notes": "Ny husregel: handlingskort. En 2 gjør at neste spiller trekker to kort og hopper over en tur, en dame hopper over neste spiller, og en ess snur spillretningen. Slå på i menyen; klassiske regler er fortsatt standard. En pil på bordet viser hvilken vei spillet går."
+ "lang": "no",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, uten reklame",
+ "keywords": "8s,crazy8,åtte,kortspill,mot datamaskin,klassisk,familie,alene,handlingskort",
+ "short_description": "Offline Crazy 8s mot datamaskinen. Ingen reklame eller timer.",
+ "description": "Spill det klassiske Crazy Eights (Crazy 8s) mot én til tre datamaskinspillere, offline, uten reklame, uten timer og uten konto.\n\nLegg en kort i samme farge eller verdi, legg en 8 for å velge farge, og vær først ut med å tømme hånden. Lavest poengsum når 100 vinner, eller spill én runde om gangen.\n\n• Valgfrie handlingskort: en 2 gjør at neste spiller trekker to kort og hopper over en tur, en dame hopper over neste spiller, en ess snur spillretningen. Klassiske regler er standard\n• Trekk et kort selv om du kan spille, og spar en 8-er\n• Husregel: trekk ett kort og gi så fra deg, i stedet for å trekke til du kan spille\n• Hint viser kortet og forklarer hvorfor; trykk på ? for å lese begrunnelsen\n• Ubegrenset angring for dine trekk og din 8\n• Rettferdige datamaskinspillere: de ser bare sine egne kort og stabelen, og hver utdeling kommer fra håndnummeret\n• Store kort med valgfrie fargesymboler i fire farger, høy kontrast og større tekst\n• Spillet lagres etter hvert trekk\n\nIngen kontoer, kjøp eller sporing. Spillet ditt lagres på enheten. Spillteksten er på engelsk.",
+ "promotional_text": "Nytt: trekk et kort selv om du kan spille, og spar en 8-er.",
+ "release_notes": "Nytt: trekk et kort selv om du kan spille, og spar en 8-er.\nRettet: manglende farger på kortene og runder som sluttet for tidlig."
 }

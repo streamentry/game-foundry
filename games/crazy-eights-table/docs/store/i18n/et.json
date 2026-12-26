@@ -1,10 +1,10 @@
 {
-  "lang": "et",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, reklaamideta",
-  "keywords": "8s,mau mau,viimane kaart,klassikaline,arvuti vastu,kaks tõmba,pööra",
-  "short_description": "Crazy 8s arvuti vastu, valikulised tegevuskaardid. Reklaamideta.",
-  "description": "Mängi klassikalist Crazy 8s-i ühe kuni kolme arvutimängija vastu: võrguühenduseta, ilma reklaamide, taimerita ja kontota.\n\nSobita mast või väärtus, mängi 8, et valida mast, ja ole esimene, kes oma käe tühjaks mängib. Madalaim punktisumma võidab 100 punkti juures, või mängi korraga üks käsi.\n\n• Valikulised tegevuskaardid: 2 paneb järgmise mängija tõmbama kaks kaarti ja vahele jääma, emand jätab järgmise mängija vahele, äss pöörab mängu suuna ümber. Klassikalised reeglid jäävad vaikimisi kehtima\n• Kodureegel: tõmba üks kaart ja anna käik edasi, selle asemel et tõmmata seni, kuni saad mängida\n• Vihjed näitavad kaarti ja selgitavad miks; puuduta ?, et põhjus lugeda\n• Piiramatu tagasivõtmine sinu tõmmete ja sinu 8 jaoks\n• Ausad arvutimängijad: nad näevad ainult oma kaarte ja virna ning iga jagamine tuleb nende käe numbrist\n• Suured kaardid valikuliste neljavärviliste sümbolitega, kõrge kontrastsus ja suurem tekst\n• Mäng salvestatakse pärast iga käiku\n\nKontosid, oste ega jälgimist ei ole. Sinu mäng salvestatakse sinu seadmesse. Mängu tekst on inglise keeles.",
-  "promotional_text": "Uus: valikulised tegevuskaardid. 2 paneb järgmise tõmbama kaks kaarti, emand jätab vahele ja äss pöörab suuna. Reklaamideta ja taimerita.",
-  "release_notes": "Uus kodureegel: tegevuskaardid. 2 paneb järgmise mängija tõmbama kaks kaarti ja vahele jääma, emand jätab järgmise mängija vahele ning äss pöörab mängu suuna. Lülita sisse menüüst; klassikalised reeglid jäävad vaikimisi kehtima. Laual olev nool näitab, mis suunas mäng läheb."
+ "lang": "et",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, reklaamideta",
+ "keywords": "8s,mau mau,viimane kaart,klassikaline,arvuti vastu,kaks tõmba,pööra",
+ "short_description": "Crazy 8s arvuti vastu, valikulised tegevuskaardid. Reklaamideta.",
+ "description": "Mängi klassikalist Crazy 8s-i ühe kuni kolme arvutimängija vastu: võrguühenduseta, ilma reklaamide, taimerita ja kontota.\n\nSobita mast või väärtus, mängi 8, et valida mast, ja ole esimene, kes oma käe tühjaks mängib. Madalaim punktisumma võidab 100 punkti juures, või mängi korraga üks käsi.\n\n• Valikulised tegevuskaardid: 2 paneb järgmise mängija tõmbama kaks kaarti ja vahele jääma, emand jätab järgmise mängija vahele, äss pöörab mängu suuna ümber. Klassikalised reeglid jäävad vaikimisi kehtima\n• Tõmba kaart ka siis, kui saaksid käia, et 8 alles hoida\n• Kodureegel: tõmba üks kaart ja anna käik edasi, selle asemel et tõmmata seni, kuni saad mängida\n• Vihjed näitavad kaarti ja selgitavad miks; puuduta ?, et põhjus lugeda\n• Piiramatu tagasivõtmine sinu tõmmete ja sinu 8 jaoks\n• Ausad arvutimängijad: nad näevad ainult oma kaarte ja virna ning iga jagamine tuleb nende käe numbrist\n• Suured kaardid valikuliste neljavärviliste sümbolitega, kõrge kontrastsus ja suurem tekst\n• Mäng salvestatakse pärast iga käiku\n\nKontosid, oste ega jälgimist ei ole. Sinu mäng salvestatakse sinu seadmesse. Mängu tekst on inglise keeles.",
+ "promotional_text": "Uus: tõmba kaart ka siis, kui saaksid käia, et 8 alles hoida.",
+ "release_notes": "Uus: tõmba kaart ka siis, kui saaksid käia, et 8 alles hoida.\nParandatud: kaartidelt puuduvad mastid ja liiga vara lõppenud jaotused."
 }

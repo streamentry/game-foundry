@@ -1,10 +1,10 @@
 {
-  "lang": "is",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s spil, án auglýsinga",
-  "keywords": "8s,crazy 8s,spil,kortaspil,mau mau,síðasta spil,tölva,einn,fjölskylda",
-  "short_description": "Crazy 8s án nettengingar gegn tölvunni. Án auglýsinga og tímamælis.",
-  "description": "Spilið klassíska Crazy Eights (Crazy 8s) gegn einum til þremur tölvuspilurum, án nettengingar, án auglýsinga, án tímamælis og án aðgangs.\n\nPassið lit eða gildi, spilið 8 til að velja lit og verðið fyrst til að tæma höndina. Lægsta stigatala vinnur þegar 100 er náð, eða spilið eina umferð í einu.\n\n• Valfrjáls aðgerðaspjöld: tvistur lætur næsta spilara draga tvö spil og missa af leik, drottning sleppir næsta spilara og ás snýr stefnu spilsins við. Klassískar reglur eru áfram sjálfgefnar\n• Húsregla: dragðu eitt spil og láttu síðan næsta spilara fá leikinn, í stað þess að draga þar til þú getur spilað\n• Vísbendingar sýna spilið og segja hvers vegna; ýttu á ? til að lesa ástæðuna\n• Ótakmörkuð afturköllun á drættinum þínum og áttunni þinni\n• Sanngjarnir tölvuspilarar: þeir sjá aðeins eigin spil og stokkinn, og hvert spil kemur frá númeri handar þeirra\n• Stór spil með valfrjálsum merkjum í fjórum litum, mikil birtuskil og stærri texti\n• Leikurinn er vistaður eftir hvern leik\n\nEngir aðgangar, kaup eða rakning. Leikurinn þinn er vistaður í tækinu þínu. Texti leiksins er á ensku.",
-  "promotional_text": "Nýtt: valfrjáls aðgerðaspjöld. Tvistur lætur næsta spilara draga tvö spil, drottning sleppir og ás snýr stefnunni við. Án auglýsinga og tímamælis.",
-  "release_notes": "Ný húsregla: aðgerðaspjöld. Tvistur lætur næsta spilara draga tvö spil og missa af leik, drottning sleppir næsta spilara og ás snýr stefnu spilsins við. Kveikið á því í valmyndinni; klassískar reglur eru áfram sjálfgefnar. Ör á borðinu sýnir í hvaða átt spilið gengur."
+ "lang": "is",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s spil, án auglýsinga",
+ "keywords": "8s,crazy 8s,spil,kortaspil,mau mau,síðasta spil,tölva,einn,fjölskylda",
+ "short_description": "Crazy 8s án nettengingar gegn tölvunni. Án auglýsinga og tímamælis.",
+ "description": "Spilið klassíska Crazy Eights (Crazy 8s) gegn einum til þremur tölvuspilurum, án nettengingar, án auglýsinga, án tímamælis og án aðgangs.\n\nPassið lit eða gildi, spilið 8 til að velja lit og verðið fyrst til að tæma höndina. Lægsta stigatala vinnur þegar 100 er náð, eða spilið eina umferð í einu.\n\n• Valfrjáls aðgerðaspjöld: tvistur lætur næsta spilara draga tvö spil og missa af leik, drottning sleppir næsta spilara og ás snýr stefnu spilsins við. Klassískar reglur eru áfram sjálfgefnar\n• Dragðu spil þótt þú getir spilað út, til að geyma áttu\n• Húsregla: dragðu eitt spil og láttu síðan næsta spilara fá leikinn, í stað þess að draga þar til þú getur spilað\n• Vísbendingar sýna spilið og segja hvers vegna; ýttu á ? til að lesa ástæðuna\n• Ótakmörkuð afturköllun á drættinum þínum og áttunni þinni\n• Sanngjarnir tölvuspilarar: þeir sjá aðeins eigin spil og stokkinn, og hvert spil kemur frá númeri handar þeirra\n• Stór spil með valfrjálsum merkjum í fjórum litum, mikil birtuskil og stærri texti\n• Leikurinn er vistaður eftir hvern leik\n\nEngir aðgangar, kaup eða rakning. Leikurinn þinn er vistaður í tækinu þínu. Texti leiksins er á ensku.",
+ "promotional_text": "Nýtt: dragðu spil þótt þú getir spilað út, til að geyma áttu.",
+ "release_notes": "Nýtt: dragðu spil þótt þú getir spilað út, til að geyma áttu.\nLagað: litir sem vantaði á spilin og umferðir sem enduðu of snemma."
 }

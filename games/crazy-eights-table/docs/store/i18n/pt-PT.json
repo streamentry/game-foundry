@@ -1,10 +1,10 @@
 {
-  "lang": "pt-PT",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, Oito Doido",
-  "keywords": "8s,crazy8,oito doido,jogo de cartas,computador,clássico,família,sozinho",
-  "short_description": "Crazy 8s offline contra o computador, com cartas de ação. Sem anúncios.",
-  "description": "Jogue o clássico Crazy Eights (Crazy 8s) contra um a três jogadores do computador, offline, sem anúncios, sem temporizador e sem conta.\n\nCombine naipe ou valor, jogue um 8 para escolher o naipe e seja o primeiro a esvaziar a mão. A menor pontuação ao chegar a 100 vence, ou jogue uma mão de cada vez.\n\n• Cartas de ação opcionais: um 2 obriga o jogador seguinte a comprar duas cartas e perder a vez, uma dama salta o jogador seguinte, um ás inverte o sentido do jogo. As regras clássicas continuam por defeito\n• Regra da casa: compre uma carta e passe a vez, em vez de comprar até poder jogar\n• As sugestões mostram a carta e explicam o motivo; toque em ? para ler a razão\n• Anulação ilimitada das suas compras e do seu 8\n• Jogadores do computador justos: veem apenas as próprias cartas e o monte, e cada distribuição vem do número da mão\n• Cartas grandes, com naipes opcionais em quatro cores, alto contraste e texto maior\n• O jogo é guardado após cada jogada\n\nSem contas, compras ou seguimento. O seu jogo fica guardado no seu dispositivo. O texto do jogo está em inglês.",
-  "promotional_text": "Novidade: cartas de ação opcionais. Um 2 obriga o seguinte a comprar duas, a dama salta a vez e o ás inverte o sentido. Sem anúncios nem temporizador.",
-  "release_notes": "Nova regra da casa: cartas de ação. Um 2 obriga o jogador seguinte a comprar duas cartas e perder a vez, a dama salta o jogador seguinte e o ás inverte o sentido do jogo. Ative no menu; as regras clássicas continuam por defeito. Uma seta na mesa mostra o sentido do jogo."
+ "lang": "pt-PT",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, Oito Doido",
+ "keywords": "8s,crazy8,oito doido,jogo de cartas,computador,clássico,família,sozinho",
+ "short_description": "Crazy 8s offline contra o computador, com cartas de ação. Sem anúncios.",
+ "description": "Jogue o clássico Crazy Eights (Crazy 8s) contra um a três jogadores do computador, offline, sem anúncios, sem temporizador e sem conta.\n\nCombine naipe ou valor, jogue um 8 para escolher o naipe e seja o primeiro a esvaziar a mão. A menor pontuação ao chegar a 100 vence, ou jogue uma mão de cada vez.\n\n• Cartas de ação opcionais: um 2 obriga o jogador seguinte a comprar duas cartas e perder a vez, uma dama salta o jogador seguinte, um ás inverte o sentido do jogo. As regras clássicas continuam por defeito\n• Compre uma carta mesmo podendo jogar, para guardar um 8\n• Regra da casa: compre uma carta e passe a vez, em vez de comprar até poder jogar\n• As sugestões mostram a carta e explicam o motivo; toque em ? para ler a razão\n• Anulação ilimitada das suas compras e do seu 8\n• Jogadores do computador justos: veem apenas as próprias cartas e o monte, e cada distribuição vem do número da mão\n• Cartas grandes, com naipes opcionais em quatro cores, alto contraste e texto maior\n• O jogo é guardado após cada jogada\n\nSem contas, compras ou seguimento. O seu jogo fica guardado no seu dispositivo. O texto do jogo está em inglês.",
+ "promotional_text": "Novo: compre uma carta mesmo podendo jogar, para guardar um 8.",
+ "release_notes": "Novo: compre uma carta mesmo podendo jogar, para guardar um 8.\nCorrigido: naipes em falta nas cartas e mãos que terminavam demasiado cedo."
 }

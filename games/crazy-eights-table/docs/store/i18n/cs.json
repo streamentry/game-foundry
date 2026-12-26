@@ -1,10 +1,10 @@
 {
-  "lang": "cs",
-  "status": "machine translation — native review pending",
-  "subtitle": "Crazy 8s, karty bez reklam",
-  "keywords": "8s,mau mau,klasická,proti počítači,dva tahy,přeskočit,obrátit",
-  "short_description": "Crazy 8s proti počítači, volitelné akční karty. Bez reklam a časovače.",
-  "description": "Hrajte klasické Crazy 8s proti jednomu až třem počítačovým hráčům: offline, bez reklam, bez časovače a bez účtu.\n\nPřiřazujte podle barvy nebo hodnoty, zahrajte 8, abyste určili barvu, a buďte první, kdo vyprázdní ruku. Při 100 bodech vyhrává nejnižší skóre, nebo hrajte jednu ruku najednou.\n\n• Volitelné akční karty: dvojka nechá dalšího hráče líznout dvě karty a vynechat tah, dáma přeskočí dalšího hráče, eso otočí směr hry. Klasická pravidla zůstávají výchozí\n• Domácí pravidlo: líznout jednu kartu a pak předat, místo lízání, dokud nelze hrát\n• Nápovědy ukazují kartu a vysvětlují proč; klepnutím na ? si přečtete důvod\n• Neomezené vrácení tahů pro vaše líznutí a vaši osmičku\n• Féroví počítačoví hráči: vidí jen své karty a balíček a každé rozdání pochází z čísla jejich ruky\n• Velké karty s volitelnými čtyřbarevnými symboly, vysoký kontrast a větší text\n• Hra se ukládá po každém tahu\n\nŽádné účty, nákupy ani sledování. Vaše hra se ukládá do zařízení. Texty hry jsou v angličtině.",
-  "promotional_text": "Novinka: volitelné akční karty. Dvojka nechá líznout dvě karty, dáma přeskočí a eso otočí směr. Bez reklam a časovače.",
-  "release_notes": "Nové domácí pravidlo: akční karty. Dvojka nechá dalšího hráče líznout dvě karty a vynechat tah, dáma přeskočí dalšího hráče a eso otočí směr hry. Zapněte v nabídce; klasická pravidla zůstávají výchozí. Šipka na stole ukazuje, kterým směrem hra běží."
+ "lang": "cs",
+ "status": "machine translation — native review pending",
+ "subtitle": "Crazy 8s, karty bez reklam",
+ "keywords": "8s,mau mau,klasická,proti počítači,dva tahy,přeskočit,obrátit",
+ "short_description": "Crazy 8s proti počítači, volitelné akční karty. Bez reklam a časovače.",
+ "description": "Hrajte klasické Crazy 8s proti jednomu až třem počítačovým hráčům: offline, bez reklam, bez časovače a bez účtu.\n\nPřiřazujte podle barvy nebo hodnoty, zahrajte 8, abyste určili barvu, a buďte první, kdo vyprázdní ruku. Při 100 bodech vyhrává nejnižší skóre, nebo hrajte jednu ruku najednou.\n\n• Volitelné akční karty: dvojka nechá dalšího hráče líznout dvě karty a vynechat tah, dáma přeskočí dalšího hráče, eso otočí směr hry. Klasická pravidla zůstávají výchozí\n• Lízněte si kartu, i když můžete hrát, a osmičku si nechte\n• Domácí pravidlo: líznout jednu kartu a pak předat, místo lízání, dokud nelze hrát\n• Nápovědy ukazují kartu a vysvětlují proč; klepnutím na ? si přečtete důvod\n• Neomezené vrácení tahů pro vaše líznutí a vaši osmičku\n• Féroví počítačoví hráči: vidí jen své karty a balíček a každé rozdání pochází z čísla jejich ruky\n• Velké karty s volitelnými čtyřbarevnými symboly, vysoký kontrast a větší text\n• Hra se ukládá po každém tahu\n\nŽádné účty, nákupy ani sledování. Vaše hra se ukládá do zařízení. Texty hry jsou v angličtině.",
+ "promotional_text": "Nové: lízněte si kartu, i když můžete hrát, a osmičku si nechte.",
+ "release_notes": "Nové: lízněte si kartu, i když můžete hrát, a osmičku si nechte.\nOpraveno: chybějící barvy na kartách a hry, které končily příliš brzy."
 }

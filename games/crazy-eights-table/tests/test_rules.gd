@@ -147,7 +147,7 @@ func _drawing() -> void:
 	if R.legal_plays(d1, 0).is_empty():
 		expect(not R.can_draw(d1, 0) and R.can_pass(d1, 0), "in draw-one mode you pass after one draw that does not help")
 		var passed := R.pass_turn(d1, 0)
-		expect(passed["turn"] == 1 and passed["drew"] == 0 and passed["passes"] == 1, "passing moves on and counts the pass")
+		expect(passed["turn"] == 1 and passed["drew"] == 0 and passed["passes"] == 0, "passing moves on, and a pass after a draw does not count towards a blocked table")
 	else:
 		expect(R.can_play(d1, 0, R.legal_plays(d1, 0)[0]), "a helpful card can be played after the draw")
 	var one2 := table("4S 9C KD", ["2C 3C"], "5H")
@@ -171,6 +171,7 @@ func _drawing() -> void:
 	dry["hands"].append(spare)
 	dry["players"] = 3
 	expect(not R.can_draw(dry, 0) and R.can_pass(dry, 0), "an empty stock with nothing to reshuffle means pass")
+	expect(R.pass_turn(dry, 0)["passes"] == 1, "a pass with nothing to draw counts towards a blocked table")
 
 
 func _reshuffle() -> void:

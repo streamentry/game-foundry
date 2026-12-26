@@ -1,10 +1,10 @@
 {
-  "lang": "en",
-  "status": "English master (source text, not a translation)",
-  "subtitle": "Crazy 8s Card Game, No Ads",
-  "keywords": "8s,crazy8,switch,mau mau,last card,classic,vs computer,draw two,skip,reverse,family,solo,wild",
-  "short_description": "Offline Crazy 8s vs the computer, with optional action cards. No ads or timer.",
-  "description": "Play classic Crazy Eights (Crazy 8s) against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to empty your hand. Lowest score at 100 wins, or play one hand at a time.\n\n• Optional action cards: a 2 makes the next player draw two and miss a turn, a queen skips the next player, an ace reverses the direction of play. Classic rules stay the default\n• House rule: draw one card, then pass, instead of drawing until you can play\n• Hints show the card and say why; tap ? to read the reason\n• Unlimited undo for your draws and your 8\n• Fair computer players: they see only their own cards and the pile, and every deal comes from its hand number\n• Large drawn cards with optional four-colour suits, high contrast and larger text\n• The game saves after every move\n\nNo accounts, purchases or tracking. Your game saves on your device. Game text is in English.",
-  "promotional_text": "New: optional action cards. A 2 makes the next player draw two, a queen skips and an ace reverses. No ads, no timer.",
-  "release_notes": "New house rule: action cards. A 2 makes the next player draw two and miss a turn, a queen skips the next player, and an ace reverses the direction of play. Turn it on in the menu; classic rules stay the default. An arrow on the table shows which way play goes."
+ "lang": "en",
+ "status": "English master (source text, not a translation)",
+ "subtitle": "Crazy 8s Card Game, No Ads",
+ "keywords": "8s,crazy8,switch,mau mau,last card,classic,vs computer,draw two,skip,reverse,family,solo,wild",
+ "short_description": "Offline Crazy 8s vs the computer, with optional action cards. No ads or timer.",
+ "description": "Play classic Crazy Eights (Crazy 8s) against one to three computer players, offline, with no ads, no timer and no account.\n\nMatch suit or rank, play an 8 to name the suit, and be first to empty your hand. Lowest score at 100 wins, or play one hand at a time.\n\n• Optional action cards: a 2 makes the next player draw two and miss a turn, a queen skips the next player, an ace reverses the direction of play. Classic rules stay the default\n• Draw a card even when you could play, to save an 8\n• House rule: draw one card, then pass, instead of drawing until you can play\n• Hints show the card and say why; tap ? to read the reason\n• Unlimited undo for your draws and your 8\n• Fair computer players: they see only their own cards and the pile, and every deal comes from its hand number\n• Large drawn cards with optional four-colour suits, high contrast and larger text\n• The game saves after every move\n\nNo accounts, purchases or tracking. Your game saves on your device. Game text is in English.",
+ "promotional_text": "New: draw a card even when you could play, to save an 8.",
+ "release_notes": "New: draw a card even when you could play, to save an 8.\nFixed: missing card suits, and hands that ended too early."
 }

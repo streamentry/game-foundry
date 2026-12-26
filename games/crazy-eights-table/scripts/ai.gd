@@ -74,9 +74,9 @@ static func choose_suit(st: Dictionary, who: int) -> int:
 
 ## A hint for the human: {kind: "card"|"stock"|"pass", card, why}.
 static func hint(st: Dictionary, who: int) -> Dictionary:
-	if R.can_draw(st, who):
+	if R.must_draw(st, who):
 		return {"kind": "stock", "card": -1, "why": "Nothing matches %s or %s. Draw from the stock." % [R.SUIT_WORD[int(st["suit"])], _rank_word(R.top(st))]}
-	if R.can_pass(st, who):
+	if R.can_pass(st, who) and R.legal_plays(st, who).is_empty():
 		return {"kind": "pass", "card": -1, "why": "Nothing matches and you cannot draw. Pass."}
 	var c := choose_play(st, who)
 	if c < 0:
@@ -88,7 +88,7 @@ static func hint(st: Dictionary, who: int) -> Dictionary:
 	if hand.size() == 1:
 		why = "It is your last card. Play it and win the hand."
 	elif R.is_eight(c):
-		why ="It is the only card you can play. Name the suit you hold most."
+		why = "Only the 8 fits. Name the suit you hold most%s." % (", or draw to keep it" if R.can_draw(st, who) else "")
 	else:
 		var same: int = suit_counts(rest)[R.suit(c)]
 		var legal_eights := R.legal_plays(st, who).filter(func(x: int) -> bool: return R.is_eight(x))
