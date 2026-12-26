@@ -1138,6 +1138,18 @@
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.mancalashore"
    }
   },
+  "millpond": {
+   "apple": {
+    "id": null,
+    "live": false
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.millpond",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.millpond"
+   },
+   "submitted": false
+  },
   "mine-sweep-table": {
    "apple": {
     "content_rating": "4+",

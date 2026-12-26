@@ -1064,6 +1064,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "Trò xúc xắc Yatzy miễn phí, ngoại tuyến."
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Cờ nhảy"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Cờ nhảy miễn phí, ngoại tuyến, chơi bằng những chiếc cúc áo trên ngôi sao bằng nỉ."
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "Nối điểm tạo ô"
@@ -1071,6 +1079,22 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "Trò chơi nối điểm tạo ô miễn phí, chơi ngoại tuyến, được vẽ như bản đồ các thửa ruộng."
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "Cờ cối xay"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "Cờ cối xay miễn phí, ngoại tuyến (còn gọi là Mill hay Mühle), trên tấm đá phiến."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "Cờ lật"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "Trò chơi cờ lật miễn phí, chơi ngoại tuyến, dành cho một hoặc hai người."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1232,22 +1256,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "Trò đi bộ 60 giây miễn phí, ngoại tuyến trên một con phố chợ đêm hư cấu, không quảng cáo, không mua hàng và không tài khoản."
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "Cờ lật"
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "Trò chơi cờ lật miễn phí, chơi ngoại tuyến, dành cho một hoặc hai người."
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "Cờ nhảy"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "Cờ nhảy miễn phí, ngoại tuyến, chơi bằng những chiếc cúc áo trên ngôi sao bằng nỉ."
   }
  }
 }

@@ -1059,6 +1059,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "Darmowa gra w kości Yatzy offline."
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Chińskie warcaby"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Darmowe chińskie warcaby offline, rozgrywane guzikami na filcowej gwieździe."
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "Kropki i kreski"
@@ -1066,6 +1074,23 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "Darmowa gra w kropki i kreski offline, narysowana jako mapa pól."
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "Młynek"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "Darmowy młynek offline (znany też jako Mill lub Mühle) na płycie łupku."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "Reversi",
+   "keep": true
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "Darmowe Reversi offline dla jednej lub dwóch osób."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1227,23 +1252,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "Darmowa gra offline: 60 sekund spaceru po zmyślonej ulicy nocnego targu, bez reklam, zakupów i konta."
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "Reversi",
-   "keep": true
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "Darmowe Reversi offline dla jednej lub dwóch osób."
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "Chińskie warcaby"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "Darmowe chińskie warcaby offline, rozgrywane guzikami na filcowej gwieździe."
   }
  }
 }

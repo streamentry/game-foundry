@@ -26,6 +26,8 @@ const NIGHT := {
 	"shade": Color(0.0, 0.02, 0.03, 0.7),
 }
 const LOOKS := ["auto", "morning", "night"]
+const PRIVACY_URL := "https://runlumi.app/games/privacy/"
+const SUPPORT_URL := "https://runlumi.app/games/millpond/"
 
 ## The miller's household. Names are not translated.
 const NAMES := {"gentle": "Lotte", "steady": "Emil", "sharp": "Gerda"}

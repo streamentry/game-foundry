@@ -21,9 +21,11 @@ const Display = preload("res://scripts/kit/display.gd")
 const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+const Fit = preload("res://scripts/fit.gd")
+const ProblemPlay = preload("res://scripts/problem_play.gd")
 
 const THINK_MIN := 0.45  # seconds the computer is seen to think, however fast it was
-const RELEASE := 1  # raise with every store release (review request limit)
+const RELEASE := 2  # raise with every store release (review request limit)
 const SUBTITLE_MIN_HEIGHT := 640.0
 
 var data: Dictionary = {}  # saved settings and records, see save.gd
@@ -54,14 +56,18 @@ var nudges := Nudges.new()
 var search := AI.Search.new()
 var thinker: Thread = null
 var sheets: Sheets
+var problems: ProblemPlay  # Mill problems, see problem_play.gd
 var board: Board
 var plaques: Array = []
 var scroll: ScrollContainer
+var court: VBoxContainer
 var margin: MarginContainer
 var page: VBoxContainer
 var fx_layer: Control
 var sheet_layer: Control
 var title_sub: Label
+var title_label: Label
+var quit_app: Callable  # replaced by tests, so no test really quits
 var status: Label
 var help_btn: Button
 var menu_btn: Button
@@ -71,6 +77,7 @@ var again_btn: Button
 
 
 func _ready() -> void:
+	problems = ProblemPlay.new(self)
 	motion.owner = self
 	instant = DisplayServer.get_name() == "headless"
 	review.load_state()
@@ -81,6 +88,8 @@ func _ready() -> void:
 		add_child(auto)
 	Display.watch(self)
 	get_viewport().size_changed.connect(_resized)
+	get_tree().quit_on_go_back = false  # Back closes a sheet first, see _notification
+	quit_app = get_tree().quit
 	_resume()
 
 
@@ -94,7 +103,7 @@ func _adopt(d: Dictionary) -> void:
 	_new_epoch()
 	result_waiting = false
 	motion.reduced_motion = data["reduced_motion"]
-	st = R.replay(data["first"], data["fly"], data["log"])
+	st = problems.current()
 	_clear_marks()
 	rebuild()
 
@@ -107,6 +116,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _resume() -> void:
+	if problems.active():
+		problems.resume()
+		return
 	if R.is_over(st):
 		if data["counted"]:
 			sheets.show_result.call_deferred()
@@ -117,9 +129,12 @@ func _resume() -> void:
 
 
 func persist() -> void:
-	data["log"] = st["log"].duplicate()
-	data["first"] = st["first"]
-	data["fly"] = st["fly"]
+	if problems.active():
+		data["problem_log"] = st["log"].duplicate()
+	else:
+		data["log"] = st["log"].duplicate()
+		data["first"] = st["first"]
+		data["fly"] = st["fly"]
 	data["reduced_motion"] = motion.reduced_motion
 	Save.write(data)
 
@@ -128,6 +143,7 @@ func adopt_backup(text: String) -> bool:
 	var d := Save.restore(text)
 	if d.is_empty():
 		return false
+	Save.apply_display(text)
 	_adopt(d)
 	persist()
 	_resume()
@@ -153,7 +169,7 @@ func rebuild() -> void:
 	Display.apply(self)
 	_fit_page()
 	render()
-	if was_showing:
+	if was_showing and not problems.active():  # a problem's answer is already in its state
 		_computer_done(epoch)
 
 
@@ -233,13 +249,17 @@ func _build() -> void:
 	SafeArea.attach(scroll)
 	_build_header()
 	_build_plaques()
+	court = VBoxContainer.new()  # the slate with its sentence right under it, in the middle of the page
+	court.alignment = BoxContainer.ALIGNMENT_CENTER
+	court.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	court.add_theme_constant_override("separation", 6)
+	page.add_child(court)
 	board = Board.new()
 	board.setup(self)
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.tapped.connect(tap_point)
-	page.add_child(board)
-	status = Look.label(page, "", f_ui_bold, 18, pal["ink"], HORIZONTAL_ALIGNMENT_CENTER)
+	court.add_child(board)
+	status = Look.label(court, "", f_ui_bold, 18, pal["ink"], HORIZONTAL_ALIGNMENT_CENTER)
 	status.custom_minimum_size.y = 50
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status.accessibility_live = AccessibilityServer.LIVE_POLITE
@@ -247,6 +267,8 @@ func _build() -> void:
 	status.text_direction = Control.TEXT_DIRECTION_RTL if is_layout_rtl() else Control.TEXT_DIRECTION_LTR
 	_build_actions()
 	scroll.resized.connect(_fit_page)
+	# Larger text or a longer language changes the page's own height, not the window's.
+	page.resized.connect(func() -> void: _fit_page.call_deferred())
 	fx_layer = _layer(90)
 	sheet_layer = _layer(100)
 
@@ -259,7 +281,7 @@ func _build_header() -> void:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.add_theme_constant_override("separation", -4)
 	row.add_child(titles)
-	Look.label(titles, "Millpond", f_title, 28, pal["ink"])
+	title_label = Look.label(titles, "Millpond", f_title, 28, pal["ink"])
 	title_sub = Look.label(titles, "", f_ui, 16, pal["soft"], HORIZONTAL_ALIGNMENT_LEFT, false)
 	title_sub.clip_text = true  # one line, whatever the language: its height never depends on its width
 	title_sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -299,7 +321,7 @@ func _build_actions() -> void:
 	_on(hint_btn, hint)
 	again_btn = ghost(tr("Replay"), tr("Replay"), 60)
 	again_btn.accessibility_description = tr("Shows the other side's last turn again, step by step.")
-	_on(again_btn, show_again)
+	_on(again_btn, problems.again)
 	for b in [undo_btn, hint_btn, again_btn]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(b)
@@ -327,6 +349,7 @@ func _resized() -> void:
 
 func _fit_page() -> void:
 	if scroll != null and margin != null:
+		Fit.apply(self)
 		margin.custom_minimum_size.y = maxf(0.0, scroll.size.y)
 		# After a shrink the scroll bar was judged against the old height and would keep its room.
 		scroll.queue_sort.call_deferred()
@@ -334,6 +357,8 @@ func _fit_page() -> void:
 
 # ── who is who ──────────────────────────────────────────────────────────────
 func opponent() -> String:
+	if problems.active():
+		return tr("Dark")
 	return Palette.NAMES[data["level"]]
 
 
@@ -359,16 +384,21 @@ func phase_text(side: int) -> String:
 
 
 func _computers_turn() -> bool:
+	if problems.active():
+		return false
 	return not data["two"] and st["turn"] == 1 and not R.is_over(st)
 
 
 func my_turn() -> bool:
+	if problems.active():
+		return busy == "" and problems.phase_of() == "play"
 	return busy == "" and not R.is_over(st) and not _computers_turn()
 
 
 ## A game a person has put a stone into and that is not over: replacing it asks first.
 func in_play() -> bool:
-	return not R.is_over(st) and (0 in st["by"] or (data["two"] and not st["by"].is_empty()))
+	var g := problems.normal_state()
+	return not R.is_over(g) and (0 in g["by"] or (data["two"] and not g["by"].is_empty()))
 
 
 ## The other side's last whole turn, kept on the board while you think:
@@ -400,8 +430,9 @@ func _new_epoch() -> void:
 
 # ── starting a game ─────────────────────────────────────────────────────────
 ## A new game with the current settings. The side that starts alternates.
-func new_game() -> void:
-	if sheet_layer.get_child_count() > 0:
+func new_game(keep_menu: bool = false) -> void:
+	problems.leave()
+	if not keep_menu and sheet_layer.get_child_count() > 0:
 		sheets.close_sheets()
 		menu_btn.grab_focus(not using_keys)
 	_new_epoch()
@@ -419,22 +450,26 @@ func new_game() -> void:
 
 
 ## Changes who you play or a rule, and starts again. A game in play is not thrown away
-## without asking.
-func set_up(changes: Dictionary, sure: bool = false) -> void:
+## without asking. `refocus` is the menu control to show again if that question is kept;
+## `keep_menu` leaves the menu open when no game is lost.
+func set_up(changes: Dictionary, sure: bool = false, refocus: String = "", keep_menu: bool = false) -> void:
 	if not changes.is_empty() and changes.keys().all(func(k: String) -> bool: return data[k] == changes[k]):
 		sheets.close_and_return()  # already chosen: keep the game
 		return
 	if in_play() and not sure:
-		sheets.confirm_restart(changes)
+		sheets.confirm_restart(changes, refocus)
 		return
+	problems.leave()  # before the rules change: its game is read back by the old ones
 	for k in changes:
 		data[k] = changes[k]
-	new_game()
+	new_game(keep_menu and not in_play())
 
 
 # ── your taps ───────────────────────────────────────────────────────────────
 ## Every tap on a point either does something or says why not.
 func tap_point(p: int) -> void:
+	if problems.active() and problems.blocks_tap():
+		return
 	if R.is_over(st):
 		sheets.show_result()
 		return
@@ -491,7 +526,10 @@ func _do(code: int) -> void:
 		return
 	st = next
 	_clear_marks()
-	_coach(code, flew, not st["mills"].is_empty())
+	if problems.active():
+		problems.after_step(before, code, side)
+		return
+	Words.mark_coach(self, code, flew, not st["mills"].is_empty())
 	Feedback.play("chime" if not st["mills"].is_empty() else "place", self)
 	board.play_back(before, [code], side, func() -> void: pass, true)
 	if R.is_over(st):
@@ -503,19 +541,9 @@ func _do(code: int) -> void:
 		_start_computer()
 
 
-func _coach(code: int, flew: bool, mill: bool) -> void:
-	var bits := int(data["coach"])
-	match R.kind(code):
-		"place":
-			bits |= Palette.COACH_BITS["place"]
-		"move":
-			bits |= Palette.COACH_BITS["fly"] if flew else Palette.COACH_BITS["move"]
-	if mill:
-		bits |= Palette.COACH_BITS["mill"]
-	data["coach"] = bits
-
-
 func can_undo() -> bool:
+	if problems.active():
+		return problems.can_undo()
 	if busy != "" or R.is_over(st) or st["log"].is_empty():
 		return false
 	return data["two"] or 0 in st["by"]
@@ -525,6 +553,9 @@ func can_undo() -> bool:
 ## Two players: back one step.
 func undo() -> void:
 	if not can_undo():
+		return
+	if problems.active():
+		problems.undo()
 		return
 	var keep: int = st["log"].size() - 1 if data["two"] else R.last_turn_start(st, 0)
 	_new_epoch()
@@ -537,6 +568,9 @@ func undo() -> void:
 
 
 func hint() -> void:
+	if problems.active():
+		problems.hint()
+		return
 	if not my_turn():
 		return
 	var h := AI.hint(st, search)
@@ -545,19 +579,7 @@ func hint() -> void:
 	sel = -1
 	warn = ""
 	hint_steps = h["steps"]
-	match h["kind"]:
-		"mill":
-			hint_why = tr("It closes a mill, so you take a stone.")
-		"block":
-			hint_why = tr("It blocks a mill the other side could close on its next turn.")
-		"pair":
-			hint_why = tr("It puts two of your stones on a line whose third point is empty.")
-		"take_pair":
-			hint_why = tr("It breaks up two stones that were one short of a mill.")
-		"take":
-			hint_why = tr("Looking ahead, the computer found no better stone to take.")
-		_:
-			hint_why = tr("Looking ahead, the computer found nothing better.")
+	hint_why = Words.hint_why(self, h["kind"])
 	render()
 
 
@@ -670,6 +692,8 @@ func _computer_done(mine: int) -> void:
 
 # ── the end ─────────────────────────────────────────────────────────────────
 func _finish() -> void:
+	if problems.active():
+		return  # a problem is never a finished game
 	busy = ""
 	sel = -1
 	warn = ""
@@ -710,26 +734,6 @@ func at_rest() -> void:
 	review.maybe_request_review(RELEASE, R.is_over(st) and busy == "")
 
 
-## Focus a sheet's control once the sheet has its size. A sheet to read (`top`) stays at its
-## first line. Lives here because a sheet can be replaced while this waits.
-func focus_later(b: Control, top: bool) -> void:
-	for _i in 2:
-		await get_tree().process_frame
-	if not is_instance_valid(b) or not b.is_inside_tree():
-		return
-	b.grab_focus(not using_keys)
-	await get_tree().process_frame
-	if not is_instance_valid(b) or not b.is_inside_tree():
-		return
-	var sc: Node = b.get_parent()
-	while sc != null and not sc is ScrollContainer:
-		sc = sc.get_parent()
-	if sc != null:
-		(sc as ScrollContainer).scroll_vertical = 0
-		if not top:
-			(sc as ScrollContainer).ensure_control_visible(b)
-
-
 # ── render ──────────────────────────────────────────────────────────────────
 func result_text() -> String:
 	return Words.result(self)
@@ -746,17 +750,20 @@ func status_text() -> String:
 func render() -> void:
 	if board == null or status == null or not is_inside_tree():
 		return
-	title_sub.text = tr("Nine Men's Morris")
+	title_sub.text = problems.subtitle() if problems.active() else tr("Nine Men's Morris")
 	status.text = status_text()
-	# The line under the name is the first thing to go on a short screen or with Larger text.
+	# The line under the name is the first thing to go on a short screen or with Larger text. A
+	# problem's number then takes the place of the name.
 	title_sub.visible = get_viewport_rect().size.y >= SUBTITLE_MIN_HEIGHT and not Display.large_text
+	title_label.text = problems.subtitle() if problems.active() and not title_sub.visible else "Millpond"
 	for p in plaques:
 		p.refresh()
 	undo_btn.disabled = not can_undo()
 	hint_btn.disabled = not my_turn()
 	again_btn.disabled = busy != "" or trail().is_empty()
+	problems.refresh_buttons()
 	board.refresh()
-	status.accessibility_description = board.description()
+	status.accessibility_description = problems.spoken_prefix() + board.description()
 
 
 func _notification(what: int) -> void:
@@ -765,10 +772,15 @@ func _notification(what: int) -> void:
 			nudges.scheduler.set_in_session(true)
 			if is_node_ready() and data.get("look") == "auto" and pal != Palette.tokens("auto") and sheet_layer.get_child_count() == 0:
 				rebuild()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			# Android's Back closes the sheet on top first, then saves and leaves.
+			if is_node_ready() and not sheets.back():
+				persist()
+				quit_app.call()
 		NOTIFICATION_APPLICATION_PAUSED:
 			nudges.scheduler.set_in_session(false)
 			if is_node_ready() and Nudges.available():
-				nudges.offer(st, data["two"], opponent(), ReviewBridge.local_day_ordinal() + 2)
+				nudges.offer(problems.normal_state(), data["two"], Palette.NAMES[data["level"]], ReviewBridge.local_day_ordinal() + 2)
 
 
 # ── QA hooks (tests, tools/qa_shot.gd, store capture): see qa_stage.gd ──────

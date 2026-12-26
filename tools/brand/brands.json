@@ -712,5 +712,24 @@
     "text": {
       "path": "games/hopstitch/fonts/AtkinsonHyperlegible-Regular.ttf"
     }
+  },
+  "millpond": {
+    "name": "Millpond",
+    "tagline": "Nine Men's Morris on slate",
+    "icon": "icon-v3.png",
+    "bg": "#1B2A31",
+    "bg2": "#2B3E47",
+    "ink": "#F3F6F4",
+    "muted": "#C4D3D8",
+    "accent": "#7FDCEB",
+    "photo": "store/assets/millpond/concepts/header-v2.png",
+    "display": {
+      "path": "games/millpond/fonts/Vollkorn-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/millpond/fonts/Manrope-Variable.ttf",
+      "weight": 600
+    }
   }
 }

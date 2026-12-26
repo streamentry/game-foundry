@@ -1034,6 +1034,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "لعبة النرد ياتزي، مجانية ودون إنترنت."
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "الداما الصينية"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "لعبة داما صينية مجانية تعمل دون اتصال، تُلعب بأزرار خياطة على نجمة من اللباد."
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "النقاط والمربعات"
@@ -1041,6 +1049,22 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "لعبة النقاط والمربعات مجانية تعمل دون اتصال، مرسومة على شكل خريطة حقول."
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "لعبة الطاحونة"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "لعبة طاحونة مجانية تعمل دون اتصال (Mill أو Mühle) على لوح من الأردواز."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "ريفيرسي"
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "لعبة ريفيرسي مجانية تعمل دون إنترنت للاعب واحد أو لاعبين."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1201,22 +1225,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "لعبة مشي مجانية دون إنترنت مدتها 60 ثانية في شارع سوق ليلي خيالي، بلا إعلانات ولا مشتريات ولا حساب."
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "ريفيرسي"
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "لعبة ريفيرسي مجانية تعمل دون إنترنت للاعب واحد أو لاعبين."
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "الداما الصينية"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "لعبة داما صينية مجانية تعمل دون اتصال، تُلعب بأزرار خياطة على نجمة من اللباد."
   }
  }
 }

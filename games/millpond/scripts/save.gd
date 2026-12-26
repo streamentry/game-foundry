@@ -7,6 +7,9 @@ const R = preload("res://scripts/rules.gd")
 const AI = preload("res://scripts/ai.gd")
 const Palette = preload("res://scripts/palette.gd")
 const I18n = preload("res://scripts/i18n.gd")
+const Feedback = preload("res://scripts/kit/feedback.gd")
+const Display = preload("res://scripts/kit/display.gd")
+const Problems = preload("res://scripts/problems.gd")
 
 const PATH := "user://millpond_v1.json"
 const NAME := "Millpond"
@@ -18,7 +21,7 @@ const MAX_STEPS := 4000
 static func defaults() -> Dictionary:
 	return {"level": "gentle", "two": false, "fly": true, "first": 0, "log": [], "game_no": 1,
 		"counted": false, "coach": 0, "reduced_motion": false, "look": "auto", "lang": "",
-		"finished": 0, "two_played": 0, "records": {}}
+		"finished": 0, "two_played": 0, "records": {}, "problem": -1, "problem_log": [], "solved": []}
 
 
 static func _whole(v: Variant, lo: int, hi: int, fallback: int) -> int:
@@ -43,6 +46,18 @@ static func clean(raw: Variant) -> Dictionary:
 	out["fly"] = not (raw.get("fly") is bool) or raw["fly"]
 	out["look"] = raw["look"] if raw.get("look") is String and raw["look"] in Palette.LOOKS else "auto"
 	out["lang"] = raw["lang"] if raw.get("lang") is String and I18n.is_known(raw["lang"]) else ""
+	# A problem in progress: its steps must be legal from its start; otherwise it starts again.
+	out["problem"] = _whole(raw.get("problem"), -1, Problems.count() - 1, -1)
+	var psteps: Variant = raw.get("problem_log")
+	if out["problem"] >= 0 and psteps is Array and not Problems.replay(out["problem"], psteps).is_empty():
+		out["problem_log"] = psteps.map(func(m: Variant) -> int: return int(m))
+	var ids: Variant = raw.get("solved")
+	if ids is Array:
+		for v in ids:
+			var n := _whole(v, 0, Problems.count() - 1, -1)
+			if n >= 0 and not n in out["solved"]:
+				out["solved"].append(n)
+		out["solved"].sort()
 	var moves: Variant = raw.get("log")
 	var game: Dictionary = R.replay(out["first"], out["fly"], moves) if moves is Array and moves.size() <= MAX_STEPS else {}
 	if not game.is_empty():
@@ -91,9 +106,29 @@ static func _unwrap(text: String) -> Dictionary:
 	return clean(json.data.get("state"))
 
 
-## The backup is plain JSON a person can read.
+## The backup is plain JSON a person can read. Sound, vibration and display settings are kept
+## outside the game, so the backup carries them too.
 static func backup(data: Dictionary) -> String:
-	return JSON.stringify({"game": NAME, "version": VERSION, "state": data}, "  ")
+	return JSON.stringify({"game": NAME, "version": VERSION, "state": data,
+		"display": {"sound": Feedback.sound_on, "vibration": Feedback.haptics_on,
+			"larger_text": Display.large_text, "high_contrast": Display.high_contrast}}, "  ")
+
+
+## Applies the display settings of a backup made by backup(). Old backups without them change nothing.
+## Call only with text that restore() accepted.
+static func apply_display(text: String) -> void:
+	var v: Variant = JSON.parse_string(text)
+	var d: Variant = v.get("display") if v is Dictionary else null
+	if not d is Dictionary:
+		return
+	Feedback.set_sound(bool_of(d.get("sound"), Feedback.sound_on))
+	Feedback.set_haptics(bool_of(d.get("vibration"), Feedback.haptics_on))
+	Display.set_large_text(bool_of(d.get("larger_text"), Display.large_text))
+	Display.set_high_contrast(bool_of(d.get("high_contrast"), Display.high_contrast))
+
+
+static func bool_of(v: Variant, fallback: bool) -> bool:
+	return v if v is bool else fallback
 
 
 ## {} when the text is not a Millpond backup, so nothing is replaced by mistake.

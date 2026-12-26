@@ -1067,6 +1067,14 @@
    "en": "A free, offline Yatzy dice game.",
    "text": "Ein kostenloses Offline-Würfelspiel Yatzy."
   },
+  "game.hopstitch.type": {
+   "en": "Chinese Checkers",
+   "text": "Sternhalma"
+  },
+  "game.hopstitch.blurb": {
+   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
+   "text": "Ein kostenloses Offline-Sternhalma, gespielt mit Knöpfen auf einem Filzstern."
+  },
   "game.long-acre.type": {
    "en": "Dots and Boxes",
    "text": "Käsekästchen"
@@ -1074,6 +1082,23 @@
   "game.long-acre.blurb": {
    "en": "A free, offline Dots and Boxes game drawn as a map of fields.",
    "text": "Ein kostenloses Offline-Käsekästchen, gezeichnet als Karte aus Feldern."
+  },
+  "game.millpond.type": {
+   "en": "Nine Men's Morris",
+   "text": "Mühle"
+  },
+  "game.millpond.blurb": {
+   "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
+   "text": "Ein kostenloses Offline-Mühlespiel auf einer Schieferplatte."
+  },
+  "game.reversi-table.type": {
+   "en": "Reversi",
+   "text": "Reversi",
+   "keep": true
+  },
+  "game.reversi-table.blurb": {
+   "en": "A free, offline Reversi game for one or two players.",
+   "text": "Ein kostenloses Offline-Reversi für eine oder zwei Personen."
   },
   "game.tangram-atelier.type": {
    "en": "Tangram",
@@ -1235,23 +1260,6 @@
   "game.unfollow.blurb": {
    "en": "A free, offline 60-second walking game set on a fictional night-market street, with no ads, no purchases and no account.",
    "text": "Ein kostenloses Offline-Gehspiel von 60 Sekunden auf einer erfundenen Nachtmarktstraße, ohne Werbung, Käufe oder Konto."
-  },
-  "game.reversi-table.type": {
-   "en": "Reversi",
-   "text": "Reversi",
-   "keep": true
-  },
-  "game.reversi-table.blurb": {
-   "en": "A free, offline Reversi game for one or two players.",
-   "text": "Ein kostenloses Offline-Reversi für eine oder zwei Personen."
-  },
-  "game.hopstitch.type": {
-   "en": "Chinese Checkers",
-   "text": "Sternhalma"
-  },
-  "game.hopstitch.blurb": {
-   "en": "A free, offline Chinese Checkers game played with sewing buttons on a felt star.",
-   "text": "Ein kostenloses Offline-Sternhalma, gespielt mit Knöpfen auf einem Filzstern."
   }
  }
 }
