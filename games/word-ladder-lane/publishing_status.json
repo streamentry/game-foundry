@@ -4,32 +4,32 @@
   "bundle_id": "com.streamentry.wordladderlane",
   "version": "1.1.0",
   "build": "11",
-  "commit": null,
-  "stage": "draft",
+  "commit": "e763787de",
+  "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-27T01:00:00+07:00",
+  "updated_at": "2026-12-27T01:35:00+07:00",
   "stores": {
     "app_store": {
       "status": "rejected",
       "published": false,
       "store_id": "6840301964",
-      "reason_code": "rejected",
-      "reason": "Guideline 4.3(a) Spam (2026-12-16): similar to other apps we already submitted, with only minor differences. 1.1.0 changes the play as the owner decided on 2026-12-25: letter wheel, no word cards.",
-      "next_action": "Build 1.1.0 (11) from the merged commit and resubmit.",
-      "owner_action_required": false,
+      "reason_code": "owner_action",
+      "reason": "1.0.0 (4) was rejected under guideline 4.3(a) on 2026-12-16: similar to other apps we already submitted. 1.1.0 (11), in which the player makes the word with a letter wheel, is uploaded, VALID and attached, with 50 locales, eight pictures in two sizes and review notes that say what changed. Not submitted: the App Privacy label could not be read without a sign-in and probably still says that no data is collected, which is false for this build. Not checked: phones, players, native review of translations.",
+      "next_action": "Owner: sign in to App Store Connect and set App Privacy (Product Interaction, Device ID, Coarse Location; analytics; not linked; no tracking). Then withdraw the old submission (asc_submit.py --cancel) and submit with STORE_VERSION=1.1.0.",
+      "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-27T00:50:00+07:00"
+      "checked_at": "2026-12-27T01:32:00+07:00"
     },
     "google_play": {
-      "status": "not_submitted",
+      "status": "in_review",
       "published": false,
       "store_id": "com.streamentry.wordladderlane",
-      "reason_code": "in_progress",
-      "reason": "Record exists (app 4974646527650211861), 1.0.2 (9) is a draft and was never sent. Content rating completed 2026-12-27: Everyone / PEGI 3.",
-      "next_action": "Upload 1.1.0 (11), correct Data safety, send for review.",
+      "reason_code": null,
+      "reason": "First release 1.1.0 (11) from e763787de sent for review on 2026-12-27 at 01:29 as one change set of 99: full rollout, 177 countries and the rest of the world, 87 listings, eight pictures, header. Rated Everyone / PEGI 3. Data safety corrected: approximate location, app interactions, device or other IDs; collected, optional, analytics, not shared. Managed publishing off. Not approved, not live.",
+      "next_action": "Wait for Google (up to 7 days or more).",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-27T00:51:00+07:00"
+      "checked_at": "2026-12-27T01:32:00+07:00"
     }
   }
 }

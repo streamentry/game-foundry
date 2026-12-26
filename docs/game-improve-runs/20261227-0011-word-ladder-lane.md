@@ -47,3 +47,18 @@ Seventeen direct word-ladder apps; sixteen have 0 to 37 US ratings, which may me
 
 ## Not verified
 Phones, tablets, simulators, Android, VoiceOver and TalkBack, airplane mode, how long the language list takes to open on a slow phone (0.4 s on this Mac), players of any age, whether the wheel is understood without help, the review prompt, native review of 36 game and 75 store languages (weakest by the translators' own account: Romansh, Khmer, Lao, Burmese, Amharic, Zulu, Swahili, Odia, Sinhala, Georgian, Armenian). Return nudges are not built. No backup or export of progress.
+
+## Merge
+[streamentry/game-foundry#616](https://github.com/streamentry/game-foundry/pull/616), merged as e763787de, 9 of 9 checks green on the final head; main's own run green on that commit before anything was sent for review. On the way: the shared `godot` job crashed once while importing assets (signal 11 on the runner, as in the Millpond run) and passed afterwards.
+
+## Store (2026-12-27)
+- **Build:** signed 1.1.0 (11), IPA and AAB, from the game folder that main holds at e763787de (same tree hash). Read back from the packages: bundle ID, version, signatures, privacy manifest (Product Interaction, Coarse Location, Device ID; not linked; no tracking), Android permissions INTERNET and VIBRATE, no advertising ID.
+- **Google Play: sent for review at 01:29 (UTC+7), not approved, not live.** First Android release of this game (app 4974646527650211861), 99 changes. New answers: IARC terms accepted, game, all questions No, rated Everyone / PEGI 3; Data safety changed from "no data" to approximate location, app interactions, device or other IDs, collected, not shared, optional, analytics, encrypted, no accounts, deleted within 90 days (as the privacy page says); privacy policy runlumi.app/games/privacy instead of an old workers.dev address. The other declarations of 2026-12-13 were left as they were and not read again. 177 countries and the rest of the world, 87 listings, managed publishing off. Two warnings, both about optional crash symbols.
+- **App Store: ready, not submitted.** Build 11 is processed and attached to version 1.1.0; 50 locales; eight pictures in the 6.9 and 6.5 inch sets; review notes that say what changed since the rejection. **Blocked by a sign-in:** the App Privacy label can only be read and changed in a signed-in browser. It was last known as "Data Not Collected", which is false for this build. The browser pane was signed out at 00:12 and at 01:12.
+- **Web page:** runlumi.app/games/word-ladder-lane shows the new game. Deployed by CI, Worker version ed9db573-c833-4cdc-b525-5f94fc0bbfc1, IndexNow 200 for 17 URLs.
+
+## For the next run
+1. **If the owner has signed in to App Store Connect,** seven games can move: set App Privacy for Word Ladder Lane, TriPeaks Table and Canasta Table and submit them; publish it for Long Acre and submit; create the records of Persimmon Go, Hopstitch and Millpond.
+2. Word Ladder Lane: `asc_submit.py --cancel` (the rejected submission is still open), then `asc_submit.py`, both with `STORE_VERSION=1.1.0`. After another 4.3(a) rejection: stop and tell the owner.
+3. The uncommitted worktree /Volumes/SSD/launch-worktrees/game-foundry-20261226-wll is superseded by this version.
+4. Otherwise alternate: the next run is NEW; IR-025 (Shogi) is the next idea in the list.
