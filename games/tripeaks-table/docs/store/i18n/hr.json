@@ -1,0 +1,10 @@
+{
+ "lang": "hr",
+ "status": "machine translation — native review pending",
+ "subtitle": "Pobjediv pasijans bez oglasa",
+ "keywords": "tripeaks,tri vrha,kartaška igra,dnevni,offline,savjet,poništi,klasični,samostalno",
+ "short_description": "TriPeaks: svaka igra može se pobijediti. Offline, bez oglasa, bez timera.",
+ "description": "TriPeaks pasijans u kojem se svaka igra može pobijediti. Offline, za jednog igrača, vlastitim tempom.\n\nUklonite svih 28 karata s tri vrha. Igrajte bilo koju otvorenu kartu koja je za jedan rang viša ili niža od karte na gomili (as i kralj su susjedi). Ništa ne odgovara? Okrenite kartu iz zaliha.\n\n• Svaka igra može se pobijediti: ugrađeni rješavač provjerio je svaku, a igre koje se ne mogu pobijediti isključene su\n• Zapeli? Jedan gumb vraća vas na posljednje mjesto na kojem se igra još mogla dobiti\n• Nova dnevna igra, ista za sve. Ako preskočite dan, ništa ne gubite\n• 4.800 numeriranih igara: završite jednu, sljedeća je na dodir\n• Savjeti pokazuju sljedeći potez puta do pobjede ili jasno kažu da nijedan ne postoji; dodirnite ? da vidite zašto\n• Poništavanje sve do prve karte\n• Karte s opcionalnim znakovima u četiri boje\n• Veći tekst, Visoki kontrast, Smanji pokret, te prekidači Zvuk i Vibracija\n• Igra se sprema nakon svakog poteza\n• Tekst igre na 39 jezika (strojni prijevodi, pregled izvornog govornika na čekanju); engleski je referenca\n\nNema tajmera, nema novčića koji se mogu potrošiti, nema novca i nema oklade.\n\nRadi offline. Bez oglasa, bez računa. Šalje anonimnu statistiku korištenja koju možete isključiti u postavkama.",
+ "promotional_text": "Novo: svaka igra može se pobijediti. Zapeli? Vratite se na posljednje mjesto na kojem je još bilo moguće. Dnevna igra i 39 jezika. Bez oglasa, bez timera.",
+ "release_notes": "Sada se svaka igra može pobijediti: rješavač je provjerio svaku, a nekoliko igara koje se ne mogu pobijediti je uklonjeno. Kad zapnete, jedan gumb vraća vas na posljednje mjesto na kojem je igra još bila moguća. Novo: dnevna igra, savjeti koji prate put do pobjede, lakše vidljivi znakovi boja i igra na 39 jezika."
+}

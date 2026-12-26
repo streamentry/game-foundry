@@ -2,6 +2,7 @@ extends SceneTree
 ## Pure rules: the deal, the peak structure, neighbours and the Ace/King wrap,
 ## uncovering, drawing, winning, being stuck, undo round trips, saves and the solver.
 const R = preload("res://scripts/rules.gd")
+const Solver = preload("res://scripts/solver.gd")
 var checks := 0
 var failures := 0
 
@@ -134,7 +135,7 @@ func _run() -> void:
 
 	# ── undo round trip ─────────────────────────────────────────────────────
 	var start := R.deal(3)
-	var path := R.solve(start, 60000)
+	var path := Solver.solve(start)
 	expect(not path.is_empty(), "the solver finds a line on deal 3")
 	var history: Array = []
 	var cur := start
@@ -152,7 +153,7 @@ func _run() -> void:
 	var solved := 0
 	for n in range(1, 13):
 		var s := R.deal(n)
-		var line := R.solve(s, 60000)
+		var line := Solver.solve(s)
 		var final := _replay(s, line)
 		if not line.is_empty() and not final.is_empty() and R.won(final):
 			solved += 1

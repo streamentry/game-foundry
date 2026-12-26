@@ -3,7 +3,7 @@
 Skills loaded for this build: `gamedev:card-game`, `gamedev:game-ui-ux`, `gamedev:godot-ui-control`, `gamedev:game-feel`, `gamedev:godot-gdscript-headless-testing`.
 
 ## Why this game exists
-Search-led bet: offline, no-ads TriPeaks solitaire for adults 40+ (see the top-20 offline ASO scan; no store research is recorded for this title yet, so demand is a hypothesis). The player job: classic TriPeaks at your own pace, with unlimited undo, no timer, no ads and hints that explain themselves.
+Search-led bet: offline, no-ads TriPeaks solitaire for adults 40+ (see the top-20 offline ASO scan; no store research is recorded for this title yet, so retention is a hypothesis; #2 for "tripeaks offline" in the U.S. search API on 2026-12-26). The player job: classic TriPeaks at your own pace, with unlimited undo, no timer, no ads and hints that explain themselves.
 
 ## Fantasy & context
 A lodge table by a window: deep forest-green baize with three pale mountain silhouettes under the cards, ivory cards, a plum card back and an amber lamp for what is lit.
@@ -16,11 +16,14 @@ The app opens straight into deal 1. A coach line teaches by doing:
 
 The first real move is one tap. Signature moment: the last card flies to the pile and the "Deal cleared" sheet shows the move count. A hint always takes priority over the coach line.
 
+## Signature: Go back
+Reviews of the leading TriPeaks games call them rigged or impossible to win (19 of 296 low reviews read on 2026-12-26). In simulation, a casual player is stuck in about half of all winnable deals, and the win was lost a median of 27 moves before the table got stuck. Undo alone cannot help, because nothing shows how far to go. So the game knows: only winnable deals are offered, and a stuck table shows one amber button, "Go back N moves", to the last position that can still be won. It takes the place of the run pips, so nothing on the table moves. While it shows, Next deal is drawn quieter.
+
 ## Core loop & pacing
-Tap an open card that is one rank from the pile card, or turn the stock. No timer; nothing moves unless you move. Cards glide 0.2 s to the pile. Undo has no limit inside a session (120 steps, 40 kept across launches). Stuck is detected (stock empty, nothing fits) and offers Undo and Next deal.
+Tap an open card that is one rank from the pile card, or turn the stock. No timer; nothing moves unless you move. Cards glide 0.2 s to the pile. Undo reaches the first card, also after a restart (a deal is at most 51 moves). Stuck is detected (stock empty, nothing fits) and offers Go back, Undo and Next deal.
 
 ## Retention (ethical)
-Numbered deals with a record of deals won and fewest moves. No streaks, currency, energy, notifications or ads. The run pips show the current run only; nothing is scored or carried over.
+Numbered deals with a record of deals won and fewest moves, and a daily deal with a row of the last seven days. A missed day costs nothing and no streak is counted. No currency, energy, notifications or ads. The run pips show the current run only; nothing is scored or carried over.
 
 ## Visual system
 | Token | Hex | Use |

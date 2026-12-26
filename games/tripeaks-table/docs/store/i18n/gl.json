@@ -1,0 +1,10 @@
+{
+ "lang": "gl",
+ "status": "machine translation — native review pending",
+ "subtitle": "Solitario gañable sen anuncios",
+ "keywords": "tripeaks,tres picos,cartas,paciencia,diario,offline,pista,desfacer,clásico",
+ "short_description": "TriPeaks: cada partida pódese gañar. Sen conexión, sen anuncios, sen cronómetro.",
+ "description": "Solitario TriPeaks no que cada partida se pode gañar. Sen conexión, para un xogador, ao teu ritmo.\n\nRetira as 28 cartas dos tres picos. Xoga calquera carta aberta que sexa un rango máis alta ou máis baixa que a carta do monte (o As e o Rei son veciños). Non encaixa nada? Vira unha carta do stock.\n\n• Cada partida pódese gañar: o solucionador integrado comprobou cada unha, e as que non se poden gañar deixáronse fóra\n• Atascado? Un botón lévache de volta ao último punto onde a partida aínda se podía gañar\n• Unha partida diaria nova, igual para todos. Se perdes un día, non perdes nada\n• 4.800 partidas numeradas: remata unha e a seguinte está a un toque\n• As pistas mostran o seguinte movemento dun camiño para gañar, ou din claramente que non queda ningún; toca ? para ver por que\n• Desfai ata a primeira carta\n• Cartas con palos de catro cores, opcional\n• Texto máis grande, Alto contraste, Reducir movemento, e os interruptores de Son e Vibración\n• O xogo gárdase despois de cada xogada\n• Texto do xogo en 39 idiomas (traduccións automáticas, revisión nativa pendente); o inglés é a referencia\n\nNon hai cronómetro, nin moedas que se acaben, nin diñeiro nin apostas.\n\nFunciona sen conexión. Sen anuncios, sen conta. Envía estatísticas de uso anónimas, que podes desactivar nos Axustes.",
+ "promotional_text": "Novo: cada partida pódese gañar. Atascado? Volve ao último punto onde aínda era posible. Partida diaria e 39 idiomas. Sen anuncios, sen cronómetro.",
+ "release_notes": "Agora cada partida pódese gañar: o solucionador comprobou todas e as poucas que non se poden gañar foron retiradas. Cando estás atascado, un botón lévache ao último punto onde a partida aínda se podía gañar. Novidades: unha partida diaria, pistas que seguen un camiño para gañar, palos máis fáciles de ver e o xogo en 39 idiomas."
+}

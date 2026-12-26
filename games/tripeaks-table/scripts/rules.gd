@@ -224,55 +224,6 @@ static func best_play(st: Dictionary) -> int:
 	return best
 
 
-## Depth-first search for a line that clears the table. Returns the moves, or an
-## empty array if none was found within max_nodes states (not the same as "unsolvable").
-static func solve(st: Dictionary, max_nodes: int = 60000) -> Array:
-	_build()
-	var mask := 0
-	for i in TAB:
-		if st["tab"][i] == -1:
-			mask |= 1 << i
-	var draws: Array = (st["stock"] as Array).duplicate()
-	draws.reverse()
-	var ctx := {"tab": st["tab"], "draws": draws, "seen": {}, "nodes": 0, "max": max_nodes, "path": []}
-	if _dfs(ctx, mask, 0, top(st)):
-		return ctx["path"]
-	return []
-
-
-static func _dfs(ctx: Dictionary, mask: int, si: int, pile: int) -> bool:
-	if mask == FULL_MASK:
-		return true
-	var k := (mask << 12) | (si << 6) | pile
-	var seen: Dictionary = ctx["seen"]
-	if seen.has(k):
-		return false
-	seen[k] = true
-	ctx["nodes"] += 1
-	if ctx["nodes"] > ctx["max"]:
-		return false
-	var tab: Array = ctx["tab"]
-	var path: Array = ctx["path"]
-	for i in TAB:
-		var bit := 1 << i
-		if mask & bit:
-			continue
-		var cm: int = _cover_masks[i]
-		if (mask & cm) != cm or not adjacent(tab[i], pile):
-			continue
-		path.append({"t": "play", "i": i})
-		if _dfs(ctx, mask | bit, si, tab[i]):
-			return true
-		path.pop_back()
-	var draws: Array = ctx["draws"]
-	if si < draws.size():
-		path.append({"t": "draw"})
-		if _dfs(ctx, mask, si + 1, draws[si]):
-			return true
-		path.pop_back()
-	return false
-
-
 ## Plays the greedy line (best hint card, else draw) until the table is cleared or stuck.
 static func autoplay(st: Dictionary) -> Array:
 	var moves: Array = []
@@ -285,6 +236,16 @@ static func autoplay(st: Dictionary) -> Array:
 		moves.append(m)
 		cur = apply(cur, m)
 	return moves
+
+
+## True if st can be a position of the deal `start`: every card still on the peaks and in the
+## stock is where that deal put it.
+static func same_deal(start: Dictionary, st: Dictionary) -> bool:
+	for i in TAB:
+		if st["tab"][i] != -1 and st["tab"][i] != start["tab"][i]:
+			return false
+	var stock: Array = st["stock"]
+	return stock.size() <= STOCK_START and stock == (start["stock"] as Array).slice(0, stock.size())
 
 
 static func _ints(v: Variant) -> Array:

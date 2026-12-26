@@ -1,0 +1,10 @@
+{
+ "lang": "vi",
+ "status": "machine translation — native review pending",
+ "subtitle": "Bài Solitaire có thể thắng",
+ "keywords": "ba đỉnh,xếp bài,hằng ngày,offline,gợi ý,hoàn tác",
+ "short_description": "Solitaire TriPeaks: ván nào cũng thắng được. Không quảng cáo, không đồng hồ.",
+ "description": "Solitaire TriPeaks mà ván nào cũng có thể thắng. Chơi offline, một người, theo nhịp của bạn.\n\nLoại bỏ cả 28 lá bài khỏi ba đỉnh. Đánh bất kỳ lá bài đang mở nào có giá trị lớn hơn hoặc nhỏ hơn đúng một bậc so với lá trên chồng (Át và K được coi là liền kề). Không lá nào vừa? Lật một lá từ bộ bài úp.\n\n• Ván nào cũng có thể thắng: bộ giải tích hợp đã kiểm tra từng ván, và các ván không thể thắng đã được loại bỏ\n• Bị kẹt? Một nút sẽ đưa bạn về vị trí cuối cùng mà ván bài vẫn còn có thể thắng\n• Ván bài hằng ngày mới, giống nhau cho mọi người. Bỏ lỡ một ngày cũng không mất gì\n• 4.800 ván được đánh số: xong một ván, ván tiếp theo chỉ cách một chạm\n• Gợi ý hiển thị nước đi tiếp theo trên một đường thắng, hoặc nói rõ là không còn nước nào; chạm ? để xem vì sao\n• Hoàn tác về tận lá bài đầu tiên\n• Thu bài với bốn màu chất tùy chọn\n• Công tắc Chữ lớn hơn, Độ tương phản cao, Giảm chuyển động, cùng Âm thanh và Rung\n• Trò chơi lưu sau mỗi nước đi\n• Văn bản trò chơi bằng 39 ngôn ngữ (bản dịch máy, đang chờ người bản ngữ duyệt); tiếng Anh là bản gốc tham chiếu\n\nKhông có đồng hồ, không có xu sắp hết, không tiền bạc và không cá cược.\n\nChơi offline. Không quảng cáo, không cần tài khoản. Gửi số liệu sử dụng ẩn danh, bạn có thể tắt trong Cài đặt.",
+ "promotional_text": "Mới: mọi ván bài đều có thể thắng. Bị kẹt? Quay lại vị trí cuối cùng còn có thể thắng. Thêm ván hằng ngày và 39 ngôn ngữ. Không quảng cáo, không đồng hồ.",
+ "release_notes": "Giờ mọi ván bài đều có thể thắng: bộ giải đã kiểm tra từng ván, và một số ván không thể thắng đã được loại bỏ. Khi bị kẹt, một nút sẽ đưa bạn về vị trí cuối cùng còn có thể thắng. Mới: ván hằng ngày, gợi ý theo đường thắng, màu chất dễ nhìn hơn và trò chơi với 39 ngôn ngữ."
+}

@@ -8,6 +8,7 @@ extends RefCounted
 const R = preload("res://scripts/rules.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const CardFace = preload("res://scripts/kit/card_face.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const GLIDE_S := 0.2
 const PIP_COUNT := 10
@@ -15,7 +16,6 @@ const PIP_SIZE := 12.0
 const PIP_GAP := 6.0
 const MIN_CARD := 44.0
 const MAX_WIDTH := 560.0
-const SUIT_GLYPH := ["♣", "♦", "♥", "♠"]
 
 
 ## Three soft peak silhouettes behind the cards. Pure decoration; ignores taps.
@@ -56,12 +56,25 @@ class PipStrip extends Control:
 				draw_arc(c, r - 1.0, 0.0, TAU, 20, edge_color, 2.0, true)
 
 
+## Three lines: the menu button's face. It says "Open menu" to a screen reader.
+class MenuLines extends Control:
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func _draw() -> void:
+		var c := size / 2.0
+		for dy in [-6.0, 0.0, 6.0]:
+			draw_line(c + Vector2(-9.0, dy), c + Vector2(9.0, dy), Color("#EEF6EF"), 2.5, true)
+
+
 var host = null
 var root: Control = null
 var art: PeaksArt = null
 var stock_btn: Button = null
 var pile_btn: Button = null
 var pips: PipStrip = null
+var back_btn: Button = null  # takes the place of the pips when the way to win is lost
 var snap := true
 var cw := MIN_CARD
 var ch := 62.0
@@ -92,6 +105,16 @@ func build_slots() -> void:
 	root.add_child(pile_btn)
 	pips = PipStrip.new()
 	root.add_child(pips)
+	back_btn = Button.new()
+	back_btn.name = "GoBackButton"
+	back_btn.autowrap_mode = TextServer.AUTOWRAP_WORD
+	back_btn.visible = false
+	Look.dress(back_btn, {"normal": Look.key(host.AMBER, 14, host.AMBER_EDGE, 4),
+		"hover": Look.key(host.AMBER.lightened(0.08), 14, host.AMBER_EDGE, 4),
+		"pressed": Look.box(host.AMBER, 14, host.AMBER_EDGE, 1),
+		"focus": Look.focus_ring(host.ON_FELT, 14), "ink": host.INK}, host.f_ui_bold, 18)
+	back_btn.pressed.connect(host.go_back)
+	root.add_child(back_btn)
 	_dress_stock(false)
 	_dress_pile()
 
@@ -99,10 +122,16 @@ func build_slots() -> void:
 func _dress_stock(lit: bool) -> void:
 	var edge: Color = host.AMBER if lit else host.BACK_INK
 	var w := 4 if lit else 1
-	var normal := Look.box(host.BACK, 6, edge, w)
-	Look.dress(stock_btn, {"normal": normal, "hover": Look.box(host.BACK.lightened(0.08), 6, edge, w),
-		"pressed": Look.box(host.BACK.lightened(0.16), 6, host.AMBER, 3), "disabled": normal,
+	var normal := _bare(Look.box(host.BACK, 6, edge, w))
+	Look.dress(stock_btn, {"normal": normal, "hover": _bare(Look.box(host.BACK.lightened(0.08), 6, edge, w)),
+		"pressed": _bare(Look.box(host.BACK.lightened(0.16), 6, host.AMBER, 3)), "disabled": normal,
 		"focus": Look.focus_ring(host.AMBER, 6), "ink": host.BACK_INK, "ink_disabled": host.BACK_INK}, host.f_num, 22)
+
+
+## A card is narrow: its number needs the whole width with Larger text on.
+func _bare(box: StyleBoxFlat) -> StyleBoxFlat:
+	box.set_content_margin_all(2)
+	return box
 
 
 func _dress_pile() -> void:
@@ -148,13 +177,14 @@ func _geo(ctl: Control, p: Vector2, size: Vector2) -> void:
 	ctl.custom_minimum_size = size
 
 
+## One mountain behind each peak of cards, standing on the line under the bottom row.
 func _peaks() -> Array:
 	var out: Array = []
+	var foot := top_y + 3.0 * row_dy + ch + 10.0
+	var half := 1.5 * step + cw / 2.0
 	for p in 3:
-		var apex := Vector2(pos(p).x + cw / 2.0, top_y - 16.0)
-		var base := root.size.y
-		var half := (base - apex.y) * 0.3
-		out.append([apex, Vector2(apex.x - half, base), Vector2(apex.x + half, base)])
+		var x := pos(p).x + cw / 2.0
+		out.append([Vector2(x, top_y - 16.0), Vector2(x - half, foot), Vector2(x + half, foot)])
 	return out
 
 
@@ -178,22 +208,36 @@ func place_all() -> void:
 	art.queue_redraw()
 	# stock
 	var n_stock: int = (st["stock"] as Array).size()
-	_geo(stock_btn, stock_pos, Vector2(cw, ch))
 	_dress_stock(hint_draw)
+	_geo(stock_btn, stock_pos, Vector2(cw, ch))
 	stock_btn.text = str(n_stock)
-	stock_btn.accessibility_name = "Stock, %d cards left. Turn the next card." % n_stock if n_stock > 0 else "Stock, empty"
+	stock_btn.accessibility_name = I18n.t("Stock, %d cards left. Turn the next card.") % n_stock if n_stock > 0 else I18n.t("Stock, empty")
 	stock_btn.z_index = 5
 	# pile
 	_geo(pile_btn, pile_pos, Vector2(cw, ch))
-	pile_btn.accessibility_name = "Pile card, %s" % host.card_name(R.top(st))
+	pile_btn.accessibility_name = I18n.t("Pile card, %s") % host.card_name(R.top(st))
 	pile_btn.z_index = 5
 	# run pips
 	var run := int(st["run"])
 	var pw := PIP_COUNT * PIP_SIZE + (PIP_COUNT - 1) * PIP_GAP
 	_geo(pips, Vector2(ox + minf(root.size.x, MAX_WIDTH) - pw, stock_pos.y + (ch - 24.0) / 2.0), Vector2(pw, 24.0))
 	pips.count = mini(run, PIP_COUNT)
-	pips.accessibility_name = "Run of %d" % run
+	pips.accessibility_name = I18n.t("Run of %d") % run
 	pips.queue_redraw()
+	# the way back
+	var back: int = host.back_moves()
+	pips.visible = back == 0
+	back_btn.visible = back > 0
+	if back > 0:
+		var left := pile_pos.x + cw + 14.0
+		var wide := ox + minf(root.size.x, MAX_WIDTH) - left
+		back_btn.text = I18n.t("Go back 1 move") if back == 1 else I18n.t("Go back %d moves") % back
+		back_btn.accessibility_name = back_btn.text
+		var font := back_btn.get_theme_font("font")
+		var words := font.get_multiline_string_size(back_btn.text, HORIZONTAL_ALIGNMENT_CENTER, wide - 28.0, back_btn.get_theme_font_size("font_size"))
+		var tall := maxf(maxf(ch - 4.0, 52.0), words.y + 22.0)
+		# Two lines with Larger text are taller than a card: the button then grows upwards.
+		_geo(back_btn, Vector2(left, minf(stock_pos.y + (ch - tall) / 2.0, root.size.y - tall)), Vector2(wide, tall))
 	# cards
 	for c in 52:
 		host.face(c).visible = false
