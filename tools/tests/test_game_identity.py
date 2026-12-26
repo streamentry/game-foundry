@@ -67,6 +67,15 @@ class GameIdentityTests(unittest.TestCase):
                 self.fail(f"{game.name} reuses the icon of {seen[digest]}")
             seen[digest] = game.name
 
+    def test_no_two_games_share_a_store_identity(self) -> None:
+        """A game scaffolded from another must not keep its bundle ID, package or signing profile."""
+        for field in ("application/bundle_identifier", "package/unique_name", "application/provisioning_profile_uuid_release"):
+            owners: dict[str, str] = {}
+            for path in sorted((ROOT / "games").glob("*/export_presets.cfg")):
+                for value in set(re.findall(rf'^{re.escape(field)}="([^"]+)"', path.read_text(encoding="utf-8"), re.M)):
+                    self.assertNotIn(value, owners, f"{path.parent.name} and {owners.get(value)} share {field}")
+                    owners[value] = path.parent.name
+
     def test_bundled_fonts_are_licensed(self) -> None:
         for game in GAMES:
             fonts = sorted((game / "fonts").glob("*.ttf")) + sorted((game / "fonts").glob("*.otf"))
