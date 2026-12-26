@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class StoreI18nLimitsTests(unittest.TestCase):
     def test_all_localized_store_files_pass_platform_limits(self):
         files = sorted((ROOT / "games").glob("*/docs/store/i18n/*.json"))
-        self.assertGreaterEqual(len(files), 4630)
+        self.assertGreaterEqual(len(files), 4708)
         issues = []
         for path in files:
             slug = path.parents[3].name
@@ -38,7 +38,15 @@ class StoreI18nLimitsTests(unittest.TestCase):
                 issues.append(f"{slug}/{path.name}: description > 4000 chars")
             if len(data.get("release_notes") or "") > 4000:
                 issues.append(f"{slug}/{path.name}: release_notes > 4000 chars")
-            for required_key in ("name", "description"):
+            for required_key in (
+                "name",
+                "title",
+                "subtitle",
+                "promotional_text",
+                "short_description",
+                "description",
+                "release_notes",
+            ):
                 if required_key in data and not str(data[required_key] or "").strip():
                     issues.append(f"{slug}/{path.name}: empty {required_key}")
         self.assertEqual(issues, [])
