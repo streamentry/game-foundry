@@ -1,13 +1,39 @@
 {
+  "schema_version": 1,
+  "game_slug": "ricochet-cove",
+  "source_note": "Copy by the game's author; ids, URLs, privacy answers and release type added on 2026-12-26 so that the repository checks pass. Not submitted to any store.",
+  "status": "draft — owner review pending",
+  "source_locale": "en-US",
   "apple": {
     "name": "Ricochet Cove",
     "subtitle": "Brick breaker & mirror puzzles",
     "keywords": "marble,arcade,aim,orbit,lantern,pearl,offline",
-    "description": "Time a launch in Tidewheel, turn mirrors in Lantern Quarry and risk a haul in Pearl Diver. Play 12 stages per game and return to each round offline."
+    "description": "Time a launch in Tidewheel, turn mirrors in Lantern Quarry and risk a haul in Pearl Diver. Play 12 stages per game and return to each round offline.\n\nNo ads, no purchases and no account. Your progress stays on your device. Anonymous usage statistics can be switched off in the options.",
+    "release_notes": "First release.",
+    "support_url": "https://runlumi.app/games/ricochet-cove/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/"
   },
   "google_play": {
     "title": "Ricochet Cove",
     "short_description": "Switch tracks, turn mirrors and dive for pearls in three offline games.",
-    "full_description": "Time a launch in Tidewheel, turn mirrors in Lantern Quarry and risk a haul in Pearl Diver. Play 12 stages per game and return to each round offline."
-  }
+    "full_description": "Time a launch in Tidewheel, turn mirrors in Lantern Quarry and risk a haul in Pearl Diver. Play 12 stages per game and return to each round offline.\n\nNo ads, no purchases and no account. Your progress stays on your device. Anonymous usage statistics can be switched off in the options.",
+    "support_url": "https://runlumi.app/games/ricochet-cove/",
+    "privacy_policy_url": "https://runlumi.app/games/privacy/",
+    "support_email": "hi@mosselora.com"
+  },
+  "release_decisions": {
+    "bundle_id": "com.streamentry.ricochetcove",
+    "package_id": "com.streamentry.ricochetcove",
+    "version_name": "1.0.0",
+    "version_code": 1,
+    "price": "free",
+    "territories": "all available",
+    "age_rating": "undecided; answer from the store build",
+    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+    "category": "Games › Action (primary), Games › Puzzle (secondary)",
+    "automatic_release": "AFTER_APPROVAL",
+    "audience_fit_40_plus": "unknown"
+  },
+  "keyword_status": "no search volume (unknown); demand not validated",
+  "english_review": "not yet reviewed by the account owner"
 }
