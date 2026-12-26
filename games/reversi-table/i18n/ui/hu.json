@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Névtelenül elküldi a saját szerverünkre, hányszor nyílt meg az app és mennyit játszottál. Kikapcsolva leáll a küldés, és törlődnek az eszközről.",
  "It replaces your game, your finished games and your settings.": "Lecseréli a játékodat, a befejezett játékaidat és a beállításaidat.",
  "You": "Te",
- "No ads, no account. Plays offline.": "Reklámok nélkül, fiók nélkül. Offline játszik."
+ "No ads, no account. Plays offline.": "Reklámok nélkül, fiók nélkül. Offline játszik.",
+ "Privacy policy": "Adatvédelmi szabályzat",
+ "Support": "Ügyfélszolgálat",
+ "Tap an empty square that traps their discs.": "Koppints az üres mezőre, amely a másik fél korongjait bekeríti.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "A fekete a középről kezd. Koppints a üres mezőre, hogy korongot tegyél le; minden olyan ellenfélkorong-sor, amelyet bezársz, átfordul. Ha a soron lévő félnek nincs szabályos lépése, kihagyja a körét, és a játék ezt jelzi. A játék véget ér, ha egyik fél sem tud lépni. Több korongot tartó fél nyer; egyenlő számnál döntetlen van."
 }

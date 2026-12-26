@@ -5,20 +5,20 @@
   "version": "1.1.0",
   "build": "11",
   "commit": "651146ad503dd4ba1983637af8cad722e3caa4a2",
-  "stage": "uploaded",
+  "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-26T01:05:00+07:00",
+  "updated_at": "2026-12-26T08:25:00+07:00",
   "stores": {
     "app_store": {
-      "status": "rejected",
+      "status": "in_review",
       "published": false,
       "store_id": "6840299526",
-      "reason_code": "rejected",
-      "reason": "Guideline 4.2 Minimum Functionality (2026-12-16): not enough content and features.",
-      "next_action": "Build 1.1.0 (11) from 651146ad5 is uploaded; the draft is 1.1.0 with the listing in 50 languages, 8 pictures in two sizes and review notes that describe this build. Not submitted. Owner: sign in to App Store Connect in the app's browser, open App Privacy, set Usage Data (Product Interaction), Identifiers (Device ID) and Location (Coarse Location) for Analytics, not linked, no tracking, and press Publish. Then set store_answers_match_build to true in the release record and run storekit submit with --execute. Not checked: phones, simulator, players, native review of translations.",
-      "owner_action_required": true,
+      "reason_code": null,
+      "reason": "1.1.0 (11) from 651146ad5 resubmitted 2026-12-26 in the same review thread after the 4.2 rejection of 2026-12-16 (1.0.0 (4)); WAITING_FOR_REVIEW, release AFTER_APPROVAL. App Privacy corrected first from \"Data Not Collected\" to Product Interaction, Device ID and Coarse Location; analytics; not linked; no tracking. Not checked: phones, simulator, players, native review of translations.",
+      "next_action": "Wait for App Review. A second 4.2 stops resubmission and goes to the owner.",
+      "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-26T01:05:00+07:00"
+      "checked_at": "2026-12-26T08:25:00+07:00"
     },
     "google_play": {
       "status": "blocked",

@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Envia ao nosso próprio servidor contagens anônimas de aberturas e tempo de jogo. Desligue para parar o envio e apagá-las deste aparelho.",
  "It replaces your game, your finished games and your settings.": "Substitui seu jogo, seus jogos terminados e suas configurações.",
  "You": "Você",
- "No ads, no account. Plays offline.": "Sem anúncios, sem conta. Funciona offline."
+ "No ads, no account. Plays offline.": "Sem anúncios, sem conta. Funciona offline.",
+ "Privacy policy": "Política de privacidade",
+ "Support": "Atendimento ao cliente",
+ "Tap an empty square that traps their discs.": "Toque em uma casa vazia que prende peças adversárias.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "As pretas começam no centro. Toque em uma casa vazia para colocar uma peça; cada fileira de peças adversárias que ela fechar vira. Se quem joga não tiver jogada válida, passa a vez, e o jogo avisa. O jogo termina quando nenhum dos lados consegue jogar. Ganha quem tiver mais peças; com a mesma quantidade, é empate."
 }

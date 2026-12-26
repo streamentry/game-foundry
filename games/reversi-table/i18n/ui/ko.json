@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "앱 실행 횟수와 플레이 시간을 익명으로 자체 서버에 보냅니다. 끄면 전송을 멈추고 이 기기에서 삭제합니다.",
  "It replaces your game, your finished games and your settings.": "지금 게임, 끝난 게임 기록, 설정이 바뀌어요.",
  "You": "나",
- "No ads, no account. Plays offline.": "광고 없음, 계정 없음. 오프라인으로 플레이해요."
+ "No ads, no account. Plays offline.": "광고 없음, 계정 없음. 오프라인으로 플레이해요.",
+ "Privacy policy": "개인정보 처리방침",
+ "Support": "고객 지원",
+ "Tap an empty square that traps their discs.": "상대 돌을 가두는 빈 칸을 눌러 돌을 놓으세요.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "흑돌이 가운데에서 먼저 둬요. 빈 칸을 눌러 돌을 놓으면, 그 돌이 감싼 상대 돌이 모두 뒤집혀요. 둘 곳이 없는 쪽은 차례를 넘기고 알려 줘요. 양쪽 모두 둘 수 없으면 게임이 끝나요. 돌이 더 많은 쪽이 이기고, 같으면 무승부예요."
 }

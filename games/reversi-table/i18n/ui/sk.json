@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Posiela na náš server anonymné počty spustení a čas hrania. Vypnutím sa odosielanie skončí a údaje sa z tohto zariadenia zmažú.",
  "It replaces your game, your finished games and your settings.": "Nahradí tvoju hru, dohrané hry a nastavenia.",
  "You": "Ty",
- "No ads, no account. Plays offline.": "Bez reklám, bez účtu. Hrá offline."
+ "No ads, no account. Plays offline.": "Bez reklám, bez účtu. Hrá offline.",
+ "Privacy policy": "Zásady ochrany osobných údajov",
+ "Support": "Zákaznícka podpora",
+ "Tap an empty square that traps their discs.": "Ťukni na prázdne pole, ktoré uzatvára súperove kotúče.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Čierna začína od stredu. Ťukni na prázdne pole a polož kotúč; každý rad súperových kotúčov, ktorý uzavrie, sa otočí. Ak strana na ťahu nemá povolený ťah, preskočí a hra to povie. Hra končí, keď nemôže ťahať žiadna strana. Víťazí strana s viac kotúčmi; rovnaký počet je remíza."
 }

@@ -13,6 +13,8 @@ const STEP_ART := Vector2(96, 40)
 const KEY_ART := Vector2(40, 40)
 const SQUARE := 24.0
 const STEPS := ["Tap a dotted square to place a disc.", "Discs you trap between yours turn over.", "No move? The game passes and says so."]
+## Step 1 when "Show legal moves" is off: there is no dot to tap, so the step names the empty square.
+const STEP_PLAIN := "Tap an empty square that traps their discs."
 ## Key rows: icon kind and the line beside it, which is also its spoken name. One row per mark.
 const KEYS := [
 	["dot", "Legal move: you can place a disc here"],
@@ -50,7 +52,10 @@ static func help_button(parent: Node, f_bold: Font, cb: Callable) -> Button:
 
 ## Fills `inner` (the scrolling body of the sheet) with the whole help content. `why` is the last
 ## hint's sentence; without one the sheet has no "Why?" part.
+## With "Show legal moves" off (g.legal_dots false) the sheet names no dot: step 1 speaks of an
+## empty square, its picture has no dot and the key has no dot row.
 static func fill(inner: VBoxContainer, g: Control, why: String) -> void:
+	var dots: bool = g.legal_dots
 	if why != "":  # just after a hint, its reason is what "?" was tapped for
 		_why(inner, g, why)
 	Look.label(inner, T.t("How to play"), g.f_display, 30, P.BONE)
@@ -60,14 +65,19 @@ static func fill(inner: VBoxContainer, g: Control, why: String) -> void:
 		inner.add_child(row)
 		var art := _art(STEP_ART, T.t("Picture of step %d") % (k + 1))
 		row.add_child(art)
-		_step_pieces(art, k)
+		_step_pieces(art, k, dots)
 		art.draw.connect(_draw_step.bind(art, k))
-		Look.label(row, T.t(STEPS[k]), g.f_ui, 17, P.BONE)
+		Look.label(row, T.t(_step_line(k, dots)), g.f_ui, 17, P.BONE)
 	_caps(inner, g, "On the board")
 	for key in KEYS:
+		if key[0] == "dot" and not dots:
+			continue
 		inner.add_child(_key_row(g, key))
 	_caps(inner, g, "The rules in full")
-	Look.label(inner, T.t(P.HOW_TO), g.f_ui, 17, P.BONE)
+	Look.label(inner, T.t(P.HOW_TO if dots else P.HOW_TO_PLAIN), g.f_ui, 17, P.BONE)
+
+static func _step_line(k: int, dots: bool) -> String:
+	return STEP_PLAIN if k == 0 and not dots else STEPS[k]
 
 static func _why(inner: VBoxContainer, g: Control, text: String) -> void:
 	_caps(inner, g, "Why?")
@@ -114,9 +124,9 @@ static func _disc(parent: Control, rect: Rect2, value: int, legal: bool = false,
 
 ## Step 1: a dotted cell to place into. Step 2 adds a trapped bone disc between two ink discs.
 ## Step 3 is the pass banner.
-static func _step_pieces(art: Control, step: int) -> void:
+static func _step_pieces(art: Control, step: int, dots: bool = true) -> void:
 	if step == 0:
-		_disc(art, Rect2(4, 8, SQUARE, SQUARE), 0, true)
+		_disc(art, Rect2(4, 8, SQUARE, SQUARE), 0, dots)
 		_disc(art, Rect2(36, 8, SQUARE, SQUARE), 1)
 	elif step == 1:
 		_disc(art, Rect2(4, 8, SQUARE, SQUARE), 1)

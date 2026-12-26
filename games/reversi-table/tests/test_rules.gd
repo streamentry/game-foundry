@@ -1,17 +1,12 @@
 extends SceneTree
-## Rules and computer checks (DESIGN §Rules, §Opponents, §Simulation test). Prints
+## Rules and computer checks (DESIGN §Rules, §Opponents); whole games are in the test_sim_*.gd files. Prints
 ## checks=N failures=M and quits 1 on any failure.
 const R = preload("res://scripts/rules.gd")
 const AI = preload("res://scripts/ai.gd")
-const SIM_IRIS_MAREK_GAMES := 200
-const SIM_ODILE_GAMES := 10
-const SIM_PLY_LIMIT := 70
-const MOVE_BUDGET_MS := 600
 const RANDOM_POSITIONS := 500
 
 var checks: int = 0
 var failures: int = 0
-var sim_worst_ms: int = 0
 
 
 func expect(ok: bool, message: String) -> void:
@@ -243,87 +238,6 @@ func _ai_basics() -> void:
 	expect(AI.choose(b, R.INK, 0, rng) == first, "Iris with the same seed picks the same move")
 
 
-## Plays one game; returns {"board", "plies", "ok"} and records the slowest move.
-func _play(ink_level: int, bone_level: int, game_seed: int) -> Dictionary:
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = game_seed
-	var board: Array = R.start()
-	var side: int = R.INK
-	var plies := 0
-	var ok := true
-	while not R.is_over(board):
-		if plies >= SIM_PLY_LIMIT:
-			ok = false
-			break
-		var moves: Array = R.legal_moves(board, side)
-		var level: int = ink_level if side == R.INK else bone_level
-		var started := Time.get_ticks_usec()
-		var cell: int = AI.choose(board, side, level, rng)
-		var took_ms: int = int((Time.get_ticks_usec() - started) / 1000)
-		sim_worst_ms = maxi(sim_worst_ms, took_ms)
-		var legal := false
-		for m in moves:
-			if int(m["cell"]) == cell:
-				legal = true
-		if not legal:
-			ok = false
-			break
-		board = R.apply(board, side, cell)
-		plies += 1
-		var next: int = R.next_side(board, side)
-		if next == side:
-			plies += 1
-		side = next
-	return {"board": board, "plies": plies, "ok": ok}
-
-
-func _simulate() -> String:
-	# Half the games mix Iris and Marek; the rest are Iris against itself (cheap, still checked).
-	var pairs: Array = [[0, 1], [1, 0], [0, 0], [0, 0]]
-	var bad := 0
-	var longest := 0
-	for g in SIM_IRIS_MAREK_GAMES:
-		var pair: Array = pairs[g % pairs.size()]
-		var res: Dictionary = _play(int(pair[0]), int(pair[1]), 5000 + g)
-		var board: Array = res["board"]
-		longest = maxi(longest, int(res["plies"]))
-		if not bool(res["ok"]) or not R.is_over(board):
-			bad += 1
-		_check_result(board)
-	expect(bad == 0, "all %d Iris/Marek games end within %d plies with legal moves (bad %d)" % [SIM_IRIS_MAREK_GAMES, SIM_PLY_LIMIT, bad])
-	# Odile against Iris, colours alternating (Odile's 250 ms budget makes each game slow).
-	var odile_wins := 0
-	var odile_games := 0
-	var odile_bad := 0
-	for g in SIM_ODILE_GAMES:
-		var opponent := 0
-		var odile_is_ink: bool = g % 2 == 0
-		var ink_level: int = 2 if odile_is_ink else opponent
-		var bone_level: int = opponent if odile_is_ink else 2
-		var res2: Dictionary = _play(ink_level, bone_level, 9000 + g)
-		var board2: Array = res2["board"]
-		longest = maxi(longest, int(res2["plies"]))
-		if not bool(res2["ok"]) or not R.is_over(board2):
-			odile_bad += 1
-		_check_result(board2)
-		odile_games += 1
-		var odile_side: int = R.INK if odile_is_ink else R.BONE
-		if R.winner(board2) == odile_side:
-			odile_wins += 1
-	expect(odile_bad == 0, "all %d Odile games end within %d plies with legal moves (bad %d)" % [SIM_ODILE_GAMES, SIM_PLY_LIMIT, odile_bad])
-	expect(odile_wins >= 7, "Odile beats Iris in at least 7 of 10 alternating-colour games (won %d)" % odile_wins)
-	expect(sim_worst_ms < MOVE_BUDGET_MS, "every computer move finishes under %d ms (slowest %d ms)" % [MOVE_BUDGET_MS, sim_worst_ms])
-	return "sim iris_marek=%d odile=%d odile_vs_iris_wins=%d/%d longest_ply=%d worst_move_ms=%d" % [SIM_IRIS_MAREK_GAMES, SIM_ODILE_GAMES, odile_wins, odile_games, longest, sim_worst_ms]
-
-
-func _check_result(board: Array) -> void:
-	var ink: int = R.count(board, R.INK)
-	var bone: int = R.count(board, R.BONE)
-	expect(ink + bone <= 64, "disc counts sum to at most 64")
-	var expected: int = signi(ink - bone)
-	expect(R.winner(board) == expected, "winner matches the disc counts")
-
-
 func _run() -> void:
 	_start_layout()
 	_opening()
@@ -334,7 +248,5 @@ func _run() -> void:
 	_passes_and_end()
 	_random_positions()
 	_ai_basics()
-	var sim_line := _simulate()
-	print(sim_line)
 	print("rules checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures > 0 else 0)

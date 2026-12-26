@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "ऐप खुलने और खेलने के समय की गुमनाम गिनती हमारे अपने सर्वर पर भेजता है। भेजना रोकने और इस डिवाइस से हटाने के लिए इसे बंद करें।",
  "It replaces your game, your finished games and your settings.": "यह आपके मौजूदा खेल, पूरे हुए खेलों और सेटिंग की जगह ले लेगा।",
  "You": "आप",
- "No ads, no account. Plays offline.": "कोई विज्ञापन नहीं, कोई खाता नहीं। ऑफ़लाइन चलता है।"
+ "No ads, no account. Plays offline.": "कोई विज्ञापन नहीं, कोई खाता नहीं। ऑफ़लाइन चलता है।",
+ "Privacy policy": "गोपनीयता नीति",
+ "Support": "ग्राहक सहायता",
+ "Tap an empty square that traps their discs.": "ऐसे खाली खाने पर टैप करें जो विरोधी गोटियों को घेरे।",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "काली गोटी बीच से पहले चलती है। गोटी रखने के लिए खाली खाने पर टैप करें; विरोधी गोटियों की जो पंक्ति बंद होगी, वह पलट जाएगी। जिस तरफ़ चाल नहीं है, उसकी बारी छूट जाएगी और खेल बताएगा। दोनों तरफ़ चाल न हो तो खेल खत्म। ज़्यादा गोटियों वाला जीतता है; बराबर हों तो बराबरी।"
 }

@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Wysyła na nasz serwer anonimowe liczniki uruchomień i czasu gry. Wyłącz, aby przestać je wysyłać i usunąć z tego urządzenia.",
  "It replaces your game, your finished games and your settings.": "To zastąpi twoją grę, zakończone gry i ustawienia.",
  "You": "Ty",
- "No ads, no account. Plays offline.": "Bez reklam, bez konta. Działa offline."
+ "No ads, no account. Plays offline.": "Bez reklam, bez konta. Działa offline.",
+ "Privacy policy": "Polityka prywatności",
+ "Support": "Pomoc dla klientów",
+ "Tap an empty square that traps their discs.": "Stuknij puste pole, które otacza pionki przeciwnika.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Czarne zaczynają ze środka. Stuknij w puste pole, aby położyć pionek; każdy ciąg pionków przeciwnika, który zamknie, zostaje odwrócony. Jeśli strona wykonująca ruch nie ma dozwolonego ruchu, pomija kolejkę, a gra o tym informuje. Gra kończy się, gdy żadna strona nie może ruszyć. Wygrywa strona z większą liczbą pionków; równa liczba to remis."
 }

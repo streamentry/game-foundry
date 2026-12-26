@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "將 App 開啟次數和遊玩時間匿名傳送到我們自己的伺服器。關閉後停止傳送，並從這部裝置刪除。",
  "It replaces your game, your finished games and your settings.": "這會取代你目前的棋局、已完成的對局紀錄和設定。",
  "You": "你",
- "No ads, no account. Plays offline.": "無廣告，無需帳號。可離線遊玩。"
+ "No ads, no account. Plays offline.": "無廣告，無需帳號。可離線遊玩。",
+ "Privacy policy": "隱私權政策",
+ "Support": "客服支援",
+ "Tap an empty square that traps their discs.": "點選能夾住對方棋子的空白方格。",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "黑子從中央先下。點選空白方格下子，被夾住的對方棋子都會翻轉。輪到的一方沒有可下的位置時會跳過並告知。雙方都無法下子時遊戲結束。棋子多的一方獲勝，數量相同則為和局。"
 }

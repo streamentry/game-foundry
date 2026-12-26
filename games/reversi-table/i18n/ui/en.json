@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.",
  "It replaces your game, your finished games and your settings.": "It replaces your game, your finished games and your settings.",
  "You": "You",
- "No ads, no account. Plays offline.": "No ads, no account. Plays offline."
+ "No ads, no account. Plays offline.": "No ads, no account. Plays offline.",
+ "Privacy policy": "Privacy policy",
+ "Support": "Support",
+ "Tap an empty square that traps their discs.": "Tap an empty square that traps their discs.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw."
 }

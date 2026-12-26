@@ -1972,3 +1972,7 @@ Big gardens answered the "not enough content" rejection, but the first screen a 
 ## 2026-12-26 — Reversi Table (IR-023) finished for the stores; demand not validated
 
 **Decision:** finish the draft of 2026-12-20 before starting another game. **The bet:** the leading app's low reviews say the computer "cheats" by moving twice; in Reversi that is a legal pass that nobody explained. Here the pass is named, the moves are numbered and can be played again, and hint reasons are facts. **Evidence:** headless tests and captures only; the review sample is 28 from one rival and reaches back to 2015. **Learned:** eight passing test files had not noticed that the first screen hid its own buttons on a 375 x 667 phone, or that the signing profile belonged to another game. **Stop:** as in `games/reversi-table/docs/discovery.json`. Run log: `docs/game-improve-runs/20261226-0404-reversi-table.md`.
+
+## 2026-12-26 — Reversi Table submitted; every game needs its privacy policy inside the app
+
+**Decision:** Google Play gets Reversi Table 1.0.1, not 1.0.0, because Google asks for a privacy policy link inside the app and no game here had one. **Evidence:** Play Console's privacy policy form; a search of 96 games found none. **Next:** the same link in the other 95, live games first. Shikaku Garden 1.1.0 (11) went back to App Review the same morning.

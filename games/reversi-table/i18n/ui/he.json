@@ -120,5 +120,9 @@
  "Sends anonymous counts of app opens and play time to our own server. Turn it off to stop sending and delete them from this device.": "שולח לשרת שלנו ספירות אנונימיות של פתיחות האפליקציה וזמן המשחק. כבו כדי להפסיק לשלוח ולמחוק אותן מהמכשיר הזה.",
  "It replaces your game, your finished games and your settings.": "זה יחליף את המשחק, את המשחקים שהסתיימו ואת ההגדרות.",
  "You": "אתם",
- "No ads, no account. Plays offline.": "בלי פרסומות, בלי חשבון. המשחק פועל גם בלי אינטרנט."
+ "No ads, no account. Plays offline.": "בלי פרסומות, בלי חשבון. המשחק פועל גם בלי אינטרנט.",
+ "Privacy policy": "מדיניות פרטיות",
+ "Support": "עזרה ללקוחות",
+ "Tap an empty square that traps their discs.": "הקישו על משבצת ריקה שמקיפה דיסקים של היריב.",
+ "Ink moves first from the centre. Tap an empty square to place a disc; every run of opponent discs it closes turns over. If the side to move has no legal move it passes, and the game says so. The game ends when neither side can move. The side with more discs wins; equal counts are a draw.": "השחורים מתחילים מהמרכז. הקישו על משבצת ריקה כדי להניח דיסק; כל רצף של דיסקים של היריב שהוא סוגר מתהפך. אם לצד שתורו יש מהלך חוקי, הוא מדלג והמשחק מודיע על כך. המשחק נגמר כששני הצדדים לא יכולים לשחק. הצד עם יותר דיסקים מנצח; מספר שווה הוא תיקו."
 }
