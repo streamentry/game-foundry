@@ -27,7 +27,7 @@ THIRD_PARTY = re.compile(r"\b(firebase|google-analytics|googleanalytics|gameanal
 class GodotGamesTests(unittest.TestCase):
     def test_every_godot_game_is_wired_with_a_switch(self):
         slugs = sync.all_slugs()
-        self.assertGreaterEqual(len(slugs), 101, "the game list looks wrong")
+        self.assertGreaterEqual(len(slugs), 102, "the game list looks wrong")
         broken = {slug: found for slug in slugs if (found := sync.problems(slug))}
         self.assertEqual(broken, {}, "run tools/sync_foundry_telemetry.py and add the Settings switch")
 
@@ -55,7 +55,7 @@ class GodotGamesTests(unittest.TestCase):
 
     def test_store_privacy_disclosures_match_r4(self):
         store_files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
-        self.assertGreaterEqual(len(store_files), 92, "the store metadata list looks wrong")
+        self.assertGreaterEqual(len(store_files), 93, "the store metadata list looks wrong")
         broken = {}
         for path in store_files:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -68,7 +68,7 @@ class GodotGamesTests(unittest.TestCase):
 
     def test_all_store_descriptions_disclose_telemetry(self):
         store_files = sorted((ROOT / "games").glob("*/docs/store/en-US.json"))
-        self.assertGreaterEqual(len(store_files), 92, "the store metadata list looks wrong")
+        self.assertGreaterEqual(len(store_files), 93, "the store metadata list looks wrong")
         missing = []
         for store_path in store_files:
             slug = store_path.parents[2].name
