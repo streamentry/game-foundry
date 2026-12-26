@@ -50,7 +50,6 @@
  "Keep what I have": "Запази сегашното",
  "Device language": "Езикът на устройството",
  "Play again": "Играй пак",
- "See the field": "Виж дъската",
  "How to play": "Как се играе",
  "Key": "Легенда",
  "Why leave a field open?": "Защо да оставиш нива отворена?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Остави тези ниви нарочно: %d. Тук това носи повече от затварянето им.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Той дава ниви нарочно, защото после това носи повече. Дадени ниви: %d.",
  "Planted since your turn: %s": "Посадено след твоя ход: %s",
- "Left open on purpose: %s": "Нарочно оставени отворени: %s"
+ "Left open on purpose: %s": "Нарочно оставени отворени: %s",
+ "Look back": "Преглед",
+ "Hedge %d of %d": "Плет %d от %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Плет %d: отстъпени ниви — %d. Безопасен плет беше отворен.",
+ "One hedge back": "Един плет назад",
+ "One hedge on": "Един плет напред",
+ "Play from here": "Продължи оттук",
+ "Practice": "Тренировка",
+ "Practice games are not counted.": "Тренировъчните партии не се броят.",
+ "Start a new game?": "Да започнем нова игра?",
+ "The game on the field is not finished.": "Играта на полето не е завършена.",
+ "Keep playing": "Продължи играта",
+ "Privacy policy": "Политика за поверителност",
+ "Support": "Помощ за клиенти"
 }

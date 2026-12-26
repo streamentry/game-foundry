@@ -21,6 +21,10 @@ const LOOKS := ["auto", "day", "dusk"]
 
 const NAMES := {"gentle": "Wren", "steady": "Bram", "sharp": "Maud"}
 
+## The store pages, opened from the menu.
+const PRIVACY_URL := "https://runlumi.app/games/privacy/"
+const SUPPORT_URL := "https://runlumi.app/games/long-acre/"
+
 ## Each line is cleared by the action it teaches.
 const COACH := [
 	"Tap between two posts to plant a hedge.",

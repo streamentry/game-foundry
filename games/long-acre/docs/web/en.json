@@ -42,8 +42,8 @@
       "a": "Yes. Choose Two players, one phone in the menu, then pass the phone between turns."
     },
     {
-      "q": "Can I undo a move?",
-      "a": "Yes. Undo goes back to just before your last hedge, and you can keep pressing it back to your first one. It stops working once the game is over."
+      "q": "Can I undo a move or replay a game?",
+      "a": "Undo goes back to just before your last hedge, as far as your first one, until the game ends. After that, Look back steps through every hedge and points at one that gave fields away while a safe hedge was open, if there was one. Play from here goes on from any point as a practice game that is not counted."
     },
     {
       "q": "Why did the computer not close a field it could have closed?",
@@ -78,6 +78,10 @@
     {
       "claim": "menu entries: opponents, Two players, one phone, field size, Reduce motion, colours, language; help sheet text on leaving the last two fields",
       "file": "games/long-acre/scripts/sheets.gd"
+    },
+    {
+      "claim": "Look back steps through a finished game, names a hedge only when a safe one was open, and practice games are not counted in the record",
+      "file": "games/long-acre/scripts/look_back.gd"
     }
   ]
 }

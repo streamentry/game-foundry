@@ -50,7 +50,6 @@
  "Keep what I have": "保留現有資料",
  "Device language": "裝置語言",
  "Play again": "再玩一局",
- "See the field": "查看棋盤",
  "How to play": "玩法",
  "Key": "圖例",
  "Why leave a field open?": "為什麼留著田不圍？",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "刻意留下這些田：%d 塊。在這裡，這比圍起它們更划算。",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "它故意讓出田，因為之後能贏回更多。讓出的田：%d 塊。",
  "Planted since your turn: %s": "你下完後種的：%s",
- "Left open on purpose: %s": "刻意留著不圍的：%s"
+ "Left open on purpose: %s": "刻意留著不圍的：%s",
+ "Look back": "回看整局",
+ "Hedge %d of %d": "第 %d 道樹籬，共 %d 道",
+ "Hedge %d gave away %d. A safe hedge was open.": "第 %d 道樹籬讓出了 %d 塊田。當時還有一道安全的樹籬可以種。",
+ "One hedge back": "後退一道樹籬",
+ "One hedge on": "前進一道樹籬",
+ "Play from here": "從這裡繼續",
+ "Practice": "練習",
+ "Practice games are not counted.": "練習局不計入成績。",
+ "Start a new game?": "開始新局？",
+ "The game on the field is not finished.": "棋盤上的這局還沒下完。",
+ "Keep playing": "繼續下",
+ "Privacy policy": "隱私權政策",
+ "Support": "客服支援"
 }

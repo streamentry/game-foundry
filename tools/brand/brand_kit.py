@@ -66,7 +66,28 @@ def shadowed(canvas: Image.Image, tile: Image.Image, at: tuple[int, int], blur: 
     canvas.alpha_composite(tile, at)
 
 
+def photo_backdrop(w: int, h: int, b: dict) -> Image.Image:
+    """The game's own header art, cropped to fill, shaded with `bg` where the words go:
+    on the left of a wide picture, at the top of a tall one."""
+    art = Image.open(ROOT / b["photo"]).convert("RGB")
+    scale = max(w / art.width, h / art.height)
+    art = art.resize((max(w, round(art.width * scale)), max(h, round(art.height * scale))), Image.LANCZOS)
+    left, top = art.width - w, (art.height - h) // 2  # the lively side of the art is on the right
+    art = art.crop((left, top, left + w, top + h))
+    if h > w:  # behind a phone picture: soft, so the game stays the sharpest thing (and files stay small)
+        art = art.filter(ImageFilter.GaussianBlur(w / 270))
+    wide = w > h
+    ramp = Image.linear_gradient("L")  # black at the top, white at the bottom
+    ramp = (ramp.rotate(90) if wide else ramp).resize((w, h))
+    # Wide: solid under the icon and title, clearing over the last quarter. Tall: solid under the caption.
+    shade = (lambda v: round(238 - 205 * max(0.0, (v / 255 - 0.62) / 0.38) ** 1.3)) if wide else (lambda v: round(238 - 110 * v / 255))
+    mask = ramp.point(shade)
+    return Image.composite(Image.new("RGB", (w, h), hexc(b["bg"])), art, mask).convert("RGBA")
+
+
 def backdrop(w: int, h: int, b: dict) -> Image.Image:
+    if b.get("photo"):
+        return photo_backdrop(w, h, b)
     top, bot = hexc(b["bg"]), hexc(b.get("bg2", b["bg"]))
     img = Image.new("RGBA", (w, h))
     d = ImageDraw.Draw(img)

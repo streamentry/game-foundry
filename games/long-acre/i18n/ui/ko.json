@@ -50,7 +50,6 @@
  "Keep what I have": "지금 것 유지",
  "Device language": "기기 언어",
  "Play again": "다시 하기",
- "See the field": "판 보기",
  "How to play": "게임 방법",
  "Key": "범례",
  "Why leave a field open?": "왜 밭을 남겨 둘까요?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "일부러 남길 밭: %d. 여기서는 막는 것보다 이득입니다.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "나중에 더 많이 얻으려고 일부러 밭을 내줍니다. 내주는 밭: %d.",
  "Planted since your turn: %s": "내 차례 뒤에 심은 울타리: %s",
- "Left open on purpose: %s": "일부러 남겨 둔 밭: %s"
+ "Left open on purpose: %s": "일부러 남겨 둔 밭: %s",
+ "Look back": "되돌아보기",
+ "Hedge %d of %d": "울타리 %d / %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "%d번째 울타리가 밭 %d개를 내줬습니다. 안전한 울타리가 열려 있었습니다.",
+ "One hedge back": "울타리 한 칸 뒤로",
+ "One hedge on": "울타리 한 칸 앞으로",
+ "Play from here": "여기서 이어하기",
+ "Practice": "연습",
+ "Practice games are not counted.": "연습 게임은 집계되지 않습니다.",
+ "Start a new game?": "새 게임을 시작할까요?",
+ "The game on the field is not finished.": "판 위의 게임이 아직 끝나지 않았습니다.",
+ "Keep playing": "계속하기",
+ "Privacy policy": "개인정보 처리방침",
+ "Support": "고객 지원"
 }

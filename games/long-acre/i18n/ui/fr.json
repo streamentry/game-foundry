@@ -50,7 +50,6 @@
  "Keep what I have": "Garder l'actuel",
  "Device language": "Langue de l'appareil",
  "Play again": "Rejouer",
- "See the field": "Voir le champ",
  "How to play": "Comment jouer",
  "Key": "Légende",
  "Why leave a field open?": "Pourquoi laisser un champ ouvert ?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Champs à laisser exprès : %d. Ici, cela vaut mieux que de les fermer.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Elle cède des champs exprès, car cela rapporte plus ensuite. Champs cédés : %d.",
  "Planted since your turn: %s": "Planté depuis ton tour : %s",
- "Left open on purpose: %s": "Laissés ouverts exprès : %s"
+ "Left open on purpose: %s": "Laissés ouverts exprès : %s",
+ "Look back": "Revoir la partie",
+ "Hedge %d of %d": "Haie %d sur %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Haie %d, champs cédés : %d. Une haie sûre était possible.",
+ "One hedge back": "Une haie en arrière",
+ "One hedge on": "Une haie en avant",
+ "Play from here": "Repartir d'ici",
+ "Practice": "Entraînement",
+ "Practice games are not counted.": "Les parties d'entraînement ne comptent pas.",
+ "Start a new game?": "Commencer une nouvelle partie ?",
+ "The game on the field is not finished.": "La partie en cours n'est pas terminée.",
+ "Keep playing": "Continuer à jouer",
+ "Privacy policy": "Politique de confidentialité",
+ "Support": "Assistance clients"
 }

@@ -50,7 +50,6 @@
  "Keep what I have": "मौजूदा ही रखें",
  "Device language": "डिवाइस की भाषा",
  "Play again": "फिर खेलें",
- "See the field": "मैदान देखें",
  "How to play": "कैसे खेलें",
  "Key": "चिह्न",
  "Why leave a field open?": "खेत खुला क्यों छोड़ें?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "इन खेतों को जानबूझकर छोड़ें: %d। यहाँ यह इन्हें बंद करने से बेहतर है।",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "यह जानबूझकर खेत देती है, क्योंकि इससे आगे ज़्यादा मिलता है। इससे जाने वाले खेत: %d।",
  "Planted since your turn: %s": "आपकी बारी के बाद लगी: %s",
- "Left open on purpose: %s": "जानबूझकर खुले छोड़े: %s"
+ "Left open on purpose: %s": "जानबूझकर खुले छोड़े: %s",
+ "Look back": "पीछे देखें",
+ "Hedge %d of %d": "बाड़ %d / %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "बाड़ %d, दिए गए खेत: %d। एक सुरक्षित बाड़ खुली थी।",
+ "One hedge back": "एक बाड़ पीछे",
+ "One hedge on": "एक बाड़ आगे",
+ "Play from here": "यहीं से खेलें",
+ "Practice": "अभ्यास",
+ "Practice games are not counted.": "अभ्यास के खेल नहीं गिने जाते।",
+ "Start a new game?": "नया खेल शुरू करें?",
+ "The game on the field is not finished.": "मैदान पर चल रहा खेल पूरा नहीं हुआ है।",
+ "Keep playing": "खेलते रहें",
+ "Privacy policy": "गोपनीयता नीति",
+ "Support": "ग्राहक सहायता"
 }

@@ -50,7 +50,6 @@
  "Keep what I have": "Лишити як є",
  "Device language": "Мова пристрою",
  "Play again": "Ще раз",
- "See the field": "Глянути на дошку",
  "How to play": "Як грати",
  "Key": "Легенда",
  "Why leave a field open?": "Навіщо лишати поле відкритим?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Залиш ці поля навмисно: %d. Тут це вигідніше, ніж замкнути їх.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Він навмисно віддає поля, бо згодом це дасть більше. Віддано полів: %d.",
  "Planted since your turn: %s": "Посаджено після твого ходу: %s",
- "Left open on purpose: %s": "Навмисно лишені відкритими: %s"
+ "Left open on purpose: %s": "Навмисно лишені відкритими: %s",
+ "Look back": "Переглянути",
+ "Hedge %d of %d": "Живопліт %d з %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Живопліт %d: віддано полів — %d. Безпечний був відкритий.",
+ "One hedge back": "На один живопліт назад",
+ "One hedge on": "На один живопліт уперед",
+ "Play from here": "Грати звідси",
+ "Practice": "Тренування",
+ "Practice games are not counted.": "Тренувальні партії не зараховуються.",
+ "Start a new game?": "Почати нову гру?",
+ "The game on the field is not finished.": "Гра на полі ще не закінчена.",
+ "Keep playing": "Грати далі",
+ "Privacy policy": "Політика конфіденційності",
+ "Support": "Підтримка"
 }

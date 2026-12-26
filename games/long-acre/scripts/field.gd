@@ -14,6 +14,7 @@ const SOW := 0.18
 
 var host = null
 var n := 0
+var cell := 45.0  # the least a hedge square may be; fit.gd makes it 44 on short windows
 var gap := 48.0
 var origin := Vector2.ZERO
 var fences: Array = []
@@ -38,7 +39,7 @@ func rebuild(size_n: int) -> void:
 	grow.clear()
 	sow.clear()
 	n = size_n
-	custom_minimum_size = Vector2(0, n * 45.0 + PAD * 2.0)
+	custom_minimum_size = Vector2(0, n * cell + PAD * 2.0)
 	for e in R.edge_count(n):
 		var f := Fence.new()
 		f.edge = e
@@ -78,9 +79,13 @@ func _place() -> void:
 func refresh() -> void:
 	var st: Dictionary = host.st
 	for f in fences:
-		var open: bool = st["drawn"][f.edge] == 0
+		# Looking back, the board is only shown: its hedges are not buttons.
+		var open: bool = st["drawn"][f.edge] == 0 and host.walk_at < 0
 		if not open and f.has_focus():
-			_pass_focus(f)
+			if host.walk_at >= 0:
+				host.walk_ui.play.grab_focus(not host.using_keys)
+			else:
+				_pass_focus(f)
 		f.visible = open
 		f.ring = host.pal["ink"]
 		if open:

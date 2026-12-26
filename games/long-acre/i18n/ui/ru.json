@@ -50,7 +50,6 @@
  "Keep what I have": "Оставить как есть",
  "Device language": "Язык устройства",
  "Play again": "Ещё раз",
- "See the field": "Посмотреть доску",
  "How to play": "Как играть",
  "Key": "Легенда",
  "Why leave a field open?": "Зачем оставлять поле открытым?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Оставь эти поля нарочно: %d. Здесь это выгоднее, чем замкнуть их.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Она нарочно отдаёт поля, потому что потом это даст больше. Отдано полей: %d.",
  "Planted since your turn: %s": "Посажено после твоего хода: %s",
- "Left open on purpose: %s": "Нарочно оставлены открытыми: %s"
+ "Left open on purpose: %s": "Нарочно оставлены открытыми: %s",
+ "Look back": "Пересмотр",
+ "Hedge %d of %d": "Изгородь %d из %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Изгородь %d: отдано полей — %d. Безопасная была открыта.",
+ "One hedge back": "На одну изгородь назад",
+ "One hedge on": "На одну изгородь вперёд",
+ "Play from here": "Играть отсюда",
+ "Practice": "Тренировка",
+ "Practice games are not counted.": "Тренировочные партии не засчитываются.",
+ "Start a new game?": "Начать новую игру?",
+ "The game on the field is not finished.": "Игра на поле ещё не закончена.",
+ "Keep playing": "Играть дальше",
+ "Privacy policy": "Политика конфиденциальности",
+ "Support": "Поддержка"
 }

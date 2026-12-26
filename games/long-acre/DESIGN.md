@@ -61,12 +61,24 @@ Opens on a 5 × 5 field against Wren, you to plant. Three coach lines, each clea
 
 **Signature moment:** a lane falling field by field, each one sown in turn.
 
+## Look back
+When a game is over, Undo, Hint and Lanes give way to one hedge back, one hedge on and **Play from here** (Play again at the end). *Look back* on the result sheet opens the finished field at your costliest hedge.
+
+**What the game may say about a hedge.** "Hedge 23 gave away 4. A safe hedge was open." is said only when all of this is true, read from the move list: the hedge was yours (either side's with two players), it closed nothing, nothing could be closed just before it, at least one safe hedge was open, and no other such hedge gave more. It is a fact about that moment, not a verdict on the game: near the end, giving fields away can be right, and then a safe hedge is rarely left. When no hedge qualifies the game says nothing about one and opens at the last step.
+
+**Play from here** starts a practice game. It is marked Practice, never changes the record and says so. The finished game was counted once, when it ended. Looking back never changes the saved game.
+
+## Keeping a game
+New game, another opponent, another size and Two players ask first when a hedge has been planted: "Start a new game? The game on the field is not finished." *Keep playing* is the main answer. Play again after a finished game never asks. Android's Back closes the open sheet, then returns from looking back, before it leaves the game. The row for looking back appears only with the result, so a tap meant for Lanes as the last hedge lands cannot start a new game.
+
 ## Layout
+On a short window (an iPhone app on an iPad gets 375 x 600) spacing, plaques and the balance bar tighten so a 7 x 7 field and all buttons fit without scrolling, in every language at the normal text size.
+
 Header (name, board line, "?", Menu). Two crop plaques with name and count, and a balance bar with a notch at the winning number. The board. One status line of at most 10 words. Undo, Hint, Lanes.
 Hedge targets are diamonds that meet edge to edge, so the whole board is live and no tap falls between targets. At 375 pt wide a 7 × 7 board gives diamonds 45 pt from tip to tip, about the area of a 32 pt square; Undo covers a slip. The canvas is 375 wide, so one unit is at least one point on every supported iPhone.
 
 ## Visual system
-Type: **Arvo** Bold (map lettering: name, counts, headings) with **Manrope** (everything else). No other game uses this pair.
+Type: **Arvo** Bold (map lettering: name, counts, headings) with **Manrope** (everything else). No other game uses this pair. Arvo has basic Latin letters only. In a language that needs others (Polish, Czech, Turkish, Vietnamese, Greek, Cyrillic and more) headings are set in Manrope, so no word mixes two faces; the game's name and the numbers stay in Arvo.
 
 | Token | Day | Dusk | Use |
 |---|---|---|---|
@@ -93,7 +105,7 @@ A neighbour leaning on a gate: short, dry, kind. No exclamation marks, no praise
 Two kinds, both from real state, each with 20 hand-checked lines in `scripts/nudges.gd`: *open gate* (an unfinished game, naming who is ahead) and *close call* (a game lost by one or two fields). One a day, three a week, quiet hours, pause after two ignored. The clever part is that the line is about the exact field position you left. Permission is asked only after a finished game. **The native notification bridge is not in the build yet, so the switch stays hidden and nothing is sent.**
 
 ## Review request
-`review_bridge.gd` counts finished games over three separate days. Asked only when the result sheet is closed. **Needs the native bridge, not in the build yet.**
+`review_bridge.gd` counts finished games over three separate days. Asked only when the result sheet is closed. Asked through the store's own sheet (`addons/foundry_review`). Not asked when the player goes on to Look back, because they are still busy with the game. Never seen on a device yet.
 
 ## Performance budgets
 Computer's choice under 250 ms at any point on this Mac headless (a phone is about 3–4 times slower). Tap response under 100 ms. First usable board under 3 s on a phone.
@@ -105,7 +117,7 @@ The text follows a check of the board, never the move type alone. "You have to o
 Each open hedge is a named button. The status line carries a description of field owners, the computer's last hedges and any fields left open. Not yet tried with VoiceOver or TalkBack.
 
 ## Data
-`user://long_acre_v1.json`, atomic write. Menu copies a readable JSON backup to the clipboard and restores it.
+`user://long_acre_v1.json`, atomic write. Menu copies a readable JSON backup to the clipboard and restores it: game, record, look, language, sound, vibration, text size and contrast.
 
 ## Not doing
 No timer, ads, purchases, account, online play, streaks, coins or daily pressure. No health claims.

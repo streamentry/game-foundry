@@ -50,7 +50,6 @@
  "Keep what I have": "Conserva el que tinc",
  "Device language": "Llengua del dispositiu",
  "Play again": "Torna a jugar",
- "See the field": "Mira el tauler",
  "How to play": "Com es juga",
  "Key": "Llegenda",
  "Why leave a field open?": "Per què deixar un camp obert?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Camps per deixar expressament: %d. Aquí això val més que tancar-los.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Regala camps expressament, perquè així després es guanya més. Camps que regala: %d.",
  "Planted since your turn: %s": "Plantat des del teu torn: %s",
- "Left open on purpose: %s": "Deixats oberts expressament: %s"
+ "Left open on purpose: %s": "Deixats oberts expressament: %s",
+ "Look back": "Repassa partida",
+ "Hedge %d of %d": "Bardissa %d de %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Bardissa %d, camps cedits: %d. N'hi havia una de segura.",
+ "One hedge back": "Una bardissa enrere",
+ "One hedge on": "Una bardissa endavant",
+ "Play from here": "Juga des d'aquí",
+ "Practice": "Pràctica",
+ "Practice games are not counted.": "Les partides de pràctica no compten.",
+ "Start a new game?": "Vols començar una partida nova?",
+ "The game on the field is not finished.": "La partida en curs no s'ha acabat.",
+ "Keep playing": "Continua jugant",
+ "Privacy policy": "Política de privadesa",
+ "Support": "Atenció al client"
 }

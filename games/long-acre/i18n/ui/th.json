@@ -50,7 +50,6 @@
  "Keep what I have": "เก็บของเดิมไว้",
  "Device language": "ภาษาของเครื่อง",
  "Play again": "เล่นอีกครั้ง",
- "See the field": "ดูกระดาน",
  "How to play": "วิธีเล่น",
  "Key": "สัญลักษณ์",
  "Why leave a field open?": "ทำไมจึงเว้นแปลงไว้",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "จงใจเว้นแปลงเหล่านี้ไว้: %d ตรงนี้คุ้มกว่าการปิดแปลง",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "รั้วนี้จงใจยอมเสียแปลง เพราะภายหลังจะได้มากกว่า แปลงที่เสีย: %d",
  "Planted since your turn: %s": "ปลูกหลังตาของคุณ: %s",
- "Left open on purpose: %s": "จงใจเว้นไว้: %s"
+ "Left open on purpose: %s": "จงใจเว้นไว้: %s",
+ "Look back": "ย้อนดูเกม",
+ "Hedge %d of %d": "รั้วที่ %d จาก %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "รั้วที่ %d ยกให้อีกฝ่าย %d แปลง ทั้งที่ยังมีรั้วปลอดภัยเปิดอยู่",
+ "One hedge back": "ย้อนกลับหนึ่งรั้ว",
+ "One hedge on": "ไปข้างหน้าหนึ่งรั้ว",
+ "Play from here": "เล่นต่อจากตรงนี้",
+ "Practice": "ฝึกซ้อม",
+ "Practice games are not counted.": "เกมฝึกซ้อมจะไม่นับ",
+ "Start a new game?": "เริ่มเกมใหม่?",
+ "The game on the field is not finished.": "เกมบนกระดานยังไม่จบ",
+ "Keep playing": "เล่นต่อ",
+ "Privacy policy": "นโยบายความเป็นส่วนตัว",
+ "Support": "ฝ่ายช่วยเหลือลูกค้า"
 }

@@ -50,7 +50,6 @@
  "Keep what I have": "Keep what I have",
  "Device language": "Device language",
  "Play again": "Play again",
- "See the field": "See the field",
  "How to play": "How to play",
  "Key": "Key",
  "Why leave a field open?": "Why leave a field open?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Leave these fields on purpose: %d. Here that is worth more than closing them.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "It gives fields away on purpose, because that wins more later. Fields it gives: %d.",
  "Planted since your turn: %s": "Planted since your turn: %s",
- "Left open on purpose: %s": "Left open on purpose: %s"
+ "Left open on purpose: %s": "Left open on purpose: %s",
+ "Look back": "Look back",
+ "Hedge %d of %d": "Hedge %d of %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Hedge %d gave away %d. A safe hedge was open.",
+ "One hedge back": "One hedge back",
+ "One hedge on": "One hedge on",
+ "Play from here": "Play from here",
+ "Practice": "Practice",
+ "Practice games are not counted.": "Practice games are not counted.",
+ "Start a new game?": "Start a new game?",
+ "The game on the field is not finished.": "The game on the field is not finished.",
+ "Keep playing": "Keep playing",
+ "Privacy policy": "Privacy policy",
+ "Support": "Support"
 }

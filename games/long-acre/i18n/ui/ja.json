@@ -50,7 +50,6 @@
  "Keep what I have": "今のままにする",
  "Device language": "端末の言語",
  "Play again": "もう一度遊ぶ",
- "See the field": "盤面を見る",
  "How to play": "遊び方",
  "Key": "凡例",
  "Why leave a field open?": "なぜ畑を残すのか",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "わざと残す畑の数：%d。ここでは閉じるより得です。",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "後でもっと取れるので、わざと畑を渡します。渡る畑の数：%d。",
  "Planted since your turn: %s": "あなたの番の後に植えた生け垣：%s",
- "Left open on purpose: %s": "わざと残された畑：%s"
+ "Left open on purpose: %s": "わざと残された畑：%s",
+ "Look back": "振り返る",
+ "Hedge %d of %d": "生け垣 %d / %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "%d本目の生け垣は%d枚の畑を渡しました。安全な生け垣が空いていました。",
+ "One hedge back": "生け垣を一つ戻る",
+ "One hedge on": "生け垣を一つ進む",
+ "Play from here": "ここから遊ぶ",
+ "Practice": "練習",
+ "Practice games are not counted.": "練習のゲームは数えません。",
+ "Start a new game?": "新しいゲームを始めますか？",
+ "The game on the field is not finished.": "盤面のゲームはまだ終わっていません。",
+ "Keep playing": "続ける",
+ "Privacy policy": "プライバシーポリシー",
+ "Support": "サポート"
 }

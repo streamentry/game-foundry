@@ -50,7 +50,6 @@
  "Keep what I have": "Păstrez ce am",
  "Device language": "Limba dispozitivului",
  "Play again": "Joacă iar",
- "See the field": "Vezi tabla",
  "How to play": "Cum se joacă",
  "Key": "Legendă",
  "Why leave a field open?": "De ce să lași un ogor deschis?",
@@ -92,5 +91,18 @@
  "Leave these fields on purpose: %d. Here that is worth more than closing them.": "Ogoare de lăsat intenționat: %d. Aici asta valorează mai mult decât să le închizi.",
  "It gives fields away on purpose, because that wins more later. Fields it gives: %d.": "Cedează ogoare intenționat, fiindcă așa se câștigă mai mult apoi. Ogoare cedate: %d.",
  "Planted since your turn: %s": "Plantate după rândul tău: %s",
- "Left open on purpose: %s": "Lăsate deschise intenționat: %s"
+ "Left open on purpose: %s": "Lăsate deschise intenționat: %s",
+ "Look back": "Revezi jocul",
+ "Hedge %d of %d": "Gard viu %d din %d",
+ "Hedge %d gave away %d. A safe hedge was open.": "Gardul viu %d, ogoare cedate: %d. Era liber un gard sigur.",
+ "One hedge back": "Un gard viu înapoi",
+ "One hedge on": "Un gard viu înainte",
+ "Play from here": "Continuă de aici",
+ "Practice": "Antrenament",
+ "Practice games are not counted.": "Partidele de antrenament nu se numără.",
+ "Start a new game?": "Începi un joc nou?",
+ "The game on the field is not finished.": "Jocul din curs nu s-a terminat.",
+ "Keep playing": "Continuă jocul",
+ "Privacy policy": "Politica de confidențialitate",
+ "Support": "Asistență clienți"
 }
