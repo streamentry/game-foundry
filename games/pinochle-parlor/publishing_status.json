@@ -1,0 +1,35 @@
+{
+  "product": "Pinochle Parlor: Offline",
+  "type": "game",
+  "bundle_id": "com.streamentry.pinochleparlor",
+  "version": "1.1.0",
+  "build": "10",
+  "commit": null,
+  "stage": "built",
+  "demand_validated": false,
+  "updated_at": "2026-12-27T01:30:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "not_submitted",
+      "published": false,
+      "store_id": "6841287404",
+      "reason_code": null,
+      "reason": "1.0.1 (8) is live. 1.1.0 (10) is built in the repo only. Not checked: a real device, players, native review of translations.",
+      "next_action": "Build from main, upload, change App Privacy, submit.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-27T00:21:00+07:00"
+    },
+    "google_play": {
+      "status": "not_submitted",
+      "published": false,
+      "store_id": "com.streamentry.pinochleparlor",
+      "reason_code": null,
+      "reason": "An earlier version is public (5+ downloads). 1.1.0 (code 10) is built in the repo only.",
+      "next_action": "Build from main, change Data safety, send to review.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-27T00:50:00+07:00"
+    }
+  }
+}

@@ -46,7 +46,7 @@ static func count_card(hand: Array,s: int,r: int) -> int:
 static func meld(hand: Array,trump: int) -> Dictionary:
     var points=0
     var lines: Array[String]=[]
-    var glyphs=["♣","♦","♥","♠"]
+    var glyphs=["clubs","diamonds","hearts","spades"] # words: no bundled font has the suit symbols
     var run=2
     for r in range(1,6):
         run=mini(run,count_card(hand,trump,r))
@@ -86,7 +86,7 @@ static func meld(hand: Array,trump: int) -> Dictionary:
     var p=pn*40
     if p>0:
         points+=p
-        var pin_text: String = "Double pinochle (J♦ Q♠) · %d" if pn==2 else "Pinochle (J♦ Q♠) · %d"
+        var pin_text: String = "Two pinochles (J diamonds Q spades) · %d" if pn==2 else "Pinochle (J diamonds Q spades) · %d"
         lines.append(pin_text % p)
     var nine=count_card(hand,trump,0)*10
     if nine>0:

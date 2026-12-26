@@ -131,6 +131,10 @@ func build_hand(parent: Node) -> void:
 	meld_tray.add_theme_constant_override("h_separation", 6)
 	meld_tray.add_theme_constant_override("v_separation", 6)
 	parent.add_child(meld_tray)
+	var room := Control.new()  # playable cards rise 10 px; keep them off the labels
+	room.custom_minimum_size.y = 2.0
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(room)
 	var grid := GridContainer.new()
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 6)

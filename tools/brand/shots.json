@@ -175,20 +175,28 @@
  ],
  "pinochle-parlor": [
   [
-   "launch",
+   "p_play",
+   "Pinochle with a partner"
+  ],
+  [
+   "p_bid",
+   "Bid, or let it pass"
+  ],
+  [
+   "p_meld",
    "Your melds, found for you"
   ],
   [
+   "p_hint",
+   "A hint when you want one"
+  ],
+  [
+   "p_over",
+   "See where every point came from"
+  ],
+  [
    "mid",
-   "Legal cards ringed in brass"
-  ],
-  [
-   "melds",
-   "Pinochle, marriage, nine of trump"
-  ],
-  [
-   "win",
-   "A quiet art-deco card room"
+   "Or one against one"
   ]
  ],
  "checkers-porch": [
@@ -905,106 +913,106 @@
    "From gentle Wren to sharp Maud"
   ]
  ],
-  "hopstitch": [
-    [
-      "aim",
-      "See the whole hop before you move"
-    ],
-    [
-      "trail",
-      "Watch where the others went"
-    ],
-    [
-      "look_back",
-      "After the game: the hop you missed"
-    ],
-    [
-      "six",
-      "Up to six sides on one star"
-    ],
-    [
-      "why",
-      "A hint that says why"
-    ],
-    [
-      "dusk-aim",
-      "Softer colours for the evening"
-    ],
-    [
-      "large-pick",
-      "Larger text, every hole lit"
-    ],
-    [
-      "menu",
-      "From gentle to sharp, short or full"
-    ]
+ "hopstitch": [
+  [
+   "aim",
+   "See the whole hop before you move"
   ],
-  "millpond": [
-    [
-      "move+morning",
-      "Nine Men's Morris on slate"
-    ],
-    [
-      "mill+morning",
-      "Close a mill, take a stone"
-    ],
-    [
-      "problem+morning",
-      "48 mill problems, one first step each"
-    ],
-    [
-      "trail+morning",
-      "See what the computer just did"
-    ],
-    [
-      "why+morning",
-      "A hint that says why"
-    ],
-    [
-      "fly+night",
-      "Three stones left: they fly"
-    ],
-    [
-      "place+large+morning",
-      "Larger text, every legal point ringed"
-    ],
-    [
-      "two+morning",
-      "Two players, one phone"
-    ]
+  [
+   "trail",
+   "Watch where the others went"
   ],
-  "persimmon-go": [
-    [
-      "take+day",
-      "Learn Go, one breath at a time"
-    ],
-    [
-      "ghost+day",
-      "See the breaths before you place"
-    ],
-    [
-      "position_answered+day",
-      "A move that fails gets an answer"
-    ],
-    [
-      "mid+day",
-      "Whole games against three neighbours"
-    ],
-    [
-      "dead+day",
-      "The ending, explained"
-    ],
-    [
-      "shelf+day",
-      "60 small positions, one first move each"
-    ],
-    [
-      "mid+dusk+large",
-      "Dusk look and larger text"
-    ],
-    [
-      "count_done+day",
-      "The board counts itself"
-    ]
+  [
+   "look_back",
+   "After the game: the hop you missed"
+  ],
+  [
+   "six",
+   "Up to six sides on one star"
+  ],
+  [
+   "why",
+   "A hint that says why"
+  ],
+  [
+   "dusk-aim",
+   "Softer colours for the evening"
+  ],
+  [
+   "large-pick",
+   "Larger text, every hole lit"
+  ],
+  [
+   "menu",
+   "From gentle to sharp, short or full"
   ]
+ ],
+ "millpond": [
+  [
+   "move+morning",
+   "Nine Men's Morris on slate"
+  ],
+  [
+   "mill+morning",
+   "Close a mill, take a stone"
+  ],
+  [
+   "problem+morning",
+   "48 mill problems, one first step each"
+  ],
+  [
+   "trail+morning",
+   "See what the computer just did"
+  ],
+  [
+   "why+morning",
+   "A hint that says why"
+  ],
+  [
+   "fly+night",
+   "Three stones left: they fly"
+  ],
+  [
+   "place+large+morning",
+   "Larger text, every legal point ringed"
+  ],
+  [
+   "two+morning",
+   "Two players, one phone"
+  ]
+ ],
+ "persimmon-go": [
+  [
+   "take+day",
+   "Learn Go, one breath at a time"
+  ],
+  [
+   "ghost+day",
+   "See the breaths before you place"
+  ],
+  [
+   "position_answered+day",
+   "A move that fails gets an answer"
+  ],
+  [
+   "mid+day",
+   "Whole games against three neighbours"
+  ],
+  [
+   "dead+day",
+   "The ending, explained"
+  ],
+  [
+   "shelf+day",
+   "60 small positions, one first move each"
+  ],
+  [
+   "mid+dusk+large",
+   "Dusk look and larger text"
+  ],
+  [
+   "count_done+day",
+   "The board counts itself"
+  ]
+ ]
 }

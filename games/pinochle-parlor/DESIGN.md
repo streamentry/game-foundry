@@ -5,7 +5,15 @@
 > **Emotional promise:** the club-room satisfaction of laying down a fine meld — *"double pinochle!"* — then winning the tricks that matter.
 
 ## Why this game exists
-Pinochle players skew older and loyal, but mobile versions are cramped, partner/auction-heavy, and assume full rules knowledge. Ours is a **two-player practice parlor: melds explained and highlighted, legal cards marked, trick values shown, a patient opponent**. Documented practice variant (README) — not full auction partnership pinochle.
+Pinochle players skew older and loyal. Until 1.0 this was a two-hand practice parlor, but people who search for pinochle mean the partnership game: in 617 recent US reviews of the apps found for it (read 2026-12-27), 92 of the 324 low ones are about the computer players and 56 about bidding. So 1.1 adds **four players with bidding, and explains the part nobody else explains: what a hand is worth**. The two-hand game stays as a second table.
+
+## The partners table (1.1)
+- **Signature:** the bid bar. Meld fills it in dark brass, tricks in bright brass, and it says how many points are still to go. It answers "are we going to make it?" without arithmetic.
+- **Unconventional choice:** Hint speaks about bidding, not only cards. It names a bid; "?" then shows the sum behind it (meld, likely tricks, an average partner).
+- **Hierarchy:** score and bid bar, table, one status line, your twelve cards in two rows at full width (never a fan), three keys. Trump is one suit disc on the felt.
+- **Words:** We and They, as on a paper score sheet. One status line, ten words at most; rules live behind "?".
+- **States:** a raised card is a meld, the winner of a trick, or a hint; a pale card cannot be played, and says why when tapped. The seat to act has the thick frame.
+- **Not met yet:** real printed-deck faces (the shared deck library does not exist), return nudges, more in-game languages.
 
 ## Fantasy & context
 An art-deco card room: midnight navy walls, brass lamps, a green baize table, cream cards. Sessions 8–12 minutes per deal.
@@ -50,7 +58,7 @@ Defined for design review; no game-specific event funnel is sent; gameplay needs
 
 **Layout:** title + Menu; scoreboard plaques (You / Parlor Host) with meld + trick split; **trump marker** — the turned card in a brass frame labeled "Trump: ♥ Hearts"; stock count "Stock 14"; **baize table** — trick area with led card and reply; **your hand** of 12 `card_face` cards in two overlapping rows if needed (≥ 56×80 each, tap targets still ≥48 wide via overlap 40%); legal cards bright + brass ring, illegal dimmed with "can't play: must follow hearts" on tap; action key; narration.
 
-**Meld chips** name their cards ("Pinochle (J♦ Q♠) · 40", "Royal marriage (K Q ♥) · 40", "Aces around · 100"). Pinochle is J♦ + Q♠, the pair the hand highlights (fixed 2026-12-05; the scorer previously paid J♥ + Q♠). **Suggest** (secondary key under the action key, hidden before melds are scored and after the deal) offers one legal card and a reason, sweeps that card brass, and changes nothing else. **Still out** line on the baize, shown only once the stock is empty: unseen aces, tens and trumps, counted from the player's hand, played cards, the card led and the turned trump.
+**Meld chips** name their cards ("Pinochle (J diamonds Q spades) · 40", "Royal marriage (K Q hearts) · 40"; words, because no bundled font has the suit symbols, "Aces around · 100"). Pinochle is J♦ + Q♠, the pair the hand highlights (fixed 2026-12-05; the scorer previously paid J♥ + Q♠). **Suggest** (secondary key under the action key, hidden before melds are scored and after the deal) offers one legal card and a reason, sweeps that card brass, and changes nothing else. **Still out** line on the baize, shown only once the stock is empty: unseen aces, tens and trumps, counted from the player's hand, played cards, the card led and the turned trump.
 
 **Cards:** `card_face.gd`, `four_color` setting available.
 
@@ -73,13 +81,13 @@ Marimba (generated), low and warm.
 Text suits + shapes; legal state in names ("Ace of hearts, playable"); 16 px floor; meld explanations in words.
 
 ## Copy voice
-Courteous host. "You must follow hearts now that the stock is empty."
+Courteous host at the two-hand table; short and plain at the partners table. "You must follow hearts now that the stock is empty."
 
 ## QA modes
-`mid`, `melds`, `win`, `menu`.
+`mid`, `melds`, `late`, `win`, `menu`; partners: `p_bid`, `p_bidhint`, `p_trump`, `p_meld`, `p_play`, `p_hint`, `p_why`, `p_refuse`, `p_trick`, `p_help`, `p_menu`, `p_over`, `p_set`, `p_won`.
 
 ## Not doing
-Auction, partners, online play, ads, timers, wagering.
+Online play, ads, timers, wagering, double-deck.
 
 ## Open validation
 Experienced pinochle players must review the practice variant before release; learnability with newcomers 40+ untested.

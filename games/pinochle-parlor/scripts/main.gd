@@ -1,6 +1,7 @@
 extends Control
-## Pinochle Parlor: a two-hand practice parlor against the computer. Rules live in rules.gd;
-## this file owns state, flow, saving, the coach strip and QA hooks. The table, hand and
+## Pinochle Parlor. The four-player partners game lives in partners/room.gd; this file owns the
+## two-hand game (rules in rules.gd): state, flow, saving, the coach strip and QA hooks, and
+## which of the two is on the table. The table, hand and
 ## plaques live in table.gd; sheets in sheets.gd. Identity and motion: ../DESIGN.md.
 
 const R = preload("res://scripts/rules.gd")
@@ -13,6 +14,14 @@ const Table = preload("res://scripts/table.gd")
 const Sheets = preload("res://scripts/sheets.gd")
 const Rec = preload("res://scripts/records.gd")
 const Count = preload("res://scripts/count.gd")
+const QaTwo = preload("res://scripts/qa_two.gd")
+const Room = preload("res://scripts/partners/room.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+
+## Raise with every store release (the build number): the system review request is made at
+## most once per release.
+const RELEASE := 10
+const REST_S := 2.5
 
 const NAVY := Color("#18203A")
 const BAIZE := Color("#1F5A47")
@@ -33,6 +42,7 @@ const COACH := [
 ]
 const RANK_WORD := {"9": "nine", "J": "jack", "Q": "queen", "K": "king", "10": "ten", "A": "ace"}
 const SUIT_WORD := ["clubs", "diamonds", "hearts", "spades"]
+const OLD_SUITS := [0x2663, 0x2666, 0x2665, 0x2660]
 const LORA := "res://fonts/Lora-Variable.ttf"
 const FIGTREE := "res://fonts/Figtree-Variable.ttf"
 
@@ -55,6 +65,7 @@ var wins := 0
 var deals := 0
 var best: Dictionary = {"best_meld": 0, "best_deal": 0}
 var best_news := ""
+var hint_why := ""
 
 # ── progress, settings and presentation ─────────────────────────────────────
 var coach_step := 0
@@ -66,6 +77,10 @@ var trick_cpu := -1
 var deal_token := 0
 var F: Dictionary = {}
 var motion = Motion.new()
+var mode := "partners"
+var room: Control
+var help_btn: Button
+var review := ReviewBridge.new()
 var table = Table.new()
 var sheets = Sheets.new()
 var page: VBoxContainer
@@ -81,10 +96,13 @@ var sheet_layer: Control
 
 func _ready() -> void:
 	Feedback.load_settings()
+	review.load_state()
 	motion.owner = self
 	_fonts()
 	var restored := _load()
 	motion.reduced_motion = reduced_motion
+	_fit_window()
+	get_window().size_changed.connect(_fit_window)
 	_build()
 	if restored:
 		render()
@@ -93,6 +111,56 @@ func _ready() -> void:
 	Display.watch(self)
 	resized.connect(_layout)
 	_layout()
+	show_mode(mode)
+
+
+## Puts one of the two games on the table; the other waits where it was left.
+func show_mode(which: String) -> void:
+	mode = which
+	var partners := mode == "partners"
+	scroll.visible = not partners
+	room.visible = partners
+	if partners:
+		room.open()
+	else:
+		room.close_room()
+
+
+func set_mode(which: String) -> void:
+	sheets.close()
+	if which != mode:
+		show_mode(which)
+		persist()
+
+
+func open_help() -> void:
+	var partners := mode == "partners"
+	sheets.help(partners, room.why if partners else hint_why, room.help_btn if partners else help_btn)
+
+
+## A finished hand is saved and its result is on screen: the one pause where the system review
+## request may appear. The bridge decides; without the native plugin it does nothing.
+func _hand_done() -> void:
+	review.record_completion(maxi(deals + int(room.stats["hands"]), review.completions() + 1))
+	if is_inside_tree() and not room.instant:
+		get_tree().create_timer(REST_S).timeout.connect(_at_rest)
+
+
+func _at_rest() -> void:
+	var idle: bool = room.st.get("phase", "") == "over" if mode == "partners" else finished
+	review.maybe_request_review(RELEASE, idle)
+
+
+## The design size is 414 x 896. A shorter phone would shrink all of it, buttons included, to fit
+## that height; it gets a shorter page at full width instead (down to an iPhone SE's shape).
+func _fit_window() -> void:
+	var w := get_window()
+	if get_viewport() != w or w.size.x <= 0:
+		return
+	var tall := clampf(414.0 * w.size.y / w.size.x, 736.0, 896.0)
+	var want := Vector2i(414, int(round(tall)))
+	if w.content_scale_size != want:
+		w.content_scale_size = want
 
 
 func _fonts() -> void:
@@ -116,6 +184,8 @@ func _load() -> bool:
 	reduced_motion = s.get("reduced_motion", false) == true
 	four_color = s.get("four_color", false) == true
 	coach_step = _int(s.get("coach"), 0 if s.is_empty() else COACH.size(), 0, COACH.size())
+	# Players of 1.0 keep the two-hand game they know; new players start with partners.
+	mode = "two" if not s.is_empty() and s.get("mode") != "partners" else "partners"
 	note = s.get("note") if s.get("note") is String else ""
 	return not s.is_empty() and _restore(s)
 
@@ -176,7 +246,7 @@ func persist() -> void:
 		"tricks": tricks, "totals": totals, "tricks_played": tricks_played, "finished": finished,
 		"melds_pending": melds_pending, "note": note, "coach": coach_step,
 		"reduced_motion": reduced_motion, "four_color": four_color,
-		"best_meld": best["best_meld"], "best_deal": best["best_deal"]})
+		"best_meld": best["best_meld"], "best_deal": best["best_deal"], "mode": mode})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -235,6 +305,9 @@ static func _strings(v: Variant) -> Array:
 	if v is Array:
 		for x in v:
 			if x is String and out.size() < 12:
+				# Saves from before 1.1 name suits with symbols that iPhones cannot draw here.
+				for i in 4:
+					x = x.replace(String.chr(OLD_SUITS[i]), SUIT_WORD[i])
 				out.append(x)
 	return out
 
@@ -277,10 +350,14 @@ func _build() -> void:
 	table.build_hand(page)
 	_build_actions()
 	table.card_chosen.connect(human)
+	room = Room.new()
+	add_child(room)
+	room.setup(self, F, motion)
+	room.hand_finished.connect(_hand_done)
 	fx_layer = _layer()
 	sheet_layer = _layer()
 	sheets.setup(self, sheet_layer, F, motion, {
-		"reduced": set_reduced_motion, "four": set_four_color, "restart": restart_deal,
+		"reduced": set_reduced_motion, "four": set_four_color, "restart": restart_deal, "mode": set_mode,
 		"tips": replay_tips, "score": score_melds, "next": next_deal})
 
 
@@ -313,10 +390,9 @@ func _build_masthead() -> void:
 	row.add_child(titles)
 	var title := Look.label(titles, "Pinochle Parlor", F["display"], 26, IVORY)
 	title.accessibility_name = "Pinochle Parlor"
-	Look.label(titles, "Two-hand practice · opening meld variant", F["ui"], 16, MUTED)
-	var menu_btn := Sheets.key_button(row, "Menu", _open_menu, false, F["bold"], motion)
-	menu_btn.custom_minimum_size = Vector2(76, 48)
-	menu_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	Look.label(titles, "Two players", F["ui"], 16, MUTED)
+	help_btn = Sheets.round_button(row, "Help", "?", open_help, F["bold"], motion)
+	Sheets.round_button(row, "Menu", "", _open_menu, F["bold"], motion)
 
 
 func _fan_icon() -> Control:
@@ -464,12 +540,25 @@ func next_deal() -> void:
 
 func restart_deal() -> void:
 	sheets.close()
-	deal()
+	if mode == "partners" and room.in_progress():
+		sheets.confirm("Start a new game?", "This game ends without a result.", "New game", _new_partners_game)
+	elif mode == "partners":
+		room.new_game()
+	else:
+		deal()
+
+
+func _new_partners_game() -> void:
+	sheets.close()
+	room.new_game()
 
 
 func replay_tips() -> void:
-	coach_step = 0
 	sheets.close()
+	if mode == "partners":
+		room.replay_tips()
+		return
+	coach_step = 0
 	persist()
 	render()
 
@@ -483,6 +572,7 @@ func set_reduced_motion(on: bool) -> void:
 func set_four_color(on: bool) -> void:
 	four_color = on
 	table.set_four_color(on)
+	room.render()
 	persist()
 
 
@@ -506,6 +596,7 @@ func suggest_card() -> void:
 	if int(s["card"]) < 0:
 		return
 	note = R.suggest_text(s["why"], card_words(int(s["card"])))
+	hint_why = note
 	render()
 	persist()
 	if not reduced_motion:
@@ -525,7 +616,7 @@ func _on_action() -> void:
 
 
 func _open_menu() -> void:
-	sheets.menu(four_color)
+	sheets.menu(four_color, mode == "partners")
 
 
 func _finish_deal() -> void:
@@ -538,6 +629,7 @@ func _finish_deal() -> void:
 	best_news = Rec.news(rec)
 	lead = -1
 	note = "Deal over. You %d, the Host %d." % [totals[0], totals[1]]
+	_hand_done()
 	if won:
 		_celebrate()
 	_after(0.9 if won else 0.5, _summary_if.bind(deal_token))
@@ -673,6 +765,7 @@ func qa_reset(seed_value: int) -> void:
 	deals = 0
 	dealer = 0
 	coach_step = COACH.size()
+	show_mode("two")
 	seed(seed_value)
 	deal()
 
@@ -690,29 +783,6 @@ func qa_play_moves(n: int) -> void:
 
 
 ## Screenshot states for capture tools (no effect on play).
-func qa_mode(mode: String) -> void:
-	match mode:
-		"mid":
-			qa_reset(7)
-			qa_play_moves(3)
-		"melds":
-			for k in 300:
-				qa_reset(7 + k)
-				if melds[0] >= 40:
-					break
-			coach_step = 0
-			render()
-		"win":
-			for k in 300:
-				qa_reset(7 + k)
-				qa_play_moves(TRICKS)
-				if totals[0] > totals[1]:
-					break
-		"late":
-			qa_reset(7)
-			qa_play_moves(13)
-			suggest_card()
-		"menu":
-			qa_reset(7)
-			qa_play_moves(2)
-			_open_menu()
+func qa_mode(which: String) -> void:
+	if not room.qa_mode(which):
+		QaTwo.mode(self, which)
