@@ -59,9 +59,11 @@ def build(platform, dest):
                 contents = contents.replace("gradle_build/use_gradle_build=true",
                                             "gradle_build/use_gradle_build=false")
                 contents = contents.replace("gradle_build/export_format=1","gradle_build/export_format=0")
+                contents = contents.replace('gradle_build/target_sdk="36"', 'gradle_build/target_sdk=""')
             else:
                 contents = contents.replace("application/export_project_only=false",
                                             "application/export_project_only=true")
+                contents = contents.replace('application/app_store_team_id=""', 'application/app_store_team_id="UNSIGNED00"')
             presets.write_text(contents)
             run(GODOT, "--headless", "--import", cwd=game)
             test = "tests/catalog.gd" if slug == "pocket-atlas" else "tests/check.gd"
