@@ -1039,8 +1039,8 @@
    "text": "Problèmes d’échecs"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "Un jeu gratuit de problèmes d’échecs hors ligne avec 60 positions originales : mat en un, mat en deux et fourchettes qui gagnent du matériel."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "Un jeu gratuit de problèmes d’échecs hors ligne avec 100 positions originales : 40 mats en un ou deux coups, 20 fourchettes et 40 finales de roi et pion."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

@@ -68,7 +68,7 @@ func _run() -> void:
 	for i in 5:
 		await process_frame
 	_audit(scene, "first puzzle (coach)")
-	for mode in ["mid", "select", "black", "wrong", "solved", "fork"]:
+	for mode in ["mid", "select", "black", "wrong", "solved", "fork", "ending", "hold", "ending_wrong", "show", "ending_solved"]:
 		scene.qa_mode(mode)
 		for i in 2:
 			await process_frame

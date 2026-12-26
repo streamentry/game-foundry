@@ -1015,8 +1015,8 @@
    "text": "शतरंज पहेलियाँ"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "60 मौलिक पहेलियों वाला मुफ़्त ऑफ़लाइन शतरंज पज़ल गेम: एक चाल में मात, दो चाल में मात और मोहरा जिताने वाले फ़ोर्क।"
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "100 मौलिक पहेलियों वाला मुफ़्त ऑफ़लाइन शतरंज पज़ल गेम: एक या दो चाल में 40 मात, 20 फ़ोर्क और राजा-प्यादे के 40 एंडगेम।"
   },
   "game.farkle-table.type": {
    "en": "Farkle",

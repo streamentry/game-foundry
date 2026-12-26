@@ -313,11 +313,14 @@ What wins a deal? The side with more points from melds and tricks together wins 
 Which pinochle rules does this build use? Pinochle Parlor plays one simplified practice version: a single 48-card deck, two players, 12 cards each and 24 tricks. There is no bidding, no partner play, no declaring melds during the deal, and no exchange of the trump nine. Standard and tournament pinochle use other rules.
 
 Features:
-- A two-hand practice variant with 48 cards, opening melds and 24 tricks, with rules listed in the menu
-- Melds explained in plain words, and legal cards ringed in brass
-- Tap a card you can't play and the game explains why
-- Meld and trick points shown separately, plus a clear summary after every deal
-- Optional four-colour suits, Larger text, High contrast, Reduce motion, and Sound and Vibration switches
+- Four players: a partner and two opponents played by the computer, with bidding and a trump suit of your choice
+- Two players: a quieter game, you against the computer, with a stock to draw from
+- Your melds are found, named and scored for you
+- Cards you may not play turn pale; tap one and the game says which rule stops it
+- With four players, Undo takes back your last bid or card
+- The computer players see only their own cards, the table and the cards already played
+- Your game is saved after every card, so you can stop at any time
+- Four-colour suits, Larger text, High contrast, Reduce motion, and Sound and Vibration switches
 
 Tips:
 - Count your melds before the first trick. A trump run or two marriages in trump can be worth more than a strong trick.
@@ -2156,23 +2159,39 @@ Questions:
 URL: https://runlumi.app/games/chess-puzzles-table/
 Available: App Store (https://apps.apple.com/us/app/id6846772157)
 
-Chess Puzzles Table is a free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material. Tap a piece, then tap the square you want it to go to. A wrong move gets one plain sentence about why, and you can retry or undo. It plays with no ads, no timer and no account.
+Chess Puzzles Table is a free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings. The endings are played to the very end against a defence that never makes a mistake, and any move that keeps the result is accepted. A wrong move gets one plain sentence about why, and Show me plays out what happens next. No ads, no timer, no account.
 
 How to play:
-1. Read the goal shown for the puzzle: mate in one, mate in two, or win material with a fork.
+1. Read the goal above the board: checkmate, win a piece, bring the pawn home, or hold a draw.
 2. Tap one of your pieces, then tap the square you want it to move to.
-3. A wrong move is shown with one plain sentence about why. You can retry the position or undo the move.
-4. Hint shows the piece to move first and explains the idea in one sentence. The Why? sheet explains the last hint you used.
+3. A wrong move is shown with one plain sentence about why. Show me plays out what the other side does next; Retry takes the move back.
+4. Hint lights the piece first, then the square. The ? sheet gives the reason for the last hint.
 
-Which chess rules do the puzzles use? Standard chess rules apply to every move, including castling and en passant. When a pawn promotes during play, it always becomes a queen.
+Which chess rules do the puzzles use? Standard chess rules apply to every move. A pawn that reaches the last rank becomes a queen, except in the rare ending where a queen would be stalemate and only a rook wins.
 
-What does a fork puzzle ask for? A fork puzzle asks you to find the sequence that wins material by attacking two pieces at once. Each puzzle is checked by a solver before it is included.
+How does the game know that an ending is won or drawn? King and pawn against king has a limited number of positions, and all of them were worked out in advance. The game looks the position up, so it never guesses. Tests compare the table with the game's own chess rules.
+
+What does a fork puzzle ask for? One move that attacks two things at once and wins material. Each fork was checked by a search of the next few moves.
+
+Features:
+- 40 mates: in one move, or in two
+- 20 forks: one move, two threats
+- 40 king and pawn endings, played to the very end: bring the pawn home, or hold the draw with your king alone
+- Hints show the piece first, then the square; tap ? for the reason
+- Two linked bars show when the kings stand face to face, the heart of these endings
+- Undo at any time, even after you have solved it
+- A puzzle for today. Miss a day and you lose nothing
+- Every puzzle was made for this game and checked by a solver
+- Play as White or as Black
+- Large squares, larger text, high contrast, reduced motion, and switches for sound and vibration
+- Your place is saved after every move
+- Game text in 39 languages (machine translations, native review pending); English is the reference
 
 Tips:
 - For a mate in one, look at checks first. A check that leaves the king nowhere to go is the mate.
-- Before you hunt for a mate, check which squares next to the enemy king are safe. Taking those squares away often points to the key move.
-- For a fork, look for a knight move that lands on a square attacking two pieces at once.
-- Use Undo to take back a wrong move and try another piece without starting the puzzle again.
+- In a king and pawn ending, let the king go first: a king in front of its pawn usually wins, a pawn in front of its king often draws.
+- Two linked bars mean the kings stand face to face. Whoever has to move must give way, so try to reach that position with the other side to move.
+- With the lone king, stay in front of the pawn. A pawn on the edge of the board is the easiest to hold.
 
 Questions:
 - Is Chess Puzzles Table free? Yes. Chess Puzzles Table is free to download and play. There are no ads, no in-app purchases and no subscription.
@@ -2180,9 +2199,10 @@ Questions:
 - Which devices can I play Chess Puzzles Table on? Chess Puzzles Table is available for iPhone and iPad (iOS 15.0 or later) from the App Store. It is not on Google Play yet.
 - Does Chess Puzzles Table collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Chess Puzzles Table has no ads, no account and no third-party analytics. The statistics are not sold or shared.
 - Where is my progress saved in Chess Puzzles Table? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
-- How many puzzles are there, and what kinds? There are 60 original puzzles in three kinds: mate in one, mate in two and forks. Each puzzle is listed by its kind in the puzzle list.
-- Does Chess Puzzles Table have a timer? No. There is no timer and no countdown on any puzzle, and you can take as long as you need.
-- What does the Why? sheet show? It shows the reason behind the last hint you used. Before any hint is used, it reads No hint used yet.
+- How many puzzles are there, and what kinds? 100: 20 mates in one, 20 mates in two, 20 forks and 40 king and pawn endings. Thirty of the endings are wins to find and ten are draws to hold.
+- Is only one solution accepted? The first move of every puzzle has one right answer. After that, an ending accepts every move that keeps the win or the draw.
+- Does Chess Puzzles Table have a timer? No. There is no timer and no countdown on any puzzle.
+- Can I play a full game of chess? No. It has puzzles and endings only, and it does not teach how the pieces move.
 
 ### Farkle Table (Farkle)
 

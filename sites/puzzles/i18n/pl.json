@@ -1038,8 +1038,8 @@
    "text": "Zadania szachowe"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "Darmowa gra offline z zadaniami szachowymi: 60 oryginalnych pozycji z matem w jednym ruchu, matem w dwóch ruchach i widełkami dającymi zysk materiału."
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "Darmowa gra offline ze 100 oryginalnymi zadaniami szachowymi: 40 matów w jednym lub dwóch ruchach, 20 widełek i 40 końcówek z królem i pionem."
   },
   "game.farkle-table.type": {
    "en": "Farkle",

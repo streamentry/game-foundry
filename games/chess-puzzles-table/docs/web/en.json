@@ -3,69 +3,77 @@
   "category": "board-and-dice-games",
   "game_type": "Chess Puzzles",
   "also_called": [],
-  "seo_title": "Chess Puzzles, 60 Offline, No Ads | Chess Puzzles Table",
-  "meta_description": "Chess Puzzles Table is a free offline chess puzzle game with 60 mate-in-one, mate-in-two and fork puzzles, no ads, no timer and hints that explain.",
-  "answer": "Chess Puzzles Table is a free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material. Tap a piece, then tap the square you want it to go to. A wrong move gets one plain sentence about why, and you can retry or undo. It plays with no ads, no timer and no account.",
+  "seo_title": "Chess Puzzles and Endgames, Offline | Chess Puzzles Table",
+  "meta_description": "A free offline chess puzzle game: 100 puzzles with mates, forks and king and pawn endgames against a perfect defence. No ads, no timer.",
+  "answer": "Chess Puzzles Table is a free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings. The endings are played to the very end against a defence that never makes a mistake, and any move that keeps the result is accepted. A wrong move gets one plain sentence about why, and Show me plays out what happens next. No ads, no timer, no account.",
   "how_to_play": [
-    "Read the goal shown for the puzzle: mate in one, mate in two, or win material with a fork.",
+    "Read the goal above the board: checkmate, win a piece, bring the pawn home, or hold a draw.",
     "Tap one of your pieces, then tap the square you want it to move to.",
-    "A wrong move is shown with one plain sentence about why. You can retry the position or undo the move.",
-    "Hint shows the piece to move first and explains the idea in one sentence. The Why? sheet explains the last hint you used."
+    "A wrong move is shown with one plain sentence about why. Show me plays out what the other side does next; Retry takes the move back.",
+    "Hint lights the piece first, then the square. The ? sheet gives the reason for the last hint."
   ],
   "rules_notes": [
     {
       "heading": "Which chess rules do the puzzles use?",
-      "text": "Standard chess rules apply to every move, including castling and en passant. When a pawn promotes during play, it always becomes a queen."
+      "text": "Standard chess rules apply to every move. A pawn that reaches the last rank becomes a queen, except in the rare ending where a queen would be stalemate and only a rook wins."
+    },
+    {
+      "heading": "How does the game know that an ending is won or drawn?",
+      "text": "King and pawn against king has a limited number of positions, and all of them were worked out in advance. The game looks the position up, so it never guesses. Tests compare the table with the game's own chess rules."
     },
     {
       "heading": "What does a fork puzzle ask for?",
-      "text": "A fork puzzle asks you to find the sequence that wins material by attacking two pieces at once. Each puzzle is checked by a solver before it is included."
+      "text": "One move that attacks two things at once and wins material. Each fork was checked by a search of the next few moves."
     }
   ],
   "tips": [
     "For a mate in one, look at checks first. A check that leaves the king nowhere to go is the mate.",
-    "Before you hunt for a mate, check which squares next to the enemy king are safe. Taking those squares away often points to the key move.",
-    "For a fork, look for a knight move that lands on a square attacking two pieces at once.",
-    "Use Undo to take back a wrong move and try another piece without starting the puzzle again."
+    "In a king and pawn ending, let the king go first: a king in front of its pawn usually wins, a pawn in front of its king often draws.",
+    "Two linked bars mean the kings stand face to face. Whoever has to move must give way, so try to reach that position with the other side to move.",
+    "With the lone king, stay in front of the pawn. A pawn on the edge of the board is the easiest to hold."
   ],
   "faq": [
     {
       "q": "How many puzzles are there, and what kinds?",
-      "a": "There are 60 original puzzles in three kinds: mate in one, mate in two and forks. Each puzzle is listed by its kind in the puzzle list."
+      "a": "100: 20 mates in one, 20 mates in two, 20 forks and 40 king and pawn endings. Thirty of the endings are wins to find and ten are draws to hold."
+    },
+    {
+      "q": "Is only one solution accepted?",
+      "a": "The first move of every puzzle has one right answer. After that, an ending accepts every move that keeps the win or the draw."
     },
     {
       "q": "Does Chess Puzzles Table have a timer?",
-      "a": "No. There is no timer and no countdown on any puzzle, and you can take as long as you need."
+      "a": "No. There is no timer and no countdown on any puzzle."
     },
     {
-      "q": "What does the Why? sheet show?",
-      "a": "It shows the reason behind the last hint you used. Before any hint is used, it reads No hint used yet."
+      "q": "Can I play a full game of chess?",
+      "a": "No. It has puzzles and endings only, and it does not teach how the pieces move."
     }
   ],
   "sources": [
     {
-      "claim": "60 puzzles, mate in one, mate in two and forks, solver-checked, tap piece then square, wrong move sentence, retry and undo, Hint shows piece first, no timer, offline",
+      "claim": "100 puzzles, mates, forks, endings, Show me, no timer, offline",
       "file": "games/chess-puzzles-table/docs/store/en-US.json"
     },
     {
-      "claim": "60 original puzzles: mate in one, mate in two, forks; standard chess rules including castling, en passant and promotion; promotion in play always queen",
-      "file": "games/chess-puzzles-table/README.md"
+      "claim": "puzzle groups, goals and the list of 100 puzzles",
+      "file": "games/chess-puzzles-table/scripts/puzzles.gd"
     },
     {
-      "claim": "puzzle groups: mate in one, mate in two and forks; goals Mate in one, Mate in two, Win material; list of 60 puzzles",
-      "file": "games/chess-puzzles-table/scripts/puzzles.gd"
+      "claim": "exact king and pawn table, any keeping move accepted, rook when a queen is stalemate",
+      "file": "games/chess-puzzles-table/scripts/endings.gd"
+    },
+    {
+      "claim": "table checked against the chess rules, one right first move per ending",
+      "file": "games/chess-puzzles-table/tests/test_endings.gd"
     },
     {
       "claim": "legal moves, check and mate, mate and material solvers",
       "file": "games/chess-puzzles-table/scripts/rules.gd"
     },
     {
-      "claim": "? help sheet with Why? for the last hint",
+      "claim": "? help sheet with the reason for the last hint",
       "file": "games/chess-puzzles-table/scripts/sheets.gd"
-    },
-    {
-      "claim": "Hint button and the hint flow",
-      "file": "games/chess-puzzles-table/scripts/main.gd"
     }
   ]
 }

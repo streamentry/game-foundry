@@ -1,5 +1,5 @@
 extends RefCounted
-## The 60 puzzles. Every position was composed for this game (built by a position search,
+## The 100 puzzles. Every position was composed for this game (built by a position search,
 ## see dev/gen.gd, then proved by tests/test_rules.gd with the solver in rules.gd): no
 ## position is taken from a book or database.
 ##
@@ -8,9 +8,14 @@ extends RefCounted
 ##              such move); `reply` is the defence the computer plays.
 ##       fork:  one move that wins material by force within three plies (the only one that
 ##              does); `reply` is the computer's best defence, `finish` the move that cashes in.
+##       promote: king and pawn against king; one first move keeps the win. You play on until the
+##              pawn has become a queen, and every winning move counts (see endings.gd).
+##       hold:  you have the lone king; one first move keeps the draw. Held for `hold` moves,
+##              or until the pawn is taken or nobody can move.
 ## Moves are "from to [promotion]" in coordinate form, e.g. "d6d8".
 
 const R = preload("res://scripts/rules.gd")
+const Endings = preload("res://scripts/endings.gd")
 
 const GROUPS := [
 	{"name": "Mate in one: queen and rook", "kind": "mate1"},
@@ -19,8 +24,13 @@ const GROUPS := [
 	{"name": "Mate in two: a quiet first move", "kind": "mate2"},
 	{"name": "Forks: the knight", "kind": "fork"},
 	{"name": "Forks: bishop, rook, queen, pawn", "kind": "fork"},
+	{"name": "King and pawn: run for it", "kind": "promote"},
+	{"name": "King and pawn: the king goes first", "kind": "promote"},
+	{"name": "King and pawn: face to face", "kind": "promote"},
+	{"name": "King and pawn: hold the draw", "kind": "hold"},
 ]
-const GOALS := {"mate1": "Mate in one", "mate2": "Mate in two", "fork": "Win material"}
+const GOALS := {"mate1": "Mate in one", "mate2": "Mate in two", "fork": "Win material",
+	"promote": "Bring the pawn home", "hold": "Hold the draw"}
 const STEPS := {"mate1": 1, "mate2": 2, "fork": 2}
 
 const LIST := [
@@ -84,6 +94,46 @@ const LIST := [
 	{"id": "fk-18", "kind": "fork", "group": 5, "fen": "3n4/8/5p2/8/2P5/1R6/K6p/5k1q w - - 0 1", "key": "b3b1", "reply": "f1g2", "finish": "b1h1"},
 	{"id": "fk-19", "kind": "fork", "group": 5, "fen": "1N5R/3P4/2P5/1k5K/8/8/4r3/2b5 b - - 0 1", "key": "e2h2", "reply": "h5g4", "finish": "h2h8"},
 	{"id": "fk-20", "kind": "fork", "group": 5, "fen": "3R4/p7/b7/8/2p5/k6p/6P1/1R3RK1 w - - 0 1", "key": "b1a1", "reply": "a3b3", "finish": "d8b8"},
+	{"id": "kp-01", "kind": "promote", "group": 6, "fen": "K7/8/8/2P5/2k5/8/8/8 w - - 0 1", "key": "c5c6", "reply": "", "finish": ""},
+	{"id": "kp-02", "kind": "promote", "group": 6, "fen": "8/8/8/P7/4k3/8/6K1/8 w - - 0 1", "key": "a5a6", "reply": "", "finish": ""},
+	{"id": "kp-03", "kind": "promote", "group": 6, "fen": "8/k7/8/8/6p1/8/8/2K5 b - - 0 1", "key": "g4g3", "reply": "", "finish": ""},
+	{"id": "kp-04", "kind": "promote", "group": 6, "fen": "8/8/8/4P3/3k4/8/4K3/8 w - - 0 1", "key": "e5e6", "reply": "", "finish": ""},
+	{"id": "kp-05", "kind": "promote", "group": 6, "fen": "1K6/8/8/8/5P2/6k1/8/8 w - - 0 1", "key": "f4f5", "reply": "", "finish": ""},
+	{"id": "kp-06", "kind": "promote", "group": 6, "fen": "8/8/2K5/2p5/5k2/8/8/8 b - - 0 1", "key": "c5c4", "reply": "", "finish": ""},
+	{"id": "kp-07", "kind": "promote", "group": 6, "fen": "6K1/8/8/8/8/P7/6k1/8 w - - 0 1", "key": "a3a4", "reply": "", "finish": ""},
+	{"id": "kp-08", "kind": "promote", "group": 6, "fen": "K7/8/8/8/8/3P4/3k4/8 w - - 0 1", "key": "d3d4", "reply": "", "finish": ""},
+	{"id": "kp-09", "kind": "promote", "group": 6, "fen": "8/5K2/7p/8/8/8/8/k7 b - - 0 1", "key": "h6h5", "reply": "", "finish": ""},
+	{"id": "kp-10", "kind": "promote", "group": 6, "fen": "8/8/8/K7/8/8/4Pk2/8 w - - 0 1", "key": "e2e4", "reply": "", "finish": ""},
+	{"id": "kp-11", "kind": "promote", "group": 7, "fen": "8/2K5/8/8/P1k5/8/8/8 w - - 0 1", "key": "c7b6", "reply": "", "finish": ""},
+	{"id": "kp-12", "kind": "promote", "group": 7, "fen": "8/3k4/1K6/8/8/8/P7/8 w - - 0 1", "key": "b6b7", "reply": "", "finish": ""},
+	{"id": "kp-13", "kind": "promote", "group": 7, "fen": "8/8/p2K4/8/8/3k4/8/8 b - - 0 1", "key": "d3c4", "reply": "", "finish": ""},
+	{"id": "kp-14", "kind": "promote", "group": 7, "fen": "8/8/4k3/2K5/3P4/8/8/8 w - - 0 1", "key": "c5c6", "reply": "", "finish": ""},
+	{"id": "kp-15", "kind": "promote", "group": 7, "fen": "K7/8/7k/8/4P3/8/8/8 w - - 0 1", "key": "a8b7", "reply": "", "finish": ""},
+	{"id": "kp-16", "kind": "promote", "group": 7, "fen": "8/4p3/8/8/5K2/2k5/8/8 b - - 0 1", "key": "c3d4", "reply": "", "finish": ""},
+	{"id": "kp-17", "kind": "promote", "group": 7, "fen": "2k5/8/8/8/8/2P2K2/8/8 w - - 0 1", "key": "f3e4", "reply": "", "finish": ""},
+	{"id": "kp-18", "kind": "promote", "group": 7, "fen": "8/8/2K5/7k/8/8/5P2/8 w - - 0 1", "key": "c6d5", "reply": "", "finish": ""},
+	{"id": "kp-19", "kind": "promote", "group": 7, "fen": "8/8/3k2p1/8/8/8/8/4K3 b - - 0 1", "key": "d6e5", "reply": "", "finish": ""},
+	{"id": "kp-20", "kind": "promote", "group": 7, "fen": "8/3k4/8/8/8/8/2K2P2/8 w - - 0 1", "key": "c2d3", "reply": "", "finish": ""},
+	{"id": "kp-21", "kind": "promote", "group": 8, "fen": "1k6/8/2P5/1K6/8/8/8/8 w - - 0 1", "key": "b5b6", "reply": "", "finish": ""},
+	{"id": "kp-22", "kind": "promote", "group": 8, "fen": "5k2/8/6K1/4P3/8/8/8/8 w - - 0 1", "key": "g6f6", "reply": "", "finish": ""},
+	{"id": "kp-23", "kind": "promote", "group": 8, "fen": "8/p7/2K5/8/3k4/8/8/8 b - - 0 1", "key": "d4c4", "reply": "", "finish": ""},
+	{"id": "kp-24", "kind": "promote", "group": 8, "fen": "5k2/8/4K3/8/6P1/8/8/8 w - - 0 1", "key": "e6f6", "reply": "", "finish": ""},
+	{"id": "kp-25", "kind": "promote", "group": 8, "fen": "8/1k6/8/8/K1P5/8/8/8 w - - 0 1", "key": "a4b5", "reply": "", "finish": ""},
+	{"id": "kp-26", "kind": "promote", "group": 8, "fen": "8/8/8/3p2k1/8/8/6K1/8 b - - 0 1", "key": "g5g4", "reply": "", "finish": ""},
+	{"id": "kp-27", "kind": "promote", "group": 8, "fen": "8/8/6k1/8/8/5KP1/8/8 w - - 0 1", "key": "f3g4", "reply": "", "finish": ""},
+	{"id": "kp-28", "kind": "promote", "group": 8, "fen": "8/8/3k4/8/8/2K1P3/8/8 w - - 0 1", "key": "c3d4", "reply": "", "finish": ""},
+	{"id": "kp-29", "kind": "promote", "group": 8, "fen": "8/8/k1p5/8/8/K7/8/8 b - - 0 1", "key": "a6a5", "reply": "", "finish": ""},
+	{"id": "kp-30", "kind": "promote", "group": 8, "fen": "8/8/4k3/8/5K2/8/1P6/8 w - - 0 1", "key": "f4e4", "reply": "", "finish": ""},
+	{"id": "kp-31", "kind": "hold", "group": 9, "fen": "4k3/6P1/8/6K1/8/8/8/8 b - - 0 1", "key": "e8f7", "reply": "", "finish": "", "hold": 3},
+	{"id": "kp-32", "kind": "hold", "group": 9, "fen": "8/8/4P3/7k/8/8/5K2/8 b - - 0 1", "key": "h5g6", "reply": "", "finish": "", "hold": 3},
+	{"id": "kp-33", "kind": "hold", "group": 9, "fen": "8/8/8/8/8/p7/k7/2K5 w - - 0 1", "key": "c1c2", "reply": "", "finish": "", "hold": 3},
+	{"id": "kp-34", "kind": "hold", "group": 9, "fen": "8/8/3P4/6k1/8/8/8/2K5 b - - 0 1", "key": "g5f6", "reply": "", "finish": "", "hold": 3},
+	{"id": "kp-35", "kind": "hold", "group": 9, "fen": "3k4/8/2K5/8/8/P7/8/8 b - - 0 1", "key": "d8c8", "reply": "", "finish": "", "hold": 7},
+	{"id": "kp-36", "kind": "hold", "group": 9, "fen": "6k1/8/8/7K/3p4/8/8/8 w - - 0 1", "key": "h5g4", "reply": "", "finish": "", "hold": 4},
+	{"id": "kp-37", "kind": "hold", "group": 9, "fen": "K7/8/8/8/6P1/1k6/8/8 b - - 0 1", "key": "b3c4", "reply": "", "finish": "", "hold": 5},
+	{"id": "kp-38", "kind": "hold", "group": 9, "fen": "8/8/8/8/2k5/8/2K3P1/8 b - - 0 1", "key": "c4d4", "reply": "", "finish": "", "hold": 6},
+	{"id": "kp-39", "kind": "hold", "group": 9, "fen": "8/8/8/2p2k2/8/8/8/5K2 w - - 0 1", "key": "f1e1", "reply": "", "finish": "", "hold": 8},
+	{"id": "kp-40", "kind": "hold", "group": 9, "fen": "8/8/8/8/K7/2k5/P7/8 b - - 0 1", "key": "c3c4", "reply": "", "finish": "", "hold": 8},
 ]
 
 
@@ -126,7 +176,16 @@ static func finish_move(p: Dictionary) -> int:
 	return R.parse_move(p["finish"]) if p["finish"] != "" else -1
 
 
+static func is_ending(p: Dictionary) -> bool:
+	return p.get("kind") in ["promote", "hold"]
+
+
+## Diamonds to fill: your moves, or for a pawn on its way home the ranks it has to go.
 static func steps(p: Dictionary) -> int:
+	if p["kind"] == "promote":
+		return Endings.ranks_left(position(p))
+	if p["kind"] == "hold":
+		return int(p["hold"])
 	return int(STEPS[p["kind"]])
 
 
@@ -134,32 +193,52 @@ static func goal(p: Dictionary) -> String:
 	return GOALS[p["kind"]]
 
 
-static func side_name(turn: int) -> String:
-	return "White" if turn == R.WHITE else "Black"
+static func to_move(turn: int) -> String:
+	return "White to move." if turn == R.WHITE else "Black to move."
+
+
+static func replies(turn: int) -> String:
+	return "White replies." if turn == R.WHITE else "Black replies."
+
+
+## Whole sentences, never built from parts, so every language can say them properly.
+const MATE_WHY := {
+	R.PAWN: "The pawn gives check, and the king has no safe square left.",
+	R.KNIGHT: "The knight gives check, and the king has no safe square left.",
+	R.BISHOP: "The bishop gives check, and the king has no safe square left.",
+	R.ROOK: "The rook gives check, and the king has no safe square left.",
+	R.QUEEN: "The queen gives check, and the king has no safe square left.",
+}
+const CHECK_WHY := "Start with a check: every reply allows mate next move."
+const QUIET_WHY := "A quiet move, no check: whatever the reply, mate follows."
+const FORK_WHY := {
+	[R.KNIGHT, R.KING, R.QUEEN]: "The knight attacks the king and the queen at once.",
+	[R.KNIGHT, R.KING, R.ROOK]: "The knight attacks the king and the rook at once.",
+	[R.KNIGHT, R.KING, R.BISHOP]: "The knight attacks the king and the bishop at once.",
+	[R.BISHOP, R.KING, R.KNIGHT]: "The bishop attacks the king and the knight at once.",
+	[R.QUEEN, R.KING, R.ROOK]: "The queen attacks the king and the rook at once.",
+	[R.PAWN, R.KING, R.QUEEN]: "The pawn attacks the king and the queen at once.",
+}
+const TWO_WHY := "One move, two threats: only one of them can be met."
 
 
 ## One plain sentence that explains the key move without naming its square.
 static func why(p: Dictionary) -> String:
 	var pos := position(p)
 	var key := key_move(p)
-	var b: PackedInt32Array = pos["b"]
-	var piece: String = R.NAMES[absi(b[R.from_of(key)])]
+	var piece: int = absi((pos["b"] as PackedInt32Array)[R.from_of(key)])
 	var after := R.apply(pos, key)
-	var gives_check := R.in_check(after)
 	match p["kind"]:
+		"promote", "hold":
+			return Endings.why(pos, key)
 		"mate1":
-			return "The %s gives check, and the king has no safe square left." % piece
+			return MATE_WHY[piece]
 		"mate2":
-			if gives_check:
-				return "Start with a check by the %s: every reply allows mate next move." % piece
-			return "A quiet %s move: whatever %s replies, mate follows." % [piece, side_name(after["turn"])]
-		_:
-			var targets: Array = []
-			for t in R.attacks_from(after["b"], R.to_of(key)):
-				var q: int = (after["b"] as PackedInt32Array)[t]
-				if q * int(pos["turn"]) < 0:
-					targets.append(absi(q))
-			targets.sort_custom(func(x: int, y: int) -> bool: return (100 if x == R.KING else R.VALUE[x]) > (100 if y == R.KING else R.VALUE[y]))
-			if targets.size() >= 2:
-				return "The %s attacks the %s and the %s at once." % [piece, R.NAMES[targets[0]], R.NAMES[targets[1]]]
-			return "The %s attacks two things at once and wins material." % piece
+			return CHECK_WHY if R.in_check(after) else QUIET_WHY
+	var targets: Array = []
+	for t in R.attacks_from(after["b"], R.to_of(key)):
+		var q: int = (after["b"] as PackedInt32Array)[t]
+		if q * int(pos["turn"]) < 0:
+			targets.append(absi(q))
+	targets.sort_custom(func(x: int, y: int) -> bool: return (100 if x == R.KING else R.VALUE[x]) > (100 if y == R.KING else R.VALUE[y]))
+	return FORK_WHY.get([piece, targets[0], targets[1]], TWO_WHY) if targets.size() >= 2 else TWO_WHY

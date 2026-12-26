@@ -1015,8 +1015,8 @@
    "text": "国际象棋谜题"
   },
   "game.chess-puzzles-table.blurb": {
-   "en": "A free offline chess puzzle game with 60 original puzzles: mate in one, mate in two and forks that win material.",
-   "text": "免费离线的国际象棋谜题游戏，收录60道原创谜题：一步杀、两步杀，以及赢得子力的捉双。"
+   "en": "A free offline chess puzzle game with 100 original puzzles: 40 mates in one or two, 20 forks and 40 king and pawn endings.",
+   "text": "免费离线的国际象棋谜题游戏，收录100道原创谜题：40道一步杀或两步杀、20道捉双和40道王兵残局。"
   },
   "game.farkle-table.type": {
    "en": "Farkle",

@@ -2,7 +2,7 @@ extends SceneTree
 ## The real scene plays through its own methods: taps that select and move, refused taps, a
 ## wrong move with try again and undo, hints, the computer's reply, solving every kind of puzzle,
 ## the next puzzle, the puzzle list, saving and resuming mid-puzzle, a damaged save, a black-to-move
-## board, and solving all 60 puzzles through the taps a player would make.
+## board, and solving all 100 puzzles through the taps a player would make.
 const R = preload("res://scripts/rules.gd")
 const P = preload("res://scripts/puzzles.gd")
 var checks := 0
@@ -101,9 +101,12 @@ func _run() -> void:
 	scene.tap_square(wrong_to)
 	expect(scene.sess.phase == "wrong" and scene.status.text == scene.sess.note, "a wrong move shows its sentence: %s" % scene.status.text)
 	expect(scene.key_btn.visible and scene.key_btn.accessibility_name == "Try again" and scene.coach_step == scene.COACH.size(), "Try again is offered")
-	expect(not scene.hint_btn.is_enabled_in_tree() if scene.hint_btn.has_method("is_enabled_in_tree") else scene.hint_btn.disabled, "hint waits until you try again")
+	expect(not scene.hint_btn.disabled and scene.hint_btn.text == "Show me", "after a wrong move the button reads Show me")
 	scene.tap_square(_sq("a1"))
 	expect(scene.sess.phase == "wrong", "taps do nothing while wrong")
+	var before_show: Dictionary = scene.sess.to_dict()
+	scene.hint_btn.pressed.emit()
+	expect(scene.showing() and scene.status.text != "" and scene.sess.to_dict() == before_show, "Show me plays the reply without changing the puzzle")
 	scene.key_btn.pressed.emit()
 	expect(scene.sess.phase == "play" and scene.sess.step == 0 and not scene.key_btn.visible, "Try again restores the puzzle")
 	# hints: the piece, then the square, and Why? text
@@ -148,9 +151,14 @@ func _run() -> void:
 	again.sheets.open_list()
 	await _settle(2)
 	var chips: Array = again.sheet_layer.find_children("*", "Button", true, false).filter(func(b: Node) -> bool: return str((b as Button).accessibility_name).begins_with("Puzzle "))
-	expect(chips.size() == 60, "the list has a chip for each of the 60 puzzles (%d)" % chips.size())
+	expect(chips.size() == 100, "the list has a chip for each of the 100 puzzles (%d)" % chips.size())
 	var current: Array = chips.filter(func(b: Node) -> bool: return (b as Button).accessibility_name.contains("current"))
 	expect(current.size() == 1 and (current[0] as Button).accessibility_name.contains("solved"), "the current, solved puzzle is named as such")
+	# The group holding the current puzzle (m2-03, group 2) is scrolled into view when the list opens.
+	var scrolls: Array = again.sheet_layer.find_children("*", "ScrollContainer", true, false)
+	var list_scroll := scrolls[0] as ScrollContainer if not scrolls.is_empty() else null
+	await _settle(4)
+	expect(list_scroll != null and list_scroll.scroll_vertical > 0, "the list opens at the group of the current puzzle (scroll %d)" % (list_scroll.scroll_vertical if list_scroll else -1))
 	(chips[44] as Button).pressed.emit()
 	await _settle(2)
 	expect(again.index == 44 and again.sheet_layer.get_child_count() == 0, "a chip opens that puzzle and closes the sheet")
@@ -179,14 +187,14 @@ func _run() -> void:
 	expect(fourth.index == 0 and fourth.sess.phase == "play", "an unreadable save starts fresh")
 	fourth.queue_free()
 	await _settle(2)
-	await _all_sixty()
+	await _all_hundred()
 	_clean()
 	print("test_scene: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
 
-## Solves all 60 puzzles through taps, then checks the next-puzzle order and the whole list.
-func _all_sixty() -> void:
+## Solves all 100 puzzles through taps, then checks the next-puzzle order and the whole list.
+func _all_hundred() -> void:
 	_clean()
 	var scene := _fresh()
 	await _settle(4)
@@ -196,7 +204,7 @@ func _all_sixty() -> void:
 		expect(scene.sess.phase == "solved" and scene.is_solved(i), "puzzle %d solves through taps" % [i + 1])
 		if i < P.count() - 1:
 			scene.key_btn.pressed.emit()
-	expect(scene.solved_count() == 60, "all 60 are solved")
+	expect(scene.solved_count() == 100, "all 100 are solved")
 	scene.key_btn.pressed.emit()
 	expect(scene.index == 0, "after the last, Next wraps to the first")
 	scene.persist()
@@ -204,6 +212,6 @@ func _all_sixty() -> void:
 	await _settle(2)
 	var again := _fresh()
 	await _settle(4)
-	expect(again.solved_count() == 60, "progress for all 60 persists")
+	expect(again.solved_count() == 100, "progress for all 100 persists")
 	again.queue_free()
 	await _settle(2)

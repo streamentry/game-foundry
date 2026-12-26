@@ -114,7 +114,7 @@ func _solvers() -> void:
 
 
 func _puzzles() -> void:
-	expect(P.count() == 60, "there are 60 puzzles (%d)" % P.count())
+	expect(P.count() == 100, "there are 100 puzzles (%d)" % P.count())
 	var ids := {}
 	var per_group := {}
 	var black_to_move := 0
@@ -152,7 +152,7 @@ func _puzzles() -> void:
 				_check_fork(p, pos, key)
 	for g in P.GROUPS.size():
 		expect(per_group.get(g, 0) == 10, "group %d has ten puzzles" % g)
-	expect(black_to_move >= 15 and black_to_move <= 30, "both colours are played (%d black)" % black_to_move)
+	expect(black_to_move >= 15 and black_to_move <= 45, "both colours are played (%d black)" % black_to_move)
 
 
 func _check_fork(p: Dictionary, pos: Dictionary, key: int) -> void:
@@ -208,17 +208,17 @@ func _sessions() -> void:
 		# the answer
 		var guard := 0
 		var saved := {}
-		while s.phase == "play" and guard < 5:
+		while s.phase == "play" and guard < 40:
 			guard += 1
 			var res := s.play(s.expected_move())
 			if res["result"] == "correct":
 				s.apply_reply()
 				saved = s.to_dict()
-		expect(s.phase == "solved" and s.step == P.steps(p), "%s: playing the answer solves it" % tag)
+		expect(s.phase == "solved" and s.done_steps() == P.steps(p), "%s: playing the answer solves it" % tag)
 		if not saved.is_empty():
 			var again := Session.new()
 			expect(again.restore(saved) and R.to_fen(again.pos) != start_fen and again.phase == "play", "%s: a saved session resumes" % tag)
-		expect(s.undo() and s.phase == "play" and s.step == P.steps(p) - 1, "%s: undo after solving goes back one move" % tag)
+		expect(s.undo() and s.phase == "play" and (P.is_ending(p) or s.step == P.steps(p) - 1), "%s: undo after solving goes back one move" % tag)
 		while s.undo():
 			pass
 		expect(R.to_fen(s.pos) == start_fen and s.step == 0, "%s: undo returns to the start" % tag)

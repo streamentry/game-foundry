@@ -695,20 +695,36 @@
  ],
  "chess-puzzles-table": [
   [
+   "facing",
+   "Wrong move? See what happens next"
+  ],
+  [
+   "ending",
+   "40 pawn endgames, played to the end"
+  ],
+  [
    "launch",
-   "No timer, no ads"
+   "No timer, no ads, no account"
+  ],
+  [
+   "hold",
+   "Hold the draw with your king alone"
   ],
   [
    "mid",
-   "Hints show the move"
+   "Hints show the piece, then the square"
+  ],
+  [
+   "fork",
+   "Forks: one move, two threats"
+  ],
+  [
+   "list",
+   "100 puzzles, open from the start"
   ],
   [
    "help",
-   "Rules one tap away"
-  ],
-  [
-   "win",
-   "Solve the puzzle"
+   "Every sign explained, one tap away"
   ]
  ],
  "killer-sudoku-table": [

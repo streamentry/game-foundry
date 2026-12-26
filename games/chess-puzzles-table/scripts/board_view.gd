@@ -8,6 +8,7 @@ signal square_pressed(sq: int)
 
 const R = preload("res://scripts/rules.gd")
 const Art = preload("res://scripts/piece_art.gd")
+const I18n = preload("res://scripts/i18n.gd")
 
 const LIGHT := Color("#ECE4D2")
 const DARK := Color("#758A9E")
@@ -16,6 +17,8 @@ const EMBER := Color("#E8663C")
 const GOLD := Color("#F2C14E")
 const DANGER := Color("#C23B2E")
 const MARK := Color("#1B232C")
+const PIECE_NAMES := ["", "white pawn", "white knight", "white bishop", "white rook", "white queen", "white king",
+	"black pawn", "black knight", "black bishop", "black rook", "black queen", "black king"]
 
 var sq_px := 48.0
 var pos: Dictionary = {}
@@ -28,6 +31,8 @@ var last_from := -1
 var last_to := -1
 var mate_sq := -1
 var win_sq := -1
+## The empty square between two kings that stand face to face, or -1.
+var face_sq := -1
 var hide_sq := -1
 var instant := false
 var reduced_motion := false
@@ -82,7 +87,7 @@ func square_rect(sq: int) -> Rect2:
 
 
 func piece_name(p: int) -> String:
-	return "%s %s" % ["white" if p > 0 else "black", R.NAMES[absi(p)]]
+	return I18n.t(PIECE_NAMES[p if p > 0 else 6 - p])
 
 
 ## Redraws from the fields and refreshes every square's spoken name.
@@ -93,16 +98,18 @@ func refresh() -> void:
 	for sq in 64:
 		var square := R.sq_name(sq)
 		var p := b[sq]
-		var s := "%s, %s" % [square, piece_name(p) if p != 0 else "empty"]
+		var said: Array[String] = [square, piece_name(p) if p != 0 else I18n.t("empty")]
 		if sq == selected:
-			s += ", selected"
+			said.append(I18n.t("selected"))
 		elif sq in dests:
-			s += ", you can move here" if p == 0 else ", you can capture here"
+			said.append(I18n.t("you can move here") if p == 0 else I18n.t("you can capture here"))
 		if sq == hint_from:
-			s += ", hint: move this piece"
+			said.append(I18n.t("hint: move this piece"))
 		elif sq == hint_to:
-			s += ", hint: move here"
-		buttons[sq].accessibility_name = s
+			said.append(I18n.t("hint: move here"))
+		if sq == face_sq:
+			said.append(I18n.t("the kings stand face to face"))
+		buttons[sq].accessibility_name = ", ".join(said)
 	queue_redraw()
 
 
@@ -142,6 +149,8 @@ func _draw() -> void:
 			var r := square_rect(pair[0])
 			draw_rect(r.grow(-1.5), EMBER, false, 4.0)
 			draw_rect(r.grow(-6.0), Color(EMBER, pair[1]), false, 2.0)
+	if face_sq >= 0:
+		draw_facing(self, square_rect(face_sq), flipped)
 	if win_sq >= 0:
 		draw_rect(square_rect(win_sq).grow(-1.5), GOLD, false, 4.0)
 	var turn: int = pos["turn"]
@@ -152,6 +161,20 @@ func _draw() -> void:
 		var at: Vector2 = (_anim["from"] as Vector2).lerp(_anim["to"], float(_anim["t"]))
 		Art.draw(self, int(_anim["kind"]), bool(_anim["white"]), Rect2(at, Vector2(sq_px, sq_px)).grow(sq_px * 0.1))
 	draw_rect(Rect2(Vector2.ZERO, size), FRAME, false, 3.0)
+
+
+## Two kings held apart: a bar on each side of the empty square and a link between them.
+static func draw_facing(on: CanvasItem, r: Rect2, _flipped: bool = false) -> void:
+	var c := r.get_center()
+	var h := r.size.y * 0.40
+	var w := r.size.x * 0.30
+	for pass_no in 2:
+		var col := MARK if pass_no == 0 else EMBER
+		var px := 8.0 if pass_no == 0 else 4.5
+		on.draw_line(c + Vector2(0, -h), c + Vector2(0, h), col, px, true)
+		for y in [-h, h]:
+			var grow := 1.8 if pass_no == 0 else 0.0
+			on.draw_line(c + Vector2(-w - grow, y), c + Vector2(w + grow, y), col, px, true)
 
 
 func _draw_check_badge(r: Rect2) -> void:
