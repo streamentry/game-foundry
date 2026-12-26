@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Go",
+  "also_called": [
+    "Baduk",
+    "Weiqi",
+    "Igo"
+  ],
+  "seo_title": "Go Board Game Offline, 9x9, No Ads | Persimmon Go",
+  "meta_description": "Persimmon Go is a free, offline 9x9 Go game for beginners. See every stone's breaths, play three opponents or solve 60 small positions. No ads, no timer.",
+  "answer": "Persimmon Go is a free, offline game of Go on a 9x9 board. Before you place a stone it shows how many breaths the stone will have and what it takes. You play three computer opponents or a person beside you, with a head start if you like, or solve 60 small positions in which one first move works. There are no ads, no timer and no account.",
+  "how_to_play": [
+    "Take turns placing a stone on an empty crossing. Black starts.",
+    "The empty points next to a group are its breaths. Fill the last one and you take the whole group.",
+    "A stone may not be placed where its group would have no breath, unless it takes something first.",
+    "Pass when you have nothing left to gain. When both sides pass, the board is counted.",
+    "Your stones on the board and the empty points only you surround are your points. The higher total wins."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Can the same position come back?",
+      "text": "No. A move may not bring back any earlier position of the same game. The board says so when you try."
+    },
+    {
+      "heading": "Why does White get 6.5 points?",
+      "text": "White goes second, and going first is worth something. The half point means there is never a draw. With a head start White gets half a point."
+    },
+    {
+      "heading": "What happens to stones that cannot be saved?",
+      "text": "After both sides pass they are crossed out for you. Tap a group to change that, or choose Play on. They are taken off before the count."
+    }
+  ],
+  "tips": [
+    "Groups with two separate empty points inside them, called eyes, cannot be taken.",
+    "Before you answer the last move, look for any group of yours that is down to one breath.",
+    "Corners need the fewest stones to surround, sides a few more, the middle the most.",
+    "Press Hint to see a move, then tap ? to read the reason."
+  ],
+  "faq": [
+    {
+      "q": "Is it for beginners?",
+      "a": "Yes. The first opponent, Nell, overlooks things on purpose, and you can start with two, three or four extra stones."
+    },
+    {
+      "q": "How strong are the opponents?",
+      "a": "Nell plays like a beginner, Otis is steadier and Ines looks further ahead. None of them is a match for a strong club player. The level never changes by itself."
+    },
+    {
+      "q": "Does it have 13x13 or 19x19 boards?",
+      "a": "No. Every game is on the 9x9 board."
+    },
+    {
+      "q": "Can two people play?",
+      "a": "Yes, on one phone, taking turns. There is no online play."
+    },
+    {
+      "q": "What are the small positions?",
+      "a": "There are 60 in six chapters. You are black and move first, and one first move works. After any other move the other side shows on the board how it answers, and you can take your move back."
+    },
+    {
+      "q": "Which languages are the menus and help in?",
+      "a": "Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "rules, no repeats, 6.5 points, half a point with a head start, area count",
+      "file": "games/persimmon-go/scripts/rules.gd"
+    },
+    {
+      "claim": "three opponents and what they overlook",
+      "file": "games/persimmon-go/scripts/ai.gd"
+    },
+    {
+      "claim": "60 positions, six chapters, one first move",
+      "file": "games/persimmon-go/scripts/problems.gd"
+    },
+    {
+      "claim": "breaths before placing, head start, two players, undo, offline, no ads, no timer, no account, 37 languages as machine drafts",
+      "file": "games/persimmon-go/README.md"
+    }
+  ]
+}

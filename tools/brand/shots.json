@@ -972,5 +972,39 @@
       "two+morning",
       "Two players, one phone"
     ]
+  ],
+  "persimmon-go": [
+    [
+      "take+day",
+      "Learn Go, one breath at a time"
+    ],
+    [
+      "ghost+day",
+      "See the breaths before you place"
+    ],
+    [
+      "position_answered+day",
+      "A move that fails gets an answer"
+    ],
+    [
+      "mid+day",
+      "Whole games against three neighbours"
+    ],
+    [
+      "dead+day",
+      "The ending, explained"
+    ],
+    [
+      "shelf+day",
+      "60 small positions, one first move each"
+    ],
+    [
+      "mid+dusk+large",
+      "Dusk look and larger text"
+    ],
+    [
+      "count_done+day",
+      "The board counts itself"
+    ]
   ]
 }
