@@ -34,7 +34,7 @@ class I18nPipelineTests(unittest.TestCase):
 
     def test_check_all_repo_localized_games(self):
         games = mod.localized_games(ROOT)
-        self.assertGreaterEqual(len(games), 11)
+        self.assertGreaterEqual(len(games), 12)
         for g in games:
             count, errs = mod.check_game(g)
             self.assertGreater(count, 10, g.name)
@@ -49,7 +49,7 @@ class I18nPipelineTests(unittest.TestCase):
 
     def test_font_audit_all_repo_localized_games(self):
         games = mod.localized_games(ROOT)
-        self.assertGreaterEqual(len(games), 11)
+        self.assertGreaterEqual(len(games), 12)
         issues = {g.name: missing for g in games if (missing := mod.audit_fonts(g))}
         self.assertEqual(issues, {})
 
