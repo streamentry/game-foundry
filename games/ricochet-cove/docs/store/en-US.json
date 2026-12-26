@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "game_slug": "ricochet-cove",
-  "source_note": "Copy by the game's author; ids, URLs, privacy answers and release type added on 2026-12-26 so that the repository checks pass. Not submitted to any store.",
   "status": "draft — owner review pending",
   "source_locale": "en-US",
+  "source_note": "Copy by the game's author; ids, URLs, privacy answers and release type added on 2026-12-26 so that the repository checks pass. Not submitted to any store.",
   "apple": {
     "name": "Ricochet Cove",
     "subtitle": "Brick breaker & mirror puzzles",
