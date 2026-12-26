@@ -1,97 +1,71 @@
 extends RefCounted
-## Pure hint logic for Word Ladder (contract in hint_log.gd).
-## A mistake is the earliest rung after which the ladder can no longer reach the
-## goal in the moves left, using only cards not yet placed (or a goal reached early).
-## Otherwise the next step is the first word on a shortest route from the last rung
-## (BFS over the offered cards); the nudge names the letter slot that changes.
-
+## What Hint says at any position (bookkeeping of the two presses is in hint_log.gd):
+##   step  the next word of a shortest route from here: `letter` (0 to 3) and `word`
+##   back  the goal is out of reach of the rungs left: go back `undo` steps, never more than needed
+##   none  the goal is reached
 const Rules = preload("res://scripts/rules.gd")
-const UNREACHABLE := 1 << 20
-const ORDINALS := ["first", "second", "third", "fourth"]
+const Solver = preload("res://scripts/solver.gd")
 
 
-static func next_hint(level: Dictionary, entries: Array) -> Dictionary:
-    var words: Array = level["words"]
-    var goal := str(level["goal"])
-    var moves := int(level["moves"])
-    var placed := 0
-    for v in entries:
-        if int(v) == 0:
-            break
-        placed += 1
-    var word := str(level["start"])
-    var blocked := {}
-    for k in range(placed):
-        var card := int(entries[k]) - 1
-        blocked[card] = true
-        var current := str(words[card])
-        var remaining := moves - (k + 1)
-        var dead_end := (current == goal and remaining > 0) \
-            or _steps_to_goal(words, goal, current, blocked) > remaining
-        if dead_end:
-            return _mistake(k, placed, current, goal)
-        word = current
-    if placed == moves:
-        return {"kind": "none", "cells": [], "area": [],
-            "text": _t("This ladder is complete. Every move changes one letter.")}
-    var left_after := moves - placed - 1
-    for card in range(words.size()):
-        if blocked.has(card) or not Rules.one_letter(word, str(words[card])):
-            continue
-        var after := blocked.duplicate()
-        after[card] = true
-        if _steps_to_goal(words, goal, str(words[card]), after) <= left_after:
-            return _reveal(placed, card, word, str(words[card]))
-    return {"kind": "none", "cells": [], "area": [],
-        "text": _t("No shown word keeps this ladder on course. Undo to find a route.")}
+static func next_hint(level: Dictionary, path: Array) -> Dictionary:
+	if Rules.current(level, path) == level["goal"]:
+		return {"kind": "none"}
+	for undo in path.size() + 1:
+		var kept := path.slice(0, path.size() - undo)
+		if Solver.distance(level, kept) > int(level["limit"]) - kept.size():
+			continue
+		if undo > 0:
+			return {"kind": "back", "undo": undo}
+		var now := Rules.current(level, path)
+		var word := Solver.next_word(level, path)
+		var letter := 0
+		while word[letter] == now[letter]:
+			letter += 1
+		return {"kind": "step", "letter": letter, "word": word}
+	return {"kind": "none"}
 
 
-## Translated text of one hint sentence (the table holds the English keys).
-static func _t(text: String) -> String:
-    return str(TranslationServer.translate(text))
+## First press: where to look. Second press: the letter.
+static func text(level: Dictionary, hint: Dictionary, second: bool) -> String:
+	match str(hint["kind"]):
+		"back":
+			var undo := int(hint["undo"])
+			var line := _t("%s is out of reach from here. Undo %d step.") if undo == 1 else _t("%s is out of reach from here. Undo %d steps.")
+			return line % [level["goal"], undo]
+		"step":
+			if second:
+				return _t("Try %s: %s. Press Climb.") % [hint["word"][int(hint["letter"])], hint["word"]]
+			return _where(int(hint["letter"]))
+	return ""
 
 
-static func _mistake(step: int, placed: int, word: String, goal: String) -> Dictionary:
-    var undo_count := placed - step
-    var reason := (_t("%s cannot reach %s in the moves left") % [word, goal]) if word != goal \
-        else (_t("%s is reached too early") % word)
-    var template := _t("STEP %d does not work: %s. Undo %d move to go back before it.") if undo_count == 1 \
-        else _t("STEP %d does not work: %s. Undo %d moves to go back before it.")
-    return {"kind": "mistake", "cells": [step], "area": [0, 1, 2, 3],
-        "text": template % [step + 1, reason, undo_count]}
+## Whole sentences: other languages bend "first" and "second" to fit.
+static func _where(letter: int) -> String:
+	match letter:
+		0:
+			return _t("Change the first letter. Tap Hint again for the new one.")
+		1:
+			return _t("Change the second letter. Tap Hint again for the new one.")
+		2:
+			return _t("Change the third letter. Tap Hint again for the new one.")
+	return _t("Change the last letter. Tap Hint again for the new one.")
 
 
-static func _reveal(placed: int, card: int, from: String, to: String) -> Dictionary:
-    var letter := 0
-    for i in range(4):
-        if from[i] != to[i]:
-            letter = i
-            break
-    return {"kind": "reveal", "cells": [placed], "value": card + 1, "area": [letter],
-        "text": _t("Look at STEP %d: change the %s letter next. Tap Hint again to see the word.") % [
-            placed + 1, _t(ORDINALS[letter])],
-        "reveal_text": _t("STEP %d is %s.") % [placed + 1, to]}
+## The reason behind the last hint, for the "?" sheet.
+static func why(level: Dictionary, path: Array, hint: Dictionary) -> String:
+	var rungs := int(level["limit"]) - path.size()
+	var steps := Solver.distance(level, path)
+	match str(hint["kind"]):
+		"back":
+			if rungs == 0:
+				return _t("Every rung is used and %s is not reached.") % level["goal"]
+			if steps >= Solver.UNREACHABLE:
+				return _t("No unused word leads on from %s.") % Rules.current(level, path)
+			return _t("Fewest steps from %s to %s: %d. Rungs left: %d.") % [Rules.current(level, path), level["goal"], steps, rungs]
+		"step":
+			return _t("Fewest steps from %s to %s: %d. This change is the first.") % [Rules.current(level, path), level["goal"], steps]
+	return ""
 
 
-## Fewest moves from `from` to `goal` using cards not in `blocked` (card index keys).
-## Returns UNREACHABLE when there is no route.
-static func _steps_to_goal(words: Array, goal: String, from: String, blocked: Dictionary) -> int:
-    if from == goal:
-        return 0
-    var dist := {from: 0}
-    var queue: Array = [from]
-    var head := 0
-    while head < queue.size():
-        var current := str(queue[head])
-        head += 1
-        for card in range(words.size()):
-            if blocked.has(card):
-                continue
-            var next := str(words[card])
-            if dist.has(next) or not Rules.one_letter(current, next):
-                continue
-            dist[next] = int(dist[current]) + 1
-            if next == goal:
-                return int(dist[next])
-            queue.append(next)
-    return UNREACHABLE
+static func _t(line: String) -> String:
+	return str(TranslationServer.translate(line))

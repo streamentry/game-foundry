@@ -1,217 +1,177 @@
-# Word Ladder Lane — design system v0.2
+# Word Ladder Lane — design system v0.4 (1.1.0)
 
 > **Telemetry:** Configured native releases send minimal first-party usage statistics (such as app opens, sessions and active days) to count monthly active installs (a proxy for MAU). Collection is on by default with a Settings off switch; builds without telemetry configuration, Web exports and forks send nothing. No user content is sent. See [Game Foundry telemetry policy](../../docs/TELEMETRY.md).
 
+## 0. Decision: the player makes the word (2026-12-26)
+
+Apple rejected 1.0.0 (4) under Guideline 4.3(a) on 2026-12-16 because it was similar to other apps we had submitted. The new art of 2026-12-24 did not change the play, and the play was that of our own Word Square Studio: tap a word card to fill the next row of tiles. The owner chose on 2026-12-26: "Change the play".
+
+**The new play.** The current word stands on a rung. Tap one of its letters, turn the cart wheel at the foot of the screen to another letter, press the hub. A real word climbs one rung; anything else stays where it is, with one line that says why. No candidate word is shown anywhere: the player *finds* the word instead of *recognising* it.
+
+**What this changes in the rules**
+
+| | 1.0 | 1.1 |
+| --- | --- | --- |
+| Next word | one of 4 to 9 word cards | any of the 2,459 words in the game |
+| Routes | one | every route that fits the rungs |
+| Budget | exactly the shortest route | the shortest route plus two rungs |
+| Wrong turn | a dead-end card | a detour you may still climb out of |
+| Progress | "n of m moves used" | where you stand on the ladder |
+
+**Letter entry, and why a wheel.** Letter entry in our other word games: Codeword Press and Acrostic Notes use an A to Z key grid, Vowel Garden five vowel keys, Daily Fill-In and Word Square Studio word cards, Word Search Shores a drag over a letter grid. A QWERTY or A to Z grid would only move the resemblance. A round wheel fits one thumb, has large targets, belongs to a country lane, and no other game of ours has one. Because it starts at the letter that is already on the rung, a near letter is one tap away and a far one is a short spin.
+
+**Alternatives dropped:** the phone's own keyboard (covers the ladder, differs per phone, autocorrects); a slot reel on every tile (four small targets, easy to turn the wrong one); dragging letters from a tray (shows candidates, which is what we are leaving).
+
+**Falsification:** if first-time players do not turn the wheel within 30 seconds on ladder 1, or finish fewer ladders than with cards, the wheel is wrong. **Not checked:** no player has tried it.
+
 ## 1. Positioning & emotional promise
 
-A warm, unhurried word puzzle for competent adults: each rung is a small, checkable change, and the ladder grows visibly as you climb. The promise is "one letter at a time, and you can always step back." Nothing here claims to train memory or health.
+A warm, unhurried word puzzle for competent adults: each rung is a small change you thought of yourself, and the ladder shows how far you have come. The promise is "one letter at a time, and you can always step back." Nothing here claims to train memory or health.
 
 **Three adjectives:** warm · wooden · legible.
 
-**Signature interaction:** tap a cream word card; the new rung lifts into the ladder with a settle, and the single letter that changed turns poppy red. Reaching the goal sweeps the whole ladder from the bottom rung to the top.
+**Signature interaction:** the wheel ticks from letter to letter while the letter on the rung changes with it, live. Press the hub and the word climbs.
 
 ## 2. Look and color tokens
 
-**A country lane as a folk-art print.** The ladder stands on a green hill: START at the foot, GOAL at the top, beside a red-roofed cottage. Reaching the goal turns the picture to golden evening with the cottage lit. The art is original, made for this game with Codex's built-in image generation on 2026-12-24; sources in [assets/art/SOURCES.md](assets/art/SOURCES.md).
+**A country lane as a folk-art print.** The ladder leans on a green hill below a red-roofed cottage. Reaching the goal turns the picture to golden evening with the cottage lit. The art is original, made for this game with Codex's built-in image generation on 2026-12-24; sources in [assets/art/SOURCES.md](assets/art/SOURCES.md). The wheel, the ladder and its planks are drawn in code.
 
 | Token | Hex | Use |
 | --- | --- | --- |
 | `sky` | `#F6E8CB` | Cream sky behind the title |
 | `ground` | `#173526` | Page below the picture |
-| `surface` | `#FFF8E8` | Letter plates, word cards, text on the page |
+| `surface` | `#FFF8E8` | Letter plates, text on the page |
 | `surface_alt` | `#DDE6CF` | Supporting text on the page |
 | `ink` | `#183626` | Letters and title |
-| `changed` | `#B5341F` | Poppy red plate for the letter that changed; lower edge of the cards |
-| `accent` | `#EDB93F` | Mustard: the way on, rails of a solved ladder, focus ring |
-| `rail` / `sign` | `#9A5F2C` / `#5B3413` | Ladder rails and wooden caption signs |
-| `tool` | `#24503A` | Undo, Hint, Restart |
-| `success` | `#2F7A3C` | 3 px edge on the final rung |
+| `changed` | `#B5341F` | Poppy red plate for the letter that changed |
+| `accent` | `#EDB93F` | Mustard: the hub, the chosen tile, a reached goal, focus ring |
+| `rail` / `sign` | `#9A5F2C` / `#5B3413` | Rails, wheel rim / planks, goal board |
+| `tool` | `#24503A` | Undo and Hint |
 
-**Contrast (WCAG 2.x, computed):** `ink` on `sky` 10.9:1; `ink` on `surface` 12.4:1; `surface` on `ground` 12.6:1; `surface_alt` on `ground` 10.4:1; `surface` on `changed` 5.7:1; `surface` on `sign` 10.2:1. `tests/test_contrast.gd` checks text against these flat colours. Over the pictures themselves the title reaches at least 7.8:1 by day and 6.0:1 in the evening (measured on the darkest sky pixel). The picture's plain sky is stretched to the end of the title, so no text is drawn over the tree or the hill.
+`tests/test_contrast.gd` checks every visible text on the play screen, the solved screen and both sheets.
 
-**State is never color-only.** A changed letter is a dark plate with a light line around it; an open step is a dark slot with a light outline; a used card is flat and has no lower edge; a reached goal reads "REACHED".
+**State is never color-only.** The chosen tile is raised, outlined and has a pointer under it; a changed letter is a dark plate with a light line; a free rung is a thin bare bar; a climbed rung is a plank with a word; a goal letter that already matches sits on a light plate and the others are bare; a reached goal changes its flag to a tick.
 
 ## 3. Typography scale
 
-IBM Plex Serif Bold for the title, letters and cards; Nunito (weight 600, 800 for signs and the way on) for the rest. Both OFL, in `fonts/`.
+IBM Plex Serif Bold for the title and all puzzle letters; Nunito (weight 600, 800 for buttons) for the rest. Both OFL, in `fonts/`.
 
-| Role | Size | Example |
+| Role | Size |
+| --- | --- |
+| Letters on the current rung | 36 |
+| Goal letters | 26 |
+| Letters on the wheel | 24 |
+| Title | 24 |
+| Climbed words | 21 |
+| Hub, way on | 20 |
+| Everything else | 16 to 18 |
+
+## 4. Layout
+
+One fixed screen, nothing scrolls during play, from 360 × 592 points (measured in `tests/test_fit.gd`) up to a tablet. A tall window shows half of the wheel with Climb as its hub; a short one keeps the arc of letters and gives the ladder the rest. Where wide words on Undo and Hint would cover the outermost letters, the arc shows seven letters instead of nine. The design canvas is 375 × 640. From top to bottom:
+
+1. **Title** "Ladder 12", with Menu and "?" on the right.
+2. **The hill with the ladder.** The goal board hangs at the top. Below it one bare rung for every step still free, then the current word on four large tiles, then a plank for each word already climbed, down to START at the foot. This *is* the progress display; there is no count.
+3. **One line** of status, empty when there is nothing to say.
+4. **The wheel.** Nine letters stand on the arc, the chosen one at the top. Undo and Hint sit left and right of the hub, inside the wheel.
+
+After a win the wheel gives way to the route, one line about it and the way on. Chapter, badges, the lane map, today's board, starting again, language, privacy policy, help and all switches live in the Menu. Back goes one page back; so does Android's Back, which leaves the game only from the ladder itself.
+
+The ladder has `limit` + 1 places (4 to 9). They share the height that is left; letters never shrink.
+
+## 5. Input
+
+- **Touch:** tap a letter tile; tap a letter on the wheel or drag the rim; press the hub.
+- **Hardware keyboard:** Left and Right choose a tile, a letter key sets the letter, Enter climbs, Backspace undoes, Escape closes a sheet.
+- **Screen reader and focus:** tiles, the letters on the arc, hub, Undo and Hint are real buttons with names ("Letter 2 of 4: O"). Moving to the end of the arc turns the wheel. The status line is announced when it changes. Not tried with VoiceOver or TalkBack.
+
+## 6. Rules
+
+- A step changes exactly one letter of the current word and must be in the word list. A word stands on a ladder once.
+- The ladder is done the moment the goal is reached, on any rung.
+- **Undo** takes back exactly the last climb, or a "Start again". A letter that is only being tried is dropped first.
+- **Hint** comes in two presses. First: which letter to change; the tile is chosen for you. Second: the letter; the wheel turns to it and the player presses the hub. Both come from a search from the *current* word over the words not yet used. When the goal is out of reach of the rungs left, Hint says how many steps to go back instead, so no position is a trap.
+- Hints are free, unlimited and never scored; second presses are counted and named after the win.
+
+## 7. Word list
+
+2,459 four-letter words in `scripts/word_list.gd`, made by `tools/build_content.py` from the lists in `tools/`:
+
+| List | Words | Use |
 | --- | --- | --- |
-| Letters on the ladder | 28 | "R" |
-| Title | 24 | "Ladder 61 · Heap to Road" |
-| Word cards | 22 | "ROAR" |
-| Way on | 20 | "Next" |
-| Everything else | 16 to 19 | Chapter, signs, status, tools, rules |
+| `words_everyday.txt` | 564 | START, GOAL and steps |
+| `words_common.txt` | 664 | steps; with the everyday words they make every stored route |
+| `words_more.txt` | 1,231 | accepted steps; a hint uses one only when no known word is as short |
 
-## 4. Spacing and layout
+**Source and rights:** written by hand for this game by this studio. The first two are the word pool of 1.0 (`tools/levelgen/word-ladder-lane.py`); the third was written on 2026-12-26 and got 171 more words on 2026-12-27 after a second reading of everyday and modern words (AKIN, UNTO, VIBE, WIFI). NUDE, LUST, DOPE and DRUG are left out and WINE is never a START or GOAL, so that "no" is a plain answer on the age-rating forms. No dictionary file was copied. Spellings were compared with the public-domain `web2` list that macOS carries (Webster 1934, copyright lapsed); words it lacks, such as BLOG or TACO, were read one by one. `words_blocked.txt` names offensive words that must never ship; `tests/test_word_list.gd` holds the lists apart. American and common British spellings are both accepted. A real word can still be missing; the game then says "not in this game's word list", never "not a word".
 
-- **Order:** title, chapter and next badge; the hill with the ladder; moves used and tips; the word cards (or the way on after a win); status; tools; rules, navigation and switches.
-- **First screen:** ladder, cards and tools fit at iPhone, iPhone SE and iPad shapes with normal text (`tests/test_ladder_screen.gd`).
-- **Rungs:** 38 to 62 px high; they share the height that is left. A six-step ladder on a phone with a notch gets less hill and closer rungs, never smaller letters.
-- **Cards:** four to a row on a phone, 54 px high. Gutters 16 px.
+## 8. Ladders
 
-## 5. Components
+200 ladders in `scripts/level_factory.gd`. `par` is the shortest route over **every** accepted word, so nobody can find a shorter one; `limit` = `par` + 2. Each START and GOAL is an everyday word used once in the whole journey.
 
-- **Ladder:** two wooden rails with word rungs between them and a wooden sign on each rung.
-- **Word card:** cream with a poppy lower edge. A card already on the ladder is flat grey-green and cannot be pressed.
-- **Way on:** after a win one mustard button takes the cards' place: "Next", "Back to my boards" after today's board, "Today's board" after the last ladder.
-- **Tools:** green plates with a drawn icon over the word.
-- **Navigation:** Previous, Next, Today's board and Copy challenge as quiet text.
-- **Switches:** mustard with a tick when on, green with a pale knob when off.
-- **Keyboard:** after each move focus goes to the first card that can still be played, to the way on after a win, and to Undo when a full ladder misses the goal. Screen readers read the ladder from GOAL down to START, as it is drawn; the ladder says so in its name.
-
-## 6. States
-
-- **Idle:** the next goal is shown as the GOAL row; START is cream; empty steps are outlined.
-- **Selected / pressed:** the tapped card dips to 92 % scale (press tier) before the rung is placed.
-- **Related / peer highlight:** the previous rung's letters are the reference for the gold change; no other highlight.
-- **Conflict / invalid:** a card that is not one letter from the current word shakes the ladder frame, shows the status message above, and leaves the state unchanged. A used card is disabled.
-- **Dead end:** "No legal continuation. Undo your last choice." in guidance text.
-- **Completed group:** each accepted rung is a completed group. It pops into place on acceptance.
-- **Solved:** every tile sweeps bottom to top in gold; celebration pieces burst once from the ladder centre. The board keeps the solved state without motion: the GOAL caption reads **REACHED**, the frame rails turn from `rail` to `accent` gold, and the final rung's tiles gain a 3 px `success` outline (text + colour + outline, never colour alone; `tests/test_solved_state.gd`). The status line reads "Solved! Your route: SORE → LORE → LOBE → ROBE. You stepped past 2 dead-end cards." (`scripts/recap.gd`, `tests/test_recap.gd`). Undo or Restart returns the board to GOAL and the wooden rails.
-
-## 7. Motion system
-
-| Name | Trigger | Duration ms | Easing | Property |
-| --- | --- | --- | --- | --- |
-| press | tap a choice card | 90 | Back out | `offset_transform_scale` 0.92 → 1 |
-| pop | rung accepted (each tile in the new row) | 180 | Back out | `offset_transform_scale` 1.16/0.90 → 1 (squash-stretch overshoot) |
-| shake | invalid tap or failed update | 260 | Sine in-out | `offset_transform_position` x, ±7 px damped |
-| intro (stagger) | level load, restart: START, steps, GOAL, cards in reading order | 220, 16 ms stagger | Back/cubic out | scale 0.86 → 1, y +10 → 0, alpha 0 → 1 |
-| slide | next / previous level, after the state is applied | 280 | Cubic out | `offset_transform_position` x ±48 px, alpha |
-| sweep (solved) | every ladder tile, bottom to top | 35 ms stagger, 260 | Sine out / Back out | scale 1.08 and gold `self_modulate`, then back to rest |
-| celebrate (solved) | once, from the ladder centre | ≤ 1100 | Cubic out | 22 soft pieces in `accent`, `success`, `surface`; freed after |
-
-**Signature moment:** the rung pop plus gold changed letter on each accepted word, and the bottom-to-top sweep on solve. The sweep reads as the ladder being climbed, so it uses the same tiers as the rest of the board.
-
-Game state updates before any tween. Nothing flashes; no particle exceeds the celebrate budget.
-
-## 8. Reduced motion
-
-A visible "Reduce motion" toggle sits at the bottom of the screen and persists in `user://settings.json` as `{"reduced_motion": bool}`. When on, every motion call applies the final rest state synchronously: no tweens, no intro stagger, no slide, no shake, no sweep, no celebration pieces. The gold changed-letter colour and the "Solved!" text remain, because they are state, not motion. Nothing flashes at any setting.
-
-## 9. Haptics, accessibility, icon and screenshots
-
-- **Haptics and sound:** both ship, each with its own switch; see § Sound and haptics.
-- **Accessibility checklist:** tiles and buttons have accessible names (`accessibility_name`); rows read as "STEP n WORD"; focus rings on every control; 48 px minimum targets; no timers; changed letter identified by colour plus outline plus caption; text at 16 px or larger.
-- **Icon:** a cream lane climbing a green hill like a ladder, one red step, a cottage at the top; same art family as the game (2026-12-24).
-- **Screenshots (to capture on real devices):** start board with GOAL row; a legal intermediate rung showing the red letter; the dead-end message; the solved sweep; the reduce-motion toggle on.
-
-## 10. QA checklist
-
-1. Every tile letter is readable at 414 × 896 and at 150 % text scale without clipping.
-2. Each accepted rung pops once; no rung pops on undo or restart.
-3. The red letter is exactly the position that differs from the previous rung.
-4. A tap that is not a legal next word shakes the ladder and leaves state unchanged.
-5. Solving sweeps all tiles bottom to top, then celebrates once; Next unlocks.
-6. With "Reduce motion" on, no tween runs (`Motion.running == 0`) and nothing moves.
-7. Focus ring is visible on every control when navigating by keyboard or gamepad.
-8. Contrast figures in section 2 match the rendered colours.
-
-## Sound and haptics
-
-- **Voice:** studio family, CC0 clips from Kenney's sound library (kenney.nl), filtered and levelled by `tools/store_catalog/sfx.py`; exact clips in `assets/sfx/sources.json`. Mid-range only (high-pass 150 Hz, low-pass 6 kHz), soft attack, quiet peaks; the solve is the loudest moment, the tap the quietest.
-- **Events** (fired from `scripts/motion.gd`, so they play even with Reduce motion on):
-
-| Event | Sound | Vibration |
-|---|---|---|
-| tap | soft click | 8 ms, light |
-| place | light select tone | 14 ms |
-| error | soft low cue, never a buzzer | two 22 ms pulses |
-| row / region / word complete | rising two-tone | two short pulses |
-| solved | confirmation with a glass ting | three pulses, the last strongest |
-| next / previous level | quiet switch | none |
-
-- **Control:** separate **Sound** and **Vibration** switches sit under Reduce motion and are saved on the device (`user://feedback.json`). Both default on. The game is fully playable muted; on iOS the ring/silent switch is respected.
-
-## Promise
-
-Every board is a short ladder of four-letter words where each step changes one letter and Undo is always there, so adults 40+ (primary band to test: 50–64, unverified) can finish a puzzle they fully understand.
-
-## Core loop
-
-```
-read board (GOAL, START, shown word cards)
-  -> decide: which card changes exactly one letter from the last rung
-  -> act: tap a card (a STEP row is added); or Undo, Restart, Hint
-  -> feedback: the rung pops in, the changed letter turns gold and outlined,
-               "n of m moves used" updates; an illegal tap shakes and changes nothing
-  -> solve: the last rung reaches GOAL -> tiles sweep, "Solved!", badge line updates
-  -> next: Next opens the next board (Next unlocks on solve), or Today's board
-```
-
-## Level plan
-
-Source: `scripts/level_factory.gd`, 200 boards, generated by `tools/levelgen/word-ladder-lane.py` (`--write` is the source of truth). Every board has exactly one shortest ladder: the generator's breadth-first search and its count of `moves`-step routes both give one, and `tests/test_route_oracle.gd` re-proves it on the shipped runtime data with an independent depth-first oracle (route count 1, equal to the reference, `Rules.count_solutions` 1; 4–35 states per board). A "trap" is a shown card one letter from START that is not on the ladder; a "goal trap" is one letter from GOAL; a "decoy" is a shown card one letter from a middle rung. "Spare" cards are shown cards beyond the moves needed.
-
-**Difficulty score:** `moves × 10 + shown cards + dead-end cards`, where a dead-end card is a shown card not on the shortest route. Every ladder card is on the route, so dead-end cards = shown cards − moves and the score is `9 × moves + 2 × cards`. `score()` in the generator uses this formula.
-
-**Bands:** moves 3 (boards 1–19), 4 (20–67), 5 (68–127), 6 (128–200). Shown cards 5 (1–43), 6 (44–115), 7 (116–151), 8 (152–187), 9 (188–200). A breather shows one card fewer than its neighbours.
-
-**Board 1:** "Sore to Robe", 3 moves, 5 cards, no ideas. Its core rule is a step that changes a first, second or third letter, consonant for consonant.
-
-**Idea schedule (L5, G6):** 17 ideas. A board introduces at most one idea not seen before, and the gap between introductions is 12 boards or less, counted from board 1. `ideas_in()` in `scripts/level_plan.gd` computes each board's ideas from its data; `tests/test_level_plan.gd` checks the schedule and prints it. The generator's `SCHEDULE` is the source. Each structural idea is used again on the next two boards. Move and card ideas are cumulative: a 5-move board also has `m4`. The last idea arrives at board 188 = 200 − 12.
-
-| Board | Idea introduced | What it means |
+| Ladders | Shortest route | Rungs |
 | --- | --- | --- |
-| 2 | `dbl` | a ladder card has two matching letters, such as the two Ls in a word |
-| 8 | `trap` | a wrong first card: a shown card one letter from START |
-| 20 | `m4` | 4-move ladders |
-| 32 | `last` | a ladder step changes the last letter |
-| 44 | `c6` | 6 shown cards |
-| 56 | `vv` | a ladder step changes a vowel to a vowel |
-| 68 | `m5` | 5-move ladders |
-| 80 | `vc` | a ladder step changes a vowel to a consonant |
-| 92 | `cv` | a ladder step changes a consonant to a vowel |
-| 104 | `decoy` | a shown card one letter from a middle rung, off the route |
-| 116 | `c7` | 7 shown cards |
-| 128 | `m6` | 6-move ladders |
-| 140 | `goal_trap` | a wrong last card: a shown card one letter from GOAL |
-| 152 | `c8` | 8 shown cards |
-| 164 | `goal_trap2` | two wrong last cards |
-| 176 | `trap2` | two wrong first cards |
-| 188 | `c9` | 9 shown cards |
+| 1 to 4 | 2 | 4 |
+| 5 to 45 | 3 | 5 |
+| 46 to 105 | 4 | 6 |
+| 106 to 160 | 5 | 7 |
+| 161 to 200 | 6 | 8 |
 
-**Breathers (L6):** boards 9, 18, 27, …, 198 (22 boards). Each is one card fewer than its neighbours with the same move count, so it scores below the mean of the four boards before it and below the board after. `tests/test_breathers.gd` checks a breather in each window 9k−1 to 9k+1 (k = 1 to 22, so 8–10 up to 197–199). Board 200 is not a breather; the last breather is board 198.
+Every ninth ladder is a breather, one step shorter. Inside a band the order follows the number of shortest routes (more is easier) and the letters that must change twice (harder). This order is computed, not measured with players. `tests/test_solver.gd` proves with a second, independently written search that every ladder has exactly this shortest route and that following hints from the start solves it.
 
-**Deviations from the round brief:**
-- **17 ideas, not about 20.** The game's rules allow only these ideas. A 4-move ladder before board 32 changes only three letter positions, so it must change one position twice; "changes the same position twice" is therefore not a separate idea. Board 1 ("Sore to Robe": SORE, LORE, LOBE, ROBE) already changes its first letter twice, so it is core, not an idea. The first idea, `dbl`, is the gentlest route property: it changes no step rule and no shown-card count, and board 1 has no matching letters on its ladder. The 12-board gap is at the limit, not the preferred 9–10.
-- **First letter is not an idea.** A core ladder that changes only the middle letters has four possible 3-move ladders in this word pool, so first-letter steps are core and the last-letter step is the idea.
-- **Not implemented:** 7+ moves (`rules.gd` caps moves at 6) and 5-letter words (rules and the four-letter board UI).
-- **Shipped ladders:** the six earlier shipped ladders are not in this list. None fits the one-idea-at-a-time schedule.
-- **Word pool:** 1230 words (11 slangy or unpleasant words removed: GORE, BILE, VILE, BURP, BRAT, OAFS, NERD, SPAM, YEAH, SCAB, BLAB; they are also in the blocklist in `tests/test_level_symmetry.gd`). The earlier 566 were not enough for 200 boards under the reuse cap of 3. Every word appears on at most three boards.
+**Content runway:** at an unmeasured 2.5 minutes a ladder, about 8 hours.
 
-## Content runway
+Chapters: `scripts/chapters.gd`, 20 chapters of ten, "Cart Track" to "Dawn Ridge", shown in the Menu.
 
-- Boards: 200 (`Factory.COUNT`). Daily boards reuse these 200 and add no new content.
-- Estimated minutes per board: about 2.5 min (3–6 moves plus reading the cards). **This estimate is unmeasured**; no player solve times exist yet.
-- Estimated total: 200 × 2.5 min = 500 min ≈ **8.3 hours**.
-- Checklist L7 target: about 600 minutes (10 hours) for a player who plays 15 minutes a day. At 15 minutes a day, 8.3 hours lasts about 33 days, against the 40 days the target implies.
-- **Plainly: the runway falls short by about 100 minutes.** Reaching 600 minutes at the same estimate needs 3.0 minutes per board, or 240 boards at 2.5 minutes. The round is 200 boards, the runway is 8.3 hours, and the gap is not closed by the board count alone.
+## 8a. The lane map
 
-**Chapters (L9).** `scripts/chapters.gd` groups the 200 boards into 20 chapters of ten, named for a lane of roads, tracks and paths from "Cart Track" to "Dawn Ridge". The chapter line shows under the heading on journey boards only; the last board of each chapter adds "Chapter complete: <name>." to its solve message. Tests: `tests/test_chapters.gd`.
+"All ladders" in the Menu: 200 stepping stones on one winding path, a signpost for each chapter, opened at the ladder being played. A stone is dark (not open yet), green (open), cream with a tick (climbed) or cream with a star (climbed in the fewest steps). The star is only ever a find: nothing says it is missing, and it counts for nothing else. `best_climbs.gd` keeps the fewest steps in `user://best_climbs.json`; a ladder climbed in 1.0 has its tick and no star, because its words were different.
 
-**Content pipeline (L8).** `python3 tools/levelgen/word-ladder-lane.py --fresh SEED [--count N] [--out PATH]` makes N new ladders (default 20) with the same pool, builder and `check_level()` rules as the shipped boards. Each new board takes a random board number so its move and card counts follow the schedule. The reuse cap of 3 is counted over shipped plus fresh boards, and shipped start/goal pairs, card sets and names are never repeated. No new words are written. The run with seed 7 prints `FRESH word-ladder-lane seed=7 made=20 verified=20 shipped_duplicates=0`. Running without `--fresh` writes the same `level_factory.gd` as before.
+## 8b. Languages
 
-## Hints, daily board and badges
+Everything but the puzzle words comes in 37 languages: 36 machine drafts, **native review pending**. The device's language is used until the player picks one. The ladder and the wheel read left to right in every language; the pages, the title and the buttons in the header mirror. Letters missing from Nunito and IBM Plex Serif come from Manrope (Greek), bundled Noto Sans SC/TC subsets (Chinese) or the device. When a new string is added: `tools/i18n_extract.py --write`, translate `i18n/ui/*.json`, `tools/i18n_build.py`, `tools/make_cjk_fonts.py`.
 
-- **First-board coach (H1–H3):** on a first launch, journey board 1 adds one coach line under the move count. It advances on the real action it teaches: "First step: tap a word card. It changes one letter of START." → after the first card, "Good. Keep climbing, one letter per step, until you reach GOAL." → after a second card or an Undo, "Stuck? Undo steps back one rung, and Hint shows where to look." Solving board 1 ends it for good (`coach_done` in `user://settings.json`; older settings files without the key load as not done; players who already passed board 1 never see it). No popup, no timer, nothing blocks a tap (`tests/test_coach.gd`).
+## 9. Saves
 
-- **Hints:** one Hint button, two presses on the same unchanged board. The first press uses `Hints.next_hint()`: either a mistake (a rung that can no longer reach GOAL in the moves left; the text names STEP n and how many Undo moves) or a nudge that names the letter slot to change and pulses that row. Nothing changes. The second press on the same board fills in one step through the normal card tap, so Undo takes it back. Reveals are counted per board in `HintLog` (key is the board number, or `daily-YYYY-MM-DD` on today's board), and the solve line reads "Solved with N hints." Hints are free, unlimited and never scored. Hint is disabled once the board is solved.
-- **Today's board:** the button sits under Previous and Next. It plays `Daily.index_for(Daily.today(), 200)`. Entering it copies the journey state into `journey_state`, which is the only thing written to the journey file while the daily board is open, and Previous and Next are disabled. Solving calls `Daily.record_solve`; the solve does not unlock journey boards or count toward badges. `Daily.status_text` sits under the button and shows a streak from 2 days, forgiving one missed day. "Back to my boards" restores the journey copy and returns to the same board. Today's board is also saved on the device with its date (`scripts/daily_board.gd`, G7): its moves survive closing the app, the app reopens it if it was open, and a board saved on another date is ignored.
-- **Badges:** each first solve of a journey board calls `Milestones.record(level number, 200)`. Badges are First Ten (10), Quarter Hundred (25), Half Hundred (50) and Every Board (200). The badge line under the heading shows `Milestones.badges_text` and `Milestones.next_text`, joined with "•". Badges are never lost and never sold.
+`user://word_ladder_lane_v1.json` keeps its name; its content is version 2: ladder number, unlocked ladders, the words climbed, and one parked climb: a ladder left half way is still half way when the player comes back. A version 1 save (word cards) keeps its ladder number, unlocked ladders and badges; its half-finished board cannot be read as a ladder of words and starts fresh. A damaged climb is dropped without losing the journey. `tests/test_progress.gd` covers both.
 
-## Events
+## 10. Motion, sound, reduced motion
 
-Checklist E2 events, with where each one happens in code (`scripts/main.gd` unless stated):
-
-| Event | Where it happens | Notes |
+| Name | Trigger | Duration ms |
 | --- | --- | --- |
-| First launch | `_ready()` → `Progress.load_saved()` returns `fresh()` when no save file exists | no event is sent |
-| Level start | `_load_level()`, from first launch, `_next()`, `_previous()`, `_enter_daily()` and `_leave_daily()` | |
-| Level solve | `_choose()` → `_on_solved()` the first time `Rules.complete()` becomes true | journey solves go to `Milestones.record`; daily solves go to `Daily.record_solve` |
-| Level quit | no explicit handler; leaving a board happens in `_next()`, `_previous()`, `_enter_daily()` or `_leave_daily()` | not logged |
-| Hint | `_hint()`: the nudge, and the reveal through `_choose()` | reveals are counted by `HintLog.add()` |
-| Daily play | `_enter_daily()` | the solve is recorded in `Daily.record_solve()` |
+| tick | each letter the wheel passes | sound only |
+| settle | wheel released or letter tapped | up to 260, cubic out |
+| climb | a word is accepted: the rung rises one place, its tiles pop | 220, back out |
+| shake | a word is refused | 260 |
+| sweep, celebrate | the goal is reached: planks glow from START up, then 22 soft pieces | up to 1100 |
+| slide | next or earlier ladder | 280 |
 
-The game collects **no detailed gameplay analytics**: it has no third-party analytics SDK, no gameplay network call and sends no detailed gameplay events. Store reports provide installs and crashes; shared first-party telemetry provides monthly active install counts (checklist E1). The table above shows where events would be fired if in-app analytics were added later, which would need a privacy review and disclosure first.
+Game state changes before any tween. With "Reduce motion" on every effect jumps to its end. Sounds are CC0 clips from Kenney, exact files in `assets/sfx/sources.json`; Sound and Vibration have their own switches. Nothing plays before the first touch.
+
+## 11. First ladder
+
+Three lines, each cleared by the act it teaches: "Tap the letter you want to change." → "Turn the wheel to a new letter." → "Press Climb." After the first climb: "One letter a step, up to GLUE." Gone for good after the first win. Players who come from 1.0 see it once too, because the play is new.
+
+## 12. Help
+
+"?" opens the rules in three drawn steps, a key to every mark on the ladder, and "Why?" for the last hint.
+
+## 13. Today's board and badges
+
+Today's board is the ladder `Daily.index_for(date)` for everyone; it changes neither the journey nor the badges and survives closing the app. Badges at 10, 25, 50 and 200 first wins are never lost. A streak forgives one missed day.
+
+## 14. Return nudges and rating request
+
+- **Rating:** the store's own request, through the shared kit: after three finished ladders on three different days, four quiet seconds after a win, at most once per release and 120 days.
+- **Return nudges: not built.** The shared kit has the scheduling rules but no native part that can send a notification, and no game of ours has one yet.
+
+## 15. Distinct from our other word games
+
+| Game | Play | Input |
+| --- | --- | --- |
+| **Word Ladder Lane** | change one letter of the word you stand on, climb | wheel and hub |
+| Word Square Studio | fill the rows of a square that reads both ways | word cards |
+| Vowel Garden | put the missing vowels back into phrases | five vowel keys |
+| Codeword Press, Acrostic Notes | work out which letter a number or clue stands for | A to Z key grid |
+| Daily Fill-In | fit given words into a crossword frame | word cards |
+| Word Search Shores | find words in a letter grid | drag |

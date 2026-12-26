@@ -1,124 +1,134 @@
 extends SceneTree
-const Factory=preload("res://scripts/level_factory.gd")
-const Rules=preload("res://scripts/rules.gd")
-const Progress=preload("res://scripts/progress.gd")
-const DailyBoard=preload("res://scripts/daily_board.gd")
-const SETTINGS:String="user://settings.json"
-const FIRST:String="First step: tap a word card"
-const CHANGED:String="Good. Keep climbing, one letter per step"
-const STUCK:String="Stuck? Undo steps back"
-var checks:int=0
-var failures:int=0
+## The first-ladder guide on the real scene: three lines follow the player's own moves (tap a letter,
+## turn the wheel, press Climb), they stop after the first win (saved as wheel_coach_done), and an
+## old 1.0 settings file (coach_done) still shows the guide once.
+const Factory = preload("res://scripts/level_factory.gd")
+const Rules = preload("res://scripts/rules.gd")
+const Progress = preload("res://scripts/progress.gd")
+const DailyBoard = preload("res://scripts/daily_board.gd")
+const Daily = preload("res://scripts/daily.gd")
+const Milestones = preload("res://scripts/milestones.gd")
+const HintLog = preload("res://scripts/hint_log.gd")
+const LetterWheel = preload("res://scripts/letter_wheel.gd")
+const SETTINGS := "user://settings.json"
+const TAP := "Tap the letter you want to change."
+const TURN := "Turn the wheel to a new letter."
+const CLIMB := "Press Climb."
+var MID: String = "One letter a step, up to %s." % load("res://scripts/level_factory.gd").make(0)["goal"]
 
-func expect(ok:bool,message:String)->void:
-    checks+=1
-    if not ok:
-        failures+=1
-        push_error("FAIL: "+message)
+var checks := 0
+var failures := 0
 
-func _initialize()->void:
-    var watchdog:SceneTreeTimer=create_timer(18.0)
-    watchdog.timeout.connect(_watchdog)
-    call_deferred("_run")
 
-func _watchdog()->void:
-    push_error("Coach test watchdog: UI playthrough did not exit; inspect preceding runtime error")
-    quit(1)
+func expect(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("FAIL: " + what)
 
-func _remove(path:String)->void:
-    if FileAccess.file_exists(path):
-        DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
-func _clear_saves()->void:
-    DailyBoard.clear_all()
-    _remove(Progress.FILE_PATH)
-    _remove(SETTINGS)
+func _initialize() -> void:
+	var watchdog := create_timer(55.0)
+	watchdog.timeout.connect(func() -> void:
+		push_error("FAIL: coach watchdog, the test did not finish")
+		quit(1))
+	call_deferred("_run")
 
-func _settings()->Dictionary:
-    if not FileAccess.file_exists(SETTINGS):return {}
-    var file:=FileAccess.open(SETTINGS,FileAccess.READ)
-    if file==null:return {}
-    var parser:=JSON.new()
-    if parser.parse(file.get_as_text())!=OK:return {}
-    if typeof(parser.data)!=TYPE_DICTIONARY:return {}
-    return parser.data
 
-func _open_app(packed:PackedScene)->Node:
-    var app=packed.instantiate()
-    root.add_child(app)
-    return app
+func _clean() -> void:
+	for file in DirAccess.get_files_at("user://"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + file))
+	DailyBoard.clear_all()
+	Daily.clear_all()
+	Milestones.clear_all()
+	HintLog.clear_all()
 
-func _run()->void:
-    _clear_saves()
-    var packed:PackedScene=load("res://scenes/main.tscn")
-    expect(packed!=null,"project scene loads")
-    if packed==null:
-        quit(1)
-        return
-    var app=_open_app(packed)
-    await process_frame
-    expect(app.state["level"]==0,"fresh launch opens board 1")
-    expect(app.guidance.text.contains(FIRST),"fresh launch shows the first-step coach")
-    var answer:Array=Factory.reference_solution(0)
-    app._choose(int(answer[0]))
-    expect(app.guidance.text.contains(CHANGED),"first placed card shows the changed-letter coach")
-    app._undo()
-    expect(app.guidance.text.contains(STUCK),"undo in step 1 shows the stuck coach")
-    app._restart()
-    for step in answer:
-        app._choose(int(step))
-    expect(Rules.complete(app.level,app.state["entries"]),"board 1 solved through player controls")
-    expect(not app.guidance.text.contains(STUCK) and not app.guidance.text.contains("Keep climbing"),
-        "solved board 1 shows no coach line")
-    expect(app.coach_done,"solving board 1 finishes the coach")
-    expect(_settings().get("coach_done",false)==true,"coach_done is saved to settings")
-    app.queue_free()
-    await process_frame
 
-    app=_open_app(packed)
-    await process_frame
-    app._restart()
-    expect(app.coach_done,"coach stays finished after reopening")
-    expect(not app.guidance.text.contains(FIRST) and not app.guidance.text.contains(STUCK),
-        "reopened board 1 shows no coach line even after Restart")
-    app.queue_free()
-    await process_frame
+func _write_settings(data: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://"))
+	var file := FileAccess.open(SETTINGS, FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
 
-    _remove(Progress.FILE_PATH)
-    _remove(SETTINGS)
-    DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://"))
-    var file:=FileAccess.open(SETTINGS,FileAccess.WRITE)
-    file.store_string(JSON.stringify({"reduced_motion":true}))
-    file.close()
-    app=_open_app(packed)
-    await process_frame
-    expect(app.guidance.text.contains(FIRST),"old settings format (no coach_done) still shows the coach")
-    expect(app.motion.reduced_motion,"old settings format keeps reduced motion on")
-    app.queue_free()
-    await process_frame
 
-    _remove(Progress.FILE_PATH)
-    _remove(SETTINGS)
-    file=FileAccess.open(SETTINGS,FileAccess.WRITE)
-    file.store_string(JSON.stringify({"coach_done":true}))
-    file.close()
-    app=_open_app(packed)
-    await process_frame
-    expect(not app.guidance.text.contains(FIRST),"settings with coach_done hides the coach")
-    app.queue_free()
-    await process_frame
+func _settings() -> Dictionary:
+	if not FileAccess.file_exists(SETTINGS):
+		return {}
+	var parser := JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(SETTINGS)) != OK or typeof(parser.data) != TYPE_DICTIONARY:
+		return {}
+	return parser.data
 
-    _remove(Progress.FILE_PATH)
-    _remove(SETTINGS)
-    app=_open_app(packed)
-    await process_frame
-    app._enter_daily()
-    await process_frame
-    expect(not app.guidance.text.contains(FIRST) and not app.guidance.text.contains(STUCK),
-        "daily board shows no coach line")
-    app.queue_free()
-    await process_frame
 
-    _clear_saves()
-    print("Coach: %d checks, %d failures"%[checks,failures])
-    quit(0 if failures==0 else 1)
+func _open() -> Node:
+	var app = load("res://scenes/main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	return app
+
+
+func _close(app: Node) -> void:
+	app.queue_free()
+	await process_frame
+
+
+func _guide_text(line: String) -> bool:
+	return line == TAP or line == TURN or line == CLIMB or line == MID
+
+
+func _run() -> void:
+	_clean()
+	var app = await _open()
+	expect(app.state["level"] == 0, "a fresh launch opens ladder 1")
+	expect(app.status_label.text == TAP, "a fresh launch shows the first guide line (got %s)" % app.status_label.text)
+
+	app.select(0)
+	expect(app.status_label.text == TURN, "after a letter is chosen the wheel line shows (got %s)" % app.status_label.text)
+	app.wheel.choose(LetterWheel.LETTERS.find("W"))
+	expect(app.status_label.text == CLIMB, "after a changed letter the Climb line shows (got %s)" % app.status_label.text)
+	app.undo_button.pressed.emit()
+	expect(app.status_label.text == TAP, "Undo drops the letter being tried and shows the first line again")
+
+	var route: Array = Factory.reference_solution(0)
+	for word in route:
+		app.qa_climb(word)
+	expect(Rules.complete(app.level, app.state["path"]), "ladder 1 is solved through the moves")
+	expect(app.status_label.text == "", "the solved ladder shows no guide line (got %s)" % app.status_label.text)
+	expect(app.coach_done, "the first win finishes the guide")
+	expect(_settings().get("wheel_coach_done", false) == true, "wheel_coach_done is saved to settings")
+	await _close(app)
+
+	# Reopened after the win: no guide, even after Start again.
+	app = await _open()
+	expect(app.coach_done, "the guide stays finished after reopening")
+	expect(not _guide_text(app.status_label.text), "reopened ladder 1 shows no guide line (got %s)" % app.status_label.text)
+	app.sheets.restart_button.pressed.emit()
+	expect(not _guide_text(app.status_label.text) and app.status_label.text == "", "no guide line after Start again either")
+	await _close(app)
+
+	# An old 1.0 settings file (coach_done) still shows the guide once.
+	_clean()
+	_write_settings({"reduced_motion": true})
+	app = await _open()
+	expect(app.status_label.text == TAP, "old settings without wheel_coach_done still show the guide")
+	expect(app.motion.reduced_motion, "old settings keep reduced motion on")
+	await _close(app)
+
+	_clean()
+	_write_settings({"coach_done": true})
+	app = await _open()
+	expect(app.status_label.text == TAP, "a 1.0 coach_done flag does not hide the guide")
+	await _close(app)
+
+	# Today's board after the first win shows no guide.
+	_clean()
+	_write_settings({"reduced_motion": false, "wheel_coach_done": true})
+	app = await _open()
+	app.sheets.daily_button.pressed.emit()
+	await process_frame
+	expect(app.status_label.text == "", "Today's board after the first win shows no guide (got %s)" % app.status_label.text)
+	await _close(app)
+
+	_clean()
+	print("coach checks=%d failures=%d" % [checks, failures])
+	quit(1 if failures > 0 else 0)

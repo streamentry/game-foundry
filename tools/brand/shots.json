@@ -311,24 +311,36 @@
  ],
  "word-ladder-lane": [
   [
-   "mid",
-   "Change one letter at a time"
+   "shop-try",
+   "Change one letter, make a word"
   ],
   [
-   "hint",
-   "Hints point before they tell"
+   "shop-long",
+   "Climb rung by rung"
   ],
   [
-   "solved",
-   "Climb from SORE to ROBE"
+   "solved-long",
+   "Evening falls at the goal"
   ],
   [
-   "daily",
-   "A fresh board every day"
+   "map",
+   "200 ladders up the lane"
   ],
   [
-   "settings",
-   "Larger text. No timer. No ads."
+   "hint-first",
+   "Hints that point before they tell"
+  ],
+  [
+   "shop-free",
+   "Any route that fits counts"
+  ],
+  [
+   "help",
+   "Every mark explained"
+  ],
+  [
+   "large",
+   "Larger text for easy reading"
   ]
  ],
  "word-search-shores": [
