@@ -1,0 +1,13 @@
+{
+  "apple": {
+    "name": "Rain Garden",
+    "subtitle": "Draw Water Puzzle",
+    "description": "Connect rain springs to flowers through dew gates.",
+    "keywords": "draw,water,puzzle,offline"
+  },
+  "google_play": {
+    "title": "Rain Garden",
+    "short_description": "Connect rain springs to flowers through dew gates.",
+    "full_description": "Connect rain springs to flowers through dew gates. Play 24 stages with undo and hints."
+  }
+}

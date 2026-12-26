@@ -1,0 +1,13 @@
+{
+  "apple": {
+    "name": "Stone Passage",
+    "subtitle": "Rolling Block Puzzle",
+    "description": "Roll a stone across fragile paths and bridges to stand on the shrine.",
+    "keywords": "rolling,block,puzzle,offline"
+  },
+  "google_play": {
+    "title": "Stone Passage",
+    "short_description": "Roll a stone across fragile paths and bridges to stand on the shrine.",
+    "full_description": "Roll a stone across fragile paths and bridges to stand on the shrine. Play 24 stages with undo and hints."
+  }
+}
