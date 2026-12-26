@@ -55,3 +55,17 @@ Phones, tablets, simulators, Android, VoiceOver and TalkBack, airplane mode, pla
 The suite was then also run the way CI does it: 25 of 25.
 
 Fixed in [streamentry/game-foundry#622](https://github.com/streamentry/game-foundry/pull/622), merged as 614360273 with 39 of 39 checks green, read before the merge. The first signed build then showed that the iPhone privacy manifest did not name coarse location, which our policy declares; the preset and `test_release_config` were corrected and both packages built again.
+[streamentry/game-foundry#623](https://github.com/streamentry/game-foundry/pull/623), merged as 8ebd96a9c with 38 of 38 green. Main's own runs on 8ebd96a9c are green too, after one rerun: a Daily Fill-In job hung on its runner for over half an hour. On 614360273 a Sliding Tiles step ran into its time limit once.
+
+## Store (2026-12-27)
+- **Build:** signed 1.1.0 (2), IPA and AAB, from 8ebd96a9c. Read back from the packages: bundle ID, version, signatures, privacy manifest (Product Interaction, Device ID, Coarse Location; analytics; not linked; no tracking), no tests or tools inside. Run from the package's own data: 40 of 40 endings solved, 39 languages. Not run on a phone.
+- **Google Play: 1.1.0 (2) sent for review at about 04:45 (UTC+7), not approved, not live.** It replaces 1.0.0 (1) in the first review that has been open since 2026-12-25 (app 4973973579983077810): full rollout, 177 countries and the rest of the world, 87 listings, eight pictures, new header, managed publishing off. Data safety was read again: approximate location, app interactions, device or other IDs, encrypted, not shared; it matches the build. The other answers of 2026-12-25 were not opened again.
+- **App Store: ready, not submitted.** Build 2 is VALID and attached to version 1.1.0; 50 locales; eight pictures in the 6.9 inch set; review notes; automatic release. **Blocked by a sign-in:** App Privacy was declared "Data Not Collected" for 1.0.0, and this is the first iPhone build of the game with usage statistics. The browser pane was signed out at 02:04, 03:15 and 04:45. 1.0.0 stays live.
+- **Web page:** runlumi.app/games/chess-puzzles-table shows the new game. Worker version 3a71ccc0-cbcc-4ea3-8f39-4b9a0db8a744, IndexNow 200 for 18 URLs.
+
+## For the next run
+1. **One sign-in to App Store Connect now frees nine games.** App Privacy, then submit: Chess Puzzles Table, Word Ladder Lane, TriPeaks Table, Canasta Table, Pinochle Parlor; publish App Privacy and submit: Long Acre; create the records of Persimmon Go, Hopstitch and Millpond.
+2. Canasta Table on Google Play still has 1.0.0 (code 1), which can stop on the computer's turn. The 1.1.0 bundle was not found in the store folder: build it again from main and replace code 1. Its Data safety answers were not read.
+3. Thermometer Studio and Vowel Garden have a Play record in draft since 2026-12-11 and 12; only forms are missing.
+4. Read the merge rule literally: look at the checks, then merge, in two steps.
+5. Ranks 2 and 3 of the queue are next: Mexican Train Dominoes and All Fives inside Dominoes Table.
