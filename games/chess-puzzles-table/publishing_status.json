@@ -4,32 +4,32 @@
   "bundle_id": "com.streamentry.chesspuzzlestable",
   "version": "1.1.0",
   "build": "2",
-  "commit": "pending",
-  "stage": "draft",
+  "commit": "8ebd96a9c",
+  "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2026-12-27T03:10:00+07:00",
+  "updated_at": "2026-12-27T04:55:00+07:00",
   "stores": {
     "app_store": {
       "status": "live",
       "published": true,
       "store_id": "6846772157",
-      "reason_code": null,
-      "reason": "1.0.0 (1) is live (API, 2026-12-27). 1.1.0 (2) is not built yet.",
-      "next_action": "Build 1.1.0 (2) after the merge and upload it.",
-      "owner_action_required": false,
+      "reason_code": "owner_action",
+      "reason": "1.0.0 (1) is live. 1.1.0 (2) from 8ebd96a9c is uploaded, VALID and attached: 50 locales, eight pictures, review notes, automatic release. Not submitted: App Privacy could not be read without a sign-in and was declared Data Not Collected for 1.0.0, which is false for this first iPhone build with usage statistics. Not checked: phones, players, native review of translations.",
+      "next_action": "Owner: sign in to App Store Connect and set App Privacy (Product Interaction, Device ID, Coarse Location; analytics; not linked; no tracking). Then run asc_submit.py with STORE_VERSION=1.1.0.",
+      "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-27T02:06:00+07:00"
+      "checked_at": "2026-12-27T04:50:00+07:00"
     },
     "google_play": {
       "status": "in_review",
       "published": false,
       "store_id": "com.streamentry.chesspuzzlestable",
       "reason_code": null,
-      "reason": "First release 1.0.0 (1) in review since 2026-12-25 (Publishing overview, 2026-12-27). Data safety already names approximate location, app interactions and device or other IDs.",
-      "next_action": "Replace it with 1.1.0 (2) after the merge.",
+      "reason": "1.1.0 (2) from 8ebd96a9c replaced 1.0.0 (1) in the first review: full rollout, 177 countries and the rest of the world, 87 listings, eight pictures, new header, managed publishing off. The other answers of 2026-12-25 were left as they were; Data safety was read again and matches the build. Not approved, not live.",
+      "next_action": "Wait for Google (up to 7 days or more).",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-27T02:20:00+07:00"
+      "checked_at": "2026-12-27T04:50:00+07:00"
     }
   }
 }
