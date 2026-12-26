@@ -50,7 +50,7 @@ func _initialize() -> void:
     check(points_sum_bad == 0, "line point values sum to meld points (%d bad)" % points_sum_bad)
     check(long_lines == 0, "meld lines longer than 40 characters: %d" % long_lines)
     var jd: Array = R.meld([14, 40], 0)["lines"]
-    check(jd.size() > 0 and "J♦" in str(jd[0]), "pinochle line names J♦")
+    check(jd.size() > 0 and "J diamonds" in str(jd[0]), "pinochle line names J diamonds")
     var royal: Array = R.meld([4, 6], 0)["lines"]
     check(royal.size() > 0 and "Royal" in str(royal[0]), "royal marriage line says Royal")
     print("Failures: ",failures)

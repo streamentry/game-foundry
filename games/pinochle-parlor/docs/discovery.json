@@ -2,29 +2,30 @@
   "schema_version": 1,
   "game_slug": "pinochle-parlor",
   "stage": "draft",
-  "player_job": "Play two-hand pinochle against a patient host with melds found and explained, legal cards ringed in brass, and 24 tricks played offline with no ads or stakes.",
-  "distinctness": "Our standalone art-deco two-hand pinochle card room; differs from Cribbage Table and Bridge Isles. Explains opening melds in plain words, offers a one-card Suggest button with reasoning, tracks remaining aces/tens/trumps, and supports four-color suits; no real money or wagering.",
-  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'pinochle card game' in the iTunes Search API, stop investing in this intent and revisit.",
+  "player_job": "Play partnership pinochle with bidding, alone and offline, with a computer partner, and learn what a hand is worth; or a quieter game for two.",
+  "distinctness": "Partnership and two-hand pinochle in one art-deco room. A bid bar shows how close the bidders are; Hint names a bid and explains the sum behind it; no ads. Differs from our Euchre, Spades and Hearts tables by melds and a points auction.",
+  "stop_test": "60 days after 1.1.0 is live on iOS: stop investing if the app is outside the top 15 for 'pinochle offline' in the U.S. iTunes Search API, or has fewer than 30 first downloads in the period.",
   "intents": [
     {
       "platform": "apple",
       "market": "US",
       "locale": "en-US",
-      "primary_query": "pinochle card game",
+      "primary_query": "pinochle offline",
       "secondary_queries": [
-        "two hand pinochle offline",
-        "pinochle melds practice",
-        "double deck trick taking"
+        "pinochle card game",
+        "pinochle no ads",
+        "single deck pinochle",
+        "pinochle for two"
       ],
       "evidence": {
-        "status": "unknown",
-        "source": "",
-        "observed_on": "",
-        "metric": "",
-        "value": null,
-        "coverage": "",
-        "competitor_audit": "",
-        "gap": ""
+        "status": "observed",
+        "source": "https://itunes.apple.com/search?term=pinochle+offline&entity=software&country=us&limit=200",
+        "observed_on": "2026-12-27",
+        "metric": "position of our app in the U.S. search API",
+        "value": 28,
+        "coverage": "one read, 89 results; the API approximates App Store order",
+        "competitor_audit": "docs/research/aso-daily/20261227.md",
+        "gap": "No search volume; leaders hold 15,000 to 27,000 U.S. ratings"
       },
       "metadata_file": "games/pinochle-parlor/docs/store/en-US.json",
       "native_review": {
@@ -37,20 +38,22 @@
       "platform": "google_play",
       "market": "US",
       "locale": "en-US",
-      "primary_query": "pinochle card game",
+      "primary_query": "pinochle offline",
       "secondary_queries": [
-        "two hand pinochle offline",
-        "pinochle melds practice"
+        "pinochle card game",
+        "pinochle no ads",
+        "single deck pinochle",
+        "pinochle for two"
       ],
       "evidence": {
-        "status": "unknown",
-        "source": "",
-        "observed_on": "",
-        "metric": "",
-        "value": null,
-        "coverage": "",
-        "competitor_audit": "",
-        "gap": ""
+        "status": "observed",
+        "source": "https://play.google.com/store/search?q=pinochle%20offline&c=apps&hl=en_US&gl=US",
+        "observed_on": "2026-12-27",
+        "metric": "our app among the 18 apps shown",
+        "value": 0,
+        "coverage": "one read, signed-in browser",
+        "competitor_audit": "docs/research/aso-daily/20261227.md",
+        "gap": "Another developer uses the name Pinochle Parlor: Card Game"
       },
       "metadata_file": "games/pinochle-parlor/docs/store/en-US.json",
       "native_review": {
