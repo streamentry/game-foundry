@@ -1,0 +1,35 @@
+{
+  "product": "TriPeaks Table",
+  "type": "game",
+  "bundle_id": "com.streamentry.tripeakstable",
+  "version": "1.1.0",
+  "build": "2",
+  "commit": "e81d5cf20",
+  "stage": "submitted",
+  "demand_validated": false,
+  "updated_at": "2026-12-26T19:35:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "not_submitted",
+      "published": false,
+      "store_id": "6846724131",
+      "reason_code": "owner_action",
+      "reason": "1.1.0 (2) is uploaded, attached and complete, but not submitted: App Privacy says that no data is collected, which is false for this build, and changing it needs a sign-in to App Store Connect. 1.0.0 (1) is live. Not checked: a real device, players, native review of translations.",
+      "next_action": "Sign in to App Store Connect, set App Privacy to coarse location, device ID and product interaction (analytics, not linked, no tracking), then submit 1.1.0.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": "2026-12-26T19:33:00+07:00"
+    },
+    "google_play": {
+      "status": "in_review",
+      "published": false,
+      "store_id": "com.streamentry.tripeakstable",
+      "reason_code": null,
+      "reason": "1.1.0 (code 2) is in the review queue on the production track with 87 listings and corrected Data safety answers. 1.0.0 (code 1) is live.",
+      "next_action": "Read Google's answer.",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2026-12-26T19:33:00+07:00"
+    }
+  }
+}
