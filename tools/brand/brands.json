@@ -731,5 +731,24 @@
       "path": "games/millpond/fonts/Manrope-Variable.ttf",
       "weight": 600
     }
+  },
+  "persimmon-go": {
+    "name": "Persimmon Go",
+    "tagline": "The board game Go, one breath at a time",
+    "icon": "icon-v1.png",
+    "bg": "#2A1D2E",
+    "bg2": "#4A2A3A",
+    "ink": "#FBF5EA",
+    "muted": "#E3CFC4",
+    "accent": "#F08A4B",
+    "photo": "store/assets/persimmon-go/concepts/header-v1.png",
+    "display": {
+      "path": "games/persimmon-go/fonts/Literata-Variable.ttf",
+      "weight": 700
+    },
+    "text": {
+      "path": "games/persimmon-go/fonts/Commissioner-Variable.ttf",
+      "weight": 600
+    }
   }
 }

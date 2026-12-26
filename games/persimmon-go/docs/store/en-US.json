@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "game_slug": "persimmon-go",
+ "source_commit": "",
+ "source_note": "Drafted from the current build and DESIGN.md; describes only implemented behavior.",
+ "status": "draft — owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Persimmon Go: 9x9 Board Game",
+  "subtitle": "Learn Go offline, no ads",
+  "promotional_text": "A first opponent a beginner can beat, and 60 small positions that show you why on the board when a move does not work.",
+  "description": "Go on a small board, for people who are curious about it or played long ago. Put a stone on a crossing, surround the other side's stones to take them, and hold more of the board at the end.\n\nStones breathe. The empty points next to a group are its breaths. Tap once and a see-through stone shows how many breaths it will have and what it would take. Tap again to place it. A group down to its last breath is marked. A tap that cannot be played says why.\n\nStart with a capture. The first of 60 small positions takes one tap to see and one to play. Six chapters follow: first steps, two moves, save, three moves, two eyes and one eye. In each, one first move works. If yours does not, the other side shows you why on the board; tap Undo and look again.\n\nPlay whole games against three neighbours. Nell is a beginner and makes a beginner's mistakes. Otis is steadier. Ines looks further ahead. Take a head start of two, three or four stones, or pass one phone between two people.\n\nThe end is explained too. When both sides pass, stones that cannot be saved are crossed out; tap a group if you disagree, or play on. Then the board fills in point by point and shows both totals.\n\nHint shows a move and says why. Undo takes back your last move and the reply. Close the app and your game is still there.\n\nPlays offline, with no ads, no timer, no purchases and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages; the translations are machine drafts.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "keywords": "baduk,weiqi,igo,tsumego,stones,strategy,beginner,puzzle,two player,no wifi,capture,classic,hint",
+  "release_notes": "First release.",
+  "support_url": "https://runlumi.app/games/persimmon-go/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "subcategory": "GAMES_BOARD",
+  "review_items": {
+   "purpose": "Persimmon Go is an original offline 9x9 Go (Baduk, Weiqi) game for one player against the computer or two people on one phone, with 60 original small positions, each checked to have exactly one first move that works, and no ads, purchases or sign-in.",
+   "setup": "no account, login, sample file or configuration. The first launch opens on a small position: tap the marked breath, then tap it again to take the white stone. Menu starts a whole game.",
+   "material": "not applicable. Traditional public-domain board game. No real money, wagering, prizes or purchases. All art, positions and text are original to this app; sounds are CC0 and fonts are SIL OFL."
+  }
+ },
+ "google_play": {
+  "title": "Persimmon Go: 9x9 Board Game",
+  "short_description": "Learn Go on a small board, offline. See every stone's breaths. No ads, no timer.",
+  "full_description": "Go on a small board, for people who are curious about it or played long ago. Put a stone on a crossing, surround the other side's stones to take them, and hold more of the board at the end.\n\nStones breathe. The empty points next to a group are its breaths. Tap once and a see-through stone shows how many breaths it will have and what it would take. Tap again to place it. A group down to its last breath is marked. A tap that cannot be played says why.\n\nStart with a capture. The first of 60 small positions takes one tap to see and one to play. Six chapters follow: first steps, two moves, save, three moves, two eyes and one eye. In each, one first move works. If yours does not, the other side shows you why on the board; tap Undo and look again.\n\nPlay whole games against three neighbours. Nell is a beginner and makes a beginner's mistakes. Otis is steadier. Ines looks further ahead. Take a head start of two, three or four stones, or pass one phone between two people.\n\nThe end is explained too. When both sides pass, stones that cannot be saved are crossed out; tap a group if you disagree, or play on. Then the board fills in point by point and shows both totals.\n\nHint shows a move and says why. Undo takes back your last move and the reply. Close the app and your game is still there.\n\nPlays offline, with no ads, no timer, no purchases and no account. Larger text, high contrast and a dusk look are built in. Menus and help are in 37 languages; the translations are machine drafts.\n\nYour game stays on your device. Anonymous usage statistics can be switched off in the menu.",
+  "support_url": "https://runlumi.app/games/persimmon-go/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.persimmongo",
+  "package_id": "com.streamentry.persimmongo",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "4+ / Everyone (no objectionable content; no simulated gambling)",
+  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+  "category": "Games › Board (primary), Games › Strategy (secondary)",
+  "automatic_release": "AFTER_APPROVAL",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'go board game'; rival listings and reviews read 2026-12-26; no search volume (unknown); demand not validated",
+ "english_review": "not yet reviewed by the account owner"
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "game_slug": "persimmon-go",
+  "stage": "draft",
+  "player_job": "Learn Go and play whole 9x9 games alone or with someone on the same phone, offline, against a first opponent a beginner can beat, with no ads, timer or account.",
+  "distinctness": "Our only game with these rules: surrounding and taking stones and counting area on a 9x9 board. Closest siblings are Reversi Table (flipping discs) and Millpond (mills on three squares). First launch is a capture, not an empty board; breaths are drawn before a stone is placed; wrong answers are answered on the board. Original persimmon-lacquer art. Risk: Apple may still see many board games from one account as similar (4.3(a) rejections on 2026-12-16).",
+  "stop_test": "If 60 days after going live the listing has fewer than 50 first downloads, do not expand it; fold it into a future board-game suite.",
+  "intents": [
+    {
+      "platform": "apple",
+      "market": "US",
+      "locale": "en-US",
+      "primary_query": "go board game",
+      "secondary_queries": [
+        "go game offline",
+        "baduk"
+      ],
+      "evidence": {
+        "status": "unknown",
+        "source": "iTunes Search API (US) and Apple public customer review feed: ids 1472684271, 1465746992, 892041876, 834841918, 490753989, 6444382651",
+        "observed_on": "2026-12-26",
+        "metric": "search order and rating counts: BadukPop 7,259 at 4.81; SmartGo 2,034 at 4.79; Tsumego Pro 1,787 at 4.5; GoQuest 574 at 4.66; (TM) Go 531 at 4.46; Little Go 122 at 3.34. No search volume, no download figure",
+        "value": null,
+        "coverage": "US App Store, English. API result order approximates store search. Nothing installed or played; Google Play not observed",
+        "competitor_audit": "180 low reviews (1 to 3 stars) among 638 read. Recurring: the weakest computer level is too hard for a newcomer (SmartGo, Little Go), wrong answers are not explained (BadukPop, Tsumego Pro), passing and ending are unclear (Little Go), ads (GoQuest), one BadukPop reviewer says it needs internet on a plane.",
+        "gap": "Hypothesis, untested: a beatable first opponent and a head start, replies shown on the board for wrong answers, breaths shown before a stone is placed, passing and counting taught by doing. Behind: strength of the computer, 13x13 and 19x19, online play, ratings, any player evidence."
+      },
+      "metadata_file": "games/persimmon-go/docs/store/en-US.json",
+      "native_review": {
+        "reviewer": "",
+        "date": "",
+        "evidence": ""
+      }
+    }
+  ],
+  "claim_trace": [
+    {
+      "claim": "A stone's breaths and what it takes are shown before it is placed",
+      "build_evidence": "scripts/game_flow.gd tap; scripts/board_art.gd _ghost",
+      "test_evidence": "tests/test_scene.gd; tests/test_rules.gd check_preview"
+    },
+    {
+      "claim": "60 small positions, in each one first move works",
+      "build_evidence": "scripts/problems.gd",
+      "test_evidence": "tools/verify_problems.py (60 of 60); tests/test_problems.gd"
+    },
+    {
+      "claim": "A first move that does not work is answered on the board",
+      "build_evidence": "scripts/position_play.gd _answer",
+      "test_evidence": "tests/test_position_play.gd; tests/test_regressions.gd _true_sentences"
+    },
+    {
+      "claim": "Nell makes a beginner's mistakes, Otis is steadier, Ines looks further ahead",
+      "build_evidence": "scripts/ai.gd",
+      "test_evidence": "tests/test_ai.gd (Otis beat Nell 99 of 100), tests/test_ai_b.gd (Ines beat Otis 28 of 30)"
+    },
+    {
+      "claim": "Stones that cannot be saved are crossed out and can be changed",
+      "build_evidence": "scripts/count_flow.gd",
+      "test_evidence": "tests/test_ai.gd test_dead_stones; tests/test_regressions.gd _proposal_is_kept"
+    },
+    {
+      "claim": "Close the app and your game is still there",
+      "build_evidence": "scripts/save.gd",
+      "test_evidence": "tests/test_scene.gd; tests/test_regressions.gd"
+    },
+    {
+      "claim": "Plays offline",
+      "build_evidence": "no network use except the optional usage statistics",
+      "test_evidence": "not tested in airplane mode on a device"
+    }
+  ],
+  "web": {
+    "canonical_url": "",
+    "status": "draft",
+    "reviewer": "",
+    "reviewed_on": "",
+    "evidence": ""
+  },
+  "measurement": {
+    "d7_min_percent": 15,
+    "min_cohort": 100,
+    "organic_installs_60d": 1000,
+    "review_date": "2027-03-31",
+    "attribution_limitations": "No demand volume observed. Listing ratings are not install data. The product's own stop rule is 50 first downloads in 60 days."
+  }
+}
