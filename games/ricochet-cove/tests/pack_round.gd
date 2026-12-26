@@ -10,6 +10,10 @@ func check(ok,label):
 		printerr("FAIL ",label)
 
 func run():
+	var path = ProjectSettings.get_setting("application/config/icon","")
+	var texture = ResourceLoader.load(path) if ResourceLoader.exists(path) else null
+	check(texture is Texture2D and texture.get_width()>0 and texture.get_height()>0,"packaged icon")
+	print("Packaged icon check: ",path)
 	var ui = load("res://main.tscn").instantiate()
 	ui.save_path = "user://round-check.dat"
 	DirAccess.remove_absolute(ui.save_path)
@@ -59,9 +63,12 @@ func run():
 			check(ui.g.result!="","dive end")
 	await process_frame
 	await process_frame
+	check(ui.won(),"packaged stage one victory")
 	print(ui.NAMES[mode]," / ",ui.g.result)
 	ui.tap(Vector2(195,ui.h/2+90))
-	check(ui.g.result=="","next round")
+	check(ui.g.result=="" and ui.g.level==2,"next round")
+	if errors==0:
+		print("Pack round passed")
 	ui.free()
 	DirAccess.remove_absolute("user://round-check.dat")
 	quit(int(errors>0))

@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Store text resources directly. No imported assets, secrets or editor cache.
+# Include only the configured icon and runtime resources, never the full editor cache.
 func _initialize():
 	var args = OS.get_cmdline_user_args()
 	if args.size()!=1 or not args[0].is_absolute_path():
@@ -19,6 +19,18 @@ func _initialize():
 		cfg.set_value("application","config/name",names[i])
 		cfg.set_value("application","cove/solo",i)
 		if cfg.save(temp)!=OK or pack.add_file("res://project.godot",temp)!=OK:
+			quit(1)
+			return
+		# A texture requires both the import remap and its compiled resource.
+		var remap = ProjectSettings.get_setting("application/config/icon", "") + ".import"
+		var icon = ConfigFile.new()
+		if icon.load(remap)!=OK:
+			printerr("Import the project before packing: ",remap)
+			quit(1)
+			return
+		var texture = icon.get_value("remap","path","")
+		if not texture.begins_with("res://.godot/imported/") or pack.add_file(remap,remap)!=OK or pack.add_file(texture,texture)!=OK:
+			printerr("Could not pack ",remap," and ",texture)
 			quit(1)
 			return
 		var files = ["main.tscn"]
