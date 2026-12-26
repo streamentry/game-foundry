@@ -8,7 +8,7 @@ Facts that apply to every game on this site:
 - Privacy: the games send anonymous usage statistics (opens, session length, a random install ID) to the publisher's own server; on by default, can be turned off in each game's Settings; no ads, no third-party analytics, not used for tracking, not sold or shared; raw events kept 90 days (https://runlumi.app/games/privacy/).
 - This website (not the games) counts page views with Cloudflare Web Analytics; see the privacy policy.
 - Progress and settings stay on the player's device.
-- Store availability checked 22 December 2026 for the US storefronts.
+- Store availability checked 26 December 2026 for the US storefronts.
 - Contact: hi@mosselora.com
 
 About the publisher and how the games are tested: https://runlumi.app/games/about/

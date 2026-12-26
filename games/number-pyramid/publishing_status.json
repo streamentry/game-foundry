@@ -2,34 +2,34 @@
   "product": "Number Pyramid: Sum Stack",
   "type": "game",
   "bundle_id": "com.streamentry.numberpyramid",
-  "version": "1.0.0",
-  "build": "4",
-  "commit": null,
+  "version": "1.1.0",
+  "build": "10",
+  "commit": "228c6b4b94a27b5f700064c8f602ad057adb52ec",
   "stage": "live",
   "demand_validated": false,
-  "updated_at": "2026-12-25T23:17:33+07:00",
+  "updated_at": "2026-12-26T12:15:00+07:00",
   "stores": {
     "app_store": {
-      "status": "rejected",
+      "status": "in_review",
       "published": false,
       "store_id": "6840300200",
-      "reason_code": "rejected",
-      "reason": "Guideline 4.3(a) Spam (2026-12-16): similar binary, metadata or concept to apps from other developers, with only minor differences. Apple adds that accounts that repeatedly submit such apps face removal from the Developer Program.",
-      "next_action": "1.1.0 (10) is prepared in the repo: not built, not uploaded, not submitted. Next: a signed build from the merge commit on main, the upload, the new listing and pictures, the App Privacy label, then the submission. The owner lifted the wait for Quiet Shot on 2026-12-25. Not checked: device or simulator run, player test, native review of translations.",
+      "reason_code": null,
+      "reason": "1.1.0 (10) is WAITING_FOR_REVIEW with automatic release. 1.0.0 was rejected under guideline 4.3(a) and was never live. Not checked: phones, tablets, simulators, Android devices, VoiceOver and TalkBack, airplane mode, players, native review of the translations.",
+      "next_action": "Read Apple's answer. After another 4.3(a) rejection stop and report to the owner.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-23T12:45:22+07:00"
+      "checked_at": "2026-12-26T12:02:00+07:00"
     },
     "google_play": {
       "status": "live",
       "published": true,
       "store_id": "com.streamentry.numberpyramid",
       "reason_code": null,
-      "reason": "Not checked in this run. The repo's public store snapshot (sites/puzzles/data/store_live.json) lists it as live.",
-      "next_action": "None recorded.",
+      "reason": "1.1.0 (code 10) is live in 178 countries; the public page was read on 2026-12-26. The Android icon is still the one that is live. Not checked: phones, tablets, simulators, Android devices, VoiceOver and TalkBack, airplane mode, players, native review of the translations.",
+      "next_action": "Owner: decide whether Android gets the new icon.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2026-12-26T12:32:00+07:00"
     }
   }
 }
