@@ -1,0 +1,34 @@
+RICOCHET COVE     /     THREE OFFLINE GAMES
+
+Unzip the folder. Use the standard Godot 4.8 desktop engine.
+https://godotengine.org/download/
+
+In a terminal in this folder run one of the following commands.
+Replace godot with the full path to your Godot executable if needed.
+
+godot --main-pack Tidewheel.pck
+godot --main-pack LanternQuarry.pck
+godot --main-pack PearlDiver.pck
+
+On macOS with Godot in Applications, for example:
+/Applications/Godot.app/Contents/MacOS/Godot --main-pack Tidewheel.pck
+
+TIDEWHEEL
+Switch to the inner orbit to launch through the striped gate.
+Tap the arena once during a flight to break nearby tiles and redirect.
+Pulse to buoy targets the nearest buoy. Light three in five launches.
+
+LANTERN QUARRY
+Tap a mirror to turn it. A stud marks a fixed mirror. Fire to light
+three lanterns in one shot. Hint identifies a mirror to change. Chalk
+reflects once and crumbles. The source sends the beam back.
+
+PEARL DIVER
+Tap the reef to aim. Dive and tap twice during flight to steer.
+Golden shells pay triple. More dives double the value but add drains.
+Bank before a drain takes your haul. The fourth safe dive banks it.
+Reach the displayed bank target in three runs.
+
+Click or tap ? for help. Space triggers the main action. Escape pauses.
+Use the stage number to replay an unlocked board. Progress is local to
+each game. These packs do not need a connection or an account.
