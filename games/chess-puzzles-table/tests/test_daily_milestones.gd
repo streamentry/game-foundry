@@ -160,8 +160,17 @@ func _scene_flow() -> void:
 	# Solving it records the day; the solved line gives the why.
 	scene.qa_solve()
 	expect(Daily.is_solved(Daily.today()), "solving the dated puzzle records the day")
-	var why: String = P.why(scene.sess.puzzle)
-	expect(scene.status.text.begins_with(scene.sess.note + " ") and scene.status.text.contains(why), "the solved line gives the why: %s" % scene.status.text)
+	# An ending says how it ended (its idea was the first move, many moves ago); the others say why it works.
+	var line_ok := func(text: String) -> bool:
+		if P.is_ending(scene.sess.puzzle):
+			return text.begins_with(scene.sess.note)
+		return text.begins_with(scene.sess.note + " ") and text.contains(P.why(scene.sess.puzzle))
+	expect(line_ok.call(scene.status.text), "the solved line gives the why: %s" % scene.status.text)
+	# The day decides which kind that was, so look at one of each on every day.
+	for id in ["m1-03", "m2-05", "fk-07", "kp-05", "kp-33"]:
+		scene.qa_open(id)
+		scene.qa_solve()
+		expect(scene.sess.phase == "solved" and line_ok.call(scene.status.text), "%s: the solved line: %s" % [id, scene.status.text])
 	expect(_words(scene.status.text) <= SOLVED_MAX, "the solved line is within %d words" % SOLVED_MAX)
 	expect(not scene.status.text.contains("boards solved"), "no badge line at one board")
 

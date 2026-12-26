@@ -29,6 +29,8 @@ func _run() -> void:
 	var opened: Array = []
 	scene.sheets.open_url = func(url: String) -> void:
 		opened.append(url)
+	var index_before: int = scene.index
+	var session_before: Dictionary = scene.sess.to_dict()
 	scene.sheets.open_menu()
 	await _settle(2)
 	var privacy := scene.sheet_layer.find_child("PrivacyButton", true, false) as Button
@@ -40,7 +42,7 @@ func _run() -> void:
 		support.pressed.emit()
 	expect(opened == ["https://runlumi.app/games/privacy/", "https://runlumi.app/games/chess-puzzles-table/"],
 		"the links open the privacy page and the support page (%s)" % str(opened))
-	expect(scene.index == 0 and scene.sess.phase == "play", "the puzzle is unchanged after the links")
+	expect(scene.index == index_before and scene.sess.to_dict() == session_before, "the puzzle is unchanged after the links")
 	scene.queue_free()
 	await _settle(2)
 	print("test_menu_links: %d checks, %d failures" % [checks, failures])
