@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: foundry20-native-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   native:
     strategy:
@@ -23,7 +23,7 @@ jobs:
     env:
       GODOT_VERSION: '4.7.2'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           sparse-checkout: |

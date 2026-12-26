@@ -62,25 +62,30 @@ func _ready():
 	reset(1)
 	load_progress()
 
+static func read_progress(path,game_id,limit):
+	var f=FileAccess.open(path,FileAccess.READ)
+	if f and f.get_length()>8 and f.get_length()<1000000:
+		var checksum=f.get_32()
+		var data=f.get_buffer(f.get_length()-4)
+		if hash(data)==checksum:
+			var v=bytes_to_var(data)
+			if v is Array and v.size()==10 and v[0]==game_id and v[1] in range(1,limit+1) and v[3] is Dictionary:
+				return v
+	return []
+
 func load_progress():
-	if FileAccess.file_exists(file):
-		var f=FileAccess.open(file,FileAccess.READ)
-		if f and f.get_length()>8 and f.get_length()<1000000:
-			var checksum=f.get_32()
-			var data=f.get_buffer(f.get_length()-4)
-			if hash(data)==checksum:
-				var v=bytes_to_var(data)
-				if v is Array and v.size()==10 and v[0]==slug and v[1] in range(1,total+1):
-					stage=v[1]
-					d=v[2]
-					wins=v[3]
-					silent=v[4]
-					large=v[5]
-					rng.state=v[6]
-					outcome=v[7]
-					sheet=v[8]
-					t=v[9]
-					resume_game()
+	var v=read_progress(file,slug,total)
+	if not v.is_empty():
+		stage=v[1]
+		d=v[2]
+		wins=v[3]
+		silent=v[4]
+		large=v[5]
+		rng.state=v[6]
+		outcome=v[7]
+		sheet=v[8]
+		t=v[9]
+		resume_game()
 
 func resize():
 	var area=Rect2(Vector2.ZERO,get_viewport_rect().size)
