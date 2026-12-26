@@ -87,14 +87,20 @@ func _run() -> void:
 		total += n
 	expect(total == 5 or (scene.alone_seat >= 0 and total == 5), "5 tricks were won")
 	expect(scene.coach_step == 3, "the coach finished during the first hand (%d)" % scene.coach_step)
-	# Illegal tap explains itself and plays nothing.
-	scene.next_hand()
-	scene._pump()
-	if scene.turn == 0 and scene.phase in ["call1", "call2"]:
-		if scene.stuck():
-			scene.name_suit((R.suit(scene.up) + 1) % 4)
-		else:
-			scene.pass_call()
+	# Illegal tap explains itself and plays nothing. The deals are fixed: in a rare one your partner goes
+	# alone, you sit out, and the hand is over before it can be saved half way.
+	for seed_no in range(200, 260):
+		scene.next_seed = seed_no
+		scene.next_hand()
+		scene._pump()
+		if scene.turn == 0 and scene.phase in ["call1", "call2"]:
+			if scene.stuck():
+				scene.name_suit((R.suit(scene.up) + 1) % 4)
+			else:
+				scene.pass_call()
+		if scene.phase == "play" and scene.turn == 0 and not scene.trick.is_empty():
+			break
+	expect(scene.phase == "play" and scene.turn == 0, "a hand is under way and it is your turn")
 	if scene.phase == "play" and scene.turn == 0 and not scene.trick.is_empty():
 		var bad: Array = scene.hands[0].filter(func(c: int) -> bool: return not c in R.legal(scene.hands[0], scene.trick, scene.trump))
 		if not bad.is_empty():
