@@ -54,9 +54,10 @@ func tap(p: int) -> void:
 func drag(p: int) -> void:
 	if not host.can_place() or p == host.ghost:
 		return
-	host.ghost = p
+	var why := R.why_not(host.st, p)
+	host.ghost = p if why == "" else -1
 	host.hint_point = -1
-	host.warn = ""
+	host.warn = Words.refusal(why) if why != "" else ""
 	host.note = ""
 	host.render()
 
@@ -105,9 +106,7 @@ func pass_turn() -> void:
 func undo() -> void:
 	if not host.can_undo():
 		return
-	var keep := _last_human_index() if not host.data["two"] else int(host.st["log"].size()) - 1
-	if keep < 0:
-		return
+	var keep := undo_keeps()
 	host.new_epoch()
 	var rebuilt: Dictionary = R.replay(int(host.st["head"]), (host.st["log"] as Array).slice(0, keep))
 	if rebuilt.is_empty():
@@ -122,13 +121,15 @@ func undo() -> void:
 		start_computer()
 
 
-## The index of the log entry that began the human's last turn, or -1.
-func _last_human_index() -> int:
+## How many log entries Undo keeps, or -1 when there is nothing of yours to take back. "Play on" is
+## not a move, and Undo never stops at a count that is already over.
+func undo_keeps() -> int:
 	var log: Array = host.st["log"]
 	var s: Dictionary = R.new_game(int(host.st["head"]))
 	var last := -1
 	for i in log.size():
-		if int(s["turn"]) == int(host.me):
+		var yours: bool = host.data["two"] or int(s["turn"]) == int(host.me)
+		if yours and not s["counting"] and int(log[i]) != R.PLAY_ON:
 			last = i
 		s = R.play(s, int(log[i]))
 	return last
@@ -137,7 +138,17 @@ func _last_human_index() -> int:
 func hint() -> void:
 	if not host.my_turn():
 		return
-	var h: Dictionary = AI.hint(host.st, computer.search, maxi(8, computer.playouts / 3))
+	host.ghost = -1
+	host.busy = "hint"
+	host.render()
+	computer.start_hint(host.epoch, host.st.duplicate(true), hinted)
+
+
+## The hint has been worked out, off the main thread.
+func hinted(mine: int, h: Dictionary) -> void:
+	if mine != host.epoch or not host.is_inside_tree():
+		return
+	host.busy = ""
 	host.hint_point = int(h["p"])
 	host.hint_h = h
 	host.hint_why = Words.hint_why(host, h)

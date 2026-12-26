@@ -37,6 +37,28 @@ func start(mine: int, snapshot: Dictionary, level: String, rng: RandomNumberGene
 		_thought.call_deferred(mine, found, started, worker))
 
 
+## Works out a hint for `snapshot` on the thread and hands it to `done(mine, hint)`.
+func start_hint(mine: int, snapshot: Dictionary, done: Callable) -> void:
+	var budget := maxi(8, playouts / 3)
+	if host.instant or not OS.has_feature("threads"):
+		done.call(mine, AI.hint(snapshot, search, budget))
+		return
+	search.cancel = false
+	var worker := Thread.new()
+	thread = worker
+	worker.start(func() -> void:
+		var found: Dictionary = AI.hint(snapshot, search, budget)
+		_hinted.call_deferred(mine, found, worker, done))
+
+
+func _hinted(mine: int, found: Dictionary, worker: Thread, done: Callable) -> void:
+	if mine != host.epoch or worker != thread:
+		return  # stop() has already joined this thread
+	worker.wait_to_finish()
+	thread = null
+	done.call(mine, found)
+
+
 func _thought(mine: int, found: int, started: int, worker: Thread) -> void:
 	if mine != host.epoch or worker != thread:
 		return  # the game was replaced; stop() has already joined this thread

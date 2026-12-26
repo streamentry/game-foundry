@@ -77,7 +77,7 @@ func refresh(pal: Dictionary) -> void:
 	palette = pal
 	var st: Dictionary = host.st
 	var scoring: bool = host.show_score()
-	var left := left_side(host.data["two"], host.me)
+	var left := left_side(host.data["two"], host.my_side())
 	for i in 2:
 		var taker: int = left if i == 0 else 1 - left
 		var entry: Dictionary = bowls[i]

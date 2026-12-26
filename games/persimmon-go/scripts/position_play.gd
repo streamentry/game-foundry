@@ -34,6 +34,8 @@ func open(i: int) -> void:
 	host.data["pos"] = i
 	host.data["pos_log"] = []
 	host.pos_index = i
+	host.position_solved = false
+	host.count.reset()
 	host.st = Problems.start(i)
 	host.clear_marks()
 	host.persist()
@@ -66,6 +68,9 @@ func commit(p: int) -> void:
 		return
 	if int(host.st["turn"]) == 1:
 		_answer(i, works)
+		if works and Problems.status(i, host.st) == "solved":  # the Save chapter: White's tries are over
+			_solved()
+			return
 	elif not works:
 		host.note = I18n.t("Undo takes it back.")
 	host.persist()
@@ -85,7 +90,12 @@ func _answer(i: int, works: bool) -> void:
 	host.data["pos_log"].append(reply)
 	if not works:
 		var why: Dictionary = Problems.why_failed(i, before, reply)
-		host.note = Words.why_failed(str(why["kind"]), int(why["breaths"]), Problems.chapter_of(i) in [2, 4])
+		var yours: bool = Problems.chapter_of(i) in [2, 4]
+		var gone: bool = next["board"][int(Problems.LIST[i]["mark"])] == R.EMPTY
+		var kind := str(why["kind"])
+		if kind == "taken" and yours and not gone:
+			kind = "dead"  # another stone was taken; the marked ones are still there, and lost
+		host.note = Words.why_failed(kind, int(why["breaths"]), yours)
 
 
 ## The move's stones are shown leaving the board; the board is redrawn from the new state.
@@ -119,6 +129,7 @@ func undo() -> void:
 	var keep := last - 1 if last % 2 == 1 else last
 	var i: int = host.pos_index
 	host.new_epoch()
+	host.position_solved = false
 	host.st = state_of(i, log.slice(0, keep))
 	host.data["pos_log"] = log.slice(0, keep)
 	host.clear_marks()
@@ -129,6 +140,7 @@ func undo() -> void:
 func hint() -> void:
 	var i: int = host.pos_index
 	if Problems.status(i, host.st) != "play":
+		host.refuse(I18n.t("This line is over. Undo takes it back."))
 		return
 	var p: int = Problems.hint(i, host.st)
 	if p < 0:
@@ -142,10 +154,11 @@ func hint() -> void:
 	host.render()
 
 
-## The next position not yet solved, or the shelf when all are done.
-func next_unsolved() -> int:
+## The first position after `from` that is not solved yet, going round, or -1 when all are done.
+func next_unsolved(from: int = -1) -> int:
 	var total: int = Problems.count()
-	for i in total:
+	for k in total:
+		var i := (from + 1 + k) % total
 		if not i in host.data["solved"]:
 			return i
 	return -1

@@ -19,7 +19,7 @@ const MAX_STEPS := 4000
 
 
 static func defaults() -> Dictionary:
-	return {"level": "gentle", "two": false, "head": 0, "me": 0, "game_no": 1, "log": [], "counted": false,
+	return {"level": "gentle", "two": false, "head": 0, "me": 0, "game_no": 1, "log": [], "proposed": false, "counted": false,
 		"dead": [], "mode": "position", "pos": 0, "pos_log": [], "solved": [], "one_tap": false, "breaths": true,
 		"reduced_motion": false, "look": "auto", "lang": "", "finished": 0, "two_played": 0, "records": {}}
 
@@ -53,14 +53,14 @@ static func clean(raw: Variant) -> Dictionary:
 	out["game_no"] = _whole(raw.get("game_no"), 1, 9999999, 1)
 	out["finished"] = _whole(raw.get("finished"), 0, 9999999, 0)
 	out["two_played"] = _whole(raw.get("two_played"), 0, 9999999, 0)
-	for k in ["two", "one_tap", "reduced_motion", "counted"]:
+	for k in ["two", "one_tap", "reduced_motion", "counted", "proposed"]:
 		out[k] = raw.get(k) is bool and raw[k]
 	out["breaths"] = raw["breaths"] if raw.get("breaths") is bool else true
 	out["look"] = raw["look"] if raw.get("look") is String and raw["look"] in Palette.LOOKS else "auto"
 	out["lang"] = raw["lang"] if raw.get("lang") is String and I18n.is_known(raw["lang"]) else ""
 	var total: int = Problems.count()
 	out["pos"] = _whole(raw.get("pos"), 0, maxi(total - 1, 0), 0)
-	out["mode"] = raw["mode"] if raw.get("mode") == "game" else "position"
+	out["mode"] = "game" if raw.get("mode") is String and raw["mode"] == "game" else "position"
 	out["solved"] = _solved(raw.get("solved"), total)
 	out["pos_log"] = _position_log(out["pos"], raw.get("pos_log"))
 	var moves: Variant = raw.get("log")

@@ -19,7 +19,7 @@ const MIN_SIDE := 6.0 * 40.0 + Board.PAD * 2.0  # six points of 40 pt, however s
 const MAX_SIDE := 8.0 * Board.MAX_UNIT + Board.PAD * 2.0
 const TITLE_PX := 28
 const TITLE_MIN_PX := 18
-const HEADER_FIXED := 52.0 + 76.0 + 8.0 * 2.0 + 2.0 * 14.0  # "?", Menu, gaps and insets
+const HEADER_GAPS := 8.0 * 2.0 + 2.0 * 14.0 + 2.0  # between the title, "?" and Menu, and the insets
 
 
 static func short(view_h: float) -> bool:
@@ -81,7 +81,7 @@ static func spare_height(host, view: Vector2, k: Dictionary, side: float) -> flo
 ## Shrinks the title (never below TITLE_MIN_PX) until it fits beside the "?" and Menu buttons.
 static func fit_title(host, width: float) -> void:
 	var text: String = host.title_label.text
-	var avail := width - HEADER_FIXED
+	var avail: float = width - HEADER_GAPS - host.help_btn.get_combined_minimum_size().x - host.menu_btn.get_combined_minimum_size().x
 	var px := TITLE_PX
 	while px > TITLE_MIN_PX and host.f_title.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, shown(px)).x > avail:
 		px -= 1

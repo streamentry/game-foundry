@@ -25,7 +25,7 @@ rank,priority,family,family_rank,game,proposed_format,compare_project,comparison
 24,Research,Word / logic,5,Suguru / Tectonic,New concept,,,suguru tectonic puzzle,,,Fill small regions with unique digits,"Equal digits may not touch, including diagonally.",IR-118
 25,Research,Card / board / dice,18,Peg Solitaire,New concept,,,peg solitaire offline,peg solitaire,8,Jump one peg at a time to leave a single survivor.,Offer a hint that still leaves a route to one peg.,IR-029
 26,Research,Word / logic,6,Mosaic Number Pictures,Existing game mode,nonogram-canvas,,mosaic logic puzzle,,,Reveal a pixel image using neighboring-cell counts,Combine Minesweeper-style clues with a picture reveal.,IR-119
-27,Research,Card / board / dice,19,9x9 Go / Baduk + Tsumego Trainer,New concept,,,go board game offline,,,Play on a compact board and solve life-and-death positions.,Bite-sized 9x9 games plus offline tsumego drills.,IR-024
+27,Research,Card / board / dice,19,9x9 Go / Baduk + Tsumego Trainer,New concept,persimmon-go,,go board game offline,,,Play on a compact board and solve life-and-death positions.,Bite-sized 9x9 games plus offline tsumego drills.,IR-024
 28,Research,Other,3,Large-Zone Color-by-Number,New concept,,,color by number offline,,,Fill outlined regions with their assigned colors.,Larger zones designed to reduce microscopic taps.,IR-048
 29,Research,Word / logic,7,Cryptic Crossword Coach,New concept,,,cryptic crossword trainer,,,Solve compact British cryptic crossword clues,Step-by-step parse hints teach clue structure.,IR-251
 30,Research,Card / board / dice,20,Oh Hell (Exact Bid),New concept,spades-table,,oh hell card game offline,,,Bid and win the exact number of tricks,Hand sizes shrink and grow across rounds.,IR-152

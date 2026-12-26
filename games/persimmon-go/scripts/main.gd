@@ -85,7 +85,7 @@ var show_breaths: bool:
 
 var counted: bool:
 	get:
-		return bool(data["counted"])
+		return bool(data["counted"]) and not in_position()  # a small position is never a counted game
 
 
 func _ready() -> void:
@@ -141,21 +141,21 @@ func _load_current() -> void:
 		if st.is_empty():
 			st = R.new_game(int(data["head"]))
 	position_solved = pos_index >= 0 and Problems.status(pos_index, st) == "solved"
-	dead = []
 	owners = []
+	dead = (data["dead"] as Array).duplicate() if pos_index < 0 and st["counting"] else []
 
 
 func _resume() -> void:
 	if in_position():
 		render()
 		return
-	if counted:
-		render()
-		sheets.show_result.call_deferred()
+	if st["counting"] and not counted and not bool(data["proposed"]):
+		count.begin()  # the app was closed before the proposal was ready
 		return
 	if st["counting"]:
-		dead = (data["dead"] as Array).duplicate()
 		count.resumed()
+		if counted:
+			sheets.show_result.call_deferred()
 		return
 	if computers_turn():
 		flow.start_computer()
@@ -198,6 +198,7 @@ func rebuild() -> void:
 	var was_computing := busy == "show"
 	if busy == "show":
 		busy = ""
+	count.cancel_fill()
 	if board != null:
 		board.stop()
 	_drop_children()
@@ -265,7 +266,12 @@ func opponent() -> String:
 func side_name(side: int) -> String:
 	if data["two"] and not in_position():
 		return I18n.t("Black") if side == 0 else I18n.t("White")
-	return I18n.t("You") if side == me else opponent()
+	return I18n.t("You") if side == my_side() else opponent()
+
+
+## Your colour: black in every small position, whatever you play in the game.
+func my_side() -> int:
+	return 0 if in_position() else me
 
 
 func stone_name(side: int) -> String:
@@ -303,7 +309,9 @@ func can_place() -> bool:
 
 
 func can_undo() -> bool:
-	return busy == "" and not count.running and not st["log"].is_empty()
+	if busy != "" or count.running or counted or st["log"].is_empty():
+		return false
+	return in_position() or flow.undo_keeps() >= 0
 
 
 func show_score() -> bool:
@@ -318,7 +326,7 @@ func winner() -> int:
 func bowl_number(side: int) -> String:
 	if show_score():
 		var t := count.shown_total(side)
-		return "%.1f" % t if fmod(t, 1.0) != 0.0 else "%d" % int(t)
+		return I18n.one_decimal(t) if fmod(t, 1.0) != 0.0 else "%d" % int(t)
 	return str(int(st["caps"][side]))
 
 
@@ -344,6 +352,9 @@ func tap_point(p: int) -> void:
 		return
 	if count.running:
 		count.skip()
+		return
+	if busy == "hint":
+		refuse(I18n.t("Looking for a good move."))
 		return
 	if busy == "count":
 		refuse(I18n.t("Looking for stones that cannot be saved."))
@@ -439,7 +450,8 @@ func on_mid() -> void:
 
 func on_last() -> void:
 	if counting_now():
-		count.count_now(_count_done)
+		if busy == "" and not count.running:
+			count.count_now(_count_done)
 	elif counted:
 		sheets.show_result()
 	elif in_position():
@@ -450,7 +462,7 @@ func on_last() -> void:
 
 ## "Play on": back to the board after the two passes, with the same side to move.
 func play_on() -> void:
-	if not counting_now():
+	if not counting_now() or count.running or busy != "":
 		return
 	st = R.play(st, R.PLAY_ON)
 	dead = []
@@ -540,23 +552,21 @@ func set_up(changes: Dictionary, sure: bool = false, refocus: String = "", keep_
 
 ## A game with moves that is not counted yet: changing it asks first.
 func in_play() -> bool:
-	return data["mode"] == "game" and not counted and not (data["log"] as Array).is_empty()
+	return not bool(data["counted"]) and not (data["log"] as Array).is_empty()
 
 
-## "Play Nell": from the small positions, the first game against Nell. A game in progress is kept.
+## The leaf button of the small positions: back to a game in progress, or a first game with Nell.
 func play_nell() -> void:
-	if (data["log"] as Array).is_empty() or counted:
+	if not in_play():
 		data["level"] = "gentle"
+		data["two"] = false
 		new_game()
 		return
 	new_epoch()
 	data["mode"] = "game"
-	pos_index = -1
 	_load_current()
 	persist()
-	render()
-	if computers_turn():
-		flow.start_computer()
+	_resume()
 
 
 ## The position opened from the shelf or the next one.
@@ -566,7 +576,7 @@ func open_position(i: int) -> void:
 
 
 func _next_position() -> void:
-	var i: int = pos_play.next_unsolved()
+	var i: int = pos_play.next_unsolved(pos_index)
 	if i < 0:
 		note = I18n.t("All sixty are solved. Choose one from the shelf.")
 		render()
@@ -583,7 +593,8 @@ func render() -> void:
 	tray.refresh(pal)
 	board.refresh()
 	_actions()
-	nell_btn.visible = first_steps_done() >= Palette.FIRST_STEPS_FOR_NELL
+	nell_btn.visible = in_position() and (in_play() or first_steps_done() >= Palette.FIRST_STEPS_FOR_NELL)
+	_label(nell_btn, I18n.t("Keep playing") if in_play() else I18n.t("Play Nell"))
 	# A longer sentence or a new button changes the page's height: the board takes what is left.
 	_fit_page()
 
@@ -601,7 +612,7 @@ func _actions() -> void:
 		_label(undo_btn, I18n.t("Undo"))
 		_label(mid_btn, I18n.t("Play on"))
 		_label(last_btn, I18n.t("Count"))
-		mid_btn.disabled = quiet
+		mid_btn.disabled = quiet or count.running
 		last_btn.disabled = quiet or count.running
 	elif counted:
 		_label(undo_btn, I18n.t("Undo"))

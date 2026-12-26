@@ -1,5 +1,5 @@
 extends Button
-## One of the 24 points. A real Button (focus, keyboard, screen reader) with a square target
+## One of the 81 points. A real Button (focus, keyboard, screen reader) with a square target
 ## around the point. The board draws the stone and every mark; this only draws its focus ring.
 
 var point := -1

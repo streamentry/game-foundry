@@ -85,16 +85,19 @@ You are black and move first. Six chapters of ten, any order, nothing locked. **
 | 5 | One eye | A closed corner or side: one move after which white's marked stones cannot be saved |
 - In 4 and 5 all play stays inside the marked region of at most 7 empty points; the walls are safe. Positions whose answer depends on a repeated position are not used.
 - **A wrong move is answered** by the reply that defeats it, shown on the board, and one sentence: "White steps out here and has three breaths." Undo takes it back. Nothing is counted against you.
-- Made by `tools/make_problems.py`, own seeded generator. None from a book, site or app. No two alike under the 8 symmetries.
+- **All 60 were proven again** by `tools/verify_problems.py`, a full-board search in C that shares no code with the generator or the game. There is no net among them: the solver that answers the player is too slow for nets.
+- Made by `tools/make_problems.py`, own seeded generator; chapters 2 and 3 were picked from its output for variety. None from a book, site or app. No two alike under the 8 symmetries.
 
 ## First 30 seconds
-First launch opens on First steps 1: one white stone with one breath left, the breath drawn. "White has one breath left. Take it." Two taps and the stone is taken: the first move of the game is a capture. After three first steps a button offers "Play Nell". No splash, no carousel.
+First launch opens on First steps 1: one white stone with one breath left, the breath drawn. "White has one breath left. Take it." Two taps and the stone is taken: the first move of the game is a capture. After three first steps a button offers "Play Nell"; with a game in progress it says "Keep playing" and goes back to it. No splash, no carousel.
 
 ## Placing a stone
 Tap once: a see-through stone with its breaths drawn and any stones it would take fading. Tap it again to place; tap elsewhere to move it. (Points are 41 pt apart on the narrowest phone, so a slip must cost nothing.) "One tap places" is a switch in the Menu. A refused point says why: taken, no breath, repeat, wait.
 
+Undo against the computer goes back to before your last move and its reply; it is over once a game is counted, so a game is recorded once. The proposal of stones that cannot be saved, and every change you make to it, is saved at once.
+
 ## Layout
-Small header (name or position number, "?", Menu). Board full width, no side margin. Tray: your bowl left, theirs right, the sentence between, at least two lines reserved. Actions: Undo, Hint, Pass. During the count: Play on, Count. During a position: Undo, Hint, Next. Nothing scrolls at 375x600, 375x667, 414x896; on wide or square windows the board is centred at the largest square.
+Small header (name or position number, "?", Menu). Board full width, no side margin. Tray: your bowl left, theirs right, the sentence between, at least two lines reserved. Actions: Undo, Hint, Pass. During the count: Undo, Play on, Count. During a position: Undo, Hint, Next. On tall phones the spare height goes round the title, round the tray and under the buttons. With Larger text in long languages the board gives way, to 36 pt a point at the least. Nothing scrolls at 375x600, 375x667, 414x896; on wide or square windows the board is centred at the largest square.
 
 ## Visual system
 - **Type.** Literata 700 for name, headings, numbers; Commissioner 500/700 for the rest. SIL OFL. No other game here pairs them. 16 px floor, 18 px running text.

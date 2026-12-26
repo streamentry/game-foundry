@@ -86,7 +86,7 @@ func _place() -> void:
 	unit = (minf(size.x, size.y) - PAD * 2.0) / 8.0
 	var span := unit * 8.0
 	origin = Vector2((size.x - span) / 2.0, (size.y - span) / 2.0).floor()
-	var target := unit * 0.8  # inside the lacquer margin, so no target passes the window edge
+	var target := minf(unit, PAD * 2.0)  # as large as the spacing; the margin keeps it on the board
 	for b in points:
 		b.size = Vector2(target, target)
 		b.position = at(b.point) - b.size / 2.0

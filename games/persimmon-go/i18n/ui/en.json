@@ -26,7 +26,7 @@
  "black stone": "black stone",
  "white stone": "white stone",
  "%s score": "%s score",
- "%s has taken %d stones.": "%s has taken %d stones.",
+ "%s has taken %d stones.": "%s, stones taken: %d.",
  "This game is counted. Play again from the menu.": "This game is counted. Play again from the menu.",
  "The last move is being shown.": "The last move is being shown.",
  "Wait: %s is thinking.": "Wait: %s is thinking.",
@@ -108,8 +108,8 @@
  "The marked stones stay alive.": "The marked stones stay alive.",
  "%s wins": "%s wins",
  "You win": "You win",
- "%d stones and %d surrounded": "%d stones and %d surrounded",
- "%d stones and %d surrounded, plus %s komi": "%d stones and %d surrounded, plus %s komi",
+ "%d stones and %d surrounded": "Stones: %d. Surrounded: %d.",
+ "%d stones and %d surrounded, plus %s komi": "Stones: %d. Surrounded: %d. For going second: %s.",
  "Area count. White has %s points for going second.": "Area count. White has %s points for going second.",
  "Black stone": "Black stone",
  "Small square on a stone: the last move": "Small square on a stone: the last move",
@@ -170,5 +170,10 @@
  "It leaves a group of the other side with one breath.": "It leaves a group of the other side with one breath.",
  "Nothing useful is left to play, so pass.": "Nothing useful is left to play, so pass.",
  "Looking ahead, the computer found nothing better.": "Looking ahead, the computer found nothing better.",
- "Try the dashed ring. Tap ? for the reason.": "Try the dashed ring. Tap ? for the reason."
+ "Try the dashed ring. Tap ? for the reason.": "Try the dashed ring. Tap ? for the reason.",
+ "One tap places": "One tap places",
+ "Show breaths": "Show breaths",
+ "Reduce motion": "Reduce motion",
+ "Remind me about an unfinished game": "Remind me about an unfinished game",
+ "Looking for a good move.": "Looking for a good move."
 }

@@ -22,6 +22,8 @@ const LANGS := [
 ## Han characters need an explicit family; Japanese, Chinese and Korean draw them
 ## differently, so the player's language picks the first family. PingFang is left out:
 ## Godot cannot read it on macOS or iOS.
+## Languages that write 6.5; all others here write 6,5.
+const DECIMAL_POINT := ["en", "es_MX", "he", "hi", "ja", "ko", "ms", "th", "zh", "ar"]
 const CJK_FAMILIES := {
 	"ja": ["Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP"],
 	"ko": ["Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR"],
@@ -42,6 +44,12 @@ static var _device_for := ""
 
 static func t(text: String) -> String:
 	return String(TranslationServer.translate(text))
+
+
+## A number with one decimal, with the decimal mark of the current language (6.5 or 6,5).
+static func one_decimal(x: float) -> String:
+	var text := "%.1f" % x
+	return text if TranslationServer.get_locale() in DECIMAL_POINT or TranslationServer.get_locale().get_slice("_", 0) in DECIMAL_POINT else text.replace(".", ",")
 
 
 ## Sets the game's language: a locale from LANGS, or "" for the device language.

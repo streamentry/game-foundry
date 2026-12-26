@@ -322,6 +322,11 @@ static func _region_empty(i: int, st: Dictionary) -> int:
 	return n
 
 
+## The points a two-eyes or one-eye position is played on; empty for the other chapters.
+static func region_of(i: int) -> Array:
+	return _region(i)
+
+
 static func _region(i: int) -> Array:
 	return LIST[i].get("region", [])
 

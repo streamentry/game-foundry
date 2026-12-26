@@ -87,7 +87,7 @@ static func _actions(host) -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 8)
 	var row := HFlowContainer.new()  # a long word in Larger text wraps to a second row
-	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("h_separation", 6)
 	row.add_theme_constant_override("v_separation", 8)
 	host.undo_btn = button(host, I18n.t("Undo"), I18n.t("Undo"), 60)
 	host.mid_btn = button(host, I18n.t("Hint"), I18n.t("Hint"), 60)
@@ -134,7 +134,7 @@ static func set_primary(host, b: Button, on: bool) -> void:
 
 static func dress(host, b: Button, primary: bool) -> void:
 	var pal: Dictionary = host.pal
-	var pad := Vector4(12, 6, 12, 6)
+	var pad := Vector4(8, 6, 8, 6)
 	var none := Color(0, 0, 0, 0)
 	if primary:
 		Look.dress(b, {"normal": Look.box(pal["leaf"], 26, pal["leaf"], 2, none, 0, Vector2.ZERO, pad),

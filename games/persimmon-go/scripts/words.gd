@@ -47,6 +47,8 @@ static func status(host) -> String:
 		return host.note
 	if host.counted:
 		return I18n.t("Counted. See the result, or look at the board.")
+	if host.busy == "hint":
+		return I18n.t("Looking for a good move.")
 	if host.busy == "count":
 		return I18n.t("Looking for stones that cannot be saved.")
 	if host.counting_now():
@@ -61,10 +63,10 @@ static func status(host) -> String:
 		return I18n.t("%s is thinking.") % host.opponent()
 	if host.computer_passed():
 		return I18n.t("%s passes. Pass too to count, or play on.") % host.opponent()
-	if host.data["two"]:
-		return I18n.t("%s to play. Tap a point.") % host.side_name(host.st["turn"])
 	if host.ghost >= 0:
 		return ghost_line(host.st, host.ghost, "")
+	if host.data["two"]:
+		return I18n.t("%s to play. Tap a point.") % host.side_name(host.st["turn"])
 	return I18n.t("Your turn. Tap a point to place a stone.")
 
 
@@ -147,11 +149,11 @@ static func score_line(count: Dictionary, side: int, head: int) -> String:
 
 
 static func _komi(head: int) -> String:
-	return "%.1f" % R.komi(head)
+	return I18n.one_decimal(R.komi(head))
 
 
 static func margin_line(margin: float) -> String:
-	return "%.1f" % margin
+	return I18n.one_decimal(margin)
 
 
 static func reason(host) -> String:

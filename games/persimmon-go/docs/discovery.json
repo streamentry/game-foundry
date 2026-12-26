@@ -33,7 +33,43 @@
       }
     }
   ],
-  "claim_trace": [],
+  "claim_trace": [
+    {
+      "claim": "A stone's breaths and what it takes are shown before it is placed",
+      "build_evidence": "scripts/game_flow.gd tap; scripts/board_art.gd _ghost",
+      "test_evidence": "tests/test_scene.gd; tests/test_rules.gd check_preview"
+    },
+    {
+      "claim": "60 small positions, in each one first move works",
+      "build_evidence": "scripts/problems.gd",
+      "test_evidence": "tools/verify_problems.py (60 of 60); tests/test_problems.gd"
+    },
+    {
+      "claim": "A first move that does not work is answered on the board",
+      "build_evidence": "scripts/position_play.gd _answer",
+      "test_evidence": "tests/test_position_play.gd; tests/test_regressions.gd _true_sentences"
+    },
+    {
+      "claim": "Nell makes a beginner's mistakes, Otis is steadier, Ines looks further ahead",
+      "build_evidence": "scripts/ai.gd",
+      "test_evidence": "tests/test_ai.gd (Otis beat Nell 99 of 100), tests/test_ai_b.gd (Ines beat Otis 28 of 30)"
+    },
+    {
+      "claim": "Stones that cannot be saved are crossed out and can be changed",
+      "build_evidence": "scripts/count_flow.gd",
+      "test_evidence": "tests/test_ai.gd test_dead_stones; tests/test_regressions.gd _proposal_is_kept"
+    },
+    {
+      "claim": "Close the app and your game is still there",
+      "build_evidence": "scripts/save.gd",
+      "test_evidence": "tests/test_scene.gd; tests/test_regressions.gd"
+    },
+    {
+      "claim": "Plays offline",
+      "build_evidence": "no network use except the optional usage statistics",
+      "test_evidence": "not tested in airplane mode on a device"
+    }
+  ],
   "web": {
     "canonical_url": "",
     "status": "draft",

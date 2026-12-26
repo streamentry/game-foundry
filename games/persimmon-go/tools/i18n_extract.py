@@ -32,9 +32,12 @@ def used() -> list[str]:
     for path in sorted((GAME / "scripts").glob("*.gd")):
         text = path.read_text(encoding="utf-8")
         for pattern in (r"(?:\btr|I18n\.t)\(\s*" + STR, r"_heading\(v, " + STR, r"\bheading\(v, " + STR, r"\btext\(v, " + STR, r"_step\(v, [^,]+, " + STR,
-                        r'_switch\(v, "[A-Za-z]+", ' + STR, r'"(?:place|mill|move|fly)": ' + STR):
+                        r'(?:_switch|\bswitch_row)\(v, "[A-Za-z]+", ' + STR, r'"(?:place|mill|move|fly)": ' + STR):
             for m in re.finditer(pattern, text):
                 out.setdefault(m.group(1))
+        # Both words of a choice: tr("A" if yes else "B").
+        for m in re.finditer(r"(?:\btr|I18n\.t)\(\s*" + STR + r" if [^\n]*? else " + STR + r"\)", text):
+            out.setdefault(m.group(2))
         for m in re.finditer(r'_key\(v, "[a-z]+", (.*)\)\s*$', text, re.M):
             for s in re.findall(STR, m.group(1)):
                 if s not in ("two", "fly"):  # dictionary keys such as data["two"]

@@ -38,9 +38,12 @@ func begin() -> void:
 	host.ghost = -1
 	host.warn = ""
 	host.note = ""
+	host.data["proposed"] = false  # saved, so a proposal cut short is worked out again
 	if host.instant or not OS.has_feature("threads"):
 		host.dead = AI.estimate_dead(st, seed, PROPOSAL_PLAYOUTS)
+		host.data["proposed"] = true
 		_recount()
+		host.persist()
 		host.render()
 		return
 	# The proposal takes a moment on a phone: it runs on a thread, the screen says so meanwhile.
@@ -64,7 +67,9 @@ func _proposed(mine: int, found: Array, worker: Thread) -> void:
 	looking = false
 	host.busy = ""
 	host.dead = found
+	host.data["proposed"] = true
 	_recount()
+	host.persist()
 	host.render()
 
 
@@ -74,6 +79,14 @@ func stop() -> void:
 		thread.wait_to_finish()
 		thread = null
 	looking = false
+	cancel_fill()
+
+
+## The fill is dropped and nothing is recorded; "Count" can be pressed again.
+func cancel_fill() -> void:
+	running = false
+	finish_cb = Callable()
+	host.score_t = 1.0
 
 
 ## A count that was in progress when the game was left: its proposal is kept as it was.
@@ -103,6 +116,7 @@ func tap(p: int) -> void:
 	host.warn = ""
 	Feedback.play("tap", host)
 	_recount()
+	host.persist()
 	host.render()
 
 
@@ -112,6 +126,7 @@ func count_now(done: Callable) -> void:
 	finish_cb = done
 	host.warn = ""
 	host.note = ""
+	host.render()  # the other buttons rest while the board fills
 	host.board.animate_fill(host.instant, _filled)
 
 

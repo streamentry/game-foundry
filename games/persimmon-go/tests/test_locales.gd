@@ -5,9 +5,10 @@ extends SceneTree
 const Display = preload("res://scripts/kit/display.gd")
 const I18n = preload("res://scripts/i18n.gd")
 const SIZES := [Vector2i(375, 667), Vector2i(414, 896)]
-const SCREENS := ["place", "mill", "trail", "menu", "why", "lose"]
+const SCREENS := ["launch", "take", "position_answered", "shelf", "menu", "why", "nell_pass", "win"]
+const Point = preload("res://scripts/point.gd")
 ## Words that are the same as English in some languages, and names.
-const SAME_OK := ["Menu", "Automatic", "Restore", "Hint", "Persimmon Go", "Replay"]
+const SAME_OK := ["Menu", "Automatic", "Restore", "Hint", "Persimmon Go", "Pass", "Result", "Support", "%s %d", "%s: %s", "Atari", "Ko", "Komi", "Backup", "Sound", "Dusk"]
 ## The languages are split between two test files that run at the same time.
 const PARTS := 2
 var part := 0
@@ -55,7 +56,7 @@ func _tables() -> void:
 
 ## A new string in code must reach the table, or it would show in English everywhere.
 func _every_string_is_listed() -> void:
-	var lit := RegEx.create_from_string("(?:(?:\\btr|I18n\\.t)\\(|_heading\\(v, |_step\\(v, \"\\d\", |_switch\\(v, \"[A-Za-z]+\", )\"([^\"]+)\"")
+	var lit := RegEx.create_from_string("(?:(?:\\btr|I18n\\.t)\\(|heading\\(v, |switch_row\\(v, \"[A-Za-z]+\", )\"([^\"]+)\"")
 	for file in DirAccess.get_files_at("res://scripts"):
 		if file.ends_with(".gd"):
 			for m in lit.search_all(FileAccess.get_file_as_string("res://scripts/" + file)):
@@ -76,7 +77,11 @@ func _check(scene: Node, loc: String, where: String) -> void:
 			expect(r.position.x >= -1.0 and r.end.x <= width + 1.0, "%s stays on screen (%d..%d of %d)" % [tag, r.position.x, r.end.x, width])
 			expect(c.get_minimum_size().x <= c.size.x + 1.0, "%s fits its box" % tag)
 		if c is BaseButton and not c.disabled:
-			expect(c.size.y >= 43.5 and c.size.x >= 43.5, "%s is at least 44 pt (%dx%d)" % [tag, c.size.x, c.size.y])
+			# Nine columns leave 41 pt a point on a 375 pt phone; a slip there costs nothing, because
+			# the first tap only shows the stone. With Larger text long languages need lines, and the
+			# board gives way down to 36 pt. Every other target is at least 44 pt.
+			var least := (35.5 if Display.large_text else 40.5) if c is Point else 43.5
+			expect(c.size.y >= least and c.size.x >= least, "%s is at least 44 pt (%dx%d)" % [tag, c.size.x, c.size.y])
 		if (c is Label or c is Button) and c.text != "":
 			_check_text(c, loc, tag)
 
@@ -133,7 +138,10 @@ func _run() -> void:
 						await process_frame
 					var where := "%d%s %s" % [size.x, " large" if large else "", screen]
 					_check(scene, loc, where)
-					if screen in ["place", "mill", "trail"]:
+					var title: Label = scene.title_label
+					var wide := title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
+					expect(wide <= title.size.x + 1.0, "%s %s: the title is whole (%d of %d)" % [loc, where, wide, title.size.x])
+					if screen in ["launch", "take", "position_answered", "nell_pass"]:
 						expect(scene.page.get_combined_minimum_size().y <= scene.scroll.size.y + 0.5 or large, "%s %s: no scrolling to play" % [loc, where])
 					scene.sheets.close_sheets()
 	for pair in [["de_AT", "de"], ["pt_PT", "pt"], ["pt_AO", "pt_BR"], ["es_AR", "es_MX"], ["es_ES", "es"], ["zh_CN", "zh_Hans"],
