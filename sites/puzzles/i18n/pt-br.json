@@ -1082,6 +1082,15 @@
    "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
    "text": "Jogo da trilha grátis e offline, também chamado moinho, numa laje de ardósia."
   },
+  "game.persimmon-go.type": {
+   "en": "Go",
+   "text": "Go",
+   "keep": true
+  },
+  "game.persimmon-go.blurb": {
+   "en": "A free, offline game of Go on a 9x9 board.",
+   "text": "Um jogo de go gratuito e offline em um tabuleiro 9x9."
+  },
   "game.reversi-table.type": {
    "en": "Reversi",
    "text": "Reversi",

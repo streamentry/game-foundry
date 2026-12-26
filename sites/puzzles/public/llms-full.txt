@@ -2383,6 +2383,45 @@ Questions:
 - Can I tell the stones apart without colour? Yes. Pale stones have a band and dark stones have a ring.
 - Which languages are the menus and help in? Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed.
 
+### Persimmon Go (Go)
+
+URL: https://runlumi.app/games/persimmon-go/
+Available: not available to download yet
+
+Persimmon Go is a free, offline game of Go on a 9x9 board. Before you place a stone it shows how many breaths the stone will have and what it takes. You play three computer opponents or a person beside you, with a head start if you like, or solve 60 small positions in which one first move works. There are no ads, no timer and no account.
+
+How to play:
+1. Take turns placing a stone on an empty crossing. Black starts.
+2. The empty points next to a group are its breaths. Fill the last one and you take the whole group.
+3. A stone may not be placed where its group would have no breath, unless it takes something first.
+4. Pass when you have nothing left to gain. When both sides pass, the board is counted.
+5. Your stones on the board and the empty points only you surround are your points. The higher total wins.
+
+Can the same position come back? No. A move may not bring back any earlier position of the same game. The board says so when you try.
+
+Why does White get 6.5 points? White goes second, and going first is worth something. The half point means there is never a draw. With a head start White gets half a point.
+
+What happens to stones that cannot be saved? After both sides pass they are crossed out for you. Tap a group to change that, or choose Play on. They are taken off before the count.
+
+Tips:
+- Groups with two separate empty points inside them, called eyes, cannot be taken.
+- Before you answer the last move, look for any group of yours that is down to one breath.
+- Corners need the fewest stones to surround, sides a few more, the middle the most.
+- Press Hint to see a move, then tap ? to read the reason.
+
+Questions:
+- Is Persimmon Go free? Persimmon Go will be free. There are no ads, no in-app purchases and no subscription.
+- Does Persimmon Go work offline? Yes. Persimmon Go plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
+- Which devices can I play Persimmon Go on? Persimmon Go is not available to download yet.
+- Does Persimmon Go collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Persimmon Go has no ads, no account and no third-party analytics. The statistics are not sold or shared.
+- Where is my progress saved in Persimmon Go? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
+- Is it for beginners? Yes. The first opponent, Nell, overlooks things on purpose, and you can start with two, three or four extra stones.
+- How strong are the opponents? Nell plays like a beginner, Otis is steadier and Ines looks further ahead. None of them is a match for a strong club player. The level never changes by itself.
+- Does it have 13x13 or 19x19 boards? No. Every game is on the 9x9 board.
+- Can two people play? Yes, on one phone, taking turns. There is no online play.
+- What are the small positions? There are 60 in six chapters. You are black and move first, and one first move works. After any other move the other side shows on the board how it answers, and you can take your move back.
+- Which languages are the menus and help in? Menus and help come in 37 languages. The translations other than English are machine drafts that native speakers have not reviewed.
+
 ### Reversi Table (Reversi)
 
 URL: https://runlumi.app/games/reversi-table/

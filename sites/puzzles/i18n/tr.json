@@ -1084,6 +1084,15 @@
    "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
    "text": "Arduvaz bir taş üstünde ücretsiz, çevrimdışı Dokuz Taş (Mill ya da Mühle de denir)."
   },
+  "game.persimmon-go.type": {
+   "en": "Go",
+   "text": "Go",
+   "keep": true
+  },
+  "game.persimmon-go.blurb": {
+   "en": "A free, offline game of Go on a 9x9 board.",
+   "text": "9x9 tahtada ücretsiz, çevrimdışı bir go oyunu."
+  },
   "game.reversi-table.type": {
    "en": "Reversi",
    "text": "Reversi",

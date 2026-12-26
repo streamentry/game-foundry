@@ -4,32 +4,32 @@
   "bundle_id": "com.streamentry.persimmongo",
   "version": "1.0.0",
   "build": "1",
-  "commit": "",
-  "stage": "draft",
+  "commit": "71fa7a9711aa77a3f9a2e2e7130f384aed296b16",
+  "stage": "built",
   "demand_validated": false,
-  "updated_at": "2026-12-26T23:17:00+07:00",
+  "updated_at": "2026-12-26T23:48:00+07:00",
   "stores": {
     "app_store": {
       "status": "not_started",
       "published": false,
       "store_id": null,
-      "reason_code": null,
-      "reason": "Built in this pull request; not yet signed or uploaded. Not checked: any device or simulator, screen readers, airplane mode, players, native review of translations.",
-      "next_action": "Merge, build from main, then create the record.",
-      "owner_action_required": false,
+      "reason_code": "needs_owner",
+      "reason": "Signed 1.0.0 (1) from 71fa7a971 is ready in $STORE_OUT/persimmon-go; bundle ID and App Store profile registered. No App Store Connect record: Apple's API cannot create one and the browser pane is signed out. Not checked: any device or simulator, screen readers, airplane mode, players, native review of translations.",
+      "next_action": "Owner signs in to App Store Connect in the browser pane; then create the record, upload 1.0.0 (1) with STORE_VERSION=1.0.0, fill App Privacy and submit.",
+      "owner_action_required": true,
       "retry_after": null,
-      "checked_at": "2026-12-26T23:17:00+07:00"
+      "checked_at": "2026-12-26T23:48:00+07:00"
     },
     "google_play": {
       "status": "not_started",
       "published": false,
       "store_id": null,
-      "reason_code": null,
-      "reason": "Built in this pull request; not yet signed or uploaded. Not checked: any device or simulator, screen readers, airplane mode, players, native review of translations.",
-      "next_action": "Merge, build from main, then create the record.",
+      "reason_code": "weekly_app_limit",
+      "reason": "Signed 1.0.0 (1) from 71fa7a971 is ready. Play Console refused the new app on 2026-12-26: 'You've reached your weekly limit for creating new apps. Try again next week.' The package name com.streamentry.persimmongo was free. Not checked: any device or simulator, screen readers, airplane mode, players, native review of translations.",
+      "next_action": "Create the app when the weekly limit has passed, then play_listing.py, play_bundle.py (STORE_VERSION=1.0.0), the declarations and Send for review.",
       "owner_action_required": false,
-      "retry_after": null,
-      "checked_at": "2026-12-26T23:17:00+07:00"
+      "retry_after": "2027-01-02",
+      "checked_at": "2026-12-26T23:48:00+07:00"
     }
   }
 }

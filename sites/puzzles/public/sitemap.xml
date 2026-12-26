@@ -687,6 +687,15 @@
     <image:image><image:loc>https://runlumi.app/games/millpond/shot-4.webp</image:loc></image:image>
   </url>
   <url>
+    <loc>https://runlumi.app/games/persimmon-go/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://runlumi.app/games/persimmon-go/icon.png</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/persimmon-go/shot-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/persimmon-go/shot-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/persimmon-go/shot-3.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/persimmon-go/shot-4.webp</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://runlumi.app/games/reversi-table/</loc>
     <lastmod>2026-12-26</lastmod>
     <image:image><image:loc>https://runlumi.app/games/reversi-table/icon.png</image:loc></image:image>

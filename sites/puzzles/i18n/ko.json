@@ -1058,6 +1058,14 @@
    "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
    "text": "석판 위에서 즐기는 무료 오프라인 나인 멘스 모리스(밀, 뮐레라고도 합니다)."
   },
+  "game.persimmon-go.type": {
+   "en": "Go",
+   "text": "바둑"
+  },
+  "game.persimmon-go.blurb": {
+   "en": "A free, offline game of Go on a 9x9 board.",
+   "text": "9줄 바둑판에서 두는 무료 오프라인 바둑입니다."
+  },
   "game.reversi-table.type": {
    "en": "Reversi",
    "text": "리버시"

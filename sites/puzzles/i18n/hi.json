@@ -1058,6 +1058,14 @@
    "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
    "text": "स्लेट की पटिया पर मुफ़्त, ऑफ़लाइन नौ गोटी, जिसे Mill या Mühle भी कहते हैं।"
   },
+  "game.persimmon-go.type": {
+   "en": "Go",
+   "text": "गो"
+  },
+  "game.persimmon-go.blurb": {
+   "en": "A free, offline game of Go on a 9x9 board.",
+   "text": "9x9 बोर्ड पर मुफ़्त, ऑफ़लाइन गो खेल।"
+  },
   "game.reversi-table.type": {
    "en": "Reversi",
    "text": "रिवर्सी"

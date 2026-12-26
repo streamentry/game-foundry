@@ -1058,6 +1058,14 @@
    "en": "A free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate.",
    "text": "لعبة طاحونة مجانية تعمل دون اتصال (Mill أو Mühle) على لوح من الأردواز."
   },
+  "game.persimmon-go.type": {
+   "en": "Go",
+   "text": "غو"
+  },
+  "game.persimmon-go.blurb": {
+   "en": "A free, offline game of Go on a 9x9 board.",
+   "text": "لعبة غو مجانية تعمل دون اتصال على لوح 9x9."
+  },
   "game.reversi-table.type": {
    "en": "Reversi",
    "text": "ريفيرسي"
