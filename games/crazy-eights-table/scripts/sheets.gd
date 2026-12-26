@@ -75,9 +75,11 @@ func _sheet(scrollable: bool = true, frac: float = 0.72, cap: float = 660.0, dis
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		sc.custom_minimum_size = Vector2(0, minf(host.get_viewport_rect().size.y * frac, cap))
 		panel.add_child(sc)
-		var inset := MarginContainer.new()  # keeps buttons clear of the scroll bar
+		var inset := MarginContainer.new()  # keeps buttons clear of the scroll bar and focus rings whole
 		inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		inset.add_theme_constant_override("margin_right", 12)
+		for side in ["left", "top", "bottom"]:
+			inset.add_theme_constant_override("margin_" + side, 6)
+		inset.add_theme_constant_override("margin_right", 14)
 		sc.add_child(inset)
 		inset.add_child(v)
 	else:
