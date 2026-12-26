@@ -1,0 +1,10 @@
+{
+ "lang": "en",
+ "status": "English master (source text, not a translation)",
+ "subtitle": "Solitaire you can win, no ads",
+ "keywords": "tri,peaks,three,card,game,classic,patience,daily,deal,winnable,wifi,hint,undo,untimed,brain,single",
+ "short_description": "TriPeaks solitaire where every deal can be won. Offline, no ads, no timer.",
+ "description": "TriPeaks solitaire where every deal can be won. Offline, for one player, at your own pace.\n\nClear all 28 cards from the three peaks. Play any open card that is one rank higher or lower than the card on the pile (Ace and King count as neighbours). Nothing fits? Turn a card from the stock.\n\n• Every deal can be won: the built-in solver checked each one, and deals that cannot be won are left out\n• Stuck? One button takes you back to the last place where the deal could still be won\n• A new daily deal, the same for everyone. Miss a day and you lose nothing\n• More than 4,800 numbered deals: finish one, the next is a tap away\n• Hints show the next move of a way to win, or say plainly that none is left; tap ? to see why\n• Undo all the way back to the first card\n• Clear cards with optional four-colour suits\n• Larger text, High contrast, Reduce motion, and Sound and Vibration switches\n• The game saves after every move\n• Game text in 39 languages (machine translations, native review pending); English is the reference\n\nThere's no timer, no coins to run out of, no money and no wagers.\n\nPlays offline. No ads, no account. Sends anonymous usage statistics, which you can turn off in Settings.",
+ "promotional_text": "New: every deal can be won. Stuck? Go back to the last place where it still could. Plus a daily deal and 39 languages. No ads, no timer.",
+ "release_notes": "Every deal can now be won: the solver checked each one, and the few that cannot are left out. When you are stuck, one button takes you back to the last place where the deal could still be won. New: a daily deal, hints that follow a way to win, card suits that are easier to see, and the game in 39 languages."
+}

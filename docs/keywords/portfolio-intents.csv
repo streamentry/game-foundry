@@ -81,7 +81,7 @@ hearts-table,card,hearts offline,US,en-US,researched,active
 euchre-table,card,euchre offline,US,en-US,researched,active
 freecell-table,solitaire,freecell offline,US,en-US,researched,active
 pyramid-table,solitaire,pyramid solitaire offline,US,en-US,researched,active
-tripeaks-table,solitaire,tripeaks solitaire offline,US,en-US,researched,active
+tripeaks-table,solitaire,tripeaks offline,US,en-US,researched,active
 gin-rummy-table,solitaire,gin rummy offline,US,en-US,researched,active
 four-in-a-row-table,board,four in a row offline,US,en-US,researched,active
 mine-sweep-table,puzzle,minesweeper,US,en-US,researched,active
