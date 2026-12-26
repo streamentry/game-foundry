@@ -6,6 +6,7 @@ extends SceneTree
 ## scrolled to its end. The languages are split between test_fit.gd and test_fit_b.gd.
 const I18n = preload("res://scripts/i18n.gd")
 const R = preload("res://scripts/rules.gd")
+const Save = preload("res://scripts/save.gd")
 const QaStage = preload("res://scripts/qa_stage.gd")
 const Display = preload("res://scripts/kit/display.gd")
 const SIZES := [Vector2i(375, 600), Vector2i(375, 667), Vector2i(414, 896)]
@@ -99,8 +100,16 @@ func _layout(s: Node, where: String) -> Rect2:
 	return s.field.get_global_rect()
 
 
+## CI runs the test files one after another in one user folder: leave no game for the next one.
+func _wipe() -> void:
+	for path in [Save.PATH, Save.PATH + ".tmp", "user://foundry_review_gate.json"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 func _run() -> void:
 	Display.clear_saved()
+	_wipe()
 	root.size = SIZES[0]
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
@@ -136,6 +145,7 @@ func _run() -> void:
 	scene.queue_free()
 	await _settle(2)
 	Display.clear_saved()
+	_wipe()
 	print("fit checks=%d failures=%d part %d of %d" % [checks, failures, part + 1, PARTS])
 	quit(1 if failures > 0 else 0)
 
