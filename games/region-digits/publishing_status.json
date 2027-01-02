@@ -1,0 +1,35 @@
+{
+  "product": "Region Digits: Suguru Puzzle",
+  "type": "game",
+  "bundle_id": "com.streamentry.regiondigits",
+  "version": "1.0.0",
+  "build": "1",
+  "commit": "1c8efbb66ef06bbf26c6feacb6cbb4008a33d294",
+  "stage": "submitted",
+  "demand_validated": false,
+  "updated_at": "2027-01-03T03:20:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "submitted",
+      "published": false,
+      "store_id": "6855359588",
+      "reason_code": null,
+      "reason": "Waiting for Apple's review, not live. Submission 031188d2-8bb6-40d0-8b01-214712a88d11, sent 2027-01-03 at 03:15 (UTC+7), read back WAITING_FOR_REVIEW with automatic release, build 1.0.0 (1) from 1c8efbb66 (CI 8 of 8), 38 locales without Vietnamese, both banners, 174 territories without mainland China. App Privacy published and read back: Device ID, Product Interaction, Coarse Location; not linked, analytics, no tracking. Not checked: any phone, tablet or simulator, the signed build running, players, rivals in play, native review of 35 translations, banners in landscape and dark.",
+      "next_action": "Read Apple's answer. After the pull request is merged and the web page answers 200, set the support link back to https://runlumi.app/games/region-digits/ with the next version (it is https://runlumi.app/games/about/ now).",
+      "owner_action_required": false,
+      "retry_after": null,
+      "checked_at": "2027-01-03T03:15:47+07:00"
+    },
+    "google_play": {
+      "status": "blocked",
+      "published": false,
+      "store_id": null,
+      "reason_code": "quota",
+      "reason": "Not tried in this run. Google refused a new app for this account on 2027-01-03 at 02:09, seen by the store-publisher run: \"You've reached your weekly limit for creating new apps. Try again next week.\" Older finished games come first. The signed bundle 1.0.0 (1) from 1c8efbb66 is ready (SHA-256 30dfe7c62a38ad8c644fb9649dc09f98e06e2d84f976afe749436f11c05f814a).",
+      "next_action": "After the older waiting games have their Play records, create the app, fill the listing and forms, and send the first release.",
+      "owner_action_required": false,
+      "retry_after": "2027-01-10",
+      "checked_at": null
+    }
+  }
+}

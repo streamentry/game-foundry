@@ -1463,6 +1463,14 @@
   "game.spare-buttons.blurb": {
    "en": "An offline puzzle of five in a line, often called color lines.",
    "text": "Un casse-tête hors ligne où l’on aligne cinq pièces, souvent appelé color lines."
+  },
+  "game.region-digits.type": {
+   "en": "Suguru number puzzle",
+   "text": "Puzzle de chiffres Suguru"
+  },
+  "game.region-digits.blurb": {
+   "en": "An offline Suguru puzzle.",
+   "text": "Un Suguru hors ligne."
   }
  }
 }

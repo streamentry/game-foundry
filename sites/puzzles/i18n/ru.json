@@ -1426,6 +1426,14 @@
   "game.spare-buttons.blurb": {
    "en": "An offline puzzle of five in a line, often called color lines.",
    "text": "Офлайн-головоломка «пять в ряд», которую часто называют «цветные линии»."
+  },
+  "game.region-digits.type": {
+   "en": "Suguru number puzzle",
+   "text": "Числовая головоломка Suguru"
+  },
+  "game.region-digits.blurb": {
+   "en": "An offline Suguru puzzle.",
+   "text": "Головоломка Suguru офлайн."
   }
  }
 }

@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine draft; native review pending",
+ "subtitle": "Ei arvailua, kelloa, mainoksia",
+ "keywords": "logiikka,numeropähkinä,ruudukko,offline,aivot,päivittäin,rauhallinen,rentoutus,päättely,puu",
+ "short_description": "Rauhallinen Suguru-numeropulma lämpimällä puunsyyllä. Ei arvailua, ei mainoksia.",
+ "description": "Vaalea puulauta, leikattu paloiksi. Jokainen pala haluaa omat numeronsa: kolmeen ruutuun tulevat 1, 2 ja 3, viiteen ruutuun 1–5. Samat numerot eivät koskaan kosketa, eivät edes kulmasta. Kun pala valmistuu, se kiillotetaan lämpimään hohtoon.\n\nSe on japanilainen numeropulma, joka tunnetaan nimellä Suguru, tehty hiljaiseen pelaamiseen:\n\n• Jokaisen paneelin voi ratkaista askel askeleelta. Arvata ei tarvitse koskaan.\n\n• Vihje näyttää ensin, mihin katsoa, ja ruudut, jotka todistavat sen. Napauta uudelleen, niin saat numeron, ja lue halutessasi perustelu selkein sanoin.\n\n• Pienet merkinnät sille, mikä voisi sopia. Ne siistiytyvät itsestään, kun asetat numeron.\n\n• Sääntöä rikkova numero merkitään heti. Kumoa askel kerrallaan, myös merkinnät.\n\n• 180 paneelia kuudessa laatikossa, koot 5 × 5 – 7 × 8, kaikki avoinna alusta asti. Ja paneeli vuoden jokaiselle päivälle.\n\n• Suuret numerot lämpimällä puunsyyllä, sekä suurempi teksti, suuri kontrasti ja vähennetty liike, jos tarvitset niitä.\n\nTallentuu jokaisen siirron jälkeen. Ei kelloa, ei elämiä, ei mainoksia, ei ostoksia, ei tiliä. Toimii offline-tilassa. 36 kielellä.\n\nNimettömät käyttötilastot voi kytkeä pois Asetuksista.",
+ "promotional_text": "Vaaleaa puuta, muutama numero, yksi ratkaisu. Täytä palat, pidä samat numerot erillään ja kiillota koko paneeli. Ei arvailua, ei kelloa, ei mainoksia.",
+ "release_notes": "Ensimmäinen julkaisu."
+}

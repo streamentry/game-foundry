@@ -1461,6 +1461,14 @@
   "game.spare-buttons.blurb": {
    "en": "An offline puzzle of five in a line, often called color lines.",
    "text": "Um quebra-cabeça off-line de cinco em linha, muitas vezes chamado de color lines."
+  },
+  "game.region-digits.type": {
+   "en": "Suguru number puzzle",
+   "text": "Quebra-cabeça numérico Suguru"
+  },
+  "game.region-digits.blurb": {
+   "en": "An offline Suguru puzzle.",
+   "text": "Um Suguru offline."
   }
  }
 }

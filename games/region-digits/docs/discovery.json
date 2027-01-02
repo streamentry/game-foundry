@@ -1,0 +1,77 @@
+{
+ "schema_version": 1,
+ "game_slug": "region-digits",
+ "stage": "draft",
+ "player_job": "Finish a Suguru panel without guessing and without a timer, and see why the next step holds when stuck. The player in mind is an adult of 40 or older who solves logic grids; nobody of that age has been observed. Age fit not validated.",
+ "distinctness": "Nearest of our own: Ripple Rooms (Ripple Effect, live), which also fills rooms of N squares with 1 to N but keeps equal numbers apart along rows and columns instead of forbidding touch, on 4x4 boards. Code, boards, art and screens are not shared. Not shown to players; an Apple 4.3(a) rejection remains possible.",
+ "stop_test": "If 30 days after going live on a store the listing has fewer than 30 first downloads, do not expand it. Playtest with ten adults of 40 and over (not run): stop if fewer than seven finish the first 6x6 panel unaided.",
+ "intents": [
+  {
+   "platform": "apple",
+   "market": "US",
+   "locale": "en-US",
+   "primary_query": "suguru puzzle offline",
+   "secondary_queries": [
+    "region number puzzle",
+    "logic grid offline"
+   ],
+   "evidence": {
+    "status": "unknown",
+    "source": "Apple's public search, lookup and review feeds (US)",
+    "observed_on": "2027-01-03",
+    "metric": "'suguru' (US): the largest app has 321 ratings. Search volume: unknown. Demand not validated",
+    "value": null,
+    "coverage": "US App Store, English, one day; 54 recent reviews of five apps, 7 with 1 to 3 stars. Nothing installed or played; Google Play not observed",
+    "competitor_audit": "By listing only. Suguru 1441239692 (321 ratings at 4.8), Suguru & Variants by Logic Wiz 1667284679 (94 at 4.9), Tectonic 1021176109 (39 at 4.7), Tectonic Logic puzzles 1628584293 (6 at 4.5), Puzzle Suguru 6760218953 (none). Low reviews: freezing and flat difficulty (leader), advertisements and paid variants (Logic Wiz). Too few to call recurring.",
+    "gap": "Where we would lead (untested): no panel needs a guess, hints show the proof before the digit, no ads or purchases. Where we trail: 180 panels against the leader's 6,000, no variants, no ratings or player evidence."
+   },
+   "metadata_file": "games/region-digits/docs/store/en-US.json",
+   "native_review": {
+    "reviewer": "",
+    "date": "",
+    "evidence": ""
+   }
+  }
+ ],
+ "claim_trace": [
+  {
+   "claim": "Every panel can be solved step by step without guessing",
+   "build_evidence": "tools/make_boards.c, scripts/logic.gd",
+   "test_evidence": "tests/test_boards.gd solves all 546 by named deductions; tools/build_boards.py counts one answer each by brute force"
+  },
+  {
+   "claim": "A hint shows where to look and the proof before the digit, with a reason in words",
+   "build_evidence": "scripts/main.gd on_hint(), scripts/reasons.gd",
+   "test_evidence": "tests/test_flow.gd, tests/test_bench.gd"
+  },
+  {
+   "claim": "Undo step by step, notes included; notes tidy themselves",
+   "build_evidence": "scripts/bench.gd (5,000 changes)",
+   "test_evidence": "tests/test_bench.gd"
+  },
+  {
+   "claim": "180 panels and one for each day of the year, all open",
+   "build_evidence": "data/boards.json, scripts/shelf.gd",
+   "test_evidence": "tests/test_boards.gd"
+  },
+  {
+   "claim": "No timer, no ads, no purchases, no account; plays offline; statistics can be switched off",
+   "build_evidence": "scripts/main.gd, shared telemetry kit",
+   "test_evidence": "not tested in airplane mode on a device"
+  }
+ ],
+ "web": {
+  "canonical_url": "",
+  "status": "draft",
+  "reviewer": "",
+  "reviewed_on": "",
+  "evidence": ""
+ },
+ "measurement": {
+  "d7_min_percent": null,
+  "min_cohort": null,
+  "organic_installs_60d": null,
+  "review_date": "",
+  "attribution_limitations": "No installs yet. Search volume and retention are unknown."
+ }
+}

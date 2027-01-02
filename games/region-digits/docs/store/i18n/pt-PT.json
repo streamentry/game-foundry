@@ -1,0 +1,10 @@
+{
+ "lang": "pt-PT",
+ "status": "machine draft; native review pending",
+ "subtitle": "Sem palpites, relógio ou pub",
+ "keywords": "lógica,números,grelha,offline,raciocínio,diário,calma,relaxar,dedução,madeira,blocos,puzzle",
+ "short_description": "Um Suguru tranquilo sobre quente veio de madeira. Sem palpites nem publicidade.",
+ "description": "Uma tábua de madeira clara, cortada em peças. Cada peça pede os seus algarismos: três quadrículas levam 1, 2 e 3, cinco quadrículas levam de 1 a 5. Algarismos iguais nunca se tocam, nem sequer num canto. Conclua uma peça e ela fica polida, com um brilho quente.\n\nÉ o puzzle numérico japonês conhecido como Suguru, feito para jogar com calma:\n\n• Todos os painéis se resolvem passo a passo. Nunca tem de adivinhar.\n\n• A dica mostra primeiro onde olhar, com as quadrículas que o provam. Toque outra vez para ver o algarismo e, se quiser, leia a razão em palavras simples.\n\n• Pequenas notas para o que pode caber. Arrumam-se sozinhas quando coloca um algarismo.\n\n• Um algarismo que viola uma regra é logo assinalado. Anule passo a passo, notas incluídas.\n\n• 180 painéis em seis gavetas, de 5 por 5 a 7 por 8, todos abertos desde o início. E um painel para cada dia do ano.\n\n• Algarismos grandes sobre um quente veio de madeira, com texto maior, alto contraste e movimento reduzido, se precisar.\n\nGuardado após cada jogada. Sem cronómetro, sem vidas, sem publicidade, sem compras e sem conta. Joga-se offline. Em 36 idiomas.\n\nAs estatísticas de utilização anónimas podem ser desativadas nas Definições.",
+ "promotional_text": "Madeira clara, poucos algarismos, uma solução. Preencha cada peça, separe os iguais e dê polimento ao painel. Sem adivinhar, sem cronómetro e sem publicidade.",
+ "release_notes": "Primeira versão."
+}

@@ -116,6 +116,7 @@ bundle IDs and SKUs are as entered when each record was created. Kitchen Cassino
 | `quiet-camp`              | Quiet Camp                     | `com.streamentry.quietcamp`          | 6840300702 | `streamentry-quiet-camp`         |
 | `quiet-shot`              | Quiet Shot                     | `com.streamentry.quietshot`          | 6840300705 | `streamentry-quiet-shot`         |
 | `rain-garden` (new)       | Rain Garden: Draw Water Puzzle | `com.streamentry.raingarden`         | 6854800471 | `rain-garden`                    |
+| `region-digits`           | Region Digits: Suguru Puzzle   | `com.streamentry.regiondigits`       | 6855359588 | `suguru-courtyard`               |
 | `renzoku-meadow`          | Renzoku Meadow                 | `com.streamentry.renzokumeadow`      | 6840300821 | `streamentry-renzoku-meadow`     |
 | `reversi-table`           | Reversi Table: Offline         | `com.streamentry.reversitable`       | 6851992769 | `reversi-table`                  |
 | `ricochet-cove` (new)     | Ricochet Cove                  | `com.streamentry.ricochetcove`       | 6854800729 | `ricochet-cove`                  |
@@ -445,7 +446,6 @@ check the overlap with the released games first.
 | `still-arrow`            | Still Arrow: Wind Archery      | `com.streamentry.stillarrow`           | 6855437265 | `still-arrow`            |
 | `stuck-elevator`         | Stuck Elevator: Tiny Escapes   | `com.streamentry.stuckelevator`        | 6855509171 | `stuck-elevator`         |
 | `sueca-table`            | Sueca Table: Offline Cards     | `com.streamentry.suecatable`           | 6855363039 | `sueca-table`            |
-| `suguru-courtyard`       | Suguru Courtyard: Tectonic     | `com.streamentry.sugurucourtyard`      | 6855359588 | `suguru-courtyard`       |
 | `sumo-stable`            | Sumo Stable: Training Sim      | `com.streamentry.sumostable`           | 6855491393 | `sumo-stable`            |
 | `surakarta-loops`        | Surakarta Loops: Board Game    | `com.streamentry.surakartaloops`       | 6855365459 | `surakarta-loops`        |
 | `sushi-belt`             | Sushi Belt: Conveyor Sim       | `com.streamentry.sushibelt`            | 6855499438 | `sushi-belt`             |

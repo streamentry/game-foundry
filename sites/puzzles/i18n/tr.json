@@ -1460,6 +1460,14 @@
   "game.spare-buttons.blurb": {
    "en": "An offline puzzle of five in a line, often called color lines.",
    "text": "Beş taşı yan yana dizdiğiniz çevrimdışı bir bulmaca; çoğu zaman color lines diye anılır."
+  },
+  "game.region-digits.type": {
+   "en": "Suguru number puzzle",
+   "text": "Suguru sayı bulmacası"
+  },
+  "game.region-digits.blurb": {
+   "en": "An offline Suguru puzzle.",
+   "text": "Çevrimdışı bir Suguru bulmacası."
   }
  }
 }

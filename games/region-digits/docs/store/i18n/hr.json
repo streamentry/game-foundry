@@ -1,0 +1,10 @@
+{
+ "lang": "hr",
+ "status": "machine draft; native review pending",
+ "subtitle": "Bez pogađanja, sata i oglasa",
+ "keywords": "logika,brojevi,mreža,offline,mozak,dnevna,mir,opuštanje,dedukcija,drvo,blokovi,mozgalica",
+ "short_description": "Mirna zagonetka Suguru s toplim godovima drva. Bez pogađanja i oglasa, offline.",
+ "description": "Ploča od svijetlog drva izrezana na komade. Svaki komad traži svoje znamenke: tri polja primaju 1, 2 i 3, pet polja od 1 do 5. Jednake se znamenke nikad ne dodiruju, ni kutom. Dovršite komad i ulaštit će se do toplog sjaja.\n\nTo je japanska brojčana zagonetka poznata kao Suguru, stvorena za mirnu igru:\n\n• Svaku ploču moguće je riješiti korak po korak. Nikad ne morate pogađati.\n\n• Savjet vam najprije pokaže gdje gledati, s poljima koja to dokazuju. Dodirnite ponovno za znamenku i, ako želite, pročitajte razlog jednostavnim riječima.\n\n• Male bilješke o onome što bi moglo stati. Same se pospreme kad postavite znamenku.\n\n• Znamenka koja krši pravilo odmah se označi. Poništavajte korak po korak, uključujući bilješke.\n\n• 180 ploča u šest ladica, od 5 puta 5 do 7 puta 8, sve otvorene od početka. I ploča za svaki dan u godini.\n\n• Velike znamenke na toplim godovima drva, uz veći tekst, visoki kontrast i smanjeno kretanje ako su vam potrebni.\n\nSprema se nakon svakog poteza. Bez mjerenja vremena, bez života, bez oglasa, bez kupnji, bez računa. Radi offline. Na 36 jezika.\n\nAnonimnu statistiku korištenja možete isključiti u Postavkama.",
+ "promotional_text": "Svijetlo drvo, malo znamenki, jedno rješenje. Popunite komade, razdvojite jednake znamenke i ulaštite cijelu ploču. Bez pogađanja, sata i oglasa.",
+ "release_notes": "Prvo izdanje."
+}

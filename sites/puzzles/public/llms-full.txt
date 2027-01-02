@@ -1192,6 +1192,49 @@ Questions:
 - How many boards are there? There are 100 original boards, each on a 4x4 grid with irregular rooms. Each board unlocks the next once it is solved.
 - Does every board have one solution? Yes. Each original board is checked by a solver to have exactly one legal solution.
 
+### Region Digits (Suguru number puzzle)
+
+URL: https://runlumi.app/games/region-digits/
+Available: not available to download yet
+
+Region Digits is an offline Suguru puzzle. A panel is cut into pieces of one to five squares. A piece of five squares holds the digits 1 to 5, a piece of three holds 1 to 3, and equal digits never touch, not even at a corner. Every panel has one answer and can be solved without guessing. There are no ads.
+
+How to play:
+1. Tap a square, then a digit. Tap the same digit again to lift it.
+2. Fill each piece with the digits from 1 to its number of squares, each once.
+3. Keep equal digits apart: they may not touch, not even at a corner.
+4. Use Notes for small digits that could fit.
+5. When every piece is polished, the panel is finished.
+
+Do I ever have to guess? No. Every panel was checked to fall to step by step reasoning, and it has exactly one answer.
+
+What does a hint do? The first tap shows the square to look at and the squares that prove it. The second tap names the digit. The question mark gives the reason in words.
+
+Features:
+- Every panel can be solved step by step. You never have to guess.
+- A hint first shows you where to look, with the squares that prove it. Tap again for the digit, and read the reason in plain words if you like.
+- Small notes for what could fit. They tidy themselves when you set a digit.
+- A digit that breaks a rule is marked at once. Undo step by step, notes included.
+- 180 panels in six drawers, from 5 by 5 to 7 by 8, all open from the start. And a panel for each day of the year.
+- Large digits on warm wood grain, with larger text, high contrast and reduced motion if you need them.
+
+Tips:
+- Start with the smallest pieces: a piece of one square is always 1.
+- If a piece has only two places left for a digit, no square that touches both can hold that digit.
+- Look along the joints: a digit next to another piece often rules out a square there.
+
+Questions:
+- Is Region Digits free? Region Digits will be free. There are no ads, no in-app purchases and no subscription.
+- Does Region Digits work offline? Yes. Region Digits plays fully offline, with no account or sign-in. You can play with Wi-Fi and mobile data turned off.
+- Which devices can I play Region Digits on? Region Digits is not available to download yet.
+- Does Region Digits collect any data? Only anonymous usage statistics, such as when the game is opened and how long a session lasts, sent to our own server with a random install ID that is not linked to you. You can turn this off in Settings, which also deletes that ID from your device. We use these statistics to count monthly active players by game, not to identify you or show ads. Region Digits has no ads, no account and no third-party analytics. The statistics are not sold or shared.
+- Where is my progress saved in Region Digits? Progress is saved on your device only. Deleting the app removes it; there is no cloud backup.
+- What is Suguru? A Japanese number puzzle. Each block of N squares holds the digits 1 to N, and equal digits never touch, not even diagonally.
+- Is there a timer? No. There is no timer and no lives.
+- Does it work offline? Yes. Anonymous usage statistics are sent when a connection is there, and can be switched off in Settings.
+- How many puzzles are there? 180 panels in six drawers, all open from the start, and a panel for each day of the year.
+- Are there ads or purchases? No.
+
 ### Number Pyramid (Number Pyramid)
 
 URL: https://runlumi.app/games/number-pyramid/
@@ -2445,10 +2488,12 @@ How does the hidden note fill in? Each clue's answer letters are linked to fixed
 What does Hint do? Hint reveals the next correct letter of the clue you have selected. It is not counted and carries no penalty.
 
 Features:
-- 12 original mini acrostics with short, warm notes
-- Letters link both ways: tap a letter in the note to jump to its clue
-- Check marks the letters that need another look, without giving the answer
-- Undo and clear, with no timer and no penalties
+- 90 full acrostics with 8 to 16 clues each, and 12 short warm-ups
+- Write in the clues or straight into the note
+- Hint writes one letter, Check marks wrong ones, Undo takes it back
+- A Notebook that keeps every note you solve
+- A daily acrostic, with no streak to lose
+- No timer, no ads, no account, no coins
 - Larger text, High contrast, Reduce motion, and Sound and Vibration switches
 
 Tips:

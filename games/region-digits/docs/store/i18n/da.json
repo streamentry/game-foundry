@@ -1,0 +1,10 @@
+{
+ "lang": "da",
+ "status": "machine draft; native review pending",
+ "subtitle": "Ingen gæt, intet ur, ingen ads",
+ "keywords": "logik,talgåde,gitter,offline,hjerne,daglig,rolig,afslapning,deduktion,træ,klassisk,hjernevrid",
+ "short_description": "Rolig Suguru-talgåde på varme træårer. Ingen gæt, ingen reklamer, offline.",
+ "description": "Et bræt af lyst træ, skåret i stykker. Hvert stykke vil have sine egne cifre: tre felter får 1, 2 og 3, fem felter får 1 til 5. Ens cifre rører aldrig hinanden, heller ikke i et hjørne. Gør et stykke færdigt, og det bliver poleret til en varm glans.\n\nDet er den japanske talgåde, der kendes som Suguru, skabt til stille spil:\n\n• Hvert panel kan løses trin for trin. Du behøver aldrig at gætte.\n\n• Et tip viser dig først, hvor du skal se, med de felter, der beviser det. Tryk igen for at få cifferet, og læs begrundelsen i almindelige ord, hvis du vil.\n\n• Små noter til det, der kunne passe. De rydder selv op, når du sætter et ciffer.\n\n• Et ciffer, der bryder en regel, markeres med det samme. Fortryd trin for trin, også noter.\n\n• 180 paneler i seks skuffer, fra 5 gange 5 til 7 gange 8, alle åbne fra start. Og et panel til hver dag i året.\n\n• Store cifre på varme træårer, med større tekst, høj kontrast og reduceret bevægelse, hvis du har brug for det.\n\nGemmes efter hvert træk. Intet ur, ingen liv, ingen reklamer, ingen køb, ingen konto. Virker offline. På 36 sprog.\n\nAnonyme brugsstatistikker kan slås fra i Indstillinger.",
+ "promotional_text": "Lyst træ, få cifre, ét svar. Fyld hvert stykke, hold ens cifre adskilt, og polér hele panelet. Ingen gæt, intet ur, ingen reklamer.",
+ "release_notes": "Første udgave."
+}

@@ -22,7 +22,7 @@ rank,priority,family,family_rank,game,proposed_format,compare_project,comparison
 21,Research,Word / logic,4,Masyu (Pearl Loops),New concept,loop-lantern,,masyu puzzle offline,,,Draw a single pearl-constrained loop,Black and white pearls enforce distinct turn and straight-through rules.,IR-101
 22,Audit next,Card / board / dice,17,Ludo,New concept,sixgate,,ludo offline no ads,ludo,3,Race pieces home by rolling and moving around a track,Avoid loud slot-style popups and offer fast bot speed.,IR-179
 23,Research,Other,2,Botanical & Travel Memory Match,New concept,,,memory game for seniors,,,Reveal and match pairs of themed images.,Adult-oriented botanical and travel art.,IR-049
-24,Research,Word / logic,5,Suguru / Tectonic,New concept,,,suguru tectonic puzzle,,,Fill small regions with unique digits,"Equal digits may not touch, including diagonally.",IR-118
+24,Research,Word / logic,5,Suguru / Tectonic,New concept,region-digits,,suguru tectonic puzzle,,,Fill small regions with unique digits,"Equal digits may not touch, including diagonally.",IR-118
 25,Research,Card / board / dice,18,Peg Solitaire,New concept,marble-fork,,peg solitaire offline,peg solitaire,8,Jump one peg at a time to leave a single survivor.,Offer a hint that still leaves a route to one peg.,IR-029
 26,Research,Word / logic,6,Mosaic Number Pictures,Existing game mode,nonogram-canvas,,mosaic logic puzzle,,,Reveal a pixel image using neighboring-cell counts,Combine Minesweeper-style clues with a picture reveal.,IR-119
 27,Research,Card / board / dice,19,9x9 Go / Baduk + Tsumego Trainer,New concept,persimmon-go,,go board game offline,,,Play on a compact board and solve life-and-death positions.,Bite-sized 9x9 games plus offline tsumego drills.,IR-024

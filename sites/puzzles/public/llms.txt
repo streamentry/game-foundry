@@ -1,6 +1,6 @@
 # Streamentry Puzzles
 
-> 105 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases and no account, and sends anonymous usage statistics that players can switch off. Each game page gives the rules the game uses, tips, store links and answers to common questions.
+> 106 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases and no account, and sends anonymous usage statistics that players can switch off. Each game page gives the rules the game uses, tips, store links and answers to common questions.
 
 Facts that apply to every game on this site:
 - Price: free. No ads, no in-app purchases, no subscriptions.
@@ -63,6 +63,7 @@ Other languages: the home page, the game-type pages and the about page are also 
 - [Renzoku Meadow](https://runlumi.app/games/renzoku-meadow/): Renzoku. Renzoku Meadow is a free Renzoku puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300821).
 - [Takuzu Lab](https://runlumi.app/games/takuzu-lab/): Takuzu. Takuzu Lab is a free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840301583); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.takuzulab). Browser version: https://runlumi.app/webgames/binary-puzzle
 - [Ripple Rooms](https://runlumi.app/games/ripple-rooms/): Ripple Effect. Ripple Rooms is a free Ripple Effect puzzle game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300629).
+- [Region Digits](https://runlumi.app/games/region-digits/): Suguru number puzzle. Region Digits is an offline Suguru puzzle. Available: not available to download yet.
 - [Number Pyramid](https://runlumi.app/games/number-pyramid/): Number Pyramid. Number Pyramid is a free sum pyramid puzzle game that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.numberpyramid).
 - [Ledger Math Crossword](https://runlumi.app/games/ledger-math/): Math crossword. Math Crossword Puzzle: Ledger is a free math crossword game that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6842456006); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.ledgermath).
 - [Ten Pair Table](https://runlumi.app/games/ten-pair-table/): Number match. Ten Pair is a free number match puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6846759209).

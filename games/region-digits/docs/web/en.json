@@ -1,0 +1,74 @@
+{
+ "schema_version": 1,
+ "category": "number-puzzles",
+ "game_type": "Suguru number puzzle",
+ "also_called": [
+  "Suguru",
+  "Number Blocks"
+ ],
+ "seo_title": "Suguru Puzzle Offline, No Guessing, No Ads | Region Digits",
+ "meta_description": "Region Digits is a calm Suguru puzzle on wooden panels: 180 panels and one a day, each solvable without guessing. Hints that explain. No ads, no timer.",
+ "answer": "Region Digits is an offline Suguru puzzle. A panel is cut into pieces of one to five squares. A piece of five squares holds the digits 1 to 5, a piece of three holds 1 to 3, and equal digits never touch, not even at a corner. Every panel has one answer and can be solved without guessing. There are no ads.",
+ "how_to_play": [
+  "Tap a square, then a digit. Tap the same digit again to lift it.",
+  "Fill each piece with the digits from 1 to its number of squares, each once.",
+  "Keep equal digits apart: they may not touch, not even at a corner.",
+  "Use Notes for small digits that could fit.",
+  "When every piece is polished, the panel is finished."
+ ],
+ "rules_notes": [
+  {
+   "heading": "Do I ever have to guess?",
+   "text": "No. Every panel was checked to fall to step by step reasoning, and it has exactly one answer."
+  },
+  {
+   "heading": "What does a hint do?",
+   "text": "The first tap shows the square to look at and the squares that prove it. The second tap names the digit. The question mark gives the reason in words."
+  }
+ ],
+ "tips": [
+  "Start with the smallest pieces: a piece of one square is always 1.",
+  "If a piece has only two places left for a digit, no square that touches both can hold that digit.",
+  "Look along the joints: a digit next to another piece often rules out a square there."
+ ],
+ "faq": [
+  {
+   "q": "What is Suguru?",
+   "a": "A Japanese number puzzle. Each block of N squares holds the digits 1 to N, and equal digits never touch, not even diagonally."
+  },
+  {
+   "q": "Is there a timer?",
+   "a": "No. There is no timer and no lives."
+  },
+  {
+   "q": "Does it work offline?",
+   "a": "Yes. Anonymous usage statistics are sent when a connection is there, and can be switched off in Settings."
+  },
+  {
+   "q": "How many puzzles are there?",
+   "a": "180 panels in six drawers, all open from the start, and a panel for each day of the year."
+  },
+  {
+   "q": "Are there ads or purchases?",
+   "a": "No."
+  }
+ ],
+ "sources": [
+  {
+   "claim": "the two rules",
+   "file": "games/region-digits/scripts/suguru/grid.gd"
+  },
+  {
+   "claim": "one answer each, no guessing",
+   "file": "games/region-digits/tests/test_boards.gd"
+  },
+  {
+   "claim": "hint in steps with a reason",
+   "file": "games/region-digits/scripts/reasons.gd"
+  },
+  {
+   "claim": "no ads, no purchases, offline",
+   "file": "games/region-digits/DESIGN.md"
+  }
+ ]
+}

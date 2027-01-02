@@ -1426,6 +1426,14 @@
   "game.spare-buttons.blurb": {
    "en": "An offline puzzle of five in a line, often called color lines.",
    "text": "한 줄에 다섯 개를 맞추는 오프라인 퍼즐로, 흔히 컬러 라인즈라고 부릅니다."
+  },
+  "game.region-digits.type": {
+   "en": "Suguru number puzzle",
+   "text": "Suguru 숫자 퍼즐"
+  },
+  "game.region-digits.blurb": {
+   "en": "An offline Suguru puzzle.",
+   "text": "오프라인 Suguru 퍼즐."
   }
  }
 }
