@@ -8,6 +8,7 @@ const PlayState := preload("res://scripts/play/play_state.gd")
 const ProgressStore := preload("res://scripts/play/progress_store.gd")
 const BoardView := preload("res://scripts/ui/board_view.gd")
 const Telemetry := preload("res://scripts/telemetry/telemetry.gd")
+const ReviewBridge := preload("res://scripts/foundry/review_bridge.gd")
 
 const TITLE := "Region Digits"
 const BOARD_LABEL := "Board %d of %d"
@@ -23,6 +24,9 @@ const BUTTON_FILL := Color("e6dcc6")
 const BUTTON_PRESSED := Color("d6c9ab")
 const SHEET_FILL := Color("f4efe4")
 const FOCUS_INK := Color("2d6a8f")
+
+# The review gate's release number: one per public version and never lower. Version 1.0.0, build 1.
+const REVIEW_RELEASE := 1
 
 const PROMPT_START := "Tap a square, then a digit."
 const PROMPT_CLASH := "That digit repeats in its region or touches an equal digit."
@@ -49,6 +53,9 @@ var _index := 0
 var _state: PlayState = null
 var _progress: Dictionary = {}
 var _hint_cell := -1
+# The review gate keeps its own counts, apart from the save. Tests point this at a scratch file.
+var review_storage_path := "user://foundry_review_gate.json"
+var _review = null
 
 var _board_label: Label
 var _status: Label
@@ -72,6 +79,8 @@ func _ready() -> void:
 	_build_ui()
 	_boards = BoardLibrary.load_boards()
 	_progress = ProgressStore.load_progress()
+	_review = ReviewBridge.new(review_storage_path)
+	_review.load_state()
 	if _boards.is_empty():
 		_status.text = PROMPT_NO_BOARDS
 		_set_play_enabled(false)
@@ -209,6 +218,7 @@ func board_index() -> int:
 
 func _after_change(prompt: String = "") -> void:
 	_hint_cell = -1
+	var newly_solved := _state.is_solved() and not _saved_as_solved()
 	_save()
 	_refresh()
 	if _state.is_solved():
@@ -219,6 +229,8 @@ func _after_change(prompt: String = "") -> void:
 		_status.text = PROMPT_CLASH
 	else:
 		_status.text = PROMPT_START
+	if newly_solved:
+		_round_completed()
 
 
 func _refresh() -> void:
@@ -237,6 +249,20 @@ func _save() -> void:
 	var id := str(_boards[_index]["id"])
 	_progress["boards"][id] = {"values": _state.to_saved(), "solved": _state.is_solved()}
 	ProgressStore.save_progress(_progress)
+
+
+# A round counts when its board turns solved from a save that was not solved. The review gate records
+# each counted round, then asks at this natural pause, and only once it has seen rounds on three local
+# days. A pause with the help or settings sheet open uses the attempt up without asking.
+func _saved_as_solved() -> bool:
+	var entry = _progress["boards"].get(str(_boards[_index]["id"]), {})
+	return typeof(entry) == TYPE_DICTIONARY and bool(entry.get("solved", false))
+
+
+func _round_completed() -> void:
+	if _review == null or not _review.record_completion(_review.completions() + 1):
+		return
+	_review.maybe_request_review(REVIEW_RELEASE, not (help_open() or settings_open()))
 
 
 func _message_for(reason: String) -> String:
