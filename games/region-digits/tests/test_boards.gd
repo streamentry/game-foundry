@@ -1,98 +1,91 @@
 extends SceneTree
-# Every shipped board (data/boards.json) is valid: sizes, connected regions of 1 to 5 cells, a complete
-# answer that breaks no rule, givens that agree with it, unique ids, and exactly one solution.
+## Every shipped panel: well made, settled by named deductions alone, and each reason true. Uses the
+## rules in suguru/grid.gd as a second opinion. tools/build_boards.py counted the answers again with a
+## separate search. Prints checks=N failures=M.
 
-const BoardLibrary := preload("res://scripts/play/board_library.gd")
-const Grid := preload("res://scripts/suguru/grid.gd")
-const Solver := preload("res://scripts/suguru/solver.gd")
-
-const MIN_BOARDS := 24
-
-var _checks := 0
-var _failures := 0
+const Shelf = preload("res://scripts/shelf.gd")
+const Logic = preload("res://scripts/logic.gd")
+const Grid = preload("res://scripts/suguru/grid.gd")
+var checks := 0
+var failures := 0
 
 
-func _check(ok: bool, label: String) -> void:
-	_checks += 1
+func expect(ok: bool, message: String) -> void:
+	checks += 1
 	if not ok:
-		_failures += 1
-		printerr("FAIL: " + label)
+		failures += 1
+		push_error("FAIL: " + message)
 
 
-func _init() -> void:
-	_run.call_deferred()
+
+func _keys() -> Array:
+	var out: Array = []
+	for d in Shelf.DRAWERS:
+		for n in Shelf.PER_DRAWER:
+			out.append(Shelf.key_of(d, n))
+	var lengths := [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	for m in 12:
+		for d in lengths[m]:
+			out.append("day-2028-%02d-%02d" % [m + 1, d + 1])
+	return out
 
 
-func _run() -> void:
-	var text := FileAccess.get_file_as_string("res://data/boards.json")
-	_check(not text.is_empty(), "data/boards.json exists")
-	var boards := BoardLibrary.load_boards()
-	_check(boards.size() >= MIN_BOARDS, "at least %d boards load (got %d)" % [MIN_BOARDS, boards.size()])
-	_check(boards.size() == _raw_count(), "every raw entry is a valid board (no entry was skipped)")
-	var ids := {}
-	for board in boards:
-		var id := str(board["id"])
-		_check(not ids.has(id), "board id %s is unique" % id)
-		ids[id] = true
-		_check_board(board, id)
-	print("SUMMARY test_boards: %d/%d checks passed, %d boards" % [_checks - _failures, _checks, boards.size()])
-	quit(1 if _failures > 0 else 0)
+func _initialize() -> void:
+	var keys := _keys()
+	expect(keys.size() == 546, "546 panels (%d)" % keys.size())
+	var seen := {}
+	var hardest := {}
+	for key in keys:
+		var p := Shelf.panel(key)
+		expect(not p.is_empty(), "%s loads" % key)
+		var mark := str(p["regions"]) + str(p["solution"])
+		expect(not seen.has(mark), "%s is like no other" % key)
+		seen[mark] = true
+		expect(Grid.is_complete(p, p["solution"]), "%s: the answer keeps the rules" % key)
+		for piece in p["pieces"]:
+			expect(piece.size() >= 1 and piece.size() <= 5 and _joined(piece, p["w"]), "%s: pieces of 1 to 5 joined squares" % key)
+		for i in p["regions"].size():
+			for j in [i + 1, i + int(p["w"])]:
+				if j < p["regions"].size() and (j == i + int(p["w"]) or j % int(p["w"]) != 0) and p["regions"][i] != p["regions"][j]:
+					expect(p["woods"][p["regions"][i]] != p["woods"][p["regions"][j]], "%s: neighbours differ in wood" % key)
+		hardest[key] = _solve(key, p)
+	expect(keys.slice(0, 60).all(func(k: String) -> bool: return hardest[k] == 0), "the first two drawers need singles only")
+	expect(keys.slice(120, 180).filter(func(k: String) -> bool: return hardest[k] == 2).size() > 30, "the last two drawers ask for pairs")
+	expect(Shelf.panel("6-0").is_empty() and Shelf.panel("0-30").is_empty() and Shelf.panel("day-2027-02-30").is_empty() and Shelf.panel("x").is_empty(), "no panel for a wrong key")
+	expect(Shelf.after("0-29") == "1-0" and Shelf.after("5-29") == "", "the shelf runs on and ends")
+	print("checks=%d failures=%d" % [checks, failures])
+	quit(1 if failures > 0 else 0)
 
 
-func _check_board(board: Dictionary, id: String) -> void:
-	var w := int(board["w"])
-	var h := int(board["h"])
-	_check((w == 5 and h == 5) or (w == 6 and h == 6), "%s is 5x5 or 6x6" % id)
-	_check(_regions_valid(board), "%s has connected regions of 1 to 5 cells" % id)
-	var solution: Array = board["solution"]
-	_check(Grid.is_complete(board, solution), "%s: the answer is complete and breaks no rule" % id)
-	var givens_agree := true
-	for i in range(w * h):
-		if int(board["givens"][i]) != 0 and int(board["givens"][i]) != int(solution[i]):
-			givens_agree = false
-	_check(givens_agree, "%s: every given matches the answer" % id)
-	var count := int(Solver.count_solutions(board, 2)["count"])
-	_check(count == 1, "%s has exactly one solution (solver found %d)" % [id, count])
+func _joined(piece: Array, w: int) -> bool:
+	var found := [piece[0]]
+	var k := 0
+	while k < found.size():
+		for j in piece:
+			if not found.has(j) and (absi(j - found[k]) == w or (absi(j - found[k]) == 1 and j / w == int(found[k]) / w)):
+				found.append(j)
+		k += 1
+	return found.size() == piece.size()
 
 
-func _regions_valid(board: Dictionary) -> bool:
-	var w := int(board["w"])
-	var h := int(board["h"])
-	var regions: Array = board["regions"]
-	var sizes := Grid.region_sizes(regions)
-	for r in sizes.keys():
-		if int(sizes[r]) < 1 or int(sizes[r]) > 5:
-			return false
-	for r in sizes.keys():
-		var cells: Array = []
-		for i in range(w * h):
-			if regions[i] == r:
-				cells.append(i)
-		if not _connected(cells, w):
-			return false
-	return true
-
-
-func _connected(cells: Array, w: int) -> bool:
-	if cells.is_empty():
-		return false
-	var seen := {cells[0]: true}
-	var stack := [cells[0]]
-	while not stack.is_empty():
-		var i: int = stack.pop_back()
-		for j in cells:
-			if seen.has(j):
-				continue
-			var dx := absi(int(j) % w - int(i) % w)
-			var dy := absi(int(j) / w - int(i) / w)
-			if dx + dy == 1:
-				seen[j] = true
-				stack.append(j)
-	return seen.size() == cells.size()
-
-
-func _raw_count() -> int:
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/boards.json"))
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return -1
-	return (parsed.get("boards", []) as Array).size()
+## Follows the hints from the inlaid digits to the end. Returns the hardest kind met: 0, 1 or 2.
+func _solve(key: String, p: Dictionary) -> int:
+	var values: Array = p["givens"].duplicate()
+	var worst := 0
+	while values.has(0):
+		var step := Logic.next_step(p, values)
+		if step.is_empty():
+			expect(false, "%s needs a guess" % key)
+			return 9
+		if step["digit"] != p["solution"][step["cell"]]:
+			expect(false, "%s: a hint is wrong" % key)
+			return 9
+		for c in step["before"]:
+			worst = maxi(worst, 2 if c["kind"] == "pair" else 1)
+			# What a reason rules out is never part of the answer.
+			for i in c["hit"]:
+				if c["mask"] & Logic.bit(p["solution"][i]):
+					expect(false, "%s: a reason is false" % key)
+		values[step["cell"]] = step["digit"]
+	expect(values == p["solution"], "%s ends at its answer" % key)
+	return worst

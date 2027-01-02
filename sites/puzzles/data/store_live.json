@@ -2822,6 +2822,17 @@
     "package": "com.streamentry.sparebuttons",
     "url": "https://play.google.com/store/apps/details?id=com.streamentry.sparebuttons"
    }
+  },
+  "region-digits": {
+   "apple": {
+    "id": "",
+    "live": false
+   },
+   "play": {
+    "live": false,
+    "package": "com.streamentry.regiondigits",
+    "url": "https://play.google.com/store/apps/details?id=com.streamentry.regiondigits"
+   }
   }
  }
 }

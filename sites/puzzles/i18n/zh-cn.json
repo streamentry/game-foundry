@@ -1426,6 +1426,14 @@
   "game.spare-buttons.blurb": {
    "en": "An offline puzzle of five in a line, often called color lines.",
    "text": "一款离线的五子连线益智游戏，常被称为彩色连珠。"
+  },
+  "game.region-digits.type": {
+   "en": "Suguru number puzzle",
+   "text": "Suguru 数字谜题"
+  },
+  "game.region-digits.blurb": {
+   "en": "An offline Suguru puzzle.",
+   "text": "可离线玩的 Suguru 谜题。"
   }
  }
 }

@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine draft; native review pending",
+ "subtitle": "Nincs tippelgetés, óra, reklám",
+ "keywords": "logikai,számrejtvény,rács,offline,agytorna,napi,nyugodt,pihentető,következtetés,fa,klasszikus",
+ "short_description": "Nyugodt Suguru számrejtvény meleg faerezeten. Találgatás és reklám nélkül.",
+ "description": "Világos fából készült tábla, darabokra vágva. Minden darab a saját számait kéri: három mezőbe 1, 2 és 3 kerül, öt mezőbe 1-től 5-ig. Egyforma számok sosem érintkeznek, még a sarkuknál sem. Ha egy darab elkészül, meleg fényűre csiszolódik.\n\nEz a Suguru néven ismert japán számrejtvény, csendes játékhoz:\n\n• Minden tábla lépésről lépésre megoldható. Sosem kell találgatnia.\n\n• A tipp először azt mutatja meg, hova nézzen, az ezt igazoló mezőkkel együtt. Koppintson újra a számért, és ha szeretné, olvassa el az indoklást egyszerű szavakkal.\n\n• Kis jegyzetek arra, ami beférhet. Maguktól rendeződnek, amikor beír egy számot.\n\n• A szabályt sértő számot azonnal megjelöli. Lépésenként visszavonhat, a jegyzeteket is.\n\n• 180 tábla hat fiókban, 5×5-östől 7×8-asig, mind nyitva a kezdettől. És egy tábla az év minden napjára.\n\n• Nagy számok meleg faerezeten, nagyobb szöveggel, nagy kontraszttal és kevesebb mozgással, ha szüksége van rá.\n\nMinden lépés után mentve. Nincs óra, nincsenek életek, nincs reklám, nincs vásárlás, nincs fiók. Offline is játszható. 36 nyelven.\n\nA névtelen használati statisztikák a Beállításokban kikapcsolhatók.",
+ "promotional_text": "Világos fa, néhány szám, egy megoldás. Töltsön ki minden darabot, tartsa távol az egyformákat, és fényesítse ki a táblát. Nincs találgatás, óra, reklám.",
+ "release_notes": "Első kiadás."
+}

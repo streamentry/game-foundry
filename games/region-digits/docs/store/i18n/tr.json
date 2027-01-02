@@ -1,0 +1,10 @@
+{
+ "lang": "tr",
+ "status": "machine draft; native review pending",
+ "subtitle": "Tahmin, süre ve reklam yok",
+ "keywords": "mantık,sayı,bulmaca,çevrimdışı,zeka,günlük,ahşap,sakin,rahatlatıcı",
+ "short_description": "Sıcak ahşap dokusunda sakin bir Suguru bulmacası. Tahmin ve reklam yok.",
+ "description": "Parçalara ayrılmış açık renkli bir ahşap tahta. Her parça kendi rakamlarını ister: üç kare 1, 2 ve 3 alır, beş kare 1'den 5'e kadar. Eşit rakamlar köşeden bile birbirine değmez. Bir parçayı bitirin, sıcak bir parlaklıkla cilalansın.\n\nSuguru adıyla bilinen Japon sayı bulmacası, sakin bir oyun için:\n\n• Her pano adım adım çözülebilir. Hiçbir zaman tahmin yürütmeniz gerekmez.\n\n• İpucu önce nereye bakacağınızı, bunu kanıtlayan karelerle gösterir. Rakam için tekrar dokunun, isterseniz nedenini sade sözlerle okuyun.\n\n• Sığabilecek rakamlar için küçük notlar. Bir rakam yazdığınızda kendiliğinden düzenlenir.\n\n• Kurala uymayan rakam hemen işaretlenir. Notlar dahil, adım adım geri alın.\n\n• Altı çekmecede 5×5'ten 7×8'e 180 pano, hepsi baştan açık. Ayrıca yılın her günü için bir pano.\n\n• Sıcak ahşap dokusu üzerinde iri rakamlar; gerekirse büyük yazı, yüksek kontrast ve azaltılmış hareket.\n\nHer hamleden sonra kaydedilir. Süre, can, reklam, satın alma ve hesap yok. Çevrimdışı oynanır. 36 dilde.\n\nAnonim kullanım istatistikleri Ayarlar'dan kapatılabilir.",
+ "promotional_text": "Açık renkli ahşap, birkaç rakam, tek çözüm. Parçaları doldurun, eşit rakamları ayrı tutun, panoyu cilalayın. Tahmin, süre ve reklam yok.",
+ "release_notes": "İlk sürüm."
+}

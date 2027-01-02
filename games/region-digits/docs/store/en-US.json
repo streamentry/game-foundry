@@ -1,44 +1,48 @@
 {
-  "schema_version": 1,
-  "game_slug": "region-digits",
-  "source_commit": "pending",
-  "source_note": "Describes only the play slice on this branch: 24 boards, the play screen, the help sheet, saved progress and the settings switch. No signed build exists yet.",
-  "status": "draft - not release approved",
-  "source_locale": "en-US",
-  "apple": {
-    "name": "Region Digits",
-    "subtitle": "Offline logic grid puzzle",
-    "description": "Region Digits is a calm logic puzzle for adults who like grid puzzles.\n\nThe board is split into regions. Fill every empty square with a digit so that:\n• each region holds the digits 1 to its size, once each\n• equal digits never touch, not even on a diagonal\n\nSome digits are given and cannot be changed. Tap a square, then a digit. Tap the same digit again to clear it. Undo takes back each change.\n\n24 BOARDS\n• Twelve 5 x 5 boards and twelve 6 x 6 boards, each with one complete answer\n• Wrong digits are underlined, so you see the mistake at once\n• Hint puts the next digit in an outlined square, and ? explains why\n\nCALM PLAY\n• No timer, no lives, no streaks, no ads, no account\n• Your place and your digits are saved on the device, so you can stop and come back\n• Plays offline\n\nSends anonymous usage statistics, which you can turn off in Settings. Your answers are never sent.",
-    "keywords": "region,number puzzle,logic grid,offline,digits,grid,no timer,no ads,quiet,adults",
-    "promotional_text": "A calm logic grid for adults: regions, digits, no timer, and a hint that explains itself. Works offline.",
-    "support_url": "https://runlumi.app/games/region-digits/",
-    "privacy_policy_url": "https://runlumi.app/games/privacy/",
-    "release_notes": "First version: 24 offline boards, Undo, Restart, hints with a reason, saved progress and a Settings switch for anonymous usage statistics.",
-    "review_items": {
-      "purpose": "Region Digits is an original offline logic puzzle for adults. The player fills a board of regions with digits under two rules.",
-      "steps": "Open the app. Tap an empty square, then a digit in the pad. Press Hint for a suggested digit and ? for the reason. Undo and Restart undo changes. Next opens the next board. The app needs no account and no network."
-    }
+ "schema_version": 1,
+ "game_slug": "region-digits",
+ "source_commit": "",
+ "source_note": "Written from the build of 2027-01-03 by the agent that built it.",
+ "status": "draft — owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Region Digits: Suguru Puzzle",
+  "subtitle": "No guessing, no timer, no ads",
+  "promotional_text": "Pale wood, a few digits, one answer. Fill each piece, keep equal digits apart and polish the whole panel. No guessing, no timer, no ads.",
+  "description": "A board of pale wood, cut into pieces. Each piece wants its own digits: three squares take 1, 2 and 3, five squares take 1 to 5. Equal digits never touch, not even at a corner. Finish a piece and it is polished to a warm shine.\n\nIt is the Japanese number puzzle known as Suguru, made for quiet play:\n\n• Every panel can be solved step by step. You never have to guess.\n\n• A hint first shows you where to look, with the squares that prove it. Tap again for the digit, and read the reason in plain words if you like.\n\n• Small notes for what could fit. They tidy themselves when you set a digit.\n\n• A digit that breaks a rule is marked at once. Undo step by step, notes included.\n\n• 180 panels in six drawers, from 5 by 5 to 7 by 8, all open from the start. And a panel for each day of the year.\n\n• Large digits on warm wood grain, with larger text, high contrast and reduced motion if you need them.\n\nSaved after every move. No timer, no lives, no ads, no purchases, no account. Plays offline. In 36 languages.\n\nAnonymous usage statistics can be switched off in Settings.",
+  "keywords": "logic,number,grid,offline,brain,daily,region,calm,relax,deduction,wood,blocks,classic,untimed",
+  "release_notes": "First release.",
+  "support_url": "https://runlumi.app/games/region-digits/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "subcategory": "GAMES_PUZZLE",
+  "review_items": {
+   "purpose": "Region Digits is an original offline logic puzzle of the Suguru family. The player fills pieces of a wooden panel with digits: a piece of N squares holds 1 to N, and equal digits never touch.",
+   "setup": "no account, login, sample file or configuration. A panel is on screen at launch. The drawers at the top left open all panels; the question mark at the top right opens the rules, the key and Settings.",
+   "material": "the panels were made and checked by our own program; the wood pictures, the icon and the two App Store banners are original artwork made for this game with an AI image model; signs are drawn by our own code; the fonts are SIL OFL; the short interface sounds are the shared kit's CC0 clips."
   },
-  "google_play": {
-    "title": "Region Digits",
-    "short_description": "Fill each region with digits. No timer, no ads, works offline.",
-    "full_description": "Region Digits is a calm logic puzzle for adults who like grid puzzles.\n\nThe board is split into regions. Fill every empty square with a digit so that:\n• each region holds the digits 1 to its size, once each\n• equal digits never touch, not even on a diagonal\n\nSome digits are given and cannot be changed. Tap a square, then a digit. Tap the same digit again to clear it. Undo takes back each change.\n\n24 BOARDS\n• Twelve 5 x 5 boards and twelve 6 x 6 boards, each with one complete answer\n• Wrong digits are underlined, so you see the mistake at once\n• Hint puts the next digit in an outlined square, and ? explains why\n\nCALM PLAY\n• No timer, no lives, no streaks, no ads, no account\n• Your place and your digits are saved on the device, so you can stop and come back\n• Plays offline\n\nSends anonymous usage statistics, which you can turn off in Settings. Your answers are never sent.",
-    "support_url": "https://runlumi.app/games/region-digits/",
-    "privacy_policy_url": "https://runlumi.app/games/privacy/",
-    "support_email": "hi@mosselora.com",
-    "release_notes": "First version: 24 offline boards, Undo, Restart, hints with a reason, saved progress and a Settings switch for anonymous usage statistics.",
-    "promotional_text": "A calm logic grid for adults: regions, digits, no timer, and a hint that explains itself. Works offline."
-  },
-  "release_decisions": {
-    "bundle_id": "com.streamentry.regiondigits",
-    "package_id": "com.streamentry.regiondigits",
-    "version_name": "1.0.0",
-    "version_code": 1,
-    "price": "free",
-    "territories": "all available",
-    "age_rating": "to be confirmed by the owner (no ads, no accounts, no purchases, no user content)",
-    "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Anonymous usage statistics, which the player can turn off in Settings. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit.",
-    "automatic_release": "AFTER_APPROVAL",
-    "audience_fit_45_plus": "unknown"
-  }
+  "review_notes": "Region Digits is an original offline puzzle. No sign-in, ads or purchases. Tap a square, then a digit. The light bulb gives a hint in three taps: the square, the digit, then it is set. The question mark at the top right opens the rules and Settings.\n\nThe game plays fully offline. It sends anonymous usage statistics (app opens, play time, coarse gameplay events, a random install ID; our server keeps the country of a request) to our own server, used only for analytics, not linked to the user and not used for tracking. They can be switched off in Settings (\"Share anonymous usage statistics\")."
+ },
+ "google_play": {
+  "title": "Region Digits: Suguru Puzzle",
+  "short_description": "A calm Suguru number puzzle on warm wood grain. No guessing, no ads, offline.",
+  "full_description": "A board of pale wood, cut into pieces. Each piece wants its own digits: three squares take 1, 2 and 3, five squares take 1 to 5. Equal digits never touch, not even at a corner. Finish a piece and it is polished to a warm shine.\n\nIt is the Japanese number puzzle known as Suguru, made for quiet play:\n\n• Every panel can be solved step by step. You never have to guess.\n\n• A hint first shows you where to look, with the squares that prove it. Tap again for the digit, and read the reason in plain words if you like.\n\n• Small notes for what could fit. They tidy themselves when you set a digit.\n\n• A digit that breaks a rule is marked at once. Undo step by step, notes included.\n\n• 180 panels in six drawers, from 5 by 5 to 7 by 8, all open from the start. And a panel for each day of the year.\n\n• Large digits on warm wood grain, with larger text, high contrast and reduced motion if you need them.\n\nSaved after every move. No timer, no lives, no ads, no purchases, no account. Plays offline. In 36 languages.\n\nAnonymous usage statistics can be switched off in Settings.",
+  "support_url": "https://runlumi.app/games/region-digits/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.regiondigits",
+  "package_id": "com.streamentry.regiondigits",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "To be answered from the store build. No violence, gambling, user content or web access: every content question is none.",
+  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+  "category": "Games › Puzzle (primary)",
+  "automatic_release": "AFTER_APPROVAL",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'suguru puzzle offline' (US); no search volume is known: demand not validated",
+ "english_review": "not yet reviewed by the account owner"
 }

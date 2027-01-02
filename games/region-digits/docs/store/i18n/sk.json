@@ -1,0 +1,10 @@
+{
+ "lang": "sk",
+ "status": "machine draft; native review pending",
+ "subtitle": "Bez hádania, časomiery, reklám",
+ "keywords": "logika,čísla,mriežka,offline,mozog,denný,pokoj,relax,dedukcia,drevo,bloky,hlavolam",
+ "short_description": "Pokojný hlavolam Suguru s teplou kresbou dreva. Bez hádania a reklám, offline.",
+ "description": "Doska zo svetlého dreva rozrezaná na dieliky. Každý dielik chce svoje číslice: tri políčka berú 1, 2 a 3, päť políčok od 1 do 5. Rovnaké číslice sa nikdy nedotýkajú, ani rohom. Dokončite dielik a vyleští sa do teplého lesku.\n\nJe to japonský číselný hlavolam známy ako Suguru, stvorený na pokojné hranie:\n\n• Každú dosku možno vyriešiť krok za krokom. Nikdy nemusíte hádať.\n\n• Tip najprv ukáže, kam sa pozrieť, aj s políčkami, ktoré to dokazujú. Ďalším ťuknutím získate číslicu a môžete si prečítať dôvod zrozumiteľnými slovami.\n\n• Malé poznámky, čo by sa mohlo hodiť. Po vsadení číslice sa samy upracú.\n\n• Číslica, ktorá porušuje pravidlo, sa hneď označí. Vracajte ťahy krok za krokom, vrátane poznámok.\n\n• 180 dosiek v šiestich zásuvkách, od 5 na 5 do 7 na 8, všetky otvorené od začiatku. A doska na každý deň v roku.\n\n• Veľké číslice na teplej kresbe dreva a v prípade potreby väčší text, vysoký kontrast a menej pohybu.\n\nUkladá sa po každom ťahu. Bez časomiery, bez životov, bez reklám, bez nákupov, bez účtu. Hrá sa offline. V 36 jazykoch.\n\nAnonymné štatistiky používania možno vypnúť v Nastaveniach.",
+ "promotional_text": "Svetlé drevo, pár číslic, jedno riešenie. Zaplňte dieliky, rovnaké číslice držte od seba a vyleštite celú dosku. Bez hádania, časomiery a reklám.",
+ "release_notes": "Prvé vydanie."
+}

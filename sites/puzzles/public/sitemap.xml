@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://runlumi.app/games/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -52,7 +52,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -379,7 +379,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/cage-hearth/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/cage-hearth/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/cage-hearth/shot-1.webp</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/cage-hearth/shot-2.webp</image:loc></image:image>
@@ -388,13 +388,13 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/hidato-walk/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/hidato-walk/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/hidato-walk/shot-1.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://runlumi.app/games/kropki-pairs/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/kropki-pairs/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/kropki-pairs/shot-1.webp</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/kropki-pairs/shot-2.webp</image:loc></image:image>
@@ -403,7 +403,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/renzoku-meadow/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/renzoku-meadow/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/renzoku-meadow/shot-1.webp</image:loc></image:image>
   </url>
@@ -416,13 +416,22 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ripple-rooms/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/ripple-rooms/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/ripple-rooms/shot-1.webp</image:loc></image:image>
   </url>
   <url>
+    <loc>https://runlumi.app/games/region-digits/</loc>
+    <lastmod>2027-01-03</lastmod>
+    <image:image><image:loc>https://runlumi.app/games/region-digits/icon.png</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/region-digits/shot-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/region-digits/shot-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/region-digits/shot-3.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/region-digits/shot-4.webp</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://runlumi.app/games/number-pyramid/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/number-pyramid/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/number-pyramid/shot-1.webp</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/number-pyramid/shot-2.webp</image:loc></image:image>
@@ -431,7 +440,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ledger-math/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/ledger-math/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/ledger-math/shot-1.webp</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/ledger-math/shot-2.webp</image:loc></image:image>
@@ -440,7 +449,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ten-pair-table/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/ten-pair-table/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/ten-pair-table/shot-1.webp</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/ten-pair-table/shot-2.webp</image:loc></image:image>
@@ -655,7 +664,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/acrostic-notes/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <image:image><image:loc>https://runlumi.app/games/acrostic-notes/icon.png</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/acrostic-notes/shot-1.webp</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/acrostic-notes/shot-2.webp</image:loc></image:image>
@@ -1067,7 +1076,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -1100,7 +1109,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/zh-cn/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -1150,7 +1159,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/zh-cn/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -1300,7 +1309,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/zh-cn/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -1325,7 +1334,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/es-mx/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -1375,7 +1384,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/es-mx/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -1525,7 +1534,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/es-mx/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -1550,7 +1559,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/hi/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -1600,7 +1609,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/hi/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -1750,7 +1759,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/hi/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -1775,7 +1784,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ar/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -1825,7 +1834,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ar/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -1975,7 +1984,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ar/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -2000,7 +2009,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/pt-br/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -2050,7 +2059,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/pt-br/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -2200,7 +2209,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/pt-br/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -2225,7 +2234,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/id/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -2275,7 +2284,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/id/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -2425,7 +2434,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/id/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -2450,7 +2459,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/fr/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -2500,7 +2509,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/fr/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -2650,7 +2659,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/fr/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -2675,7 +2684,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ja/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -2725,7 +2734,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ja/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -2875,7 +2884,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ja/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -2900,7 +2909,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ru/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -2950,7 +2959,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ru/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -3100,7 +3109,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ru/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -3125,7 +3134,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/de/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -3175,7 +3184,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/de/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -3325,7 +3334,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/de/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -3350,7 +3359,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ko/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -3400,7 +3409,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ko/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -3550,7 +3559,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/ko/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -3575,7 +3584,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/tr/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -3625,7 +3634,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/tr/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -3775,7 +3784,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/tr/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -3800,7 +3809,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/it/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -3850,7 +3859,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/it/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -4000,7 +4009,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/it/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>
@@ -4025,7 +4034,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/pl/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/"/>
@@ -4075,7 +4084,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/pl/number-puzzles/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/number-puzzles/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/number-puzzles/"/>
@@ -4225,7 +4234,7 @@
   </url>
   <url>
     <loc>https://runlumi.app/games/pl/about/</loc>
-    <lastmod>2027-01-02</lastmod>
+    <lastmod>2027-01-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://runlumi.app/games/about/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://runlumi.app/games/zh-cn/about/"/>

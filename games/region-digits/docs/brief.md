@@ -1,57 +1,46 @@
-# Region Digits — product brief
+# Region Digits: product brief
 
-Status: **building** (launch-factory run 20270102-163739-83639, 2027-01-02). Demand not validated. Age fit not validated. Name not cleared for trademarks. Queue: [top-250 rank 24, Suguru / Tectonic](../../../docs/portfolio/top-250.md).
+First written 2027-01-02, before the code; rivals and reviews completed 2027-01-03. Demand not validated. Age fit not validated. Name not cleared for trademarks. Queue: [top-250 rank 24](../../../docs/portfolio/top-250.md).
 
 ## User and job
 
-- **User:** adults 40 and older who already solve logic grids (Sudoku, Kakuro, Nonogram players), on a phone, offline.
-- **Job:** finish a board of 5×5 to 7×7 regions without help, without a timer, with undo, and see why a move is wrong.
+- **User:** adults of 40 and over who already solve logic grids on a phone. Nobody of that age has been observed.
+- **Job:** finish a panel without guessing and without a timer, and see why the next step holds when stuck.
+- **Search phrase (US):** `suguru puzzle offline`. Volume: unknown.
 
-## Search hypothesis
+## Rivals, by listing and recent US reviews only
 
-- Primary (US, en-US): `suguru puzzle offline`. Secondary: `region number puzzle`, `logic grid offline`.
-- Search volume: **unknown**. Not measured in this run.
+Read from Apple's public lookup, search and review feeds on 2027-01-03. Nothing was installed or played. Grossing rank: unknown.
 
-## Competitors (listings seen 2027-01-02 in search results; not installed, reviews not read)
-
-| # | App (store ID) | Link | What the listing says that we saw |
+| App | Ratings | Last update | Link |
 | --- | --- | --- | --- |
-| 1 | Puzzle Suguru (6760218953) | https://apps.apple.com/us/app/-/id6760218953 | Free with optional purchases; iOS 17 or later; offline play named in the listing. |
-| 2 | Suguru (1441239692) | https://apps.apple.com/us/app/suguru/id1441239692 | Free; 6,000 levels; iOS 13 or later. One review snippet says the developer seems to have stopped updating. |
-| 3 | Suguru & Variants by Logic Wiz (1667284679) | https://apps.apple.com/us/app/id1667284679 | Free with purchases; iOS 15.6 or later; variants. Offline not confirmed from the snippet. |
-| 4 | Tectonic \| Logic puzzles (1628584293), Keesing Digital | https://apps.apple.com/app/id1628584293 | Free with purchases and ads; no-ads purchase listed at US$1.99 in one storefront; lists "suguru" among its alternative names. |
-| 5 | Tectonic (1021176109), Keesing Media | https://apps.apple.com/us/app/tectonic/id1021176109 | Free download with credits. Two single review snippets: only five puzzles per category free; the app hung on the weekly puzzle. |
+| Suguru (A. Uvarau) | 321 at 4.8 | 2026-04-17 | https://apps.apple.com/us/app/suguru/id1441239692 |
+| Suguru & Variants by Logic Wiz | 94 at 4.9 | 2026-12-29 | https://apps.apple.com/us/app/id1667284679 |
+| Tectonic (Keesing) | 39 at 4.7 | 2023-06-30 | https://apps.apple.com/us/app/tectonic/id1021176109 |
+| Tectonic, Logic puzzles (Keesing Digital) | 6 at 4.5 | 2023-07-05 | https://apps.apple.com/app/id1628584293 |
+| Puzzle Suguru (F. Navarro Aguilar) | none | 2026-04-12 | https://apps.apple.com/us/app/-/id6760218953 |
 
-- **Recurring complaint:** **not established.** Two single reviews appear in snippets (free puzzle limits; a hang at launch). That is far below a sample of 30, so it stays a hypothesis.
-- Prices differ by storefront; the figures are snapshots from search results.
-- Ratings and review counts: **unknown**. Not read in this run.
+At least eight more small Suguru apps appeared in the same search, most from 2026 and with no or few ratings. The field is small but filling up.
 
-## Our measurable advantage (hypothesis until tested)
+**Complaints:** the sample is small: 54 recent reviews over the five apps, 7 of them with 1 to 3 stars. Two of the leader's three say it freezes and has to be restarted; the third says its difficulty levels do not get harder. For Logic Wiz: advertisements that could not be closed, and variants behind a purchase. This is too little to call a recurring complaint.
 
-1. Every board in the free build is playable with no purchase and no ads. Competitors 4 and 5 sell more puzzles or ad removal.
-2. Fresh install, airplane mode, cold start: a board can be finished with no network and no account.
-3. Every shipped board is checked by the solver to have exactly one solution (test `test_generator.gd`).
-4. No timer anywhere; undo on every move; a "Why?" note for the last hint (planned, not built).
+## Where we aim to be better, each checked by a test in this build
 
-**Not shown:** none of these is measured against a competitor yet. No side-by-side run has been made.
+1. No panel ever needs a guess, and the order within a drawer follows measured effort (`tests/test_boards.gd`, `tools/build_boards.py`).
+2. A hint shows where to look and the squares that prove it before it gives the digit, with the reason in words.
+3. No advertisements, no purchases, everything open from the start.
+4. Undo step by step, notes included; saved after every move.
 
-## Rules (our own rule set, written from the genre's public description)
+**Where rivals lead or may lead:** the leader lists 6,000 puzzles against our 180 and a daily one; Logic Wiz has variants; larger boards; years of ratings. No claim is made that rivals lack explained hints: their play was not tried.
 
-- The grid is split into connected regions of 1 to 5 cells.
-- A region of N cells holds the digits 1 to N, each exactly once.
-- Equal digits never touch, orthogonally or diagonally.
-- Some digits are given. A board has exactly one completed solution.
+## Distinctness from our own games
 
-## Distinctness check against our catalog
-
-- Killer Sudoku Table uses cages with sums. Kropki Pairs uses dot clues. Still House uses shaded rooms. Shikaku Garden uses rectangles. Every Field Once uses a road. Region Digits uses region sizes and the no-touch rule; its screens, names and art are its own.
-- Distinct rules do not prove a distinct product; this is a hypothesis for review.
+- **Ripple Rooms** (Ripple Effect, live) is the nearest: it also fills rooms of N squares with 1 to N. Its second rule is another one (equal numbers keep a distance along rows and columns), it is a separately known puzzle with its own search name, and it has 4x4 boards with digits to 4. Code, boards, art and screens are not shared.
+- **Against a suite:** the default is to join an existing game. Ripple Rooms is the only candidate. Its audience overlaps, but people look for Suguru under its own name, and its 4x4 letters-and-sizes screen would have to be replaced rather than extended. Decision of the building agent: its own listing, to be looked at again 30 days after going live.
+- **Spare Buttons** shares the most code outside the kits (about a third of `main.gd` and a quarter of `sheets.gd`, all of it buttons, labels, settings and backup), and no rule, board or picture.
+- Killer Sudoku Table and Cage Hearth use sums, Kropki Pairs dots, Still House shading, Shikaku Garden rectangles.
+- Apple may still call it too similar (4.3(a)): Kropki Pairs and Cage Hearth are rejected for that.
 
 ## Stop condition
 
-- Stop or pivot if a playtest with ten adults aged 40+ (**not run yet**) finishes fewer than seven of the first 6×6 boards unaided.
-- Stop if a side-by-side check shows that a free offline rival already covers every size, undo and explanation with no purchase. (Not run yet.)
-
-## Not checked in this run
-
-Phone, tablet and simulator screens; any build for iOS or Android; players of any age; rivals side by side; native review of any language; store pictures and banners; telemetry wiring; the help sheet and text budget; the nudge rules; localization beyond English.
+30 days after going live, fewer than 30 first downloads on a store: do not expand it. A playtest with ten adults of 40 and over (not run): stop if fewer than seven finish the first 6x6 panel unaided.

@@ -1425,6 +1425,14 @@
   "game.spare-buttons.blurb": {
    "en": "An offline puzzle of five in a line, often called color lines.",
    "text": "لغز يعمل دون اتصال: خمسة في صف واحد، ويُعرف غالبًا باسم الخطوط الملوّنة."
+  },
+  "game.region-digits.type": {
+   "en": "Suguru number puzzle",
+   "text": "لغز أرقام Suguru"
+  },
+  "game.region-digits.blurb": {
+   "en": "An offline Suguru puzzle.",
+   "text": "لغز Suguru دون اتصال."
   }
  }
 }

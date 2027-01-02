@@ -1473,6 +1473,14 @@
   "game.spare-buttons.blurb": {
    "en": "An offline puzzle of five in a line, often called color lines.",
    "text": "Teka-teki luring lima sebaris, yang sering disebut color lines."
+  },
+  "game.region-digits.type": {
+   "en": "Suguru number puzzle",
+   "text": "Teka-teki angka Suguru"
+  },
+  "game.region-digits.blurb": {
+   "en": "An offline Suguru puzzle.",
+   "text": "Teka-teki Suguru offline."
   }
  }
 }

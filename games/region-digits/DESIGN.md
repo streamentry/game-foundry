@@ -1,49 +1,42 @@
-# Region Digits — design brief (draft)
+# Region Digits: design
 
-Status: **draft, not reviewed.** This file is the game's own design contract. It replaces nothing in the root `DESIGN.md`. Product facts come from [the brief](docs/brief.md).
+Queue rank 24, idea IR-118 ("Suguru / Tectonic"). Built by the launch-factory task, 2027-01-02 and 2027-01-03. **Demand not validated. Age fit not validated. Name not cleared as a trademark.** Brief, rivals and stop condition: [docs/brief.md](docs/brief.md).
 
-## Audience and accessibility
+## Feel
 
-- Adults 40+ who know logic grids. Not everyone has good near vision or fine touch, so targets and text are large by default.
-- Minimums for every screen: text 16 px or larger, touch targets 44 px or larger, WCAG AA contrast for text (AAA is the goal), and no state shown by colour alone (a digit is always written out, and an error also has a mark).
-- Reduced motion: no animation is needed to understand any state.
+**A cabinet maker's bench with one marquetry panel on it.** Each region is a piece of veneer. It starts raw and pale; when its digits are right it is polished, and a gleam passes over it once. The voice is the cabinet maker's: short, calm, exact. No praise, no streaks, no countdown.
 
-## Job and success condition
+## Who and what
 
-- Finish a board without help and know why a move was wrong.
-- Success: the board shows one completed state with no error marks, and the run is saved on exit.
+Adults 40 and over who know logic grids. The job: finish a panel without guessing, and when stuck, learn the next step instead of being given the answer.
 
-## Design thesis
+## The unconventional choice
 
-A quiet paper-and-ink board: regions are drawn as clear outlines, not as colour fills, so a region is still readable when it is the same colour as its neighbour. The one signature moment is the last digit landing in place, with a single soft stroke around the finished region.
+The hint comes in three taps and teaches: first a frame around the square to look at, with dashed frames and letters on the squares that prove it; then the digit; then it is set. "?" holds the reason in words. Every shipped panel falls to these named steps alone, so no hint ever says "because that is the answer".
 
-## Information architecture and primary interaction
+## Looks
 
-- One screen: the board, a digit pad under it, and Undo, Restart and Next.
-- Tap a cell to select it, then tap a digit. Tapping the selected digit again clears the cell.
-- The header holds the "?" button (planned) and the board number. No other text on the play screen.
+- Felt `#D3E2DD`, paper `#F4F1E6`, walnut ink `#2B1A12`, walnut `#4A2E20`, boxwood `#F5E9C9`, brass `#B98B3A`, one lacquer red `#A8321F`.
+- Six light veneers (maple, cherry, pear, oak, walnut, ash), painted for this game with an image model; no two neighbouring pieces share one, and the grain turns from piece to piece.
+- Type: GFS Didot for the name and headings, Commissioner for everything read and for all digits (both SIL OFL).
+- Given digits are round boxwood inlays with a brass rim. The player's digits are written straight on the wood.
+- Color is never the only cue: pieces have dark joints, faults a zigzag, the chosen square a double frame, proof squares dashes, equal digits a ring.
 
-## Typography and colour
+## Screens
 
-- Type pairing: to be chosen from two open-licence families; not chosen yet.
-- Palette tokens: not chosen yet. Two titles must never share both palette and type pairing.
+- **Bench:** drawers (left), name and place, "?" (right); the panel; one status line; five digits as loose boxwood discs, like the inlays; Undo, Erase, Notes, Hint as plain signs on the felt with spoken names, each explained behind "?". When the panel is finished, "Next panel" takes the place of the digits.
+- **Panels:** today's panel, six drawers as swatches of their wood with a count, thirty panels each. Everything is open from the start.
+- **How to play:** three drawn rules, the key of signs, the reason for the last hint, Settings.
+- **Settings:** motion, sound, vibration, larger text, high contrast, statistics, privacy, language, backup and restore.
 
-## Motion
+## Motion and sound
 
-- Digit placement: 120 ms fade. Error mark: a short underline, no shake.
-- All motion is optional in Settings (planned).
+A finished piece: polish and gleam in 0.7 s. A finished panel: the gleam runs over all pieces. Reduce motion shows the end state at once. Touch is never blocked. Sounds and haptics come from the shared kit and can be switched off.
 
-## Copy voice
+## Limits
 
-- Short and plain. No praise of the player, no streaks, no countdown.
+Squares are at least 44 points on a 375 by 667 screen on the largest panel (7 by 8), Larger text on or off. Text is 16 px or larger; small notes are drawn at 14 to 15 px on the smallest phones. Digits on the darkest hundredth of every polished veneer keep 4.5:1.
 
-## Return nudges (concept only, not built)
+## Review request and nudges
 
-- Idea: the next board is unlocked by the region the player last worked on, shown as a small outline on the home view.
-- Every nudge line must be written by hand and reviewed before it ships. None is written yet.
-
-## Anti-patterns
-
-- No timer, no lives, no streak pressure, no ads, no purchases needed to finish a board.
-- No digit hints that reveal the full solution.
-- No colour-only cues, no tiny digits, no flashing.
+Finished panels are counted once each; the store's own request may follow a finished panel after three of them on three distinct days, once per version, after a pause with nothing pressed (shared kit gate). Nudges: a bank of 22 lines tied to a panel with at most eight empty squares. **Not sent**: no notification bridge in this build. The lines have not been read by a person.
