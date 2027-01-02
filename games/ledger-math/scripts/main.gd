@@ -21,12 +21,17 @@ const Hints = preload("res://scripts/hints.gd")
 const Book = preload("res://scripts/book.gd")
 const Flow = preload("res://scripts/flow.gd")
 const Juice = preload("res://scripts/juice.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
 const KEEP_BOARDS := 12
 const UNDO_MAX := 200
 const SUMMARY_DELAY_S := 0.9
 const AUDIT_LEAD_S := 0.24
 const AUDIT_STEP_S := 0.09
+## Rises with every store build; the store's review request is made at most once per release.
+const RELEASE := 12
+## A balanced page has to rest this long, untouched, before the review request.
+const REVIEW_REST_SECONDS := 2.5
 
 # ── persisted state ─────────────────────────────────────────────────────────
 var first_day := ""
@@ -61,6 +66,8 @@ var undo_stack: Array = []
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
+var review := ReviewBridge.new()
+var _review_rest := Timer.new()
 var page: VBoxContainer
 var scroll: ScrollContainer
 var grid: Control
@@ -105,6 +112,11 @@ func _ready() -> void:
 	Display.watch(self)
 	get_viewport().size_changed.connect(ui.fit)
 	_render()
+	review.load_state()
+	_review_rest.one_shot = true
+	_review_rest.wait_time = REVIEW_REST_SECONDS
+	_review_rest.timeout.connect(_ask_for_review)
+	add_child(_review_rest)
 
 
 func _fonts() -> void:
@@ -156,11 +168,11 @@ func persist() -> void:
 	_persist()
 
 
-func _persist() -> void:
+func _persist() -> bool:
 	if not current.is_empty() and not puzzle.is_empty():
 		boards[current["key"]] = _board_dict()
 	_prune_boards()
-	save_data({"first_day": first_day, "ledger": ledger, "boards": boards, "current": current,
+	return save_data({"first_day": first_day, "ledger": ledger, "boards": boards, "current": current,
 		"practice_seed": practice_seed, "last_practice": last_practice, "coach": coach_step,
 		"reduced_motion": reduced_motion, "daily_done": daily_done})
 
@@ -517,8 +529,10 @@ func _balanced() -> void:
 		daily_done = Book.add_day(daily_done, today_str())
 	if last_practice.get("key", "") == current.get("key", ""):
 		last_practice = {}
-	_persist()
+	var saved := _persist()
 	_render()
+	if saved:
+		_round_finished()
 	fx_token += 1
 	var token := fx_token
 	if not _animated():
@@ -573,6 +587,32 @@ func _arm_summary() -> void:
 func _show_summary() -> void:
 	if is_inside_tree() and done:
 		sheets.open_summary(not reduced_motion)
+		# The pause is counted from the card, not from the last number.
+		if not _review_rest.is_stopped():
+			_review_rest.start()
+
+
+# ── review request ──────────────────────────────────────────────────────────
+## Every balanced page counts. Only counts and days are kept, on the device.
+func _round_finished() -> void:
+	review.record_completion(review.completions() + 1)
+	_review_rest.start()
+
+
+## A tap or key means the player is busy; the request then waits for the next balanced page.
+func _input(event: InputEvent) -> void:
+	if event.is_pressed():
+		_review_rest.stop()
+
+
+## The store's own review prompt, only at a pause over a balanced page (foundry/review_gate.gd).
+func _ask_for_review() -> void:
+	if not done:
+		return
+	# The balanced page's own card may stay up; the Menu, help and page chooser may not.
+	if sheet_layer.get_child_count() > 0 and sheet_layer.find_child("SummaryCard", true, false) == null:
+		return
+	review.maybe_request_review(RELEASE, true)
 
 
 func book_month_days() -> Array:

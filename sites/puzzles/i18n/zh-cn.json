@@ -1410,6 +1410,22 @@
   "game.erne-spotter.blurb": {
    "en": "An offline game for learning crosswordese, the short words such as erne, etui and olio that English crosswords use again and again.",
    "text": "一款离线游戏，帮你记住 erne、etui、olio 这类在英文填字游戏中反复出现的短词。"
+  },
+  "game.royal-ur.type": {
+   "en": "Royal Game of Ur",
+   "text": "乌尔王族局戏"
+  },
+  "game.royal-ur.blurb": {
+   "en": "A free, offline version of the race game played on a board of twenty squares, for one person against the computer or two people on one phone.",
+   "text": "在二十格棋盘上赛跑的古老游戏，免费且可离线游玩：一人对电脑，或两人共用一部手机。"
+  },
+  "game.spare-buttons.type": {
+   "en": "Five-in-a-line button puzzle",
+   "text": "纽扣五连消除益智"
+  },
+  "game.spare-buttons.blurb": {
+   "en": "An offline puzzle of five in a line, often called color lines.",
+   "text": "一款离线的五子连线益智游戏，常被称为彩色连珠。"
   }
  }
 }

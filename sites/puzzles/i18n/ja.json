@@ -1414,6 +1414,22 @@
   "game.erne-spotter.blurb": {
    "en": "An offline game for learning crosswordese, the short words such as erne, etui and olio that English crosswords use again and again.",
    "text": "erne、etui、olioなど、英語のクロスワードによく出る短い単語をオフラインで覚えるゲームです。"
+  },
+  "game.royal-ur.type": {
+   "en": "Royal Game of Ur",
+   "text": "ウルの王朝ゲーム"
+  },
+  "game.royal-ur.blurb": {
+   "en": "A free, offline version of the race game played on a board of twenty squares, for one person against the computer or two people on one phone.",
+   "text": "20マスの盤で競争する遊びを、無料でオフラインで。コンピューターと一人で、または1台のスマートフォンで二人で遊べます。"
+  },
+  "game.spare-buttons.type": {
+   "en": "Five-in-a-line button puzzle",
+   "text": "ボタンの五目ならべパズル"
+  },
+  "game.spare-buttons.blurb": {
+   "en": "An offline puzzle of five in a line, often called color lines.",
+   "text": "一列に5つそろえるオフラインのパズル。「カラーラインズ」と呼ばれることもあります。"
   }
  }
 }

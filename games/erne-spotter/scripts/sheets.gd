@@ -420,9 +420,34 @@ func open_guide() -> void:
 		var b := _button(content, "%s\n%s" % [I18n.t(Words.HABITATS[key]), I18n.t("%d of %d met") % [met, list.size()]])
 		b.name = "Habitat_" + key
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		b.custom_minimum_size.y = 58
+		b.custom_minimum_size.y = 72
+		_progress_bar(b, met, list.size())
 		b.pressed.connect(open_habitat.bind(key))
 	_finish()
+
+
+## A thin bar along the foot of a field-guide button: the share of the habitat met.
+func _progress_bar(b: Button, met: int, total: int) -> void:
+	var track: Color = host.pal["edge"]
+	var bar := Control.new()
+	bar.name = "Progress"
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_left = 12.0
+	bar.offset_right = -12.0
+	bar.offset_top = -12.0
+	bar.offset_bottom = -6.0
+	bar.draw.connect(func() -> void:
+		var whole := Rect2(Vector2.ZERO, bar.size)
+		bar.draw_style_box(Look.box(track, 3), whole)
+		var share := clampf(float(met) / maxf(1.0, float(total)), 0.0, 1.0)
+		if share <= 0.0:
+			return
+		# The fill is the button's own ink, so High contrast darkens or lightens it with the text.
+		var w := whole.size.x * share
+		var at := Vector2(whole.size.x - w, 0.0) if bar.is_layout_rtl() else Vector2.ZERO
+		bar.draw_style_box(Look.box(b.get_theme_color("font_color"), 3), Rect2(at, Vector2(w, whole.size.y))))
+	b.add_child(bar)
 
 
 func level_name(records: Dictionary, word: String) -> String:
@@ -459,6 +484,7 @@ func open_done(results: Array) -> void:
 	var pal: Dictionary = host.pal
 	var bird := ErneArt.new()
 	bird.line = pal["ink"]
+	bird.custom_minimum_size = Vector2(225, 105)  # 1.5 times its drawn size; it scrolls with the list
 	bird.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	content.add_child(bird)
 	var tags := {Spotter.CLEAN: "Spotted", Spotter.MISSED: "Back soon", Spotter.PASSED: "Filled by crossings"}

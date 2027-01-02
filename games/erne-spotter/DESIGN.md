@@ -34,6 +34,9 @@ All free to download. Grossing rank, downloads and prices inside the apps: unkno
 
 **Layout with name and colour hidden:** a small open crossing of squares on a plain ground (no black squares, no numbers), one clue between two arrows, and a vowel row set apart above the consonants. Crossed squares and a letter keyboard are common; this is not a layout nobody else has.
 
+## Brand art
+Icon, Play feature graphic and App Store banners share one painted sea eagle (Codex built-in image generation, no personal data, prompts beside the sources in `store/assets/erne-spotter/`), engraved and risograph in the game's palette. Letter squares on them are drawn by code in Bitter. `tools/make_icons.py` rebuilds the icons; `app-store-banners/src/compose.py` the banners.
+
 ## Rules
 1. A corner is about six words crossed like a small crossword, at most 7 by 7, built by `scripts/grid.gd`: every run of letters is one of its words.
 2. A word is found when it is full and right. A full wrong word is marked and may be changed.
@@ -43,8 +46,8 @@ All free to download. Grossing rank, downloads and prices inside the apps: unkno
 
 ## Play screen
 - Top: the field guide (book), "Corner N" with one dot a word, and "?".
-- The corner, as large as the room allows (squares of at least 44 points on a new corner).
-- The clue between two arrows, and one line above it: letters and habitat, or what just happened.
+- The corner, as large as the room allows (squares of 44 to 68 points on a new corner).
+- The clue on its own card (Bitter 22, never more than three lines) between two arrows, and one line above it: letters and habitat, or what just happened.
 - The keys, seven across so that each is a full 44 points (ten across is not): the vowels A E I O U on their own tinted row with erase and the eye, because crossword fill is full of vowels, then the 21 consonants in alphabetical rows. Left to right in every language, Arabic and Hebrew included.
 - Text budget: corner number, one line, one clue. No rule text after the first corner has begun.
 

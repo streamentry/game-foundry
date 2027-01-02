@@ -16,7 +16,12 @@ const Chapters=preload("res://scripts/chapters.gd")
 const HelpSheet=preload("res://scripts/help_sheet.gd")
 const Coach=preload("res://scripts/coach.gd")
 const ShoreStamp=preload("res://scripts/shore_stamp.gd")
+const ReviewBridge=preload("res://scripts/foundry/review_bridge.gd")
 const SETTINGS_PATH:String="user://settings.json"
+## Rises with every store build; the store's review request is made at most once per release.
+const RELEASE:=11
+## A solved board has to rest this long, untouched, before the review request.
+const REVIEW_REST_SECONDS:=2.5
 ## Palette drawn from the icon: sea teal ground, sand-gold highlight, cream letters.
 const BG=Color("#17525F")
 const SURFACE=Color("#0F3F4C")
@@ -77,6 +82,9 @@ var solve_note:String=""          # badge line for the latest journey solve
 var last_why:String=""            # the last hint's sentence, shown under "Why?" on the help sheet
 var help_button:Button
 var help_panel    # the HelpSheet control (untyped: it has its own open() and reduced_motion)
+var review:=ReviewBridge.new()
+var _review_rest:=Timer.new()
+var _counted:Dictionary={}        # solved boards already counted and not restarted since
 
 func _ready()->void:
     motion.watch_buttons(self)
@@ -84,6 +92,11 @@ func _ready()->void:
     motion.reduced_motion=_load_reduced_motion()
     coach_done=_load_coach_done()
     _build_ui()
+    review.load_state()
+    _review_rest.one_shot=true
+    _review_rest.wait_time=REVIEW_REST_SECONDS
+    _review_rest.timeout.connect(_ask_for_review)
+    add_child(_review_rest)
     capsules.reduced_motion=motion.reduced_motion
     stamp.reduced_motion=motion.reduced_motion
     _fit_board()
@@ -386,6 +399,8 @@ func _load_level()->void:
     HintLog.reset_pending()
     word_ends.clear()
     word_cells.clear()
+    # A blank board is a new round; a solved one brought back is not.
+    if state["entries"]==Rules.blank(level):_counted.erase(_level_key())
     for word in level["words"]:
         var ends:Array=Rules.match_paths(level,str(word))[0]
         word_ends.append(ends)
@@ -468,9 +483,12 @@ func _mark_found(word_index:int,first:int,last:int)->bool:
         return false
     if _in_daily():
         state["unlocked"]=journey_state["unlocked"]   # a daily board never unlocks journey boards
-    if not was_solved and Rules.complete(level,state["entries"]):
+    var newly_solved:bool=not was_solved and Rules.complete(level,state["entries"])
+    if newly_solved:
         _on_solved()
     _save()
+    if newly_solved:
+        _round_finished()
     # Once the board is solved the result line says so; the note would only repeat "choose another".
     _set_line(note,"" if Rules.complete(level,state["entries"]) else tr("Found %s. Choose another word.")%str(level["words"][word_index]))
     motion.pop(cells[first])
@@ -495,6 +513,24 @@ func _on_solved()->void:
         if Chapters.is_last_in_chapter(int(state["level"])+1,Factory.COUNT):
             var done:=tr("Chapter complete: %s.")%Chapters.name_of(int(state["level"])+1)
             solve_note=(solve_note+" "+done) if solve_note!="" else done
+
+## Every solved board counts, journey or daily. An Undo and the same word found again is not
+## another round; a Restart is. Only counts and days are kept, on the device.
+func _round_finished()->void:
+    if _counted.has(_level_key()):return
+    _counted[_level_key()]=true
+    review.record_completion(review.completions()+1)
+    _review_rest.start()
+
+## A tap or key means the player is busy; the request then waits for the next solved board.
+func _input(event:InputEvent)->void:
+    if event.is_pressed():
+        _review_rest.stop()
+
+## The store's own review prompt, only at a pause over a solved board (foundry/review_gate.gd).
+func _ask_for_review()->void:
+    if help_panel.visible or not Rules.complete(level,state["entries"]):return
+    review.maybe_request_review(RELEASE,true)
 
 func _in_daily()->bool:
     return not journey_state.is_empty()
@@ -582,6 +618,7 @@ func _undo()->void:
 
 func _restart()->void:
     history.clear()
+    _counted.erase(_level_key())
     selected=-1
     state["entries"]=Rules.blank(level)
     _set_coach(Coach.after_next_action(coach_step),false)

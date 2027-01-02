@@ -1,5 +1,5 @@
 game_slug,family,seed_query,market,locale,evidence_status,research_queue
-acrostic-notes,word,acrostic puzzles,US,en-US,hypothesis,backlog
+acrostic-notes,word,acrostic puzzles,US,en-US,hypothesis,active
 akari-evening,logic,akari light up puzzle,US,en-US,hypothesis,backlog
 attention-span,experimental,,,,unassigned,separate-experiment
 battleship-harbor,logic,battleship solitaire puzzles,US,en-US,hypothesis,backlog
@@ -124,3 +124,5 @@ night-train-durak,cards,durak offline,US,en-US,researched,active
 region-digits,logic,suguru puzzle offline,US,en-US,hypothesis,active
 kitchen-cassino,cards,cassino card game,US,en-US,researched,active
 erne-spotter,words,crosswordese,US,en-US,researched,active
+spare-buttons,logic,color lines game,US,en-US,researched,active
+royal-ur,board,royal game of ur,US,en-US,researched,active

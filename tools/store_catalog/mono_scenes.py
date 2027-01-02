@@ -1,6 +1,8 @@
 """One-color icons of the scene, motion and attention games. Each follows the picture on the game's color icon."""
 from __future__ import annotations
 
+import math
+
 from mono_kit import OVERSAMPLE, UNIT, Mono, arc, smooth
 
 
@@ -376,6 +378,17 @@ def whimwood(m: Mono) -> None:
     m.line([(-40, 4), (-16, 4)], 3.5, 0)
     m.line([(5, 4), (44, 4)], 3.5, 0)
     m.line([(-16, 4), (-2, 4)], 3.5, 0)
+
+
+def royal_ur(m: Mono) -> None:
+    """The board's rosette in its frame: eight petals round a hollow heart."""
+    m.frame(-46, -46, 46, 46, 6, 10)
+    for i in range(8):
+        a = math.radians(i * 45)
+        x, y = math.cos(a), math.sin(a)
+        m.line([(12 * x, 12 * y), (29 * x, 29 * y)], 11)
+    m.disc(0, 0, 12)
+    m.disc(0, 0, 5, 0)
 
 
 DESIGNS = {name.replace("_", "-"): fn for name, fn in list(globals().items())

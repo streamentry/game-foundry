@@ -1,0 +1,10 @@
+{
+ "lang": "ca",
+ "status": "machine draft; native review pending",
+ "subtitle": "Cus cinc en línia",
+ "keywords": "cinc,fila,boles,bales,trencaclosques,lògica,ordenar,clàssic,offline,relax,tauler,calma",
+ "short_description": "Cus cinc en línia en un color lines tranquil. Sense anuncis i sense connexió.",
+ "description": "La capsa dels botons de recanvi s’ha bolcat damunt la taula de cosir. Posa-hi ordre.\n\nMou un botó cada vegada. Alinea’n cinc d’iguals, en horitzontal, vertical o diagonal, i un fil vermell els cus al teu cartró. Una jugada que no cus res porta tres botons més.\n\nÉs el clàssic trencaclosques de cinc en línia, sovint anomenat color lines, fet per jugar amb calma:\n\n• Toca un botó i es marquen totes les caselles on pot arribar, així veus què està encerclat abans de provar-ho.\n\n• Cada tipus de botó té la seva pròpia forma, així no cal que et fiïs mai del color.\n\n• Els tres botons següents es mostren, amb les seves caselles, abans de moure.\n\n• Desfés una jugada i la safata torna exactament com era, inclosos els mateixos tres botons que han de venir. Els rècords amb desfer i sense es guarden per separat.\n\n• La pista mostra una jugada i, si vols, el motiu.\n\n• Una safata petita de 7 per 7, una d’ampla de 8 per 8, la clàssica de 9 per 9 a les tauletes i una safata del dia que és la mateixa per a tothom.\n\nEs desa després de cada jugada. Sense temporitzador, sense anuncis, sense compres, sense compte. Funciona sense connexió. Text més gran, contrast alt i moviment reduït. En 36 idiomes.\n\nLes estadístiques d’ús anònimes es poden desactivar a Configuració.",
+ "promotional_text": "La capsa de botons s’ha bolcat. Mou-los d’un en un, alinea’n cinc d’iguals i cus-los al cartró. Sense temporitzador, sense anuncis, sense compte.",
+ "release_notes": "Primera versió."
+}

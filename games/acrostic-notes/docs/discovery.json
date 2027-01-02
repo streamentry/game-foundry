@@ -4,7 +4,7 @@
   "stage": "draft",
   "player_job": "Answer short word clues to reveal a hidden note letter by letter in a calm notebook layout, offline with no ads or timer.",
   "distinctness": "Our only hidden-quote acrostic word puzzle; differs from Daily Fill-In (word-fit crossword), Codeword Press (cipher) and Vowel Garden. Original blush-stationery, plum-ink and sage visual system with Source Serif 4 + Figtree type pairing; no competitor names, art or passages used.",
-  "stop_test": "If 28 days after the next store update is live on iOS, App Store Search impressions stay under 100 (owner-read analytics) or the app fails to reach top 50 for 'acrostic puzzles' in the iTunes Search API, stop investing in this intent and revisit.",
+  "stop_test": "If 30 days after 1.1.0 is live on Google Play the app has fewer than 30 installs from that date and is not among the first 30 results for 'acrostic puzzles' (U.S.), stop investing in this intent.",
   "intents": [
     {
       "platform": "apple",
@@ -17,14 +17,14 @@
         "large print acrostic"
       ],
       "evidence": {
-        "status": "unknown",
-        "source": "",
-        "observed_on": "",
-        "metric": "",
+        "status": "observed",
+        "source": "iTunes Search API, App Store search hints and Google Play web search, U.S.",
+        "observed_on": "2027-01-02",
+        "metric": "competitors",
         "value": null,
-        "coverage": "",
-        "competitor_audit": "",
-        "gap": ""
+        "coverage": "U.S. English",
+        "competitor_audit": "docs/research/aso-daily/20270102b.md",
+        "gap": "free full acrostics without ads; search volume unknown"
       },
       "metadata_file": "games/acrostic-notes/docs/store/en-US.json",
       "native_review": {
@@ -43,14 +43,14 @@
         "hidden quote word puzzle"
       ],
       "evidence": {
-        "status": "unknown",
-        "source": "",
-        "observed_on": "",
-        "metric": "",
+        "status": "observed",
+        "source": "iTunes Search API, App Store search hints and Google Play web search, U.S.",
+        "observed_on": "2027-01-02",
+        "metric": "competitors",
         "value": null,
-        "coverage": "",
-        "competitor_audit": "",
-        "gap": ""
+        "coverage": "U.S. English",
+        "competitor_audit": "docs/research/aso-daily/20270102b.md",
+        "gap": "free full acrostics without ads; search volume unknown"
       },
       "metadata_file": "games/acrostic-notes/docs/store/en-US.json",
       "native_review": {

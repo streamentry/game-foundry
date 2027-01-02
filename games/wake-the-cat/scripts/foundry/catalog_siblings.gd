@@ -4,7 +4,7 @@ extends RefCounted
 ## Contains ONLY verified live store links and canonical runlumi.app/games pages.
 
 const ENTRIES: Array[Dictionary] = [
-	{"slug": "acrostic-notes", "name": "Acrostic Notes", "family": "word", "tagline": "Reveal a hidden note", "apple_url": "https://apps.apple.com/us/app/id6841286993", "play_url": "https://play.google.com/store/apps/details?id=com.streamentry.acrosticnotes", "web_url": "https://runlumi.app/games/acrostic-notes/"},
+	{"slug": "acrostic-notes", "name": "Acrostic Puzzles: Notes", "family": "word", "tagline": "Crossword Clues, No Ads", "apple_url": "https://apps.apple.com/us/app/id6841286993", "play_url": "https://play.google.com/store/apps/details?id=com.streamentry.acrosticnotes", "web_url": "https://runlumi.app/games/acrostic-notes/"},
 	{"slug": "akari-evening", "name": "Akari Evening", "family": "logic", "tagline": "Light every open cell", "apple_url": "", "play_url": "https://play.google.com/store/apps/details?id=com.streamentry.akarievening", "web_url": "https://runlumi.app/games/akari-evening/"},
 	{"slug": "backgammon-table", "name": "Backgammon Table: No Ads", "family": "board", "tagline": "Offline, Dice You Can Check", "apple_url": "https://apps.apple.com/us/app/id6846760683", "play_url": "https://play.google.com/store/apps/details?id=com.streamentry.backgammontable", "web_url": "https://runlumi.app/games/backgammon-table/"},
 	{"slug": "battleship-harbor", "name": "Battleship Harbor", "family": "logic", "tagline": "Find the hidden fleet", "apple_url": "", "play_url": "https://play.google.com/store/apps/details?id=com.streamentry.battleshipharbor", "web_url": "https://runlumi.app/games/battleship-harbor/"},

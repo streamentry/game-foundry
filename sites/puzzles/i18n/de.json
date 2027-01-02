@@ -1453,6 +1453,22 @@
   "game.erne-spotter.blurb": {
    "en": "An offline game for learning crosswordese, the short words such as erne, etui and olio that English crosswords use again and again.",
    "text": "Ein Offline-Spiel zum Lernen der kurzen Wörter, die englische Kreuzworträtsel immer wieder verwenden, etwa erne, etui und olio."
+  },
+  "game.royal-ur.type": {
+   "en": "Royal Game of Ur",
+   "text": "Königliches Spiel von Ur"
+  },
+  "game.royal-ur.blurb": {
+   "en": "A free, offline version of the race game played on a board of twenty squares, for one person against the computer or two people on one phone.",
+   "text": "Eine kostenlose Offline-Fassung des Wettlaufspiels auf einem Brett mit zwanzig Feldern, allein gegen den Computer oder zu zweit an einem Telefon."
+  },
+  "game.spare-buttons.type": {
+   "en": "Five-in-a-line button puzzle",
+   "text": "Knopf-Puzzle: fünf in einer Reihe"
+  },
+  "game.spare-buttons.blurb": {
+   "en": "An offline puzzle of five in a line, often called color lines.",
+   "text": "Ein Offline-Puzzle mit fünf in einer Reihe, oft Color Lines genannt."
   }
  }
 }

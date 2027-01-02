@@ -76,6 +76,7 @@ func _run() -> void:
 				if String(e["clue"]).length() > longest.length():
 					longest = e["clue"]
 			app.clue_label.text = longest
+			app.fit_clue()
 			app.message = ""
 			for e in Words.all():
 				var line := "%s: %s" % [e["word"], e["note"]]
@@ -85,6 +86,10 @@ func _run() -> void:
 			await _settle(3)
 			expect(app.clue_label.get_line_count() <= 3, "%s: the longest clue fits (%d lines)" % [label, app.clue_label.get_line_count()])
 			expect(app.meta_label.get_line_count() <= 2, "%s: the longest note fits (%d lines)" % [label, app.meta_label.get_line_count()])
+			var clue_card := app.find_child("ClueCard", true, false) as Control
+			expect(clue_card != null and app.get_viewport_rect().encloses(clue_card.get_global_rect()),
+				"%s: the clue card is inside the screen" % label)
+			expect(app.grid_view.cell_size >= 44.0, "%s: the squares are at least 44 (%s)" % [label, str(app.grid_view.cell_size)])
 			_whole(app, label)
 			app.queue_free()
 			await _settle(3)

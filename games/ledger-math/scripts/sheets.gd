@@ -153,6 +153,7 @@ func close_help() -> void:
 func open_summary(animate: bool = true) -> void:
 	# Bottom sheet, so the BALANCED stamp on the page stays visible above it.
 	var v := _sheet(true, animate)
+	v.name = "SummaryCard"
 	Look.label(v, "Page balanced", g.f_serif_bold, 30, P.NAVY)
 	var help := "with help" if g.helped else "no help"
 	Look.label(v, "%s · %s" % [P.DIFFICULTY_NAMES[g.puzzle_difficulty()], help], g.f_ui_bold, 18, P.NAVY)

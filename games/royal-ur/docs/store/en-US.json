@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "game_slug": "royal-ur",
+ "source_commit": "",
+ "source_note": "Checked against the build and corrected after the independent review of 2027-01-02.",
+ "status": "draft — owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Royal Game of Ur: Open Dice",
+  "subtitle": "Throw your own dice, no ads",
+  "promotional_text": "Think the computer gets lucky? Throw four coins at your own table, for both sides, and tap the number. Or let the app throw and check every throw afterwards.",
+  "description": "Twenty squares, four dice and seven pieces a side. A board like this was dug out of the ground at Ur, in today's Iraq, and it is about 4,500 years old. This is a race across it: bring all your pieces round and off before the other side does.\n\nHOW IT GOES\nThe dice show 0 to 4. One piece moves that far. Land on the other side's piece in the middle row and it goes back to the start. Land on a rosette and you throw again. The middle rosette is a safe seat.\n\nTHROW THEM YOURSELF\nThink the computer gets lucky? Choose Own coins: toss four coins at your table, count the heads and tap the total. Do it for the computer too, and the app has no say in any number.\nOr let the app throw. Then every throw of a game follows from one number picked before the first move, and a short code of it stays on screen. At the end you get the number, the throws and the formula. That shows the number did not change during the game. It cannot show how the number was picked; for that, use your coins.\nA dice record counts how often each side got 0, 1, 2, 3 and 4, next to what four two-sided dice give on average.\n\nBEFORE YOU MOVE\nTap a piece and see where it would land and the chance, in sixteenths, that it gets hit on the next throw. The first tap only shows; the second moves. You can switch the chance off.\n\nWHO YOU PLAY\nThe computer at three strengths, or a second person on the same phone. Seven pieces for the full game, five for a shorter one.\n\nMADE TO BE READ\nLarge squares, a large number for each throw, pieces that differ by pattern and not only by tone, larger text, high contrast and reduced motion.\n\nWHAT IT COSTS AND SENDS\nFree. No ads, no purchases, no virtual currency, no account. It plays offline and saves after every move. It sends anonymous usage statistics to our own server; you can switch that off in Settings. Menus and help are in 36 languages.\n\nNOT IN THIS VERSION\nOnline play, other ancient games and reminders.\n\nNobody knows for certain how the game was played. These are the rules most people use today, a modern reconstruction.",
+  "keywords": "ancient,board,twenty squares,mesopotamia,race,two player,offline,history,sumer,rosette,classic",
+  "release_notes": "First release.",
+  "support_url": "https://runlumi.app/games/royal-ur/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "subcategory": "GAMES_BOARD",
+  "review_items": {
+   "purpose": "An original offline version of the ancient race game known as the Royal Game of Ur, for one person against the computer or two people on one phone. The rules are a public-domain reconstruction. Nothing is staked or won: no betting, no currency, no prize, nothing to buy. No ads and no sign-in.",
+   "setup": "No account, login, sample file or configuration. The first launch opens a game with a three-step coach: tap Throw, tap a piece that can move, tap it again. The Home button opens new game, dice choice, rule switches, settings and the dice record. The ? button opens the rules and the key.",
+   "material": "Board, pieces, dice, motifs and icon are drawn by our own code and scripts; the short interface sounds are CC0 and the fonts (Piazzolla, Source Sans 3) are SIL OFL. No real money, wagering or prizes."
+  }
+ },
+ "google_play": {
+  "title": "Royal Game of Ur: Open Dice",
+  "short_description": "The 20-square race from Ur. Check the dice or throw your own. No ads.",
+  "full_description": "Twenty squares, four dice and seven pieces a side. A board like this was dug out of the ground at Ur, in today's Iraq, and it is about 4,500 years old. This is a race across it: bring all your pieces round and off before the other side does.\n\nHOW IT GOES\nThe dice show 0 to 4. One piece moves that far. Land on the other side's piece in the middle row and it goes back to the start. Land on a rosette and you throw again. The middle rosette is a safe seat.\n\nTHROW THEM YOURSELF\nThink the computer gets lucky? Choose Own coins: toss four coins at your table, count the heads and tap the total. Do it for the computer too, and the app has no say in any number.\nOr let the app throw. Then every throw of a game follows from one number picked before the first move, and a short code of it stays on screen. At the end you get the number, the throws and the formula. That shows the number did not change during the game. It cannot show how the number was picked; for that, use your coins.\nA dice record counts how often each side got 0, 1, 2, 3 and 4, next to what four two-sided dice give on average.\n\nBEFORE YOU MOVE\nTap a piece and see where it would land and the chance, in sixteenths, that it gets hit on the next throw. The first tap only shows; the second moves. You can switch the chance off.\n\nWHO YOU PLAY\nThe computer at three strengths, or a second person on the same phone. Seven pieces for the full game, five for a shorter one.\n\nMADE TO BE READ\nLarge squares, a large number for each throw, pieces that differ by pattern and not only by tone, larger text, high contrast and reduced motion.\n\nWHAT IT COSTS AND SENDS\nFree. No ads, no purchases, no virtual currency, no account. It plays offline and saves after every move. It sends anonymous usage statistics to our own server; you can switch that off in Settings. Menus and help are in 36 languages.\n\nNOT IN THIS VERSION\nOnline play, other ancient games and reminders.\n\nNobody knows for certain how the game was played. These are the rules most people use today, a modern reconstruction.",
+  "support_url": "https://runlumi.app/games/royal-ur/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.royalur",
+  "package_id": "com.streamentry.royalur",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "4+ / Everyone (board game with dice; no betting, currency or prizes; nothing is staked or won)",
+  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+  "category": "Games › Board (primary), Games › Strategy (secondary)",
+  "automatic_release": "AFTER_APPROVAL",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'royal game of ur' (US); rival listings and public reviews read 2027-01-02; no search volume (unknown); demand not validated",
+ "english_review": "not yet reviewed by the account owner"
+}

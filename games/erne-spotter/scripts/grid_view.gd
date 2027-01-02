@@ -9,7 +9,7 @@ const Look = preload("res://scripts/kit/skin.gd")
 const Display = preload("res://scripts/kit/display.gd")
 const I18n = preload("res://scripts/i18n.gd")
 
-const MAX_CELL := 58.0
+const MAX_CELL := 68.0
 const GAP := 2.0
 
 var pal: Dictionary = {}
@@ -68,7 +68,7 @@ func refresh() -> void:
 		return
 	var word: Dictionary = corner.word()
 	var wrong: bool = corner.shows_wrong()
-	var px := int(clampf(cell_size * 0.56, 16.0, 32.0))
+	var px := int(clampf(cell_size * 0.56, 16.0, 38.0))
 	for cell in buttons:
 		var e: Dictionary = corner.cells[cell]
 		var b = buttons[cell]

@@ -1,5 +1,6 @@
 extends Control
-## Acrostic Notes: a blush note card that fills in as clues are answered.
+## Acrostic Notes: a blush note card that fills in as clues are answered, and can be
+## written on directly. Full acrostics: the first letters of the answers spell a title.
 ## Presentation and flow; rules live in rules.gd. Identity: see ../DESIGN.md.
 
 const R = preload("res://scripts/rules.gd")
@@ -10,6 +11,8 @@ const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const Dock = preload("res://scripts/dock.gd")
 const ClueList = preload("res://scripts/clue_list.gd")
+const Help = preload("res://scripts/help_sheet.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
 # ── tokens (DESIGN.md §Visual system) ───────────────────────────────────────
 const LINEN := Color("#F4ECE6")
@@ -22,27 +25,42 @@ const MUTED := Color("#6E5A6C")
 const SHADOW := Color(0.25, 0.13, 0.26, 0.16)
 
 const SAVE := "user://playtest_v1.json"
+## Rises with every store build; the store's review request is made at most once per release.
+const RELEASE := 10
+## A revealed note has to rest this long, untouched, before the review request.
+const REVIEW_REST_SECONDS := 2.5
 const COACH := [
 	"Answer a clue to reveal letters in the note above.",
 	"Type with the keyboard — letters travel up into the note.",
-	"Guess words in the note to help solve the remaining clues. Tap a note letter to select its clue.",
+	"Guess a word in the note? Tap one of its letters and type it there.",
 ]
 
 # ── state ───────────────────────────────────────────────────────────────────
 var index := 0
 var selected := 0
+var cursor := 0                # letter of the selected clue that typing writes
+var along_note := false        # typing runs on along the note instead of the clue
+var written: Array = []         # [clue, letter] of the letter typed by the last keystroke
 var a: Array = R.blank(R.PUZZLES[0])
 var history: Array = []
 var solved: Array = []
 var coach_step := 0
 var reduced_motion := false
 var note := ""
+var last_hint := ""
+## This round of the open note is already counted, so undo and redo do not count it again.
+var counted := false
 var wrong: Dictionary = {}     # "item:letter" -> true after Check
 var link: Array = []           # per phrase position: [item, letter] or []
+var linked_order: Array = []   # linked phrase positions, in reading order
 var word_of: Array = []        # per phrase position: 1-based word number
 
 # ── nodes and fonts ─────────────────────────────────────────────────────────
 var motion := Motion.new()
+var review := ReviewBridge.new()
+var _review_rest := Timer.new()
+var quit_app: Callable          # replaced by tests, so no test really quits
+var _back_frame := -9
 var page: VBoxContainer
 var scroll: ScrollContainer
 var margin: MarginContainer
@@ -75,10 +93,33 @@ func _ready() -> void:
 	Display.watch(self)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	get_tree().quit_on_go_back = false  # Back closes a sheet first, see _notification
+	quit_app = get_tree().quit
+	review.load_state()
+	_review_rest.one_shot = true
+	_review_rest.wait_time = REVIEW_REST_SECONDS
+	_review_rest.timeout.connect(_ask_for_review)
+	add_child(_review_rest)
 
 
 func puzzle() -> Dictionary:
 	return R.PUZZLES[index]
+
+
+## Android's Back closes the open sheet first, then saves and leaves. Android 16 reports a
+## Back key twice within a frame (a swipe or the button on the screen only once).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	var again := Engine.get_process_frames() - _back_frame <= 1
+	_back_frame = Engine.get_process_frames()
+	if again or not is_node_ready():
+		return
+	if sheet_layer.get_child_count() > 0:
+		_close_sheets()
+	else:
+		persist()
+		quit_app.call()
 
 
 ## Hardware keyboard: letters type, Backspace deletes, arrows move between clues, Enter checks.
@@ -121,7 +162,7 @@ func _load() -> void:
 	if (i is int or i is float) and i == int(i) and int(i) >= 0 and int(i) < R.PUZZLES.size():
 		index = int(i)
 		if s.get("a") is Array and R.valid(R.PUZZLES[index], s["a"]):
-			a = s["a"]
+			a = R.padded(R.PUZZLES[index], s["a"])
 		else:
 			a = R.blank(puzzle())
 	var solved_in: Variant = s.get("solved", [])
@@ -131,14 +172,16 @@ func _load() -> void:
 				if not int(n) in solved:
 					solved.append(int(n))
 	reduced_motion = s.get("reduced_motion", false) == true
+	counted = s.get("counted", false) == true
 	var c: Variant = s.get("coach", 0 if s.is_empty() else COACH.size())
 	coach_step = clampi(int(c), 0, COACH.size()) if (c is int or c is float) else COACH.size()
 
 
-func persist() -> void:
+func persist() -> bool:
 	if R.complete(puzzle(), a) and not index in solved:
 		solved.append(index)
-	save_data({"level": index, "a": a, "solved": solved, "coach": coach_step, "reduced_motion": reduced_motion})
+	return save_data({"level": index, "a": a, "solved": solved, "coach": coach_step, "reduced_motion": reduced_motion,
+		"counted": counted})
 
 
 func save_data(v: Dictionary) -> bool:
@@ -215,6 +258,14 @@ func _build_masthead() -> void:
 	var title := Look.label(r, "Acrostic Notes", f_serif_bold, 28, PLUM, HORIZONTAL_ALIGNMENT_LEFT, false)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title.accessibility_name = "Acrostic Notes"
+	var help := _text_button(r, "?", _open_help)
+	help.name = "HelpButton"
+	help.custom_minimum_size = Vector2(48, 48)
+	help.accessibility_name = "Help"
+	help.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	help.add_theme_stylebox_override("normal", Look.box(CARD, 24, PLUM, 2))
+	help.add_theme_stylebox_override("hover", Look.box(Color.WHITE, 24, PLUM, 2))
+	help.add_theme_stylebox_override("pressed", Look.box(BLUSH, 24, PLUM, 2))
 	_text_button(r, "Menu", _open_menu)
 	var sub := HBoxContainer.new()
 	sub.add_theme_constant_override("separation", 6)
@@ -278,7 +329,8 @@ func _build_dock() -> void:
 	dock.hint_pressed.connect(hint_letter)
 	dock.check_pressed.connect(check_answers)
 	dock.coach_ok_pressed.connect(_advance_coach)
-	dock.step_pressed.connect(step_clue)
+	dock.step_pressed.connect(browse)
+	dock.slot_pressed.connect(set_cursor)
 	dock.minimum_size_changed.connect(_layout)
 
 
@@ -364,6 +416,10 @@ func _index_puzzle() -> void:
 		var positions: Array = p["items"][i]["positions"]
 		for j in positions.size():
 			link[positions[j]] = [i, j]
+	linked_order.clear()
+	for pos in phrase.length():
+		if not (link[pos] as Array).is_empty():
+			linked_order.append(pos)
 
 
 func _build_passage() -> void:
@@ -445,7 +501,11 @@ func _slot_tapped(pos: int) -> void:
 	if coach_step == 2:
 		coach_step = 3
 		persist()
-	pick(int(l[0]))
+	selected = int(l[0])
+	cursor = int(l[1])
+	along_note = true
+	written = []
+	render()
 
 
 func _open_puzzle(animate: bool) -> void:
@@ -454,6 +514,9 @@ func _open_puzzle(animate: bool) -> void:
 	clues.build(puzzle())
 	wrong.clear()
 	selected = clampi(selected, 0, puzzle()["items"].size() - 1)
+	cursor = _first_blank(selected)
+	along_note = false
+	last_hint = ""
 	render()
 	_layout()
 	if animate and is_inside_tree():
@@ -468,24 +531,53 @@ func level(i: int) -> void:
 	selected = 0
 	history.clear()
 	note = "New note. Tap a clue to begin."
+	written = []
 	persist()
 	_open_puzzle(true)
+	scroll.scroll_vertical = 0
 
 
 func today_index() -> int:
-	return posmod(int(Time.get_unix_time_from_system() / 86400), R.PUZZLES.size())
+	var first := R.MINIS.size()
+	return first + posmod(int(Time.get_unix_time_from_system() / 86400), R.PUZZLES.size() - first)
 
 
 func daily() -> void:
 	level(today_index())
 
 
+## After the first warm-up a new player goes on to the first full acrostic.
 func next_note() -> void:
-	level(index + 1)
+	var first := R.MINIS.size()
+	if index == 0 and not solved.has(1):
+		for i in range(first, R.PUZZLES.size()):
+			if not solved.has(i):
+				level(i)
+				return
+	level(first if index == R.PUZZLES.size() - 1 else index + 1)
+
+
+func _first_blank(i: int) -> int:
+	return maxi(0, String(a[i]).find(R.BLANK))
+
+
+func _answer(i: int) -> String:
+	return puzzle()["items"][i]["answer"]
 
 
 func pick(i: int) -> void:
 	selected = clampi(i, 0, puzzle()["items"].size() - 1)
+	cursor = _first_blank(selected)
+	along_note = false
+	written = []
+	render()
+
+
+## A letter of the selected answer was tapped in the clue bar.
+func set_cursor(j: int) -> void:
+	along_note = false
+	written = []
+	cursor = clampi(j, 0, _answer(selected).length() - 1)
 	render()
 
 
@@ -493,16 +585,37 @@ func pick(i: int) -> void:
 func step_clue(dir: int) -> void:
 	var items: Array = puzzle()["items"]
 	var n := items.size()
+	var target := posmod(selected + dir, n)
 	for k in range(1, n):
 		var i := posmod(selected + dir * k, n)
 		if a[i] != items[i]["answer"]:
-			pick(i)
-			return
-	pick(posmod(selected + dir, n))
+			target = i
+			break
+	pick(target)
+
+
+## The player asked for another clue with ‹ or ›: bring its card into view too.
+func browse(dir: int) -> void:
+	step_clue(dir)
+	if is_inside_tree():
+		_reveal.call_deferred(clues.cards[selected])
+
+
+## Scrolls so that a control is clear of the top edge and of the docked keyboard.
+func _reveal(control: Control) -> void:
+	if not is_instance_valid(control) or not control.is_inside_tree():
+		return
+	var r := control.get_global_rect()
+	var top := scroll.get_global_rect().position.y + 8.0
+	var bottom := dock.get_global_rect().position.y - 8.0
+	if r.end.y > bottom:
+		scroll.scroll_vertical += int(ceil(minf(r.end.y - bottom, r.position.y - top)))
+	elif r.position.y < top:
+		scroll.scroll_vertical -= int(ceil(top - r.position.y))
 
 
 func _clear_wrong_for(i: int) -> void:
-	for j in puzzle()["items"][i]["answer"].length():
+	for j in _answer(i).length():
 		wrong.erase("%d:%d" % [i, j])
 
 
@@ -511,47 +624,122 @@ func _coach_to(step: int) -> void:
 		coach_step = step
 
 
+## The next linked place along the note in one direction whose answer is not finished
+## (and, with blank_only, that holds no letter). [] when there is none.
+func _note_step(from: int, dir: int, blank_only: bool) -> Array:
+	var n := from + dir
+	while n >= 0 and n < linked_order.size():
+		var l: Array = link[linked_order[n]]
+		if a[l[0]] != _answer(l[0]) and (not blank_only or String(a[l[0]]).substr(l[1], 1) == R.BLANK):
+			return l
+		n += dir
+	return []
+
+
+## After a keystroke. Filling an empty square runs on to the next empty one; typing over
+## a letter moves to the very next square, so a wrong word can be retyped in place.
+func _advance(over: bool) -> void:
+	var typed: String = a[selected]
+	if along_note:
+		var k := linked_order.find(_pos_of(selected, cursor))
+		var l := _note_step(k, 1, not over)
+		if l.is_empty() and not over:
+			l = _note_step(-1, 1, true)
+		if l.is_empty():
+			l = _note_step(k, 1, false)
+		if not l.is_empty():
+			selected = l[0]
+			cursor = l[1]
+		return
+	var next := -1
+	if not over:
+		next = typed.find(R.BLANK, cursor + 1)
+		if next < 0:
+			next = typed.find(R.BLANK)
+	cursor = next if next >= 0 else mini(cursor + 1, typed.length() - 1)
+
+
+## Everything undo has to bring back.
+func _remember() -> void:
+	history.append({"a": a.duplicate(), "selected": selected, "cursor": cursor, "along": along_note})
+
+
 func type_letter(c: String) -> void:
 	var p := puzzle()
 	if R.complete(p, a):
 		return
-	var answer: String = p["items"][selected]["answer"]
-	var before: String = a[selected]
-	if c != "" and before.length() >= answer.length():
-		note = "This answer is full. Use Back or Clear to change it."
+	if c == "":
+		_erase()
+		return
+	if a[selected] == _answer(selected):
+		note = "Clue %s is complete." % char(65 + selected)
+		if along_note:
+			_advance(true)
 		render()
 		return
-	if c == "" and before == "":
+	var i := selected
+	var j := cursor
+	var over := String(a[i]).substr(j, 1) != R.BLANK
+	_remember()
+	_clear_wrong_for(i)
+	a[i] = R.put(a[i], j, c)
+	written = [i, j]
+	_coach_to(1)
+	_advance(over)
+	_settle_letter(i, j, "Letter linked to the note.")
+
+
+## Back takes out the letter just typed; after that it works backwards, square by square,
+## passing over finished answers.
+func _erase() -> void:
+	var at: Array = written
+	written = []
+	if not at.is_empty() and a[at[0]] != _answer(at[0]) and String(a[at[0]]).substr(at[1], 1) != R.BLANK:
+		selected = at[0]
+		cursor = at[1]
+	elif String(a[selected]).substr(cursor, 1) == R.BLANK or a[selected] == _answer(selected):
+		if along_note:
+			var l := _note_step(linked_order.find(_pos_of(selected, cursor)), -1, false)
+			if not l.is_empty():
+				selected = l[0]
+				cursor = l[1]
+		else:
+			cursor = maxi(0, cursor - 1)
+	if String(a[selected]).substr(cursor, 1) == R.BLANK or a[selected] == _answer(selected):
+		render()
 		return
-	var was_done := before == answer
-	history.append(a.duplicate())
+	_remember()
 	_clear_wrong_for(selected)
-	a[selected] = before.substr(0, before.length() - 1) if c == "" else before + c
-	if c != "":
-		_coach_to(1)
-	_settle_letter(selected, was_done, "Letter linked to the note." if c != "" else "", before.length() if c != "" else -1)
+	a[selected] = R.put(a[selected], cursor, R.BLANK)
+	note = ""
+	persist()
+	render()
 
 
-## Gentle hint: reveals the next correct letter of the selected clue. Not counted or penalised.
+## Gentle hint: writes one correct letter where the player is. Not counted or penalised.
 func hint_letter() -> void:
 	var p := puzzle()
-	if R.complete(p, a) or a[selected] == p["items"][selected]["answer"]:
+	var j := R.hint_at(p, a, selected, cursor)
+	if R.complete(p, a) or j < 0:
 		return
-	history.append(a.duplicate())
-	_clear_wrong_for(selected)
-	a[selected] = R.hint(p, a, selected)
-	var j: int = a[selected].length() - 1
-	var hint_note := "Hint: letter %d of clue %s is %s." % [j + 1, char(65 + selected), a[selected].substr(j, 1)]
+	var i := selected
+	var over := String(a[i]).substr(j, 1) != R.BLANK
+	_remember()
+	written = []
+	_clear_wrong_for(i)
+	a[i] = R.put(a[i], j, _answer(i).substr(j, 1))
+	last_hint = "Letter %d of clue %s is %s." % [j + 1, char(65 + i), _answer(i).substr(j, 1)]
+	cursor = j
+	_advance(over)
 	_coach_to(1)
-	_settle_letter(selected, false, hint_note, j)
+	_settle_letter(i, j, "Hint: " + last_hint.substr(0, 1).to_lower() + last_hint.substr(1))
 
 
-## Shared tail of typing and hinting into clue i: note, save, redraw, animate, then move on.
-## pop_at is the index of the letter that just changed, or -1 for none.
-func _settle_letter(i: int, was_done: bool, fallback: String, pop_at: int) -> void:
+## Shared tail of typing and hinting letter j of clue i: note, save, redraw, animate, then move on.
+func _settle_letter(i: int, j: int, fallback: String) -> void:
 	var p := puzzle()
 	var solved_now := R.complete(p, a)
-	var newly_done: bool = not was_done and a[i] == p["items"][i]["answer"]
+	var newly_done: bool = a[i] == _answer(i)
 	if solved_now:
 		note = "The note is revealed."
 	elif newly_done:
@@ -560,20 +748,35 @@ func _settle_letter(i: int, was_done: bool, fallback: String, pop_at: int) -> vo
 		note = fallback
 	if newly_done:
 		_coach_to(2)
-	persist()
+	# A letter into a blank note starts a new round.
+	if history.back()["a"] == R.blank(p):
+		counted = false
+	var new_finish: bool = solved_now and not counted
+	if new_finish:
+		counted = true
+	var saved := persist()
 	render()
-	if pop_at >= 0:
-		_pop_letter(i, pop_at)
+	_pop_letter(i, j)
 	if newly_done and not solved_now:
 		_sweep_clue(i)
-		step_clue(1)
+		if not along_note:
+			step_clue(1)
+	if along_note and not solved_now:
+		_reveal.call_deferred(slot_nodes[_pos_of(selected, cursor)])
 	if solved_now:
 		_ceremony()
+	if new_finish and saved:
+		_round_finished()
 
 
 func undo() -> void:
 	if not history.is_empty():
-		a = history.pop_back()
+		var back: Dictionary = history.pop_back()
+		a = back["a"]
+		selected = back["selected"]
+		cursor = back["cursor"]
+		along_note = back["along"]
+		written = []
 		wrong.clear()
 		persist()
 		note = "Undone."
@@ -581,10 +784,12 @@ func undo() -> void:
 
 
 func clear_answer() -> void:
-	if a[selected] == "":
+	if R.filled(a[selected]) == 0:
 		return
-	history.append(a.duplicate())
-	a[selected] = ""
+	_remember()
+	written = []
+	a[selected] = R.BLANK.repeat(_answer(selected).length())
+	cursor = 0
 	_clear_wrong_for(selected)
 	note = "Cleared clue %s." % char(65 + selected)
 	persist()
@@ -592,15 +797,15 @@ func clear_answer() -> void:
 
 
 func check_answers() -> void:
-	var answer: String = puzzle()["items"][selected]["answer"]
-	if a[selected] == "":
+	var answer: String = _answer(selected)
+	if R.filled(a[selected]) == 0:
 		note = "Type an answer first, then check it."
 		render()
 		return
 	wrong.clear()
 	var bad: Array = []
-	for j in a[selected].length():
-		if a[selected][j] != answer[j]:
+	for j in answer.length():
+		if a[selected][j] != R.BLANK and a[selected][j] != answer[j]:
 			wrong["%d:%d" % [selected, j]] = true
 			bad.append(j + 1)
 	if bad.is_empty():
@@ -616,6 +821,15 @@ func check_answers() -> void:
 			motion.shake(clues.cells[selected][k], 5.0)
 			motion.shake(slot_nodes[_pos_of(selected, k)], 4.0)
 	render()
+
+
+## The letters in the linked places [from, to) of the note, in reading order.
+func reveal_text(from: int, to: int) -> String:
+	var out := ""
+	for k in range(from, to):
+		var l: Array = link[linked_order[k]]
+		out += String(a[l[0]]).substr(l[1], 1)
+	return out
 
 
 func _pos_of(i: int, j: int) -> int:
@@ -648,9 +862,9 @@ func _sweep_clue(i: int) -> void:
 func render() -> void:
 	var p := puzzle()
 	var done := R.complete(p, a)
-	title_sub.text = "Note %d of %d · %s" % [index + 1, R.PUZZLES.size(), "today's note" if index == today_index() else "mini puzzle"]
+	title_sub.text = _name_of(index) + (" · today" if index == today_index() else "")
 	_render_passage(p)
-	clues.render(p, a, selected, wrong)
+	clues.render(p, a, selected, wrong, -1 if done else cursor)
 	_render_dock(p, done)
 
 
@@ -665,7 +879,7 @@ func _render_passage(p: Dictionary) -> void:
 		var letter: Label = slot_letter[pos]
 		var l: Array = link[pos]
 		if l.is_empty():
-			num.text = ""
+			num.text = " "
 			letter.text = ch
 			slot.add_theme_stylebox_override("panel", _underline(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0))
 			if ch.to_upper() != ch.to_lower():
@@ -675,15 +889,19 @@ func _render_passage(p: Dictionary) -> void:
 			continue
 		var i: int = l[0]
 		var j: int = l[1]
-		var typed: String = a[i].substr(j, 1)
+		var typed: String = String(a[i]).substr(j, 1).strip_edges()
 		var is_sel := i == selected
 		var bad := wrong.has("%d:%d" % [i, j])
 		letter.text = typed
-		num.text = str(pos + 1) if is_sel else ""
-		num.add_theme_color_override("font_color", PLUM)
+		num.text = char(65 + i)
+		num.add_theme_color_override("font_color", PLUM if is_sel else MUTED)
 		var fill := BLUSH if is_sel else Color(0, 0, 0, 0)
 		var edge := PLUM if (typed != "" or bad) else MUTED
-		slot.add_theme_stylebox_override("panel", _underline(fill, edge, 4 if bad else 2))
+		var box := _underline(fill, edge, 4 if bad else 2)
+		if is_sel and j == cursor and not R.complete(puzzle(), a):
+			box.set_border_width_all(2)
+			box.border_color = PLUM
+		slot.add_theme_stylebox_override("panel", box)
 		slot.accessibility_name = "Note letter %d, word %d: %s, from clue %s" % [
 			pos + 1, word_of[pos], ("letter " + typed) if typed != "" else "empty", char(65 + i)]
 
@@ -699,7 +917,7 @@ func _render_dock(p: Dictionary, done: bool) -> void:
 	dock.show_state({"done": done, "coaching": coach_step < COACH.size() and not done,
 		"coach": COACH[mini(coach_step, COACH.size() - 1)], "letter": char(65 + selected),
 		"clue": items[selected]["clue"], "answer_len": items[selected]["answer"].length(),
-		"typed": typed, "bad": bad, "can_step": items.size() > 1,
+		"typed": typed, "bad": bad, "cursor": -1 if done else cursor, "can_step": items.size() > 1,
 		"can_undo": not history.is_empty(), "can_edit": not done,
 		"clue_done": a[selected] == items[selected]["answer"]})
 
@@ -728,9 +946,12 @@ func _show_revealed() -> void:
 	if not is_inside_tree() or not R.complete(puzzle(), a):
 		return
 	var card := _sheet(false)
+	card.name = "RevealedCard"
 	var title := Look.label(card, "The note is revealed.", f_serif_bold, 26, PLUM, HORIZONTAL_ALIGNMENT_CENTER)
 	title.accessibility_name = "The note is revealed"
-	var passage := Look.label(card, puzzle()["phrase"], f_serif, 22, PLUM, HORIZONTAL_ALIGNMENT_CENTER)
+	var passage := Look.label(card, sentence(puzzle()["phrase"]), f_serif, 22, PLUM, HORIZONTAL_ALIGNMENT_CENTER)
+	if puzzle().has("title"):
+		Look.label(card, "The first letters of the answers spell %s." % puzzle()["title"], f_ui_bold, 17, PLUM, HORIZONTAL_ALIGNMENT_CENTER)
 	Look.label(card, "Kept in your Notebook. Reread it any time.", f_ui, 17, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -743,6 +964,71 @@ func _show_revealed() -> void:
 		var tw := create_tween()
 		tw.tween_property(passage, "modulate:a", 1.0, 0.5).set_delay(0.1)
 	Feedback.play("chime", self)
+	# The pause is counted from the card, not from the last letter.
+	if not _review_rest.is_stopped():
+		_review_rest.start()
+
+
+# ── review request ──────────────────────────────────────────────────────────
+## Every finished note counts. Only counts and days are kept, on the device.
+func _round_finished() -> void:
+	review.record_completion(review.completions() + 1)
+	_review_rest.start()
+
+
+## A tap or key means the player is busy; the request then waits for the next finished note.
+func _input(event: InputEvent) -> void:
+	if event.is_pressed():
+		_review_rest.stop()
+
+
+## The store's own review prompt, only at a pause over a finished note (foundry/review_gate.gd).
+func _ask_for_review() -> void:
+	if not R.complete(puzzle(), a):
+		return
+	# The finished note's own card may stay up; the Menu and the Notebook may not.
+	if sheet_layer.get_child_count() > 0 and sheet_layer.find_child("RevealedCard", true, false) == null:
+		return
+	review.maybe_request_review(RELEASE, true)
+
+
+## Words that keep their capital inside a sentence.
+const PROPER := ["January", "April", "June", "July", "August", "September", "October",
+	"December", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Christmas"]
+
+
+## The passage as a person writes it: capitals only at the start of a sentence and for "I".
+static func sentence(phrase: String) -> String:
+	var out := phrase.to_lower()
+	for name in PROPER:
+		out = out.replace(name.to_lower(), name)
+	var start := true
+	for k in out.length():
+		var c := out[k]
+		var alone := (k == 0 or out[k - 1] == " ") and (k == out.length() - 1 or out[k + 1] in [" ", ",", ".", "'"])
+		if c != c.to_lower() and start:
+			start = false
+		elif c.to_upper() != c and (start or (c == "i" and alone)):
+			out[k] = c.to_upper()
+			start = false
+		elif c == ".":
+			start = true
+		elif c.to_upper() != c:
+			start = false
+	return out
+
+
+func _name_of(i: int) -> String:
+	var first := R.MINIS.size()
+	if i < first:
+		return "Warm-up %d of %d" % [i + 1, first]
+	return "Acrostic %d of %d" % [i - first + 1, R.PUZZLES.size() - first]
+
+
+func _open_help() -> void:
+	var v := _sheet(true)
+	Help.fill(v, {"serif": f_serif, "serif_bold": f_serif_bold, "ui": f_ui, "ui_bold": f_ui_bold}, last_hint, get_viewport_rect().size.y)
+	_pill(v, "Close", _close_sheets, false)
 
 
 # ── sheets ──────────────────────────────────────────────────────────────────
@@ -801,7 +1087,12 @@ func _open_notebook() -> void:
 	inner.add_theme_constant_override("separation", 10)
 	sc.add_child(inner)
 	var today := today_index()
-	for i in R.PUZZLES.size():
+	var first := R.MINIS.size()
+	Look.label(inner, "Full acrostics", f_ui_bold, 18, PLUM)
+	for i in range(first, R.PUZZLES.size()):
+		_notebook_entry(inner, i, today)
+	Look.label(inner, "Warm-ups", f_ui_bold, 18, PLUM)
+	for i in first:
 		_notebook_entry(inner, i, today)
 	_pill(v, "Close", _close_sheets, false)
 
@@ -810,7 +1101,6 @@ func _open_notebook() -> void:
 func _notebook_entry(parent: Node, i: int, today: int) -> void:
 	var kept: bool = solved.has(i)
 	var is_open: bool = i == index and not kept
-	var n := i + 1
 	var pc := PanelContainer.new()
 	pc.name = "NoteEntry%d" % i
 	pc.add_theme_stylebox_override("panel", Look.box(LINEN, 12, RULE, 1, Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(14, 10, 14, 10)))
@@ -818,7 +1108,7 @@ func _notebook_entry(parent: Node, i: int, today: int) -> void:
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 6)
 	pc.add_child(cv)
-	var title := "Note %d" % n
+	var title := _name_of(i)
 	if i == today:
 		title += " · today's note"
 	if kept:
@@ -826,24 +1116,24 @@ func _notebook_entry(parent: Node, i: int, today: int) -> void:
 	Look.label(cv, title, f_ui_bold, 16, MUTED)
 	var phrase: String = R.PUZZLES[i]["phrase"]
 	if kept:
-		Look.label(cv, phrase, f_serif, 19, PLUM)
+		Look.label(cv, sentence(phrase), f_serif, 19, PLUM)
 		var reread := _pill(cv, "Reread this note", _reread.bind(i), false)
-		reread.accessibility_name = "Reread note %d" % n
+		reread.accessibility_name = "Reread %s" % _name_of(i)
 	else:
 		var shape_label := Look.label(cv, R.shape(phrase), f_serif, 19, MUTED)
-		shape_label.accessibility_name = "Note %d, not solved yet" % n
+		shape_label.accessibility_name = "%s, not solved yet" % _name_of(i)
 		if is_open:
 			var back := _pill(cv, "Back to this note", _close_sheets, false)
-			back.accessibility_name = "Back to note %d" % n
+			back.accessibility_name = "Back to %s" % _name_of(i)
 		else:
 			var open_btn := _pill(cv, "Open this note", _reread.bind(i), false)
-			open_btn.accessibility_name = "Open note %d" % n
+			open_btn.accessibility_name = "Open %s" % _name_of(i)
 
 
 func _open_menu() -> void:
 	var v := _sheet(true)
 	Look.label(v, "Acrostic Notes", f_serif_bold, 30, PLUM)
-	Look.label(v, "Answer each clue. Its letters settle into the note, where crossing words help you guess the rest. Tap a note letter to select its clue.", f_ui, 18, PLUM)
+	Look.label(v, "Answer the clues, or write straight into the note. Each letter appears in both places.", f_ui, 18, PLUM)
 	var rm := CheckButton.new()
 	rm.text = "Reduce motion"
 	rm.name = "ReduceMotionToggle"
@@ -884,9 +1174,12 @@ func restart_note() -> void:
 	_close_sheets()
 	if a == R.blank(puzzle()):
 		return
-	history.append(a.duplicate())
+	_remember()
+	written = []
 	a = R.blank(puzzle())
 	selected = 0
+	cursor = 0
+	along_note = false
 	note = "Fresh note. Undo brings your letters back."
 	persist()
 	render()
@@ -897,6 +1190,9 @@ func qa_reset(_seed: int) -> void:
 	index = 0
 	a = R.blank(puzzle())
 	selected = 0
+	cursor = 0
+	along_note = false
+	last_hint = ""
 	solved.clear()
 	history.clear()
 	coach_step = COACH.size()
@@ -907,7 +1203,7 @@ func qa_reset(_seed: int) -> void:
 func qa_play_moves(n: int) -> void:
 	var count := 0
 	for i in puzzle()["items"].size():
-		selected = i
+		pick(i)
 		for c in puzzle()["items"][i]["answer"]:
 			if count >= n:
 				return
@@ -928,6 +1224,15 @@ func qa_mode(mode: String) -> void:
 			qa_reset(0)
 			qa_play_moves(13)
 			_open_menu()
+		"full", "fullwin":
+			qa_reset(0)
+			level(R.MINIS.size())
+			coach_step = COACH.size()
+			note = ""
+			qa_play_moves(34 if mode == "full" else 999)
+		"help":
+			qa_reset(0)
+			_open_help()
 		"notebook":
 			qa_reset(0)
 			solved = [0, 2]

@@ -7,6 +7,13 @@
 ## Why this game exists
 Acrostic puzzles have devoted older solvers but almost no friendly mobile form. Ours: **mini acrostics with a beautiful revealed passage, linked letters that light up both ways, and a keyboard large enough to type comfortably**. Hypothesis only.
 
+## 1.1.0: full acrostics (2027-01-02)
+- **What changed and why:** 1.0 had twelve notes of three or four clues. The rivals' recent low reviews are about new ads, paid hints and puzzles running out, so 1.1.0 adds full acrostics, free: original passages, 8 to 16 clues, answers of 4 to 9 letters, and the first letters spell the passage's title. Built and checked by `tools/build_puzzles.py` (`tools/passages.txt`, `tools/clues.tsv`, `tools/fill.cpp`).
+- **Writing into the note:** a tap on a space puts the cursor there and typing runs on along the note; a tap on a clue types into the clue. One letter, both places.
+- **Marks:** the small letter over a space names its clue; pink is the clue in hand; a frame is where the next letter goes; a thick line is a wrong letter. The "?" sheet shows each.
+- The twelve warm-ups keep their numbers, so saves of 1.0 open unchanged. A new player goes from the first warm-up to the first full acrostic.
+- **Not done:** return nudges, in-game languages other than English, App Store banners.
+
 ## Fantasy & context
 A handwritten note card tucked into a book: blush stationery, plum ink, a sprig of sage. Each puzzle reveals an original short line (not quotations under copyright). Sessions 3–7 minutes.
 

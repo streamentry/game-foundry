@@ -32,6 +32,8 @@ const VOWELS := "AEIOU"
 const CONSONANTS := "BCDFGHJKLMNPQRSTVWXYZ"
 const KEY_H := 44.0
 const GAP := 4
+const CLUE_FONT := 22  # the clue, in the title face, on a card of its own
+const CLUE_PAD := 4.0  # the card's top and bottom padding; grid_limits() reserves the same
 const TITLE_FONT := "res://fonts/Bitter-Variable.ttf"
 const TEXT_FONT := "res://fonts/SourceSans3-Variable.ttf"
 
@@ -215,7 +217,7 @@ func _build_top() -> Control:
 	title_label.clip_text = true
 	middle.add_child(title_label)
 	pips = Control.new()
-	pips.custom_minimum_size.y = 12
+	pips.custom_minimum_size.y = 16
 	pips.draw.connect(_draw_pips)
 	middle.add_child(pips)
 	var help := icon_button("", "Help")
@@ -234,12 +236,14 @@ func _draw_pips() -> void:
 		return
 	var step := 16.0
 	var left := (pips.size.x - step * (n - 1)) / 2.0
+	var mid := pips.size.y / 2.0
 	for i in n:
-		var at := Vector2(left + step * i, 6)
+		var at := Vector2(left + step * i, mid)
 		if i < corner.found_count():
-			pips.draw_circle(at, 5.0, pal["ink"])
+			pips.draw_circle(at, 6.0, pal["ink"])
 		else:
-			pips.draw_arc(at, 4.5, 0, TAU, 20, pal["edge"], 1.5, true)
+			# A 2 px ring whose outer edge is also at radius 6, the same size as a filled dot.
+			pips.draw_arc(at, 5.0, 0, TAU, 24, pal["edge"], 2.0, true)
 
 
 ## A square button that draws its own icon. `spoken` is its name for screen readers.
@@ -272,19 +276,41 @@ func _build_clue(parent: Node) -> void:
 	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(func() -> void: on_step(-1))
 	row.add_child(back)
-	var middle := VBoxContainer.new()
-	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	middle.add_theme_constant_override("separation", 0)
-	row.add_child(middle)
-	clue_label = _line(middle, f_ui, 20, pal["ink"], 2)
+	# The clue sits on a card of its own; the arrows stay outside it, at their own size.
+	var card := PanelContainer.new()
+	card.name = "ClueCard"
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", Look.box(pal["cell"], 10, pal["edge"], 1,
+		Color(0, 0, 0, 0), 0, Vector2.ZERO, Vector4(6, CLUE_PAD, 6, CLUE_PAD)))
+	row.add_child(card)
+	clue_label = _line(card, f_title, CLUE_FONT, pal["ink"], 2)
 	clue_label.name = "Clue"
 	clue_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	clue_label.text_direction = Control.TEXT_DIRECTION_LTR
+	clue_label.resized.connect(fit_clue)
 	var forward := icon_button("next", "Next word")
 	forward.name = "NextWord"
 	forward.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	forward.pressed.connect(func() -> void: on_step(1))
 	row.add_child(forward)
+
+
+## The clue keeps CLUE_FONT, and goes smaller only when Larger text would need more than three lines.
+func fit_clue() -> void:
+	var text := clue_label.text
+	var width := clue_label.size.x
+	if text == "" or width <= 0.0:
+		return
+	var px := roundi(CLUE_FONT * (Display.LARGE_SCALE if Display.large_text else 1.0))
+	while px > 16 and _clue_lines(text, width, px) > 3:
+		px -= 1
+	if clue_label.get_theme_font_size("font_size") != px:
+		clue_label.add_theme_font_size_override("font_size", px)
+
+
+func _clue_lines(text: String, width: float, px: int) -> int:
+	var h := f_title.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, width, px, -1, TextServer.BREAK_WORD_BOUND).y
+	return roundi(h / f_title.get_height(px))
 
 
 ## A centred line of text that always keeps room for `rows` lines, so nothing below it jumps.
@@ -361,6 +387,7 @@ func refresh() -> void:
 		return
 	var word := String(corner.word()["word"])
 	clue_label.text = Words.clue(word)
+	fit_clue()
 	var meta := message
 	# A field note is English and reads left to right; everything else follows the language.
 	meta_label.text_direction = Control.TEXT_DIRECTION_LTR if message_is_english else Control.TEXT_DIRECTION_INHERITED
@@ -543,7 +570,8 @@ func grid_limits() -> Vector2i:
 	var view := get_viewport_rect().size
 	var insets := SafeArea.insets(get_viewport())
 	var scale := Display.LARGE_SCALE if Display.large_text else 1.0
-	var clue_row: float = maxf(48.0, 2.0 * f_ui.get_height(20) * scale)
+	# The clue card: two lines of the 22 px title face, its padding and its 1 px border.
+	var clue_row: float = maxf(48.0, 2.0 * f_title.get_height(CLUE_FONT) * scale + 2.0 * CLUE_PAD + 2.0)
 	var below: float = 4.0 * KEY_H + 3.0 * GAP + 2.0 * GAP + 2.0 * f_bold.get_height(16) * scale + clue_row
 	var width: float = view.x - 16.0 - insets["left"] - insets["right"]
 	var height: float = view.y - 12.0 - insets["top"] - insets["bottom"] - 52.0 - 8.0

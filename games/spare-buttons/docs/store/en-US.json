@@ -1,0 +1,48 @@
+{
+ "schema_version": 1,
+ "game_slug": "spare-buttons",
+ "source_commit": "",
+ "source_note": "Written from the build of 2027-01-02 by the agent that built it.",
+ "status": "draft — owner review pending",
+ "source_locale": "en-US",
+ "apple": {
+  "name": "Spare Buttons: Color Lines",
+  "subtitle": "Sew five in a line",
+  "promotional_text": "The button tin has tipped over. Move them one at a time, line up five of a kind and sew them onto your card. No timer, no ads, no account.",
+  "description": "The spare button tin has tipped over on the sewing table. Sort it out.\n\nMove one button at a time. Line up five of a kind, across, down or slanting, and a red thread sews them onto your card. A move that sews nothing brings three more buttons.\n\nIt is the classic puzzle of five in a line, often called color lines, made for quiet play:\n\n• Tap a button and every square it can reach is marked, so you see what is walled in before you try.\n\n• Every kind of button has its own shape, so you never have to rely on color.\n\n• The next three buttons are shown, with their squares, before you move.\n\n• Take back a move and the tray returns exactly as it was, the same three coming buttons included. Scores made with and without take-backs are listed apart.\n\n• A hint shows a move and, if you want it, the reason.\n\n• A small tray of 7 by 7, a wide tray of 8 by 8, the classic 9 by 9 on tablets, and a tray of the day that deals everyone the same buttons.\n\nSaved after every move. No timer, no ads, no purchases, no account. Plays offline. Larger text, high contrast and reduced motion. In 36 languages.\n\nAnonymous usage statistics can be switched off in Settings.",
+  "keywords": "five,row,balls,marbles,puzzle,logic,sort,classic,offline,relax,board,calm,match,untimed",
+  "release_notes": "First release.",
+  "support_url": "https://runlumi.app/games/spare-buttons/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "subcategory": "GAMES_PUZZLE",
+  "review_items": {
+   "purpose": "Spare Buttons is an original offline puzzle of the five-in-a-line family. The player moves sewing buttons on a square tray; five of a kind in a line are cleared and score points; a move that clears nothing brings three more buttons; the game ends when the tray is full.",
+   "setup": "no account, login, sample file or configuration. The tray is on screen at launch. The ? at the top right opens the rules, the key and the settings; New tray chooses the size or the tray of the day.",
+   "material": "the seven buttons, the icon and every screen are drawn by our own code; the fonts are SIL OFL; the short interface sounds are the shared kit's CC0 clips."
+  },
+  "review_notes": "Spare Buttons is an original offline puzzle. No sign-in, ads or purchases. Tap a button, then a square marked with a dot; line up five of a kind. Hint shows a good move. The \"?\" at the top right opens the rules and Settings.\n\nThe game plays fully offline. It sends anonymous usage statistics (app opens, play time, coarse gameplay events, a random install ID; our server keeps the country of a request) to our own server, used only for analytics, not linked to the user and not used for tracking. They can be switched off in Settings (\"Share anonymous usage statistics\")."
+ },
+ "google_play": {
+  "title": "Spare Buttons: Color Lines",
+  "short_description": "Sew five in a line in a calm color lines puzzle. No ads, plays offline.",
+  "full_description": "The spare button tin has tipped over on the sewing table. Sort it out.\n\nMove one button at a time. Line up five of a kind, across, down or slanting, and a red thread sews them onto your card. A move that sews nothing brings three more buttons.\n\nIt is the classic puzzle of five in a line, often called color lines, made for quiet play:\n\n• Tap a button and every square it can reach is marked, so you see what is walled in before you try.\n\n• Every kind of button has its own shape, so you never have to rely on color.\n\n• The next three buttons are shown, with their squares, before you move.\n\n• Take back a move and the tray returns exactly as it was, the same three coming buttons included. Scores made with and without take-backs are listed apart.\n\n• A hint shows a move and, if you want it, the reason.\n\n• A small tray of 7 by 7, a wide tray of 8 by 8, the classic 9 by 9 on tablets, and a tray of the day that deals everyone the same buttons.\n\nSaved after every move. No timer, no ads, no purchases, no account. Plays offline. Larger text, high contrast and reduced motion. In 36 languages.\n\nAnonymous usage statistics can be switched off in Settings.",
+  "support_url": "https://runlumi.app/games/spare-buttons/",
+  "privacy_policy_url": "https://runlumi.app/games/privacy/",
+  "support_email": "hi@mosselora.com"
+ },
+ "release_decisions": {
+  "bundle_id": "com.streamentry.sparebuttons",
+  "package_id": "com.streamentry.sparebuttons",
+  "version_name": "1.0.0",
+  "version_code": 1,
+  "price": "free",
+  "territories": "all available",
+  "age_rating": "To be answered from the store build. No violence, gambling, user content or web access: every content question is none.",
+  "privacy_and_data_safety": "Data Not Linked to You: Usage Data (Product Interaction), Identifiers (Device ID), Location (Coarse Location). Not used for tracking. Google Play Data safety: App activity (App interactions), Device or other IDs and Approximate location, collected, not shared, encrypted in transit; players can switch it off in Settings. No ads, no account, no third-party SDKs.",
+  "category": "Games › Puzzle (primary)",
+  "automatic_release": "AFTER_APPROVAL",
+  "audience_fit_40_plus": "unknown"
+ },
+ "keyword_status": "targets 'color lines game' (US); apps with the phrase in their name have up to 457 ratings; no search volume is known: demand not validated",
+ "english_review": "not yet reviewed by the account owner"
+}

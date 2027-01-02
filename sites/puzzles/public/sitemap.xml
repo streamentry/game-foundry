@@ -618,6 +618,15 @@
     <image:image><image:loc>https://runlumi.app/games/one-path/shot-4.webp</image:loc></image:image>
   </url>
   <url>
+    <loc>https://runlumi.app/games/spare-buttons/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://runlumi.app/games/spare-buttons/icon.png</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/spare-buttons/shot-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/spare-buttons/shot-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/spare-buttons/shot-3.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/spare-buttons/shot-4.webp</image:loc></image:image>
+  </url>
+  <url>
     <loc>https://runlumi.app/games/word-search-shores/</loc>
     <lastmod>2027-01-02</lastmod>
     <image:image><image:loc>https://runlumi.app/games/word-search-shores/icon.png</image:loc></image:image>
@@ -874,6 +883,15 @@
     <image:image><image:loc>https://runlumi.app/games/turncoat-shogi/shot-2.webp</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/turncoat-shogi/shot-3.webp</image:loc></image:image>
     <image:image><image:loc>https://runlumi.app/games/turncoat-shogi/shot-4.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://runlumi.app/games/royal-ur/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image><image:loc>https://runlumi.app/games/royal-ur/icon.png</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/royal-ur/shot-1.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/royal-ur/shot-2.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/royal-ur/shot-3.webp</image:loc></image:image>
+    <image:image><image:loc>https://runlumi.app/games/royal-ur/shot-4.webp</image:loc></image:image>
   </url>
   <url>
     <loc>https://runlumi.app/games/whimwood/</loc>

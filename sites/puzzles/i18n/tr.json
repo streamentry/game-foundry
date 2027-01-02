@@ -1444,6 +1444,22 @@
   "game.erne-spotter.blurb": {
    "en": "An offline game for learning crosswordese, the short words such as erne, etui and olio that English crosswords use again and again.",
    "text": "İngilizce çapraz bulmacalarda tekrar tekrar çıkan erne, etui ve olio gibi kısa kelimeleri öğreten çevrimdışı bir oyun."
+  },
+  "game.royal-ur.type": {
+   "en": "Royal Game of Ur",
+   "text": "Ur Kraliyet Oyunu"
+  },
+  "game.royal-ur.blurb": {
+   "en": "A free, offline version of the race game played on a board of twenty squares, for one person against the computer or two people on one phone.",
+   "text": "Yirmi karelik tahtada oynanan yarış oyununun ücretsiz, çevrimdışı hâli: bilgisayara karşı tek kişi ya da tek telefonda iki kişi."
+  },
+  "game.spare-buttons.type": {
+   "en": "Five-in-a-line button puzzle",
+   "text": "Beşli sıra düğme bulmacası"
+  },
+  "game.spare-buttons.blurb": {
+   "en": "An offline puzzle of five in a line, often called color lines.",
+   "text": "Beş taşı yan yana dizdiğiniz çevrimdışı bir bulmaca; çoğu zaman color lines diye anılır."
   }
  }
 }

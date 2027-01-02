@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "game_slug": "royal-ur",
+ "stage": "draft",
+ "player_job": "Play the Royal Game of Ur alone or with a second person on one phone, offline, and be able to trust the dice: throw them yourself or check the app's throws afterwards, without ads, coins or an account.",
+ "distinctness": "Our only game on the twenty-square board. Backgammon Table is also a race with dice and already offers app dice fixed when a game starts with a running count, so that part is not new in our catalogue; new here are dice thrown by hand for either side, the danger of a move shown before it, and the fourteen-square path with rosettes, four two-sided dice and exact bearing off. Board, pieces, dice, motifs, screens and icon are drawn for this game; the listing leads with the board and hand-thrown coins. Risk: saving, language, sound and telemetry code is vendored from the same kits as our other games, and Apple rejected some of our games under 4.3(a).",
+ "stop_test": "If 60 days after going live the listing has fewer than 30 installs, or Apple or Google call it repetitive, it gets no further work.",
+ "intents": [
+  {
+   "platform": "apple",
+   "market": "US",
+   "locale": "en-US",
+   "primary_query": "royal game of ur",
+   "secondary_queries": [
+    "game of twenty squares",
+    "ancient board game"
+   ],
+   "evidence": {
+    "status": "unknown",
+    "source": "Apple's public search, lookup and customer review feeds, US storefront, as recorded in games/royal-ur/docs/CONTRACT.md",
+    "observed_on": "2027-01-02",
+    "metric": "'royal game of ur' (US): 453 ratings at 4.59 (updated 2024-01-15), 290 at 4.61 in the same maker's collection (2024-01-08), 21 at 4.90 (2026-12-01), 17 at 4.00 (paid, 2025-09-16). No search volume, no download figure",
+    "value": null,
+    "coverage": "US App Store, English, one reading. Only the newest reviews. Nothing installed or played; Google Play not observed; the secondary queries were searched once for names only.",
+    "competitor_audit": "Of the newest 100 US reviews of the most-rated app, 14 have three stars or fewer, and several say the computer gets extra or lucky throws. Of the newest 50 of the same maker's collection, 12 have three stars or fewer, with 'rigged' and 'non-random throws' among them, and advertisements after every game. Dates from 2020-10 to 2026-11. Whether any app's dice are unfair is unknown and is not claimed. The independent review of 2027-01-02 also found goUR, 'A Royal Game of Ur', Timeless Games, Ziggurat and Ancient Game, some with online play, animated tutorials or no-ads claims; none of the descriptions it scanned mentions hand-thrown or checkable dice. Not re-read.",
+    "gap": "Hypothesis, untested: dice the player throws by hand for either side; app dice fixed by one number before the first move and checkable after the game; a count of every throw; the chance of being hit shown before a move; no ads. Not checked whether a rival already offers hand-thrown dice. Behind: ratings, online play, other ancient games, any player evidence."
+   },
+   "metadata_file": "games/royal-ur/docs/store/en-US.json",
+   "native_review": {
+    "reviewer": "",
+    "date": "",
+    "evidence": ""
+   }
+  }
+ ],
+ "claim_trace": [
+  {
+   "claim": "Any side's dice can be thrown by hand and entered",
+   "build_evidence": "scripts/ledger.gd throw_dice(); scripts/dice_view.gd; scripts/play_screen.gd",
+   "test_evidence": "tests/test_flow.gd; tests/test_ledger.gd"
+  },
+  {
+   "claim": "Every app throw follows from one number chosen before the first move; a short code of it is shown during the game and the number afterwards",
+   "build_evidence": "scripts/dice.gd; scripts/ledger.gd; scripts/end_sheet.gd",
+   "test_evidence": "tests/test_dice.gd; tests/test_ledger.gd (a saved game whose throws do not follow from its number is refused)"
+  },
+  {
+   "claim": "A record counts how often each side got 0 to 4",
+   "build_evidence": "scripts/ledger.gd; scripts/record_sheet.gd",
+   "test_evidence": "tests/test_ledger.gd; tests/test_flow.gd"
+  },
+  {
+   "claim": "Before a move the chance of being hit on the next throw is shown, and can be switched off",
+   "build_evidence": "scripts/odds.gd; scripts/board.gd; scripts/settings_sheet.gd",
+   "test_evidence": "tests/test_odds.gd; tests/test_flow.gd"
+  },
+  {
+   "claim": "The computer at three strengths, which never sees a later throw",
+   "build_evidence": "scripts/ai.gd; scripts/rules.gd view()",
+   "test_evidence": "tests/test_ai.gd (2,400 games per pairing)"
+  },
+  {
+   "claim": "Two people can play on one phone",
+   "build_evidence": "scripts/home_sheet.gd; scripts/play_screen.gd",
+   "test_evidence": "tests/test_flow.gd"
+  },
+  {
+   "claim": "Seven or five pieces; the middle rosette's safety can be switched off",
+   "build_evidence": "scripts/rules.gd; scripts/home_sheet.gd",
+   "test_evidence": "tests/test_rules.gd (random games against a second referee)"
+  },
+  {
+   "claim": "Larger text, high contrast and reduced motion",
+   "build_evidence": "scripts/settings_sheet.gd; scripts/kit/display.gd",
+   "test_evidence": "tests/test_text_size.gd; tests/test_contrast.gd; tests/test_ui_sweep.gd"
+  },
+  {
+   "claim": "Saved after every move",
+   "build_evidence": "scripts/ledger.gd; scripts/flow.gd",
+   "test_evidence": "tests/test_ledger.gd; tests/test_flow.gd"
+  },
+  {
+   "claim": "No ads, purchases or account; anonymous usage statistics with a switch in Settings",
+   "build_evidence": "scripts/telemetry/; scripts/settings_sheet.gd",
+   "test_evidence": "tests/test_release_config.gd; tests/test_menu_links.gd"
+  },
+  {
+   "claim": "Plays offline",
+   "build_evidence": "no network use except the optional usage statistics",
+   "test_evidence": "not tested in airplane mode on a device"
+  }
+ ],
+ "web": {
+  "canonical_url": "",
+  "status": "draft",
+  "reviewer": "",
+  "reviewed_on": "",
+  "evidence": ""
+ },
+ "measurement": {
+  "d7_min_percent": 15,
+  "min_cohort": 100,
+  "organic_installs_60d": 1000,
+  "review_date": "2027-04-02",
+  "attribution_limitations": "No demand volume observed. Listing ratings are not install data. The product's own stop rule is 30 installs in 60 days."
+ }
+}

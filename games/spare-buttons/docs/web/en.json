@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "category": "logic-puzzles",
+  "game_type": "Five-in-a-line button puzzle",
+  "also_called": [
+    "Color Lines",
+    "Colour Lines",
+    "Five in a line"
+  ],
+  "seo_title": "Color Lines Game Offline, No Ads | Spare Buttons",
+  "meta_description": "Spare Buttons is a calm color lines puzzle: move sewing buttons, line up five, sew them onto a card. Shapes, not only colors. No timer, no ads.",
+  "answer": "Spare Buttons is an offline puzzle of five in a line, often called color lines. You move one sewing button at a time along free squares. Five of a kind in a line are sewn onto a card; any other move brings three more buttons. Every kind has its own shape, and there are no ads.",
+  "how_to_play": [
+    "Tap a button. Every square it can reach is marked with a dot.",
+    "Tap a marked square to move it there.",
+    "Line up five or more of one kind across, down or slanting to sew them onto your card.",
+    "After a move that sews nothing, three more buttons arrive on the chalk marks.",
+    "The game ends when no square is free."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Can a button jump over another?",
+      "text": "No. It slides along free squares up, down, left and right, and never diagonally."
+    },
+    {
+      "heading": "What happens when I take back a move?",
+      "text": "The tray returns exactly as it was, with the same three buttons coming. Scores made with and without take-backs are listed apart."
+    }
+  ],
+  "tips": [
+    "Keep the middle open so buttons can still cross the tray.",
+    "Look at the chalk marks before you move: they show what arrives and where.",
+    "A button that sits in two lines can finish both at once."
+  ],
+  "faq": [
+    {
+      "q": "What is color lines?",
+      "a": "A puzzle in which you move pieces on a square grid to line up five of a kind, while new pieces keep arriving."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "No. There is no timer and no lives."
+    },
+    {
+      "q": "Does it work offline?",
+      "a": "Yes. Anonymous usage statistics are sent when a connection is there, and can be switched off in Settings."
+    },
+    {
+      "q": "I cannot tell colors apart well. Can I play?",
+      "a": "Yes. Every kind of button has its own shape, so color is never the only clue."
+    },
+    {
+      "q": "Are there ads or purchases?",
+      "a": "No."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "five in a line, free-square moves, three arrive",
+      "file": "games/spare-buttons/scripts/tray.gd"
+    },
+    {
+      "claim": "take back returns the exact tray; best scores kept apart",
+      "file": "games/spare-buttons/scripts/play.gd"
+    },
+    {
+      "claim": "every kind has its own shape",
+      "file": "games/spare-buttons/scripts/button_art.gd"
+    },
+    {
+      "claim": "no ads, no purchases, offline",
+      "file": "games/spare-buttons/DESIGN.md"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+ "lang": "fi",
+ "status": "machine draft; native review pending",
+ "subtitle": "Ompele viisi riviin",
+ "keywords": "viisi,rivi,pallot,kuulat,pulma,logiikka,lajittelu,klassikko,offline,rento,lauta,rauhallinen",
+ "short_description": "Ompele viisi riviin rauhallisessa color lines -pulmassa. Ei mainoksia, offline.",
+ "description": "Varanappien rasia on kaatunut ompelupöydälle. Pane napit järjestykseen.\n\nSiirrä yhtä nappia kerrallaan. Aseta viisi samanlaista riviin vaakaan, pystyyn tai vinoon, niin punainen lanka ompelee ne korttiisi. Siirto, jolla ei synny ommeltavaa, tuo kolme nappia lisää.\n\nTämä on klassinen viiden suora -pulma, jota kutsutaan usein nimellä color lines, tehty rauhalliseen pelaamiseen:\n\n• Napauta nappia, niin kaikki ruudut, joihin se pääsee, merkitään. Näet saarroksissa olevat ennen kuin yrität.\n\n• Jokaisella nappilajilla on oma muotonsa, joten väriin ei tarvitse koskaan luottaa.\n\n• Seuraavat kolme nappia ja niiden ruudut näytetään ennen siirtoasi.\n\n• Peru siirto, ja tarjotin palaa täsmälleen ennalleen, samat kolme tulevaa nappia mukaan lukien. Ennätykset peruutuksilla ja ilman niitä pidetään erillään.\n\n• Vihje näyttää siirron ja halutessasi myös perustelun.\n\n• Pieni 7 × 7 -tarjotin, leveä 8 × 8 -tarjotin, klassinen 9 × 9 tableteilla sekä päivän tarjotin, joka on kaikille sama.\n\nPeli tallentuu jokaisen siirron jälkeen. Ei ajastinta, ei mainoksia, ei ostoksia, ei käyttäjätiliä. Toimii ilman verkkoyhteyttä. Suurempi teksti, suuri kontrasti ja vähennetty liike. 36 kielellä.\n\nNimettömät käyttötilastot voi poistaa käytöstä asetuksissa.",
+ "promotional_text": "Napparasia on kaatunut. Siirrä nappeja yksi kerrallaan, aseta viisi samanlaista riviin ja ompele ne korttiisi. Ei ajastinta, ei mainoksia, ei käyttäjätiliä.",
+ "release_notes": "Ensimmäinen versio."
+}

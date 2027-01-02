@@ -10,6 +10,7 @@ const SafeArea = preload("res://scripts/kit/safe_area.gd")
 const Look = preload("res://scripts/kit/skin.gd")
 const FlowerCard = preload("res://scripts/flower_card.gd")
 const Guide = preload("res://scripts/guide.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
 # ── tokens (DESIGN.md) ──────────────────────────────────────────────────────
 const VERANDA := Color("#2B2622")
@@ -28,6 +29,10 @@ const SAVE := "user://playtest_v1.json"
 const ROUNDS := 6
 const SLOTS := 8
 const COLUMNS := 4
+## Rises with every store build; the store's review request is made at most once per release.
+const RELEASE := 10
+## A finished round has to rest this long, untouched, before the review request.
+const REVIEW_REST_SECONDS := 2.5
 const COACH := [
 	"Play a card that shares a month with a card on the table to capture it.",
 	"Then a card is drawn from the deck. It captures the same way.",
@@ -59,6 +64,9 @@ var best_round := 0
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
+var review := ReviewBridge.new()
+var _review_rest := Timer.new()
+var _round_sheet: Control  # the round-end card, while it is up
 var f_display: Font
 var f_ui: Font
 var f_bold: Font
@@ -96,6 +104,11 @@ func _ready() -> void:
 	_load()
 	motion.reduced_motion = reduced_motion
 	_build()
+	review.load_state()
+	_review_rest.one_shot = true
+	_review_rest.wait_time = REVIEW_REST_SECONDS
+	_review_rest.timeout.connect(_ask_for_review)
+	add_child(_review_rest)
 	if _resume.is_empty():
 		deal()
 	else:
@@ -582,6 +595,26 @@ func finish_round(p: int, points: int, why: String) -> void:
 	note = why
 	render()
 	_show_round_end()
+	_round_finished()
+
+
+## Every finished round counts, won, lost or drawn. Only counts and days are kept, on the device.
+func _round_finished() -> void:
+	review.record_completion(review.completions() + 1)
+	_review_rest.start()
+
+
+## A tap or key means the player is busy; the request then waits for the next finished round.
+func _input(event: InputEvent) -> void:
+	if event.is_pressed():
+		_review_rest.stop()
+
+
+## The store's own review prompt, only at a pause over a finished round (foundry/review_gate.gd):
+## the round-end card is on screen, not the Menu or anything else.
+func _ask_for_review() -> void:
+	if phase == "round_end" and is_instance_valid(_round_sheet) and _round_sheet.is_visible_in_tree():
+		review.maybe_request_review(RELEASE, true)
 
 
 ## Gentle note for a win count that lands on a milestone; "" otherwise.
@@ -870,6 +903,7 @@ func _sheet(bottom: bool, dismissable: bool = true) -> VBoxContainer:
 
 func _show_round_end() -> void:
 	var v := _sheet(false, false)
+	_round_sheet = v
 	var last := round_index >= ROUNDS
 	Look.label(v, "Round %d complete" % round_index, f_display, 28, SUMI, HORIZONTAL_ALIGNMENT_CENTER)
 	Look.label(v, "You %d · Computer %d" % [scores[0], scores[1]], f_bold, 22, SUMI, HORIZONTAL_ALIGNMENT_CENTER)

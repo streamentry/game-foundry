@@ -1,0 +1,35 @@
+{
+  "product": "Royal Game of Ur: Open Dice",
+  "type": "game",
+  "bundle_id": "com.streamentry.royalur",
+  "version": "1.0.0",
+  "build": "1",
+  "commit": null,
+  "stage": "built",
+  "demand_validated": false,
+  "updated_at": "2027-01-02T18:25:00+07:00",
+  "stores": {
+    "app_store": {
+      "status": "blocked",
+      "published": false,
+      "store_id": null,
+      "reason_code": "technical",
+      "reason": "Needs a Mac: built and tested on the Windows PC (launch-factory run 20270102-163152), which has no macOS, Xcode, Android SDK, upload keystore, store keys or image generator, so no signed build exists (\"commit\" is null for that reason) and no store record was created. Not checked: the store itself, any phone, tablet or simulator, sound, haptics, animation, screen readers, airplane mode, players, rivals in play, native review of 35 machine translations. Both App Store banners are missing.",
+      "next_action": "On the Mac: merge after CI, sign the iOS build, make both banners, create the record and submit with automatic release.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": null
+    },
+    "google_play": {
+      "status": "blocked",
+      "published": false,
+      "store_id": null,
+      "reason_code": "technical",
+      "reason": "Needs a Mac: built and tested on the Windows PC (launch-factory run 20270102-163152), which has no macOS, Xcode, Android SDK, upload keystore, store keys or image generator, so no signed build exists (\"commit\" is null for that reason) and no store record was created. Not checked: the store itself, any phone, tablet or simulator, sound, haptics, animation, screen readers, airplane mode, players, rivals in play, native review of 35 machine translations. Older finished games come first for the weekly new-app slots; Google last refused a new app on 2026-12-30, as recorded by earlier runs.",
+      "next_action": "On the Mac: build the signed AAB, then create the app after the older waiting games.",
+      "owner_action_required": true,
+      "retry_after": null,
+      "checked_at": null
+    }
+  }
+}

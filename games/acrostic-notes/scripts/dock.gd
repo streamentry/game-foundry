@@ -16,6 +16,7 @@ signal hint_pressed
 signal check_pressed
 signal coach_ok_pressed
 signal step_pressed(direction: int)
+signal slot_pressed(letter: int)
 
 # Tokens mirror main.gd (DESIGN.md §Visual system).
 const CARD := Color("#FFFAF6")
@@ -62,7 +63,7 @@ func setup(shared_motion, fonts: Dictionary) -> void:
 
 
 ## Draws one state. Keys: done, coaching, coach, letter, clue, answer_len, typed (String),
-## bad (Array of letter indexes), can_step, can_undo, can_edit, clue_done (optional, default false).
+## bad (Array of letter indexes), cursor (optional, -1 for none), can_step, can_undo, can_edit, clue_done (optional, default false).
 func show_state(s: Dictionary) -> void:
 	var coaching: bool = s["coaching"]
 	prev_btn.visible = not coaching
@@ -76,16 +77,16 @@ func show_state(s: Dictionary) -> void:
 	var typed: String = s["typed"]
 	var bad: Array = s["bad"]
 	for j in slot_letters.size():
-		var ch := typed.substr(j, 1)
+		var ch := typed.substr(j, 1).strip_edges()
 		var is_bad := j in bad
 		(slot_letters[j] as Label).text = ch
 		(slot_cells[j] as PanelContainer).add_theme_stylebox_override("panel",
-			_underline(PLUM if (ch != "" or is_bad) else MUTED, 4 if is_bad else 2))
+			_slot_box(PLUM if (ch != "" or is_bad) else MUTED, 4 if is_bad else 2, j == int(s.get("cursor", -1))))
 	var edit: bool = s["can_edit"]
-	var has_text: bool = typed != ""
+	var has_text: bool = typed.strip_edges() != ""
 	for c in key_buttons:
 		(key_buttons[c] as Button).disabled = not edit
-	back_key.disabled = not (edit and has_text)
+	back_key.disabled = not edit
 	clear_btn.disabled = not (edit and has_text)
 	check_btn.disabled = not (edit and has_text)
 	hint_btn.disabled = not s["can_edit"] or s.get("clue_done", false)
@@ -185,7 +186,11 @@ func _fit_slots(n: int) -> void:
 	for j in n:
 		var cell := PanelContainer.new()
 		cell.custom_minimum_size = Vector2(SLOT_W, SLOT_H)
-		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.mouse_filter = Control.MOUSE_FILTER_STOP
+		cell.gui_input.connect(func(e: InputEvent) -> void:
+			if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) \
+					or (e is InputEventScreenTouch and e.pressed):
+				slot_pressed.emit(j))
 		var letter := Label.new()
 		letter.add_theme_font_override("font", f_serif)
 		letter.add_theme_font_size_override("font_size", 22)
@@ -196,6 +201,15 @@ func _fit_slots(n: int) -> void:
 		slot_box.add_child(cell)
 		slot_cells.append(cell)
 		slot_letters.append(letter)
+
+
+func _slot_box(edge: Color, width: int, here: bool) -> StyleBoxFlat:
+	var s := _underline(edge, width)
+	if here:
+		s.bg_color = BLUSH
+		s.set_border_width_all(2)
+		s.border_color = PLUM
+	return s
 
 
 func _underline(edge: Color, width: int) -> StyleBoxFlat:

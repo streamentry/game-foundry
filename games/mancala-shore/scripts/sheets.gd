@@ -11,6 +11,8 @@ const HelpSheet = preload("res://scripts/help_sheet.gd")
 
 var g: Control
 var sheet_layer: Control
+## True while the sheet on screen is the result card of the finished game.
+var showing_result := false
 var _return_focus: Control = null
 
 
@@ -19,6 +21,7 @@ func _init(owner: Control) -> void:
 
 
 func close_all() -> void:
+	showing_result = false
 	for c in sheet_layer.get_children():
 		sheet_layer.remove_child(c)
 		c.queue_free()
@@ -131,6 +134,7 @@ func open_menu(animate: bool = true) -> void:
 ## The card after a finished game: a headline, the score, and one primary action.
 func open_result(title: String, body: String, recap: String = "", next_opp: int = -1) -> void:
 	var v := _sheet(true, not g.motion.reduced_motion)
+	showing_result = true
 	Look.label(v, title, g.f_display, 30, P.SHELL)
 	Look.label(v, body, g.f_ui, 18, P.FOAM)
 	if recap != "":

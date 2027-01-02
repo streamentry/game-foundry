@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "category": "board-and-dice-games",
+  "game_type": "Royal Game of Ur",
+  "also_called": [
+    "Game of Ur",
+    "Game of Twenty Squares"
+  ],
+  "seo_title": "Royal Game of Ur Offline | Open Dice, No Ads",
+  "meta_description": "A free, offline Royal Game of Ur. Throw your own dice for both sides, or let the app throw and check every throw afterwards. No ads, no account.",
+  "answer": "Royal Ur is a free, offline version of the race game played on a board of twenty squares, for one person against the computer or two people on one phone. You may throw four coins at your own table for either side, or let the app throw: every app throw follows from one number chosen before the first move, which is shown with the list of throws when the game ends. No ads, purchases or account.",
+  "how_to_play": [
+    "Each side has seven pieces. They start off the board and travel a path of fourteen squares: four of their own, eight shared squares in the middle, then two more of their own.",
+    "Throw four two-sided dice. The result, 0 to 4, is the number of squares one of your pieces moves. A new piece enters on the square equal to the throw.",
+    "You may not land on your own piece. Landing on the other side's piece in the shared row sends it back to the start.",
+    "Landing on a rosette gives another throw. A piece on the middle rosette cannot be captured.",
+    "A piece leaves the board only with the exact throw. The first side to take all its pieces off wins."
+  ],
+  "rules_notes": [
+    {
+      "heading": "Are these the original rules?",
+      "text": "Nobody knows for certain how the game was played. These are the rules most players use today, a modern reconstruction."
+    },
+    {
+      "heading": "What happens on a throw of zero?",
+      "text": "The turn passes. It also passes when no piece can move. If any move is possible, one has to be made."
+    },
+    {
+      "heading": "Can the rules be changed?",
+      "text": "A game can use five pieces a side instead of seven, and the safety of the middle rosette can be switched off."
+    }
+  ],
+  "tips": [
+    "A piece on the middle rosette cannot be hit and blocks the other side from that square.",
+    "Before you move, look at the chance of being hit: a piece two squares in front of an enemy is in more danger than one square in front.",
+    "Keeping a waiting piece back is sometimes safer than crowding the shared row."
+  ],
+  "faq": [
+    {
+      "q": "How can I know the computer's dice are not chosen to suit it?",
+      "a": "Throw them yourself: choose \"Own coins\" for the computer and tap the total of your four coins. If the app throws instead, all throws of a game follow from one number picked before the first move; a short code of it is shown while you play and the number itself when the game ends. That shows the number did not change during the game. It does not show how the number was picked."
+    },
+    {
+      "q": "How can an app throw be checked?",
+      "a": "Throw number i of a game is the count of set bits among the four lowest bits of the first byte of SHA-256 of the text ur:NUMBER:i, counting i from 0. The code is the first eight hex characters of SHA-256 of ur-seed:NUMBER."
+    },
+    {
+      "q": "Can two people play?",
+      "a": "Yes, on one phone, taking turns. There is no online play."
+    },
+    {
+      "q": "Is there money, ads or anything to buy?",
+      "a": "No. Nothing is staked and nothing is sold."
+    }
+  ],
+  "sources": [
+    {
+      "claim": "rules",
+      "file": "games/royal-ur/scripts/rules.gd"
+    },
+    {
+      "claim": "app dice follow from one number and can be recomputed",
+      "file": "games/royal-ur/scripts/dice.gd"
+    },
+    {
+      "claim": "offline, no ads, no account, languages",
+      "file": "games/royal-ur/README.md"
+    }
+  ]
+}

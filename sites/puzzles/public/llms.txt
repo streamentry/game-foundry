@@ -1,6 +1,6 @@
 # Streamentry Puzzles
 
-> 103 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases and no account, and sends anonymous usage statistics that players can switch off. Each game page gives the rules the game uses, tips, store links and answers to common questions.
+> 105 free puzzle, card, board and word games for iPhone, iPad and Android, published by Cloudjet Solutions Pte. Ltd. (Singapore). Every game plays fully offline, with no ads, no in-app purchases and no account, and sends anonymous usage statistics that players can switch off. Each game page gives the rules the game uses, tips, store links and answers to common questions.
 
 Facts that apply to every game on this site:
 - Price: free. No ads, no in-app purchases, no subscriptions.
@@ -90,6 +90,7 @@ Other languages: the home page, the game-type pages and the about page are also 
 - [Quiet Camp](https://runlumi.app/games/quiet-camp/): Tents and Trees. Quiet Camp is a free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300702).
 - [Battleship Harbor](https://runlumi.app/games/battleship-harbor/): Battleship Solitaire. Battleship Harbor is a free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account. Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.battleshipharbor).
 - [One Path](https://runlumi.app/games/one-path/): One-Stroke Path. One Path is a free one-stroke (Euler trail) puzzle that plays fully offline, with no ads, no timer and no account. Available: App Store (https://apps.apple.com/us/app/id6840300553).
+- [Spare Buttons](https://runlumi.app/games/spare-buttons/): Five-in-a-line button puzzle. Spare Buttons is an offline puzzle of five in a line, often called color lines. Available: not available to download yet.
 
 ## Word puzzles (https://runlumi.app/games/word-puzzles/)
 
@@ -125,6 +126,7 @@ Other languages: the home page, the game-type pages and the about page are also 
 - [Sixgate](https://runlumi.app/games/sixgate/): Ludo. Sixgate is a free, offline Ludo game set in a walled garden courtyard. Available: not available to download yet.
 - [This Big](https://runlumi.app/games/this-big/): Liar's dice. This Big is a free, offline game of liar's dice for one person against one to three computer players. Available: not available to download yet.
 - [Turncoat Shogi](https://runlumi.app/games/turncoat-shogi/): Shogi. Turncoat Shogi is a free, offline game of shogi, or Japanese chess, for people who do not read Japanese. Available: not available to download yet.
+- [Royal Ur](https://runlumi.app/games/royal-ur/): Royal Game of Ur. Royal Ur is a free, offline version of the race game played on a board of twenty squares, for one person against the computer or two people on one phone. Available: not available to download yet.
 
 ## Shape and picture puzzles (https://runlumi.app/games/shape-and-picture-puzzles/)
 

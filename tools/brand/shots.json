@@ -127,24 +127,7 @@
    "No ads, no timer, no account"
   ]
  ],
- "acrostic-notes": [
-  [
-   "launch",
-   "Answer clues. Reveal a note."
-  ],
-  [
-   "mid",
-   "Letters fly into the note"
-  ],
-  [
-   "win",
-   "Kept in your Notebook"
-  ],
-  [
-   "menu",
-   "Large keys, no timer"
-  ]
- ],
+ "acrostic-notes": [["full", "Full acrostic puzzles, no ads"], ["fullwin", "A hidden title down the side"], ["mid", "Answers fly into the note"], ["help", "Every mark explained"]],
  "daily-logic-mystery": [
   [
    "launch",
@@ -2149,5 +2132,7 @@
  ],
   "chalk-sixty-six": [["mid", "Schnapsen, as at the table"], ["marriage40", "King and queen of trumps: 40"], ["closed", "Close the talon yourself"], ["pack_mid", "Every card, in the order it lay"], ["home_mid", "A Bummerl, chalked on a slate"]],
   "kitchen-cassino": [["play", "Every take is written as a sum"], ["build", "Peg a build for later"], ["receipt", "Every point, on a receipt"], ["sweep", "Clear the table: a sweep"], ["pack", "Open the pack after the hand"], ["home", "Nan, Uncle Ray or Great-aunt Dot"], ["help", "Rules on a recipe card"], ["large", "Larger text built in"]],
-  "erne-spotter": [["mid", "Crosswordese, in tiny crossings"], ["done", "Every word, with its clue"], ["words", "A field guide of your words"], ["peek", "Stuck? Peek at one letter"], ["guide", "378 words in ten groups"], ["first", "Read the clue, type the word"], ["night+mid", "Night colours"], ["mid+bigtext", "Larger text built in"]]
+  "erne-spotter": [["mid", "Crosswordese, in tiny crossings"], ["done", "Every word, with its clue"], ["words", "A field guide of your words"], ["peek", "Stuck? Peek at one letter"], ["guide", "378 words in ten groups"], ["first", "Read the clue, type the word"], ["night+mid", "Night colours"], ["mid+bigtext", "Larger text built in"]],
+  "royal-ur": [["mid", "See the danger before you move"], ["own", "Or throw your own dice"], ["capture", "Send a rival piece back"], ["end", "Check every throw afterwards"], ["moment", "A rosette: throw again"], ["home", "The computer, or a friend"], ["record", "Every throw, counted"], ["help", "The rules in three steps"]],
+  "spare-buttons": [["line", "Sew five buttons in a line"], ["picked", "See every square it can reach"], ["help", "Every kind has its own shape"], ["first", "The next three, before you move"], ["new", "Two trays on a phone, and today's"], ["over", "No timer, no lives, no ads"], ["play+bigtext+contrast", "Larger text and high contrast"]]
 }

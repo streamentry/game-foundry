@@ -14,8 +14,13 @@ const Feedback = preload("res://scripts/kit/feedback.gd")
 const M = preload("res://scripts/milestones.gd")
 const I18n = preload("res://scripts/i18n.gd")
 const FontChain = preload("res://scripts/font_chain.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
 const SAVE := "user://playtest_v1.json"
+## Rises with every store build; the store's review request is made at most once per release.
+const RELEASE := 15
+## A finished figure has to rest this long, untouched, before the review request.
+const REVIEW_REST_SECONDS := 2.5
 const COACH_DONE := 3
 ## Figure 14 (index 13) is the Sailboat, the figure DESIGN.md uses for the mid capture.
 const QA_MID_INDEX := 13
@@ -44,6 +49,8 @@ var last_seal := 0
 ## The chosen language; "" follows the phone.
 var lang := ""
 var motion := Motion.new()
+var review := ReviewBridge.new()
+var _review_rest := Timer.new()
 
 var f_display: Font
 var f_serif: Font
@@ -93,6 +100,11 @@ func _ready() -> void:
 	board.load_figure(current_figure())
 	_refresh()
 	Display.watch(self)
+	review.load_state()
+	_review_rest.one_shot = true
+	_review_rest.wait_time = REVIEW_REST_SECONDS
+	_review_rest.timeout.connect(_ask_for_review)
+	add_child(_review_rest)
 
 
 func _fonts() -> void:
@@ -280,6 +292,8 @@ func set_language(code: String) -> void:
 ## The game itself (figure, pieces, undo, hint) is untouched; the card and hint text are shown again.
 func relocalize() -> void:
 	for c in get_children():
+		if c == _review_rest:
+			continue
 		remove_child(c)
 		c.queue_free()
 	_build()
@@ -669,6 +683,7 @@ func drop_piece(i: int, centre: Vector2) -> bool:
 			Feedback.play("place", self)
 	if finished:
 		_on_finished()
+		_round_finished()
 	return settled
 
 
@@ -684,6 +699,27 @@ func _on_finished() -> void:
 		var t := create_tween()
 		t.tween_interval(0.05 * k)
 		t.tween_callback(motion.pop.bind(board.piece_view(k), 0.7))
+
+
+## Every finished figure counts. Only counts and days are kept, on the device.
+func _round_finished() -> void:
+	review.record_completion(review.completions() + 1)
+	_review_rest.start()
+
+
+## A tap or key means the player is busy; the request then waits for the next finished figure.
+func _input(event: InputEvent) -> void:
+	if event.is_pressed():
+		_review_rest.stop()
+
+
+## The store's own review prompt, only at a pause over a finished figure (foundry/review_gate.gd).
+func _ask_for_review() -> void:
+	for sheet in sheet_layer.get_children():
+		if sheet.visible:
+			return
+	if is_done():
+		review.maybe_request_review(RELEASE, true)
 
 
 ## A tap turns a loose piece by 45 degrees and selects it.

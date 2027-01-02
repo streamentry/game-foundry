@@ -12,6 +12,11 @@ const Daily = preload("res://scripts/daily.gd")
 const Milestones = preload("res://scripts/milestones.gd")
 const DailyBoard = preload("res://scripts/daily_board.gd")
 const Chapters = preload("res://scripts/chapters.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
+## Rises with every store build; the store's review request is made at most once per release.
+const RELEASE := 11
+## A finished board has to rest this long, untouched, before the review request.
+const REVIEW_REST_SECONDS := 2.5
 const SETTINGS_PATH: String = "user://settings.json"
 # Tokens from DESIGN.md (palette matched to the violet and gold icon).
 const PAPER = Color("#FBF6E6")
@@ -74,6 +79,10 @@ var journey_state: Dictionary = {}
 var solve_note: String = ""
 var daily_button: Button
 var daily_label: Label
+var review := ReviewBridge.new()
+var _review_rest := Timer.new()
+## Boards (by level key) that were started from empty and are not finished yet.
+var _from_empty: Dictionary = {}
 
 func _ready() -> void:
     motion.watch_buttons(self)
@@ -90,6 +99,11 @@ func _ready() -> void:
     # A player who closed the app while today's board was open comes back to it.
     if DailyBoard.was_open(Daily.today()):
         _enter_daily()
+    review.load_state()
+    _review_rest.one_shot = true
+    _review_rest.wait_time = REVIEW_REST_SECONDS
+    _review_rest.timeout.connect(_ask_for_review)
+    add_child(_review_rest)
 
 func _linked_level() -> int:
     if not OS.has_feature("web"):
@@ -436,9 +450,17 @@ func _set_entry(index: int, digit: int) -> void:
     show_recovered = false
     if _in_daily():
         state["unlocked"] = journey_state["unlocked"]   # a daily board never unlocks journey boards
+    # A number onto an empty board starts a new round.
+    if history.back() == Rules.blank(level):
+        _from_empty[_level_key()] = true
+    var new_finish: bool = false
     if not was_solved and Rules.complete(level, state["entries"]):
-        _on_solved()
+        var first_solve: bool = _on_solved()
+        # A replay from empty counts again; undo and redo of the last number do not.
+        new_finish = _from_empty.erase(_level_key()) or first_solve
     _save()
+    if new_finish and not save_failed:
+        _round_finished()
     var cell: Button = cells[index]
     motion.pop(cell)
     if Rules.complete(level, state["entries"]):
@@ -666,19 +688,39 @@ func trail_stone_count() -> int:
 
 ## Records a solve once: a daily board counts toward the streak, a journey board
 ## toward the badges. Neither changes the other or the journey's unlocked boards.
-func _on_solved() -> void:
+## True the first time this board is solved.
+func _on_solved() -> bool:
     solve_note = ""
     if _in_daily():
+        var first_today: bool = not Daily.is_solved(Daily.today())
         Daily.record_solve(Daily.today())
-    else:
-        var notes: PackedStringArray = []
-        var milestone: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
-        if milestone != "":
-            notes.append(milestone)
-        var number: int = int(state["level"]) + 1
-        if Chapters.is_last_in_chapter(number, Factory.COUNT):
-            notes.append(str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(number))
-        solve_note = " ".join(notes)
+        return first_today
+    var boards_before: int = Milestones.solved_count()
+    var notes: PackedStringArray = []
+    var milestone: String = Milestones.record(str(int(state["level"])), Factory.COUNT)
+    if milestone != "":
+        notes.append(milestone)
+    var number: int = int(state["level"]) + 1
+    if Chapters.is_last_in_chapter(number, Factory.COUNT):
+        notes.append(str(TranslationServer.translate("Chapter complete: %s.")) % Chapters.name_of(number))
+    solve_note = " ".join(notes)
+    return Milestones.solved_count() > boards_before
+
+## Every finished board counts. Only counts and days are kept, on the device.
+func _round_finished() -> void:
+    review.record_completion(review.completions() + 1)
+    _review_rest.start()
+
+## A tap or key means the player is busy; the request then waits for the next finished board.
+func _input(event: InputEvent) -> void:
+    if event.is_pressed():
+        _review_rest.stop()
+
+## The store's own review prompt, only at a pause over a finished board (foundry/review_gate.gd).
+## This game has no sheets or menus: the board and its settings are one page.
+func _ask_for_review() -> void:
+    if Rules.complete(level, state["entries"]) and not save_failed:
+        review.maybe_request_review(RELEASE, true)
 
 func _in_daily() -> bool:
     return not journey_state.is_empty()

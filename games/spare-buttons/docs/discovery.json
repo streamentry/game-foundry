@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "game_slug": "spare-buttons",
+ "stage": "draft",
+ "player_job": "Play a quiet five-in-a-line puzzle for a few minutes and put it down at any moment without losing anything. The player in mind is an adult of 40 or older who played Lines or Color Lines on an old computer or phone; nobody of that age has been observed playing it. Age fit not validated.",
+ "distinctness": "Not shown to players. No other game of ours moves pieces to make lines of five. The tray, the buttons, the card and every screen are new; it shares the kits (display, feedback, telemetry, review, languages) with our other games, so an Apple 4.3(a) rejection remains possible.",
+ "stop_test": "If 30 days after going live on a store the listing has fewer than 30 first downloads, do not expand it.",
+ "intents": [
+  {
+   "platform": "apple",
+   "market": "US",
+   "locale": "en-US",
+   "primary_query": "color lines game",
+   "secondary_queries": [
+    "lines 98",
+    "five in a row balls",
+    "color lines offline"
+   ],
+   "evidence": {
+    "status": "unknown",
+    "source": "Apple's public search, lookup and review feeds (US), desk screen recorded in games/spare-buttons/DESIGN.md",
+    "observed_on": "2027-01-02",
+    "metric": "'color lines game' (US): small apps, the largest with this mechanic at 457 ratings. Search volume: unknown. No download figure, no grossing rank. Demand not validated",
+    "value": null,
+    "coverage": "US App Store, English, one day. Nothing installed or played; Google Play not observed",
+    "competitor_audit": "By listing only, observed 2027-01-02. Line 98 (VM Mobile Team, 2026-04-07; 642 ratings at 4.5) https://apps.apple.com/us/app/id1128209648 . Color Lines - Match Balls (AkaTek, 2024-12-19; 457 at 4.2) https://apps.apple.com/us/app/id401040005 . Lines - Color Balls (2026-08-10; 160 at 4.8) https://apps.apple.com/us/app/id641019625 . Aero Lines (2016-04-07; 127 at 3.7) https://apps.apple.com/us/app/id463215282 . Recurring in 1-3 star reviews, many of them years old: advertisements, redesigns that lose scores, colors hard to tell apart, no undo, blocked moves, unclear rules.",
+    "gap": "Where we would lead (untested): reachable squares are marked, every kind has its own shape, the next three buttons show kind and square, take back returns the exact tray, no ads. Where we trail: no online leaderboard, fewer board sizes and themes, 9 by 9 only on tablets, no ratings or player evidence."
+   },
+   "metadata_file": "games/spare-buttons/docs/store/en-US.json",
+   "native_review": {
+    "reviewer": "",
+    "date": "",
+    "evidence": ""
+   }
+  }
+ ],
+ "claim_trace": [
+  {
+   "claim": "Tap a button and every square it can reach is marked",
+   "build_evidence": "scripts/tray.gd reachable(), scripts/square.gd",
+   "test_evidence": "tests/test_tray.gd, tests/test_flow.gd"
+  },
+  {
+   "claim": "The next three buttons are shown with their squares before you move",
+   "build_evidence": "scripts/tray.gd _announce(), scripts/main.gd",
+   "test_evidence": "tests/test_tray.gd"
+  },
+  {
+   "claim": "Take back returns the tray exactly, the coming buttons included; best scores kept apart",
+   "build_evidence": "scripts/play.gd",
+   "test_evidence": "tests/test_save.gd"
+  },
+  {
+   "claim": "Every kind has its own shape",
+   "build_evidence": "scripts/button_art.gd outline()",
+   "test_evidence": "seen in captures; no test of shape difference"
+  },
+  {
+   "claim": "No timer, no ads, no purchases, no account; plays offline; statistics can be switched off",
+   "build_evidence": "scripts/main.gd, shared telemetry kit",
+   "test_evidence": "not tested in airplane mode on a device"
+  }
+ ]
+}

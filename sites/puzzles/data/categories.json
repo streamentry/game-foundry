@@ -99,7 +99,8 @@
         "thermometer-studio",
         "quiet-camp",
         "battleship-harbor",
-        "one-path"
+        "one-path",
+        "spare-buttons"
       ]
     },
     "word-puzzles": {
@@ -150,12 +151,14 @@
         "long-acre",
         "millpond",
         "persimmon-go",
-        "queen-and-cover", "puffin-pier",
+        "queen-and-cover",
+        "puffin-pier",
         "lemon-court",
         "reversi-table",
         "sixgate",
         "this-big",
-        "turncoat-shogi"
+        "turncoat-shogi",
+        "royal-ur"
       ]
     },
     "shape-and-picture-puzzles": {

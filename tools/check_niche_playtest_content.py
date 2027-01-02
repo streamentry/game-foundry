@@ -102,9 +102,17 @@ def check_codeword():
     assert len(levels) == 16
     return len(levels)
 
+def full_acrostics():
+    """The generated list: one JSON object a line between "const LIST = [" and "]"."""
+    text = (ROOT / "games/acrostic-notes/scripts/full_puzzles.gd").read_text(encoding="utf-8")
+    body = text.split("const LIST = [\n", 1)[1].rsplit("\n]", 1)[0]
+    return json.loads("[" + body + "]")
+
 def check_acrostic():
-    levels = constant("acrostic-notes", "PUZZLES")
-    for p in levels:
+    """The twelve warm-ups of 1.0 and the full acrostics of 1.1."""
+    minis = constant("acrostic-notes", "MINIS")
+    full = full_acrostics()
+    for p in minis + full:
         used = set()
         for item in p["items"]:
             assert len(item["answer"]) == len(item["positions"])
@@ -112,12 +120,19 @@ def check_acrostic():
                 assert n not in used and p["phrase"][n] == letter
                 used.add(n)
         assert len(p["items"]) >= 3
-    assert len(levels) == 12
-    return len(levels)
+    for p in full:
+        letters = {n for n, c in enumerate(p["phrase"]) if c.isalpha()}
+        assert letters == {n for item in p["items"] for n in item["positions"]}
+        assert "".join(item["answer"][0] for item in p["items"]) == p["title"].replace(" ", "")
+        assert all(item["answer"] not in item["clue"].upper() for item in p["items"])
+    assert len(minis) == 12
+    assert len(full) == 90
+    assert len({p["phrase"] for p in minis + full}) == 102
+    return len(minis) + len(full)
 
 def main():
     counts = [check_fill(), check_logic(), check_codeword(), check_acrostic()]
-    print(f"Validated {sum(counts)} original fixtures: fill-ins, logic cases, assisted codewords, mini acrostics = {counts}.")
+    print(f"Validated {sum(counts)} original fixtures: fill-ins, logic cases, assisted codewords, acrostics = {counts}.")
     print("This proves constrained fixture correctness, not UI runtime, clue quality, difficulty or commercial demand.")
 
 if __name__ == "__main__":

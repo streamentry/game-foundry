@@ -31,3 +31,7 @@ locale/translations=PackedStringArray("res://i18n/strings.en.translation", "res:
 
 [gui]
 common/drop_mouse_on_gui_input_disabled=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/foundry_review/plugin.cfg")

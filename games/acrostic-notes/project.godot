@@ -1,9 +1,11 @@
 ; Godot 4.7.2, independent offline playtest
 config_version=5
 [application]
+
+config/quit_on_go_back=false
 boot_splash/bg_color=Color(0.9569, 0.9255, 0.9020, 1)
 boot_splash/show_image=false
-config/version="1.0.2"
+config/version="1.1.0"
 config/icon="res://icon.png"
 config/name="Acrostic Notes"
 run/main_scene="res://scenes/main.tscn"
@@ -27,3 +29,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [gui]
 common/drop_mouse_on_gui_input_disabled=true
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/foundry_review/plugin.cfg")

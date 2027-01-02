@@ -123,7 +123,7 @@ rank,priority,family,family_rank,game,proposed_format,compare_project,comparison
 122,Reserve,Card / board / dice,57,Hnefatafl (Viking Chess),New concept,,,hnefatafl viking chess,,,Move an asymmetric army to help the king escape,11x11 wooden boards with attacker and defender roles.,IR-176
 123,Reserve,Other,22,Fine Art Painting & Artist Quiz,New concept,,,art history quiz offline,,,"Identify artworks, artists, movements, and dates",Offline art-history question packs.,IR-520
 124,Reserve,Word / logic,45,Clockwork Gear Meshing,New concept,,,gear mechanism puzzle,,,Connect a drive shaft to target gears,Choose gear sizes and connect rotations.,IR-569
-125,Reserve,Card / board / dice,58,Royal Game of Ur,New concept,,,royal game of ur offline,,,Race pieces along the Mesopotamian rosette path,Rules inspired by an ancient race board.,IR-178
+125,Reserve,Card / board / dice,58,Royal Game of Ur,New concept,royal-ur,,royal game of ur offline,,,Race pieces along the Mesopotamian rosette path,Rules inspired by an ancient race board.,IR-178
 126,Reserve,Word / logic,46,Pulley & Counterweight Lift,New concept,,,pulley physics puzzle,,,Route ropes and weights to balance cargo platforms,Solve force and balance arrangements.,IR-570
 127,Reserve,Card / board / dice,59,Hex (Connection Grid),New concept,,,hex board game offline,,,Connect opposite sides of a rhombus with unbroken path,Swap rule supports fair first-player balance.,IR-183
 128,Reserve,Other,23,Classical Composer Ear Quiz,New concept,,,classical music quiz offline,,,Identify a composer or era from a short excerpt,Ten-second offline audio clips; rights must be cleared.,IR-521
@@ -139,7 +139,7 @@ rank,priority,family,family_rank,game,proposed_format,compare_project,comparison
 138,Reserve,Other,25,Stained-Glass Window Maker,New concept,,,stained glass puzzle offline,,,Fit colored glass pieces into a window pattern,Cut shards and connect them with lead lines.,IR-430
 139,Reserve,Word / logic,51,Shelf Goods Triple-Match,New concept,,,goods sort offline no wifi,,,Select matching sets of three goods to clear shelves,Cozy grocery sorting without timers.,IR-553
 140,Reserve,Card / board / dice,64,Surakarta,New concept,,,surakarta board game,,,Capture pieces by moving around curved corner tracks,Javanese loop-track movement.,IR-195
-141,Reserve,Word / logic,52,Lines 98 (Color Lines Retro),New concept,,,lines 98 offline,,,Move balls through open paths to form lines,Classic five-in-a-row clearing.,IR-565
+141,Reserve,Word / logic,52,Lines 98 (Color Lines Retro),New concept,spare-buttons,,lines 98 offline,,,Move balls through open paths to form lines,Classic five-in-a-row clearing.,IR-565
 142,Reserve,Card / board / dice,65,Alquerque,New concept,,,alquerque board game,,,Jump and capture opposing pieces on a cross-pattern board,Medieval Spanish precursor to checkers.,IR-193
 143,Reserve,Other,26,Mediterranean Patio Mosaic,New concept,,,mosaic designer offline,,,Arrange colored tiles into a patio mosaic,"Terracotta, cobalt, and grout sound design.",IR-431
 144,Reserve,Word / logic,53,SameGame / Clickomania,New concept,,,samegame block pop offline,,,Remove connected same-color clusters,Plan clears to empty the board.,IR-566

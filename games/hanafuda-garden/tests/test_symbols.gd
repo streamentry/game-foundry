@@ -79,6 +79,9 @@ func _run() -> void:
 		for n in lines.size():
 			if lines[n].strip_edges().begins_with("#"):
 				continue
+			# A validator's ban list of emoji (scripts/foundry/nudge_scheduler.gd): searched for, never shown.
+			if lines[n].strip_edges().begins_with("const BANNED_EMOJI"):
+				continue
 			for i in lines[n].length():
 				var c := lines[n].unicode_at(i)
 				if c > 0x7E:

@@ -22,7 +22,12 @@ const QA = preload("res://scripts/qa.gd")
 const Narration = preload("res://scripts/narration.gd")
 const HistoryStore = preload("res://scripts/history_store.gd")
 const Recap = preload("res://scripts/recap.gd")
+const ReviewBridge = preload("res://scripts/foundry/review_bridge.gd")
 
+## Rises with every store build; the store's review request is made at most once per release.
+const RELEASE := 13
+## A finished game has to rest this long, untouched, before the review request.
+const REVIEW_REST_SECONDS := 2.5
 const CPU_DELAY_S := 0.7
 const STEP_S := 0.09
 const SWEEP_CAPTURE := 6
@@ -77,6 +82,8 @@ var capture_pits: Array = []
 
 # ── nodes ───────────────────────────────────────────────────────────────────
 var motion := Motion.new()
+var review := ReviewBridge.new()
+var _review_rest := Timer.new()
 var board_view: BoardView
 var sheets: SheetsView
 var page: VBoxContainer
@@ -113,6 +120,12 @@ func _ready() -> void:
 	_build()
 	Display.watch(self)
 	render()
+	# Before the computer's turn: a resumed game can be finished by its first move.
+	review.load_state()
+	_review_rest.one_shot = true
+	_review_rest.wait_time = REVIEW_REST_SECONDS
+	_review_rest.timeout.connect(_ask_for_review)
+	add_child(_review_rest)
 	if not finished and turn == 1 and not two_players():
 		_schedule_cpu()
 	else:
@@ -782,6 +795,30 @@ func _finish_game() -> void:
 		sheets.open_result(card[0], card[1])
 	else:
 		sheets.open_result(card[0], card[1], Recap.recap_line(best_capture, extra_turns), Recap.next_neighbour(opponent, w))
+	_round_finished()
+
+
+## Every finished game counts, won, lost or drawn, against a neighbour or by two players.
+## Only counts and days are kept, on the device.
+func _round_finished() -> void:
+	review.record_completion(review.completions() + 1)
+	_review_rest.start()
+
+
+## A tap or key means the player is busy; the request then waits for the next finished game.
+func _input(event: InputEvent) -> void:
+	if event.is_pressed():
+		_review_rest.stop()
+
+
+## The store's own review prompt, only at a pause over a finished game (foundry/review_gate.gd):
+## the result card or the bare board is on screen, never the Menu or Help.
+func _ask_for_review() -> void:
+	if not finished or busy:
+		return
+	if sheet_layer.get_child_count() > 0 and not sheets.showing_result:
+		return
+	review.maybe_request_review(RELEASE, true)
 
 
 ## Title and body for the result card, and the closing narration line.

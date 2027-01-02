@@ -36,9 +36,9 @@ func run() -> void:
     var p1=R.PUZZLES[1]
     scene.pick(0)
     scene.hint_letter()
-    check(scene.a[0]==p1["items"][0]["answer"].substr(0,1),"hint reveals the first letter")
+    check(R.filled(scene.a[0])==1 and scene.a[0][0]==p1["items"][0]["answer"][0],"hint reveals the first letter")
     scene.undo()
-    check(scene.a[0]=="","undo removes the hint")
+    check(R.filled(scene.a[0])==0,"undo removes the hint")
     for c in p1["items"][0]["answer"]:
         scene.type_letter(c)
     check(scene.selected!=0,"completed clue moves selection to the next open clue")
@@ -63,12 +63,12 @@ func run() -> void:
     letter.pressed = true
     letter.keycode = KEY_A + (first.unicode_at(0) - 65)
     scene._unhandled_key_input(letter)
-    check(scene.a[0]==first,"a letter key types into the selected clue")
+    check(scene.a[0].strip_edges()==first,"a letter key types into the selected clue")
     var back := InputEventKey.new()
     back.pressed = true
     back.keycode = KEY_BACKSPACE
     scene._unhandled_key_input(back)
-    check(scene.a[0]=="","backspace removes the typed letter")
+    check(R.filled(scene.a[0])==0,"backspace removes the typed letter")
     # Whole-word tap: a tap at a linked letter's centre selects that letter's clue.
     var target := -1
     var target_row: HBoxContainer = null
@@ -83,6 +83,7 @@ func run() -> void:
         scene.pick(p["items"].size() - 1)
         scene._word_tap(target_row, slot.position.x + slot.size.x / 2.0)
         check(scene.selected==scene.link[target][0],"word tap selects the clue of the nearest linked letter")
+        check(scene.cursor==scene.link[target][1] and scene.along_note,"word tap puts the cursor on that letter")
     # Keys are ignored while a sheet is open.
     scene._open_menu()
     var before: Array = scene.a.duplicate()
@@ -92,7 +93,51 @@ func run() -> void:
     scene._unhandled_key_input(b)
     check(scene.a==before,"keys are ignored while a sheet is open")
     scene._close_sheets()
-    # Notebook lists all 12 notes; an open unsolved note offers "Back to this note", which keeps it open.
+    # A full acrostic can be written straight into the note, in reading order.
+    var full: int = R.MINIS.size()
+    scene.level(full)
+    await process_frame
+    var pf: Dictionary = R.PUZZLES[full]
+    scene._slot_tapped(scene.linked_order[0])
+    for pos in scene.linked_order:
+        scene.type_letter(pf["phrase"][pos])
+    check(R.complete(pf,scene.a),"typing along the note solves a full acrostic")
+    check(scene.solved.has(full),"the solved acrostic is kept")
+    scene._close_sheets()
+    # Back takes out the letter just typed, and a word typed over stays in its place.
+    scene.level(full)
+    scene.pick(0)
+    var n0: int = pf["items"][0]["answer"].length()
+    var wrong0: String = "J" if pf["items"][0]["answer"][0] != "J" else "K"
+    for k in n0:
+        scene.type_letter(wrong0)
+    scene.set_cursor(1)
+    scene.type_letter("Z")
+    scene.type_letter("")
+    check(scene.a[0][1]==" " and scene.a[0][2]==wrong0 and scene.cursor==1,"Back removes the letter just typed")
+    scene.set_cursor(0)
+    scene.type_letter(wrong0)
+    scene.type_letter("Q")
+    check(scene.a[0][1]=="Q" and scene.a[0][2]==wrong0,"typing over moves to the next square")
+    scene.undo()
+    check(scene.a[0][1]==" " and scene.cursor==1,"undo brings the cursor back with the letter")
+    scene.restart_note()
+    scene._slot_tapped(scene.linked_order[0])
+    for k in 4:
+        scene.type_letter("Q")
+    scene._slot_tapped(scene.linked_order[0])
+    for c in "THE":
+        scene.type_letter(c)
+    check(scene.reveal_text(0,3)=="THE","a word retyped in the note stays in its place")
+    scene.level(0)
+    # A save of 1.0 (typed prefixes) opens with its letters.
+    scene.save_data({"level":1,"a":["S","",""],"solved":[0],"coach":3})
+    scene.index=0
+    scene._load()
+    check(scene.index==1 and scene.a[0].length()==R.PUZZLES[1]["items"][0]["answer"].length() and scene.a[0].strip_edges()=="S","a 1.0 save is padded, not lost")
+    check(scene.today_index()>=full,"today's note is a full acrostic")
+    scene.level(0)
+    # Notebook lists every note; an open unsolved note offers "Back to this note", which keeps it open.
     scene.level(2)
     scene.solved.erase(2)
     scene._open_notebook()

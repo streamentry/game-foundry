@@ -16,17 +16,42 @@ func _initialize() -> void:
         check(not R.complete(p,R.blank(p)),"blank not solved")
         for i in p["items"].size():
             var answer: String = p["items"][i]["answer"]
-            var wrong_second := "Z" if answer.substr(1, 1) != "Z" else "Y"
-            var filled: Array = R.blank(p)
-            check(R.hint(p,filled,i)==answer.substr(0,1),"hint on blank reveals first letter")
-            filled[i]=answer.substr(0,1)+wrong_second+wrong_second
-            check(R.hint(p,filled,i)==answer.substr(0,2),"hint drops wrong letters and adds the next correct one")
-            filled[i]=answer
-            check(R.hint(p,filled,i)==answer,"hint on full answer is unchanged")
-            filled[i]=""
-            for k in answer.length():
-                filled[i]=R.hint(p,filled,i)
-            check(filled[i]==answer,"repeated hints spell the answer")
+            var typed: Array = R.blank(p)
+            check(R.hint_at(p,typed,i)==0,"hint on blank starts at the first letter")
+            check(R.hint_at(p,typed,i,2)==2,"hint writes at the chosen empty place")
+            typed[i]=R.put(typed[i],0,answer.substr(0,1))
+            check(R.hint_at(p,typed,i,0)==1,"hint skips a chosen place that is already right")
+            typed[i]=answer
+            check(R.hint_at(p,typed,i)==-1,"a finished answer needs no hint")
+        var old: Array=[]
+        for item in p["items"]:
+            old.append(item["answer"].substr(0,2))
+        check(R.valid(p,old),"a save of 1.0 stays readable")
+        var pad: Array=R.padded(p,old)
+        check(pad[0].length()==p["items"][0]["answer"].length() and R.filled(pad[0])==2,"saved prefixes keep their letters")
+    check(R.MINIS.size()==12,"the twelve warm-ups keep their numbers")
+    check(R.PUZZLES.size()>=R.MINIS.size()+90,"at least ninety full acrostics")
+    var passages: Dictionary={}
+    for k in range(R.MINIS.size(),R.PUZZLES.size()):
+        var p: Dictionary=R.PUZZLES[k]
+        var firsts:=""
+        var seen: Dictionary={}
+        var letters:=0
+        for item in p["items"]:
+            firsts+=item["answer"].substr(0,1)
+            check(not seen.has(item["answer"]),"no answer twice in one puzzle")
+            seen[item["answer"]]=true
+            check(item["answer"].length()>=4 and item["answer"].length()<=9,"answers are 4 to 9 letters")
+            check(not item["clue"].to_upper().contains(item["answer"]),"clue does not give the answer")
+            letters+=item["answer"].length()
+        check(firsts==p["title"].replace(" ",""),"first letters spell the title: "+p["title"])
+        var in_phrase:=0
+        for c in p["phrase"]:
+            if c in R.LETTERS:
+                in_phrase+=1
+        check(letters==in_phrase,"every letter of the passage is used once: "+p["title"])
+        check(not passages.has(p["phrase"]),"no passage twice")
+        passages[p["phrase"]]=true
     check(R.nearest_linked([10.0,30.0,50.0],[true,false,true],28.0)==0,"nearest linked slot wins on the left")
     check(R.nearest_linked([10.0,30.0,50.0],[true,false,true],45.0)==2,"nearest linked slot wins on the right")
     check(R.nearest_linked([10.0,30.0,50.0],[true,false,true],30.0)==0,"tie goes to the lower index")

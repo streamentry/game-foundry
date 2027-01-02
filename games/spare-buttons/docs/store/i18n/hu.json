@@ -1,0 +1,10 @@
+{
+ "lang": "hu",
+ "status": "machine draft; native review pending",
+ "subtitle": "Varrjon fel ötöt egy sorban",
+ "keywords": "öt,sor,golyók,kirakó,logikai,rendező,klasszikus,offline,pihentető,tábla,nyugodt",
+ "short_description": "Varrjon fel ötöt sorban egy nyugodt color lines játékban. Reklámmentes, offline.",
+ "description": "A tartalék gombok doboza felborult a varróasztalon. Tegyen rendet.\n\nEgyszerre egy gombot mozgasson. Rakjon sorba öt egyformát, vízszintesen, függőlegesen vagy átlósan, és egy piros cérna felvarrja őket a kártyájára. Ha egy lépéssel semmi sem kerül felvarrásra, három új gomb érkezik.\n\nEz a klasszikus „öt egy sorban” fejtörő, amelyet gyakran color lines néven emlegetnek, nyugodt játékhoz:\n\n• Koppintson egy gombra, és minden elérhető mező megjelölődik, így még a próbálkozás előtt látja, mi van bekerítve.\n\n• Minden gombfajtának saját formája van, így sosem kell a színre hagyatkoznia.\n\n• A következő három gombot és a helyüket még a lépés előtt látja.\n\n• Vonjon vissza egy lépést, és a tálca pontosan olyan lesz, mint volt, ugyanazzal a három érkező gombbal. A visszavonással és az anélkül elért rekordok külön szerepelnek.\n\n• A tipp mutat egy lépést, és ha kéri, az okát is.\n\n• Kis 7×7-es tálca, széles 8×8-as tálca, táblagépen a klasszikus 9×9-es, és egy napi tálca, amely mindenkinek ugyanaz.\n\nMentés minden lépés után. Nincs időmérő, nincs reklám, nincs vásárlás, nem kell fiók. Internet nélkül is játszható. Nagyobb szöveg, nagy kontraszt és csökkentett mozgás. 36 nyelven.\n\nA névtelen használati statisztika a Beállításokban kikapcsolható.",
+ "promotional_text": "Felborult a gombos doboz. Mozgassa a gombokat egyesével, rakjon sorba öt egyformát, és varrja fel őket a kártyára. Nincs időmérő, nincs reklám, nem kell fiók.",
+ "release_notes": "Első kiadás."
+}

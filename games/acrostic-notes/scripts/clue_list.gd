@@ -71,7 +71,7 @@ func build(p: Dictionary) -> void:
 		var slot_letters: Array = []
 		for j in n:
 			var cell := PanelContainer.new()
-			cell.custom_minimum_size = Vector2(24, 44)
+			cell.custom_minimum_size = Vector2(22, 44)
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(cell)
@@ -79,7 +79,7 @@ func build(p: Dictionary) -> void:
 			letter.size_flags_vertical = Control.SIZE_SHRINK_END
 			slot_cells.append(cell)
 			slot_letters.append(letter)
-		var state := Look.label(row, "", f_ui_bold, 16, PLUM, HORIZONTAL_ALIGNMENT_RIGHT, false)
+		var state := Look.label(head, "", f_ui_bold, 16, PLUM, HORIZONTAL_ALIGNMENT_RIGHT, false)
 		state.size_flags_horizontal = Control.SIZE_SHRINK_END
 		state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		# One tap target over the whole card; it selects the clue.
@@ -98,7 +98,7 @@ func build(p: Dictionary) -> void:
 
 
 ## Draws every card from the current answers. `answers` is main's per-clue typed strings.
-func render(p: Dictionary, answers: Array, selected: int, wrong: Dictionary) -> void:
+func render(p: Dictionary, answers: Array, selected: int, wrong: Dictionary, cursor: int = -1) -> void:
 	for i in p["items"].size():
 		var item: Dictionary = p["items"][i]
 		var answer: String = item["answer"]
@@ -108,16 +108,22 @@ func render(p: Dictionary, answers: Array, selected: int, wrong: Dictionary) -> 
 		var edge := PLUM if is_sel else (SAGE if is_done else RULE)
 		var width := 2 if (is_sel or is_done) else 1
 		(cards[i] as PanelContainer).add_theme_stylebox_override("panel", Look.box(BLUSH if is_sel else CARD, 12, edge, width, SHADOW, 6, Vector2(0, 3), Vector4(14, 10, 14, 10)))
-		var status := "Complete" if is_done else "%d of %d" % [typed.length(), answer.length()]
+		var written := typed.length() - typed.count(" ")
+		var status := "Done" if is_done else "%d/%d" % [written, answer.length()]
 		(states[i] as Label).text = status
-		(overlays[i] as Button).accessibility_name = "Clue %s: %s, %s" % [char(65 + i), item["clue"], status.to_lower()]
+		(overlays[i] as Button).accessibility_name = "Clue %s: %s, %s" % [char(65 + i), item["clue"],
+			"complete" if is_done else "%d of %d letters" % [written, answer.length()]]
 		for j in answer.length():
 			var cell: PanelContainer = cells[i][j]
 			var letter: Label = letters[i][j]
-			var ch := typed.substr(j, 1)
+			var ch := typed.substr(j, 1).strip_edges()
 			var bad := wrong.has("%d:%d" % [i, j])
 			letter.text = ch
-			cell.add_theme_stylebox_override("panel", _underline(PLUM if (ch != "" or bad) else MUTED, 4 if bad else 2))
+			var box := _underline(PLUM if (ch != "" or bad) else MUTED, 4 if bad else 2)
+			if is_sel and j == cursor:
+				box.set_border_width_all(2)
+				box.border_color = PLUM
+			cell.add_theme_stylebox_override("panel", box)
 
 
 func _pick_from_card(i: int) -> void:
