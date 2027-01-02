@@ -5,20 +5,20 @@
   "version": "1.0.0",
   "build": "1",
   "commit": "bef24b516a0d3eb0be9eac342153adfc76e0b69c",
-  "stage": "submitted",
+  "stage": "live",
   "demand_validated": false,
-  "updated_at": "2027-01-01T06:52:00+07:00",
+  "updated_at": "2027-01-03T03:28:00+07:00",
   "stores": {
     "app_store": {
-      "status": "submitted",
-      "published": false,
+      "status": "live",
+      "published": true,
       "store_id": "6854855551",
       "reason_code": null,
-      "reason": "Not live yet: waiting for App Review. Build 1 from bef24b516 (CI 8 of 8), submitted at 06:46, submission acc98c6f-1baa-4a22-90c6-b6fe2de6723c. Read back WAITING_FOR_REVIEW for the version and both banners, automatic release.",
-      "next_action": "Read Apple's answer.",
+      "reason": "Live on the App Store: App Store Connect reads READY_FOR_SALE for 1.0.0 (API, 2027-01-03 at 03:19, UTC+7). The time it went live was not read. Not checked: any phone, players, reviews.",
+      "next_action": "Read ratings and complaints, then improve it through TestFlight and updates.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2027-01-01T06:46:50+07:00"
+      "checked_at": "2027-01-03T03:19:13+07:00"
     },
     "google_play": {
       "status": "not_started",

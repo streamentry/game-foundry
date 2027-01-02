@@ -5,20 +5,20 @@
   "version": "1.0.0",
   "build": "1",
   "commit": "2cd85c474c71e94e6fd237c1d29599b6f14c3809",
-  "stage": "submitted",
+  "stage": "live",
   "demand_validated": false,
-  "updated_at": "2027-01-01T17:30:00+07:00",
+  "updated_at": "2027-01-03T03:28:00+07:00",
   "stores": {
     "app_store": {
-      "status": "in_review",
-      "published": false,
+      "status": "live",
+      "published": true,
       "store_id": "6855067360",
       "reason_code": null,
-      "reason": "Submission 4d12906a-efda-47c9-a9bd-40f767463052 sent on 2027-01-01 at 17:28 (UTC+7), read back WAITING_FOR_REVIEW with both banners. Automatic release. Not approved. Not run on a phone, tablet or simulator. The support link is the general games page until this game's page is deployed.",
-      "next_action": "Read Apple's answer. After a 4.3(a) rejection stop and tell the owner.",
+      "reason": "Live on the App Store: App Store Connect reads READY_FOR_SALE for 1.0.0 (API, 2027-01-03 at 03:19, UTC+7). The time it went live was not read. Not checked: any phone, players, reviews.",
+      "next_action": "Read ratings and complaints, then improve it through TestFlight and updates.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2027-01-01T17:29:00+07:00"
+      "checked_at": "2027-01-03T03:19:13+07:00"
     },
     "google_play": {
       "status": "not_started",
