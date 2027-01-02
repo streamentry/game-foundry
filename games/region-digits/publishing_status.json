@@ -1,34 +1,34 @@
 {
-  "product": "Region Digits",
+  "product": "Region Digits: Suguru Puzzle",
   "type": "game",
   "bundle_id": "com.streamentry.regiondigits",
   "version": "1.0.0",
   "build": "1",
-  "commit": null,
-  "stage": "draft",
+  "commit": "1c8efbb66ef06bbf26c6feacb6cbb4008a33d294",
+  "stage": "submitted",
   "demand_validated": false,
-  "updated_at": "2027-01-02T19:20:06+07:00",
+  "updated_at": "2027-01-03T03:20:00+07:00",
   "stores": {
     "app_store": {
-      "status": "not_started",
+      "status": "submitted",
       "published": false,
-      "store_id": null,
-      "reason_code": "gate_failed",
-      "reason": "No App Store Connect record, no signed build and no store pictures. Open gates on this branch: the icon (icon.png missing, failing tools/tests/test_game_identity.py), both App Store banners (Codex imagegen not available in this run), screenshots from the real build (the simulator needs an attended session), the return-review request and the nudge copy (not built; nudge lines need a human reviewer), the 30-language localization (English only). Not checked: any phone, tablet or simulator screen; players; rivals side by side; native review; App Store Connect state (not read in this run).",
-      "next_action": "Make the icon and both banners with the Codex imagegen skill, capture screenshots from the build in an attended session, build the review request and the nudges, then create the App Store record with the owner's browser check and upload a signed build from this branch.",
-      "owner_action_required": true,
+      "store_id": "6855359588",
+      "reason_code": null,
+      "reason": "Waiting for Apple's review, not live. Submission 031188d2-8bb6-40d0-8b01-214712a88d11, sent 2027-01-03 at 03:15 (UTC+7), read back WAITING_FOR_REVIEW with automatic release, build 1.0.0 (1) from 1c8efbb66 (CI 8 of 8), 38 locales without Vietnamese, both banners, 174 territories without mainland China. App Privacy published and read back: Device ID, Product Interaction, Coarse Location; not linked, analytics, no tracking. Not checked: any phone, tablet or simulator, the signed build running, players, rivals in play, native review of 35 translations, banners in landscape and dark.",
+      "next_action": "Read Apple's answer. After the pull request is merged and the web page answers 200, set the support link back to https://runlumi.app/games/region-digits/ with the next version (it is https://runlumi.app/games/about/ now).",
+      "owner_action_required": false,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2027-01-03T03:15:47+07:00"
     },
     "google_play": {
-      "status": "not_started",
+      "status": "blocked",
       "published": false,
       "store_id": null,
       "reason_code": "quota",
-      "reason": "Google refused a new app for the weekly new-app limit at 16:36 on 2027-01-02 (seen by another session; not read again in this run), and finished products wait for a Play record first. No signed Android bundle and no Play Console record exist for Region Digits. Not checked: Play Console state.",
-      "next_action": "After the gates above pass and a signed Android bundle exists, create the Play app only when a new-app slot is open and the finished products ahead of it have theirs.",
-      "owner_action_required": true,
-      "retry_after": null,
+      "reason": "Not tried in this run. Google refused a new app for this account on 2027-01-03 at 02:09, seen by the store-publisher run: \"You've reached your weekly limit for creating new apps. Try again next week.\" Older finished games come first. The signed bundle 1.0.0 (1) from 1c8efbb66 is ready (SHA-256 30dfe7c62a38ad8c644fb9649dc09f98e06e2d84f976afe749436f11c05f814a).",
+      "next_action": "After the older waiting games have their Play records, create the app, fill the listing and forms, and send the first release.",
+      "owner_action_required": false,
+      "retry_after": "2027-01-10",
       "checked_at": null
     }
   }
