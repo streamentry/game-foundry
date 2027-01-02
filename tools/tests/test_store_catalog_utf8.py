@@ -12,7 +12,7 @@ STORE_CATALOG_DIR = ROOT / "tools" / "store_catalog"
 class StoreCatalogUtf8Tests(unittest.TestCase):
     def test_all_store_catalog_scripts_specify_utf8_for_text_io(self) -> None:
         scripts = sorted(STORE_CATALOG_DIR.glob("*.py"))
-        self.assertGreaterEqual(len(scripts), 50)
+        self.assertGreaterEqual(len(scripts), 71)
         issues: list[str] = []
         for path in scripts:
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))

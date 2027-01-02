@@ -35,7 +35,7 @@ ALLOWED_STORE_STATUSES = {
 class PublishingStatusTests(unittest.TestCase):
     def test_all_publishing_status_files_are_valid_and_match_store_masters(self):
         files = sorted((ROOT / "games").glob("*/publishing_status.json"))
-        self.assertGreaterEqual(len(files), 47)
+        self.assertGreaterEqual(len(files), 49)
         issues = []
         for path in files:
             slug = path.parent.name

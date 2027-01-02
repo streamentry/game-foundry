@@ -4,29 +4,29 @@
   "bundle_id": "com.streamentry.royalur",
   "version": "1.0.0",
   "build": "1",
-  "commit": null,
+  "commit": "0a22d2eb4cc5a9a26bdf0d41f1a66bccc5efc94e",
   "stage": "built",
   "demand_validated": false,
-  "updated_at": "2027-01-02T18:25:00+07:00",
+  "updated_at": "2027-01-03T01:16:00+07:00",
   "stores": {
     "app_store": {
       "status": "blocked",
       "published": false,
       "store_id": null,
-      "reason_code": "technical",
-      "reason": "Needs a Mac: built and tested on the Windows PC (launch-factory run 20270102-163152), which has no macOS, Xcode, Android SDK, upload keystore, store keys or image generator, so no signed build exists (\"commit\" is null for that reason) and no store record was created. Not checked: the store itself, any phone, tablet or simulator, sound, haptics, animation, screen readers, airplane mode, players, rivals in play, native review of 35 machine translations. Both App Store banners are missing.",
-      "next_action": "On the Mac: merge after CI, sign the iOS build, make both banners, create the record and submit with automatic release.",
+      "reason_code": "signin_required",
+      "reason": "Signed iOS build 1.0.0 (1) made on the Mac from 0a22d2eb4, both banners made, bundle ID and App Store profile registered. Not uploaded: the API shows no app record for this bundle ID, and a record can only be created in the browser. App Store Connect asked for a sign-in in the built-in browser at about 00:35 on 2027-01-03. An empty record for the same idea exists under another bundle ID (Ur Rosette, com.streamentry.urrosette, 6855364186); it was not used. Not checked: any phone, tablet or simulator, players, rivals in play, native review of the translations, the banners in App Store Connect Preview.",
+      "next_action": "Owner signs in to App Store Connect in the built-in browser; then create the record, upload the build, push the listing and banners, publish App Privacy and submit.",
       "owner_action_required": true,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2027-01-03T00:34:00+07:00"
     },
     "google_play": {
       "status": "blocked",
       "published": false,
       "store_id": null,
-      "reason_code": "technical",
-      "reason": "Needs a Mac: built and tested on the Windows PC (launch-factory run 20270102-163152), which has no macOS, Xcode, Android SDK, upload keystore, store keys or image generator, so no signed build exists (\"commit\" is null for that reason) and no store record was created. Not checked: the store itself, any phone, tablet or simulator, sound, haptics, animation, screen readers, airplane mode, players, rivals in play, native review of 35 machine translations. Older finished games come first for the weekly new-app slots; Google last refused a new app on 2026-12-30, as recorded by earlier runs.",
-      "next_action": "On the Mac: build the signed AAB, then create the app after the older waiting games.",
+      "reason_code": "signin_required",
+      "reason": "Signed bundle built on the Mac from 0a22d2eb4 (SHA-256 a11a805e09a7463542be854ead69523b9946a4aa49add4e6fddf8aa704d97f02), not uploaded. No app record seen by this run: Play Console was signed out in the built-in browser at about 00:37 on 2027-01-03, so the weekly new-app limit, which refused a new app on 2027-01-02, could not be read again. Older finished games come first for new-app slots.",
+      "next_action": "Owner signs in to Play Console in the built-in browser; then create the app after the older waiting games and send it for review.",
       "owner_action_required": true,
       "retry_after": null,
       "checked_at": null

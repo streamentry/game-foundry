@@ -5,20 +5,20 @@
   "version": "1.0.0",
   "build": "1",
   "commit": "43481d78009724340346b50f10c8052cc7063ef4",
-  "stage": "submitted",
+  "stage": "live",
   "demand_validated": false,
-  "updated_at": "2026-12-31T16:05:00+07:00",
+  "updated_at": "2027-01-03T01:16:00+07:00",
   "stores": {
     "app_store": {
-      "status": "in_review",
-      "published": false,
+      "status": "live",
+      "published": true,
       "store_id": "6854577346",
       "reason_code": null,
-      "reason": "Record created 2026-12-31. 1.0.0 (1) built from 43481d780 (game code identical on main 0b018d253, PR 752, 8 of 8 checks green), submission 789b0acb-f729-42ec-86b8-981b9774ac26, WAITING_FOR_REVIEW, automatic release. 39 locales, eight pictures, header and search banners placed on the version and waiting too, truthful review notes, free, 4+, iPhone only, all territories except mainland China. App Privacy published and read back: Product Interaction, Coarse Location, Device ID; analytics; not linked; no tracking, as in the build. Not checked: any device or simulator, sound, VoiceOver and TalkBack, airplane mode, players, native review of translations.",
-      "next_action": "Read Apple's answer. After a 4.3(a) rejection stop and tell the owner.",
+      "reason": "Read through the App Store Connect API at about 01:08 on 2027-01-03: READY_FOR_SALE.",
+      "next_action": "Read the first installs and reviews.",
       "owner_action_required": false,
       "retry_after": null,
-      "checked_at": "2026-12-31T16:03:00+07:00"
+      "checked_at": "2027-01-03T01:08:00+07:00"
     },
     "google_play": {
       "status": "not_started",

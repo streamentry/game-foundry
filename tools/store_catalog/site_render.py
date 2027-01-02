@@ -245,6 +245,15 @@ def store_buttons(game: Game) -> str:
     return f'<div class="get">{"".join(slots)}</div>{note}'
 
 
+def browser_link(game: Game) -> str:
+    """For a visitor on a computer, or before the phone game is out: the same game, playable at once."""
+    if not game.browser:
+        return ""
+    return (f'<p class="try"><a href="{e(game.browser.url)}">Play {e(game.browser.name)} in your browser</a> '
+            f'It is free, with nothing to install. This is our separate browser version, so its look, options and '
+            f'progress are its own.</p>')
+
+
 def generic_faq(game: Game) -> list[tuple[str, str]]:
     n = game.name
     devices = game.store.devices()
@@ -335,7 +344,7 @@ def game_page(game: Game, c: Category, games: dict[str, Game], checked: str) -> 
 <div><p class="kicker">{type_label} · {e(c.name)}</p><h1 id="h-game">{e(game.name)}</h1><p class="tagline">{e(game.subtitle)}</p></div></div>
 <p class="answer">{e(content["answer"])}</p>
 <ul class="chips" aria-label="At a glance">{chips}</ul>
-{store_buttons(game)}
+{store_buttons(game)}{browser_link(game)}
 </header>
 {shots}
 <section class="section" id="how-to-play" aria-labelledby="h-how"><h2 id="h-how">How to play {type_label}{also}</h2>

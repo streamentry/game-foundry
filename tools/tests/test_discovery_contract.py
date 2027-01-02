@@ -100,7 +100,7 @@ class DiscoveryContractTests(unittest.TestCase):
 
     def test_all_manifests_pass_technical_preflight(self):
         rows = module.build_evidence_report(ROOT)
-        self.assertGreaterEqual(len(rows), 115)
+        self.assertGreaterEqual(len(rows), 117)
         failing = {r["slug"]: r["preflight_errors"] for r in rows if r["preflight_errors"]}
         self.assertEqual(failing, {})
 
@@ -109,7 +109,7 @@ class DiscoveryContractTests(unittest.TestCase):
             p.parent.parent.parent.name
             for p in (ROOT / "games").glob("*/docs/store/en-US.json")
         )
-        self.assertGreaterEqual(len(store_ready), 115)
+        self.assertGreaterEqual(len(store_ready), 117)
         rows_by_slug = {r["slug"]: r for r in module.build_evidence_report(ROOT)}
         missing = [slug for slug in store_ready if slug not in rows_by_slug]
         self.assertEqual(missing, [], f"store-ready games missing docs/discovery.json: {missing}")
@@ -118,7 +118,7 @@ class DiscoveryContractTests(unittest.TestCase):
 
     def test_all_discovery_manifests_have_matching_slug_and_schema(self):
         manifests = sorted((ROOT / "games").glob("*/docs/discovery.json"))
-        self.assertGreaterEqual(len(manifests), 115)
+        self.assertGreaterEqual(len(manifests), 117)
         issues = []
         for path in manifests:
             slug = path.parents[1].name
@@ -150,7 +150,7 @@ class DiscoveryContractTests(unittest.TestCase):
         reg_path = ROOT / module.REGISTRY
         with reg_path.open(encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        self.assertGreaterEqual(len(rows), 124)
+        self.assertGreaterEqual(len(rows), 126)
         slug_counts = Counter((r.get("game_slug") or "").strip() for r in rows)
         dup_slugs = {slug: n for slug, n in slug_counts.items() if n > 1}
         self.assertEqual(dup_slugs, {}, f"duplicate game_slug entries in {module.REGISTRY}: {dup_slugs}")

@@ -47,7 +47,7 @@ class ToolsUtf8Tests(unittest.TestCase):
                 *(ROOT / "tools" / "levelgen").rglob("*.py"),
             }
         )
-        self.assertGreaterEqual(len(scripts), 130)
+        self.assertGreaterEqual(len(scripts), 166)
         issues: list[str] = []
         for path in scripts:
             rel = path.relative_to(ROOT).as_posix()
@@ -62,7 +62,7 @@ class ToolsUtf8Tests(unittest.TestCase):
 
     def test_all_tool_scripts_specify_utf8_for_text_open(self) -> None:
         scripts = sorted((ROOT / "tools").rglob("*.py"))
-        self.assertGreaterEqual(len(scripts), 180)
+        self.assertGreaterEqual(len(scripts), 242)
         issues: list[str] = []
         for path in scripts:
             rel = path.relative_to(ROOT).as_posix()
@@ -88,7 +88,7 @@ class ToolsUtf8Tests(unittest.TestCase):
 
     def test_all_tool_scripts_specify_utf8_for_subprocess_text(self) -> None:
         scripts = sorted((ROOT / "tools").rglob("*.py"))
-        self.assertGreaterEqual(len(scripts), 180)
+        self.assertGreaterEqual(len(scripts), 242)
         issues: list[str] = []
         for path in scripts:
             rel = path.relative_to(ROOT).as_posix()

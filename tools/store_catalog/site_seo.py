@@ -199,7 +199,8 @@ def llms(categories: list[Category], games: dict[str, Game], checked: str, local
         for slug in category.games:
             game = games[slug]
             first = game.content["answer"].split(". ")[0].rstrip(".") + "."
-            lines.append(f"- [{game.name}]({game.url}): {game.game_type}. {first} Available: {availability(game)}.")
+            lines.append(f"- [{game.name}]({game.url}): {game.game_type}. {first} Available: {availability(game)}."
+                         + (f" Browser version: {game.browser.url}" if game.browser else ""))
         lines.append("")
     return "\n".join(lines)
 
@@ -212,7 +213,8 @@ def llms_full(categories: list[Category], games: dict[str, Game], generic_faq) -
         for slug in category.games:
             game = games[slug]
             c = game.content
-            out += [f"### {game.name} ({game.game_type})", "", f"URL: {game.url}", f"Available: {availability(game)}", "",
+            out += [f"### {game.name} ({game.game_type})", "", f"URL: {game.url}", f"Available: {availability(game)}",
+                    *([f"Separate browser version: {game.browser.url}"] if game.browser else []), "",
                     c["answer"], "", "How to play:"]
             out += [f"{i}. {step}" for i, step in enumerate(c["how_to_play"], start=1)]
             for note in c.get("rules_notes", []):

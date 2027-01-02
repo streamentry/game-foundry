@@ -4,30 +4,30 @@
   "bundle_id": "com.streamentry.sparebuttons",
   "version": "1.0.0",
   "build": "1",
-  "commit": null,
+  "commit": "0a22d2eb4cc5a9a26bdf0d41f1a66bccc5efc94e",
   "stage": "built",
   "demand_validated": false,
-  "updated_at": "2027-01-02T20:11:09+07:00",
+  "updated_at": "2027-01-03T01:16:00+07:00",
   "stores": {
     "app_store": {
       "status": "blocked",
       "published": false,
       "store_id": null,
-      "reason_code": "technical",
-      "reason": "Needs a Mac: built and tested on the Windows PC by launch-factory run 20270102-193135-117778, which has no macOS, Xcode, Android SDK, keystore, store keys or image generator, so no signed build exists (\"commit\" is null for that reason), both App Store banners are missing (store screenshots are captured and committed, not uploaded), no App Store provisioning profile is set, no store record was created and this product's store state was not read. Not checked and not passed: any phone, tablet or simulator, players of any age, native review of 35 languages, rivals in play. Demand is not validated. Other games of this account (Cage Hearth, Kropki Pairs) are recorded as rejected under guideline 4.3(a); the launch task stops new submissions after such a rejection until the owner responds, while the workspace rule of 2026-12-24 says other products may go on.",
-      "next_action": "On the Mac: merge after CI, sign a build of that commit, make both App Store banners, create the App Store record, upload, and submit with release type AFTER_APPROVAL.",
-      "owner_action_required": false,
+      "reason_code": "signin_required",
+      "reason": "Signed iOS build 1.0.0 (1) made on the Mac from 0a22d2eb4, both banners made, bundle ID and App Store profile registered. Not uploaded: the API shows no app record for this bundle ID, and a record can only be created in the browser. App Store Connect asked for a sign-in in the built-in browser at about 00:35 on 2027-01-03. Not checked: any phone, tablet or simulator, players, rivals in play, native review of the translations, the banners in App Store Connect Preview.",
+      "next_action": "Owner signs in to App Store Connect in the built-in browser; then create the record, upload the build, push the listing and banners, publish App Privacy and submit.",
+      "owner_action_required": true,
       "retry_after": null,
-      "checked_at": null
+      "checked_at": "2027-01-03T00:34:00+07:00"
     },
     "google_play": {
       "status": "blocked",
       "published": false,
       "store_id": null,
-      "reason_code": "technical",
-      "reason": "Needs a Mac: built and tested on the Windows PC, which has no Android SDK or upload keystore, so no signed bundle exists, no store record was created and Play Console was not read. Older finished games come first for new-app slots, and Google refused a new app on 2027-01-02 (weekly limit, as recorded for Kitchen Table Cassino).",
-      "next_action": "On the Mac: build the signed bundle from the merged commit, then create the app in Play Console after the older waiting games and send it for review.",
-      "owner_action_required": false,
+      "reason_code": "signin_required",
+      "reason": "Signed bundle built on the Mac from 0a22d2eb4 (SHA-256 c4a7a56505ed7fca9e929b7f49a26bb5d5fb9b29dca072ea0973301404cc1799), not uploaded. No app record seen by this run: Play Console was signed out in the built-in browser at about 00:37 on 2027-01-03, so the weekly new-app limit, which refused a new app on 2027-01-02, could not be read again. Older finished games come first for new-app slots.",
+      "next_action": "Owner signs in to Play Console in the built-in browser; then create the app after the older waiting games and send it for review.",
+      "owner_action_required": true,
       "retry_after": null,
       "checked_at": null
     }

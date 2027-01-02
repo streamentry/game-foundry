@@ -92,6 +92,20 @@ class SiteLiveCheckTests(unittest.TestCase):
         self.assertTrue(any("IndexNow key file served" in p for p in problems))
         self.assertIn("ok   root llms.txt links the games llms.txt", out.getvalue())
 
+    def test_a_missing_browser_version_is_reported(self) -> None:
+        good, gone = (f"https://runlumi.app/webgames/{name}" for name in ("good", "gone"))
+        with tempfile.TemporaryDirectory() as tmp:
+            public, responses = _build_fixture(Path(tmp))
+            page = f'<a href="{good}">a</a><a href="{gone}">b</a>'.encode()
+            (public / "demo" / "index.html").write_bytes(page)
+            responses[site_live_check.BASE + "demo/"] = (200, GOOD_HEADERS, page)
+            responses[good] = (200, GOOD_HEADERS, f'<link rel="canonical" href="{good}">'.encode())
+            responses[gone] = (404, GOOD_HEADERS, b"not found")
+            with redirect_stdout(io.StringIO()):
+                problems = site_live_check.check_site(public, responses.__getitem__)
+        self.assertEqual(len(problems), 1)
+        self.assertIn(gone, problems[0])
+
 
 if __name__ == "__main__":
     unittest.main()

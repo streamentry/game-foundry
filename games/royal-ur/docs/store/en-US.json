@@ -18,8 +18,9 @@
   "review_items": {
    "purpose": "An original offline version of the ancient race game known as the Royal Game of Ur, for one person against the computer or two people on one phone. The rules are a public-domain reconstruction. Nothing is staked or won: no betting, no currency, no prize, nothing to buy. No ads and no sign-in.",
    "setup": "No account, login, sample file or configuration. The first launch opens a game with a three-step coach: tap Throw, tap a piece that can move, tap it again. The Home button opens new game, dice choice, rule switches, settings and the dice record. The ? button opens the rules and the key.",
-   "material": "Board, pieces, dice, motifs and icon are drawn by our own code and scripts; the short interface sounds are CC0 and the fonts (Piazzolla, Source Sans 3) are SIL OFL. No real money, wagering or prizes."
-  }
+   "material": "Board, pieces, dice, motifs and icon are drawn by our own code and scripts; the short interface sounds are CC0 and the fonts (Piazzolla, Source Sans 3) are SIL OFL. No real money, wagering or prizes. The two App Store banners use original artwork made for this game with an AI image model."
+  },
+  "review_notes": "This is an original offline version of the Royal Game of Ur, for one person against the computer or two people on one phone. No sign-in, ads or purchases, and nothing is staked or won. Tap Throw, tap a piece that can move, then tap it again or press Move. The Home button at the top left starts a new game and opens Settings; the \"?\" at the top right opens the rules.\n\nThe game plays fully offline. It sends anonymous usage statistics (app opens, play time, coarse gameplay events, a random install ID; our server keeps the country of a request) to our own server, used only for analytics, not linked to the user and not used for tracking. They can be switched off in Settings (\"Share anonymous usage statistics\")."
  },
  "google_play": {
   "title": "Royal Game of Ur: Open Dice",

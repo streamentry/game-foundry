@@ -1,9 +1,10 @@
 """Page models for runlumi.app/games, built only from files in the repository.
 
-Facts come from three places and nowhere else:
+Facts come from these places and nowhere else:
 - games/<slug>/docs/store/en-US.json   store copy (features, subtitle, progress note)
 - games/<slug>/docs/web/en.json        rules, tips and game-specific answers (site_content.py)
 - sites/puzzles/data/store_live.json   which store listings are public, version, size, rating
+- sites/puzzles/data/browser_versions.json   which games also have a page at runlumi.app/webgames
 """
 from __future__ import annotations
 
@@ -79,6 +80,13 @@ class Store:
 
 
 @dataclass(frozen=True)
+class BrowserVersion:
+    """Our separate browser game with the same rules, in the web_games repo."""
+    url: str
+    name: str  # completes "Play ... in your browser"
+
+
+@dataclass(frozen=True)
 class Game:
     slug: str
     name: str
@@ -87,6 +95,7 @@ class Game:
     store_copy: dict
     store: Store
     shots: tuple[Shot, ...] = field(default_factory=tuple)
+    browser: BrowserVersion | None = None
 
     @property
     def url(self) -> str:
@@ -148,6 +157,12 @@ def store_live() -> dict:
     return json.loads((DATA / "store_live.json").read_text(encoding="utf-8"))
 
 
+def browser_versions() -> dict[str, BrowserVersion]:
+    data = json.loads((DATA / "browser_versions.json").read_text(encoding="utf-8"))["games"]
+    return {slug: BrowserVersion(url=f"{BROWSER_GAMES}/{entry['path']}", name=entry["name"])
+            for slug, entry in data.items()}
+
+
 def load_categories() -> list[Category]:
     data = categories()
     out = []
@@ -161,6 +176,7 @@ def load_categories() -> list[Category]:
 
 def load_games(categories: list[Category], shots: dict[str, tuple[Shot, ...]] | None = None) -> dict[str, Game]:
     live = store_live()["games"]
+    browser = browser_versions()
     games = {}
     for category in categories:
         for slug in category.games:
@@ -173,7 +189,7 @@ def load_games(categories: list[Category], shots: dict[str, tuple[Shot, ...]] | 
                                content=content, store_copy=copy.get("apple", {}),
                                store=Store(apple=entry["apple"], play=entry["play"],
                                            submitted=entry.get("submitted", True)),
-                               shots=(shots or {}).get(slug, ()))
+                               shots=(shots or {}).get(slug, ()), browser=browser.get(slug))
     return games
 
 

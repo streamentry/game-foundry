@@ -2,8 +2,9 @@
 
 Every sitemap page must be served (200) byte-identical to the build once the two scripts the
 runlumi.app Cloudflare zone injects (WebMCP bridge, Web Analytics beacon) are removed. Also
-checks headers, text files, sample images, the IndexNow key, the 404 page, and that the root
-site's robots.txt, sitemap and llms.txt point at /games.
+checks headers, text files, sample images, the IndexNow key, the 404 page, that every browser
+version a game page links to is served, and that the root site's robots.txt, sitemap and
+llms.txt point at /games.
 Usage: python3 tools/store_catalog/site_live_check.py   (exit 1 on any problem)
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ SAMPLE_ASSETS = (
     "cribbage-table/icon-192.webp",
     "og.jpg",
 )
+BROWSER_LINK = re.compile(rb'href="(https://runlumi\.app/webgames/[^"]+)"')
 Fetch = Callable[[str], tuple[int, dict[str, str], bytes]]
 
 
@@ -65,6 +67,12 @@ def check_site(public: Path = PUBLIC, fetch: Fetch = get) -> list[str]:
         if perr is not None or code != 200 or strip_zone(page) != local.read_bytes():
             bad.append(f"{url} {perr or code}")
     expect(not bad, f"all {len(pages)} sitemap pages 200 and identical to the build {bad[:5]}")
+
+    links = {link.decode() for page in public.glob("*/index.html") for link in BROWSER_LINK.findall(page.read_bytes())}
+    for link in sorted(links):
+        code, _, data, berr = _safe_get(fetch, link)
+        expect(berr is None and code == 200 and re.search(rb'rel="canonical" href="%s"' % re.escape(link.encode()), data)
+               is not None, f"browser version {link} 200 and canonical (got {berr or code})")
 
     for name in SAMPLE_ASSETS:
         code, hdrs, data, aerr = _safe_get(fetch, BASE + name)

@@ -18,7 +18,7 @@
   "review_items": {
    "purpose": "Spare Buttons is an original offline puzzle of the five-in-a-line family. The player moves sewing buttons on a square tray; five of a kind in a line are cleared and score points; a move that clears nothing brings three more buttons; the game ends when the tray is full.",
    "setup": "no account, login, sample file or configuration. The tray is on screen at launch. The ? at the top right opens the rules, the key and the settings; New tray chooses the size or the tray of the day.",
-   "material": "the seven buttons, the icon and every screen are drawn by our own code; the fonts are SIL OFL; the short interface sounds are the shared kit's CC0 clips."
+   "material": "the seven buttons, the icon and every screen are drawn by our own code; the fonts are SIL OFL; the short interface sounds are the shared kit's CC0 clips; the two App Store banners use original artwork made for this game with an AI image model."
   },
   "review_notes": "Spare Buttons is an original offline puzzle. No sign-in, ads or purchases. Tap a button, then a square marked with a dot; line up five of a kind. Hint shows a good move. The \"?\" at the top right opens the rules and Settings.\n\nThe game plays fully offline. It sends anonymous usage statistics (app opens, play time, coarse gameplay events, a random install ID; our server keeps the country of a request) to our own server, used only for analytics, not linked to the user and not used for tracking. They can be switched off in Settings (\"Share anonymous usage statistics\")."
  },

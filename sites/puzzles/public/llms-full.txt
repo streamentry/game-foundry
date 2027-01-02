@@ -824,6 +824,7 @@ Logic with digits, at your own pace: no timer and no arithmetic under pressure. 
 
 URL: https://runlumi.app/games/kakuro-compass/
 Available: App Store (https://apps.apple.com/us/app/id6840299757); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.kakurocompass)
+Separate browser version: https://runlumi.app/webgames/kakuro
 
 Kakuro Compass is a free Kakuro (cross sums) puzzle game that plays fully offline, with no ads, no timer and no account. It has 120 original boards from 5×5 to 7×7 in twelve gently ramping chapters, plus one shared board a day. The Compass shows both sums for the selected square and the digits that still fit.
 
@@ -867,6 +868,7 @@ Questions:
 
 URL: https://runlumi.app/games/killer-sudoku-table/
 Available: App Store (https://apps.apple.com/us/app/id6846775022); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.killersudokutable)
+Separate browser version: https://runlumi.app/webgames/killer-sudoku
 
 Killer Sudoku Table is a free Killer Sudoku game that plays fully offline, with no ads, no timer and no account. It has 60 solver-checked numbered boards in Easy, Medium and Hard, then endless new boards, plus one Today's board each day. Each dashed cage shows a sum, and with Cage sums switched on the game lists the digit sets that still fit the cage you are on.
 
@@ -918,6 +920,7 @@ Questions:
 
 URL: https://runlumi.app/games/futoshiki-terrace/
 Available: App Store (https://apps.apple.com/us/app/id6840299005); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.futoshikiterrace)
+Separate browser version: https://runlumi.app/webgames/futoshiki
 
 Futoshiki Terrace is a free Futoshiki (inequality) puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original 4x4 boards in ten chapters, and each board unlocks the next once it is solved. Greater-than and less-than signs between neighbouring squares give the clues. Undo and Restart are always available.
 
@@ -1117,6 +1120,7 @@ Questions:
 
 URL: https://runlumi.app/games/takuzu-lab/
 Available: App Store (https://apps.apple.com/us/app/id6840301583); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.takuzulab)
+Separate browser version: https://runlumi.app/webgames/binary-puzzle
 
 Takuzu Lab is a free Takuzu (Binairo) puzzle game that plays fully offline, with no ads, no timer and no account. Fill the grid with rings (0) and discs (1) so that every row and column holds equal numbers of each, with no three identical symbols side by side and no two finished lines the same. It has 120 fixed boards and a daily 4x4 puzzle.
 
@@ -1342,6 +1346,7 @@ Grid puzzles from the Japanese puzzle tradition and beyond, solved by deduction.
 
 URL: https://runlumi.app/games/nonogram-canvas/
 Available: App Store (https://apps.apple.com/us/app/id6840299854); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.nonogramcanvas)
+Separate browser version: https://runlumi.app/webgames/nonogram
 
 Nonogram Canvas is a free Nonogram (picture logic) puzzle game that plays fully offline, with no ads, no timer and no account. It has 130 original boards: 60 at 5×5 and 70 at 6×6, plus one shared board a day. Clue numbers on each row and column tell you which squares to fill, and a picture appears when every line matches.
 
@@ -1434,6 +1439,7 @@ Questions:
 
 URL: https://runlumi.app/games/bridge-isles/
 Available: App Store (https://apps.apple.com/us/app/id6840299138); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.bridgeisles)
+Separate browser version: https://runlumi.app/webgames/hashi
 
 Bridge Isles is a free Hashi (Bridges) puzzle game that plays fully offline, with no ads, no timer and no account. The newest version has 580 boards in five books, from 5×5 to 9×11, all open from the start. Each has exactly one solution, and logic alone finds it. Join numbered islands with straight bridges until every island has its number and all are connected. Hints say why, and there is a new board every day.
 
@@ -1563,6 +1569,7 @@ Questions:
 
 URL: https://runlumi.app/games/mine-sweep-table/
 Available: App Store (https://apps.apple.com/us/app/id6846751544); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.minesweeptable)
+Separate browser version: https://runlumi.app/webgames/minesweeper
 
 Minesweeper Table is a free Minesweeper game that plays fully offline, with no ads, no account and no timer unless you switch one on. Every board is checked by a solver so it can be cleared by deduction, without a lucky guess. There are three board sizes, a daily board for each size, and hints that open one square the numbers prove safe.
 
@@ -1739,6 +1746,7 @@ Questions:
 
 URL: https://runlumi.app/games/star-atlas/
 Available: App Store (https://apps.apple.com/us/app/id6840301027)
+Separate browser version: https://runlumi.app/webgames/star-battle
 
 Star Atlas is a free Star Battle puzzle game that plays fully offline, with no ads, no timer and no account. It has 100 original boards from 5×5 to 8×8. Place exactly one star in each row, each column and each labelled region, and no two stars may touch, even diagonally. Each board has exactly one legal star placement.
 
@@ -2123,6 +2131,7 @@ Questions:
 
 URL: https://runlumi.app/games/quiet-camp/
 Available: App Store (https://apps.apple.com/us/app/id6840300702)
+Separate browser version: https://runlumi.app/webgames/tents-and-trees
 
 Quiet Camp is a free Tents and Trees puzzle that plays fully offline, with no ads, no timer and no account. It has 110 original boards from 5×5 to 7×7. Place exactly one tent beside each fixed pine tree, keep tents from touching, even diagonally, and match the tent count for every row and column.
 
@@ -2158,6 +2167,7 @@ Questions:
 
 URL: https://runlumi.app/games/battleship-harbor/
 Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.battleshipharbor)
+Separate browser version: https://runlumi.app/webgames/sea-battle-solitaire
 
 Battleship Harbor is a free Battleship Solitaire puzzle that plays fully offline, with no ads, no timer and no account. It has 150 original 5×5 boards in fifteen chapters. Find one straight ship of three squares, one of two and one of one, with no two ships touching, even diagonally, so that every row and column total matches.
 
@@ -2296,6 +2306,7 @@ Newspaper-page word games on a phone, with large letters and no clock. The puzzl
 
 URL: https://runlumi.app/games/word-search-shores/
 Available: App Store (https://apps.apple.com/us/app/id6840302076); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.wordsearchshores)
+Separate browser version: https://runlumi.app/webgames/word-search
 
 Word Search Shores is a free large print word search in English that plays fully offline, with no ads, no timer and no account. It has 180 original 6×6 boards of big letters, with three words to find on each. Words run straight across, down or on a slant, read either way round, and you mark a word by tapping its first and last letter.
 
@@ -2626,6 +2637,7 @@ Familiar table games against a computer opponent, and some for two people on one
 
 URL: https://runlumi.app/games/backgammon-table/
 Available: App Store (https://apps.apple.com/us/app/id6846760683); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.backgammontable)
+Separate browser version: https://runlumi.app/webgames/backgammon
 
 Backgammon Table is a free backgammon game that plays fully offline, with no ads, no timer and no account. You play one player against the computer at levels from Easy to Hard. Each game is won by bearing off all 15 of your checkers. Dice are drawn on screen, legal moves are lit, and hints show the move and say why.
 
@@ -2674,6 +2686,7 @@ Questions:
 
 URL: https://runlumi.app/games/checkers-porch/
 Available: App Store (https://apps.apple.com/us/app/id6842455421); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.checkersporch)
+Separate browser version: https://runlumi.app/webgames/checkers
 
 Checkers Porch is a free American checkers game that plays fully offline, with no ads and no account. It is played on an 8×8 board against one of three computer neighbours, June, Walt or Rosa, or with two people sharing one phone. Jumps are required by default, and every capture you can make is shown on the board.
 
@@ -2715,6 +2728,7 @@ Questions:
 
 URL: https://runlumi.app/games/dominoes-table/
 Available: App Store (https://apps.apple.com/us/app/id6846755596); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.dominoestable)
+Separate browser version: https://runlumi.app/webgames/dominoes
 
 Dominoes Table is a free offline app with four domino games against the computer: Mexican Train, All Fives, Draw and Block. There are no ads, no timer and no account. In Mexican Train every train is on one screen and a flag marks the ones you may play on. In All Fives the table adds up the open ends and shows what a tile would score. Undo works until the round ends, and hints say why.
 
@@ -2752,6 +2766,7 @@ Questions:
 
 URL: https://runlumi.app/games/mancala-shore/
 Available: App Store (https://apps.apple.com/us/app/id6842456921); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.mancalashore)
+Separate browser version: https://runlumi.app/webgames/mancala
 
 Mancala Shore is a free sowing game played on a six-pit board with a store at each end, using Kalah rules. Play one of three computer neighbours, or two people passing one phone. Start with four stones per pit for a classic game or three for a quick one. It plays fully offline, with no ads or account. Configured native releases send minimal first-party usage statistics to count monthly active devices; you can turn them off in Settings. Game content is not sent.
 
@@ -2794,6 +2809,7 @@ Questions:
 
 URL: https://runlumi.app/games/four-in-a-row-table/
 Available: App Store (https://apps.apple.com/us/app/id6846748381); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.fourinarowtable)
+Separate browser version: https://runlumi.app/webgames/four-in-a-row
 
 Four in a Row Table is a free four in a row game played on a seven-column, six-row board. Drop discs to line up four across, up and down, or on a diagonal. Play the computer on Easy, Medium or Hard, or share one phone with another player. It plays fully offline, with no ads, no timer and no account.
 
@@ -3042,6 +3058,7 @@ Questions:
 
 URL: https://runlumi.app/games/hopstitch/
 Available: App Store (https://apps.apple.com/us/app/id6853948196); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.hopstitch)
+Separate browser version: https://runlumi.app/webgames/chinese-checkers
 
 Hopstitch is a free, offline Chinese Checkers game played with sewing buttons on a felt star. Pick up a button and every hole it can reach lights up; tap one and the whole hop is drawn and numbered before anything moves. You play one, two, three or five computer players. There are no ads, no timer and no account.
 
@@ -3118,6 +3135,7 @@ Questions:
 
 URL: https://runlumi.app/games/long-acre/
 Available: App Store (https://apps.apple.com/us/app/id6852078164); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.longacre)
+Separate browser version: https://runlumi.app/webgames/dots-and-boxes
 
 Long Acre is a free, offline Dots and Boxes game drawn as a map of fields. You plant hedges between posts, and closing the fourth side of a field wins it. You can play one of three computer opponents, or two people can share one phone. There are no ads, no timer and no account.
 
@@ -3156,6 +3174,7 @@ Questions:
 
 URL: https://runlumi.app/games/millpond/
 Available: Google Play (https://play.google.com/store/apps/details?id=com.streamentry.millpond)
+Separate browser version: https://runlumi.app/webgames/nine-mens-morris
 
 Millpond is a free, offline Nine Men's Morris game, also called Mill or Mühle, on a slab of slate. Every legal step is marked on the board before you tap, and the computer's turn is played back one step at a time. You play three opponents or a person beside you, or solve 48 small mill problems. There are no ads, no timer and no account.
 
@@ -3349,6 +3368,7 @@ Questions:
 
 URL: https://runlumi.app/games/reversi-table/
 Available: App Store (https://apps.apple.com/us/app/id6851992769); Google Play (https://play.google.com/store/apps/details?id=com.streamentry.reversitable)
+Separate browser version: https://runlumi.app/webgames/reversi
 
 Reversi Table is a free, offline Reversi game for one or two players. You trap the other side's discs in a line and they turn over; more discs at the end wins. The game says when a side has to pass, numbers the squares when one side plays several moves in a row, and gives a checkable reason with every hint. There are no ads, no timer and no account.
 
@@ -3639,6 +3659,7 @@ Questions:
 
 URL: https://runlumi.app/games/sliding-tiles/
 Available: App Store (https://apps.apple.com/us/app/id6840301246)
+Separate browser version: https://runlumi.app/webgames/sliding-puzzle
 
 Sliding Tiles is a free 15 puzzle that plays fully offline, with no ads, no timer and no account. Tiles slide in a tray with one empty place until they are in order. It has 540 boards on 3x3, 4x4, 5x5 and 6x6, and a new one every day. The tiles show numbers, one of 24 wood inlay pictures, or both, and a whole row moves with one push.
 
@@ -3689,6 +3710,7 @@ Questions:
 
 URL: https://runlumi.app/games/mind-the-piano/
 Available: not available to download yet
+Separate browser version: https://runlumi.app/webgames/sliding-block-puzzle
 
 Mind the Piano is a free, offline sliding block puzzle of the Klotski kind. Each of its 60 rooms is a floor plan full of furniture; you slide the pieces until a grand piano can leave by the door. A hint tells you the fewest moves from where you are. Each cleared room prints and plays a phrase of a well-known piece, arranged for piano. There are no ads, no timer and no account.
 

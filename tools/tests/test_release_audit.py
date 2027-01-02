@@ -56,7 +56,7 @@ class ReleaseAuditTests(unittest.TestCase):
     def test_audit_runs_on_repository(self):
         rep = release_audit.audit(ROOT)
         self.assertGreaterEqual(rep["ios_live_count"], 71)
-        self.assertGreaterEqual(rep["csv_rows"], 360)
+        self.assertGreaterEqual(rep["csv_rows"], 364)
 
     def test_exact_duplicate_rows_are_flagged_and_strict_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -234,7 +234,7 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertRegex(str(data.get("checked") or ""), r"^\d{4}-\d{2}-\d{2}")
         games = data.get("games")
         self.assertIsInstance(games, dict)
-        self.assertGreaterEqual(len(games), 103)
+        self.assertGreaterEqual(len(games), 105)
         issues = []
         seen_apple = {}
         seen_play = {}

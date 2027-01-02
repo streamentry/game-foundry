@@ -56,7 +56,7 @@ def load_asc_banners(fake_asc: types.ModuleType, fake_pil: types.ModuleType):
 class AppStoreBannersTests(unittest.TestCase):
     def test_all_exported_banners_match_apple_dimensions_and_have_no_alpha(self) -> None:
         banner_dirs = sorted((ROOT / "store/assets").glob(BANNERS_GLOB))
-        self.assertGreaterEqual(len(banner_dirs), 41)
+        self.assertGreaterEqual(len(banner_dirs), 43)
         issues: list[str] = []
         for folder in banner_dirs:
             slug = folder.parent.name

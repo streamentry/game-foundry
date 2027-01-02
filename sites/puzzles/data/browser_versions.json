@@ -1,0 +1,93 @@
+{
+  "_note": "Phone games whose own rules can also be played at runlumi.app/webgames/<path> (web_games repo). Add a pair only when both play the same game and the page is live; site_live_check.py checks that each one answers.",
+  "games": {
+    "backgammon-table": {
+      "path": "backgammon",
+      "name": "backgammon"
+    },
+    "battleship-harbor": {
+      "path": "sea-battle-solitaire",
+      "name": "sea battle solitaire"
+    },
+    "bridge-isles": {
+      "path": "hashi",
+      "name": "Hashi"
+    },
+    "checkers-porch": {
+      "path": "checkers",
+      "name": "checkers"
+    },
+    "dominoes-table": {
+      "path": "dominoes",
+      "name": "dominoes"
+    },
+    "four-in-a-row-table": {
+      "path": "four-in-a-row",
+      "name": "four in a row"
+    },
+    "futoshiki-terrace": {
+      "path": "futoshiki",
+      "name": "Futoshiki"
+    },
+    "hopstitch": {
+      "path": "chinese-checkers",
+      "name": "Chinese checkers"
+    },
+    "kakuro-compass": {
+      "path": "kakuro",
+      "name": "Kakuro"
+    },
+    "killer-sudoku-table": {
+      "path": "killer-sudoku",
+      "name": "Killer Sudoku"
+    },
+    "long-acre": {
+      "path": "dots-and-boxes",
+      "name": "dots and boxes"
+    },
+    "mancala-shore": {
+      "path": "mancala",
+      "name": "mancala"
+    },
+    "millpond": {
+      "path": "nine-mens-morris",
+      "name": "Nine Men's Morris"
+    },
+    "mind-the-piano": {
+      "path": "sliding-block-puzzle",
+      "name": "a sliding block puzzle"
+    },
+    "mine-sweep-table": {
+      "path": "minesweeper",
+      "name": "minesweeper"
+    },
+    "nonogram-canvas": {
+      "path": "nonogram",
+      "name": "nonograms"
+    },
+    "quiet-camp": {
+      "path": "tents-and-trees",
+      "name": "Tents and Trees"
+    },
+    "reversi-table": {
+      "path": "reversi",
+      "name": "Reversi"
+    },
+    "sliding-tiles": {
+      "path": "sliding-puzzle",
+      "name": "the 15 puzzle"
+    },
+    "star-atlas": {
+      "path": "star-battle",
+      "name": "Star Battle"
+    },
+    "takuzu-lab": {
+      "path": "binary-puzzle",
+      "name": "binary puzzles"
+    },
+    "word-search-shores": {
+      "path": "word-search",
+      "name": "word search"
+    }
+  }
+}

@@ -25,6 +25,7 @@ file the content cites; `site_content.py` enforces this together with the banned
 | --- | --- |
 | `data/categories.json` | Category order, hub copy and which games sit in each hub |
 | `data/store_live.json` | Public App Store and Google Play state, refreshed by `tools/store_catalog/site_store_live.py` |
+| `data/browser_versions.json` | Games that can also be played at runlumi.app/webgames; each one links there from its own page |
 | `data/lastmod.json` | Content hash and lastmod per URL, so the sitemap dates only move when a page changes |
 | `data/assets.json` | Source hash per generated image; an image is rebuilt only when its sources change |
 | `theme/site.css`, `theme/fonts/` | Stylesheet and the Geist WOFF2 subset (OFL), built from `theme/font-sources/` |
